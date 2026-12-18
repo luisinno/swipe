@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-18",
+  "categories": [
+    { "id": "ia", "label": "IA" },
+    { "id": "tecnologia", "label": "Tecnología" },
+    { "id": "salud", "label": "Salud" },
+    { "id": "habitos", "label": "Hábitos" },
+    { "id": "desarrollo", "label": "Desarrollo personal" },
+    { "id": "estudios", "label": "Estudios" }
+  ],
+  "sources": [
+    {
+      "id": "google-gemini-blog",
+      "name": "Google Blog — Gemini",
+      "category": "ia",
+      "rss_url": "https://blog.google/products-and-platforms/products/gemini/rss/",
+      "site_url": "https://blog.google/products-and-platforms/products/gemini/",
+      "language": "en",
+      "priority": 100
+    },
+    {
+      "id": "google-ai-blog",
+      "name": "Google Blog — AI",
+      "category": "ia",
+      "rss_url": "https://blog.google/technology/ai/rss/",
+      "site_url": "https://blog.google/technology/ai/",
+      "language": "en",
+      "priority": 96
+    },
+    {
+      "id": "google-deepmind-blog",
+      "name": "Google DeepMind Blog",
+      "category": "ia",
+      "rss_url": "https://deepmind.google/blog/rss.xml",
+      "site_url": "https://deepmind.google/blog/",
+      "language": "en",
+      "priority": 95
+    },
+    {
+      "id": "google-antigravity-blog",
+      "name": "Google Antigravity Blog",
+      "category": "ia",
+      "rss_url": "https://antigravity.google/blog/rss.xml",
+      "site_url": "https://antigravity.google/blog/",
+      "language": "en",
+      "priority": 94
+    },
+    {
+      "id": "google-developers-blog",
+      "name": "Google Developers Blog",
+      "category": "ia",
+      "rss_url": "https://developers.googleblog.com/feeds/posts/default/?alt=rss",
+      "site_url": "https://developers.googleblog.com/",
+      "language": "en",
+      "priority": 90
+    },
+    {
+      "id": "google-research-blog",
+      "name": "Google Research Blog",
+      "category": "ia",
+      "rss_url": "https://research.google/blog/rss/",
+      "site_url": "https://research.google/blog/",
+      "language": "en",
+      "priority": 88
+    },
+    {
+      "id": "openai-news",
+      "name": "OpenAI News",
+      "category": "ia",
+      "rss_url": "https://openai.com/news/rss.xml",
+      "site_url": "https://openai.com/news/",
+      "language": "en",
+      "priority": 85
+    },
+    {
+      "id": "huggingface-blog",
+      "name": "Hugging Face Blog",
+      "category": "ia",
+      "rss_url": "https://huggingface.co/blog/feed.xml",
+      "site_url": "https://huggingface.co/blog/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "mit-tech-review",
+      "name": "MIT Technology Review",
+      "category": "tecnologia",
+      "rss_url": "https://www.technologyreview.com/feed",
+      "site_url": "https://www.technologyreview.com/",
+      "language": "en",
+      "priority": 84
+    },
+    {
+      "id": "ars-technica",
+      "name": "Ars Technica",
+      "category": "tecnologia",
+      "rss_url": "https://feeds.arstechnica.com/arstechnica/index",
+      "site_url": "https://arstechnica.com/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "the-verge",
+      "name": "The Verge",
+      "category": "tecnologia",
+      "rss_url": "https://www.theverge.com/rss/index.xml",
+      "site_url": "https://www.theverge.com/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "xataka",
+      "name": "Xataka",
+      "category": "tecnologia",
+      "rss_url": "https://feeds.weblogssl.com/xataka2",
+      "site_url": "https://www.xataka.com/",
+      "language": "es",
+      "priority": 76
+    },
+    {
+      "id": "nih-news-in-health",
+      "name": "NIH News in Health",
+      "category": "salud",
+      "rss_url": "https://newsinhealth.nih.gov/rss",
+      "site_url": "https://newsinhealth.nih.gov/",
+      "language": "en",
+      "priority": 85
+    },
+    {
+      "id": "harvard-gazette-health",
+      "name": "Harvard Gazette — Health & Medicine",
+      "category": "salud",
+      "rss_url": "https://news.harvard.edu/gazette/section/health-medicine/feed/",
+      "site_url": "https://news.harvard.edu/gazette/section/health-medicine/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "sciencedaily-health",
+      "name": "ScienceDaily — Top Health News",
+      "category": "salud",
+      "rss_url": "https://www.sciencedaily.com/rss/top/health.xml",
+      "site_url": "https://www.sciencedaily.com/news/top/health/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "medlineplus-new",
+      "name": "MedlinePlus (NIH / NLM)",
+      "category": "salud",
+      "rss_url": "https://www.medlineplus.gov/groupfeeds/new.xml",
+      "site_url": "https://medlineplus.gov/",
+      "language": "en",
+      "priority": 75
+    },
+    {
+      "id": "james-clear",
+      "name": "James Clear",
+      "category": "habitos",
+      "rss_url": "https://jamesclear.com/feed",
+      "site_url": "https://jamesclear.com/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "ness-labs",
+      "name": "Ness Labs",
+      "category": "habitos",
+      "rss_url": "https://nesslabs.com/feed",
+      "site_url": "https://nesslabs.com/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "cal-newport",
+      "name": "Cal Newport — Study Hacks",
+      "category": "habitos",
+      "rss_url": "https://calnewport.com/blog/feed/",
+      "site_url": "https://calnewport.com/blog/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "psychology-today",
+      "name": "Psychology Today",
+      "category": "habitos",
+      "rss_url": "https://www.psychologytoday.com/intl/front/feed",
+      "site_url": "https://www.psychologytoday.com/intl",
+      "language": "en",
+      "priority": 75
+    },
+    {
+      "id": "farnam-street",
+      "name": "Farnam Street",
+      "category": "desarrollo",
+      "rss_url": "https://fs.blog/feed/",
+      "site_url": "https://fs.blog/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "greater-good-berkeley",
+      "name": "Greater Good Magazine (UC Berkeley)",
+      "category": "desarrollo",
+      "rss_url": "https://greatergood.berkeley.edu/site/rss/articles",
+      "site_url": "https://greatergood.berkeley.edu/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "psyche",
+      "name": "Psyche",
+      "category": "desarrollo",
+      "rss_url": "https://psyche.co/feed.rss",
+      "site_url": "https://psyche.co/",
+      "language": "en",
+      "priority": 77
+    },
+    {
+      "id": "learning-scientists",
+      "name": "The Learning Scientists",
+      "category": "estudios",
+      "rss_url": "https://www.learningscientists.org/blog?format=rss",
+      "site_url": "https://www.learningscientists.org/blog",
+      "language": "en",
+      "priority": 84
+    },
+    {
+      "id": "sciencedaily-mind-brain",
+      "name": "ScienceDaily — Mind & Brain",
+      "category": "estudios",
+      "rss_url": "https://www.sciencedaily.com/rss/mind_brain.xml",
+      "site_url": "https://www.sciencedaily.com/news/mind_brain/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "scott-young",
+      "name": "Scott H. Young",
+      "category": "estudios",
+      "rss_url": "https://www.scotthyoung.com/blog/feed/",
+      "site_url": "https://www.scotthyoung.com/blog/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "edutopia",
+      "name": "Edutopia",
+      "category": "estudios",
+      "rss_url": "https://www.edutopia.org/rss.xml",
+      "site_url": "https://www.edutopia.org/",
+      "language": "en",
+      "priority": 76
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+[
+  {
+    "id": "gemini-helium-google-antigravity",
+    "canonical_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
+    "category": "ia",
+    "category_label": "IA",
+    "headline": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
+    "summary_beats": [
+      "Google ha lanzado Gemini Helium en Antigravity, un modelo optimizado para velocidad y eficiencia en flujos frecuentes.",
+      "Iguala puntuaciones de inteligencia punteras usando más de un 40% menos de tokens de salida y completa turnos de código hasta 2x más rápido.",
+      "Incluye cuatro niveles de razonamiento ajustables y reduce un 54% las relecturas innecesarias de archivos al programar.",
+      "Encaja como ejecutor ágil en tareas con varios subagentes en paralelo mientras los modelos mayores planifican."
+    ],
+    "takeaway": "Quédate con esto: delegar la ejecución rápida a modelos eficientes reduce coste y tiempo sin perder precisión.",
+    "source_name": "Google Antigravity Blog",
+    "source_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
+    "published_at": "2026-12-18",
+    "tags": ["gemini", "antigravity", "agentes", "ia"]
+  },
+  {
+    "id": "greater-good-top-10-vida-con-sentido-2026",
+    "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
+    "category": "desarrollo",
+    "category_label": "Desarrollo personal",
+    "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
+    "summary_beats": [
+      "El centro Greater Good de UC Berkeley recopiló los diez hallazgos más útiles de 2026 sobre bienestar y comportamiento prosocial.",
+      "Uno de los resultados clave muestra que ampliar la perspectiva temporal ayuda a soltar rencores y facilita el perdón.",
+      "También destaca que gestionar los desacuerdos con curiosidad en lugar de evitarlos fortalece la confianza cotidiana.",
+      "El mensaje común de los estudios es claro: la vida con sentido se construye en comunidad, no en solitario."
+    ],
+    "takeaway": "Quédate con esto: cambiar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
+    "source_name": "Greater Good Magazine (UC Berkeley)",
+    "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
+    "published_at": "2026-12-17",
+    "tags": ["bienestar", "psicologia", "vinculos", "desarrollo"]
+  },
+  {
+    "id": "scott-young-comprender-es-memoria-disfrazada",
+    "canonical_url": "https://www.scotthyoung.com/blog/2026/12/02/understanding-is-memory-in-disguise",
+    "category": "estudios",
+    "category_label": "Estudios",
+    "headline": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+    "summary_beats": [
+      "Scott H. Young revisa la teoría de la carga cognitiva para desmontar el mito de que memorizar y comprender son opuestos.",
+      "Tu memoria de trabajo solo maneja unos pocos elementos a la vez, mientras que tu memoria a largo plazo almacena patrones casi sin límite.",
+      "Cuando dominas los conceptos básicos y los agrupas en bloques, liberas espacio mental para razonar sobre problemas complejos.",
+      "Sin una base bien recordada, el cerebro se satura al intentar conectar ideas nuevas durante un examen o proyecto."
+    ],
+    "takeaway": "Quédate con esto: afianzar los fundamentos en memoria es el trampolín que hace posible la comprensión profunda.",
+    "source_name": "Scott H. Young",
+    "source_url": "https://www.scotthyoung.com/blog/2026/12/02/understanding-is-memory-in-disguise/",
+    "published_at": "2026-12-02",
+    "tags": ["memoria", "aprendizaje", "carga-cognitiva", "estudios"]
+  },
+  {
+    "id": "nih-depresion-hipocampo-memoria",
+    "canonical_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+    "category": "salud",
+    "category_label": "Salud",
+    "headline": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+    "summary_beats": [
+      "Una investigación respaldada por los NIH analizó el hipocampo, la región cerebral clave para la memoria y el aprendizaje.",
+      "En tejido cerebral de personas con historial de depresión se detectó menor generación de neuronas nuevas y cambios en genes ligados al estrés.",
+      "Estas alteraciones afectan la conectividad celular, lo que ayuda a explicar los fallos de memoria y menor resiliencia emocional.",
+      "Comprender este mecanismo biológico abre la puerta a tratamientos más precisos que protejan la salud cognitiva."
+    ],
+    "takeaway": "Quédate con esto: cuidar la salud mental también protege directamente la memoria y la capacidad de aprendizaje.",
+    "source_name": "NIH News in Health",
+    "source_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+    "published_at": "2026-11-01",
+    "tags": ["salud-mental", "cerebro", "memoria", "nih"]
+  },
+  {
+    "id": "xataka-componentes-pc-2026-precios",
+    "canonical_url": "https://www.xataka.com/componentes/2026-nos-ha-traido-varios-prodigios-tecnicos-componentes-ordenador-tambien-es-ano-que-menos-usuarios-pueden-permitirselos",
+    "category": "tecnologia",
+    "category_label": "Tecnología",
+    "headline": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
+    "summary_beats": [
+      "El hardware de ordenador ha vivido avances notables en procesadores y eficiencia durante 2026, pero el coste para el usuario sube.",
+      "La causa principal es el enorme apetito de los centros de datos de IA por CPUs, memoria HBM y almacenamiento NAND Flash.",
+      "Al absorber gran parte de la capacidad industrial, los fabricantes priorizan pedidos corporativos sobre el mercado doméstico.",
+      "Para quien quiera renovar equipo, comparar generaciones previas y ajustar especificaciones cobra más valor que nunca."
+    ],
+    "takeaway": "Quédate con esto: antes de comprar hardware nuevo, evalúa si un salto de generación previa cubre tus necesidades por mucho menos.",
+    "source_name": "Xataka",
+    "source_url": "https://www.xataka.com/componentes/2026-nos-ha-traido-varios-prodigios-tecnicos-componentes-ordenador-tambien-es-ano-que-menos-usuarios-pueden-permitirselos",
+    "published_at": "2026-10-02",
+    "tags": ["hardware", "pc", "chips", "tecnologia"]
+  },
+  {
+    "id": "learning-scientists-practica-recuperacion-variada",
+    "canonical_url": "https://www.learningscientists.org/blog/2026/9/17-varying-retrieval-practice-to-promote-transfer-of-learning-a-set-of-experiments",
+    "category": "estudios",
+    "category_label": "Estudios",
+    "headline": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
+    "summary_beats": [
+      "The Learning Scientists analiza una serie de experimentos sobre cómo mejorar la práctica de recuperación al estudiar.",
+      "Recordar un concepto sin mirar apuntes ya supera a releer, pero repetir siempre el mismo tipo de pregunta limita su uso real.",
+      "Cuando combinas autoevaluación con ejemplos distintos y escenarios variados, el cerebro extrae el principio subyacente.",
+      "El resultado es una mayor transferencia: puedes aplicar lo aprendido a problemas nuevos que no habías visto antes."
+    ],
+    "takeaway": "Quédate con esto: al repasar sin apuntes, cambia el contexto de las preguntas para aprender a aplicar la teoría en casos nuevos.",
+    "source_name": "The Learning Scientists",
+    "source_url": "https://www.learningscientists.org/blog/2026/9/17-varying-retrieval-practice-to-promote-transfer-of-learning-a-set-of-experiments",
+    "published_at": "2026-09-17",
+    "tags": ["recuperacion-activa", "tecnicas-de-estudio", "ciencia-cognitiva", "estudios"]
+  },
+  {
+    "id": "google-antigravity-custom-agents",
+    "canonical_url": "https://antigravity.google/blog/introducing-custom-agents",
+    "category": "ia",
+    "category_label": "IA",
+    "headline": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+    "summary_beats": [
+      "Google incorporó soporte nativo para Custom Agents en Antigravity 2.0 y su CLI para superar los límites de los asistentes genéricos.",
+      "Cada agente se define en un archivo con su rol, instrucciones acotadas, herramientas permitidas y reglas claras de trabajo.",
+      "Mediante descubrimiento progresivo, las reglas detalladas solo se cargan cuando hacen falta, evitando saturar la ventana de contexto.",
+      "Esta arquitectura ya impulsa plugins oficiales para auditorías de accesibilidad en Flutter y seguridad en Firebase."
+    ],
+    "takeaway": "Quédate con esto: dividir el trabajo en agentes especializados con instrucciones cortas da mejores resultados que un prompt gigante.",
+    "source_name": "Google Antigravity Blog",
+    "source_url": "https://antigravity.google/blog/introducing-custom-agents",
+    "published_at": "2026-08-12",
+    "tags": ["antigravity", "agentes", "desarrollo", "ia"]
+  },
+  {
+    "id": "deepmind-securing-future-ai-agents",
+    "canonical_url": "https://deepmind.google/discover/blog/securing-the-future-of-ai-agents",
+    "category": "ia",
+    "category_label": "IA",
+    "headline": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
+    "summary_beats": [
+      "Google DeepMind presentó su AI Control Roadmap v0.1, un marco de defensa en profundidad para agentes de IA cada vez más capaces.",
+      "Plantea tratar a los agentes potentes con cautela conservadora, igual que los sistemas corporativos previenen errores o riesgos internos.",
+      "Introduce la taxonomía de amenazas TRAIT&R, inspirada en MITRE ATT&CK, para catalogar fallos y conductas peligrosas.",
+      "Propone capas técnicas como sandboxing y supervisores de doble control capaces de frenar acciones irreversibles en tiempo real."
+    ],
+    "takeaway": "Quédate con esto: la seguridad en agentes no depende solo del modelo, sino de límites claros, aislamiento y supervisión activa.",
+    "source_name": "Google DeepMind",
+    "source_url": "https://deepmind.google/discover/blog/securing-the-future-of-ai-agents/",
+    "published_at": "2026-06-18",
+    "tags": ["deepmind", "seguridad-ia", "agentes", "ia"]
+  },
+  {
+    "id": "farnam-street-habitos-y-ambiciones",
+    "canonical_url": "https://fs.blog/habits-match-ambitions",
+    "category": "desarrollo",
+    "category_label": "Desarrollo personal",
+    "headline": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
+    "summary_beats": [
+      "Farnam Street recuerda una regla práctica: lo que realmente predice tu futuro son tus rutinas diarias, no tus metas declaradas.",
+      "Los grandes resultados rara vez nacen de un golpe de suerte, sino de docenas de acciones pequeñas acumuladas en la misma dirección.",
+      "También propone una técnica para desacuerdos: asumir que la otra persona tiene información valiosa antes de intentar convencerla.",
+      "Alinear conducta y criterio diario convierte la mejora personal en un proceso sostenible y menos dependiente de la fuerza de voluntad."
+    ],
+    "takeaway": "Quédate con esto: revisa tu agenda de esta semana y comprueba si refleja de verdad el objetivo que dices perseguir.",
+    "source_name": "Farnam Street",
+    "source_url": "https://fs.blog/habits-match-ambitions/",
+    "published_at": "2026-05-10",
+    "tags": ["modelos-mentales", "decisiones", "habitos", "desarrollo"]
+  },
+  {
+    "id": "xataka-crisis-suministro-memoria-dram",
+    "canonical_url": "https://www.xataka.com/componentes/gran-crisis-suministro-nuestro-tiempo-no-petroleo-memoria-dram-horizonte-no-alentador",
+    "category": "tecnologia",
+    "category_label": "Tecnología",
+    "headline": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+    "summary_beats": [
+      "La fabricación prioritaria de memoria HBM para servidores de inteligencia artificial ha desencadenado una escasez global de memoria DRAM.",
+      "Alrededor del 90% de la producción mundial se concentra en tres fabricantes: Samsung, SK Hynix y Micron.",
+      "Al redirigir obleas hacia chips más rentables para centros de datos, sube el precio de la RAM para móviles y ordenadores.",
+      "El cuello de botella muestra hasta qué punto la infraestructura física de semiconductores marca el ritmo real del sector tecnológico."
+    ],
+    "takeaway": "Quédate con esto: la memoria se ha convertido en el recurso estratégico silencioso que explica la subida de precios en dispositivos.",
+    "source_name": "Xataka",
+    "source_url": "https://www.xataka.com/componentes/gran-crisis-suministro-nuestro-tiempo-no-petroleo-memoria-dram-horizonte-no-alentador",
+    "published_at": "2026-04-20",
+    "tags": ["semiconductores", "dram", "hardware", "tecnologia"]
+  },
+  {
+    "id": "xataka-baterias-almacenamiento-minimo-historico",
+    "canonical_url": "https://www.xataka.com/energia/ultima-pieza-puzzle-renovable-ya-encaja-precio-baterias-almacenamiento-ha-llegado-a-su-minimo",
+    "category": "tecnologia",
+    "category_label": "Tecnología",
+    "headline": "Las baterías de red tocan mínimo histórico y destraban las renovables",
+    "summary_beats": [
+      "El coste del almacenamiento eléctrico con baterías cayó un 27% interanual hasta los 78 dólares por MWh según datos de BloombergNEF.",
+      "Este desplome derriba el gran obstáculo económico de la energía solar y eólica: guardar electricidad cuando sobra para usarla de noche.",
+      "Con baterías más baratas, las redes eléctricas pueden estabilizar precios y reducir el desperdicio en horas de máxima generación.",
+      "Al mismo tiempo, el auge acelera la carrera industrial y geopolítica por asegurar cadenas de suministro de materiales críticos."
+    ],
+    "takeaway": "Quédate con esto: el abaratamiento de las baterías convierte a las renovables en una fuente gestionable a gran escala.",
+    "source_name": "Xataka",
+    "source_url": "https://www.xataka.com/energia/ultima-pieza-puzzle-renovable-ya-encaja-precio-baterias-almacenamiento-ha-llegado-a-su-minimo",
+    "published_at": "2026-02-20",
+    "tags": ["baterias", "energia", "renovables", "tecnologia"]
+  },
+  {
+    "id": "google-gemini-3-deep-think",
+    "canonical_url": "https://blog.google/technology/ai/gemini-3",
+    "category": "ia",
+    "category_label": "IA",
+    "headline": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
+    "summary_beats": [
+      "Google presentó Gemini 3 como su nueva familia insignia multimodal y agéntica basada en una arquitectura dispersa Mixture-of-Experts.",
+      "Incorpora el modo Deep Think para descomponer paso a paso problemas complejos de ciencia, ingeniería y matemáticas.",
+      "Su API permite ajustar el nivel de pensamiento por tarea, equilibrando velocidad de respuesta y profundidad analítica.",
+      "Está diseñado para transformar indicaciones en planes ejecutables capaces de construir y probar proyectos completos."
+    ],
+    "takeaway": "Quédate con esto: ajustar cuánto tiempo piensa un modelo según la dificultad de la tarea optimiza calidad y latencia.",
+    "source_name": "Google Blog",
+    "source_url": "https://blog.google/technology/ai/gemini-3/",
+    "published_at": "2025-11-18",
+    "tags": ["gemini", "google-ai", "razonamiento", "ia"]
+  },
+  {
+    "id": "harvard-caminar-3000-5000-pasos-alzheimer",
+    "canonical_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers",
+    "category": "salud",
+    "category_label": "Salud",
+    "headline": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+    "summary_beats": [
+      "Un estudio de Harvard y Mass General Brigham publicado en Nature Medicine siguió a 296 adultos mayores durante casi nueve años.",
+      "Quienes caminaban entre 3.000 y 5.000 pasos diarios retrasaron el deterioro cognitivo una media de tres años frente a personas sedentarias.",
+      "Alcanzar entre 5.000 y 7.500 pasos diarios se asoció con un retraso de hasta siete años y menor acumulación de proteína tau.",
+      "El hallazgo demuestra que no hace falta obsesionarse con 10.000 pasos: incluso aumentos modestos protegen el cerebro."
+    ],
+    "takeaway": "Quédate con esto: añadir una caminata corta de 20 a 30 minutos al día ya aporta una defensa real para tu salud cerebral.",
+    "source_name": "Harvard Gazette",
+    "source_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers/",
+    "published_at": "2025-11-03",
+    "tags": ["ejercicio", "cerebro", "longevidad", "salud"]
+  },
+  {
+    "id": "cal-newport-great-lock-in-enfoque",
+    "canonical_url": "https://calnewport.com/the-great-lock-in-of-2025",
+    "category": "habitos",
+    "category_label": "Hábitos",
+    "headline": "Por qué cerrar el año enfocado supera a los propósitos de enero",
+    "summary_beats": [
+      "Cal Newport analiza la tendencia de dedicar los últimos cuatro meses del año a un bloque serio de enfoque sin distracciones.",
+      "En lugar de aplazar los cambios hasta enero, quienes se comprometen antes aprovechan la inercia real de su calendario actual.",
+      "Newport interpreta este movimiento como una reacción saludable frente a la fatiga digital y la pérdida de control ante las pantallas.",
+      "Fijar un horizonte acotado de pocas semanas reduce la fricción mental y hace más fácil proteger tiempo de trabajo profundo."
+    ],
+    "takeaway": "Quédate con esto: no esperes a una fecha simbólica; elige hoy un bloque de 30 días para proteger una sola prioridad.",
+    "source_name": "Cal Newport — Study Hacks",
+    "source_url": "https://calnewport.com/the-great-lock-in-of-2025/",
+    "published_at": "2025-09-29",
+    "tags": ["enfoque", "trabajo-profundo", "productividad", "habitos"]
+  },
+  {
+    "id": "ness-labs-pequenos-experimentos-habitos",
+    "canonical_url": "https://nesslabs.com/2025/05/how-to-come-up-with-tiny-experiments",
+    "category": "habitos",
+    "category_label": "Hábitos",
+    "headline": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
+    "summary_beats": [
+      "Ness Labs propone sustituir los cambios radicales de rutina por pequeños experimentos acotados en el tiempo y de bajo riesgo.",
+      "En vez de prometerse un hábito para siempre, defines una acción concreta y la pruebas durante un periodo breve como hipótesis.",
+      "Este enfoque elimina la culpa si algo no funciona: cada prueba te da datos reales sobre qué encaja con tu energía y horarios.",
+      "La curiosidad mantiene la motivación mucho más estable que la autoexigencia rígida o las metas perfeccionistas."
+    ],
+    "takeaway": "Quédate con esto: convierte tu próximo hábito en una prueba de 7 días sin presión y ajusta según lo que observes.",
+    "source_name": "Ness Labs",
+    "source_url": "https://nesslabs.com/2025/05/how-to-come-up-with-tiny-experiments",
+    "published_at": "2025-05-29",
+    "tags": ["experimentos", "curiosidad", "rutinas", "habitos"]
+  }
+]

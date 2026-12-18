@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Swipe — Service Worker (PWA Offline Shell + Network-First Feed)
+   ========================================================================== */
+
+const SHELL_CACHE = 'swipe-shell-v1';
+const DATA_CACHE = 'swipe-data-v1';
+
+const SHELL_ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './css/tokens.css',
+  './css/styles.css',
+  './js/utils.js',
+  './js/algorithm.js',
+  './js/voice.js',
+  './js/videoPlayer.js',
+  './js/services/plans.js',
+  './js/services/authService.js',
+  './js/services/storageAdapter.js',
+  './js/app.js',
+  './assets/icons/swipe-icon.svg',
+  './assets/icons/favicon-32.png',
+  './assets/icons/apple-touch-icon.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './data/seed-items.json'
+];
+
+const DATA_ASSETS = [
+  './data/feed.json',
+  './config/public-config.json'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const shellCache = await caches.open(SHELL_CACHE);
+      await Promise.allSettled(
+        SHELL_ASSETS.map((asset) => shellCache.add(new Request(asset, { cache: 'reload' })))
+      );
+
+      const dataCache = await caches.open(DATA_CACHE);
+      await Promise.allSettled(
+        DATA_ASSETS.map((asset) => dataCache.add(new Request(asset, { cache: 'reload' })))
+      );
+
+      await self.skipWaiting();
+    })()
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key !== SHELL_CACHE && key !== DATA_CACHE)
+          .map((key) => caches.delete(key))
+      );
+      await self.clients.claim();
+    })()
+  );
+});
+
+async function networkFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch (_err) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    if (request.mode === 'navigate') {
+      const fallback = await caches.match('./index.html');
+      if (fallback) return fallback;
+    }
+    throw _err;
+  }
+}
+
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+
+  const networkPromise = fetch(request)
+    .then((response) => {
+      if (response && response.ok) {
+        cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    return cached;
+  }
+
+  const fresh = await networkPromise;
+  if (fresh) return fresh;
+
+  return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  const pathname = url.pathname;
+
+  // Network-first for live feed data and public config (fallback to cache offline)
+  if (pathname.endsWith('/data/feed.json') || pathname.endsWith('/config/public-config.json')) {
+    event.respondWith(networkFirst(request, DATA_CACHE));
+    return;
+  }
+
+  // Navigation requests: network-first with cached index.html fallback
+  if (request.mode === 'navigate') {
+    event.respondWith(networkFirst(request, SHELL_CACHE));
+    return;
+  }
+
+  // Static shell, scripts, styles, icons and seed fallback
+  event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));
+});

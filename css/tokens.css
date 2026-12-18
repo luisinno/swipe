@@ -1,0 +1,668 @@
+/* ==========================================================================
+   Swipe — Design Tokens, Category Themes & Short-Video Motion Keyframes
+   Editorial-Tech Dark System · Mobile (360–430px) & Desktop (1024–1920px+)
+   ========================================================================== */
+
+:root {
+  /* ------------------------------------------------------------------------
+     1. Core Dark Palette (High-Contrast Editorial Obsidian)
+     ------------------------------------------------------------------------ */
+  color-scheme: dark;
+
+  --bg-canvas: #07090f;
+  --bg-surface: #0d111c;
+  --bg-elevated: #131a2b;
+  --bg-elevated-hover: #1a2338;
+  --bg-panel: rgba(13, 17, 28, 0.86);
+  --bg-glass: rgba(15, 22, 38, 0.62);
+  --bg-glass-strong: rgba(9, 13, 23, 0.84);
+  --bg-chip: rgba(255, 255, 255, 0.08);
+  --bg-chip-hover: rgba(255, 255, 255, 0.14);
+
+  /* Card legibility scrims (guarantees WCAG AA/AAA over animated backdrops) */
+  --scrim-top: linear-gradient(
+    180deg,
+    rgba(7, 9, 15, 0.84) 0%,
+    rgba(7, 9, 15, 0.34) 55%,
+    rgba(7, 9, 15, 0) 100%
+  );
+  --scrim-bottom: linear-gradient(
+    0deg,
+    rgba(7, 9, 15, 0.94) 0%,
+    rgba(7, 9, 15, 0.72) 45%,
+    rgba(7, 9, 15, 0.14) 82%,
+    rgba(7, 9, 15, 0) 100%
+  );
+
+  /* Text / Ink hierarchy */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-inverse: #07090f;
+
+  /* Borders & Hairlines */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+  --border-focus: #38bdf8;
+
+  /* Brand Identity — Swipe Electric Accent */
+  --brand-primary: #38bdf8;
+  --brand-secondary: #6366f1;
+  --brand-tertiary: #8b5cf6;
+  --brand-cyan: #22d3ee;
+  --brand-gradient: linear-gradient(135deg, #22d3ee 0%, #3b82f6 52%, #8b5cf6 100%);
+  --brand-glow: rgba(56, 189, 248, 0.32);
+
+  /* Semantic / Interactive States */
+  --state-success: #34d399;
+  --state-warning: #fbbf24;
+  --state-danger: #fb7185;
+  --state-info: #38bdf8;
+  --state-like: #fb7185;
+  --state-dislike: #94a3b8;
+  --state-save: #fbbf24;
+
+  /* ------------------------------------------------------------------------
+     2. Category Color Palette (6 Categories, WCAG AAA on Dark Surfaces)
+     ------------------------------------------------------------------------ */
+  /* IA — Inteligencia Artificial (Electric Violet + Cyan) */
+  --cat-ia-accent: #a78bfa;
+  --cat-ia-accent-2: #22d3ee;
+  --cat-ia-soft: rgba(167, 139, 250, 0.16);
+  --cat-ia-border: rgba(167, 139, 250, 0.38);
+  --cat-ia-glow: rgba(139, 92, 246, 0.36);
+  --cat-ia-bg: linear-gradient(155deg, #0b0720 0%, #17103b 48%, #07192d 100%);
+
+  /* Tecnología (Cyber Sky + Cobalt) */
+  --cat-tecnologia-accent: #38bdf8;
+  --cat-tecnologia-accent-2: #3b82f6;
+  --cat-tecnologia-soft: rgba(56, 189, 248, 0.16);
+  --cat-tecnologia-border: rgba(56, 189, 248, 0.38);
+  --cat-tecnologia-glow: rgba(14, 165, 233, 0.34);
+  --cat-tecnologia-bg: linear-gradient(155deg, #05111f 0%, #0b223b 48%, #091327 100%);
+
+  /* Salud (Vital Emerald + Mint Teal) */
+  --cat-salud-accent: #34d399;
+  --cat-salud-accent-2: #2dd4bf;
+  --cat-salud-soft: rgba(52, 211, 153, 0.16);
+  --cat-salud-border: rgba(52, 211, 153, 0.38);
+  --cat-salud-glow: rgba(16, 185, 129, 0.32);
+  --cat-salud-bg: linear-gradient(155deg, #051614 0%, #0a2a24 48%, #071a1f 100%);
+
+  /* Hábitos (Warm Amber + Tangerine) */
+  --cat-habitos-accent: #fb923c;
+  --cat-habitos-accent-2: #fbbf24;
+  --cat-habitos-soft: rgba(251, 146, 60, 0.16);
+  --cat-habitos-border: rgba(251, 146, 60, 0.38);
+  --cat-habitos-glow: rgba(245, 158, 11, 0.32);
+  --cat-habitos-bg: linear-gradient(155deg, #170f06 0%, #2b1b0a 48%, #180e0e 100%);
+
+  /* Desarrollo personal (Editorial Rose + Orchid) */
+  --cat-desarrollo-accent: #fb7185;
+  --cat-desarrollo-accent-2: #e879f9;
+  --cat-desarrollo-soft: rgba(251, 113, 133, 0.16);
+  --cat-desarrollo-border: rgba(251, 113, 133, 0.38);
+  --cat-desarrollo-glow: rgba(244, 63, 94, 0.32);
+  --cat-desarrollo-bg: linear-gradient(155deg, #180814 0%, #2d1025 48%, #140b22 100%);
+
+  /* Estudios (Luminous Academic Gold + Fresh Lime) */
+  --cat-estudios-accent: #facc15;
+  --cat-estudios-accent-2: #a3e635;
+  --cat-estudios-soft: rgba(250, 204, 21, 0.15);
+  --cat-estudios-border: rgba(250, 204, 21, 0.38);
+  --cat-estudios-glow: rgba(234, 179, 8, 0.30);
+  --cat-estudios-bg: linear-gradient(155deg, #0d1408 0%, #1c260f 48%, #0a1420 100%);
+
+  /* Default active card variables (overridden by [data-category] or .cat-*) */
+  --card-accent: var(--brand-primary);
+  --card-accent-2: var(--brand-tertiary);
+  --card-soft: rgba(56, 189, 248, 0.16);
+  --card-border: rgba(56, 189, 248, 0.34);
+  --card-glow: var(--brand-glow);
+  --card-bg: linear-gradient(155deg, #0a0e1a 0%, #111931 50%, #07090f 100%);
+  --card-orb-1: rgba(56, 189, 248, 0.28);
+  --card-orb-2: rgba(139, 92, 246, 0.24);
+  --card-wave: rgba(56, 189, 248, 0.16);
+  --card-particle: rgba(248, 250, 252, 0.34);
+  --card-anim-speed: 14s;
+
+  /* ------------------------------------------------------------------------
+     3. Fluid Typography (clamp() tuned for Mobile 360px & Desktop 1920px)
+     ------------------------------------------------------------------------ */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont,
+    'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+
+  --text-micro: clamp(0.6875rem, 0.66rem + 0.12vw, 0.75rem);      /* 11–12px */
+  --text-xs: clamp(0.75rem, 0.72rem + 0.14vw, 0.8125rem);         /* 12–13px */
+  --text-sm: clamp(0.8125rem, 0.78rem + 0.18vw, 0.9375rem);       /* 13–15px */
+  --text-base: clamp(0.9375rem, 0.90rem + 0.20vw, 1.0625rem);     /* 15–17px */
+  --text-lg: clamp(1.0625rem, 1.00rem + 0.30vw, 1.25rem);         /* 17–20px */
+  --text-beat: clamp(1.0625rem, 0.98rem + 0.42vw, 1.3125rem);     /* 17–21px */
+  --text-headline: clamp(1.45rem, 1.22rem + 0.95vw, 1.95rem);     /* 23–31px */
+  --text-brand: clamp(1.25rem, 1.16rem + 0.35vw, 1.5rem);         /* 20–24px */
+
+  --leading-tight: 1.12;
+  --leading-snug: 1.26;
+  --leading-normal: 1.46;
+  --leading-relaxed: 1.6;
+
+  --tracking-tighter: -0.03em;
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.06em;
+  --tracking-wider: 0.1em;
+
+  /* ------------------------------------------------------------------------
+     4. Spacing, Radii, Shadows & Elevation
+     ------------------------------------------------------------------------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-card-desktop: 26px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.62);
+  --shadow-card-desktop: 0 24px 72px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+  --shadow-glow: 0 0 28px var(--card-glow);
+
+  --blur-sm: blur(10px);
+  --blur-md: blur(18px);
+  --blur-lg: blur(28px);
+
+  /* ------------------------------------------------------------------------
+     5. Safe Areas, Layout Dimensions & Z-Index Stack
+     ------------------------------------------------------------------------ */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Mobile layout metrics (360px–430px) */
+  --mobile-nav-height: 62px;
+  --mobile-nav-total: calc(var(--mobile-nav-height) + var(--safe-bottom));
+  --action-rail-width: 56px;
+  --touch-target: 44px;
+
+  /* Desktop layout metrics (1024px–1920px+) */
+  --sidebar-width: 248px;
+  --desktop-gutter: 24px;
+  --stage-height-desktop: min(calc(100dvh - 40px), 860px);
+  --stage-width-desktop: min(calc(var(--stage-height-desktop) * 9 / 16), 460px);
+
+  /* Z-index layers */
+  --z-base: 0;
+  --z-card-bg: 1;
+  --z-card-fx: 2;
+  --z-card-scrim: 3;
+  --z-card-content: 10;
+  --z-card-controls: 20;
+  --z-progress: 30;
+  --z-nav: 40;
+  --z-sheet: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  /* ------------------------------------------------------------------------
+     6. Motion Curves & Durations
+     ------------------------------------------------------------------------ */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-soft: cubic-bezier(0.45, 0, 0.55, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --dur-instant: 120ms;
+  --dur-fast: 200ms;
+  --dur-med: 340ms;
+  --dur-slow: 560ms;
+  --beat-duration: 3800ms;
+}
+
+/* ==========================================================================
+   Category Context Mapping (Use either data-category="..." or .cat-*)
+   ========================================================================== */
+
+[data-category="ia"],
+.cat-ia {
+  --card-accent: var(--cat-ia-accent);
+  --card-accent-2: var(--cat-ia-accent-2);
+  --card-soft: var(--cat-ia-soft);
+  --card-border: var(--cat-ia-border);
+  --card-glow: var(--cat-ia-glow);
+  --card-bg: var(--cat-ia-bg);
+  --card-orb-1: rgba(139, 92, 246, 0.38);
+  --card-orb-2: rgba(34, 211, 238, 0.28);
+  --card-wave: rgba(167, 139, 250, 0.22);
+  --card-particle: rgba(196, 181, 253, 0.45);
+  --card-anim-speed: 12s;
+}
+
+[data-category="tecnologia"],
+.cat-tecnologia {
+  --card-accent: var(--cat-tecnologia-accent);
+  --card-accent-2: var(--cat-tecnologia-accent-2);
+  --card-soft: var(--cat-tecnologia-soft);
+  --card-border: var(--cat-tecnologia-border);
+  --card-glow: var(--cat-tecnologia-glow);
+  --card-bg: var(--cat-tecnologia-bg);
+  --card-orb-1: rgba(56, 189, 248, 0.34);
+  --card-orb-2: rgba(59, 130, 246, 0.26);
+  --card-wave: rgba(56, 189, 248, 0.20);
+  --card-particle: rgba(125, 211, 252, 0.42);
+  --card-anim-speed: 14s;
+}
+
+[data-category="salud"],
+.cat-salud {
+  --card-accent: var(--cat-salud-accent);
+  --card-accent-2: var(--cat-salud-accent-2);
+  --card-soft: var(--cat-salud-soft);
+  --card-border: var(--cat-salud-border);
+  --card-glow: var(--cat-salud-glow);
+  --card-bg: var(--cat-salud-bg);
+  --card-orb-1: rgba(52, 211, 153, 0.32);
+  --card-orb-2: rgba(45, 212, 191, 0.24);
+  --card-wave: rgba(52, 211, 153, 0.18);
+  --card-particle: rgba(167, 243, 208, 0.38);
+  --card-anim-speed: 18s;
+}
+
+[data-category="habitos"],
+.cat-habitos {
+  --card-accent: var(--cat-habitos-accent);
+  --card-accent-2: var(--cat-habitos-accent-2);
+  --card-soft: var(--cat-habitos-soft);
+  --card-border: var(--cat-habitos-border);
+  --card-glow: var(--cat-habitos-glow);
+  --card-bg: var(--cat-habitos-bg);
+  --card-orb-1: rgba(251, 146, 60, 0.34);
+  --card-orb-2: rgba(251, 191, 36, 0.24);
+  --card-wave: rgba(251, 146, 60, 0.20);
+  --card-particle: rgba(253, 186, 116, 0.42);
+  --card-anim-speed: 15s;
+}
+
+[data-category="desarrollo"],
+.cat-desarrollo {
+  --card-accent: var(--cat-desarrollo-accent);
+  --card-accent-2: var(--cat-desarrollo-accent-2);
+  --card-soft: var(--cat-desarrollo-soft);
+  --card-border: var(--cat-desarrollo-border);
+  --card-glow: var(--cat-desarrollo-glow);
+  --card-bg: var(--cat-desarrollo-bg);
+  --card-orb-1: rgba(251, 113, 133, 0.34);
+  --card-orb-2: rgba(232, 121, 249, 0.25);
+  --card-wave: rgba(251, 113, 133, 0.19);
+  --card-particle: rgba(253, 164, 175, 0.42);
+  --card-anim-speed: 16s;
+}
+
+[data-category="estudios"],
+.cat-estudios {
+  --card-accent: var(--cat-estudios-accent);
+  --card-accent-2: var(--cat-estudios-accent-2);
+  --card-soft: var(--cat-estudios-soft);
+  --card-border: var(--cat-estudios-border);
+  --card-glow: var(--cat-estudios-glow);
+  --card-bg: var(--cat-estudios-bg);
+  --card-orb-1: rgba(250, 204, 21, 0.28);
+  --card-orb-2: rgba(163, 230, 53, 0.22);
+  --card-wave: rgba(250, 204, 21, 0.18);
+  --card-particle: rgba(254, 240, 138, 0.40);
+  --card-anim-speed: 15s;
+}
+
+/* ==========================================================================
+   Short-Video Animated Backdrop Primitives (Ready-to-use Classes)
+   ========================================================================== */
+
+.video-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-card-bg);
+  overflow: hidden;
+  background: var(--card-bg);
+  pointer-events: none;
+  isolation: isolate;
+}
+
+/* Animated dual-orb gradient mesh */
+.video-backdrop::before,
+.video-backdrop::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: blur(54px);
+}
+
+.video-backdrop::before {
+  width: 78%;
+  aspect-ratio: 1;
+  top: -16%;
+  left: -18%;
+  background: radial-gradient(circle, var(--card-orb-1) 0%, transparent 68%);
+  animation: swipe-orb-drift-a var(--card-anim-speed) var(--ease-in-out-soft) infinite alternate;
+}
+
+.video-backdrop::after {
+  width: 82%;
+  aspect-ratio: 1;
+  right: -24%;
+  bottom: 8%;
+  background: radial-gradient(circle, var(--card-orb-2) 0%, transparent 70%);
+  animation: swipe-orb-drift-b calc(var(--card-anim-speed) * 1.25) var(--ease-in-out-soft) infinite alternate;
+}
+
+/* Soft kinetic wave ribbon */
+.video-backdrop__wave {
+  position: absolute;
+  inset: -20% -30%;
+  z-index: var(--z-card-fx);
+  pointer-events: none;
+  opacity: 0.72;
+  background:
+    radial-gradient(60% 24% at 50% 34%, var(--card-wave) 0%, transparent 72%),
+    radial-gradient(54% 20% at 35% 66%, var(--card-orb-2) 0%, transparent 75%);
+  animation: swipe-wave-flow calc(var(--card-anim-speed) * 0.9) var(--ease-in-out-soft) infinite alternate;
+  will-change: transform;
+}
+
+/* Subtle upward floating particles / micro-grid texture */
+.video-backdrop__particles {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-card-fx);
+  pointer-events: none;
+  opacity: 0.42;
+  background-image:
+    radial-gradient(1.5px 1.5px at 18% 78%, var(--card-particle) 90%, transparent 100%),
+    radial-gradient(2px 2px at 74% 62%, var(--card-particle) 90%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 42% 38%, var(--card-particle) 90%, transparent 100%),
+    radial-gradient(2.2px 2.2px at 84% 24%, var(--card-particle) 90%, transparent 100%),
+    radial-gradient(1.4px 1.4px at 26% 20%, var(--card-particle) 90%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 62% 86%, var(--card-particle) 90%, transparent 100%);
+  background-size: 100% 100%;
+  animation: swipe-particles-rise 11s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Category-specific ambient motion signatures */
+[data-category="tecnologia"] .video-backdrop__wave,
+.cat-tecnologia .video-backdrop__wave {
+  background:
+    repeating-linear-gradient(
+      -28deg,
+      transparent 0px,
+      transparent 38px,
+      rgba(56, 189, 248, 0.045) 39px,
+      transparent 40px
+    ),
+    radial-gradient(65% 26% at 52% 30%, var(--card-wave) 0%, transparent 72%);
+  animation: swipe-scan-sweep 13s var(--ease-in-out-soft) infinite alternate;
+}
+
+[data-category="salud"] .video-backdrop__wave,
+.cat-salud .video-backdrop__wave {
+  background:
+    radial-gradient(circle at 50% 42%, transparent 24%, var(--card-wave) 38%, transparent 56%);
+  animation: swipe-breathe 9s var(--ease-in-out-soft) infinite;
+}
+
+[data-category="habitos"] .video-backdrop__wave,
+.cat-habitos .video-backdrop__wave {
+  background:
+    radial-gradient(70% 22% at 50% 72%, var(--card-wave) 0%, transparent 72%),
+    radial-gradient(55% 18% at 62% 28%, var(--card-orb-2) 0%, transparent 74%);
+  animation: swipe-wave-flow 10s var(--ease-in-out-soft) infinite alternate;
+}
+
+[data-category="estudios"] .video-backdrop__wave,
+.cat-estudios .video-backdrop__wave {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.08) 1px, transparent 1px),
+    radial-gradient(64% 26% at 48% 36%, var(--card-wave) 0%, transparent 72%);
+  background-size: 28px 28px, 100% 100%;
+}
+
+/* Pause synchronization: freeze all video motion when a card is paused */
+.is-paused .video-backdrop::before,
+.is-paused .video-backdrop::after,
+.is-paused .video-backdrop__wave,
+.is-paused .video-backdrop__particles,
+.is-paused .progress-segment__fill,
+[data-paused="true"] .video-backdrop::before,
+[data-paused="true"] .video-backdrop::after,
+[data-paused="true"] .video-backdrop__wave,
+[data-paused="true"] .video-backdrop__particles,
+[data-paused="true"] .progress-segment__fill {
+  animation-play-state: paused !important;
+}
+
+/* ==========================================================================
+   Keyframes — Short-Video Motion, Subtitles, Progress & Micro-interactions
+   ========================================================================== */
+
+@keyframes swipe-orb-drift-a {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(12%, 10%, 0) scale(1.14);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(4%, 18%, 0) scale(1.04);
+    opacity: 0.82;
+  }
+}
+
+@keyframes swipe-orb-drift-b {
+  0% {
+    transform: translate3d(6%, 4%, 0) scale(1.02);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-12%, -10%, 0) scale(1.18);
+    opacity: 0.94;
+  }
+  100% {
+    transform: translate3d(-4%, -16%, 0) scale(0.98);
+    opacity: 0.78;
+  }
+}
+
+@keyframes swipe-wave-flow {
+  0% {
+    transform: translate3d(-4%, 2%, 0) rotate(-3deg) scale(1);
+  }
+  100% {
+    transform: translate3d(5%, -4%, 0) rotate(3deg) scale(1.08);
+  }
+}
+
+@keyframes swipe-scan-sweep {
+  0% {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+    opacity: 0.58;
+  }
+  100% {
+    transform: translate3d(6%, 5%, 0) scale(1.05);
+    opacity: 0.86;
+  }
+}
+
+@keyframes swipe-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes swipe-particles-rise {
+  0% {
+    transform: translate3d(0, 26px, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.44;
+  }
+  85% {
+    opacity: 0.44;
+  }
+  100% {
+    transform: translate3d(0, -42px, 0);
+    opacity: 0;
+  }
+}
+
+/* Reels / Stories top segmented progress bar fill */
+@keyframes swipe-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Kinetic beat / subtitle entrance */
+@keyframes swipe-beat-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.985);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes swipe-beat-exit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* Final "Quédate con esto" highlight reveal */
+@keyframes swipe-takeaway-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+    box-shadow: 0 0 0 0 var(--card-glow);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.005);
+    box-shadow: 0 0 28px 0 var(--card-glow);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  }
+}
+
+/* First-visit subtle swipe-up affordance */
+@keyframes swipe-hint-bounce {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+    opacity: 1;
+  }
+}
+
+/* Center tap play/pause visual pulse */
+@keyframes swipe-tap-feedback {
+  0% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+/* Tactile pop for like / save actions */
+@keyframes swipe-action-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.26);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Lightweight loading skeleton shimmer */
+@keyframes swipe-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* ==========================================================================
+   Accessibility — Reduced Motion Safeguard
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .video-backdrop::before,
+  .video-backdrop::after,
+  .video-backdrop__wave,
+  .video-backdrop__particles {
+    animation: none !important;
+  }
+
+  * {
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,73 @@
+name: Swipe Daily Digest
+
+on:
+  schedule:
+    # Se ejecuta automáticamente todos los días a las 06:30 UTC
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Ejecutar en modo prueba sin red ni escritura (--dry-run)'
+        required: false
+        default: false
+        type: boolean
+      max_new:
+        description: 'Máximo de noticias nuevas a resumir en esta ejecución'
+        required: false
+        default: '12'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: swipe-daily-digest
+  cancel-in-progress: false
+
+jobs:
+  update-daily-feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validar pruebas unitarias del pipeline
+        run: python -m unittest pipeline/test_pipeline.py
+
+      - name: Descargar fuentes RSS/Atom y resumir con Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_MAX_NEW: ${{ inputs.max_new || '12' }}
+        run: |
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            python pipeline/fetch_and_summarize.py --dry-run
+          else
+            python pipeline/fetch_and_summarize.py --max-new "$INPUT_MAX_NEW"
+          fi
+
+      - name: Guardar cambios en data/feed.json si hay nuevas noticias
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if [ -n "$(git status --porcelain data/feed.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/feed.json
+            git commit -m "chore(feed): actualizar resumen diario de Swipe"
+            git pull --rebase --autostash origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          else
+            echo "No hay cambios nuevos en data/feed.json; se omite el commit."
+          fi
