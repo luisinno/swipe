@@ -1,7 +1,89 @@
 {
-  "updated_at": "2026-12-18T21:58:55Z",
-  "item_count": 15,
+  "updated_at": "2026-12-19T11:48:42Z",
+  "item_count": 30,
   "items": [
+    {
+      "id": "google-research-mathematical-proof-gemini",
+      "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
+      "title_hash": "44aa1f707cd135e117da19a56f878e6d",
+      "category": "ia",
+      "category_label": "IA",
+      "headline": "Google Research usa Gemini para descubrir demostraciones matemáticas",
+      "summary_beats": [
+        "El equipo Cogentic de Google Research publicó nuevos avances en el uso de Gemini para descubrir demostraciones matemáticas.",
+        "En lugar de limitarse a resumir teoría existente, el sistema explora pasos lógicos formales para resolver problemas complejos.",
+        "Verificar cada paso reduce alucinaciones y convierte a la IA en un asistente fiable para investigación de frontera.",
+        "Estas técnicas de razonamiento verificable se trasladan luego a ingeniería de software y validación de sistemas críticos."
+      ],
+      "takeaway": "Quédate con esto: combinar modelos de lenguaje con verificación formal convierte a la IA en una herramienta científica rigurosa.",
+      "source_name": "Google Research Blog",
+      "source_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "gemini",
+        "google-research",
+        "matematicas",
+        "ia"
+      ],
+      "image_query": "mathematics blackboard equations",
+      "image_alt": "Pizarra cubierta de fórmulas y ecuaciones matemáticas escritas con tiza",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Blackboard_bold_on_a_blackboard.jpg/960px-Blackboard_bold_on_a_blackboard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Blackboard_bold_on_a_blackboard.jpg/330px-Blackboard_bold_on_a_blackboard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Pizarra cubierta de fórmulas y ecuaciones matemáticas escritas con tiza",
+        "credit": "Jacob Rus · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Blackboard_bold_on_a_blackboard.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "ars-state-department-cybersecurity-2026",
+      "canonical_url": "https://arstechnica.com/gadgets/2026/12/state-department-takes-systems-offline-amid-cybersecurity-investigation",
+      "title_hash": "24413eef3c1084a9f8fb6247cb6b29d3",
+      "category": "tecnologia",
+      "category_label": "Tecnología",
+      "headline": "El Departamento de Estado de EE. UU. desconecta sistemas por ciberataque",
+      "summary_beats": [
+        "El Departamento de Estado estadounidense desconectó varios sistemas informáticos tras detectar un posible incidente de seguridad.",
+        "El equipo de respuesta a incidentes cibernéticos mantiene los equipos fuera de línea como medida preventiva durante la auditoría.",
+        "El suceso llega en medio de una ola de intrusiones contra agencias públicas mediante vulnerabilidades críticas en software.",
+        "El caso subraya por qué aislar rápido redes afectadas y parchar vulnerabilidades sigue siendo la primera línea de defensa."
+      ],
+      "takeaway": "Quédate con esto: mantener sistemas actualizados y contar con protocolos de aislamiento rápido limita el daño de cualquier brecha.",
+      "source_name": "Ars Technica",
+      "source_url": "https://arstechnica.com/gadgets/2026/12/state-department-takes-systems-offline-amid-cybersecurity-investigation/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "ciberseguridad",
+        "redes",
+        "seguridad",
+        "tecnologia"
+      ],
+      "image_query": "network cables server rack",
+      "image_alt": "Cables de red conectados a un bastidor de servidores informáticos de seguridad",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg/960px-EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg/330px-EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Cables de red conectados a un bastidor de servidores informáticos de seguridad",
+        "credit": "Federal Bureau of Investigation · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
     {
       "id": "gemini-helium-google-antigravity",
       "canonical_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
@@ -25,6 +107,32 @@
         "agentes",
         "ia"
       ],
+      "image_query": "server room data center",
+      "image_alt": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Antes",
+        "after_label": "Ahora",
+        "before_note": "Modelos pesados con mayor latencia y consumo de tokens en cada turno",
+        "after_note": "Gemini Helium ejecuta código hasta 2x más rápido con >40% menos tokens"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/139_Server_Room_01.jpg/960px-139_Server_Room_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/139_Server_Room_01.jpg/330px-139_Server_Room_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
+        "credit": "Indrajit Das · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:139_Server_Room_01.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Antes",
+          "after_label": "Ahora",
+          "before_note": "Modelos pesados con mayor latencia y consumo de tokens en cada turno",
+          "after_note": "Gemini Helium ejecuta código hasta 2x más rápido con >40% menos tokens"
+        }
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -50,7 +158,391 @@
         "vinculos",
         "desarrollo"
       ],
+      "image_query": "friends smiling outdoor sunlight",
+      "image_alt": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Iraqi_girl_smiles.jpg/960px-Iraqi_girl_smiles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Iraqi_girl_smiles.jpg/330px-Iraqi_girl_smiles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
+        "credit": "Christiaan Briggs · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Iraqi_girl_smiles.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "google-research-2026-breakthroughs",
+      "canonical_url": "https://research.google/blog/google-research-2026-asking-bold-questions-accelerating-breakthroughs",
+      "title_hash": "af14d506546301a929ef56ed543a8a98",
+      "category": "ia",
+      "category_label": "IA",
+      "headline": "Google Research repasa sus hitos de 2026 en IA científica, salud y clima",
+      "summary_beats": [
+        "Yossi Matias resumió los principales avances de Google Research en 2026 en IA agéntica, ciencia, salud y computación cuántica.",
+        "Destacan herramientas científicas como Co-Scientist y ERA, pensadas para acelerar hipótesis y descubrimiento computacional.",
+        "En impacto real, las plataformas de Earth AI mejoran modelos globales del clima y alertas tempranas frente a inundaciones.",
+        "El balance refleja un giro claro: pasar de modelos conversacionales a sistemas que resuelven problemas físicos y médicos."
+      ],
+      "takeaway": "Quédate con esto: el mayor salto de la IA actual no está en chatear mejor, sino en acelerar ciencia, salud y predicción climática.",
+      "source_name": "Google Research Blog",
+      "source_url": "https://research.google/blog/google-research-2026-asking-bold-questions-accelerating-breakthroughs/",
+      "published_at": "2026-12-15",
+      "tags": [
+        "google-research",
+        "ciencia",
+        "earth-ai",
+        "ia"
+      ],
+      "image_query": "supercomputer science laboratory",
+      "image_alt": "Laboratorio de investigación científica con equipamiento avanzado de computación",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 26,
+          "y": 38,
+          "label": "Co-Scientist y ERA",
+          "detail": "Asistentes científicos que ayudan a formular hipótesis y acelerar descubrimiento computacional."
+        },
+        {
+          "x": 54,
+          "y": 58,
+          "label": "Salud con IA",
+          "detail": "Modelos clínicos y cribados médicos desplegados a escala en entornos reales."
+        },
+        {
+          "x": 76,
+          "y": 34,
+          "label": "Earth AI",
+          "detail": "Predicción global geoespacial e hidrológica para anticipar fenómenos extremos."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/COMPUTER_ROOM_DISCHARGE.JPG/960px-COMPUTER_ROOM_DISCHARGE.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/COMPUTER_ROOM_DISCHARGE.JPG/330px-COMPUTER_ROOM_DISCHARGE.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Laboratorio de investigación científica con equipamiento avanzado de computación",
+        "credit": "Keith4048 · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:COMPUTER_ROOM_DISCHARGE.JPG",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 26,
+            "y": 38,
+            "label": "Co-Scientist y ERA",
+            "detail": "Asistentes científicos que ayudan a formular hipótesis y acelerar descubrimiento computacional."
+          },
+          {
+            "x": 54,
+            "y": 58,
+            "label": "Salud con IA",
+            "detail": "Modelos clínicos y cribados médicos desplegados a escala en entornos reales."
+          },
+          {
+            "x": 76,
+            "y": 34,
+            "label": "Earth AI",
+            "detail": "Predicción global geoespacial e hidrológica para anticipar fenómenos extremos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "sciencedaily-creatina-fuerza-adultos-45-65",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "title_hash": "477311ec44357cab574478a54d5ca238",
+      "category": "salud",
+      "category_label": "Salud",
+      "headline": "La creatina mejora fuerza y masa magra en adultos de 45 a 65 años",
+      "summary_beats": [
+        "Investigadores de Texas A&M University evaluaron un protocolo de 12 semanas con suplementación de creatina en adultos de 45 a 65 años.",
+        "Los participantes ganaron tejido magro, aumentaron su fuerza y mejoraron su composición corporal incluso sin un plan reglado de gimnasio.",
+        "A partir de la mediana edad, preservar masa muscular es clave para proteger metabolismo, movilidad e independencia futura.",
+        "Aunque no sustituye al entrenamiento de fuerza, el estudio confirma el potencial de la creatina como apoyo seguro basado en evidencia."
+      ],
+      "takeaway": "Quédate con esto: conservar músculo tras los 45 es prioridad de salud; consulta con un profesional si la creatina encaja en tu rutina.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "published_at": "2026-12-13",
+      "tags": [
+        "creatina",
+        "musculo",
+        "longevidad",
+        "salud"
+      ],
+      "image_query": "dumbbell fitness strength training",
+      "image_alt": "Mancuernas y equipamiento de entrenamiento de fuerza sobre suelo deportivo",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Sin suplemento",
+        "after_label": "12 semanas",
+        "before_note": "Tendencia natural a perder masa magra y fuerza con la edad",
+        "after_note": "Ganancia medible de tejido magro y fuerza en adultos de 45 a 65 años"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg/960px-Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg/330px-Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Mancuernas y equipamiento de entrenamiento de fuerza sobre suelo deportivo",
+        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright,_spacious_room_while_focusing_on_fitness_and_strength_training.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Sin suplemento",
+          "after_label": "12 semanas",
+          "before_note": "Tendencia natural a perder masa magra y fuerza con la edad",
+          "after_note": "Ganancia medible de tejido magro y fuerza en adultos de 45 a 65 años"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "xataka-residuos-baterias-43-por-ciento",
+      "canonical_url": "https://www.xataka.com/energia/mundo-fabrica-cada-vez-mas-baterias-tiene-problema-no-sabe-que-hacer-43-cuando-se-agotan",
+      "title_hash": "6e840c09d87f7ca1b7346ace7e86e075",
+      "category": "tecnologia",
+      "category_label": "Tecnología",
+      "headline": "El 43% de las baterías agotadas se queda sin reciclar adecuadamente",
+      "summary_beats": [
+        "El consumo global de baterías se ha más que duplicado en 15 años, impulsado por coches eléctricos y almacenamiento energético.",
+        "Según informes de la ONU, el planeta generó 15,6 millones de toneladas de residuos de baterías y el 43% no se gestionó bien.",
+        "Esa brecha industrial supone perder materiales críticos como litio y níquel valorados en unos 32.000 millones de dólares.",
+        "Sin multiplicar las plantas de reciclaje antes de 2030, el cuello de botella ambiental y económico seguirá creciendo."
+      ],
+      "takeaway": "Quédate con esto: reciclar baterías en puntos limpios recupera litio y níquel clave para que la transición energética sea circular.",
+      "source_name": "Xataka",
+      "source_url": "https://www.xataka.com/energia/mundo-fabrica-cada-vez-mas-baterias-tiene-problema-no-sabe-que-hacer-43-cuando-se-agotan",
+      "published_at": "2026-12-12",
+      "tags": [
+        "baterias",
+        "reciclaje",
+        "energia",
+        "tecnologia"
+      ],
+      "image_query": "lithium battery recycling",
+      "image_alt": "Celdas y paquetes de baterías de iones de litio preparados para reciclaje industrial",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Gestionado (57%)",
+        "after_label": "Sin reciclar (43%)",
+        "before_note": "Parte de los residuos de baterías entra en circuitos de tratamiento",
+        "after_note": "43% sin gestión adecuada: 32.000 M USD perdidos en litio y níquel"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg/960px-Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg/330px-Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Celdas y paquetes de baterías de iones de litio preparados para reciclaje industrial",
+        "credit": "Dilshan Jayakody from Maharagama, Sri Lanka · CC BY-SA 2.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Ultra_Simple_Microchip_PIC_Development_Board_(5997789111).jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Gestionado (57%)",
+          "after_label": "Sin reciclar (43%)",
+          "before_note": "Parte de los residuos de baterías entra en circuitos de tratamiento",
+          "after_note": "43% sin gestión adecuada: 32.000 M USD perdidos en litio y níquel"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "sciencedaily-melatonina-uso-prolongado-corazon",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "title_hash": "cd06073f62a7060f7ef10ff188917f8b",
+      "category": "salud",
+      "category_label": "Salud",
+      "headline": "Un estudio vincula el uso prolongado de melatonina a más riesgo cardíaco",
+      "summary_beats": [
+        "Un estudio preliminar con más de 130.000 adultos con insomnio crónico analizó el consumo continuado de suplementos de melatonina.",
+        "Quienes la tomaban durante un año o más mostraron un riesgo estimado hasta un 90% mayor de insuficiencia cardíaca y hospitalización.",
+        "Al ser un análisis observacional preliminar, no prueba causa directa, pero cuestiona la idea de que es inocua a largo plazo.",
+        "Los especialistas recomiendan reservarla para usos puntuales y tratar el insomnio crónico con higiene del sueño o terapia cognitiva."
+      ],
+      "takeaway": "Quédate con esto: que un suplemento se venda sin receta no significa que deba tomarse cada noche durante años sin control médico.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "published_at": "2026-12-06",
+      "tags": [
+        "sueno",
+        "melatonina",
+        "corazon",
+        "salud"
+      ],
+      "image_query": "stethoscope medical heart health",
+      "image_alt": "Estetoscopio médico sobre mesa clínica representando cuidado cardiovascular",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/2023_Stetoskop.jpg/960px-2023_Stetoskop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/2023_Stetoskop.jpg/330px-2023_Stetoskop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Estetoscopio médico sobre mesa clínica representando cuidado cardiovascular",
+        "credit": "Jacek Halicki · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "greater-good-resiliencia-mas-alla-individual",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "title_hash": "289cbc43fed98fe7784e2ff520055436",
+      "category": "desarrollo",
+      "category_label": "Desarrollo personal",
+      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
+      "summary_beats": [
+        "Un análisis de Greater Good cuestiona la idea popular de que la resiliencia es solo aguante individual ante la adversidad.",
+        "A partir de investigaciones con mayores de 50 años que conviven con problemas crónicos, se observa un papel decisivo del entorno.",
+        "Contar con estabilidad laboral, acceso a cuidados y relaciones que escuchan marca la diferencia mucho más que la pura fuerza interior.",
+        "Entenderlo reduce la autoculpa en momentos difíciles y nos recuerda pedir y ofrecer ayuda de forma activa."
+      ],
+      "takeaway": "Quédate con esto: construir resiliencia real significa invertir en tus redes de apoyo antes de que lleguen las crisis.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "published_at": "2026-12-04",
+      "tags": [
+        "resiliencia",
+        "apoyo-social",
+        "psicologia",
+        "desarrollo"
+      ],
+      "image_query": "community people talking park",
+      "image_alt": "Personas compartiendo una conversación cercana en un parque rodeado de árboles",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 32,
+          "y": 46,
+          "label": "Red de apoyo",
+          "detail": "Las relaciones de confianza amortiguan el desgaste emocional en procesos largos."
+        },
+        {
+          "x": 68,
+          "y": 54,
+          "label": "Condiciones reales",
+          "detail": "Recursos materiales, salud y estabilidad facilitan recuperarse mejor que el esfuerzo aislado."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Yachats_Community_Park.jpg/960px-Yachats_Community_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Yachats_Community_Park.jpg/330px-Yachats_Community_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Personas compartiendo una conversación cercana en un parque rodeado de árboles",
+        "credit": "Crankelwitz ( talk ) · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Yachats_Community_Park.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 32,
+            "y": 46,
+            "label": "Red de apoyo",
+            "detail": "Las relaciones de confianza amortiguan el desgaste emocional en procesos largos."
+          },
+          {
+            "x": 68,
+            "y": 54,
+            "label": "Condiciones reales",
+            "detail": "Recursos materiales, salud y estabilidad facilitan recuperarse mejor que el esfuerzo aislado."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "google-research-medgemma-2",
+      "canonical_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
+      "title_hash": "3229d5683d123aba8517cdd4135ff630",
+      "category": "ia",
+      "category_label": "IA",
+      "headline": "Google lanza MedGemma 2, su modelo abierto más capaz para IA médica",
+      "summary_beats": [
+        "Google Research presentó MedGemma 2, construido sobre la familia abierta Gemma 4 para desarrolladores de tecnología sanitaria.",
+        "Incorpora soporte nativo para invocar herramientas clínicas y fundamentar respuestas en fuentes médicas verificables.",
+        "Llega en varios tamaños para ejecutarse tanto en servidores hospitalarios como en dispositivos locales con privacidad estricta.",
+        "Su enfoque abierto acelera aplicaciones de triaje, documentación y apoyo clínico sin depender de sistemas cerrados."
+      ],
+      "takeaway": "Quédate con esto: los modelos abiertos especializados permiten llevar IA médica útil a entornos locales protegiendo datos sensibles.",
+      "source_name": "Google Research Blog",
+      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+      "published_at": "2026-12-03",
+      "tags": [
+        "medgemma",
+        "gemma",
+        "salud-ia",
+        "ia"
+      ],
+      "image_query": "medical doctor digital tablet",
+      "image_alt": "Profesional sanitario consultando información clínica en una tableta digital",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 35,
+          "label": "Base Gemma 4",
+          "detail": "Modelo abierto adaptado específicamente a lenguaje, flujos y contexto clínico."
+        },
+        {
+          "x": 55,
+          "y": 52,
+          "label": "Herramientas médicas",
+          "detail": "Soporte nativo para tool-calling y fundamentación en evidencia sanitaria."
+        },
+        {
+          "x": 74,
+          "y": 68,
+          "label": "Nube o local",
+          "detail": "Disponible en distintos tamaños para servidores o ejecución privada en edge."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/CERN_Server_03.jpg/960px-CERN_Server_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/CERN_Server_03.jpg/330px-CERN_Server_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Profesional sanitario consultando información clínica en una tableta digital",
+        "credit": "Florian Hirzinger - www.fh-ap.com · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:CERN_Server_03.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 35,
+            "label": "Base Gemma 4",
+            "detail": "Modelo abierto adaptado específicamente a lenguaje, flujos y contexto clínico."
+          },
+          {
+            "x": 55,
+            "y": 52,
+            "label": "Herramientas médicas",
+            "detail": "Soporte nativo para tool-calling y fundamentación en evidencia sanitaria."
+          },
+          {
+            "x": 74,
+            "y": 68,
+            "label": "Nube o local",
+            "detail": "Disponible en distintos tamaños para servidores o ejecución privada en edge."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
     },
     {
       "id": "scott-young-comprender-es-memoria-disfrazada",
@@ -75,7 +567,64 @@
         "carga-cognitiva",
         "estudios"
       ],
+      "image_query": "open book study lamp",
+      "image_alt": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_Scholar_in_his_Study_%28SM_616%29.png/960px-A_Scholar_in_his_Study_%28SM_616%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_Scholar_in_his_Study_%28SM_616%29.png/330px-A_Scholar_in_his_Study_%28SM_616%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+        "credit": "Justus Juncker · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:A_Scholar_in_his_Study_(SM_616).png",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "cal-newport-en-busca-vida-profunda",
+      "canonical_url": "https://calnewport.com/in-search-of-the-deep-life",
+      "title_hash": "569c153596a080772fdf38c6f4772ab1",
+      "category": "desarrollo",
+      "category_label": "Desarrollo personal",
+      "headline": "La productividad no sirve de nada si no apunta a una vida con propósito",
+      "summary_beats": [
+        "Cal Newport reflexiona sobre cómo los sistemas de bloques de tiempo y minimalismo digital pierden sentido sin un rumbo vital claro.",
+        "Optimizar tareas triviales solo te hace más rápido haciendo cosas que no importan en el trabajo ni en tu vida personal.",
+        "Propone partir de pilares concretos —comunidad, oficio, salud y familia— y diseñar tu agenda alrededor de ellos.",
+        "Cuando tus prioridades vitales mandan, decir que no a distracciones y compromisos vacíos se vuelve mucho más sencillo."
+      ],
+      "takeaway": "Quédate con esto: antes de afinar otro sistema de productividad, define tres pilares que de verdad quieras cuidar este mes.",
+      "source_name": "Cal Newport — Study Hacks",
+      "source_url": "https://calnewport.com/in-search-of-the-deep-life/",
+      "published_at": "2026-11-16",
+      "tags": [
+        "proposito",
+        "minimalismo-digital",
+        "prioridades",
+        "desarrollo"
+      ],
+      "image_query": "forest cabin mountain lake",
+      "image_alt": "Lago tranquilo rodeado de bosque y montañas bajo una luz serena",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Lake_Mountain_Lookout_Pix-3.jpg/960px-Lake_Mountain_Lookout_Pix-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Lake_Mountain_Lookout_Pix-3.jpg/330px-Lake_Mountain_Lookout_Pix-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Lago tranquilo rodeado de bosque y montañas bajo una luz serena",
+        "credit": "U.S. Forest Service · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Lake_Mountain_Lookout_Pix-3.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
     },
     {
       "id": "nih-depresion-hipocampo-memoria",
@@ -100,7 +649,191 @@
         "memoria",
         "nih"
       ],
+      "image_query": "human brain mri neuroscience",
+      "image_alt": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 48,
+          "y": 48,
+          "label": "Hipocampo",
+          "detail": "Región clave del cerebro encargada de consolidar recuerdos y aprendizaje."
+        },
+        {
+          "x": 30,
+          "y": 62,
+          "label": "Menos neurogénesis",
+          "detail": "Se hallaron interrupciones en la creación de nuevas neuronas asociadas a depresión."
+        },
+        {
+          "x": 70,
+          "y": 38,
+          "label": "Genes del estrés",
+          "detail": "Cambios en la actividad genética vinculados al estrés y la conectividad celular."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Dissociative_identity_disorder_neuroscience_brain_imaging.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Dissociative_identity_disorder_neuroscience_brain_imaging.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "alt": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+        "credit": "Significant rCBF increases in genuine EP (DIDep) compared to gen · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Dissociative_identity_disorder_neuroscience_brain_imaging.png",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 48,
+            "y": 48,
+            "label": "Hipocampo",
+            "detail": "Región clave del cerebro encargada de consolidar recuerdos y aprendizaje."
+          },
+          {
+            "x": 30,
+            "y": 62,
+            "label": "Menos neurogénesis",
+            "detail": "Se hallaron interrupciones en la creación de nuevas neuronas asociadas a depresión."
+          },
+          {
+            "x": 70,
+            "y": 38,
+            "label": "Genes del estrés",
+            "detail": "Cambios en la actividad genética vinculados al estrés y la conectividad celular."
+          }
+        ],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "scott-young-metodo-simple-memoria-recuperacion",
+      "canonical_url": "https://www.scotthyoung.com/blog/2026/10/06/the-simple-method-that-boosts-memory",
+      "title_hash": "84c0d7fc802f2f884e7b8730a1c61223",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "La práctica de recuperación supera incluso a los mapas mentales",
+      "summary_beats": [
+        "Scott H. Young compara métodos populares de estudio y muestra por qué intentar recordar sin mirar sigue siendo el más eficaz.",
+        "Frente a técnicas visuales como los mapas mentales con apuntes delante, la recuperación activa gana incluso en preguntas de inferencia.",
+        "El esfuerzo de extraer una idea desde cero actúa como dificultad deseable que fortalece las rutas de acceso en memoria.",
+        "La clave no es sufrir estudiando más horas, sino calibrar retos breves donde realmente tengas que recordar lo aprendido."
+      ],
+      "takeaway": "Quédate con esto: cierra el libro al terminar cada tema y escribe en una hoja en blanco todo lo que recuerdes antes de releer.",
+      "source_name": "Scott H. Young",
+      "source_url": "https://www.scotthyoung.com/blog/2026/10/06/the-simple-method-that-boosts-memory/",
+      "published_at": "2026-10-06",
+      "tags": [
+        "recuperacion-activa",
+        "memoria",
+        "examenes",
+        "estudios"
+      ],
+      "image_query": "student notebook pen studying",
+      "image_alt": "Cuaderno de notas abierto con bolígrafo durante una sesión de estudio activo",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Mapas con apuntes",
+        "after_label": "Sin mirar",
+        "before_note": "Sensación cómoda de fluidez, pero menor retención al pasar los días",
+        "after_note": "Recuperar de memoria supera en recuerdo e inferencias complejas"
+      },
+      "image": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Afghan_school_girls_in_Herat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Afghan_school_girls_in_Herat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "alt": "Cuaderno de notas abierto con bolígrafo durante una sesión de estudio activo",
+        "credit": "TSgt Laura K. Smith; · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Afghan_school_girls_in_Herat.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Mapas con apuntes",
+          "after_label": "Sin mirar",
+          "before_note": "Sensación cómoda de fluidez, pero menor retención al pasar los días",
+          "after_note": "Recuperar de memoria supera en recuerdo e inferencias complejas"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "edutopia-plan-4-pasos-metacognicion",
+      "canonical_url": "https://www.edutopia.org/article/a-4-step-plan-for-promoting-metacognition-in-middle-school",
+      "title_hash": "fd4741ced792163e3f79b7262ace888a",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Un plan en 4 pasos para entrenar cómo piensas cuando estudias",
+      "summary_beats": [
+        "Edutopia propone una guía práctica en cuatro pasos para enseñar metacognición: observar y ajustar cómo aprendes.",
+        "Empieza por nombrar el proceso con preguntas claras —qué sé ya y qué me falta— y mostrar ejemplos reales en voz alta.",
+        "El tercer paso da vocabulario concreto para detectar bloqueos, y el cuarto crea pausas habituales para evaluar si el método funciona.",
+        "Aunque el artículo se centra en aulas, cualquier estudiante puede aplicar estas cuatro preguntas al cerrar su sesión diaria."
+      ],
+      "takeaway": "Quédate con esto: dedica dos minutos al acabar de estudiar a preguntarte qué técnica te funcionó mejor y qué debes ajustar mañana.",
+      "source_name": "Edutopia",
+      "source_url": "https://www.edutopia.org/article/a-4-step-plan-for-promoting-metacognition-in-middle-school",
+      "published_at": "2026-10-02",
+      "tags": [
+        "metacognicion",
+        "estrategias",
+        "educacion",
+        "estudios"
+      ],
+      "image_query": "classroom students learning books",
+      "image_alt": "Estudiantes trabajando con libros y cuadernos en un aula luminosa",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 25,
+          "y": 42,
+          "label": "1. Nombrar y modelar",
+          "detail": "Hacer explícitas preguntas clave: qué sé ya y qué sigo sin dominar."
+        },
+        {
+          "x": 52,
+          "y": 56,
+          "label": "2. Vocabulario claro",
+          "detail": "Poner palabras precisas a cada estrategia para detectar cuándo te atascas."
+        },
+        {
+          "x": 76,
+          "y": 40,
+          "label": "3. Rutina de revisión",
+          "detail": "Reservar pausas periódicas para comprobar si el método actual da resultados."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Graz_University-Library_reading-room.jpg/960px-Graz_University-Library_reading-room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Graz_University-Library_reading-room.jpg/330px-Graz_University-Library_reading-room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Estudiantes trabajando con libros y cuadernos en un aula luminosa",
+        "credit": "Dr. Marcus Gossler · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Graz_University-Library_reading-room.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 25,
+            "y": 42,
+            "label": "1. Nombrar y modelar",
+            "detail": "Hacer explícitas preguntas clave: qué sé ya y qué sigo sin dominar."
+          },
+          {
+            "x": 52,
+            "y": 56,
+            "label": "2. Vocabulario claro",
+            "detail": "Poner palabras precisas a cada estrategia para detectar cuándo te atascas."
+          },
+          {
+            "x": 76,
+            "y": 40,
+            "label": "3. Rutina de revisión",
+            "detail": "Reservar pausas periódicas para comprobar si el método actual da resultados."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
     },
     {
       "id": "xataka-componentes-pc-2026-precios",
@@ -125,6 +858,22 @@
         "chips",
         "tecnologia"
       ],
+      "image_query": "computer motherboard cpu hardware",
+      "image_alt": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg/960px-Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg/330px-Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
+        "credit": "AVRS · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -150,6 +899,60 @@
         "ciencia-cognitiva",
         "estudios"
       ],
+      "image_query": "university library books desk",
+      "image_alt": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 26,
+          "y": 50,
+          "label": "Autoevaluación",
+          "detail": "Intentar recordar sin mirar las notas activa la consolidación de la memoria."
+        },
+        {
+          "x": 54,
+          "y": 38,
+          "label": "Ejemplos variados",
+          "detail": "Mezclar contextos distintos evita memorizar una única plantilla rígida."
+        },
+        {
+          "x": 77,
+          "y": 60,
+          "label": "Transferencia",
+          "detail": "Permite resolver problemas nuevos aplicando el principio profundo aprendido."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg/960px-The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg/330px-The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
+        "credit": "Pierce, C.C. (Charles C.), 1861-1946 · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:The_reference_(service%3F)_desk_area_inside_the_Pomona_Public_Library,_ca.1900_(CHS-5276).jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 26,
+            "y": 50,
+            "label": "Autoevaluación",
+            "detail": "Intentar recordar sin mirar las notas activa la consolidación de la memoria."
+          },
+          {
+            "x": 54,
+            "y": 38,
+            "label": "Ejemplos variados",
+            "detail": "Mezclar contextos distintos evita memorizar una única plantilla rígida."
+          },
+          {
+            "x": 77,
+            "y": 60,
+            "label": "Transferencia",
+            "detail": "Permite resolver problemas nuevos aplicando el principio profundo aprendido."
+          }
+        ],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -175,6 +978,60 @@
         "desarrollo",
         "ia"
       ],
+      "image_query": "software developer coding monitor",
+      "image_alt": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 24,
+          "y": 40,
+          "label": "Rol en archivo",
+          "detail": "Configuración reproducible con misión, límites y herramientas permitidas."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Carga progresiva",
+          "detail": "Las reglas detalladas se cargan solo bajo demanda para no inflar el contexto."
+        },
+        {
+          "x": 76,
+          "y": 36,
+          "label": "Plugins especializados",
+          "detail": "Usado en auditorías automáticas de accesibilidad y seguridad."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Data_Center_3_%28UNC%29.jpg/960px-Data_Center_3_%28UNC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Data_Center_3_%28UNC%29.jpg/330px-Data_Center_3_%28UNC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+        "credit": "Ana Las Heras · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Data_Center_3_(UNC).jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 24,
+            "y": 40,
+            "label": "Rol en archivo",
+            "detail": "Configuración reproducible con misión, límites y herramientas permitidas."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Carga progresiva",
+            "detail": "Las reglas detalladas se cargan solo bajo demanda para no inflar el contexto."
+          },
+          {
+            "x": 76,
+            "y": 36,
+            "label": "Plugins especializados",
+            "detail": "Usado en auditorías automáticas de accesibilidad y seguridad."
+          }
+        ],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -200,6 +1057,60 @@
         "agentes",
         "ia"
       ],
+      "image_query": "cybersecurity digital lock network",
+      "image_alt": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 44,
+          "label": "Taxonomía TRAIT&R",
+          "detail": "Mapa de amenazas inspirado en MITRE ATT&CK para anticipar fallos de agentes."
+        },
+        {
+          "x": 52,
+          "y": 62,
+          "label": "Sandboxing",
+          "detail": "Entornos aislados que limitan qué archivos o acciones puede tocar un agente."
+        },
+        {
+          "x": 74,
+          "y": 36,
+          "label": "Doble control",
+          "detail": "Supervisores que observan el razonamiento y frenan acciones irreversibles."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/BT_Italia_Settimo_Milanese.jpg/960px-BT_Italia_Settimo_Milanese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/BT_Italia_Settimo_Milanese.jpg/330px-BT_Italia_Settimo_Milanese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
+        "credit": "Davide Alotto · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:BT_Italia_Settimo_Milanese.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 44,
+            "label": "Taxonomía TRAIT&R",
+            "detail": "Mapa de amenazas inspirado en MITRE ATT&CK para anticipar fallos de agentes."
+          },
+          {
+            "x": 52,
+            "y": 62,
+            "label": "Sandboxing",
+            "detail": "Entornos aislados que limitan qué archivos o acciones puede tocar un agente."
+          },
+          {
+            "x": 74,
+            "y": 36,
+            "label": "Doble control",
+            "detail": "Supervisores que observan el razonamiento y frenan acciones irreversibles."
+          }
+        ],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -225,6 +1136,22 @@
         "habitos",
         "desarrollo"
       ],
+      "image_query": "mountain trail hiking sunrise",
+      "image_alt": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg/960px-Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg/330px-Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
+        "credit": "Jakub Hałun · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca,_20210620_0451_7539.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -250,7 +1177,128 @@
         "hardware",
         "tecnologia"
       ],
+      "image_query": "computer memory chip wafer",
+      "image_alt": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 42,
+          "label": "Prioridad HBM",
+          "detail": "Las fábricas desvían capacidad hacia memoria de alto ancho de banda para IA."
+        },
+        {
+          "x": 56,
+          "y": 54,
+          "label": "90% en 3 firmas",
+          "detail": "Samsung, SK Hynix y Micron concentran casi toda la oferta mundial."
+        },
+        {
+          "x": 76,
+          "y": 38,
+          "label": "Efecto en precios",
+          "detail": "La menor oferta de DRAM encarece ordenadores y smartphones de consumo."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg/960px-Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg/330px-Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+        "credit": "c-g. · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Aurora_2ch_mixer_board_arrived_(2009-07-28_11.20.55_by_c-g.).jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 42,
+            "label": "Prioridad HBM",
+            "detail": "Las fábricas desvían capacidad hacia memoria de alto ancho de banda para IA."
+          },
+          {
+            "x": 56,
+            "y": 54,
+            "label": "90% en 3 firmas",
+            "detail": "Samsung, SK Hynix y Micron concentran casi toda la oferta mundial."
+          },
+          {
+            "x": 76,
+            "y": 38,
+            "label": "Efecto en precios",
+            "detail": "La menor oferta de DRAM encarece ordenadores y smartphones de consumo."
+          }
+        ],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "cal-newport-gestion-tiempo-redes-sociales",
+      "canonical_url": "https://calnewport.com/what-do-social-media-companies-fear-time-management",
+      "title_hash": "5a30ac9f80f44619b5e2293b9ed4c721",
+      "category": "habitos",
+      "category_label": "Hábitos",
+      "headline": "Planificar tu día reduce de forma natural el tiempo en redes sociales",
+      "summary_beats": [
+        "Cal Newport analiza un estudio publicado en Frontiers in Psychology sobre la relación entre gestión del tiempo y uso de redes.",
+        "Solemos pensar que las redes arruinan nuestra agenda, pero los datos sugieren también el camino inverso.",
+        "Cuando estructures con claridad tus bloques de trabajo y ocio, queda menos espacio vacío que las apps llenan por inercia.",
+        "En vez de depender solo de bloqueadores, diseñar un horario atractivo reduce la tentación de deslizar sin rumbo."
+      ],
+      "takeaway": "Quédate con esto: decide la noche anterior qué harás en tus bloques libres para no regalar tu atención a la inercia del móvil.",
+      "source_name": "Cal Newport — Study Hacks",
+      "source_url": "https://calnewport.com/what-do-social-media-companies-fear-time-management/",
+      "published_at": "2026-03-02",
+      "tags": [
+        "gestion-tiempo",
+        "redes-sociales",
+        "atencion",
+        "habitos"
+      ],
+      "image_query": "smartphone coffee notebook desk",
+      "image_alt": "Agenda abierta junto a un café y un teléfono móvil sobre un escritorio ordenado",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 34,
+          "y": 48,
+          "label": "Agenda con intención",
+          "detail": "Asignar bloques claros evita huecos ambiguos donde entra el scroll automático."
+        },
+        {
+          "x": 68,
+          "y": 54,
+          "label": "Menos dependencia",
+          "detail": "Una mejor planificación personal reduce de forma orgánica el tiempo en redes."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg/960px-Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg/330px-Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Agenda abierta junto a un café y un teléfono móvil sobre un escritorio ordenado",
+        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 34,
+            "y": 48,
+            "label": "Agenda con intención",
+            "detail": "Asignar bloques claros evita huecos ambiguos donde entra el scroll automático."
+          },
+          {
+            "x": 68,
+            "y": 54,
+            "label": "Menos dependencia",
+            "detail": "Una mejor planificación personal reduce de forma orgánica el tiempo en redes."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
     },
     {
       "id": "xataka-baterias-almacenamiento-minimo-historico",
@@ -275,7 +1323,176 @@
         "renovables",
         "tecnologia"
       ],
+      "image_query": "solar panels battery grid",
+      "image_alt": "Las baterías de red tocan mínimo histórico y destraban las renovables",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Antes",
+        "after_label": "2026",
+        "before_note": "Almacenar excedente solar y eólico encarecía la red eléctrica",
+        "after_note": "El coste cae un 27% interanual hasta 78 dólares por MWh"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp/960px-Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp/330px-Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Las baterías de red tocan mínimo histórico y destraban las renovables",
+        "credit": "Wikideas1 · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Antes",
+          "after_label": "2026",
+          "before_note": "Almacenar excedente solar y eólico encarecía la red eléctrica",
+          "after_note": "El coste cae un 27% interanual hasta 78 dólares por MWh"
+        }
+      },
       "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "learning-scientists-espaciado-real-estudio",
+      "canonical_url": "https://www.learningscientists.org/blog/2026/2/12-are-you-sure-youre-spacing",
+      "title_hash": "8e06ed5344c9f44e5db91c2da21c5c40",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Crees que espacias tu estudio, pero quizá solo haces mini-atracones",
+      "summary_beats": [
+        "The Learning Scientists revisa un estudio de 2026 que contrasta lo que los universitarios dicen hacer con cómo repasan de verdad.",
+        "Muchos estudiantes creen practicar estudio espaciado solo por estudiar varios días seguidos, aunque en realidad revisen temas distintos cada día.",
+        "El verdadero efecto espaciado ocurre cuando vuelves al mismo contenido tras dejar pasar días y permitiendo un ligero olvido.",
+        "Distribuir repasos breves del mismo bloque mejora el rendimiento académico y refuerza la autorregulación sin estudiar más horas."
+      ],
+      "takeaway": "Quédate con esto: programa dos o tres repasos cortos del mismo tema en días separados en vez de verlo una sola vez de golpe.",
+      "source_name": "The Learning Scientists",
+      "source_url": "https://www.learningscientists.org/blog/2026/2/12-are-you-sure-youre-spacing",
+      "published_at": "2026-02-12",
+      "tags": [
+        "espaciado",
+        "memoria",
+        "planificacion",
+        "estudios"
+      ],
+      "image_query": "calendar study desk planner",
+      "image_alt": "Calendario de planificación sobre un escritorio junto a material de estudio",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Atracón",
+        "after_label": "Espaciado real",
+        "before_note": "Estudiar un tema una sola vez en bloque largo antes del examen",
+        "after_note": "Volver al mismo tema tras varios días de pausa fija el recuerdo"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg/960px-Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg/330px-Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Calendario de planificación sobre un escritorio junto a material de estudio",
+        "credit": "Shanklin, Amanda C · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Notes_from_chemistry_lectures_at_Oxford_Female_College,_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_(page_4).jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Atracón",
+          "after_label": "Espaciado real",
+          "before_note": "Estudiar un tema una sola vez en bloque largo antes del examen",
+          "after_note": "Volver al mismo tema tras varios días de pausa fija el recuerdo"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "harvard-cafe-te-menor-riesgo-demencia",
+      "canonical_url": "https://news.harvard.edu/gazette/story/2026/02/drinking-2-3-cups-of-coffee-a-day-tied-to-lower-dementia-risk",
+      "title_hash": "d94d6f1a504780b37c6540ccbd276bae",
+      "category": "salud",
+      "category_label": "Salud",
+      "headline": "Tomar 2 a 3 tazas de café o té al día se asocia a menor riesgo de demencia",
+      "summary_beats": [
+        "Investigadores de Harvard, Mass General Brigham y el Broad Institute analizaron datos de más de 130.000 personas durante años.",
+        "El consumo moderado de dos a tres tazas diarias de café o té se asoció con menor riesgo de demencia y declive cognitivo más lento.",
+        "Los compuestos bioactivos y antioxidantes presentes en ambas bebidas podrían ayudar a proteger vasos sanguíneos y neuronas.",
+        "El beneficio se observa con consumo moderado y sin abusar de azúcares añadidos ni comprometer el descanso nocturno."
+      ],
+      "takeaway": "Quédate con esto: dos o tres tazas de café o té al día, sin exceso de azúcar y lejos de la noche, pueden ser un hábito aliado del cerebro.",
+      "source_name": "Harvard Gazette",
+      "source_url": "https://news.harvard.edu/gazette/story/2026/02/drinking-2-3-cups-of-coffee-a-day-tied-to-lower-dementia-risk/",
+      "published_at": "2026-02-09",
+      "tags": [
+        "cafe",
+        "cerebro",
+        "demencia",
+        "salud"
+      ],
+      "image_query": "coffee cup tea morning",
+      "image_alt": "Taza de café caliente sobre una mesa con luz natural de mañana",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/960px-A_small_cup_of_coffee.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/330px-A_small_cup_of_coffee.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Taza de café caliente sobre una mesa con luz natural de mañana",
+        "credit": "Julius Schorzman · CC BY-SA 2.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "ness-labs-matriz-devocion-friccion",
+      "canonical_url": "https://nesslabs.com/discipline-is-overrated-the-devotion-friction-matrix",
+      "title_hash": "a21c78cf594d91fb7f798c70c5a2ee80",
+      "category": "habitos",
+      "category_label": "Hábitos",
+      "headline": "La disciplina está sobrevalorada: diseña hábitos con menos fricción",
+      "summary_beats": [
+        "Ness Labs cuestiona el consejo clásico de que sostener un hábito depende únicamente de apretar los dientes y tener más fuerza de voluntad.",
+        "Presenta la matriz Devoción-Fricción para diagnosticar por qué abandonas: falta de sentido real o demasiados obstáculos para empezar.",
+        "Reducir pasos previos —dejar listo el material o acortar la sesión mínima— funciona mucho mejor que culparse por falta de constancia.",
+        "Cuando bajas la fricción y conectas el hábito con algo que te importa, la constancia deja de sentirse como una pelea diaria."
+      ],
+      "takeaway": "Quédate con esto: si un hábito te cuesta demasiado, quita dos pasos de fricción antes de exigirte más disciplina.",
+      "source_name": "Ness Labs",
+      "source_url": "https://nesslabs.com/discipline-is-overrated-the-devotion-friction-matrix",
+      "published_at": "2026-01-08",
+      "tags": [
+        "friccion",
+        "disciplina",
+        "rutinas",
+        "habitos"
+      ],
+      "image_query": "minimalist wooden desk workspace",
+      "image_alt": "Escritorio de madera despejado y minimalista preparado para empezar a trabajar",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Fuerza bruta",
+        "after_label": "Baja fricción",
+        "before_note": "Depender de la voluntad frente a tareas difíciles de iniciar",
+        "after_note": "Simplificar el arranque y apoyarse en interés genuino sostiene el hábito"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Top_Workspace_Office.jpg/960px-Top_Workspace_Office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Top_Workspace_Office.jpg/330px-Top_Workspace_Office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Escritorio de madera despejado y minimalista preparado para empezar a trabajar",
+        "credit": "Kristin Hardwick · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Top_Workspace_Office.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Fuerza bruta",
+          "after_label": "Baja fricción",
+          "before_note": "Depender de la voluntad frente a tareas difíciles de iniciar",
+          "after_note": "Simplificar el arranque y apoyarse en interés genuino sostiene el hábito"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
     },
     {
       "id": "google-gemini-3-deep-think",
@@ -300,6 +1517,22 @@
         "razonamiento",
         "ia"
       ],
+      "image_query": "computer processor circuit board",
+      "image_alt": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg/960px-Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg/330px-Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
+        "credit": "Chris Whytehead · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Technomatic_Multiform_Z80_2nd_processor_circuit_board_(top).jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -325,6 +1558,32 @@
         "longevidad",
         "salud"
       ],
+      "image_query": "people walking forest park",
+      "image_alt": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Sedentario",
+        "after_label": "3.000–7.500 pasos",
+        "before_note": "Menos de 3.000 pasos diarios: acumulación más rápida de proteína tau",
+        "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Walking_reflection.jpg/960px-Walking_reflection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Walking_reflection.jpg/330px-Walking_reflection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+        "credit": "Tomascastelazo · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Walking_reflection.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Sedentario",
+          "after_label": "3.000–7.500 pasos",
+          "before_note": "Menos de 3.000 pasos diarios: acumulación más rápida de proteína tau",
+          "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+        }
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -350,6 +1609,22 @@
         "productividad",
         "habitos"
       ],
+      "image_query": "person writing notebook desk",
+      "image_alt": "Por qué cerrar el año enfocado supera a los propósitos de enero",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/A_journal_writing_book.jpg/960px-A_journal_writing_book.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/A_journal_writing_book.jpg/330px-A_journal_writing_book.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Por qué cerrar el año enfocado supera a los propósitos de enero",
+        "credit": "David Schwarzenberg · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:A_journal_writing_book.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     },
     {
@@ -375,6 +1650,22 @@
         "rutinas",
         "habitos"
       ],
+      "image_query": "chemistry glass flask notebook",
+      "image_alt": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Desk_with_notebook_pens_and_glasses.jpg/960px-Desk_with_notebook_pens_and_glasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Desk_with_notebook_pens_and_glasses.jpg/330px-Desk_with_notebook_pens_and_glasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
+        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Desk_with_notebook_pens_and_glasses.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
       "created_at": "2026-12-18T21:58:55Z"
     }
   ]

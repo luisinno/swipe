@@ -1,0 +1,520 @@
+{
+  "block_id": "block-0003",
+  "count": 10,
+  "items": [
+    {
+      "id": "xataka-crisis-suministro-memoria-dram",
+      "canonical_url": "https://www.xataka.com/componentes/gran-crisis-suministro-nuestro-tiempo-no-petroleo-memoria-dram-horizonte-no-alentador",
+      "title_hash": "8d555ef64a7862b29fca54c7c335b375",
+      "category": "tecnologia",
+      "category_label": "Tecnología",
+      "headline": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+      "summary_beats": [
+        "La fabricación prioritaria de memoria HBM para servidores de inteligencia artificial ha desencadenado una escasez global de memoria DRAM.",
+        "Alrededor del 90% de la producción mundial se concentra en tres fabricantes: Samsung, SK Hynix y Micron.",
+        "Al redirigir obleas hacia chips más rentables para centros de datos, sube el precio de la RAM para móviles y ordenadores.",
+        "El cuello de botella muestra hasta qué punto la infraestructura física de semiconductores marca el ritmo real del sector tecnológico."
+      ],
+      "takeaway": "Quédate con esto: la memoria se ha convertido en el recurso estratégico silencioso que explica la subida de precios en dispositivos.",
+      "source_name": "Xataka",
+      "source_url": "https://www.xataka.com/componentes/gran-crisis-suministro-nuestro-tiempo-no-petroleo-memoria-dram-horizonte-no-alentador",
+      "published_at": "2026-04-20",
+      "tags": [
+        "semiconductores",
+        "dram",
+        "hardware",
+        "tecnologia"
+      ],
+      "image_query": "computer memory chip wafer",
+      "image_alt": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 42,
+          "label": "Prioridad HBM",
+          "detail": "Las fábricas desvían capacidad hacia memoria de alto ancho de banda para IA."
+        },
+        {
+          "x": 56,
+          "y": 54,
+          "label": "90% en 3 firmas",
+          "detail": "Samsung, SK Hynix y Micron concentran casi toda la oferta mundial."
+        },
+        {
+          "x": 76,
+          "y": 38,
+          "label": "Efecto en precios",
+          "detail": "La menor oferta de DRAM encarece ordenadores y smartphones de consumo."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg/960px-Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg/330px-Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+        "credit": "c-g. · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Aurora_2ch_mixer_board_arrived_(2009-07-28_11.20.55_by_c-g.).jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 42,
+            "label": "Prioridad HBM",
+            "detail": "Las fábricas desvían capacidad hacia memoria de alto ancho de banda para IA."
+          },
+          {
+            "x": 56,
+            "y": 54,
+            "label": "90% en 3 firmas",
+            "detail": "Samsung, SK Hynix y Micron concentran casi toda la oferta mundial."
+          },
+          {
+            "x": 76,
+            "y": 38,
+            "label": "Efecto en precios",
+            "detail": "La menor oferta de DRAM encarece ordenadores y smartphones de consumo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "cal-newport-gestion-tiempo-redes-sociales",
+      "canonical_url": "https://calnewport.com/what-do-social-media-companies-fear-time-management",
+      "title_hash": "5a30ac9f80f44619b5e2293b9ed4c721",
+      "category": "habitos",
+      "category_label": "Hábitos",
+      "headline": "Planificar tu día reduce de forma natural el tiempo en redes sociales",
+      "summary_beats": [
+        "Cal Newport analiza un estudio publicado en Frontiers in Psychology sobre la relación entre gestión del tiempo y uso de redes.",
+        "Solemos pensar que las redes arruinan nuestra agenda, pero los datos sugieren también el camino inverso.",
+        "Cuando estructures con claridad tus bloques de trabajo y ocio, queda menos espacio vacío que las apps llenan por inercia.",
+        "En vez de depender solo de bloqueadores, diseñar un horario atractivo reduce la tentación de deslizar sin rumbo."
+      ],
+      "takeaway": "Quédate con esto: decide la noche anterior qué harás en tus bloques libres para no regalar tu atención a la inercia del móvil.",
+      "source_name": "Cal Newport — Study Hacks",
+      "source_url": "https://calnewport.com/what-do-social-media-companies-fear-time-management/",
+      "published_at": "2026-03-02",
+      "tags": [
+        "gestion-tiempo",
+        "redes-sociales",
+        "atencion",
+        "habitos"
+      ],
+      "image_query": "smartphone coffee notebook desk",
+      "image_alt": "Agenda abierta junto a un café y un teléfono móvil sobre un escritorio ordenado",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 34,
+          "y": 48,
+          "label": "Agenda con intención",
+          "detail": "Asignar bloques claros evita huecos ambiguos donde entra el scroll automático."
+        },
+        {
+          "x": 68,
+          "y": 54,
+          "label": "Menos dependencia",
+          "detail": "Una mejor planificación personal reduce de forma orgánica el tiempo en redes."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg/960px-Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg/330px-Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Agenda abierta junto a un café y un teléfono móvil sobre un escritorio ordenado",
+        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 34,
+            "y": 48,
+            "label": "Agenda con intención",
+            "detail": "Asignar bloques claros evita huecos ambiguos donde entra el scroll automático."
+          },
+          {
+            "x": 68,
+            "y": 54,
+            "label": "Menos dependencia",
+            "detail": "Una mejor planificación personal reduce de forma orgánica el tiempo en redes."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "xataka-baterias-almacenamiento-minimo-historico",
+      "canonical_url": "https://www.xataka.com/energia/ultima-pieza-puzzle-renovable-ya-encaja-precio-baterias-almacenamiento-ha-llegado-a-su-minimo",
+      "title_hash": "03705e9ba83ff4cea1033dc28b1f7a37",
+      "category": "tecnologia",
+      "category_label": "Tecnología",
+      "headline": "Las baterías de red tocan mínimo histórico y destraban las renovables",
+      "summary_beats": [
+        "El coste del almacenamiento eléctrico con baterías cayó un 27% interanual hasta los 78 dólares por MWh según datos de BloombergNEF.",
+        "Este desplome derriba el gran obstáculo económico de la energía solar y eólica: guardar electricidad cuando sobra para usarla de noche.",
+        "Con baterías más baratas, las redes eléctricas pueden estabilizar precios y reducir el desperdicio en horas de máxima generación.",
+        "Al mismo tiempo, el auge acelera la carrera industrial y geopolítica por asegurar cadenas de suministro de materiales críticos."
+      ],
+      "takeaway": "Quédate con esto: el abaratamiento de las baterías convierte a las renovables en una fuente gestionable a gran escala.",
+      "source_name": "Xataka",
+      "source_url": "https://www.xataka.com/energia/ultima-pieza-puzzle-renovable-ya-encaja-precio-baterias-almacenamiento-ha-llegado-a-su-minimo",
+      "published_at": "2026-02-20",
+      "tags": [
+        "baterias",
+        "energia",
+        "renovables",
+        "tecnologia"
+      ],
+      "image_query": "solar panels battery grid",
+      "image_alt": "Las baterías de red tocan mínimo histórico y destraban las renovables",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Antes",
+        "after_label": "2026",
+        "before_note": "Almacenar excedente solar y eólico encarecía la red eléctrica",
+        "after_note": "El coste cae un 27% interanual hasta 78 dólares por MWh"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp/960px-Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp/330px-Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Las baterías de red tocan mínimo histórico y destraban las renovables",
+        "credit": "Wikideas1 · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Antes",
+          "after_label": "2026",
+          "before_note": "Almacenar excedente solar y eólico encarecía la red eléctrica",
+          "after_note": "El coste cae un 27% interanual hasta 78 dólares por MWh"
+        }
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "learning-scientists-espaciado-real-estudio",
+      "canonical_url": "https://www.learningscientists.org/blog/2026/2/12-are-you-sure-youre-spacing",
+      "title_hash": "8e06ed5344c9f44e5db91c2da21c5c40",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Crees que espacias tu estudio, pero quizá solo haces mini-atracones",
+      "summary_beats": [
+        "The Learning Scientists revisa un estudio de 2026 que contrasta lo que los universitarios dicen hacer con cómo repasan de verdad.",
+        "Muchos estudiantes creen practicar estudio espaciado solo por estudiar varios días seguidos, aunque en realidad revisen temas distintos cada día.",
+        "El verdadero efecto espaciado ocurre cuando vuelves al mismo contenido tras dejar pasar días y permitiendo un ligero olvido.",
+        "Distribuir repasos breves del mismo bloque mejora el rendimiento académico y refuerza la autorregulación sin estudiar más horas."
+      ],
+      "takeaway": "Quédate con esto: programa dos o tres repasos cortos del mismo tema en días separados en vez de verlo una sola vez de golpe.",
+      "source_name": "The Learning Scientists",
+      "source_url": "https://www.learningscientists.org/blog/2026/2/12-are-you-sure-youre-spacing",
+      "published_at": "2026-02-12",
+      "tags": [
+        "espaciado",
+        "memoria",
+        "planificacion",
+        "estudios"
+      ],
+      "image_query": "calendar study desk planner",
+      "image_alt": "Calendario de planificación sobre un escritorio junto a material de estudio",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Atracón",
+        "after_label": "Espaciado real",
+        "before_note": "Estudiar un tema una sola vez en bloque largo antes del examen",
+        "after_note": "Volver al mismo tema tras varios días de pausa fija el recuerdo"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg/960px-Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg/330px-Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Calendario de planificación sobre un escritorio junto a material de estudio",
+        "credit": "Shanklin, Amanda C · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Notes_from_chemistry_lectures_at_Oxford_Female_College,_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_(page_4).jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Atracón",
+          "after_label": "Espaciado real",
+          "before_note": "Estudiar un tema una sola vez en bloque largo antes del examen",
+          "after_note": "Volver al mismo tema tras varios días de pausa fija el recuerdo"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "harvard-cafe-te-menor-riesgo-demencia",
+      "canonical_url": "https://news.harvard.edu/gazette/story/2026/02/drinking-2-3-cups-of-coffee-a-day-tied-to-lower-dementia-risk",
+      "title_hash": "d94d6f1a504780b37c6540ccbd276bae",
+      "category": "salud",
+      "category_label": "Salud",
+      "headline": "Tomar 2 a 3 tazas de café o té al día se asocia a menor riesgo de demencia",
+      "summary_beats": [
+        "Investigadores de Harvard, Mass General Brigham y el Broad Institute analizaron datos de más de 130.000 personas durante años.",
+        "El consumo moderado de dos a tres tazas diarias de café o té se asoció con menor riesgo de demencia y declive cognitivo más lento.",
+        "Los compuestos bioactivos y antioxidantes presentes en ambas bebidas podrían ayudar a proteger vasos sanguíneos y neuronas.",
+        "El beneficio se observa con consumo moderado y sin abusar de azúcares añadidos ni comprometer el descanso nocturno."
+      ],
+      "takeaway": "Quédate con esto: dos o tres tazas de café o té al día, sin exceso de azúcar y lejos de la noche, pueden ser un hábito aliado del cerebro.",
+      "source_name": "Harvard Gazette",
+      "source_url": "https://news.harvard.edu/gazette/story/2026/02/drinking-2-3-cups-of-coffee-a-day-tied-to-lower-dementia-risk/",
+      "published_at": "2026-02-09",
+      "tags": [
+        "cafe",
+        "cerebro",
+        "demencia",
+        "salud"
+      ],
+      "image_query": "coffee cup tea morning",
+      "image_alt": "Taza de café caliente sobre una mesa con luz natural de mañana",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/960px-A_small_cup_of_coffee.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/330px-A_small_cup_of_coffee.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Taza de café caliente sobre una mesa con luz natural de mañana",
+        "credit": "Julius Schorzman · CC BY-SA 2.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "ness-labs-matriz-devocion-friccion",
+      "canonical_url": "https://nesslabs.com/discipline-is-overrated-the-devotion-friction-matrix",
+      "title_hash": "a21c78cf594d91fb7f798c70c5a2ee80",
+      "category": "habitos",
+      "category_label": "Hábitos",
+      "headline": "La disciplina está sobrevalorada: diseña hábitos con menos fricción",
+      "summary_beats": [
+        "Ness Labs cuestiona el consejo clásico de que sostener un hábito depende únicamente de apretar los dientes y tener más fuerza de voluntad.",
+        "Presenta la matriz Devoción-Fricción para diagnosticar por qué abandonas: falta de sentido real o demasiados obstáculos para empezar.",
+        "Reducir pasos previos —dejar listo el material o acortar la sesión mínima— funciona mucho mejor que culparse por falta de constancia.",
+        "Cuando bajas la fricción y conectas el hábito con algo que te importa, la constancia deja de sentirse como una pelea diaria."
+      ],
+      "takeaway": "Quédate con esto: si un hábito te cuesta demasiado, quita dos pasos de fricción antes de exigirte más disciplina.",
+      "source_name": "Ness Labs",
+      "source_url": "https://nesslabs.com/discipline-is-overrated-the-devotion-friction-matrix",
+      "published_at": "2026-01-08",
+      "tags": [
+        "friccion",
+        "disciplina",
+        "rutinas",
+        "habitos"
+      ],
+      "image_query": "minimalist wooden desk workspace",
+      "image_alt": "Escritorio de madera despejado y minimalista preparado para empezar a trabajar",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Fuerza bruta",
+        "after_label": "Baja fricción",
+        "before_note": "Depender de la voluntad frente a tareas difíciles de iniciar",
+        "after_note": "Simplificar el arranque y apoyarse en interés genuino sostiene el hábito"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Top_Workspace_Office.jpg/960px-Top_Workspace_Office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Top_Workspace_Office.jpg/330px-Top_Workspace_Office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Escritorio de madera despejado y minimalista preparado para empezar a trabajar",
+        "credit": "Kristin Hardwick · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Top_Workspace_Office.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Fuerza bruta",
+          "after_label": "Baja fricción",
+          "before_note": "Depender de la voluntad frente a tareas difíciles de iniciar",
+          "after_note": "Simplificar el arranque y apoyarse en interés genuino sostiene el hábito"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "google-gemini-3-deep-think",
+      "canonical_url": "https://blog.google/technology/ai/gemini-3",
+      "title_hash": "b8102e6245d775672b1a898060fb902e",
+      "category": "ia",
+      "category_label": "IA",
+      "headline": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
+      "summary_beats": [
+        "Google presentó Gemini 3 como su nueva familia insignia multimodal y agéntica basada en una arquitectura dispersa Mixture-of-Experts.",
+        "Incorpora el modo Deep Think para descomponer paso a paso problemas complejos de ciencia, ingeniería y matemáticas.",
+        "Su API permite ajustar el nivel de pensamiento por tarea, equilibrando velocidad de respuesta y profundidad analítica.",
+        "Está diseñado para transformar indicaciones en planes ejecutables capaces de construir y probar proyectos completos."
+      ],
+      "takeaway": "Quédate con esto: ajustar cuánto tiempo piensa un modelo según la dificultad de la tarea optimiza calidad y latencia.",
+      "source_name": "Google Blog",
+      "source_url": "https://blog.google/technology/ai/gemini-3/",
+      "published_at": "2025-11-18",
+      "tags": [
+        "gemini",
+        "google-ai",
+        "razonamiento",
+        "ia"
+      ],
+      "image_query": "computer processor circuit board",
+      "image_alt": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg/960px-Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg/330px-Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
+        "credit": "Chris Whytehead · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Technomatic_Multiform_Z80_2nd_processor_circuit_board_(top).jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "harvard-caminar-3000-5000-pasos-alzheimer",
+      "canonical_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers",
+      "title_hash": "0b208e48286ddaded91ec3f33384fd77",
+      "category": "salud",
+      "category_label": "Salud",
+      "headline": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+      "summary_beats": [
+        "Un estudio de Harvard y Mass General Brigham publicado en Nature Medicine siguió a 296 adultos mayores durante casi nueve años.",
+        "Quienes caminaban entre 3.000 y 5.000 pasos diarios retrasaron el deterioro cognitivo una media de tres años frente a personas sedentarias.",
+        "Alcanzar entre 5.000 y 7.500 pasos diarios se asoció con un retraso de hasta siete años y menor acumulación de proteína tau.",
+        "El hallazgo demuestra que no hace falta obsesionarse con 10.000 pasos: incluso aumentos modestos protegen el cerebro."
+      ],
+      "takeaway": "Quédate con esto: añadir una caminata corta de 20 a 30 minutos al día ya aporta una defensa real para tu salud cerebral.",
+      "source_name": "Harvard Gazette",
+      "source_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers/",
+      "published_at": "2025-11-03",
+      "tags": [
+        "ejercicio",
+        "cerebro",
+        "longevidad",
+        "salud"
+      ],
+      "image_query": "people walking forest park",
+      "image_alt": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Sedentario",
+        "after_label": "3.000–7.500 pasos",
+        "before_note": "Menos de 3.000 pasos diarios: acumulación más rápida de proteína tau",
+        "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+      },
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Walking_reflection.jpg/960px-Walking_reflection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Walking_reflection.jpg/330px-Walking_reflection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+        "credit": "Tomascastelazo · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Walking_reflection.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Sedentario",
+          "after_label": "3.000–7.500 pasos",
+          "before_note": "Menos de 3.000 pasos diarios: acumulación más rápida de proteína tau",
+          "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+        }
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "cal-newport-great-lock-in-enfoque",
+      "canonical_url": "https://calnewport.com/the-great-lock-in-of-2025",
+      "title_hash": "db2313b36c2a088e23c0de8d1dbc87dd",
+      "category": "habitos",
+      "category_label": "Hábitos",
+      "headline": "Por qué cerrar el año enfocado supera a los propósitos de enero",
+      "summary_beats": [
+        "Cal Newport analiza la tendencia de dedicar los últimos cuatro meses del año a un bloque serio de enfoque sin distracciones.",
+        "En lugar de aplazar los cambios hasta enero, quienes se comprometen antes aprovechan la inercia real de su calendario actual.",
+        "Newport interpreta este movimiento como una reacción saludable frente a la fatiga digital y la pérdida de control ante las pantallas.",
+        "Fijar un horizonte acotado de pocas semanas reduce la fricción mental y hace más fácil proteger tiempo de trabajo profundo."
+      ],
+      "takeaway": "Quédate con esto: no esperes a una fecha simbólica; elige hoy un bloque de 30 días para proteger una sola prioridad.",
+      "source_name": "Cal Newport — Study Hacks",
+      "source_url": "https://calnewport.com/the-great-lock-in-of-2025/",
+      "published_at": "2025-09-29",
+      "tags": [
+        "enfoque",
+        "trabajo-profundo",
+        "productividad",
+        "habitos"
+      ],
+      "image_query": "person writing notebook desk",
+      "image_alt": "Por qué cerrar el año enfocado supera a los propósitos de enero",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/A_journal_writing_book.jpg/960px-A_journal_writing_book.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/A_journal_writing_book.jpg/330px-A_journal_writing_book.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Por qué cerrar el año enfocado supera a los propósitos de enero",
+        "credit": "David Schwarzenberg · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:A_journal_writing_book.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "ness-labs-pequenos-experimentos-habitos",
+      "canonical_url": "https://nesslabs.com/2025/05/how-to-come-up-with-tiny-experiments",
+      "title_hash": "401488793b5ec036c1e89bf2d13b5158",
+      "category": "habitos",
+      "category_label": "Hábitos",
+      "headline": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
+      "summary_beats": [
+        "Ness Labs propone sustituir los cambios radicales de rutina por pequeños experimentos acotados en el tiempo y de bajo riesgo.",
+        "En vez de prometerse un hábito para siempre, defines una acción concreta y la pruebas durante un periodo breve como hipótesis.",
+        "Este enfoque elimina la culpa si algo no funciona: cada prueba te da datos reales sobre qué encaja con tu energía y horarios.",
+        "La curiosidad mantiene la motivación mucho más estable que la autoexigencia rígida o las metas perfeccionistas."
+      ],
+      "takeaway": "Quédate con esto: convierte tu próximo hábito en una prueba de 7 días sin presión y ajusta según lo que observes.",
+      "source_name": "Ness Labs",
+      "source_url": "https://nesslabs.com/2025/05/how-to-come-up-with-tiny-experiments",
+      "published_at": "2025-05-29",
+      "tags": [
+        "experimentos",
+        "curiosidad",
+        "rutinas",
+        "habitos"
+      ],
+      "image_query": "chemistry glass flask notebook",
+      "image_alt": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Desk_with_notebook_pens_and_glasses.jpg/960px-Desk_with_notebook_pens_and_glasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Desk_with_notebook_pens_and_glasses.jpg/330px-Desk_with_notebook_pens_and_glasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
+        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Desk_with_notebook_pens_and_glasses.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    }
+  ]
+}

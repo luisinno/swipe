@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "updated_at": "2026-12-19T11:48:42Z",
+  "latest_date": "2026-12-18",
+  "total_items": 30,
+  "page_size": 10,
+  "blocks": [
+    {
+      "id": "block-0001",
+      "path": "data/blocks/block-0001.json",
+      "count": 10,
+      "newest_date": "2026-12-18",
+      "oldest_date": "2026-12-03"
+    },
+    {
+      "id": "block-0002",
+      "path": "data/blocks/block-0002.json",
+      "count": 10,
+      "newest_date": "2026-12-02",
+      "oldest_date": "2026-05-10"
+    },
+    {
+      "id": "block-0003",
+      "path": "data/blocks/block-0003.json",
+      "count": 10,
+      "newest_date": "2026-04-20",
+      "oldest_date": "2025-05-29"
+    }
+  ]
+}

@@ -2,12 +2,20 @@ name: Swipe Daily Digest
 
 on:
   schedule:
-    # Se ejecuta automáticamente todos los días a las 06:30 UTC
-    - cron: '30 6 * * *'
+    # Dos crons fuera de minutos pico (:00 / :30) para cubrir 07:23 hora España todo el año:
+    # - 06:23 UTC = 07:23 CET en invierno (UTC+1, +0100)
+    # - 05:23 UTC = 07:23 CEST en verano (UTC+2, +0200)
+    - cron: '23 6 * * *'
+    - cron: '23 5 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
         description: 'Ejecutar en modo prueba sin red ni escritura (--dry-run)'
+        required: false
+        default: false
+        type: boolean
+      enrich_images:
+        description: 'Solo enriquecer imágenes faltantes vía Wikimedia Commons (--enrich-images)'
         required: false
         default: false
         type: boolean
@@ -30,44 +38,78 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      - name: Comprobar horario de España (CET/CEST)
+        id: check-schedule
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_EXPR: ${{ github.event.schedule }}
+        run: |
+          MADRID_OFFSET="$(TZ=Europe/Madrid date +%z)"
+          MADRID_TIME="$(TZ=Europe/Madrid date '+%Y-%m-%d %H:%M %Z')"
+          echo "Hora actual en España: $MADRID_TIME (offset: $MADRID_OFFSET)"
+
+          if [ "$EVENT_NAME" != "schedule" ]; then
+            echo "Ejecución manual ($EVENT_NAME): se ejecuta siempre."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$MADRID_OFFSET" = "+0100" ] && [ "$SCHEDULE_EXPR" = "23 6 * * *" ]; then
+            echo "Horario de invierno CET (+0100) coincide con cron 06:23 UTC -> ejecutar."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          elif [ "$MADRID_OFFSET" = "+0200" ] && [ "$SCHEDULE_EXPR" = "23 5 * * *" ]; then
+            echo "Horario de verano CEST (+0200) coincide con cron 05:23 UTC -> ejecutar."
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Cron '$SCHEDULE_EXPR' omitido para offset actual '$MADRID_OFFSET' (evita doble ejecución por cambio horario)."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Descargar repositorio
+        if: steps.check-schedule.outputs.should_run == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Configurar Python 3.12
+        if: steps.check-schedule.outputs.should_run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Validar pruebas unitarias del pipeline
+        if: steps.check-schedule.outputs.should_run == 'true'
         run: python -m unittest pipeline/test_pipeline.py
 
-      - name: Descargar fuentes RSS/Atom y resumir con Gemini
+      - name: Descargar fuentes RSS/Atom, resumir con Gemini y resolver imágenes Wikimedia
+        if: steps.check-schedule.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_ENRICH_IMAGES: ${{ inputs.enrich_images }}
           INPUT_MAX_NEW: ${{ inputs.max_new || '12' }}
         run: |
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             python pipeline/fetch_and_summarize.py --dry-run
+          elif [ "$INPUT_ENRICH_IMAGES" = "true" ]; then
+            python pipeline/fetch_and_summarize.py --enrich-images
           else
             python pipeline/fetch_and_summarize.py --max-new "$INPUT_MAX_NEW"
           fi
 
-      - name: Guardar cambios en data/feed.json si hay nuevas noticias
-        if: ${{ inputs.dry_run != true }}
+      - name: Guardar cambios en data/feed.json, data/index.json y data/blocks/ si hay novedades
+        if: steps.check-schedule.outputs.should_run == 'true' && inputs.dry_run != true
         run: |
-          if [ -n "$(git status --porcelain data/feed.json)" ]; then
+          if [ -n "$(git status --porcelain data/feed.json data/index.json data/blocks)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/feed.json
-            git commit -m "chore(feed): actualizar resumen diario de Swipe"
+            git add -A data/feed.json data/index.json data/blocks/
+            git commit -m "chore(feed): actualizar archivo histórico diario de Swipe"
             git pull --rebase --autostash origin "${{ github.ref_name }}"
             git push origin "HEAD:${{ github.ref_name }}"
           else
-            echo "No hay cambios nuevos en data/feed.json; se omite el commit."
+            echo "No hay cambios nuevos en data/feed.json, data/index.json ni data/blocks/; se omite el commit."
           fi

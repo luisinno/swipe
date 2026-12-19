@@ -2,7 +2,7 @@
 
 Esta guía te enseña a publicar **Swipe** en internet **sin pagar nada y sin tarjeta de crédito**, para que:
 1. Puedas abrirla desde tu ordenador e instalarla en tu iPhone o Android como una app nativa (PWA).
-2. Se actualice **sola todos los días a las 06:30 UTC**, incluso con tu ordenador apagado.
+2. Se actualice **sola todos los días a las 07:23 hora de España (invierno y verano)**, incluso con tu ordenador apagado, conservando el archivo histórico permanente por bloques (`data/index.json` + `data/blocks/`) e imágenes con licencia abierta de Wikimedia Commons.
 3. Quede lista para activar cuentas de usuario, sincronización en la nube y, en el futuro, un plan de pago si decides convertirla en negocio.
 
 ---
@@ -11,8 +11,9 @@ Esta guía te enseña a publicar **Swipe** en internet **sin pagar nada y sin ta
 
 | Pieza | Servicio gratuito | Qué hace | ¿Pide tarjeta? |
 | --- | --- | --- | --- |
-| Código + Automatización diaria | **GitHub** (GitHub Actions) | Ejecuta `pipeline/fetch_and_summarize.py` cada mañana a las 06:30 UTC y actualiza `data/feed.json`. | No |
-| Resúmenes con IA | **Google AI Studio** (Gemini API gratuita) | Resume en español las noticias nuevas en titular + 3-4 frases + «Quédate con esto». | No |
+| Código + Automatización diaria | **GitHub** (GitHub Actions) | Ejecuta `pipeline/fetch_and_summarize.py` cada mañana a las 07:23 hora España (CET/CEST) y actualiza `data/index.json`, `data/blocks/` y `data/feed.json`. | No |
+| Resúmenes con IA | **Google AI Studio** (Gemini API gratuita) | Resume en español las noticias nuevas (`gemini-3.8-flash` con respaldo automático a `3.6-flash`, `3.5-flash-lite` y `2.5-flash`). | No |
+| Imágenes editoriales legales | **Wikimedia Commons API** | Busca fotos con licencia abierta (`CC0`, `PD`, `CC BY / BY-SA`) con crédito y enlace sin API key. | No |
 | Alojamiento web + HTTPS (PWA) | **Vercel** o **Cloudflare Pages** | Publica la web automáticamente cada vez que GitHub actualiza `data/feed.json`. | No |
 | Cuentas y guardados en la nube *(opcional)* | **Supabase** (plan Free) | Guarda perfiles, preferencias del algoritmo y noticias guardadas con seguridad estricta (RLS). | No |
 
@@ -74,13 +75,13 @@ Haz este paso solo si quieres que los usuarios puedan crear cuenta e iniciar ses
      - Nombre: `GEMINI_API_KEY` → Valor: tu clave de Google AI Studio.
      - *(Solo si hiciste el Paso 3)* Nombre: `SUPABASE_URL` → Valor: tu Project URL de Supabase.
      - *(Solo si hiciste el Paso 3)* Nombre: `SUPABASE_SERVICE_ROLE_KEY` → Valor: tu clave `service_role` de Supabase.
-4. *(Opcional)* Si en el futuro quieres cambiar el modelo de Gemini sin tocar código, ve a la pestaña **Variables** (al lado de Secrets) y crea `GEMINI_MODEL` con valor `gemini-2.5-flash` (o el modelo que prefieras).
+4. *(Opcional)* Si en el futuro quieres cambiar el modelo de Gemini sin tocar código, ve a la pestaña **Variables** (al lado de Secrets) y crea `GEMINI_MODEL` con valor `gemini-3.8-flash` (si un modelo devuelve 404/429, el pipeline salta automáticamente al siguiente respaldo).
 5. **Prueba el robot ahora mismo:**
    - Ve a la pestaña **Actions** de tu repositorio.
    - Haz clic en **Swipe Daily Digest** en la columna izquierda.
    - Pulsa el botón **Run workflow** → **Run workflow**.
-   - En ~1-2 minutos verás el tic verde y, si hubo noticias nuevas en las fuentes RSS, un commit automático actualizando `data/feed.json`.
-   - A partir de aquí, GitHub repetirá esto **todos los días a las 06:30 UTC** automáticamente.
+   - En ~1-2 minutos verás el tic verde y, si hubo noticias nuevas en las fuentes RSS, un commit automático actualizando `data/index.json`, `data/blocks/` y `data/feed.json`.
+   - A partir de aquí, GitHub repetirá esto **todos los días a las 07:23 hora de España** (el workflow ajusta automáticamente CET en invierno y CEST en verano sin duplicar ejecuciones).
 
 ---
 
@@ -117,6 +118,9 @@ python -m unittest pipeline/test_pipeline.py
 
 # 2. Probar el pipeline en modo offline sin claves
 python pipeline/fetch_and_summarize.py --dry-run
+
+# 3. Enriquecer imágenes legales de piezas existentes (Wikimedia Commons, sin llamar a Gemini)
+python pipeline/fetch_and_summarize.py --enrich-images
 ```
 
 **Problemas habituales:**

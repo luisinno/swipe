@@ -73,6 +73,12 @@ export class CardVideoPlayer {
     if (this.activeCard) {
       this.activeCard.classList.remove('is-active-card', 'is-paused');
       this.activeCard.removeAttribute('data-paused');
+      const openHotspotCard = this.activeCard.querySelector('.media-hotspot-card');
+      if (openHotspotCard) openHotspotCard.hidden = true;
+      this.activeCard.querySelectorAll('.media-hotspot.is-active').forEach((pin) => {
+        pin.classList.remove('is-active');
+        pin.setAttribute('aria-expanded', 'false');
+      });
     }
     this.activeCard = null;
     this.activeItem = null;

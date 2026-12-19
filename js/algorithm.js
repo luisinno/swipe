@@ -1,8 +1,14 @@
 /* ==========================================================================
-   Swipe — Transparent Ranking Algorithm Engine
+   Swipe — Transparent Ranking Algorithm Engine (v2: Latest-Day First + No Repeats)
    ========================================================================== */
 
-import { CATEGORIES, CATEGORY_MAP, clamp, normalizeText } from './utils.js';
+import {
+  CATEGORIES,
+  CATEGORY_MAP,
+  clamp,
+  extractDatePart,
+  normalizeText
+} from './utils.js';
 
 export const DEFAULT_WEIGHTS = {
   ia: 90,
@@ -186,11 +192,13 @@ export function getTopCategory(weights = DEFAULT_WEIGHTS) {
 }
 
 /**
- * Ranks feed items transparently based on category weights, custom topics,
- * prior likes/dislikes, recency and blocked words.
- * Every returned item includes a clear 1-line `whyShown` explanation in Spanish.
+ * Ranks feed items transparently based on:
+ * 1. Strict priority for latest-day items (`published_at >= latestDate`) first,
+ *    ordered among themselves by user's algorithm, tagged with `isNew: true`.
+ * 2. Previous history items ordered by user's algorithm.
+ * 3. `excludeIds` guarantees seen items in the same session are never repeated.
  */
-export function rankFeed(items, preferences, interactions = {}) {
+export function rankFeed(items, preferences, interactions = {}, options = {}) {
   const prefs = preferences || createDefaultPreferences();
   const weights = prefs.weights || DEFAULT_WEIGHTS;
   const customTopics = (prefs.custom_topics || [])
@@ -200,6 +208,15 @@ export function rankFeed(items, preferences, interactions = {}) {
     .map((raw) => normalizeText(raw))
     .filter(Boolean);
 
+  const excludeSet =
+    options?.excludeIds instanceof Set
+      ? options.excludeIds
+      : Array.isArray(options?.excludeIds)
+        ? new Set(options.excludeIds)
+        : null;
+
+  const latestDateNorm = extractDatePart(options?.latestDate || '');
+
   // Count likes per category so past likes transparently reinforce affinity
   const likesByCategory = {};
   items.forEach((item) => {
@@ -208,15 +225,26 @@ export function rankFeed(items, preferences, interactions = {}) {
     }
   });
 
-  // Compute reference timestamp from newest item in feed for stable recency scoring
+  // Compute reference timestamp from newest item in batch for stable recency scoring
   const timestamps = items.map((item) => parseTimestamp(item.published_at || item.created_at));
   const maxTimestamp = timestamps.reduce((a, b) => Math.max(a, b), 0);
   const DAY_MS = 86400000;
 
   let blockedCount = 0;
+  let excludedCount = 0;
   const scored = [];
+  const localSeen = new Set();
 
   items.forEach((item, idx) => {
+    if (!item?.id || localSeen.has(item.id)) return;
+    localSeen.add(item.id);
+
+    // Exclude already-seen session IDs to guarantee zero repetition
+    if (excludeSet && excludeSet.has(item.id)) {
+      excludedCount += 1;
+      return;
+    }
+
     const searchable = buildSearchableText(item);
 
     // 1. Hard filter for blocked words
@@ -228,22 +256,27 @@ export function rankFeed(items, preferences, interactions = {}) {
     const catMeta = CATEGORY_MAP[item.category] || { label: item.category_label || item.category };
     const weight = Math.round(clamp(weights[item.category] ?? 50, 0, 100));
 
-    // 2. Custom topic matches
+    // 2. Latest-day flag ("Nuevo")
+    const itemDateNorm = extractDatePart(item.published_at || '');
+    const isNew = Boolean(latestDateNorm && itemDateNorm && itemDateNorm >= latestDateNorm);
+
+    // 3. Custom topic matches
     const matchedTopics = customTopics
       .filter((topic) => searchable.includes(topic.norm))
       .map((topic) => topic.raw);
     const topicBoost = Math.min(matchedTopics.length * 85, 130);
 
-    // 3. Past like affinity in this category
+    // 4. Past like affinity in this category
     const catLikes = likesByCategory[item.category] || 0;
     const affinityBoost = Math.min(catLikes * 4, 16);
 
-    // 4. Recency boost (up to +16 for latest items, decaying smoothly)
+    // 5. Recency boost (up to +16 for latest items, decaying smoothly)
     const itemTs = timestamps[idx] || 0;
-    const ageDays = maxTimestamp > 0 && itemTs > 0 ? Math.max(0, (maxTimestamp - itemTs) / DAY_MS) : 180;
+    const ageDays =
+      maxTimestamp > 0 && itemTs > 0 ? Math.max(0, (maxTimestamp - itemTs) / DAY_MS) : 180;
     const recencyBoost = Math.max(0, 16 * Math.exp(-ageDays / 110));
 
-    // 5. Direct item interaction state
+    // 6. Direct item interaction state
     const interaction = interactions[item.id] || {};
     let interactionAdjustment = 0;
     if (interaction.disliked) interactionAdjustment = -120;
@@ -259,6 +292,10 @@ export function rankFeed(items, preferences, interactions = {}) {
       whyShown = `Movida al final porque marcaste «No me interesa» (${catMeta.label} al ${weight} %)`;
     } else if (matchedTopics.length > 0) {
       whyShown = `Coincide con tu tema «${matchedTopics[0]}» · ${catMeta.label} al ${weight} %`;
+    } else if (isNew && activeModeObj && weight >= 80) {
+      whyShown = `Novedad del día · ${activeModeObj.name} (${catMeta.label} al ${weight} %)`;
+    } else if (isNew) {
+      whyShown = `Novedad del día · ${catMeta.label} al ${weight} % en tu algoritmo`;
     } else if (activeModeObj && weight >= 80) {
       whyShown = `${activeModeObj.name} activo · ${catMeta.label} priorizado al ${weight} %`;
     } else if (catLikes > 0 && weight >= 65) {
@@ -271,8 +308,16 @@ export function rankFeed(items, preferences, interactions = {}) {
       whyShown = `Tu algoritmo tiene ${catMeta.label} al ${weight} %`;
     }
 
+    // Strict bucket ordering:
+    // 0: Latest-day pieces (always first, ordered among themselves by score)
+    // 1: Historical pieces (ordered by score)
+    // 2: Disliked pieces (sunk to the very end)
+    const bucket = interaction.disliked ? 2 : isNew ? 0 : 1;
+
     scored.push({
       ...item,
+      isNew,
+      _bucket: bucket,
       _score: score,
       _timestamp: itemTs,
       _matchedTopics: matchedTopics,
@@ -281,12 +326,14 @@ export function rankFeed(items, preferences, interactions = {}) {
   });
 
   scored.sort((a, b) => {
+    if (a._bucket !== b._bucket) return a._bucket - b._bucket;
     if (b._score !== a._score) return b._score - a._score;
     return b._timestamp - a._timestamp;
   });
 
   return {
     rankedItems: scored,
-    blockedCount
+    blockedCount,
+    excludedCount
   };
 }

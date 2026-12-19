@@ -116,8 +116,12 @@ CREATE TABLE IF NOT EXISTS public.news_items (
   source_url TEXT NOT NULL,
   published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   tags TEXT[] NOT NULL DEFAULT '{}',
+  image JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Migración idempotente para instalaciones previas sin la columna `image`
+ALTER TABLE public.news_items ADD COLUMN IF NOT EXISTS image JSONB;
 
 COMMENT ON TABLE public.news_items IS 'Feed editorial de Swipe: noticias resumidas en español, deduplicadas por canonical_url y title_hash.';
 

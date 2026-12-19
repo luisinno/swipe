@@ -1,20 +1,25 @@
 /* ==========================================================================
-   Swipe — Decoupled Storage Adapter (Local-First + Optional Supabase Sync)
+   Swipe — Decoupled Storage Adapter (Block-Based Lazy Feed + Local + Supabase)
    Aligned with supabase/schema.sql:
-   - news_items
+   - news_items (includes image JSONB)
    - profiles
    - user_preferences
    - user_interactions
    ========================================================================== */
 
-import { CATEGORIES, clamp, normalizeFeedItem } from '../utils.js';
+import { CATEGORIES, clamp, extractDatePart, normalizeFeedItem } from '../utils.js';
 import { DEFAULT_PREFERENCES } from '../algorithm.js';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',
+  INDEX_CACHE: 'swipe_index_cache_v2',
+  BLOCK_CACHE_PREFIX: 'swipe_block_v2_',
+  SAVED_SNAPSHOTS: 'swipe_saved_snapshots_v1',
   PREFERENCES: 'swipe_preferences_v1',
   INTERACTIONS: 'swipe_interactions_v1'
 };
+
+const DEFAULT_PAGE_SIZE = 10;
 
 function readJsonLocal(key, fallback) {
   try {
@@ -105,7 +110,58 @@ function extractItems(payload) {
   return list.map(normalizeFeedItem).filter(Boolean);
 }
 
+function computeLatestDate(items) {
+  let latest = '';
+  items.forEach((item) => {
+    const d = extractDatePart(item.published_at || item.created_at);
+    if (d && d > latest) latest = d;
+  });
+  return latest;
+}
+
+function buildVirtualIndex(items, source, updatedAt = '', pageSize = DEFAULT_PAGE_SIZE) {
+  const blocks = [];
+  const virtualMap = new Map();
+  for (let i = 0; i < items.length; i += pageSize) {
+    const slice = items.slice(i, i + pageSize);
+    const blockIdx = blocks.length;
+    const blockId = `block-${String(blockIdx + 1).padStart(4, '0')}`;
+    blocks.push({
+      id: blockId,
+      path: null,
+      count: slice.length,
+      newest_date: extractDatePart(slice[0]?.published_at || ''),
+      oldest_date: extractDatePart(slice[slice.length - 1]?.published_at || '')
+    });
+    virtualMap.set(blockIdx, slice);
+  }
+  return {
+    index: {
+      version: 2,
+      source,
+      updated_at: updatedAt || new Date().toISOString(),
+      latest_date: computeLatestDate(items),
+      total_items: items.length,
+      page_size: pageSize,
+      blocks
+    },
+    virtualMap
+  };
+}
+
+function sanitizeBlockPath(rawPath) {
+  if (typeof rawPath !== 'string') return null;
+  const trimmed = rawPath.trim().replace(/^\.?\//, '');
+  if (!trimmed || trimmed.includes('..') || /^https?:\/\//i.test(trimmed)) {
+    return null;
+  }
+  return `./${trimmed}`;
+}
+
 export function createStorageAdapter(authService) {
+  let currentIndex = null;
+  const blockCache = new Map();
+
   async function restFetch(path, options = {}, requireAuth = false) {
     const { baseUrl, anonKey, configured } = authService.getConfig();
     if (!configured) return null;
@@ -143,33 +199,83 @@ export function createStorageAdapter(authService) {
   }
 
   /**
-   * 4-tier resilient feed loader:
+   * Loads feed index (v2 block manifest) with full resilience cascade:
    * 1. Supabase `news_items` (when configured)
-   * 2. `./data/feed.json`
-   * 3. `./data/seed-items.json`
-   * 4. Local cache (`localStorage`)
+   * 2. `./data/index.json` (block-by-block lazy loading)
+   * 3. `./data/feed.json` (virtual blocks of 10)
+   * 4. `./data/seed-items.json` (virtual blocks of 10)
+   * 5. Offline localStorage cache
    */
-  async function loadFeed() {
-    // 1. Supabase news_items
+  async function loadFeedIndex() {
+    blockCache.clear();
+
+    // 1. Supabase news_items (when configured)
     if (authService.isConfigured()) {
       try {
         const rows = await restFetch(
-          '/news_items?select=*&order=published_at.desc,created_at.desc&limit=60',
+          '/news_items?select=*&order=published_at.desc,created_at.desc&limit=200',
           { method: 'GET' },
           false
         );
         const items = extractItems(rows);
         if (items.length > 0) {
-          const updatedAt = items[0].created_at || items[0].published_at || new Date().toISOString();
+          const updatedAt =
+            items[0].created_at || items[0].published_at || new Date().toISOString();
+          const { index, virtualMap } = buildVirtualIndex(items, 'supabase', updatedAt);
+          currentIndex = index;
+          virtualMap.forEach((slice, idx) => blockCache.set(idx, slice));
           writeJsonLocal(KEYS.FEED_CACHE, { items, updated_at: updatedAt, source: 'supabase' });
-          return { items, updated_at: updatedAt, source: 'supabase' };
+          return currentIndex;
         }
       } catch {
-        // Fall through to feed.json
+        // Fall through to data/index.json
       }
     }
 
-    // 2. Primary daily feed JSON
+    // 2. Primary v2 block index (`data/index.json`)
+    try {
+      const res = await fetch('./data/index.json', { cache: 'no-cache' });
+      if (res.ok) {
+        const payload = await res.json();
+        const blocks = Array.isArray(payload?.blocks)
+          ? payload.blocks
+              .map((b, idx) => {
+                const safePath = sanitizeBlockPath(b?.path);
+                if (!safePath) return null;
+                return {
+                  id: typeof b.id === 'string' && b.id ? b.id : `block-${idx + 1}`,
+                  path: safePath,
+                  count: Math.max(0, Number(b.count) || DEFAULT_PAGE_SIZE),
+                  newest_date: extractDatePart(b.newest_date || ''),
+                  oldest_date: extractDatePart(b.oldest_date || '')
+                };
+              })
+              .filter(Boolean)
+          : [];
+
+        if (blocks.length > 0) {
+          const totalItems =
+            Number(payload.total_items) ||
+            blocks.reduce((sum, b) => sum + b.count, 0);
+          currentIndex = {
+            version: Number(payload.version) || 2,
+            source: 'index.json',
+            updated_at: payload.updated_at || new Date().toISOString(),
+            latest_date:
+              extractDatePart(payload.latest_date || '') || blocks[0].newest_date || '',
+            total_items: totalItems,
+            page_size: Number(payload.page_size) || DEFAULT_PAGE_SIZE,
+            blocks
+          };
+          writeJsonLocal(KEYS.INDEX_CACHE, currentIndex);
+          return currentIndex;
+        }
+      }
+    } catch {
+      // Fall through to feed.json
+    }
+
+    // 3. Fallback: `data/feed.json`
     try {
       const res = await fetch('./data/feed.json', { cache: 'no-cache' });
       if (res.ok) {
@@ -177,38 +283,134 @@ export function createStorageAdapter(authService) {
         const items = extractItems(payload);
         if (items.length > 0) {
           const updatedAt = payload?.updated_at || new Date().toISOString();
+          const { index, virtualMap } = buildVirtualIndex(items, 'feed.json', updatedAt);
+          currentIndex = index;
+          virtualMap.forEach((slice, idx) => blockCache.set(idx, slice));
           writeJsonLocal(KEYS.FEED_CACHE, { items, updated_at: updatedAt, source: 'feed.json' });
-          return { items, updated_at: updatedAt, source: 'feed.json' };
+          return currentIndex;
         }
       }
     } catch {
       // Fall through to seed-items.json
     }
 
-    // 3. Seed items fallback
+    // 4. Fallback: `data/seed-items.json`
     try {
       const res = await fetch('./data/seed-items.json');
       if (res.ok) {
         const payload = await res.json();
         const items = extractItems(payload);
         if (items.length > 0) {
-          const updatedAt = payload?.updated_at || '';
-          writeJsonLocal(KEYS.FEED_CACHE, { items, updated_at: updatedAt, source: 'seed' });
-          return { items, updated_at: updatedAt, source: 'seed' };
+          const { index, virtualMap } = buildVirtualIndex(items, 'seed', payload?.updated_at || '');
+          currentIndex = index;
+          virtualMap.forEach((slice, idx) => blockCache.set(idx, slice));
+          return currentIndex;
         }
       }
     } catch {
       // Fall through to localStorage cache
     }
 
-    // 4. Local cache fallback
-    const cached = readJsonLocal(KEYS.FEED_CACHE, null);
-    const cachedItems = extractItems(cached);
+    // 5. Offline localStorage fallback (cached index or legacy feed cache)
+    const cachedIdx = readJsonLocal(KEYS.INDEX_CACHE, null);
+    if (cachedIdx?.blocks?.length) {
+      currentIndex = { ...cachedIdx, source: 'cache' };
+      return currentIndex;
+    }
+
+    const cachedFeed = readJsonLocal(KEYS.FEED_CACHE, null);
+    const cachedItems = extractItems(cachedFeed);
+    const { index, virtualMap } = buildVirtualIndex(
+      cachedItems,
+      'cache',
+      cachedFeed?.updated_at || ''
+    );
+    currentIndex = index;
+    virtualMap.forEach((slice, idx) => blockCache.set(idx, slice));
+    return currentIndex;
+  }
+
+  /**
+   * Lazily fetches a single block of 10 items and caches it in memory
+   * (plus localStorage for offline revisits) so no block is requested twice.
+   */
+  async function loadBlockByIndex(blockIdx) {
+    if (blockIdx < 0) return [];
+    if (blockCache.has(blockIdx)) {
+      return blockCache.get(blockIdx);
+    }
+
+    if (!currentIndex) {
+      await loadFeedIndex();
+      if (blockCache.has(blockIdx)) {
+        return blockCache.get(blockIdx);
+      }
+    }
+
+    const blockMeta = currentIndex?.blocks?.[blockIdx];
+    if (!blockMeta) return [];
+
+    if (blockMeta.path) {
+      try {
+        const res = await fetch(blockMeta.path, { cache: 'no-cache' });
+        if (res.ok) {
+          const payload = await res.json();
+          const items = extractItems(payload);
+          blockCache.set(blockIdx, items);
+          writeJsonLocal(`${KEYS.BLOCK_CACHE_PREFIX}${blockMeta.id}`, items);
+          return items;
+        }
+      } catch {
+        // Fall back to offline localStorage block cache
+      }
+
+      const cachedBlock = readJsonLocal(`${KEYS.BLOCK_CACHE_PREFIX}${blockMeta.id}`, null);
+      const cachedItems = extractItems(cachedBlock);
+      if (cachedItems.length > 0) {
+        blockCache.set(blockIdx, cachedItems);
+        return cachedItems;
+      }
+    }
+
+    blockCache.set(blockIdx, []);
+    return [];
+  }
+
+  /**
+   * Backward-compatible helper that loads block 0 via the index pipeline.
+   */
+  async function loadFeed() {
+    const idx = await loadFeedIndex();
+    const firstBlock = await loadBlockByIndex(0);
     return {
-      items: cachedItems,
-      updated_at: cached?.updated_at || '',
-      source: 'cache'
+      items: firstBlock,
+      updated_at: idx.updated_at,
+      latest_date: idx.latest_date,
+      total_items: idx.total_items,
+      source: idx.source
     };
+  }
+
+  function loadSavedSnapshots() {
+    const raw = readJsonLocal(KEYS.SAVED_SNAPSHOTS, {});
+    if (!raw || typeof raw !== 'object') return {};
+    const out = {};
+    Object.entries(raw).forEach(([id, item]) => {
+      const normalized = normalizeFeedItem(item);
+      if (normalized) out[id] = normalized;
+    });
+    return out;
+  }
+
+  function saveItemSnapshot(item, isSaved) {
+    if (!item?.id) return;
+    const snapshots = loadSavedSnapshots();
+    if (isSaved) {
+      snapshots[item.id] = item;
+    } else {
+      delete snapshots[item.id];
+    }
+    writeJsonLocal(KEYS.SAVED_SNAPSHOTS, snapshots);
   }
 
   function loadLocalPreferences() {
@@ -390,7 +592,11 @@ export function createStorageAdapter(authService) {
   }
 
   return {
+    loadFeedIndex,
+    loadBlockByIndex,
     loadFeed,
+    loadSavedSnapshots,
+    saveItemSnapshot,
     loadLocalPreferences,
     loadLocalInteractions,
     loadPreferences,

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Swipe — Main Application Controller
+   Swipe — Main Application Controller (v2: Block Infinite Scroll + Interactive Media)
    ========================================================================== */
 
 import {
@@ -26,6 +26,7 @@ import {
 } from './algorithm.js';
 import { VoiceEngine } from './voice.js';
 import { CardVideoPlayer } from './videoPlayer.js';
+import { createCardMediaElement, createMediaLightbox } from './interactiveMedia.js';
 import { getPlanCatalog, getUserPlanSummary } from './services/plans.js';
 import { createAuthService } from './services/authService.js';
 import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js';
@@ -56,13 +57,22 @@ const ICONS = {
   pause:
     '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
   replay:
-    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+  checkCircle:
+    '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
 };
 
 const state = {
   currentView: 'feed',
+  feedIndex: null,
+  loadedItemsMap: new Map(),
   rawItems: [],
   rankedItems: [],
+  sessionSeenIds: new Set(),
+  nextBlockIdx: 0,
+  isLoadingBlock: false,
+  allBlocksLoaded: false,
+  hasEndCard: false,
   blockedCount: 0,
   feedSource: '',
   feedUpdatedAt: '',
@@ -73,13 +83,15 @@ const state = {
   savedFilter: 'all',
   authTab: 'login',
   audioBarDismissed: false,
-  deferredInstallPrompt: null
+  deferredInstallPrompt: null,
+  wasPausedBeforeLightbox: false
 };
 
 let authService = null;
 let storage = null;
 let voiceEngine = null;
 let videoPlayer = null;
+let mediaLightbox = null;
 let cardObserver = null;
 let toastTimer = null;
 
@@ -165,6 +177,17 @@ function getSavedCount() {
   return Object.values(state.interactions).filter((entry) => entry?.saved).length;
 }
 
+function getTotalArchiveCount() {
+  return Math.max(
+    state.feedIndex?.total_items || 0,
+    state.rawItems.length
+  );
+}
+
+function getLatestDate() {
+  return state.feedIndex?.latest_date || '';
+}
+
 function updateBadgesAndMeta() {
   const savedCount = getSavedCount();
   dom.savedBadges().forEach((badge) => {
@@ -178,11 +201,12 @@ function updateBadgesAndMeta() {
   }
   if (dom.sidebarFeedMeta) {
     const visible = state.rankedItems.length;
-    const total = state.rawItems.length;
-    dom.sidebarFeedMeta.textContent =
-      state.blockedCount > 0
-        ? `${visible} de ${total} piezas (${state.blockedCount} filtradas)`
-        : `${visible} noticias verificadas hoy`;
+    const totalArchive = getTotalArchiveCount();
+    if (state.blockedCount > 0) {
+      dom.sidebarFeedMeta.textContent = `${visible} visibles · ${totalArchive} en historial (${state.blockedCount} filtradas)`;
+    } else {
+      dom.sidebarFeedMeta.textContent = `${visible} cargadas · ${totalArchive} en historial`;
+    }
   }
   if (dom.savedCountPill) {
     dom.savedCountPill.textContent =
@@ -218,18 +242,32 @@ function updateVoiceUI() {
   });
 }
 
+function getTotalRenderedSlots() {
+  return state.rankedItems.length + (state.hasEndCard ? 1 : 0);
+}
+
 function updateDesktopStageControls() {
-  const total = state.rankedItems.length;
-  const current = total > 0 ? clamp(state.activeCardIndex + 1, 1, total) : 0;
+  const articleTotal = state.rankedItems.length;
+  const totalSlots = getTotalRenderedSlots();
+  const onEndCard = state.hasEndCard && state.activeCardIndex >= articleTotal;
 
   if (dom.stageCounter) {
-    dom.stageCounter.textContent = `${current} / ${total}`;
+    if (articleTotal === 0) {
+      dom.stageCounter.textContent = '0 / 0';
+    } else if (onEndCard) {
+      dom.stageCounter.textContent = `Fin · ${articleTotal}`;
+    } else {
+      const current = clamp(state.activeCardIndex + 1, 1, articleTotal);
+      dom.stageCounter.textContent = `${current} / ${articleTotal}`;
+    }
   }
+
   if (dom.btnPrevCard) {
-    dom.btnPrevCard.disabled = total === 0 || state.activeCardIndex <= 0;
+    dom.btnPrevCard.disabled = totalSlots === 0 || state.activeCardIndex <= 0;
   }
   if (dom.btnNextCard) {
-    dom.btnNextCard.disabled = total === 0 || state.activeCardIndex >= total - 1;
+    dom.btnNextCard.disabled =
+      totalSlots === 0 || state.activeCardIndex >= totalSlots - 1;
   }
 }
 
@@ -260,7 +298,6 @@ function switchView(nextView) {
   if (nextView !== 'feed') {
     videoPlayer.stop();
   } else if (prevView !== 'feed') {
-    // Resume playing the active card when returning to the feed
     requestAnimationFrame(() => {
       playCardAtIndex(state.activeCardIndex);
     });
@@ -278,7 +315,7 @@ function switchView(nextView) {
 }
 
 /* ==========================================================================
-   Feed Rendering & Short-Video Card Construction (Zero XSS via textContent)
+   Feed Rendering, Interactive Media Cards & End-of-History Card
    ========================================================================== */
 
 function createRailAction({ action, label, iconHtml, href, pressed, extraClass }) {
@@ -383,7 +420,7 @@ function buildSwipeCard(item, index) {
   const content = document.createElement('div');
   content.className = 'card-content';
 
-  // Header: category pill + date + headline
+  // Header: category pill + optional "Nuevo" badge + date + headline
   const header = document.createElement('header');
   header.className = 'card-header';
 
@@ -392,19 +429,38 @@ function buildSwipeCard(item, index) {
 
   const catPill = document.createElement('span');
   catPill.className = 'category-pill';
-  catPill.textContent = item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
+  catPill.textContent =
+    item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
+
+  meta.appendChild(catPill);
+
+  if (item.isNew) {
+    const newBadge = document.createElement('span');
+    newBadge.className = 'new-badge';
+    newBadge.textContent = 'Nuevo';
+    meta.appendChild(newBadge);
+  }
 
   const dateEl = document.createElement('span');
   dateEl.className = 'card-date';
   dateEl.textContent = formatShortDate(item.published_at) || 'Verificada';
-
-  meta.append(catPill, dateEl);
+  meta.appendChild(dateEl);
 
   const headline = document.createElement('h2');
   headline.className = 'card-headline';
   headline.textContent = item.headline;
 
   header.append(meta, headline);
+
+  // Interactive visual media slot (cleanly placed between headline and subtitles)
+  const mediaEl = createCardMediaElement(item, {
+    onOpenLightbox: (image, triggerBtn) => {
+      mediaLightbox.open(image, triggerBtn);
+    }
+  });
+  if (!mediaEl) {
+    article.classList.add('card--no-media');
+  }
 
   // Middle synchronized beat / takeaway stage
   const stageMiddle = document.createElement('div');
@@ -501,7 +557,7 @@ function buildSwipeCard(item, index) {
 
   sourceRow.appendChild(sourceLink);
 
-  if (index === 0 && state.rankedItems.length > 1) {
+  if (index === 0 && (state.rankedItems.length > 1 || !state.allBlocksLoaded)) {
     const hint = document.createElement('span');
     hint.className = 'swipe-hint';
     hint.textContent = 'Desliza ↑';
@@ -509,7 +565,12 @@ function buildSwipeCard(item, index) {
   }
 
   footer.append(whyEl, sourceRow);
-  content.append(header, stageMiddle, footer);
+
+  if (mediaEl) {
+    content.append(header, mediaEl, stageMiddle, footer);
+  } else {
+    content.append(header, stageMiddle, footer);
+  }
 
   // 5. Right Action Rail
   const rail = document.createElement('div');
@@ -572,6 +633,101 @@ function buildSwipeCard(item, index) {
   return article;
 }
 
+function buildEndOfHistoryCard() {
+  const article = document.createElement('article');
+  article.className = 'swipe-card swipe-card--end';
+  article.dataset.endCard = 'true';
+  article.dataset.index = String(state.rankedItems.length);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'video-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  const wave = document.createElement('div');
+  wave.className = 'video-backdrop__wave';
+  backdrop.appendChild(wave);
+
+  const inner = document.createElement('div');
+  inner.className = 'end-card-inner';
+
+  const icon = document.createElement('div');
+  icon.className = 'end-card-icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = ICONS.checkCircle;
+
+  const badge = document.createElement('span');
+  badge.className = 'status-pill status-pill--success';
+  badge.textContent = 'Historial completo';
+
+  const title = document.createElement('h2');
+  title.className = 'end-card-title';
+  title.textContent = 'Has llegado al final del historial';
+
+  const stats = document.createElement('p');
+  stats.className = 'end-card-stats';
+  stats.id = 'end-card-stats-text';
+  const seenCount = Math.max(state.sessionSeenIds.size, state.rankedItems.length);
+  const totalArchive = getTotalArchiveCount();
+  stats.textContent = `Has recorrido ${seenCount} de ${totalArchive} piezas disponibles en Swipe.`;
+
+  const schedule = document.createElement('p');
+  schedule.className = 'end-card-schedule';
+  schedule.textContent =
+    'Próxima actualización automática mañana a las 07:23 (hora de España).';
+
+  const actions = document.createElement('div');
+  actions.className = 'end-card-actions';
+
+  const restartBtn = document.createElement('button');
+  restartBtn.type = 'button';
+  restartBtn.className = 'btn btn-primary';
+  restartBtn.dataset.endAction = 'restart';
+  restartBtn.textContent = 'Volver a empezar';
+
+  const savedBtn = document.createElement('button');
+  savedBtn.type = 'button';
+  savedBtn.className = 'btn';
+  savedBtn.dataset.endAction = 'saved';
+  savedBtn.textContent = 'Ver guardados';
+
+  actions.append(restartBtn, savedBtn);
+  inner.append(icon, badge, title, stats, schedule, actions);
+  article.append(backdrop, inner);
+
+  return article;
+}
+
+function updateEndCardStats() {
+  const statsEl = dom.feedViewport.querySelector('#end-card-stats-text');
+  if (!statsEl) return;
+  const seenCount = Math.min(
+    Math.max(state.sessionSeenIds.size, 1),
+    Math.max(state.rankedItems.length, 1)
+  );
+  const totalArchive = getTotalArchiveCount();
+  statsEl.textContent = `Has recorrido ${seenCount} de ${totalArchive} piezas disponibles en Swipe.`;
+}
+
+function ensureEndCardMounted() {
+  if (!state.allBlocksLoaded || state.rankedItems.length === 0) return;
+  let existing = dom.feedViewport.querySelector('.swipe-card--end');
+  if (existing) {
+    existing.dataset.index = String(state.rankedItems.length);
+    updateEndCardStats();
+    state.hasEndCard = true;
+    return;
+  }
+
+  const endCard = buildEndOfHistoryCard();
+  dom.feedViewport.appendChild(endCard);
+  state.hasEndCard = true;
+  if (cardObserver) {
+    cardObserver.observe(endCard);
+  }
+  updateDesktopStageControls();
+}
+
+let programmaticScrollUntil = 0;
+
 function setupCardObserver() {
   if (cardObserver) {
     cardObserver.disconnect();
@@ -590,11 +746,38 @@ function setupCardObserver() {
       });
 
       if (!bestEntry) return;
-      const idx = Number(bestEntry.target.dataset.index);
-      if (!Number.isNaN(idx) && state.rankedItems[idx]) {
-        state.activeCardIndex = idx;
+      const target = bestEntry.target;
+      const observedIdx =
+        target.dataset.endCard === 'true'
+          ? state.rankedItems.length
+          : Number(target.dataset.index);
+
+      // Ignore transient intermediate cards during rapid ArrowDown/ArrowUp smooth scrolling
+      if (Date.now() < programmaticScrollUntil && observedIdx !== state.activeCardIndex) {
+        return;
+      }
+
+      // End-of-history card snapped into view
+      if (target.dataset.endCard === 'true') {
+        state.activeCardIndex = state.rankedItems.length;
+        videoPlayer.stop();
+        updateEndCardStats();
         updateDesktopStageControls();
-        videoPlayer.playCard(bestEntry.target, state.rankedItems[idx]);
+        return;
+      }
+
+      const idx = observedIdx;
+      if (!Number.isNaN(idx) && state.rankedItems[idx]) {
+        const item = state.rankedItems[idx];
+        state.activeCardIndex = idx;
+        state.sessionSeenIds.add(item.id);
+        updateDesktopStageControls();
+        videoPlayer.playCard(target, item);
+
+        // Lazy-load next block of 10 when within <= 3 cards of the end
+        if (idx >= state.rankedItems.length - 3) {
+          maybeLoadNextBlock();
+        }
       }
     },
     {
@@ -617,8 +800,23 @@ function playCardAtIndex(index) {
   }
   const safeIndex = clamp(index, 0, cards.length - 1);
   state.activeCardIndex = safeIndex;
+  const target = cards[safeIndex];
   updateDesktopStageControls();
-  videoPlayer.playCard(cards[safeIndex], state.rankedItems[safeIndex]);
+
+  if (target.dataset.endCard === 'true') {
+    videoPlayer.stop();
+    updateEndCardStats();
+    return;
+  }
+
+  const item = state.rankedItems[safeIndex];
+  if (item) {
+    state.sessionSeenIds.add(item.id);
+    videoPlayer.playCard(target, item);
+    if (safeIndex >= state.rankedItems.length - 3) {
+      maybeLoadNextBlock();
+    }
+  }
 }
 
 function scrollToCardIndex(index, smooth = true) {
@@ -626,26 +824,155 @@ function scrollToCardIndex(index, smooth = true) {
   if (!cards.length) return;
   const targetIdx = clamp(index, 0, cards.length - 1);
   state.activeCardIndex = targetIdx;
+  if (smooth) {
+    programmaticScrollUntil = Date.now() + 450;
+  }
   updateDesktopStageControls();
 
-  cards[targetIdx].scrollIntoView({
+  const target = cards[targetIdx];
+  target.scrollIntoView({
     behavior: smooth ? 'smooth' : 'auto',
     block: 'start'
   });
 
-  if (!smooth) {
-    videoPlayer.playCard(cards[targetIdx], state.rankedItems[targetIdx]);
+  if (target.dataset.endCard === 'true') {
+    videoPlayer.stop();
+    updateEndCardStats();
+    return;
   }
+
+  if (targetIdx >= state.rankedItems.length - 3) {
+    maybeLoadNextBlock();
+  }
+
+  if (state.rankedItems[targetIdx]) {
+    state.sessionSeenIds.add(state.rankedItems[targetIdx].id);
+    videoPlayer.playCard(target, state.rankedItems[targetIdx]);
+  }
+}
+
+/* ==========================================================================
+   Block-by-Block Lazy Loader (10 en 10, Zero Repeats, Preserves Scroll)
+   ========================================================================== */
+
+function registerLoadedItems(items) {
+  let added = 0;
+  items.forEach((item) => {
+    if (item?.id && !state.loadedItemsMap.has(item.id)) {
+      state.loadedItemsMap.set(item.id, item);
+      added += 1;
+    }
+  });
+  state.rawItems = Array.from(state.loadedItemsMap.values());
+  return added;
+}
+
+async function maybeLoadNextBlock() {
+  if (state.isLoadingBlock || state.allBlocksLoaded) return false;
+  const totalBlocks = state.feedIndex?.blocks?.length || 0;
+  if (state.nextBlockIdx >= totalBlocks) {
+    state.allBlocksLoaded = true;
+    ensureEndCardMounted();
+    updateBadgesAndMeta();
+    updateDesktopStageControls();
+    return false;
+  }
+
+  state.isLoadingBlock = true;
+  let appendedCount = 0;
+
+  try {
+    while (state.nextBlockIdx < totalBlocks) {
+      const idxToFetch = state.nextBlockIdx;
+      state.nextBlockIdx += 1;
+
+      const blockItems = await storage.loadBlockByIndex(idxToFetch);
+      registerLoadedItems(blockItems);
+
+      // Build exclusion set of everything already rendered or seen this session
+      const alreadyShownOrSeen = new Set(state.sessionSeenIds);
+      state.rankedItems.forEach((entry) => alreadyShownOrSeen.add(entry.id));
+
+      const { rankedItems: nextRanked, blockedCount } = rankFeed(
+        blockItems,
+        state.preferences,
+        state.interactions,
+        {
+          latestDate: getLatestDate(),
+          excludeIds: alreadyShownOrSeen
+        }
+      );
+
+      state.blockedCount += blockedCount;
+
+      if (nextRanked.length > 0) {
+        const startIdx = state.rankedItems.length;
+        const fragment = document.createDocumentFragment();
+        const newCardEls = [];
+
+        nextRanked.forEach((item, offset) => {
+          const cardIdx = startIdx + offset;
+          state.rankedItems.push(item);
+          const cardEl = buildSwipeCard(item, cardIdx);
+          newCardEls.push(cardEl);
+          fragment.appendChild(cardEl);
+        });
+
+        // Insert before end card if one existed, without disturbing scroll position
+        const existingEnd = dom.feedViewport.querySelector('.swipe-card--end');
+        if (existingEnd) {
+          dom.feedViewport.insertBefore(fragment, existingEnd);
+          existingEnd.dataset.index = String(state.rankedItems.length);
+        } else {
+          dom.feedViewport.appendChild(fragment);
+        }
+
+        if (cardObserver) {
+          newCardEls.forEach((el) => cardObserver.observe(el));
+        }
+
+        appendedCount += nextRanked.length;
+        // Loaded a fresh batch of cards cleanly; stop until user nears the new end
+        break;
+      }
+    }
+
+    if (state.nextBlockIdx >= totalBlocks) {
+      state.allBlocksLoaded = true;
+      ensureEndCardMounted();
+    }
+
+    updateDesktopStageControls();
+    updateBadgesAndMeta();
+    updateAlgorithmSummary();
+  } finally {
+    state.isLoadingBlock = false;
+  }
+
+  return appendedCount > 0;
+}
+
+async function ensureAllBlocksLoaded() {
+  const totalBlocks = state.feedIndex?.blocks?.length || 0;
+  while (state.nextBlockIdx < totalBlocks) {
+    const idx = state.nextBlockIdx;
+    state.nextBlockIdx += 1;
+    const items = await storage.loadBlockByIndex(idx);
+    registerLoadedItems(items);
+  }
+  state.allBlocksLoaded = true;
 }
 
 function renderFeed({ preserveItemId = null, resetToTop = false } = {}) {
   const { rankedItems, blockedCount } = rankFeed(
     state.rawItems,
     state.preferences,
-    state.interactions
+    state.interactions,
+    { latestDate: getLatestDate() }
   );
   state.rankedItems = rankedItems;
   state.blockedCount = blockedCount;
+  state.hasEndCard = false;
 
   videoPlayer.stop();
   dom.feedViewport.replaceChildren();
@@ -657,7 +984,7 @@ function renderFeed({ preserveItemId = null, resetToTop = false } = {}) {
     const title = document.createElement('h2');
     title.textContent =
       state.blockedCount > 0
-        ? 'Tus palabras bloqueadas ocultaron todas las noticias'
+        ? 'Tus palabras bloqueadas ocultaron las noticias cargadas'
         : 'No hay noticias disponibles ahora mismo';
 
     const desc = document.createElement('p');
@@ -690,8 +1017,13 @@ function renderFeed({ preserveItemId = null, resetToTop = false } = {}) {
   rankedItems.forEach((item, idx) => {
     fragment.appendChild(buildSwipeCard(item, idx));
   });
-  dom.feedViewport.appendChild(fragment);
 
+  if (state.allBlocksLoaded) {
+    fragment.appendChild(buildEndOfHistoryCard());
+    state.hasEndCard = true;
+  }
+
+  dom.feedViewport.appendChild(fragment);
   setupCardObserver();
 
   let targetIdx = 0;
@@ -713,7 +1045,7 @@ function renderFeed({ preserveItemId = null, resetToTop = false } = {}) {
 }
 
 /* ==========================================================================
-   Card Interactions (Tap to Pause, Like, Dislike, Save, Share, Voice)
+   Card Interactions (Tap to Pause, Like, Dislike, Save, Share, Voice, End Card)
    ========================================================================== */
 
 function triggerTapFeedback(cardEl, paused) {
@@ -726,9 +1058,14 @@ function triggerTapFeedback(cardEl, paused) {
 }
 
 function updateCardWhyLines() {
-  const { rankedItems } = rankFeed(state.rawItems, state.preferences, state.interactions);
+  const { rankedItems } = rankFeed(
+    state.rawItems,
+    state.preferences,
+    state.interactions,
+    { latestDate: getLatestDate() }
+  );
   const byId = new Map(rankedItems.map((i) => [i.id, i.whyShown]));
-  dom.feedViewport.querySelectorAll('.swipe-card').forEach((card) => {
+  dom.feedViewport.querySelectorAll('.swipe-card:not(.swipe-card--end)').forEach((card) => {
     const why = byId.get(card.dataset.itemId);
     const el = card.querySelector('.card-why__text');
     if (why && el) {
@@ -749,7 +1086,6 @@ async function handleLike(cardEl, item, btn) {
 
   state.interactions[item.id] = nextEntry;
 
-  // Update button immediately
   btn.classList.toggle('is-liked', nextLiked);
   btn.setAttribute('aria-pressed', String(nextLiked));
   btn.innerHTML = nextLiked ? ICONS.heartFilled : ICONS.heart;
@@ -808,7 +1144,6 @@ async function handleDislike(cardEl, item, btn) {
     )
   );
 
-  // Pick the next piece to advance to before re-ranking sinks this piece to bottom
   const currentIdx = state.rankedItems.findIndex((entry) => entry.id === item.id);
   const nextItem =
     currentIdx >= 0 && currentIdx + 1 < state.rankedItems.length
@@ -832,6 +1167,7 @@ async function handleSave(item, btn) {
   };
 
   state.interactions[item.id] = nextEntry;
+  storage.saveItemSnapshot(item, nextSaved);
 
   if (btn) {
     btn.classList.toggle('is-saved', nextSaved);
@@ -899,10 +1235,42 @@ function handleVoiceToggle(fromUnlockBanner = false) {
   videoPlayer.handleVoiceToggle(enabled);
 }
 
+function restartFromBeginning() {
+  state.sessionSeenIds.clear();
+  renderFeed({ resetToTop: true });
+  showToast('Feed reiniciado desde el principio');
+}
+
 function bindFeedInteractions() {
+  // Also trigger lazy block loading on scroll proximity (smooth wheel / swipe safeguard)
+  const handleScrollNearEnd = debounce(() => {
+    if (state.currentView !== 'feed' || state.allBlocksLoaded || state.isLoadingBlock) return;
+    const vp = dom.feedViewport;
+    if (!vp || vp.clientHeight <= 0) return;
+    const approxIndex = Math.round(vp.scrollTop / vp.clientHeight);
+    if (approxIndex >= state.rankedItems.length - 3) {
+      maybeLoadNextBlock();
+    }
+  }, 120);
+
+  dom.feedViewport.addEventListener('scroll', handleScrollNearEnd, { passive: true });
+
   dom.feedViewport.addEventListener('click', (event) => {
+    // End-of-history card buttons
+    const endActionBtn = event.target.closest('[data-end-action]');
+    if (endActionBtn) {
+      event.stopPropagation();
+      const action = endActionBtn.dataset.endAction;
+      if (action === 'restart') {
+        restartFromBeginning();
+      } else if (action === 'saved') {
+        switchView('saved');
+      }
+      return;
+    }
+
     const cardEl = event.target.closest('.swipe-card');
-    if (!cardEl) return;
+    if (!cardEl || cardEl.dataset.endCard === 'true') return;
     const itemId = cardEl.dataset.itemId;
     const item = state.rankedItems.find((entry) => entry.id === itemId);
     if (!item) return;
@@ -950,8 +1318,17 @@ function bindFeedInteractions() {
       return;
     }
 
-    // 4. Ignore external link clicks so source opens cleanly
-    if (event.target.closest('a')) return;
+    // 4. Ignore clicks inside interactive media controls or external links
+    if (
+      event.target.closest('a') ||
+      event.target.closest('.media-hotspot') ||
+      event.target.closest('.media-hotspot-card') ||
+      event.target.closest('.media-expand-btn') ||
+      event.target.closest('.compare-slider') ||
+      event.target.closest('.compare-readout')
+    ) {
+      return;
+    }
 
     // 5. Center tap anywhere else on card -> pause / resume
     if (videoPlayer.activeCard !== cardEl) {
@@ -973,12 +1350,13 @@ const savePreferencesDebounced = debounce(async () => {
 
 function updateAlgorithmSummary() {
   const visible = state.rankedItems.length;
+  const totalArchive = getTotalArchiveCount();
   const top = getTopCategory(state.preferences.weights);
 
   if (dom.algoVisibleSummary) {
     const blockedText =
       state.blockedCount > 0 ? ` · ${state.blockedCount} bloqueadas` : '';
-    dom.algoVisibleSummary.textContent = `${visible} noticias visibles${blockedText}`;
+    dom.algoVisibleSummary.textContent = `${visible} cargadas (${totalArchive} en historial)${blockedText}`;
   }
   if (dom.algoTopTopicSummary) {
     dom.algoTopTopicSummary.textContent = `Tema principal: ${top.category.label} (${top.weight} %)`;
@@ -1099,7 +1477,6 @@ function renderAlgorithmView() {
         }
       };
 
-      // Update active mode pills without rebuilding sliders mid-drag
       dom.algoModesGrid.querySelectorAll('.mode-btn').forEach((b) => {
         b.classList.remove('is-active');
         b.setAttribute('aria-pressed', 'false');
@@ -1217,11 +1594,29 @@ function bindAlgorithmForms() {
    View 3: "Guardados" (Category Filters, Source Link, Play in Feed, Remove)
    ========================================================================== */
 
+function getAllSavedItems() {
+  const snapshots = storage.loadSavedSnapshots();
+  const merged = new Map();
+
+  Object.entries(snapshots).forEach(([id, item]) => {
+    if (state.interactions[id]?.saved) {
+      merged.set(id, item);
+    }
+  });
+
+  state.rawItems.forEach((item) => {
+    if (state.interactions[item.id]?.saved) {
+      merged.set(item.id, item);
+    }
+  });
+
+  return Array.from(merged.values());
+}
+
 function renderSavedView() {
-  const allSaved = state.rawItems.filter((item) => state.interactions[item.id]?.saved);
+  const allSaved = getAllSavedItems();
   updateBadgesAndMeta();
 
-  // Category filter chips
   dom.savedCategoryFilters.replaceChildren();
   const filters = [{ slug: 'all', label: `Todas (${allSaved.length})` }];
   CATEGORIES.forEach((cat) => {
@@ -1297,7 +1692,8 @@ function renderSavedView() {
 
     const pill = document.createElement('span');
     pill.className = 'category-pill';
-    pill.textContent = item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
+    pill.textContent =
+      item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
 
     const date = document.createElement('span');
     date.className = 'card-date';
@@ -1320,8 +1716,13 @@ function renderSavedView() {
     playBtn.type = 'button';
     playBtn.className = 'btn btn-primary btn-sm';
     playBtn.textContent = 'Reproducir en feed';
-    playBtn.addEventListener('click', () => {
-      const idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
+    playBtn.addEventListener('click', async () => {
+      let idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
+      if (idx === -1 && !state.allBlocksLoaded) {
+        await ensureAllBlocksLoaded();
+        renderFeed({ preserveItemId: item.id });
+        idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
+      }
       if (idx === -1) {
         showToast('Esta noticia está oculta por una palabra bloqueada en tu algoritmo');
         return;
@@ -1347,7 +1748,6 @@ function renderSavedView() {
     removeBtn.textContent = 'Quitar';
     removeBtn.addEventListener('click', async () => {
       await handleSave(item, null);
-      // Sync rail button in feed if present
       const feedBtn = dom.feedViewport.querySelector(
         `.swipe-card[data-item-id="${CSS.escape(item.id)}"] [data-action="save"]`
       );
@@ -1470,7 +1870,6 @@ function renderAccountView() {
 
   dom.accountAuthCard.replaceChildren();
 
-  // Case A & Case C share the ready-to-use auth form builder
   const buildAuthSection = (isCloudConfigured) => {
     const wrap = document.createDocumentFragment();
 
@@ -1616,7 +2015,6 @@ function renderAccountView() {
     return wrap;
   };
 
-  // Case A: Supabase not configured -> full local personal mode + ready account form
   if (!configured) {
     const title = document.createElement('h2');
     title.className = 'panel-card__title';
@@ -1636,17 +2034,26 @@ function renderAccountView() {
     );
     const code = document.createElement('code');
     code.textContent = 'config/public-config.json';
-    note.append(code, document.createTextNode(' para activar registro e inicio de sesión multi-dispositivo.'));
+    note.append(
+      code,
+      document.createTextNode(' para activar registro e inicio de sesión multi-dispositivo.')
+    );
 
     const divider = document.createElement('div');
     divider.className = 'account-auth-divider';
 
-    dom.accountAuthCard.append(title, desc, buildAccountStatsGrid(), note, divider, buildAuthSection(false));
+    dom.accountAuthCard.append(
+      title,
+      desc,
+      buildAccountStatsGrid(),
+      note,
+      divider,
+      buildAuthSection(false)
+    );
     renderPlansGrid();
     return;
   }
 
-  // Case B: Supabase configured AND user signed in
   if (user) {
     const row = document.createElement('div');
     row.className = 'account-profile-row';
@@ -1702,7 +2109,6 @@ function renderAccountView() {
     return;
   }
 
-  // Case C: Supabase configured, user not signed in yet
   dom.accountAuthCard.append(buildAuthSection(true), buildAccountStatsGrid());
   renderPlansGrid();
 }
@@ -1720,14 +2126,12 @@ async function hydrateCloudAccount() {
    ========================================================================== */
 
 function bindGlobalControls() {
-  // Navigation clicks (Sidebar + Mobile Bottom Bar)
   dom.navButtons().forEach((btn) => {
     btn.addEventListener('click', () => {
       switchView(btn.dataset.nav);
     });
   });
 
-  // Desktop stage up/down buttons
   dom.btnPrevCard?.addEventListener('click', () => {
     scrollToCardIndex(state.activeCardIndex - 1, true);
   });
@@ -1736,7 +2140,6 @@ function bindGlobalControls() {
     scrollToCardIndex(state.activeCardIndex + 1, true);
   });
 
-  // Audio unlock discrete bar
   dom.btnUnlockAudio?.addEventListener('click', () => {
     handleVoiceToggle(true);
   });
@@ -1746,8 +2149,9 @@ function bindGlobalControls() {
     updateVoiceUI();
   });
 
-  // Keyboard shortcuts (disabled when typing in inputs/textareas)
+  // Keyboard shortcuts (disabled when typing in inputs/textareas or when lightbox is open)
   document.addEventListener('keydown', (event) => {
+    if (mediaLightbox?.isOpen()) return;
     if (isTypingElement(document.activeElement)) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (state.currentView !== 'feed') return;
@@ -1762,7 +2166,7 @@ function bindGlobalControls() {
       event.preventDefault();
       const cards = dom.feedViewport.querySelectorAll('.swipe-card');
       const activeCard = cards[state.activeCardIndex];
-      if (!activeCard) return;
+      if (!activeCard || activeCard.dataset.endCard === 'true') return;
       if (videoPlayer.activeCard !== activeCard && state.rankedItems[state.activeCardIndex]) {
         videoPlayer.playCard(activeCard, state.rankedItems[state.activeCardIndex]);
         return;
@@ -1775,7 +2179,6 @@ function bindGlobalControls() {
     }
   });
 
-  // PWA Install Prompt (Chrome, Edge, Opera, Android)
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     state.deferredInstallPrompt = event;
@@ -1805,7 +2208,11 @@ function bindGlobalControls() {
 
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+  if (
+    window.location.protocol !== 'https:' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
     return;
   }
   window.addEventListener('load', () => {
@@ -1816,7 +2223,7 @@ function registerServiceWorker() {
 }
 
 /* ==========================================================================
-   Bootstrap
+   Bootstrap (Instant Startup with Block 1 Only -> Lazy Load Next Blocks)
    ========================================================================== */
 
 async function init() {
@@ -1833,7 +2240,20 @@ async function init() {
     }
   });
 
-  // Load instant local state first so UI renders without waiting on auth
+  mediaLightbox = createMediaLightbox({
+    onOpen: () => {
+      state.wasPausedBeforeLightbox = videoPlayer.isPaused;
+      if (!videoPlayer.isPaused) {
+        videoPlayer.pause();
+      }
+    },
+    onClose: () => {
+      if (!state.wasPausedBeforeLightbox && state.currentView === 'feed') {
+        videoPlayer.resume();
+      }
+    }
+  });
+
   state.preferences = storage.loadLocalPreferences();
   state.interactions = storage.loadLocalInteractions();
 
@@ -1842,7 +2262,6 @@ async function init() {
   bindAlgorithmForms();
   registerServiceWorker();
 
-  // Refresh session if user was previously authenticated in Supabase
   if (authService.isConfigured()) {
     await authService.refreshSessionIfNeeded();
     if (authService.getUser()) {
@@ -1852,11 +2271,18 @@ async function init() {
     }
   }
 
-  // Load news feed via 4-tier resilience chain
-  const feedResult = await storage.loadFeed();
-  state.rawItems = feedResult.items;
-  state.feedSource = feedResult.source;
-  state.feedUpdatedAt = feedResult.updated_at;
+  // Load v2 block index + ONLY Block 1 (10 items) for instant startup
+  const feedIndex = await storage.loadFeedIndex();
+  state.feedIndex = feedIndex;
+  state.feedSource = feedIndex.source;
+  state.feedUpdatedAt = feedIndex.updated_at;
+  state.loadedItemsMap.clear();
+  state.sessionSeenIds.clear();
+  state.nextBlockIdx = 1;
+  state.allBlocksLoaded = (feedIndex.blocks?.length || 0) <= 1;
+
+  const firstBlockItems = await storage.loadBlockByIndex(0);
+  registerLoadedItems(firstBlockItems);
 
   renderFeed({ resetToTop: true });
   renderAlgorithmView();

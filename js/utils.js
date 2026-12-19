@@ -53,6 +53,8 @@ export const CATEGORY_MAP = Object.fromEntries(
 
 export const VALID_CATEGORY_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 
+const VALID_INTERACTION_TYPES = new Set(['parallax', 'hotspots', 'compare']);
+
 export function clamp(value, min, max) {
   const num = Number(value);
   if (Number.isNaN(num)) return min;
@@ -87,6 +89,12 @@ export function safeUrl(raw) {
   }
 }
 
+export function extractDatePart(isoString) {
+  if (!isoString) return '';
+  const match = String(isoString).trim().match(/^(\d{4}-\d{2}-\d{2})/);
+  return match ? match[1] : '';
+}
+
 export function stripTakeawayPrefix(text) {
   if (typeof text !== 'string') return '';
   return text.replace(/^\s*qu[eé]date\s+con\s+esto\s*:\s*/i, '').trim();
@@ -96,7 +104,6 @@ export function formatShortDate(isoString) {
   if (!isoString) return '';
   try {
     const raw = String(isoString);
-    // Support YYYY-MM-DD without UTC timezone shift
     const date = /^\d{4}-\d{2}-\d{2}$/.test(raw)
       ? new Date(`${raw}T12:00:00`)
       : new Date(raw);
@@ -125,6 +132,101 @@ export function debounce(fn, waitMs = 250) {
   return (...args) => {
     clearTimeout(timer);
     timer = setTimeout(() => fn(...args), waitMs);
+  };
+}
+
+function normalizeImageMetadata(rawImage, rawItem, fallbackAlt) {
+  if (!rawImage || typeof rawImage !== 'object') return null;
+
+  const url = safeUrl(rawImage.url);
+  if (!url) return null;
+  const thumbUrl = safeUrl(rawImage.thumb_url) || url;
+
+  const rawType = String(
+    rawImage.interaction_type || rawItem?.interaction_type || 'parallax'
+  )
+    .trim()
+    .toLowerCase();
+  const interactionType = VALID_INTERACTION_TYPES.has(rawType)
+    ? rawType
+    : 'parallax';
+
+  const rawHotspots = Array.isArray(rawImage.hotspots)
+    ? rawImage.hotspots
+    : Array.isArray(rawItem?.hotspots)
+      ? rawItem.hotspots
+      : [];
+
+  const hotspots = rawHotspots
+    .map((point) => {
+      if (!point || typeof point !== 'object') return null;
+      const label = typeof point.label === 'string' ? point.label.trim() : '';
+      const detail = typeof point.detail === 'string' ? point.detail.trim() : '';
+      if (!label || !detail) return null;
+      return {
+        x: Math.round(clamp(point.x ?? 50, 12, 88)),
+        y: Math.round(clamp(point.y ?? 50, 14, 84)),
+        label,
+        detail
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 4);
+
+  const rawCompare =
+    rawImage.compare && typeof rawImage.compare === 'object'
+      ? rawImage.compare
+      : rawItem?.compare && typeof rawItem.compare === 'object'
+        ? rawItem.compare
+        : null;
+
+  let compare = null;
+  if (rawCompare) {
+    const beforeLabel =
+      typeof rawCompare.before_label === 'string' && rawCompare.before_label.trim()
+        ? rawCompare.before_label.trim()
+        : 'Antes';
+    const afterLabel =
+      typeof rawCompare.after_label === 'string' && rawCompare.after_label.trim()
+        ? rawCompare.after_label.trim()
+        : 'Ahora';
+    const beforeNote =
+      typeof rawCompare.before_note === 'string' ? rawCompare.before_note.trim() : '';
+    const afterNote =
+      typeof rawCompare.after_note === 'string' ? rawCompare.after_note.trim() : '';
+    if (beforeNote || afterNote) {
+      compare = {
+        before_label: beforeLabel,
+        after_label: afterLabel,
+        before_note: beforeNote,
+        after_note: afterNote
+      };
+    }
+  }
+
+  let effectiveType = interactionType;
+  if (effectiveType === 'hotspots' && hotspots.length === 0) {
+    effectiveType = 'parallax';
+  }
+  if (effectiveType === 'compare' && !compare) {
+    effectiveType = 'parallax';
+  }
+
+  return {
+    url,
+    thumb_url: thumbUrl,
+    alt:
+      (typeof rawImage.alt === 'string' && rawImage.alt.trim()) ||
+      (typeof rawItem?.image_alt === 'string' && rawItem.image_alt.trim()) ||
+      fallbackAlt,
+    credit:
+      (typeof rawImage.credit === 'string' && rawImage.credit.trim()) ||
+      'Wikimedia Commons',
+    license: typeof rawImage.license === 'string' ? rawImage.license.trim() : '',
+    source_page: safeUrl(rawImage.source_page),
+    interaction_type: effectiveType,
+    hotspots,
+    compare
   };
 }
 
@@ -185,6 +287,7 @@ export function normalizeFeedItem(raw) {
     source_url: sourceUrl,
     published_at: typeof raw.published_at === 'string' ? raw.published_at : '',
     tags,
+    image: normalizeImageMetadata(raw.image, raw, headline),
     created_at: typeof raw.created_at === 'string' ? raw.created_at : ''
   };
 }

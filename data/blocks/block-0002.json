@@ -1,0 +1,616 @@
+{
+  "block_id": "block-0002",
+  "count": 10,
+  "items": [
+    {
+      "id": "scott-young-comprender-es-memoria-disfrazada",
+      "canonical_url": "https://www.scotthyoung.com/blog/2026/12/02/understanding-is-memory-in-disguise",
+      "title_hash": "fa408b899ffb5328a81c8a64a1ef1566",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+      "summary_beats": [
+        "Scott H. Young revisa la teoría de la carga cognitiva para desmontar el mito de que memorizar y comprender son opuestos.",
+        "Tu memoria de trabajo solo maneja unos pocos elementos a la vez, mientras que tu memoria a largo plazo almacena patrones casi sin límite.",
+        "Cuando dominas los conceptos básicos y los agrupas en bloques, liberas espacio mental para razonar sobre problemas complejos.",
+        "Sin una base bien recordada, el cerebro se satura al intentar conectar ideas nuevas durante un examen o proyecto."
+      ],
+      "takeaway": "Quédate con esto: afianzar los fundamentos en memoria es el trampolín que hace posible la comprensión profunda.",
+      "source_name": "Scott H. Young",
+      "source_url": "https://www.scotthyoung.com/blog/2026/12/02/understanding-is-memory-in-disguise/",
+      "published_at": "2026-12-02",
+      "tags": [
+        "memoria",
+        "aprendizaje",
+        "carga-cognitiva",
+        "estudios"
+      ],
+      "image_query": "open book study lamp",
+      "image_alt": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_Scholar_in_his_Study_%28SM_616%29.png/960px-A_Scholar_in_his_Study_%28SM_616%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_Scholar_in_his_Study_%28SM_616%29.png/330px-A_Scholar_in_his_Study_%28SM_616%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+        "credit": "Justus Juncker · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:A_Scholar_in_his_Study_(SM_616).png",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "cal-newport-en-busca-vida-profunda",
+      "canonical_url": "https://calnewport.com/in-search-of-the-deep-life",
+      "title_hash": "569c153596a080772fdf38c6f4772ab1",
+      "category": "desarrollo",
+      "category_label": "Desarrollo personal",
+      "headline": "La productividad no sirve de nada si no apunta a una vida con propósito",
+      "summary_beats": [
+        "Cal Newport reflexiona sobre cómo los sistemas de bloques de tiempo y minimalismo digital pierden sentido sin un rumbo vital claro.",
+        "Optimizar tareas triviales solo te hace más rápido haciendo cosas que no importan en el trabajo ni en tu vida personal.",
+        "Propone partir de pilares concretos —comunidad, oficio, salud y familia— y diseñar tu agenda alrededor de ellos.",
+        "Cuando tus prioridades vitales mandan, decir que no a distracciones y compromisos vacíos se vuelve mucho más sencillo."
+      ],
+      "takeaway": "Quédate con esto: antes de afinar otro sistema de productividad, define tres pilares que de verdad quieras cuidar este mes.",
+      "source_name": "Cal Newport — Study Hacks",
+      "source_url": "https://calnewport.com/in-search-of-the-deep-life/",
+      "published_at": "2026-11-16",
+      "tags": [
+        "proposito",
+        "minimalismo-digital",
+        "prioridades",
+        "desarrollo"
+      ],
+      "image_query": "forest cabin mountain lake",
+      "image_alt": "Lago tranquilo rodeado de bosque y montañas bajo una luz serena",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Lake_Mountain_Lookout_Pix-3.jpg/960px-Lake_Mountain_Lookout_Pix-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Lake_Mountain_Lookout_Pix-3.jpg/330px-Lake_Mountain_Lookout_Pix-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Lago tranquilo rodeado de bosque y montañas bajo una luz serena",
+        "credit": "U.S. Forest Service · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Lake_Mountain_Lookout_Pix-3.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "nih-depresion-hipocampo-memoria",
+      "canonical_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "title_hash": "3bb1cf8f74309802c97253a1b9fd7c7e",
+      "category": "salud",
+      "category_label": "Salud",
+      "headline": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+      "summary_beats": [
+        "Una investigación respaldada por los NIH analizó el hipocampo, la región cerebral clave para la memoria y el aprendizaje.",
+        "En tejido cerebral de personas con historial de depresión se detectó menor generación de neuronas nuevas y cambios en genes ligados al estrés.",
+        "Estas alteraciones afectan la conectividad celular, lo que ayuda a explicar los fallos de memoria y menor resiliencia emocional.",
+        "Comprender este mecanismo biológico abre la puerta a tratamientos más precisos que protejan la salud cognitiva."
+      ],
+      "takeaway": "Quédate con esto: cuidar la salud mental también protege directamente la memoria y la capacidad de aprendizaje.",
+      "source_name": "NIH News in Health",
+      "source_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "published_at": "2026-11-01",
+      "tags": [
+        "salud-mental",
+        "cerebro",
+        "memoria",
+        "nih"
+      ],
+      "image_query": "human brain mri neuroscience",
+      "image_alt": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 48,
+          "y": 48,
+          "label": "Hipocampo",
+          "detail": "Región clave del cerebro encargada de consolidar recuerdos y aprendizaje."
+        },
+        {
+          "x": 30,
+          "y": 62,
+          "label": "Menos neurogénesis",
+          "detail": "Se hallaron interrupciones en la creación de nuevas neuronas asociadas a depresión."
+        },
+        {
+          "x": 70,
+          "y": 38,
+          "label": "Genes del estrés",
+          "detail": "Cambios en la actividad genética vinculados al estrés y la conectividad celular."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Dissociative_identity_disorder_neuroscience_brain_imaging.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Dissociative_identity_disorder_neuroscience_brain_imaging.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "alt": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+        "credit": "Significant rCBF increases in genuine EP (DIDep) compared to gen · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Dissociative_identity_disorder_neuroscience_brain_imaging.png",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 48,
+            "y": 48,
+            "label": "Hipocampo",
+            "detail": "Región clave del cerebro encargada de consolidar recuerdos y aprendizaje."
+          },
+          {
+            "x": 30,
+            "y": 62,
+            "label": "Menos neurogénesis",
+            "detail": "Se hallaron interrupciones en la creación de nuevas neuronas asociadas a depresión."
+          },
+          {
+            "x": 70,
+            "y": 38,
+            "label": "Genes del estrés",
+            "detail": "Cambios en la actividad genética vinculados al estrés y la conectividad celular."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "scott-young-metodo-simple-memoria-recuperacion",
+      "canonical_url": "https://www.scotthyoung.com/blog/2026/10/06/the-simple-method-that-boosts-memory",
+      "title_hash": "84c0d7fc802f2f884e7b8730a1c61223",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "La práctica de recuperación supera incluso a los mapas mentales",
+      "summary_beats": [
+        "Scott H. Young compara métodos populares de estudio y muestra por qué intentar recordar sin mirar sigue siendo el más eficaz.",
+        "Frente a técnicas visuales como los mapas mentales con apuntes delante, la recuperación activa gana incluso en preguntas de inferencia.",
+        "El esfuerzo de extraer una idea desde cero actúa como dificultad deseable que fortalece las rutas de acceso en memoria.",
+        "La clave no es sufrir estudiando más horas, sino calibrar retos breves donde realmente tengas que recordar lo aprendido."
+      ],
+      "takeaway": "Quédate con esto: cierra el libro al terminar cada tema y escribe en una hoja en blanco todo lo que recuerdes antes de releer.",
+      "source_name": "Scott H. Young",
+      "source_url": "https://www.scotthyoung.com/blog/2026/10/06/the-simple-method-that-boosts-memory/",
+      "published_at": "2026-10-06",
+      "tags": [
+        "recuperacion-activa",
+        "memoria",
+        "examenes",
+        "estudios"
+      ],
+      "image_query": "student notebook pen studying",
+      "image_alt": "Cuaderno de notas abierto con bolígrafo durante una sesión de estudio activo",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Mapas con apuntes",
+        "after_label": "Sin mirar",
+        "before_note": "Sensación cómoda de fluidez, pero menor retención al pasar los días",
+        "after_note": "Recuperar de memoria supera en recuerdo e inferencias complejas"
+      },
+      "image": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Afghan_school_girls_in_Herat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Afghan_school_girls_in_Herat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+        "alt": "Cuaderno de notas abierto con bolígrafo durante una sesión de estudio activo",
+        "credit": "TSgt Laura K. Smith; · CC BY 2.0 (Wikimedia Commons)",
+        "license": "CC BY 2.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Afghan_school_girls_in_Herat.jpg",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Mapas con apuntes",
+          "after_label": "Sin mirar",
+          "before_note": "Sensación cómoda de fluidez, pero menor retención al pasar los días",
+          "after_note": "Recuperar de memoria supera en recuerdo e inferencias complejas"
+        }
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "edutopia-plan-4-pasos-metacognicion",
+      "canonical_url": "https://www.edutopia.org/article/a-4-step-plan-for-promoting-metacognition-in-middle-school",
+      "title_hash": "fd4741ced792163e3f79b7262ace888a",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Un plan en 4 pasos para entrenar cómo piensas cuando estudias",
+      "summary_beats": [
+        "Edutopia propone una guía práctica en cuatro pasos para enseñar metacognición: observar y ajustar cómo aprendes.",
+        "Empieza por nombrar el proceso con preguntas claras —qué sé ya y qué me falta— y mostrar ejemplos reales en voz alta.",
+        "El tercer paso da vocabulario concreto para detectar bloqueos, y el cuarto crea pausas habituales para evaluar si el método funciona.",
+        "Aunque el artículo se centra en aulas, cualquier estudiante puede aplicar estas cuatro preguntas al cerrar su sesión diaria."
+      ],
+      "takeaway": "Quédate con esto: dedica dos minutos al acabar de estudiar a preguntarte qué técnica te funcionó mejor y qué debes ajustar mañana.",
+      "source_name": "Edutopia",
+      "source_url": "https://www.edutopia.org/article/a-4-step-plan-for-promoting-metacognition-in-middle-school",
+      "published_at": "2026-10-02",
+      "tags": [
+        "metacognicion",
+        "estrategias",
+        "educacion",
+        "estudios"
+      ],
+      "image_query": "classroom students learning books",
+      "image_alt": "Estudiantes trabajando con libros y cuadernos en un aula luminosa",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 25,
+          "y": 42,
+          "label": "1. Nombrar y modelar",
+          "detail": "Hacer explícitas preguntas clave: qué sé ya y qué sigo sin dominar."
+        },
+        {
+          "x": 52,
+          "y": 56,
+          "label": "2. Vocabulario claro",
+          "detail": "Poner palabras precisas a cada estrategia para detectar cuándo te atascas."
+        },
+        {
+          "x": 76,
+          "y": 40,
+          "label": "3. Rutina de revisión",
+          "detail": "Reservar pausas periódicas para comprobar si el método actual da resultados."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Graz_University-Library_reading-room.jpg/960px-Graz_University-Library_reading-room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Graz_University-Library_reading-room.jpg/330px-Graz_University-Library_reading-room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Estudiantes trabajando con libros y cuadernos en un aula luminosa",
+        "credit": "Dr. Marcus Gossler · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Graz_University-Library_reading-room.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 25,
+            "y": 42,
+            "label": "1. Nombrar y modelar",
+            "detail": "Hacer explícitas preguntas clave: qué sé ya y qué sigo sin dominar."
+          },
+          {
+            "x": 52,
+            "y": 56,
+            "label": "2. Vocabulario claro",
+            "detail": "Poner palabras precisas a cada estrategia para detectar cuándo te atascas."
+          },
+          {
+            "x": 76,
+            "y": 40,
+            "label": "3. Rutina de revisión",
+            "detail": "Reservar pausas periódicas para comprobar si el método actual da resultados."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-19T11:43:51Z"
+    },
+    {
+      "id": "xataka-componentes-pc-2026-precios",
+      "canonical_url": "https://www.xataka.com/componentes/2026-nos-ha-traido-varios-prodigios-tecnicos-componentes-ordenador-tambien-es-ano-que-menos-usuarios-pueden-permitirselos",
+      "title_hash": "ba80a61b90808d47d3d20d0981611cd2",
+      "category": "tecnologia",
+      "category_label": "Tecnología",
+      "headline": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
+      "summary_beats": [
+        "El hardware de ordenador ha vivido avances notables en procesadores y eficiencia durante 2026, pero el coste para el usuario sube.",
+        "La causa principal es el enorme apetito de los centros de datos de IA por CPUs, memoria HBM y almacenamiento NAND Flash.",
+        "Al absorber gran parte de la capacidad industrial, los fabricantes priorizan pedidos corporativos sobre el mercado doméstico.",
+        "Para quien quiera renovar equipo, comparar generaciones previas y ajustar especificaciones cobra más valor que nunca."
+      ],
+      "takeaway": "Quédate con esto: antes de comprar hardware nuevo, evalúa si un salto de generación previa cubre tus necesidades por mucho menos.",
+      "source_name": "Xataka",
+      "source_url": "https://www.xataka.com/componentes/2026-nos-ha-traido-varios-prodigios-tecnicos-componentes-ordenador-tambien-es-ano-que-menos-usuarios-pueden-permitirselos",
+      "published_at": "2026-10-02",
+      "tags": [
+        "hardware",
+        "pc",
+        "chips",
+        "tecnologia"
+      ],
+      "image_query": "computer motherboard cpu hardware",
+      "image_alt": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg/960px-Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg/330px-Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
+        "credit": "AVRS · CC BY-SA 3.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 3.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "learning-scientists-practica-recuperacion-variada",
+      "canonical_url": "https://www.learningscientists.org/blog/2026/9/17-varying-retrieval-practice-to-promote-transfer-of-learning-a-set-of-experiments",
+      "title_hash": "c3be2ecd117de3b746fb910dd30aa22b",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
+      "summary_beats": [
+        "The Learning Scientists analiza una serie de experimentos sobre cómo mejorar la práctica de recuperación al estudiar.",
+        "Recordar un concepto sin mirar apuntes ya supera a releer, pero repetir siempre el mismo tipo de pregunta limita su uso real.",
+        "Cuando combinas autoevaluación con ejemplos distintos y escenarios variados, el cerebro extrae el principio subyacente.",
+        "El resultado es una mayor transferencia: puedes aplicar lo aprendido a problemas nuevos que no habías visto antes."
+      ],
+      "takeaway": "Quédate con esto: al repasar sin apuntes, cambia el contexto de las preguntas para aprender a aplicar la teoría en casos nuevos.",
+      "source_name": "The Learning Scientists",
+      "source_url": "https://www.learningscientists.org/blog/2026/9/17-varying-retrieval-practice-to-promote-transfer-of-learning-a-set-of-experiments",
+      "published_at": "2026-09-17",
+      "tags": [
+        "recuperacion-activa",
+        "tecnicas-de-estudio",
+        "ciencia-cognitiva",
+        "estudios"
+      ],
+      "image_query": "university library books desk",
+      "image_alt": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 26,
+          "y": 50,
+          "label": "Autoevaluación",
+          "detail": "Intentar recordar sin mirar las notas activa la consolidación de la memoria."
+        },
+        {
+          "x": 54,
+          "y": 38,
+          "label": "Ejemplos variados",
+          "detail": "Mezclar contextos distintos evita memorizar una única plantilla rígida."
+        },
+        {
+          "x": 77,
+          "y": 60,
+          "label": "Transferencia",
+          "detail": "Permite resolver problemas nuevos aplicando el principio profundo aprendido."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg/960px-The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg/330px-The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
+        "credit": "Pierce, C.C. (Charles C.), 1861-1946 · Public domain (Wikimedia Commons)",
+        "license": "Public domain",
+        "source_page": "https://commons.wikimedia.org/wiki/File:The_reference_(service%3F)_desk_area_inside_the_Pomona_Public_Library,_ca.1900_(CHS-5276).jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 26,
+            "y": 50,
+            "label": "Autoevaluación",
+            "detail": "Intentar recordar sin mirar las notas activa la consolidación de la memoria."
+          },
+          {
+            "x": 54,
+            "y": 38,
+            "label": "Ejemplos variados",
+            "detail": "Mezclar contextos distintos evita memorizar una única plantilla rígida."
+          },
+          {
+            "x": 77,
+            "y": 60,
+            "label": "Transferencia",
+            "detail": "Permite resolver problemas nuevos aplicando el principio profundo aprendido."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "google-antigravity-custom-agents",
+      "canonical_url": "https://antigravity.google/blog/introducing-custom-agents",
+      "title_hash": "7b32d114ea0db8e4df410c997ea2a853",
+      "category": "ia",
+      "category_label": "IA",
+      "headline": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+      "summary_beats": [
+        "Google incorporó soporte nativo para Custom Agents en Antigravity 2.0 y su CLI para superar los límites de los asistentes genéricos.",
+        "Cada agente se define en un archivo con su rol, instrucciones acotadas, herramientas permitidas y reglas claras de trabajo.",
+        "Mediante descubrimiento progresivo, las reglas detalladas solo se cargan cuando hacen falta, evitando saturar la ventana de contexto.",
+        "Esta arquitectura ya impulsa plugins oficiales para auditorías de accesibilidad en Flutter y seguridad en Firebase."
+      ],
+      "takeaway": "Quédate con esto: dividir el trabajo en agentes especializados con instrucciones cortas da mejores resultados que un prompt gigante.",
+      "source_name": "Google Antigravity Blog",
+      "source_url": "https://antigravity.google/blog/introducing-custom-agents",
+      "published_at": "2026-08-12",
+      "tags": [
+        "antigravity",
+        "agentes",
+        "desarrollo",
+        "ia"
+      ],
+      "image_query": "software developer coding monitor",
+      "image_alt": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 24,
+          "y": 40,
+          "label": "Rol en archivo",
+          "detail": "Configuración reproducible con misión, límites y herramientas permitidas."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Carga progresiva",
+          "detail": "Las reglas detalladas se cargan solo bajo demanda para no inflar el contexto."
+        },
+        {
+          "x": 76,
+          "y": 36,
+          "label": "Plugins especializados",
+          "detail": "Usado en auditorías automáticas de accesibilidad y seguridad."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Data_Center_3_%28UNC%29.jpg/960px-Data_Center_3_%28UNC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Data_Center_3_%28UNC%29.jpg/330px-Data_Center_3_%28UNC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+        "credit": "Ana Las Heras · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Data_Center_3_(UNC).jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 24,
+            "y": 40,
+            "label": "Rol en archivo",
+            "detail": "Configuración reproducible con misión, límites y herramientas permitidas."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Carga progresiva",
+            "detail": "Las reglas detalladas se cargan solo bajo demanda para no inflar el contexto."
+          },
+          {
+            "x": 76,
+            "y": 36,
+            "label": "Plugins especializados",
+            "detail": "Usado en auditorías automáticas de accesibilidad y seguridad."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "deepmind-securing-future-ai-agents",
+      "canonical_url": "https://deepmind.google/discover/blog/securing-the-future-of-ai-agents",
+      "title_hash": "28f21bdd44b37e0d57f98ee3f94b8236",
+      "category": "ia",
+      "category_label": "IA",
+      "headline": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
+      "summary_beats": [
+        "Google DeepMind presentó su AI Control Roadmap v0.1, un marco de defensa en profundidad para agentes de IA cada vez más capaces.",
+        "Plantea tratar a los agentes potentes con cautela conservadora, igual que los sistemas corporativos previenen errores o riesgos internos.",
+        "Introduce la taxonomía de amenazas TRAIT&R, inspirada en MITRE ATT&CK, para catalogar fallos y conductas peligrosas.",
+        "Propone capas técnicas como sandboxing y supervisores de doble control capaces de frenar acciones irreversibles en tiempo real."
+      ],
+      "takeaway": "Quédate con esto: la seguridad en agentes no depende solo del modelo, sino de límites claros, aislamiento y supervisión activa.",
+      "source_name": "Google DeepMind",
+      "source_url": "https://deepmind.google/discover/blog/securing-the-future-of-ai-agents/",
+      "published_at": "2026-06-18",
+      "tags": [
+        "deepmind",
+        "seguridad-ia",
+        "agentes",
+        "ia"
+      ],
+      "image_query": "cybersecurity digital lock network",
+      "image_alt": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 44,
+          "label": "Taxonomía TRAIT&R",
+          "detail": "Mapa de amenazas inspirado en MITRE ATT&CK para anticipar fallos de agentes."
+        },
+        {
+          "x": 52,
+          "y": 62,
+          "label": "Sandboxing",
+          "detail": "Entornos aislados que limitan qué archivos o acciones puede tocar un agente."
+        },
+        {
+          "x": 74,
+          "y": 36,
+          "label": "Doble control",
+          "detail": "Supervisores que observan el razonamiento y frenan acciones irreversibles."
+        }
+      ],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/BT_Italia_Settimo_Milanese.jpg/960px-BT_Italia_Settimo_Milanese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/BT_Italia_Settimo_Milanese.jpg/330px-BT_Italia_Settimo_Milanese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
+        "credit": "Davide Alotto · CC0 (Wikimedia Commons)",
+        "license": "CC0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:BT_Italia_Settimo_Milanese.jpg",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 44,
+            "label": "Taxonomía TRAIT&R",
+            "detail": "Mapa de amenazas inspirado en MITRE ATT&CK para anticipar fallos de agentes."
+          },
+          {
+            "x": 52,
+            "y": 62,
+            "label": "Sandboxing",
+            "detail": "Entornos aislados que limitan qué archivos o acciones puede tocar un agente."
+          },
+          {
+            "x": 74,
+            "y": 36,
+            "label": "Doble control",
+            "detail": "Supervisores que observan el razonamiento y frenan acciones irreversibles."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    },
+    {
+      "id": "farnam-street-habitos-y-ambiciones",
+      "canonical_url": "https://fs.blog/habits-match-ambitions",
+      "title_hash": "565b2499e36131371a755042d164f4ff",
+      "category": "desarrollo",
+      "category_label": "Desarrollo personal",
+      "headline": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
+      "summary_beats": [
+        "Farnam Street recuerda una regla práctica: lo que realmente predice tu futuro son tus rutinas diarias, no tus metas declaradas.",
+        "Los grandes resultados rara vez nacen de un golpe de suerte, sino de docenas de acciones pequeñas acumuladas en la misma dirección.",
+        "También propone una técnica para desacuerdos: asumir que la otra persona tiene información valiosa antes de intentar convencerla.",
+        "Alinear conducta y criterio diario convierte la mejora personal en un proceso sostenible y menos dependiente de la fuerza de voluntad."
+      ],
+      "takeaway": "Quédate con esto: revisa tu agenda de esta semana y comprueba si refleja de verdad el objetivo que dices perseguir.",
+      "source_name": "Farnam Street",
+      "source_url": "https://fs.blog/habits-match-ambitions/",
+      "published_at": "2026-05-10",
+      "tags": [
+        "modelos-mentales",
+        "decisiones",
+        "habitos",
+        "desarrollo"
+      ],
+      "image_query": "mountain trail hiking sunrise",
+      "image_alt": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "image": {
+        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg/960px-Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg/330px-Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+        "alt": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
+        "credit": "Jakub Hałun · CC BY-SA 4.0 (Wikimedia Commons)",
+        "license": "CC BY-SA 4.0",
+        "source_page": "https://commons.wikimedia.org/wiki/File:Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca,_20210620_0451_7539.jpg",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-18T21:58:55Z"
+    }
+  ]
+}

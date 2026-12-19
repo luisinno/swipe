@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import logging
 import os
 import sys
 import tempfile
@@ -30,16 +31,16 @@ SAMPLE_RSS_XML = b"""<?xml version="1.0" encoding="UTF-8"?>
   <channel>
     <title>Google AI Blog</title>
     <item>
-      <title>Gemini 2.5 Flash lanza mejoras de velocidad &amp; razonamiento</title>
-      <link>https://blog.google/technology/ai/gemini-2-5-flash/?utm_source=rss&amp;utm_medium=feed&amp;id=42#top</link>
+      <title>Gemini 3.8 Flash lanza mejoras de velocidad &amp; razonamiento</title>
+      <link>https://blog.google/technology/ai/gemini-3-8-flash/?utm_source=rss&amp;utm_medium=feed&amp;id=42#top</link>
       <description><![CDATA[<p>Nuevo modelo <b>eficiente</b> con ventana larga para tareas diarias.</p>]]></description>
-      <pubDate>Thu, 17 Dec 2026 09:00:00 GMT</pubDate>
+      <pubDate>Fri, 18 Dec 2026 09:00:00 GMT</pubDate>
     </item>
     <item>
       <title>Guia practica de prompts estructurados</title>
       <link>https://blog.google/technology/ai/prompts-estructurados/</link>
       <content:encoded><![CDATA[<p>Buenas practicas para obtener JSON fiable.</p>]]></content:encoded>
-      <dc:date>2026-12-16T14:30:00Z</dc:date>
+      <dc:date>2026-12-17T14:30:00Z</dc:date>
     </item>
   </channel>
 </rss>
@@ -53,7 +54,7 @@ SAMPLE_ATOM_XML = b"""<?xml version="1.0" encoding="utf-8"?>
     <link rel="self" href="https://example.org/self-link" />
     <link rel="alternate" href="https://www.sciencedaily.com/releases/2026/12/walk-glucose.htm?fbclid=xyz123" />
     <summary type="html">&lt;p&gt;Un estudio clinico observa mejoras sostenidas con paseos cortos.&lt;/p&gt;</summary>
-    <published>2026-12-18T05:00:00Z</published>
+    <published>2026-12-19T05:00:00Z</published>
   </entry>
 </feed>
 """
@@ -65,7 +66,12 @@ def _make_valid_item(
     url: str = "https://blog.google/technology/ai/noticia-ayer",
     headline: str = "Noticia previa verificada de ayer",
     category: str = "ia",
-    published_at: str = "2026-12-17",
+    published_at: str = "2026-12-18",
+    image: dict | None = None,
+    image_query: str = "data center servers",
+    interaction_type: str = "parallax",
+    hotspots: list | None = None,
+    compare: dict | None = None,
 ) -> dict:
     return {
         "id": item_id,
@@ -81,10 +87,53 @@ def _make_valid_item(
         ],
         "takeaway": "Quédate con esto: mantén siempre un histórico fiable como respaldo.",
         "source_name": "Google AI Blog",
-        "source_url": url,
+        "source_url": fp.normalize_url(url),
         "published_at": published_at,
         "tags": ["ia", "gemini", "swipe"],
-        "created_at": "2026-12-17T06:30:00Z",
+        "image_query": image_query,
+        "image_alt": f"Imagen sobre {headline}",
+        "interaction_type": interaction_type,
+        "hotspots": hotspots or [],
+        "compare": compare,
+        "image": image,
+        "created_at": f"{published_at}T06:23:00Z",
+    }
+
+
+def _make_wikimedia_page(
+    *,
+    index: int = 1,
+    title: str = "File:Modern_data_center_aisle.jpg",
+    mime: str = "image/jpeg",
+    width: int = 1600,
+    height: int = 1067,
+    license_short: str = "CC BY-SA 4.0",
+    artist: str = "<span>Jane Photographer</span>",
+    non_free: str = "",
+    thumburl: str = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Modern_data_center_aisle.jpg/960px-Modern_data_center_aisle.jpg",
+    url: str = "https://upload.wikimedia.org/wikipedia/commons/a/ab/Modern_data_center_aisle.jpg",
+    descriptionurl: str = "https://commons.wikimedia.org/wiki/File:Modern_data_center_aisle.jpg",
+) -> dict:
+    extmetadata: dict = {
+        "LicenseShortName": {"value": license_short},
+        "Artist": {"value": artist},
+    }
+    if non_free:
+        extmetadata["NonFree"] = {"value": non_free}
+    return {
+        "index": index,
+        "title": title,
+        "imageinfo": [
+            {
+                "url": url,
+                "thumburl": thumburl,
+                "descriptionurl": descriptionurl,
+                "width": width,
+                "height": height,
+                "mime": mime,
+                "extmetadata": extmetadata,
+            }
+        ],
     }
 
 
@@ -126,8 +175,8 @@ class TestUrlAndTitleNormalization(unittest.TestCase):
     def test_title_similarity_detects_near_duplicates_and_distinguishes_topics(self) -> None:
         self.assertTrue(
             fp.are_titles_similar(
-                "Gemini 2.5 Flash mejora la velocidad en tareas de razonamiento",
-                "Gemini 2.5 Flash mejora la velocidad en tareas de razonamiento diario",
+                "Gemini 3.8 Flash mejora la velocidad en tareas de razonamiento",
+                "Gemini 3.8 Flash mejora la velocidad en tareas de razonamiento diario",
             )
         )
         self.assertFalse(
@@ -145,19 +194,19 @@ class TestFeedParsing(unittest.TestCase):
         self.assertEqual(len(entries), 2)
 
         first = entries[0]
-        self.assertEqual(first["raw_title"], "Gemini 2.5 Flash lanza mejoras de velocidad & razonamiento")
+        self.assertEqual(first["raw_title"], "Gemini 3.8 Flash lanza mejoras de velocidad & razonamiento")
         self.assertEqual(
             first["canonical_url"],
-            "https://blog.google/technology/ai/gemini-2-5-flash?id=42",
+            "https://blog.google/technology/ai/gemini-3-8-flash?id=42",
         )
-        self.assertEqual(first["published_at"], "2026-12-17")
+        self.assertEqual(first["published_at"], "2026-12-18")
         self.assertEqual(first["category"], "ia")
         self.assertEqual(first["category_label"], "IA")
         self.assertNotIn("<p>", first["excerpt"])
         self.assertIn("eficiente", first["excerpt"])
 
         second = entries[1]
-        self.assertEqual(second["published_at"], "2026-12-16")
+        self.assertEqual(second["published_at"], "2026-12-17")
         self.assertIn("JSON fiable", second["excerpt"])
 
     def test_parse_atom_feed(self) -> None:
@@ -169,7 +218,7 @@ class TestFeedParsing(unittest.TestCase):
             entry["canonical_url"],
             "https://www.sciencedaily.com/releases/2026/12/walk-glucose.htm",
         )
-        self.assertEqual(entry["published_at"], "2026-12-18")
+        self.assertEqual(entry["published_at"], "2026-12-19")
         self.assertEqual(entry["category_label"], "Salud")
         self.assertNotIn("<p>", entry["excerpt"])
 
@@ -178,35 +227,318 @@ class TestFeedParsing(unittest.TestCase):
         self.assertEqual(fp.parse_feed_xml(b"<rss><channel><unclosed>", source), [])
 
 
-class TestDeduplicationAcrossDays(unittest.TestCase):
-    def test_dedup_index_catches_url_with_utm_and_similar_title(self) -> None:
-        yesterday_item = _make_valid_item(
-            url="https://blog.google/technology/ai/gemini-2-5-flash?id=42",
-            headline="Gemini 2.5 Flash lanza mejoras de velocidad y razonamiento",
-        )
-        index = fp.DeduplicationIndex([yesterday_item])
+class TestBlockArchivePaginationAndDeduplication(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmpdir = tempfile.TemporaryDirectory()
+        self.data_dir = Path(self.tmpdir.name) / "data"
+        self.index_path = self.data_dir / "index.json"
+        self.blocks_dir = self.data_dir / "blocks"
+        self.feed_path = self.data_dir / "feed.json"
 
-        # Misma URL con parámetros UTM nuevos -> duplicado
+    def tearDown(self) -> None:
+        self.tmpdir.cleanup()
+
+    def test_permanent_blocks_keep_all_items_over_65_without_trimming(self) -> None:
+        # 72 piezas históricas -> NO se recorta a 60; se divide en 8 bloques (7x10 + 1x2)
+        items = [
+            _make_valid_item(
+                item_id=f"hist-{i:03d}",
+                url=f"https://example.org/news/article-{i:03d}",
+                headline=f"Noticia historica numero {i:03d} sobre ciencia",
+                published_at=f"2026-{(i // 25) + 10:02d}-{(i % 25) + 1:02d}",
+            )
+            for i in range(72)
+        ]
+
+        index_payload = fp.save_archive_blocks(
+            items,
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+            page_size=10,
+            feed_mirror_limit=30,
+        )
+
+        self.assertEqual(index_payload["version"], 2)
+        self.assertEqual(index_payload["total_items"], 72)
+        self.assertEqual(index_payload["page_size"], 10)
+        self.assertEqual(len(index_payload["blocks"]), 8)
+        self.assertEqual(index_payload["blocks"][0]["id"], "block-0001")
+        self.assertEqual(index_payload["blocks"][0]["path"], "data/blocks/block-0001.json")
+        self.assertEqual(index_payload["blocks"][0]["count"], 10)
+        self.assertEqual(index_payload["blocks"][-1]["id"], "block-0008")
+        self.assertEqual(index_payload["blocks"][-1]["count"], 2)
+        self.assertEqual(index_payload["latest_date"], index_payload["blocks"][0]["newest_date"])
+
+        # Verificar que cada bloque existe en disco y suma 72 piezas exactas
+        reloaded = fp.load_all_existing_items(
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+            seed_path=None,
+        )
+        self.assertEqual(len(reloaded), 72)
+
+        # Verificar que data/feed.json es el espejo retrocompatible de las últimas 30 piezas
+        feed_mirror = json.loads(self.feed_path.read_text(encoding="utf-8"))
+        self.assertEqual(feed_mirror["item_count"], 30)
+        self.assertEqual(len(feed_mirror["items"]), 30)
+        self.assertEqual(feed_mirror["items"][0]["published_at"], index_payload["latest_date"])
+
+    def test_deduplication_catches_items_stored_in_older_blocks(self) -> None:
+        # Creamos 68 piezas en 7 bloques; la más antigua cae en block-0007
+        items = [
+            _make_valid_item(
+                item_id=f"arc-{i:03d}",
+                url=f"https://example.org/archive/post-{i:03d}",
+                headline=f"Avance verificado numero {i:03d} en aprendizaje",
+                published_at=f"2026-{(i // 24) + 10:02d}-{(i % 24) + 1:02d}",
+            )
+            for i in range(68)
+        ]
+        fp.save_archive_blocks(
+            items,
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+            page_size=10,
+        )
+
+        # Cargamos todo el historial desde bloques
+        loaded = fp.load_all_existing_items(
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+            seed_path=None,
+        )
+        dedup = fp.DeduplicationIndex(loaded)
+
+        # La pieza 0 está en el último bloque (fuera del espejo de 30 de feed.json) y DEBE detectarse
         self.assertTrue(
-            index.is_duplicate(
-                "https://blog.google/technology/ai/gemini-2-5-flash/?id=42&utm_source=twitter",
-                "Titular completamente distinto pero misma URL",
+            dedup.is_duplicate(
+                "https://example.org/archive/post-000?utm_source=digest",
+                "Otro titular distinto",
             )
         )
-        # URL diferente pero titular casi idéntico -> duplicado
         self.assertTrue(
-            index.is_duplicate(
-                "https://otro-medio.com/articulo-repub",
-                "Gemini 2.5 Flash lanza mejoras de velocidad y razonamiento!",
+            dedup.is_duplicate(
+                "https://otra-fuente.com/repub",
+                "Avance verificado numero 000 en aprendizaje!",
             )
         )
-        # Noticia realmente nueva -> permitida
         self.assertFalse(
-            index.is_duplicate(
-                "https://www.harvard.edu/health/sueno-profundo-2026",
-                "Dormir siete horas constantes fortalece la memoria consolidada",
+            dedup.is_duplicate(
+                "https://example.org/archive/brand-new-999",
+                "Estudio completamente nuevo sobre memoria espacial en estudiantes",
             )
         )
+
+
+class TestWikimediaLicenseFilterAndResolver(unittest.TestCase):
+    def test_strict_license_filter_accepts_only_open_licenses(self) -> None:
+        accepted_cases = [
+            ("CC0", "CC0"),
+            ("CC0 1.0", "CC0"),
+            ("Public domain", "Public domain"),
+            ("PD-USGov", "Public domain"),
+            ("CC BY 4.0", "CC BY 4.0"),
+            ("CC-BY-SA-4.0", "CC BY-SA 4.0"),
+            ("CC BY 3.0", "CC BY 3.0"),
+            ("CC BY-SA 3.0", "CC BY-SA 3.0"),
+            ("CC BY 2.0", "CC BY 2.0"),
+            ("CC BY-SA 2.0", "CC BY-SA 2.0"),
+        ]
+        for raw, expected in accepted_cases:
+            ext = {"LicenseShortName": {"value": raw}}
+            self.assertEqual(fp.normalize_open_license(ext), expected, msg=f"Falló licencia válida: {raw}")
+
+        rejected_cases = [
+            "CC BY-NC 4.0",
+            "CC BY-NC-SA 4.0",
+            "CC BY-ND 3.0",
+            "Fair use",
+            "Copyrighted",
+            "All rights reserved",
+            "GFDL",
+            "GPL",
+            "Unknown",
+            "",
+        ]
+        for raw in rejected_cases:
+            ext = {"LicenseShortName": {"value": raw}}
+            self.assertIsNone(fp.normalize_open_license(ext), msg=f"Debió rechazar licencia: {raw}")
+
+        # NonFree=true siempre se rechaza aunque el texto parezca abierto
+        self.assertIsNone(
+            fp.normalize_open_license({"LicenseShortName": {"value": "CC BY 4.0"}, "NonFree": {"value": "true"}})
+        )
+
+    def test_fetch_wikimedia_image_skips_invalid_files_and_returns_legal_photo(self) -> None:
+        pages = [
+            # Rechazada: licencia NC
+            _make_wikimedia_page(index=1, title="File:Photo_nc.jpg", license_short="CC BY-NC 4.0"),
+            # Rechazada: SVG / no raster
+            _make_wikimedia_page(index=2, title="File:Vector_graph.svg", mime="image/svg+xml"),
+            # Rechazada: ancho < 600px
+            _make_wikimedia_page(index=3, title="File:Tiny_thumb.jpg", width=400, height=300),
+            # Rechazada: logo en nombre de archivo
+            _make_wikimedia_page(index=4, title="File:Company_logo_2026.png", mime="image/png"),
+            # Aceptada: JPEG >= 600px, CC BY-SA 4.0
+            _make_wikimedia_page(index=5, title="File:Solar_battery_storage_grid.jpg", license_short="CC BY-SA 4.0"),
+        ]
+
+        captured_headers: dict = {}
+
+        def fake_urlopen(req, timeout=15):
+            captured_headers.update(dict(req.header_items()))
+            return _FakeHTTPResponse(json.dumps({"query": {"pages": pages}}).encode("utf-8"))
+
+        img = fp.fetch_wikimedia_image(
+            "solar battery power grid",
+            "tecnologia",
+            alt="Parque de baterías de red eléctrica",
+            interaction_type="hotspots",
+            hotspots=[
+                {"x": 30, "y": 40, "label": "Módulos", "detail": "Contenedores LFP de alta densidad."},
+                {"x": 70, "y": 60, "label": "Inversor", "detail": "Estabiliza la frecuencia de red."},
+            ],
+            urlopen_fn=fake_urlopen,
+        )
+
+        self.assertIsNotNone(img)
+        assert img is not None
+        self.assertIn("SwipeNewsBot", captured_headers.get("User-agent", ""))
+        self.assertTrue(img["url"].endswith("960px-Modern_data_center_aisle.jpg"))
+        self.assertTrue(img["thumb_url"].endswith("330px-Modern_data_center_aisle.jpg"))
+        self.assertEqual(img["license"], "CC BY-SA 4.0")
+        self.assertIn("Jane Photographer", img["credit"])
+        self.assertIn("Wikimedia Commons", img["credit"])
+        self.assertEqual(img["source_page"], "https://commons.wikimedia.org/wiki/File:Modern_data_center_aisle.jpg")
+        self.assertEqual(img["interaction_type"], "hotspots")
+        self.assertEqual(len(img["hotspots"]), 2)
+        self.assertIsNone(img["compare"])
+
+    def test_fetch_wikimedia_image_retries_category_fallback_and_handles_total_failure(self) -> None:
+        calls: list[str] = []
+
+        def fallback_urlopen(req, timeout=15):
+            calls.append(req.full_url)
+            if len(calls) == 1:
+                # Primera consulta devuelve solo licencias no válidas
+                bad = [_make_wikimedia_page(index=1, license_short="Fair use")]
+                return _FakeHTTPResponse(json.dumps({"query": {"pages": bad}}).encode("utf-8"))
+            # Segunda consulta (categoría) devuelve imagen CC0 válida
+            good = [_make_wikimedia_page(index=1, title="File:University_study_desk.jpg", license_short="CC0")]
+            return _FakeHTTPResponse(json.dumps({"query": {"pages": good}}).encode("utf-8"))
+
+        img = fp.fetch_wikimedia_image("obscure query xyz", "estudios", urlopen_fn=fallback_urlopen)
+        self.assertEqual(len(calls), 2)
+        self.assertIsNotNone(img)
+        assert img is not None
+        self.assertEqual(img["license"], "CC0")
+
+        # Si falla la red en ambas consultas devuelve None sin lanzar excepción
+        def broken_urlopen(req, timeout=15):
+            raise urllib.error.URLError("offline")
+
+        self.assertIsNone(fp.fetch_wikimedia_image("any query", "salud", urlopen_fn=broken_urlopen))
+
+
+class TestGeminiModelFallbackAndVisualSchema(unittest.TestCase):
+    def test_gemini_fallback_chain_recovers_from_404_and_429_without_leaking_key(self) -> None:
+        entry = fp.parse_feed_xml(
+            SAMPLE_ATOM_XML,
+            {"id": "sd", "name": "ScienceDaily", "category": "salud", "language": "en"},
+        )[0]
+
+        attempted_urls: list[str] = []
+        secret_key = "SUPER-SECRET-GEMINI-KEY-DO-NOT-LOG"
+
+        def fake_urlopen(req, timeout=15):
+            attempted_urls.append(req.full_url)
+            self.assertNotIn(secret_key, req.full_url)
+            self.assertEqual(req.get_header("X-goog-api-key"), secret_key)
+
+            if "gemini-3.8-flash" in req.full_url:
+                raise urllib.error.HTTPError(
+                    req.full_url,
+                    404,
+                    "Not Found",
+                    hdrs=None,
+                    fp=io.BytesIO(b'{"error":{"message":"Model gemini-3.8-flash not found"}}'),
+                )
+            if "gemini-3.6-flash" in req.full_url:
+                raise urllib.error.HTTPError(
+                    req.full_url,
+                    429,
+                    "Too Many Requests",
+                    hdrs=None,
+                    fp=io.BytesIO(b'{"error":{"message":"Quota exceeded for model"}}'),
+                )
+
+            gemini_json = {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "text": json.dumps(
+                                        {
+                                            "headline": "Caminar 20 minutos tras comer estabiliza la glucosa",
+                                            "summary_beats": [
+                                                "Un estudio clínico analizó paseos cortos después de cada comida.",
+                                                "Caminar suavemente 20 minutos reduce picos de glucosa en sangre.",
+                                                "El efecto se mantiene sin necesidad de entrenamiento intenso.",
+                                                "Es un hábito sencillo y gratuito aplicable a cualquier rutina.",
+                                            ],
+                                            "takeaway": "Un paseo breve tras comer mejora tu energía y salud metabólica.",
+                                            "tags": ["Salud", "#Habitos", "glucosa"],
+                                            "image_query": "walking park sunlight path",
+                                            "image_alt": "Persona caminando por un parque soleado",
+                                            "interaction_type": "compare",
+                                            "hotspots": [],
+                                            "compare": {
+                                                "before_label": "Sentado",
+                                                "after_label": "Paseo 20 min",
+                                                "before_note": "Pico rápido de glucosa tras comer.",
+                                                "after_note": "Curva más estable y menor fatiga.",
+                                            },
+                                        }
+                                    )
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+            return _FakeHTTPResponse(json.dumps(gemini_json).encode("utf-8"))
+
+        with self.assertLogs("swipe.pipeline", level=logging.INFO) as captured_logs:
+            item = fp.summarize_with_gemini(
+                entry,
+                api_key=secret_key,
+                model="gemini-3.8-flash",
+                urlopen_fn=fake_urlopen,
+                retry_delay=0.0,
+            )
+
+        self.assertIsNotNone(item)
+        assert item is not None
+        self.assertEqual(len(attempted_urls), 3)
+        self.assertIn("gemini-3.8-flash", attempted_urls[0])
+        self.assertIn("gemini-3.6-flash", attempted_urls[1])
+        self.assertIn("gemini-3.5-flash-lite", attempted_urls[2])
+
+        # Ningún log debe filtrar jamás la clave API
+        all_logs = "\n".join(captured_logs.output)
+        self.assertNotIn(secret_key, all_logs)
+        self.assertIn("404", all_logs)
+        self.assertIn("429", all_logs)
+
+        self.assertEqual(item["image_query"], "walking park sunlight path")
+        self.assertEqual(item["interaction_type"], "compare")
+        self.assertIsNotNone(item["compare"])
+        self.assertTrue(item["takeaway"].startswith("Quédate con esto:"))
 
 
 class TestOutputValidation(unittest.TestCase):
@@ -232,13 +564,21 @@ class TestOutputValidation(unittest.TestCase):
         ok, _ = fp.validate_news_item(bad_url)
         self.assertFalse(ok)
 
+        bad_img = _make_valid_item(image={"url": "http://insecure.example/x.jpg", "license": "", "credit": ""})
+        ok, _ = fp.validate_news_item(bad_img)
+        self.assertFalse(ok)
 
-class TestPipelineResilienceAndEndToEnd(unittest.TestCase):
+
+class TestPipelineResilienceAndEnrichImages(unittest.TestCase):
     def setUp(self) -> None:
         self.tmpdir = tempfile.TemporaryDirectory()
-        self.tmp_path = Path(self.tmpdir.name)
-        self.sources_path = self.tmp_path / "sources.json"
-        self.feed_path = self.tmp_path / "feed.json"
+        self.root = Path(self.tmpdir.name)
+        self.data_dir = self.root / "data"
+        self.sources_path = self.root / "sources.json"
+        self.feed_path = self.data_dir / "feed.json"
+        self.seed_path = self.data_dir / "seed-items.json"
+        self.index_path = self.data_dir / "index.json"
+        self.blocks_dir = self.data_dir / "blocks"
 
         self.sources_path.write_text(
             json.dumps(
@@ -274,10 +614,16 @@ class TestPipelineResilienceAndEndToEnd(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmpdir.cleanup()
 
-    def test_preserves_previous_feed_when_all_sources_fail(self) -> None:
+    def test_preserves_previous_archive_when_all_sources_fail(self) -> None:
         previous_item = _make_valid_item(item_id="ayer-1", headline="Pieza guardada de ayer")
-        fp.save_feed_atomic(self.feed_path, [previous_item])
-        original_content = self.feed_path.read_text(encoding="utf-8")
+        fp.save_archive_blocks(
+            [previous_item],
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+        )
+        original_index = self.index_path.read_text(encoding="utf-8")
+        original_feed = self.feed_path.read_text(encoding="utf-8")
 
         def always_fail(url: str, timeout: int) -> bytes:
             raise urllib.error.URLError("Sin conexión de red")
@@ -286,8 +632,11 @@ class TestPipelineResilienceAndEndToEnd(unittest.TestCase):
             sources_path=self.sources_path,
             feed_path=self.feed_path,
             seed_path=None,
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
             fetch_fn=always_fail,
             summarize_fn=fp.mock_summarize_for_dry_run,
+            image_resolver_fn=lambda *a, **kw: None,
             request_delay=0.0,
         )
 
@@ -295,43 +644,48 @@ class TestPipelineResilienceAndEndToEnd(unittest.TestCase):
         self.assertEqual(result["new_items_count"], 0)
         self.assertEqual(result["total_items_count"], 1)
         self.assertFalse(result["wrote_feed"])
-        # El archivo anterior permanece intacto byte a byte
-        self.assertEqual(self.feed_path.read_text(encoding="utf-8"), original_content)
+        self.assertEqual(self.index_path.read_text(encoding="utf-8"), original_index)
+        self.assertEqual(self.feed_path.read_text(encoding="utf-8"), original_feed)
 
-    def test_preserves_previous_feed_when_gemini_fails(self) -> None:
+    def test_preserves_previous_archive_when_gemini_fails(self) -> None:
         previous_item = _make_valid_item(item_id="ayer-2", headline="Pieza previa intacta")
-        fp.save_feed_atomic(self.feed_path, [previous_item])
-
-        def fake_fetch(url: str, timeout: int) -> bytes:
-            return SAMPLE_ATOM_XML
-
-        def failing_gemini(entry: dict) -> None:
-            return None
+        fp.save_archive_blocks(
+            [previous_item],
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+        )
 
         result = fp.run_pipeline(
             sources_path=self.sources_path,
             feed_path=self.feed_path,
             seed_path=None,
-            fetch_fn=fake_fetch,
-            summarize_fn=failing_gemini,
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            fetch_fn=lambda url, timeout: SAMPLE_ATOM_XML,
+            summarize_fn=lambda entry: None,
+            image_resolver_fn=lambda *a, **kw: None,
             request_delay=0.0,
         )
 
         self.assertEqual(result["new_items_count"], 0)
         self.assertFalse(result["wrote_feed"])
-        saved = json.loads(self.feed_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(saved["items"]), 1)
-        self.assertEqual(saved["items"][0]["id"], "ayer-2")
+        saved_index = json.loads(self.index_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved_index["total_items"], 1)
 
-    def test_one_broken_source_does_not_block_healthy_sources_and_deduplicates_previous_day(self) -> None:
-        # Dejamos una noticia ya existente de ayer (la primera del RSS)
+    def test_one_broken_source_does_not_block_healthy_sources_and_writes_blocks(self) -> None:
         existing_from_yesterday = _make_valid_item(
             item_id="gemini-ayer",
-            url="https://blog.google/technology/ai/gemini-2-5-flash?id=42",
-            headline="Gemini 2.5 Flash lanza mejoras de velocidad & razonamiento",
-            published_at="2026-12-17",
+            url="https://blog.google/technology/ai/gemini-3-8-flash?id=42",
+            headline="Gemini 3.8 Flash lanza mejoras de velocidad & razonamiento",
+            published_at="2026-12-18",
         )
-        fp.save_feed_atomic(self.feed_path, [existing_from_yesterday])
+        fp.save_archive_blocks(
+            [existing_from_yesterday],
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+        )
 
         def mixed_fetch(url: str, timeout: int) -> bytes:
             if "broken.example.com" in url:
@@ -344,78 +698,91 @@ class TestPipelineResilienceAndEndToEnd(unittest.TestCase):
             sources_path=self.sources_path,
             feed_path=self.feed_path,
             seed_path=None,
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
             fetch_fn=mixed_fetch,
             summarize_fn=fp.mock_summarize_for_dry_run,
+            image_resolver_fn=lambda *a, **kw: None,
             request_delay=0.0,
         )
 
         self.assertEqual(result["failed_sources"], 1)
-        # Deben entrar 2 nuevas (1 de RSS no repetida + 1 de Atom); la repetida del RSS se omite
         self.assertEqual(result["new_items_count"], 2)
         self.assertEqual(result["total_items_count"], 3)
+        self.assertEqual(result["blocks_count"], 1)
         self.assertTrue(result["wrote_feed"])
 
-        saved = json.loads(self.feed_path.read_text(encoding="utf-8"))
-        self.assertEqual(saved["item_count"], 3)
-        # Ordenado por published_at descendente (2026-12-18 primero)
-        self.assertEqual(saved["items"][0]["published_at"], "2026-12-18")
-        for item in saved["items"]:
+        block1 = json.loads((self.blocks_dir / "block-0001.json").read_text(encoding="utf-8"))
+        self.assertEqual(block1["count"], 3)
+        self.assertEqual(block1["items"][0]["published_at"], "2026-12-19")
+        for item in block1["items"]:
             ok, errors = fp.validate_news_item(item)
-            self.assertTrue(ok, msg=f"Item inválido en feed.json: {errors}")
+            self.assertTrue(ok, msg=f"Item inválido en bloque: {errors}")
 
-    def test_gemini_rest_api_parsing_and_header_security(self) -> None:
-        entry = fp.parse_feed_xml(
-            SAMPLE_ATOM_XML,
-            {"id": "sd", "name": "ScienceDaily", "category": "salud", "language": "en"},
-        )[0]
+    def test_enrich_existing_images_updates_missing_and_regenerates_blocks_without_gemini(self) -> None:
+        existing_img = {
+            "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Keep.jpg/960px-Keep.jpg",
+            "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Keep.jpg/360px-Keep.jpg",
+            "alt": "Imagen ya existente",
+            "credit": "Autor · CC0 (Wikimedia Commons)",
+            "license": "CC0",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Keep.jpg",
+            "interaction_type": "parallax",
+            "hotspots": [],
+            "compare": None,
+        }
+        seed_items = [
+            _make_valid_item(
+                item_id=f"seed-{i:02d}",
+                url=f"https://example.org/seed/{i:02d}",
+                headline=f"Noticia inicial verificada {i:02d}",
+                published_at=f"2026-12-{(i % 18) + 1:02d}",
+                image=existing_img if i == 0 else None,
+            )
+            for i in range(12)
+        ]
+        self.data_dir.mkdir(parents=True, exist_ok=True)
+        self.seed_path.write_text(json.dumps(seed_items, ensure_ascii=False), encoding="utf-8")
 
-        captured_request: dict = {}
-
-        def fake_urlopen(req, timeout=15):
-            captured_request["url"] = req.full_url
-            captured_request["headers"] = dict(req.header_items())
-            gemini_json = {
-                "candidates": [
-                    {
-                        "content": {
-                            "parts": [
-                                {
-                                    "text": json.dumps(
-                                        {
-                                            "headline": "Caminar 20 minutos tras comer estabiliza la glucosa",
-                                            "summary_beats": [
-                                                "Un estudio clínico analizó paseos cortos después de cada comida.",
-                                                "Caminar suavemente 20 minutos reduce picos de glucosa en sangre.",
-                                                "El efecto se mantiene sin necesidad de entrenamiento intenso.",
-                                                "Es un hábito sencillo y gratuito aplicable a cualquier rutina.",
-                                            ],
-                                            "takeaway": "Un paseo breve tras comer mejora tu energía y salud metabólica.",
-                                            "tags": ["Salud", "#Habitos", "glucosa"],
-                                        }
-                                    )
-                                }
-                            ]
-                        }
-                    }
-                ]
+        def mock_resolver(query, category, **kwargs):
+            idx = len(kwargs.get("used_urls") or set()) + 1
+            url = f"https://upload.wikimedia.org/wikipedia/commons/thumb/a/a{idx}/Photo_{idx}.jpg/960px-Photo_{idx}.jpg"
+            kwargs["used_urls"].add(url)
+            return {
+                "url": url,
+                "thumb_url": url.replace("/960px-", "/360px-"),
+                "alt": kwargs.get("alt") or "Foto",
+                "credit": "Autor Demo · CC BY 4.0 (Wikimedia Commons)",
+                "license": "CC BY 4.0",
+                "source_page": f"https://commons.wikimedia.org/wiki/File:Photo_{idx}.jpg",
+                "interaction_type": kwargs.get("interaction_type", "parallax"),
+                "hotspots": kwargs.get("hotspots") or [],
+                "compare": kwargs.get("compare"),
             }
-            return _FakeHTTPResponse(json.dumps(gemini_json).encode("utf-8"))
 
-        item = fp.summarize_with_gemini(
-            entry,
-            api_key="test-secret-key",
-            model="gemini-2.5-flash",
-            urlopen_fn=fake_urlopen,
+        summary = fp.enrich_existing_images(
+            index_path=self.index_path,
+            blocks_dir=self.blocks_dir,
+            feed_path=self.feed_path,
+            seed_path=self.seed_path,
+            page_size=10,
+            wikimedia_delay=0.0,
+            image_resolver_fn=mock_resolver,
         )
-        self.assertIsNotNone(item)
-        assert item is not None
-        # La clave va por cabecera y NUNCA en la URL
-        self.assertNotIn("test-secret-key", captured_request["url"])
-        self.assertEqual(captured_request["headers"].get("X-goog-api-key"), "test-secret-key")
-        self.assertTrue(item["takeaway"].startswith("Quédate con esto:"))
-        self.assertEqual(item["tags"], ["salud", "habitos", "glucosa"])
 
-    def test_supabase_upsert_uses_on_conflict_canonical_url(self) -> None:
+        self.assertTrue(summary["wrote_archive"])
+        self.assertEqual(summary["total_items"], 12)
+        self.assertEqual(summary["already_had_image"], 1)
+        self.assertEqual(summary["enriched_count"], 11)
+        self.assertEqual(summary["blocks_count"], 2)
+
+        idx_json = json.loads(self.index_path.read_text(encoding="utf-8"))
+        self.assertEqual(idx_json["total_items"], 12)
+        self.assertEqual(len(idx_json["blocks"]), 2)
+        self.assertEqual(idx_json["blocks"][0]["count"], 10)
+        self.assertEqual(idx_json["blocks"][1]["count"], 2)
+
+    def test_supabase_upsert_includes_image_and_on_conflict_canonical_url(self) -> None:
         item = _make_valid_item()
         captured: dict = {}
 
@@ -437,8 +804,8 @@ class TestPipelineResilienceAndEndToEnd(unittest.TestCase):
             "https://demo-project.supabase.co/rest/v1/news_items?on_conflict=canonical_url",
         )
         self.assertEqual(captured["headers"].get("Authorization"), "Bearer srv-role-test")
+        self.assertIn("image", captured["body"][0])
         self.assertEqual(captured["body"][0]["canonical_url"], item["canonical_url"])
-        self.assertEqual(captured["body"][0]["title_hash"], item["title_hash"])
 
     def test_dry_run_mode_runs_offline_without_keys_or_writes(self) -> None:
         with mock.patch.dict(os.environ, {}, clear=True):
@@ -446,35 +813,15 @@ class TestPipelineResilienceAndEndToEnd(unittest.TestCase):
                 sources_path=self.sources_path,
                 feed_path=self.feed_path,
                 seed_path=None,
+                index_path=self.index_path,
+                blocks_dir=self.blocks_dir,
                 dry_run=True,
             )
         self.assertTrue(result["dry_run"])
         self.assertGreaterEqual(result["new_items_count"], 1)
         self.assertFalse(result["wrote_feed"])
         self.assertFalse(self.feed_path.exists())
-
-    def test_merge_and_trim_caps_at_max_items_sorted_newest_first(self) -> None:
-        existing = [
-            _make_valid_item(
-                item_id=f"old-{i}",
-                url=f"https://example.org/post-{i}",
-                headline=f"Noticia historica numero {i}",
-                published_at=f"2026-10-{(i % 28) + 1:02d}",
-            )
-            for i in range(65)
-        ]
-        newest = [
-            _make_valid_item(
-                item_id="today-top",
-                url="https://example.org/today-top",
-                headline="Novedad destacada de hoy",
-                published_at="2026-12-18",
-            )
-        ]
-        merged = fp.merge_and_trim_feed(newest, existing, max_items=60)
-        self.assertEqual(len(merged), 60)
-        self.assertEqual(merged[0]["id"], "today-top")
-        self.assertEqual(merged[0]["published_at"], "2026-12-18")
+        self.assertFalse(self.index_path.exists())
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Swipe — Service Worker (PWA Offline Shell + Network-First Feed)
+   Swipe — Service Worker v2 (PWA Offline Shell + Network-First Blocks/Index)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v1';
-const DATA_CACHE = 'swipe-data-v1';
+const SHELL_CACHE = 'swipe-shell-v2';
+const DATA_CACHE = 'swipe-data-v2';
 
 const SHELL_ASSETS = [
   './',
@@ -15,6 +15,7 @@ const SHELL_ASSETS = [
   './js/algorithm.js',
   './js/voice.js',
   './js/videoPlayer.js',
+  './js/interactiveMedia.js',
   './js/services/plans.js',
   './js/services/authService.js',
   './js/services/storageAdapter.js',
@@ -28,6 +29,8 @@ const SHELL_ASSETS = [
 ];
 
 const DATA_ASSETS = [
+  './data/index.json',
+  './data/blocks/block-0001.json',
   './data/feed.json',
   './config/public-config.json'
 ];
@@ -72,14 +75,14 @@ async function networkFirst(request, cacheName) {
       cache.put(request, response.clone()).catch(() => {});
     }
     return response;
-  } catch (_err) {
+  } catch (err) {
     const cached = await cache.match(request);
     if (cached) return cached;
     if (request.mode === 'navigate') {
       const fallback = await caches.match('./index.html');
       if (fallback) return fallback;
     }
-    throw _err;
+    throw err;
   }
 }
 
@@ -115,8 +118,13 @@ self.addEventListener('fetch', (event) => {
 
   const pathname = url.pathname;
 
-  // Network-first for live feed data and public config (fallback to cache offline)
-  if (pathname.endsWith('/data/feed.json') || pathname.endsWith('/config/public-config.json')) {
+  // Network-first with offline cache fallback for v2 index, blocks, feed and public config
+  if (
+    pathname.endsWith('/data/index.json') ||
+    pathname.includes('/data/blocks/') ||
+    pathname.endsWith('/data/feed.json') ||
+    pathname.endsWith('/config/public-config.json')
+  ) {
     event.respondWith(networkFirst(request, DATA_CACHE));
     return;
   }
