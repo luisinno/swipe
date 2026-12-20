@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -9,9 +9,9 @@
     <title>Swipe — Noticias útiles en formato corto</title>
     <meta
       name="description"
-      content="Swipe: noticias útiles diarias sobre IA, tecnología, salud, hábitos, desarrollo personal y estudios en formato corto con algoritmo transparente y voz en off gratis."
+      content="Swipe: noticias útiles diarias y conocimiento verificado en formato corto estilo Reels con algoritmo 100 % transparente y voz en español."
     />
-    <meta name="theme-color" content="#07090f" />
+    <meta name="theme-color" content="#141414" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -22,25 +22,47 @@
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
 
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('swipe_theme');
+          document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
+    <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
+    <div class="app-splash" id="app-splash" aria-label="Cargando Swipe">
+      <div class="app-splash__inner">
+        <img
+          src="assets/icons/swipe-icon.svg"
+          alt="Logo de Swipe"
+          width="68"
+          height="68"
+          class="app-splash__logo"
+        />
+        <span class="app-splash__wordmark">Swipe</span>
+      </div>
+    </div>
+
     <div class="app-shell" id="app-shell">
-      <!-- Desktop Left Sidebar (>= 1024px) -->
+      <!-- Desktop Left Sidebar (>= 1024px, Instagram clean style) -->
       <aside class="desktop-sidebar" aria-label="Navegación principal">
         <div class="sidebar-brand">
           <img
             src="assets/icons/swipe-icon.svg"
             alt="Logo de Swipe"
-            width="34"
-            height="34"
+            width="32"
+            height="32"
             class="sidebar-brand__logo"
           />
-          <div class="sidebar-brand__text">
-            <span class="sidebar-brand__name">Swipe</span>
-            <span class="sidebar-brand__tagline">Noticias útiles · 60 s</span>
-          </div>
+          <span class="sidebar-brand__name">Swipe</span>
         </div>
 
         <nav class="sidebar-nav" aria-label="Vistas de Swipe">
@@ -51,31 +73,27 @@
             aria-current="page"
           >
             <span class="nav-item__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="6" y="3" width="12" height="18" rx="3" />
-                <path d="M10 9.5l4.5 2.5-4.5 2.5v-5z" fill="currentColor" stroke="none" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 10.5L12 3l9 7.5" />
+                <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1V21h4.5a1 1 0 0 0 1-1V9.5" />
               </svg>
             </span>
-            <span class="nav-item__label">Para ti</span>
+            <span class="nav-item__label">Inicio</span>
           </button>
 
-          <button type="button" class="nav-item" data-nav="algorithm">
+          <button type="button" class="nav-item" data-nav="search">
             <span class="nav-item__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="6" x2="20" y2="6" />
-                <circle cx="9" cy="6" r="2" fill="currentColor" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <circle cx="15" cy="12" r="2" fill="currentColor" />
-                <line x1="4" y1="18" x2="20" y2="18" />
-                <circle cx="11" cy="18" r="2" fill="currentColor" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" />
               </svg>
             </span>
-            <span class="nav-item__label">Algoritmo</span>
+            <span class="nav-item__label">Buscar</span>
           </button>
 
           <button type="button" class="nav-item" data-nav="saved">
             <span class="nav-item__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
               </svg>
             </span>
@@ -83,11 +101,25 @@
             <span class="nav-badge" data-saved-badge hidden>0</span>
           </button>
 
+          <button type="button" class="nav-item" data-nav="algorithm">
+            <span class="nav-item__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="6" x2="20" y2="6" />
+                <circle cx="9" cy="6" r="2.2" fill="var(--bg-surface)" />
+                <line x1="4" y1="12" x2="20" y2="12" />
+                <circle cx="15" cy="12" r="2.2" fill="var(--bg-surface)" />
+                <line x1="4" y1="18" x2="20" y2="18" />
+                <circle cx="11" cy="18" r="2.2" fill="var(--bg-surface)" />
+              </svg>
+            </span>
+            <span class="nav-item__label">Mi algoritmo</span>
+          </button>
+
           <button type="button" class="nav-item" data-nav="account">
             <span class="nav-item__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="8" r="4" />
-                <path d="M4 20c1.6-3.6 4.5-5 8-5s6.4 1.4 8 5" />
+                <path d="M4.5 20c1.5-3.4 4.3-4.8 7.5-4.8s6 1.4 7.5 4.8" />
               </svg>
             </span>
             <span class="nav-item__label">Cuenta</span>
@@ -95,8 +127,18 @@
         </nav>
 
         <div class="sidebar-footer">
+          <button
+            type="button"
+            class="sidebar-theme-btn"
+            id="btn-sidebar-theme"
+            aria-label="Cambiar entre modo claro y modo oscuro"
+          >
+            <span class="sidebar-theme-btn__icon" id="sidebar-theme-icon" aria-hidden="true"></span>
+            <span class="sidebar-theme-btn__label" id="sidebar-theme-label">Modo oscuro</span>
+          </button>
+
           <div class="sidebar-status-card">
-            <span class="sidebar-status-card__eyebrow">Algoritmo activo</span>
+            <span class="sidebar-status-card__eyebrow">Tu algoritmo</span>
             <strong class="sidebar-status-card__mode" id="sidebar-mode-label">Equilibrado</strong>
             <span class="sidebar-status-card__meta" id="sidebar-feed-meta">Cargando noticias…</span>
           </div>
@@ -105,40 +147,58 @@
 
       <!-- Main Viewport -->
       <main class="app-main">
-        <!-- VIEW 1: FEED ("Para ti") -->
+        <!-- VIEW 1: INICIO (Full-Bleed Reels Feed) -->
         <section
           class="view-section view-feed"
           id="view-feed"
           data-view="feed"
-          aria-label="Feed Para ti"
+          aria-label="Inicio"
         >
           <div class="feed-stage">
             <div class="feed-frame">
-              <!-- Discrete 1-tap audio unlock banner (needed on Safari/iOS) -->
-              <div class="audio-unlock-bar" id="audio-unlock-bar" hidden>
-                <button
-                  type="button"
-                  class="audio-unlock-btn"
-                  id="btn-unlock-audio"
-                  aria-label="Activar voz en off en español"
-                >
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
-                  </svg>
-                  <span>Activar voz en español</span>
-                </button>
-                <button
-                  type="button"
-                  class="audio-unlock-dismiss"
-                  id="btn-dismiss-audio-bar"
-                  aria-label="Ocultar aviso de voz"
-                  title="Ocultar"
-                >
-                  ×
-                </button>
-              </div>
+              <!-- Clean Overlaid Top Header (Logo + Swipe | Search + Voice) -->
+              <header class="feed-top-bar" aria-label="Cabecera de Swipe">
+                <div class="feed-top-bar__brand">
+                  <img
+                    src="assets/icons/swipe-icon.svg"
+                    alt="Swipe"
+                    width="26"
+                    height="26"
+                    class="feed-top-bar__logo"
+                  />
+                  <span class="feed-top-bar__name">Swipe</span>
+                </div>
+
+                <div class="feed-top-bar__actions">
+                  <button
+                    type="button"
+                    class="feed-top-btn feed-top-btn--voice"
+                    id="btn-feed-voice"
+                    aria-pressed="false"
+                    aria-label="Activar voz en off en español (M)"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <line x1="22" y1="9" x2="16" y2="15" />
+                      <line x1="16" y1="9" x2="22" y2="15" />
+                    </svg>
+                    <span id="feed-voice-label">Voz</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="feed-top-btn feed-top-btn--icon"
+                    id="btn-feed-search"
+                    aria-label="Buscar noticias y temas"
+                    title="Buscar"
+                  >
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" />
+                      <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" />
+                    </svg>
+                  </button>
+                </div>
+              </header>
 
               <!-- Vertical Snap Feed Viewport -->
               <div
@@ -165,7 +225,7 @@
                   aria-label="Noticia anterior (Flecha arriba)"
                   title="Anterior (↑)"
                 >
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="18 15 12 9 6 15" />
                   </svg>
                 </button>
@@ -179,7 +239,7 @@
                   aria-label="Siguiente noticia (Flecha abajo)"
                   title="Siguiente (↓)"
                 >
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="6 9 12 15 18 9" />
                   </svg>
                 </button>
@@ -203,7 +263,100 @@
           </div>
         </section>
 
-        <!-- VIEW 2: MY ALGORITHM ("Algoritmo") -->
+        <!-- VIEW 2: BUSCAR (Live Search + 16 Topic Pills) -->
+        <section
+          class="view-section view-panel"
+          id="view-search"
+          data-view="search"
+          aria-label="Buscar"
+          hidden
+        >
+          <div class="panel-scroll">
+            <div class="panel-container">
+              <header class="panel-header">
+                <div class="panel-header__titles">
+                  <span class="panel-eyebrow">Explora los 16 temas</span>
+                  <h1 class="panel-title">Buscar</h1>
+                  <p class="panel-subtitle">
+                    Encuentra noticias de hoy o piezas atemporales de conocimiento y ábrelas directo en el feed.
+                  </p>
+                </div>
+              </header>
+
+              <div class="search-bar-wrap">
+                <span class="search-bar-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" />
+                  </svg>
+                </span>
+                <input
+                  type="search"
+                  id="input-search-query"
+                  class="search-input"
+                  placeholder="Buscar titulares, temas, autores o fuentes…"
+                  autocomplete="off"
+                  aria-label="Buscar en Swipe"
+                />
+                <button
+                  type="button"
+                  id="btn-search-clear"
+                  class="search-clear-btn"
+                  aria-label="Limpiar búsqueda"
+                  hidden
+                >
+                  ×
+                </button>
+              </div>
+
+              <div
+                class="filter-chips-bar"
+                id="search-category-chips"
+                role="tablist"
+                aria-label="Explorar por categoría"
+              ></div>
+
+              <p class="search-status-text" id="search-status-text" aria-live="polite"></p>
+
+              <div class="search-results-grid" id="search-results-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: GUARDADOS -->
+        <section
+          class="view-section view-panel"
+          id="view-saved"
+          data-view="saved"
+          aria-label="Guardados"
+          hidden
+        >
+          <div class="panel-scroll">
+            <div class="panel-container">
+              <header class="panel-header">
+                <div class="panel-header__titles">
+                  <span class="panel-eyebrow">Tu colección</span>
+                  <h1 class="panel-title">Guardados</h1>
+                  <p class="panel-subtitle">
+                    Revisa tus piezas guardadas, abre la fuente oficial o reprodúcelas de nuevo en Inicio.
+                  </p>
+                </div>
+                <span class="status-pill" id="saved-count-pill">0 guardadas</span>
+              </header>
+
+              <div
+                class="filter-chips-bar"
+                id="saved-category-filters"
+                role="tablist"
+                aria-label="Filtrar guardados por categoría"
+              ></div>
+
+              <div class="saved-list" id="saved-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: MI ALGORITMO (6 Quick Modes + 16 Sliders) -->
         <section
           class="view-section view-panel"
           id="view-algorithm"
@@ -218,7 +371,7 @@
                   <span class="panel-eyebrow">100 % transparente</span>
                   <h1 class="panel-title">Mi algoritmo</h1>
                   <p class="panel-subtitle">
-                    Tú decides qué sube y qué desaparece en Swipe. Cada cambio reordena tu feed al instante.
+                    Tú decides qué sube y qué desaparece en Swipe. Cada ajuste reordena tu feed al instante.
                   </p>
                 </div>
                 <button
@@ -230,18 +383,17 @@
                 </button>
               </header>
 
-              <!-- Live status summary banner -->
               <div class="algo-summary-banner" id="algo-summary-banner">
                 <div class="algo-summary-banner__info">
-                  <strong id="algo-visible-summary">15 noticias visibles</strong>
-                  <span id="algo-top-topic-summary">Prioridad actual: IA (90 %)</span>
+                  <strong id="algo-visible-summary">10 cargadas (64 disponibles)</strong>
+                  <span id="algo-top-topic-summary">Tema principal: IA y tecnología (85 %)</span>
                 </div>
                 <button type="button" class="btn btn-primary btn-sm" id="btn-algo-go-feed">
                   Ver feed
                 </button>
               </div>
 
-              <!-- 4 -> 6 Quick Modes -->
+              <!-- 6 Quick Modes -->
               <section class="panel-card" aria-labelledby="heading-modes">
                 <div class="panel-card__head">
                   <h2 class="panel-card__title" id="heading-modes">Modos rápidos en un toque</h2>
@@ -250,11 +402,11 @@
                 <div class="modes-grid" id="algo-modes-grid"></div>
               </section>
 
-              <!-- 16 Category Sliders (0-100) -->
+              <!-- 16 Category Sliders -->
               <section class="panel-card" aria-labelledby="heading-sliders">
                 <div class="panel-card__head">
                   <h2 class="panel-card__title" id="heading-sliders">Peso por tema (16 temas · 0–100 %)</h2>
-                  <span class="panel-card__hint">Arrastra para priorizar o silenciar</span>
+                  <span class="panel-card__hint">Negro con acento coral</span>
                 </div>
                 <div class="slider-search-row">
                   <input
@@ -274,7 +426,7 @@
                 <section class="panel-card" aria-labelledby="heading-custom-topics">
                   <h2 class="panel-card__title" id="heading-custom-topics">Temas personalizados</h2>
                   <p class="panel-card__desc">
-                    Añade palabras clave (p. ej. <em>agentes</em>, <em>sueño</em>, <em>memoria</em>) para impulsar noticias afines.
+                    Añade palabras clave (p. ej. <em>agentes</em>, <em>sueño</em>, <em>memoria</em>) para impulsar piezas afines.
                   </p>
                   <form class="tag-input-form" id="form-custom-topic">
                     <input
@@ -293,7 +445,7 @@
                 <section class="panel-card" aria-labelledby="heading-blocked-words">
                   <h2 class="panel-card__title" id="heading-blocked-words">Palabras bloqueadas</h2>
                   <p class="panel-card__desc">
-                    Oculta al instante cualquier noticia que contenga estas palabras.
+                    Oculta al instante cualquier pieza que contenga estas palabras.
                   </p>
                   <form class="tag-input-form" id="form-blocked-word">
                     <input
@@ -313,45 +465,12 @@
           </div>
         </section>
 
-        <!-- VIEW 3: SAVED ("Guardados") -->
-        <section
-          class="view-section view-panel"
-          id="view-saved"
-          data-view="saved"
-          aria-label="Noticias guardadas"
-          hidden
-        >
-          <div class="panel-scroll">
-            <div class="panel-container">
-              <header class="panel-header">
-                <div class="panel-header__titles">
-                  <span class="panel-eyebrow">Tu biblioteca útil</span>
-                  <h1 class="panel-title">Guardados</h1>
-                  <p class="panel-subtitle">
-                    Revisa tus noticias favoritas, abre la fuente oficial o vuelve a reproducirlas en el feed.
-                  </p>
-                </div>
-                <span class="status-pill" id="saved-count-pill">0 guardadas</span>
-              </header>
-
-              <div
-                class="filter-chips-bar"
-                id="saved-category-filters"
-                role="tablist"
-                aria-label="Filtrar guardados por categoría"
-              ></div>
-
-              <div class="saved-list" id="saved-list"></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- VIEW 4: ACCOUNT ("Cuenta") -->
+        <!-- VIEW 5: CUENTA (Appearance + Auth + Robot Status + Plans + iPhone PWA) -->
         <section
           class="view-section view-panel"
           id="view-account"
           data-view="account"
-          aria-label="Cuenta y configuración"
+          aria-label="Cuenta"
           hidden
         >
           <div class="panel-scroll">
@@ -361,19 +480,66 @@
                   <span class="panel-eyebrow">Tu espacio en Swipe</span>
                   <h1 class="panel-title">Cuenta</h1>
                   <p class="panel-subtitle">
-                    Usa Swipe gratis hoy sin registro obligatorio, o conecta tu cuenta para sincronizar entre dispositivos.
+                    Personaliza la apariencia, revisa el estado del robot y sincroniza cuando quieras.
                   </p>
                 </div>
-                <span class="status-pill" id="account-mode-badge">Modo local</span>
+                <span class="status-pill" id="account-mode-badge">Modo personal local</span>
               </header>
 
-              <!-- Account Status / Auth Section (Rendered dynamically) -->
+              <!-- Appearance Card: Light Mode (Default) vs Optional Dark Mode -->
+              <section class="panel-card" id="account-theme-card" aria-labelledby="heading-appearance">
+                <div class="panel-card__head">
+                  <div>
+                    <h2 class="panel-card__title" id="heading-appearance">Apariencia</h2>
+                    <p class="panel-card__desc">
+                      Elige entre el modo claro editorial o el modo oscuro neutro estilo Instagram.
+                    </p>
+                  </div>
+                </div>
+                <div class="theme-segmented" role="group" aria-label="Selector de apariencia">
+                  <button
+                    type="button"
+                    class="theme-option-btn is-active"
+                    id="btn-theme-light"
+                    data-theme-choice="light"
+                    aria-pressed="true"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="4" />
+                      <line x1="12" y1="2" x2="12" y2="5" />
+                      <line x1="12" y1="19" x2="12" y2="22" />
+                      <line x1="4.93" y1="4.93" x2="7.05" y2="7.05" />
+                      <line x1="16.95" y1="16.95" x2="19.07" y2="19.07" />
+                      <line x1="2" y1="12" x2="5" y2="12" />
+                      <line x1="19" y1="12" x2="22" y2="12" />
+                      <line x1="4.93" y1="19.07" x2="7.05" y2="16.95" />
+                      <line x1="16.95" y1="7.05" x2="19.07" y2="4.93" />
+                    </svg>
+                    <span>Modo claro</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="theme-option-btn"
+                    id="btn-theme-dark"
+                    data-theme-choice="dark"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                    <span>Modo oscuro</span>
+                  </button>
+                </div>
+              </section>
+
+              <!-- Account Status / Auth Section -->
               <section class="panel-card" id="account-auth-card" aria-label="Estado de cuenta"></section>
 
               <!-- Real Robot Status Panel (/api/status -> data/status.json) -->
               <section class="panel-card" id="account-robot-card" aria-label="Estado del robot editorial"></section>
 
-              <!-- Plans Comparison (Driven by js/services/plans.js) -->
+              <!-- Plans Comparison -->
               <section class="panel-card" aria-labelledby="heading-plans">
                 <div class="panel-card__head">
                   <div>
@@ -428,7 +594,7 @@
         </section>
       </main>
 
-      <!-- Mobile Fixed Bottom Navigation (< 1024px) -->
+      <!-- Mobile Fixed Bottom Navigation (< 1024px — 5 Clean Instagram-Style Tabs) -->
       <nav class="mobile-nav" aria-label="Navegación móvil">
         <button
           type="button"
@@ -437,31 +603,27 @@
           aria-current="page"
         >
           <span class="mobile-nav__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="6" y="3" width="12" height="18" rx="3" />
-              <path d="M10 9.5l4.5 2.5-4.5 2.5v-5z" fill="currentColor" stroke="none" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5" />
+              <path d="M5.5 9.5V20a1 1 0 0 0 1 1h4.5v-5.5a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1V21h4.5a1 1 0 0 0 1-1V9.5" />
             </svg>
           </span>
-          <span class="mobile-nav__label">Para ti</span>
+          <span class="mobile-nav__label">Inicio</span>
         </button>
 
-        <button type="button" class="mobile-nav__item" data-nav="algorithm">
+        <button type="button" class="mobile-nav__item" data-nav="search">
           <span class="mobile-nav__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <circle cx="9" cy="6" r="2" fill="currentColor" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <circle cx="15" cy="12" r="2" fill="currentColor" />
-              <line x1="4" y1="18" x2="20" y2="18" />
-              <circle cx="11" cy="18" r="2" fill="currentColor" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" />
             </svg>
           </span>
-          <span class="mobile-nav__label">Algoritmo</span>
+          <span class="mobile-nav__label">Buscar</span>
         </button>
 
         <button type="button" class="mobile-nav__item" data-nav="saved">
           <span class="mobile-nav__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
             </svg>
             <span class="mobile-nav__badge" data-saved-badge hidden>0</span>
@@ -469,11 +631,25 @@
           <span class="mobile-nav__label">Guardados</span>
         </button>
 
+        <button type="button" class="mobile-nav__item" data-nav="algorithm">
+          <span class="mobile-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <circle cx="9" cy="6" r="2.2" fill="var(--bg-surface)" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <circle cx="15" cy="12" r="2.2" fill="var(--bg-surface)" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+              <circle cx="11" cy="18" r="2.2" fill="var(--bg-surface)" />
+            </svg>
+          </span>
+          <span class="mobile-nav__label">Algoritmo</span>
+        </button>
+
         <button type="button" class="mobile-nav__item" data-nav="account">
           <span class="mobile-nav__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="8" r="4" />
-              <path d="M4 20c1.6-3.6 4.5-5 8-5s6.4 1.4 8 5" />
+              <path d="M4.5 20c1.5-3.4 4.3-4.8 7.5-4.8s6 1.4 7.5 4.8" />
             </svg>
           </span>
           <span class="mobile-nav__label">Cuenta</span>

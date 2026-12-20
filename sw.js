@@ -1,14 +1,14 @@
 /* ==========================================================================
-   Swipe v3 — Service Worker
-   - `swipe-shell-v3`: PWA shell, scripts, styles & icons
-   - `swipe-data-v3`: network-first for `/api/feed`, `/api/status`, `data/index.json`,
+   Swipe v4 — Service Worker
+   - `swipe-shell-v4`: PWA shell, scripts, styles & flat coral-ring icons
+   - `swipe-data-v4`: network-first for `/api/feed`, `/api/status`, `data/index.json`,
                       `data/blocks/*.json` & `data/status.json` (never caches errors)
-   - `swipe-images-v3`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
+   - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v3';
-const DATA_CACHE = 'swipe-data-v3';
-const IMAGE_CACHE = 'swipe-images-v3';
+const SHELL_CACHE = 'swipe-shell-v4';
+const DATA_CACHE = 'swipe-data-v4';
+const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, IMAGE_CACHE]);
 
 const SHELL_ASSETS = [
@@ -80,7 +80,6 @@ async function cacheFirstImage(request) {
   try {
     const response = await fetch(request);
     const ct = response?.headers?.get('content-type') || '';
-    // Strictly cache only valid 200 OK images; never cache 503/404/JSON errors
     if (response && response.status === 200 && ct.startsWith('image/')) {
       cache.put(request, response.clone()).catch(() => {});
     }
@@ -138,13 +137,11 @@ self.addEventListener('fetch', (event) => {
 
   const pathname = url.pathname;
 
-  // 1. Unique AI images: cache-first when 200 OK image/* (never cache 503 errors)
   if (pathname.startsWith('/api/image/')) {
     event.respondWith(cacheFirstImage(request));
     return;
   }
 
-  // 2. Worker API feed/status + static v3 data files: network-first with offline cache fallback
   if (
     pathname === '/api/feed' ||
     pathname === '/api/status' ||
@@ -158,12 +155,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Navigation requests: network-first with cached index.html fallback
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, SHELL_CACHE));
     return;
   }
 
-  // 4. Static shell, scripts, styles and icons
   event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));
 });

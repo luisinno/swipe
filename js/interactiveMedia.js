@@ -1,23 +1,21 @@
 /* ==========================================================================
-   Swipe v3 — Interactive AI Media & Mini-Quiz / Hidden Fact Reveal Engine
-   - Unique AI Illustrations (`/api/image/<id>` or `/assets/generated/<id>.jpg`)
-   - Category-accent shimmer while loading, clean `onerror` fallback to backdrop
-   - Parallax + atmospheric floating glow + tap/button zoom lightbox (`Esc`/`×`)
-   - Touchable Hotspots + Before/After Compare Slider (`touch-action: pan-y`)
-   - Interactive Mini-Quiz / Hidden Fact Pill (`--reveal-*`, `--quiz-ok/err*`)
+   Swipe v4 — Full-Bleed Reels Interactive Media & Mini-Quiz / Hidden Fact
+   - Full-bleed AI Illustrations (`position: absolute; inset: 0; object-fit: cover`)
+   - Clean `onerror` / `503` fallback to warm `.video-backdrop`
+   - Safe visual band for Hotspots (`18% .. 52%`) & Compare slider (`touch-action: pan-y`)
+   - Lightbox Modal with zoom (`Esc` / `×` / backdrop)
+   - Compact Mini-Quiz (`quiz`) / Hidden Fact (`fact`) Reveal Pill
    ========================================================================== */
 
 import { clamp, prefersReducedMotion, safeImageUrl, safeUrl } from './utils.js';
 
 const MEDIA_ICONS = {
-  expand:
-    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
   compareArrows:
-    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>',
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>',
   sparkle:
-    '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>',
+    '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>',
   zoom:
-    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'
+    '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>'
 };
 
 /**
@@ -109,7 +107,7 @@ export function createMediaLightbox({ onOpen, onClose } = {}) {
       try {
         lastFocus.focus();
       } catch {
-        // Ignore detached focus target
+        // Ignore detached element
       }
     }
     lastFocus = null;
@@ -236,7 +234,7 @@ function createProgressiveImage(image, { extraClass = '', onFailed, onLoaded } =
   return elements;
 }
 
-function attachDesktopParallax(containerEl, stageEl, atmosphereEl) {
+function attachDesktopParallax(cardEl, stageEl) {
   if (
     prefersReducedMotion() ||
     typeof window === 'undefined' ||
@@ -251,19 +249,14 @@ function attachDesktopParallax(containerEl, stageEl, atmosphereEl) {
 
   const apply = () => {
     rafId = null;
-    const parentCard = containerEl.closest('.swipe-card');
-    if (parentCard?.classList.contains('is-paused')) return;
+    if (cardEl.classList.contains('is-paused')) return;
     stageEl.style.setProperty('--parallax-x', `${targetX.toFixed(2)}px`);
     stageEl.style.setProperty('--parallax-y', `${targetY.toFixed(2)}px`);
-    if (atmosphereEl) {
-      atmosphereEl.style.setProperty('--atmo-x', `${(-targetX * 1.4).toFixed(2)}px`);
-      atmosphereEl.style.setProperty('--atmo-y', `${(-targetY * 1.4).toFixed(2)}px`);
-    }
   };
 
-  containerEl.addEventListener('pointermove', (event) => {
+  cardEl.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
-    const rect = containerEl.getBoundingClientRect();
+    const rect = cardEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const normX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
     const normY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
@@ -272,7 +265,7 @@ function attachDesktopParallax(containerEl, stageEl, atmosphereEl) {
     if (!rafId) rafId = requestAnimationFrame(apply);
   });
 
-  containerEl.addEventListener('pointerleave', () => {
+  cardEl.addEventListener('pointerleave', () => {
     targetX = 0;
     targetY = 0;
     if (!rafId) rafId = requestAnimationFrame(apply);
@@ -351,8 +344,11 @@ function buildHotspotsLayer(mediaEl, hotspots) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'media-hotspot';
-    btn.style.left = `${clamp(point.x, 12, 88)}%`;
-    btn.style.top = `${clamp(point.y, 16, 78)}%`;
+    // Position inside upper safe-sky `.media-hotspots-layer`, avoiding right icon rail
+    const safeX = clamp(point.x ?? 50, 14, 78);
+    const safeY = clamp(point.y ?? 50, 12, 86);
+    btn.style.left = `${safeX.toFixed(1)}%`;
+    btn.style.top = `${safeY.toFixed(1)}%`;
     btn.setAttribute('aria-label', `${point.label}: ver detalle`);
     btn.setAttribute('aria-expanded', 'false');
 
@@ -460,10 +456,10 @@ function buildCompareLayer(mediaEl, stageEl, image, onFailed, onLoaded) {
 }
 
 /**
- * Builds the dedicated `.card-media` container for a feed item.
- * On `onerror` or missing URL, hides cleanly so `.video-backdrop` serves as fallback.
+ * Builds the full-bleed `.card-media` Reels background + interactive overlay
+ * layer. Hides cleanly on `onerror`/`503` so warm `.video-backdrop` takes over.
  */
-export function createCardMediaElement(item, { onOpenLightbox } = {}) {
+export function createCardMediaElement(item, { cardEl, onOpenLightbox } = {}) {
   const image = item?.image;
   if (!image || !safeImageUrl(image.url)) return null;
 
@@ -478,7 +474,7 @@ export function createCardMediaElement(item, { onOpenLightbox } = {}) {
 
   const handleFailed = () => {
     mediaEl.hidden = true;
-    const parentCard = mediaEl.closest('.swipe-card');
+    const parentCard = cardEl || mediaEl.closest('.swipe-card');
     if (parentCard) parentCard.classList.add('card--no-media');
   };
 
@@ -497,20 +493,11 @@ export function createCardMediaElement(item, { onOpenLightbox } = {}) {
     );
   }
 
-  // Floating atmospheric depth layer (moves subtly in counter-parallax)
-  const atmosphereEl = document.createElement('div');
-  atmosphereEl.className = 'card-media__atmosphere';
-  atmosphereEl.setAttribute('aria-hidden', 'true');
-
   mediaEl.prepend(stageEl);
-  mediaEl.appendChild(atmosphereEl);
 
-  const mediaScrim = document.createElement('div');
-  mediaScrim.className = 'card-media__scrim';
-  mediaScrim.setAttribute('aria-hidden', 'true');
-  mediaEl.appendChild(mediaScrim);
-
-  attachDesktopParallax(mediaEl, stageEl, atmosphereEl);
+  if (cardEl) {
+    attachDesktopParallax(cardEl, stageEl);
+  }
 
   if (
     interactionType === 'hotspots' &&
@@ -520,61 +507,22 @@ export function createCardMediaElement(item, { onOpenLightbox } = {}) {
     buildHotspotsLayer(mediaEl, image.hotspots);
   }
 
-  // Discreet "Ampliar" button in top-right corner
-  const expandBtn = document.createElement('button');
-  expandBtn.type = 'button';
-  expandBtn.className = 'media-expand-btn';
-  expandBtn.setAttribute('aria-label', 'Ampliar ilustración');
-  expandBtn.title = 'Ampliar';
-  expandBtn.innerHTML = MEDIA_ICONS.expand;
-  expandBtn.addEventListener('click', (event) => {
-    event.stopPropagation();
-    if (typeof onOpenLightbox === 'function') {
-      onOpenLightbox(image, expandBtn);
-    }
-  });
-  mediaEl.appendChild(expandBtn);
-
-  // Double-tap / double-click on parallax photo opens lightbox zoom cleanly
+  // Double-tap on parallax photo opens lightbox cleanly
   if (interactionType === 'parallax') {
     mediaEl.addEventListener('dblclick', (event) => {
       event.stopPropagation();
       if (typeof onOpenLightbox === 'function') {
-        onOpenLightbox(image, expandBtn);
+        onOpenLightbox(image, mediaEl);
       }
     });
   }
-
-  // Discreet AI illustration credit
-  const creditWrap = document.createElement('figcaption');
-  creditWrap.className = 'card-media__credit';
-  const creditLabel = image.credit || 'Ilustración generada por IA · Swipe';
-  const sourcePage = safeUrl(image.source_page);
-
-  if (sourcePage) {
-    const creditLink = document.createElement('a');
-    creditLink.className = 'card-media__credit-link';
-    creditLink.href = sourcePage;
-    creditLink.target = '_blank';
-    creditLink.rel = 'noopener noreferrer';
-    creditLink.textContent = creditLabel;
-    creditLink.addEventListener('click', (event) => event.stopPropagation());
-    creditWrap.appendChild(creditLink);
-  } else {
-    const creditBadge = document.createElement('span');
-    creditBadge.className = 'card-media__credit-text';
-    creditBadge.textContent = creditLabel;
-    creditWrap.appendChild(creditBadge);
-  }
-  mediaEl.appendChild(creditWrap);
 
   return mediaEl;
 }
 
 /**
- * Builds the compact interactive Mini-Quiz (`quiz`) or Hidden Fact (`fact`) pill.
- * Uses design tokens `--reveal-*`, `--quiz-ok*`, `--quiz-err*` and stops click
- * propagation so answering never pauses or advances the card.
+ * Compact interactive Mini-Quiz (`quiz`) or Hidden Fact (`fact`) pill.
+ * Hides options on answer so the explanation fits cleanly without overflowing.
  */
 export function createRevealPillElement(item) {
   const reveal = item?.reveal;
@@ -591,7 +539,7 @@ export function createRevealPillElement(item) {
 
     const tag = document.createElement('span');
     tag.className = 'card-reveal__tag';
-    tag.innerHTML = `${MEDIA_ICONS.sparkle}<span>Mini-quiz</span>`;
+    tag.innerHTML = `${MEDIA_ICONS.sparkle}<span>Quiz</span>`;
 
     const prompt = document.createElement('span');
     prompt.className = 'card-reveal__prompt';
@@ -665,7 +613,7 @@ export function createRevealPillElement(item) {
 
   const tag = document.createElement('span');
   tag.className = 'card-reveal__tag';
-  tag.innerHTML = `${MEDIA_ICONS.sparkle}<span>Dato oculto</span>`;
+  tag.innerHTML = `${MEDIA_ICONS.sparkle}<span>Dato</span>`;
 
   const promptSpan = document.createElement('span');
   promptSpan.className = 'card-reveal__prompt';

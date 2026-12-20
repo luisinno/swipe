@@ -708,10 +708,42 @@ export function createStorageAdapter(authService) {
     return true;
   }
 
+  /**
+   * Loads the full archive for the Search view without altering
+   * the feed's active cursor pagination state.
+   */
+  let searchArchiveCache = null;
+  async function loadAllSearchableItems() {
+    if (Array.isArray(searchArchiveCache) && searchArchiveCache.length > 0) {
+      return searchArchiveCache;
+    }
+
+    const byId = new Map();
+    const index = await loadFeedIndex();
+    const totalBlocks = index?.blocks?.length || 0;
+    const latestDate = index?.latest_date || '';
+
+    for (let i = 0; i < totalBlocks; i += 1) {
+      const items = await loadBlockByIndex(i);
+      items.forEach((item) => {
+        if (!item?.id || byId.has(item.id)) return;
+        const itemDate = extractDatePart(item.published_at || '');
+        const isNew = Boolean(
+          item.kind !== 'evergreen' && latestDate && itemDate && itemDate >= latestDate
+        );
+        byId.set(item.id, { ...item, isNew });
+      });
+    }
+
+    searchArchiveCache = Array.from(byId.values());
+    return searchArchiveCache;
+  }
+
   return {
     fetchFeedPage,
     loadFeedIndex,
     loadBlockByIndex,
+    loadAllSearchableItems,
     loadRobotStatus,
     loadSavedSnapshots,
     saveItemSnapshot,

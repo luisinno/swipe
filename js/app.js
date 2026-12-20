@@ -1,9 +1,9 @@
 /* ==========================================================================
-   Swipe v3 — Main Application Controller
-   - 16 Categories + 6 Quick Modes
-   - Real Cursor Pagination (`GET /api/feed` -> seamless fallback `data/index.json`)
-   - Interactive AI Media (Parallax + Hotspots + Compare + Mini-Quiz / Hidden Fact)
-   - Real Robot Status Panel (`GET /api/status` -> `data/status.json`)
+   Swipe v4 — Main Application Controller (Instagram / Reels Clean Style)
+   - Light Mode Default + Optional Warm Dark Mode (`swipe_theme`)
+   - 5 Tabs: Inicio, Buscar, Guardados, Mi algoritmo, Cuenta
+   - Full-Bleed Reels Cards + Bottom Progress Bar + Fine Right Action Rail
+   - 16 Categories + 6 Quick Modes + Real Cursor Pagination + Robot Status
    ========================================================================== */
 
 import {
@@ -41,39 +41,48 @@ import { getPlanCatalog, getUserPlanSummary } from './services/plans.js';
 import { createAuthService } from './services/authService.js';
 import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js';
 
+const THEME_STORAGE_KEY = 'swipe_theme';
+
 const ICONS = {
   heart:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
   heartFilled:
-    '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
   thumbsDown:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>',
   bookmark:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
   bookmarkFilled:
-    '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
   volumeOn:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
   volumeOff:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
   share:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+  expand:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
   external:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>',
   spark:
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>',
   play:
     '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>',
   pause:
     '<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
   replay:
-    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+    '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
   checkCircle:
-    '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+    '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  sun:
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>',
+  moon:
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
 };
 
 const state = {
   currentView: 'feed',
+  theme: 'light',
   loadedItemsMap: new Map(),
   rawItems: [],
   rankedItems: [],
@@ -93,9 +102,12 @@ const state = {
   profile: null,
   activeCardIndex: 0,
   savedFilter: 'all',
+  searchQuery: '',
+  searchCategory: 'all',
+  searchArchiveLoaded: false,
+  searchPool: [],
   categorySearch: '',
   authTab: 'login',
-  audioBarDismissed: false,
   deferredInstallPrompt: null,
   wasPausedBeforeLightbox: false
 };
@@ -110,15 +122,15 @@ let toastTimer = null;
 let programmaticScrollUntil = 0;
 let feedQuerySeq = 0;
 
-// Cached DOM references
 const dom = {
+  appSplash: document.getElementById('app-splash'),
   navButtons: () => document.querySelectorAll('[data-nav]'),
   views: () => document.querySelectorAll('.view-section'),
   savedBadges: () => document.querySelectorAll('[data-saved-badge]'),
   feedViewport: document.getElementById('feed-viewport'),
-  audioUnlockBar: document.getElementById('audio-unlock-bar'),
-  btnUnlockAudio: document.getElementById('btn-unlock-audio'),
-  btnDismissAudioBar: document.getElementById('btn-dismiss-audio-bar'),
+  btnFeedVoice: document.getElementById('btn-feed-voice'),
+  feedVoiceLabel: document.getElementById('feed-voice-label'),
+  btnFeedSearch: document.getElementById('btn-feed-search'),
   btnPrevCard: document.getElementById('btn-prev-card'),
   btnNextCard: document.getElementById('btn-next-card'),
   stageCounter: document.getElementById('stage-counter'),
@@ -126,6 +138,14 @@ const dom = {
   shortcutVoiceLabel: document.getElementById('shortcut-voice-label'),
   sidebarModeLabel: document.getElementById('sidebar-mode-label'),
   sidebarFeedMeta: document.getElementById('sidebar-feed-meta'),
+  btnSidebarTheme: document.getElementById('btn-sidebar-theme'),
+  sidebarThemeIcon: document.getElementById('sidebar-theme-icon'),
+  sidebarThemeLabel: document.getElementById('sidebar-theme-label'),
+  inputSearchQuery: document.getElementById('input-search-query'),
+  btnSearchClear: document.getElementById('btn-search-clear'),
+  searchCategoryChips: document.getElementById('search-category-chips'),
+  searchStatusText: document.getElementById('search-status-text'),
+  searchResultsList: document.getElementById('search-results-list'),
   algoVisibleSummary: document.getElementById('algo-visible-summary'),
   algoTopTopicSummary: document.getElementById('algo-top-topic-summary'),
   algoActiveModePill: document.getElementById('algo-active-mode-pill'),
@@ -143,6 +163,8 @@ const dom = {
   savedCountPill: document.getElementById('saved-count-pill'),
   savedCategoryFilters: document.getElementById('saved-category-filters'),
   savedList: document.getElementById('saved-list'),
+  btnThemeLight: document.getElementById('btn-theme-light'),
+  btnThemeDark: document.getElementById('btn-theme-dark'),
   accountModeBadge: document.getElementById('account-mode-badge'),
   accountAuthCard: document.getElementById('account-auth-card'),
   accountRobotCard: document.getElementById('account-robot-card'),
@@ -150,6 +172,50 @@ const dom = {
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   toastRegion: document.getElementById('toast-region')
 };
+
+/* ==========================================================================
+   Theme Management (Light Default + Optional Warm Instagram Dark)
+   ========================================================================== */
+
+function applyTheme(nextTheme, { persist = true } = {}) {
+  const clean = nextTheme === 'dark' ? 'dark' : 'light';
+  state.theme = clean;
+  document.documentElement.dataset.theme = clean;
+
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, clean);
+    } catch {
+      // Ignore private-mode storage restrictions
+    }
+  }
+
+  if (dom.btnThemeLight && dom.btnThemeDark) {
+    const isLight = clean === 'light';
+    dom.btnThemeLight.classList.toggle('is-active', isLight);
+    dom.btnThemeLight.setAttribute('aria-pressed', String(isLight));
+    dom.btnThemeDark.classList.toggle('is-active', !isLight);
+    dom.btnThemeDark.setAttribute('aria-pressed', String(!isLight));
+  }
+
+  if (dom.sidebarThemeIcon && dom.sidebarThemeLabel) {
+    if (clean === 'dark') {
+      dom.sidebarThemeIcon.innerHTML = ICONS.sun;
+      dom.sidebarThemeLabel.textContent = 'Modo claro';
+    } else {
+      dom.sidebarThemeIcon.innerHTML = ICONS.moon;
+      dom.sidebarThemeLabel.textContent = 'Modo oscuro';
+    }
+  }
+}
+
+function hideSplashScreen() {
+  if (!dom.appSplash || dom.appSplash.hidden) return;
+  dom.appSplash.classList.add('is-hidden');
+  setTimeout(() => {
+    if (dom.appSplash) dom.appSplash.hidden = true;
+  }, 260);
+}
 
 /* ==========================================================================
    Toast & Small UI Helpers
@@ -240,9 +306,23 @@ function updateVoiceUI() {
   const supported = voiceEngine.isSupported();
   const enabled = voiceEngine.isEnabled();
 
-  if (dom.audioUnlockBar) {
-    dom.audioUnlockBar.hidden =
-      !supported || enabled || state.audioBarDismissed || state.currentView !== 'feed';
+  if (dom.btnFeedVoice) {
+    dom.btnFeedVoice.hidden = !supported;
+    dom.btnFeedVoice.classList.toggle('is-active', enabled);
+    dom.btnFeedVoice.setAttribute('aria-pressed', String(enabled));
+    dom.btnFeedVoice.setAttribute(
+      'aria-label',
+      enabled ? 'Silenciar voz en off (M)' : 'Activar voz en off en español (M)'
+    );
+    const svg = dom.btnFeedVoice.querySelector('svg');
+    if (svg) {
+      svg.outerHTML = enabled
+        ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+    }
+    if (dom.feedVoiceLabel) {
+      dom.feedVoiceLabel.textContent = enabled ? 'Voz on' : 'Voz';
+    }
   }
 
   if (dom.shortcutVoiceLabel) {
@@ -294,11 +374,11 @@ function updateDesktopStageControls() {
 }
 
 /* ==========================================================================
-   Navigation Across the 4 Views
+   Navigation Across the 5 Views (Inicio, Buscar, Guardados, Mi algoritmo, Cuenta)
    ========================================================================== */
 
-function switchView(nextView) {
-  if (!['feed', 'algorithm', 'saved', 'account'].includes(nextView)) return;
+function switchView(nextView, { focusSearch = false } = {}) {
+  if (!['feed', 'search', 'saved', 'algorithm', 'account'].includes(nextView)) return;
   const prevView = state.currentView;
   state.currentView = nextView;
 
@@ -325,7 +405,12 @@ function switchView(nextView) {
     });
   }
 
-  if (nextView === 'algorithm') {
+  if (nextView === 'search') {
+    ensureSearchPoolAndRender();
+    if (focusSearch) {
+      requestAnimationFrame(() => dom.inputSearchQuery?.focus());
+    }
+  } else if (nextView === 'algorithm') {
     renderAlgorithmView();
   } else if (nextView === 'saved') {
     renderSavedView();
@@ -338,32 +423,21 @@ function switchView(nextView) {
 }
 
 /* ==========================================================================
-   Feed Rendering, Interactive AI Media, Reveal Pill & End-of-History Card
+   Full-Bleed Reels Card Construction (Zero XSS via textContent)
    ========================================================================== */
 
-function createRailAction({ action, label, iconHtml, href, pressed, extraClass }) {
+function createRailAction({ action, label, iconHtml, pressed, extraClass }) {
   const wrap = document.createElement('div');
   wrap.className = 'rail-action';
 
-  let control;
-  if (href) {
-    control = document.createElement('a');
-    control.href = href;
-    control.target = '_blank';
-    control.rel = 'noopener noreferrer';
-    control.className = `rail-btn${extraClass ? ` ${extraClass}` : ''}`;
-    control.setAttribute('aria-label', `${label} (abre en pestaña nueva)`);
-  } else {
-    control = document.createElement('button');
-    control.type = 'button';
-    control.dataset.action = action;
-    control.className = `rail-btn${extraClass ? ` ${extraClass}` : ''}`;
-    control.setAttribute('aria-label', label);
-    if (pressed !== undefined) {
-      control.setAttribute('aria-pressed', String(Boolean(pressed)));
-    }
+  const control = document.createElement('button');
+  control.type = 'button';
+  control.dataset.action = action;
+  control.className = `rail-btn${extraClass ? ` ${extraClass}` : ''}`;
+  control.setAttribute('aria-label', label);
+  if (pressed !== undefined) {
+    control.setAttribute('aria-pressed', String(Boolean(pressed)));
   }
-
   control.innerHTML = iconHtml;
 
   const caption = document.createElement('span');
@@ -386,7 +460,7 @@ function buildSwipeCard(item, index) {
   article.dataset.itemId = item.id;
   article.dataset.index = String(index);
 
-  // 1. Animated Backdrop (16 category palettes in css/tokens.css)
+  // 1. Warm fallback animated backdrop (shows if image fails or is loading)
   const backdrop = document.createElement('div');
   backdrop.className = 'video-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
@@ -396,7 +470,18 @@ function buildSwipeCard(item, index) {
   particles.className = 'video-backdrop__particles';
   backdrop.append(wave, particles);
 
-  // 2. Scrims
+  // 2. Full-bleed interactive AI media layer (`inset: 0`)
+  const mediaEl = createCardMediaElement(item, {
+    cardEl: article,
+    onOpenLightbox: (image, triggerBtn) => {
+      mediaLightbox.open(image, triggerBtn);
+    }
+  });
+  if (!mediaEl) {
+    article.classList.add('card--no-media');
+  }
+
+  // 3. Reels contrast scrims (top & bottom)
   const scrimTop = document.createElement('div');
   scrimTop.className = 'card-scrim-top';
   scrimTop.setAttribute('aria-hidden', 'true');
@@ -404,33 +489,7 @@ function buildSwipeCard(item, index) {
   scrimBottom.className = 'card-scrim-bottom';
   scrimBottom.setAttribute('aria-hidden', 'true');
 
-  // 3. Top Segmented Progress Bar
-  const progressBar = document.createElement('div');
-  progressBar.className = 'card-progress';
-  progressBar.setAttribute('role', 'tablist');
-  progressBar.setAttribute('aria-label', 'Progreso de la noticia');
-
-  for (let s = 0; s < totalSegments; s += 1) {
-    const segBtn = document.createElement('button');
-    segBtn.type = 'button';
-    segBtn.className = 'progress-segment';
-    segBtn.dataset.step = String(s);
-    segBtn.setAttribute(
-      'aria-label',
-      s === totalSegments - 1
-        ? 'Ir a Quédate con esto'
-        : `Ir al dato ${s + 1} de ${totalSegments - 1}`
-    );
-
-    const track = document.createElement('span');
-    track.className = 'progress-segment__track';
-    const fill = document.createElement('span');
-    fill.className = 'progress-segment__fill';
-    track.appendChild(fill);
-    segBtn.appendChild(track);
-    progressBar.appendChild(segBtn);
-  }
-
+  // Paused status badge + center tap feedback
   const pausedBadge = document.createElement('div');
   pausedBadge.className = 'card-paused-badge';
   pausedBadge.textContent = 'En pausa';
@@ -439,7 +498,7 @@ function buildSwipeCard(item, index) {
   tapFeedback.className = 'card-tap-feedback';
   tapFeedback.setAttribute('aria-hidden', 'true');
 
-  // 4. Editorial Content Layer
+  // 4. Bottom Reels Editorial Content (left of icon rail, above bottom progress bar)
   const content = document.createElement('div');
   content.className = 'card-content';
 
@@ -478,17 +537,7 @@ function buildSwipeCard(item, index) {
 
   header.append(meta, headline);
 
-  // Dedicated interactive AI image zone (cleanly between headline & beats)
-  const mediaEl = createCardMediaElement(item, {
-    onOpenLightbox: (image, triggerBtn) => {
-      mediaLightbox.open(image, triggerBtn);
-    }
-  });
-  if (!mediaEl) {
-    article.classList.add('card--no-media');
-  }
-
-  // Middle synchronized beat / takeaway + interactive reveal pill
+  // Beat subtitles / Takeaway + Compact Reveal Pill
   const stageMiddle = document.createElement('div');
   stageMiddle.className = 'card-stage-middle';
 
@@ -550,25 +599,14 @@ function buildSwipeCard(item, index) {
   takeawayBox.append(takeawayEyebrow, takeawayBody, replayBtn);
   stageMiddle.append(beatToolbar, beatStage, takeawayBox);
 
-  // Interactive Mini-Quiz / Hidden Fact pill
   const revealEl = createRevealPillElement(item);
   if (revealEl) {
     stageMiddle.appendChild(revealEl);
   }
 
-  // Footer: transparent "Por qué te sale" + verified source link
+  // Footer: source chip + discreet "Por qué te sale"
   const footer = document.createElement('footer');
   footer.className = 'card-footer';
-
-  const whyEl = document.createElement('p');
-  whyEl.className = 'card-why';
-  const whyIcon = document.createElement('span');
-  whyIcon.innerHTML = ICONS.spark;
-  whyIcon.setAttribute('aria-hidden', 'true');
-  const whyText = document.createElement('span');
-  whyText.className = 'card-why__text';
-  whyText.textContent = item.whyShown || '';
-  whyEl.append(whyIcon, whyText);
 
   const sourceRow = document.createElement('div');
   sourceRow.className = 'card-source-row';
@@ -581,7 +619,7 @@ function buildSwipeCard(item, index) {
 
   const sourceLabel = document.createElement('span');
   sourceLabel.className = 'source-chip__label';
-  sourceLabel.textContent = `Fuente: ${item.source_name}`;
+  sourceLabel.textContent = item.source_name;
   const sourceExtIcon = document.createElement('span');
   sourceExtIcon.innerHTML = ICONS.external;
   sourceExtIcon.setAttribute('aria-hidden', 'true');
@@ -596,15 +634,20 @@ function buildSwipeCard(item, index) {
     sourceRow.appendChild(hint);
   }
 
-  footer.append(whyEl, sourceRow);
+  const whyEl = document.createElement('p');
+  whyEl.className = 'card-why';
+  const whyIcon = document.createElement('span');
+  whyIcon.innerHTML = ICONS.spark;
+  whyIcon.setAttribute('aria-hidden', 'true');
+  const whyText = document.createElement('span');
+  whyText.className = 'card-why__text';
+  whyText.textContent = item.whyShown || '';
+  whyEl.append(whyIcon, whyText);
 
-  if (mediaEl) {
-    content.append(header, mediaEl, stageMiddle, footer);
-  } else {
-    content.append(header, stageMiddle, footer);
-  }
+  footer.append(sourceRow, whyEl);
+  content.append(header, stageMiddle, footer);
 
-  // 5. Right Action Rail
+  // 5. Fine Instagram-Style Right Action Rail (6 actions: Me gusta, No interesa, Guardar, Compartir, Voz, Ampliar)
   const rail = document.createElement('div');
   rail.className = 'card-action-rail';
   rail.setAttribute('aria-label', 'Acciones de la noticia');
@@ -633,6 +676,11 @@ function buildSwipeCard(item, index) {
       extraClass: interaction.saved ? 'is-saved' : ''
     }),
     createRailAction({
+      action: 'share',
+      label: 'Compartir',
+      iconHtml: ICONS.share
+    }),
+    createRailAction({
       action: 'voice',
       label: 'Voz',
       iconHtml: voiceOn ? ICONS.volumeOn : ICONS.volumeOff,
@@ -640,26 +688,49 @@ function buildSwipeCard(item, index) {
       extraClass: voiceOn ? 'is-voice-on' : ''
     }),
     createRailAction({
-      action: 'share',
-      label: 'Compartir',
-      iconHtml: ICONS.share
-    }),
-    createRailAction({
-      label: 'Fuente',
-      iconHtml: ICONS.external,
-      href: validSourceUrl
+      action: 'expand',
+      label: 'Ampliar',
+      iconHtml: ICONS.expand
     })
   );
 
+  // 6. Bottom Progress Bar (Instagram gradient `--progress-gradient`)
+  const progressBar = document.createElement('div');
+  progressBar.className = 'card-progress';
+  progressBar.setAttribute('role', 'tablist');
+  progressBar.setAttribute('aria-label', 'Progreso de la noticia');
+
+  for (let s = 0; s < totalSegments; s += 1) {
+    const segBtn = document.createElement('button');
+    segBtn.type = 'button';
+    segBtn.className = 'progress-segment';
+    segBtn.dataset.step = String(s);
+    segBtn.setAttribute(
+      'aria-label',
+      s === totalSegments - 1
+        ? 'Ir a Quédate con esto'
+        : `Ir al dato ${s + 1} de ${totalSegments - 1}`
+    );
+
+    const track = document.createElement('span');
+    track.className = 'progress-segment__track';
+    const fill = document.createElement('span');
+    fill.className = 'progress-segment__fill';
+    track.appendChild(fill);
+    segBtn.appendChild(track);
+    progressBar.appendChild(segBtn);
+  }
+
+  article.append(backdrop);
+  if (mediaEl) article.append(mediaEl);
   article.append(
-    backdrop,
     scrimTop,
     scrimBottom,
-    progressBar,
     pausedBadge,
     tapFeedback,
     content,
-    rail
+    rail,
+    progressBar
   );
 
   return article;
@@ -717,7 +788,7 @@ function buildEndOfHistoryCard() {
 
   const savedBtn = document.createElement('button');
   savedBtn.type = 'button';
-  savedBtn.className = 'btn';
+  savedBtn.className = 'btn btn-end-secondary';
   savedBtn.dataset.endAction = 'saved';
   savedBtn.textContent = 'Ver guardados';
 
@@ -787,7 +858,6 @@ function setupCardObserver() {
           ? state.rankedItems.length
           : Number(target.dataset.index);
 
-      // Ignore transient intermediate cards during rapid ArrowDown/ArrowUp smooth scrolling
       if (Date.now() < programmaticScrollUntil && observedIdx !== state.activeCardIndex) {
         return;
       }
@@ -930,10 +1000,6 @@ function renderEmptyFeedState() {
   dom.feedViewport.appendChild(empty);
 }
 
-/**
- * Starts a fresh ranked feed query (Page 1 = 10 items) from `/api/feed`
- * (or local block 0 fallback). Preserves `preserveItemId` when requested.
- */
 async function reloadFeedFromStart({ preserveItemId = null } = {}) {
   const seq = ++feedQuerySeq;
   state.isLoadingPage = true;
@@ -1012,10 +1078,6 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
   }
 }
 
-/**
- * Lazily loads the next page of 10 items via `state.nextCursor` without
- * resetting scroll position or duplicating any card already seen in the session.
- */
 async function maybeLoadNextPage() {
   if (state.isLoadingPage || !state.hasMore || !state.nextCursor) {
     if (!state.hasMore) ensureEndCardMounted();
@@ -1048,7 +1110,6 @@ async function maybeLoadNextPage() {
 
       registerLoadedItems(page.items);
 
-      // Strict client-side guard against any repeated ID in session
       const freshItems = page.items.filter((it) => it?.id && !alreadyShownOrSeen.has(it.id));
 
       if (freshItems.length > 0) {
@@ -1096,8 +1157,50 @@ async function maybeLoadNextPage() {
   return appended > 0;
 }
 
+/**
+ * Jumps directly to a specific article from Search or Saved,
+ * cleanly appending it to the feed if it isn't in loaded pages yet.
+ */
+async function openItemInFeed(item) {
+  if (!item?.id) return;
+  let idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
+
+  if (idx === -1) {
+    // Load next pages if available to find it cleanly inside ranked order
+    let safety = 0;
+    while (idx === -1 && state.hasMore && safety < 8) {
+      safety += 1;
+      await maybeLoadNextPage();
+      idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
+    }
+  }
+
+  if (idx === -1) {
+    // Still not present (e.g. blocked or outside current slice): append it directly
+    const enriched = {
+      ...item,
+      whyShown: item.whyShown || `Seleccionada desde tu búsqueda (${item.category_label})`
+    };
+    idx = state.rankedItems.length;
+    state.rankedItems.push(enriched);
+    const cardEl = buildSwipeCard(enriched, idx);
+    const existingEnd = dom.feedViewport.querySelector('.swipe-card--end');
+    if (existingEnd) {
+      dom.feedViewport.insertBefore(cardEl, existingEnd);
+      existingEnd.dataset.index = String(state.rankedItems.length);
+    } else {
+      dom.feedViewport.appendChild(cardEl);
+    }
+    if (cardObserver) cardObserver.observe(cardEl);
+    updateDesktopStageControls();
+  }
+
+  switchView('feed');
+  requestAnimationFrame(() => scrollToCardIndex(idx, false));
+}
+
 /* ==========================================================================
-   Card Interactions (Tap to Pause, Like, Dislike, Save, Share, Voice, End Card)
+   Card Interactions (Tap to Pause, Like, Dislike, Save, Share, Voice, Expand)
    ========================================================================== */
 
 function triggerTapFeedback(cardEl, paused) {
@@ -1200,7 +1303,6 @@ async function handleDislike(cardEl, item, btn) {
   await storage.saveInteraction(item.id, nextEntry, state.interactions);
   updateBadgesAndMeta();
 
-  // Advance cleanly to next piece immediately
   const nextIdx = state.activeCardIndex + 1;
   if (nextIdx < getTotalRenderedSlots()) {
     scrollToCardIndex(nextIdx, true);
@@ -1232,7 +1334,7 @@ async function handleSave(item, btn) {
     pulseButton(btn);
   }
 
-  showToast(nextSaved ? 'Guardado en tu lista' : 'Quitado de guardados');
+  showToast(nextSaved ? 'Guardado en tu colección' : 'Quitado de guardados');
   await storage.saveInteraction(item.id, nextEntry, state.interactions);
   updateBadgesAndMeta();
 }
@@ -1267,18 +1369,18 @@ async function handleShare(item) {
   showToast(`Fuente: ${item.source_name}`);
 }
 
-function handleVoiceToggle(fromUnlockBanner = false) {
+function handleVoiceToggle(fromTopHeader = false) {
   if (!voiceEngine.isSupported()) {
     showToast('Tu navegador no soporta voz en off automática');
     return;
   }
 
-  const enabled = fromUnlockBanner
-    ? voiceEngine.unlockAndEnable()
-    : voiceEngine.toggle();
+  const enabled =
+    fromTopHeader && !voiceEngine.isEnabled()
+      ? voiceEngine.unlockAndEnable()
+      : voiceEngine.toggle();
 
   if (enabled) {
-    state.audioBarDismissed = true;
     showToast(`Voz activada (${voiceEngine.getVoiceName()})`);
   } else {
     showToast('Voz en off silenciada');
@@ -1355,7 +1457,7 @@ function bindFeedInteractions() {
       return;
     }
 
-    // 3. Action buttons (like, dislike, save, voice, share, replay)
+    // 3. Action buttons (like, dislike, save, share, voice, expand, replay)
     const actionBtn = event.target.closest('[data-action]');
     if (actionBtn) {
       event.stopPropagation();
@@ -1363,9 +1465,15 @@ function bindFeedInteractions() {
       if (action === 'like') handleLike(cardEl, item, actionBtn);
       else if (action === 'dislike') handleDislike(cardEl, item, actionBtn);
       else if (action === 'save') handleSave(item, actionBtn);
-      else if (action === 'voice') handleVoiceToggle(false);
       else if (action === 'share') handleShare(item);
-      else if (action === 'replay') videoPlayer.goToStep(0);
+      else if (action === 'voice') handleVoiceToggle(false);
+      else if (action === 'expand') {
+        if (item.image?.url) {
+          mediaLightbox.open(item.image, actionBtn);
+        } else {
+          showToast('Esta tarjeta no tiene ilustración ampliable');
+        }
+      } else if (action === 'replay') videoPlayer.goToStep(0);
       return;
     }
 
@@ -1375,7 +1483,6 @@ function bindFeedInteractions() {
       event.target.closest('.card-reveal') ||
       event.target.closest('.media-hotspot') ||
       event.target.closest('.media-hotspot-card') ||
-      event.target.closest('.media-expand-btn') ||
       event.target.closest('.compare-slider') ||
       event.target.closest('.compare-readout')
     ) {
@@ -1393,7 +1500,359 @@ function bindFeedInteractions() {
 }
 
 /* ==========================================================================
-   View 2: "Mi algoritmo" (6 Quick Modes, 16 Sliders, Custom Topics, Blocked)
+   View 2: "Buscar" (Live Search + 16 Category Pills -> Jump into Inicio)
+   ========================================================================== */
+
+async function ensureSearchPoolAndRender() {
+  renderSearchCategoryChips();
+  renderSearchResults();
+
+  if (!state.searchArchiveLoaded) {
+    const allItems = await storage.loadAllSearchableItems();
+    state.searchArchiveLoaded = true;
+    state.searchPool = allItems;
+    renderSearchResults();
+  }
+}
+
+function getSearchPool() {
+  if (state.searchPool.length > 0) return state.searchPool;
+  return state.rawItems;
+}
+
+function renderSearchCategoryChips() {
+  if (!dom.searchCategoryChips) return;
+  dom.searchCategoryChips.replaceChildren();
+
+  const chips = [{ slug: 'all', label: 'Todos (16)' }];
+  CATEGORIES.forEach((cat) => {
+    chips.push({ slug: cat.slug, label: cat.label });
+  });
+
+  chips.forEach((c) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `filter-chip${state.searchCategory === c.slug ? ' is-active' : ''}`;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(state.searchCategory === c.slug));
+    btn.textContent = c.label;
+    btn.addEventListener('click', () => {
+      state.searchCategory = c.slug;
+      renderSearchCategoryChips();
+      renderSearchResults();
+    });
+    dom.searchCategoryChips.appendChild(btn);
+  });
+}
+
+function renderSearchResults() {
+  if (!dom.searchResultsList) return;
+  const pool = getSearchPool();
+  const query = normalizeText(state.searchQuery);
+
+  if (dom.btnSearchClear) {
+    dom.btnSearchClear.hidden = !state.searchQuery;
+  }
+
+  const matches = pool.filter((item) => {
+    if (state.searchCategory !== 'all' && item.category !== state.searchCategory) {
+      return false;
+    }
+    if (!query) return true;
+    const hay = normalizeText(
+      [
+        item.headline,
+        item.category_label,
+        item.takeaway,
+        item.source_name,
+        ...(item.summary_beats || []),
+        ...(item.tags || [])
+      ].join(' ')
+    );
+    return hay.includes(query);
+  });
+
+  if (dom.searchStatusText) {
+    const catName =
+      state.searchCategory === 'all'
+        ? ''
+        : ` en ${CATEGORY_MAP[state.searchCategory]?.label || state.searchCategory}`;
+    dom.searchStatusText.textContent = query
+      ? `${matches.length} resultados para «${state.searchQuery.trim()}»${catName}`
+      : `${matches.length} piezas disponibles${catName}`;
+  }
+
+  dom.searchResultsList.replaceChildren();
+
+  if (matches.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    const title = document.createElement('h2');
+    title.textContent = 'Sin coincidencias';
+    const desc = document.createElement('p');
+    desc.textContent =
+      'Prueba con otra palabra clave o explora otra de las 16 categorías.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary btn-sm';
+    btn.textContent = 'Mostrar todo';
+    btn.addEventListener('click', () => {
+      state.searchQuery = '';
+      state.searchCategory = 'all';
+      if (dom.inputSearchQuery) dom.inputSearchQuery.value = '';
+      renderSearchCategoryChips();
+      renderSearchResults();
+    });
+    empty.append(title, desc, btn);
+    dom.searchResultsList.appendChild(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  matches.forEach((item) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `search-result-card cat-${item.category}`;
+    card.dataset.category = item.category;
+
+    const accentBar = document.createElement('span');
+    accentBar.className = 'search-result-card__accent';
+    accentBar.setAttribute('aria-hidden', 'true');
+
+    const body = document.createElement('div');
+    body.className = 'search-result-card__body';
+
+    const meta = document.createElement('div');
+    meta.className = 'search-result-card__meta';
+
+    const catPill = document.createElement('span');
+    catPill.className = 'category-pill category-pill--light';
+    catPill.textContent =
+      item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
+    meta.appendChild(catPill);
+
+    if (item.isNew) {
+      const nb = document.createElement('span');
+      nb.className = 'new-badge new-badge--light';
+      nb.textContent = 'Nuevo';
+      meta.appendChild(nb);
+    } else if (item.kind === 'evergreen') {
+      const sb = document.createElement('span');
+      sb.className = 'kind-badge kind-badge--evergreen-light';
+      sb.textContent = 'Saber';
+      meta.appendChild(sb);
+    }
+
+    const title = document.createElement('h3');
+    title.className = 'search-result-card__title';
+    title.textContent = item.headline;
+
+    const foot = document.createElement('span');
+    foot.className = 'search-result-card__source';
+    foot.textContent = `${item.source_name} · ${formatShortDate(item.published_at)}`;
+
+    body.append(meta, title, foot);
+    card.append(accentBar, body);
+
+    card.addEventListener('click', () => {
+      openItemInFeed(item);
+    });
+
+    fragment.appendChild(card);
+  });
+
+  dom.searchResultsList.appendChild(fragment);
+}
+
+function bindSearchControls() {
+  dom.inputSearchQuery?.addEventListener('input', () => {
+    state.searchQuery = dom.inputSearchQuery.value || '';
+    ensureSearchPoolAndRender();
+  });
+
+  dom.btnSearchClear?.addEventListener('click', () => {
+    state.searchQuery = '';
+    if (dom.inputSearchQuery) {
+      dom.inputSearchQuery.value = '';
+      dom.inputSearchQuery.focus();
+    }
+    renderSearchResults();
+  });
+}
+
+/* ==========================================================================
+   View 3: "Guardados"
+   ========================================================================== */
+
+function getAllSavedItems() {
+  const snapshots = storage.loadSavedSnapshots();
+  const merged = new Map();
+
+  Object.entries(snapshots).forEach(([id, item]) => {
+    if (state.interactions[id]?.saved) {
+      merged.set(id, item);
+    }
+  });
+
+  state.rawItems.forEach((item) => {
+    if (state.interactions[item.id]?.saved) {
+      merged.set(item.id, item);
+    }
+  });
+
+  return Array.from(merged.values());
+}
+
+function renderSavedView() {
+  const allSaved = getAllSavedItems();
+  updateBadgesAndMeta();
+
+  dom.savedCategoryFilters.replaceChildren();
+  const filters = [{ slug: 'all', label: `Todas (${allSaved.length})` }];
+
+  const withSaved = [];
+  const withoutSaved = [];
+  CATEGORIES.forEach((cat) => {
+    const count = allSaved.filter((i) => i.category === cat.slug).length;
+    const entry = {
+      slug: cat.slug,
+      label: count > 0 ? `${cat.label} (${count})` : cat.label
+    };
+    if (count > 0) withSaved.push(entry);
+    else withoutSaved.push(entry);
+  });
+
+  [...filters, ...withSaved, ...withoutSaved].forEach((f) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `filter-chip${state.savedFilter === f.slug ? ' is-active' : ''}`;
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(state.savedFilter === f.slug));
+    btn.textContent = f.label;
+    btn.addEventListener('click', () => {
+      state.savedFilter = f.slug;
+      renderSavedView();
+    });
+    dom.savedCategoryFilters.appendChild(btn);
+  });
+
+  const filtered =
+    state.savedFilter === 'all'
+      ? allSaved
+      : allSaved.filter((item) => item.category === state.savedFilter);
+
+  dom.savedList.replaceChildren();
+
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+
+    const title = document.createElement('h2');
+    title.textContent =
+      allSaved.length === 0
+        ? 'Aún no tienes piezas guardadas'
+        : 'No hay guardados en esta categoría';
+
+    const desc = document.createElement('p');
+    desc.textContent =
+      allSaved.length === 0
+        ? 'Pulsa el marcador en cualquier tarjeta de Inicio para consultar sus claves cuando quieras.'
+        : 'Prueba con otro filtro o guarda nuevas piezas desde Inicio.';
+
+    const cta = document.createElement('button');
+    cta.type = 'button';
+    cta.className = 'btn btn-primary btn-sm';
+    cta.textContent = allSaved.length === 0 ? 'Explorar Inicio' : 'Ver todas las guardadas';
+    cta.addEventListener('click', () => {
+      if (allSaved.length === 0) {
+        switchView('feed');
+      } else {
+        state.savedFilter = 'all';
+        renderSavedView();
+      }
+    });
+
+    empty.append(title, desc, cta);
+    dom.savedList.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((item) => {
+    const card = document.createElement('article');
+    card.className = `saved-item-card cat-${item.category}`;
+    card.dataset.category = item.category;
+
+    const meta = document.createElement('div');
+    meta.className = 'saved-item-card__meta';
+
+    const pill = document.createElement('span');
+    pill.className = 'category-pill category-pill--light';
+    pill.textContent =
+      item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
+
+    const date = document.createElement('span');
+    date.className = 'panel-date';
+    date.textContent = `${item.source_name} · ${formatShortDate(item.published_at)}`;
+
+    meta.append(pill, date);
+
+    const title = document.createElement('h2');
+    title.className = 'saved-item-card__title';
+    title.textContent = item.headline;
+
+    const takeaway = document.createElement('p');
+    takeaway.className = 'saved-item-card__takeaway';
+    takeaway.textContent = `Quédate con esto: ${stripTakeawayPrefix(item.takeaway)}`;
+
+    const actions = document.createElement('div');
+    actions.className = 'saved-item-card__actions';
+
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'btn btn-primary btn-sm';
+    playBtn.textContent = 'Reproducir en Inicio';
+    playBtn.addEventListener('click', () => {
+      openItemInFeed(item);
+    });
+
+    const sourceUrl = safeUrl(item.source_url);
+    if (sourceUrl) {
+      const link = document.createElement('a');
+      link.className = 'btn btn-sm';
+      link.href = sourceUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Abrir fuente';
+      actions.appendChild(link);
+    }
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn btn-danger-soft btn-sm';
+    removeBtn.textContent = 'Quitar';
+    removeBtn.addEventListener('click', async () => {
+      await handleSave(item, null);
+      const feedBtn = dom.feedViewport.querySelector(
+        `.swipe-card[data-item-id="${CSS.escape(item.id)}"] [data-action="save"]`
+      );
+      if (feedBtn) {
+        feedBtn.classList.remove('is-saved');
+        feedBtn.setAttribute('aria-pressed', 'false');
+        feedBtn.innerHTML = ICONS.bookmark;
+      }
+      renderSavedView();
+    });
+
+    actions.prepend(playBtn);
+    actions.appendChild(removeBtn);
+
+    card.append(meta, title, takeaway, actions);
+    dom.savedList.appendChild(card);
+  });
+}
+
+/* ==========================================================================
+   View 4: "Mi algoritmo" (6 Quick Modes + 16 Warm Sliders)
    ========================================================================== */
 
 const syncSliderChangesDebounced = debounce(async () => {
@@ -1509,10 +1968,12 @@ function renderCategorySliders() {
     input.max = '100';
     input.step = '1';
     input.value = String(val);
+    input.style.setProperty('--val-pct', `${val}%`);
 
     input.addEventListener('input', () => {
       const nextVal = Math.round(clamp(input.value, 0, 100));
       valSpan.textContent = `${nextVal} %`;
+      input.style.setProperty('--val-pct', `${nextVal}%`);
       state.preferences = {
         ...state.preferences,
         active_mode: 'personalizado',
@@ -1537,7 +1998,6 @@ function renderCategorySliders() {
 }
 
 function renderAlgorithmView() {
-  // 1. 6 Quick Modes
   dom.algoModesGrid.replaceChildren();
   ALGORITHM_MODES.forEach((mode) => {
     const btn = document.createElement('button');
@@ -1565,10 +2025,8 @@ function renderAlgorithmView() {
     dom.algoModesGrid.appendChild(btn);
   });
 
-  // 2. 16 Sliders (with live filter)
   renderCategorySliders();
 
-  // 3. Custom Topics
   renderTagChips(dom.listCustomTopics, state.preferences.custom_topics, {
     blocked: false,
     onRemove: async (word) => {
@@ -1583,7 +2041,6 @@ function renderAlgorithmView() {
     }
   });
 
-  // 4. Blocked Words
   renderTagChips(dom.listBlockedWords, state.preferences.blocked_words, {
     blocked: true,
     onRemove: async (word) => {
@@ -1675,191 +2132,7 @@ function bindAlgorithmForms() {
 }
 
 /* ==========================================================================
-   View 3: "Guardados" (16-Category Filters, Source Link, Play in Feed, Remove)
-   ========================================================================== */
-
-function getAllSavedItems() {
-  const snapshots = storage.loadSavedSnapshots();
-  const merged = new Map();
-
-  Object.entries(snapshots).forEach(([id, item]) => {
-    if (state.interactions[id]?.saved) {
-      merged.set(id, item);
-    }
-  });
-
-  state.rawItems.forEach((item) => {
-    if (state.interactions[item.id]?.saved) {
-      merged.set(item.id, item);
-    }
-  });
-
-  return Array.from(merged.values());
-}
-
-function renderSavedView() {
-  const allSaved = getAllSavedItems();
-  updateBadgesAndMeta();
-
-  dom.savedCategoryFilters.replaceChildren();
-  const filters = [{ slug: 'all', label: `Todas (${allSaved.length})`, count: allSaved.length }];
-
-  const withSaved = [];
-  const withoutSaved = [];
-  CATEGORIES.forEach((cat) => {
-    const count = allSaved.filter((i) => i.category === cat.slug).length;
-    const entry = {
-      slug: cat.slug,
-      label: count > 0 ? `${cat.label} (${count})` : cat.label,
-      count
-    };
-    if (count > 0) withSaved.push(entry);
-    else withoutSaved.push(entry);
-  });
-
-  [...filters, ...withSaved, ...withoutSaved].forEach((f) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `filter-chip${state.savedFilter === f.slug ? ' is-active' : ''}`;
-    btn.setAttribute('role', 'tab');
-    btn.setAttribute('aria-selected', String(state.savedFilter === f.slug));
-    btn.textContent = f.label;
-    btn.addEventListener('click', () => {
-      state.savedFilter = f.slug;
-      renderSavedView();
-    });
-    dom.savedCategoryFilters.appendChild(btn);
-  });
-
-  const filtered =
-    state.savedFilter === 'all'
-      ? allSaved
-      : allSaved.filter((item) => item.category === state.savedFilter);
-
-  dom.savedList.replaceChildren();
-
-  if (!filtered.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-state';
-
-    const title = document.createElement('h2');
-    title.textContent =
-      allSaved.length === 0
-        ? 'Aún no tienes noticias guardadas'
-        : 'No hay guardados en esta categoría';
-
-    const desc = document.createElement('p');
-    desc.textContent =
-      allSaved.length === 0
-        ? 'Pulsa el botón Guardar en cualquier tarjeta del feed para consultar sus claves cuando quieras.'
-        : 'Prueba con otro filtro o guarda nuevas piezas desde Para ti.';
-
-    const cta = document.createElement('button');
-    cta.type = 'button';
-    cta.className = 'btn btn-primary btn-sm';
-    cta.textContent = allSaved.length === 0 ? 'Explorar Para ti' : 'Ver todas las guardadas';
-    cta.addEventListener('click', () => {
-      if (allSaved.length === 0) {
-        switchView('feed');
-      } else {
-        state.savedFilter = 'all';
-        renderSavedView();
-      }
-    });
-
-    empty.append(title, desc, cta);
-    dom.savedList.appendChild(empty);
-    return;
-  }
-
-  filtered.forEach((item) => {
-    const card = document.createElement('article');
-    card.className = `saved-item-card cat-${item.category}`;
-    card.dataset.category = item.category;
-
-    const meta = document.createElement('div');
-    meta.className = 'saved-item-card__meta';
-
-    const pill = document.createElement('span');
-    pill.className = 'category-pill';
-    pill.textContent =
-      item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
-
-    const date = document.createElement('span');
-    date.className = 'card-date';
-    date.textContent = `${item.source_name} · ${formatShortDate(item.published_at)}`;
-
-    meta.append(pill, date);
-
-    const title = document.createElement('h2');
-    title.className = 'saved-item-card__title';
-    title.textContent = item.headline;
-
-    const takeaway = document.createElement('p');
-    takeaway.className = 'saved-item-card__takeaway';
-    takeaway.textContent = `Quédate con esto: ${stripTakeawayPrefix(item.takeaway)}`;
-
-    const actions = document.createElement('div');
-    actions.className = 'saved-item-card__actions';
-
-    const playBtn = document.createElement('button');
-    playBtn.type = 'button';
-    playBtn.className = 'btn btn-primary btn-sm';
-    playBtn.textContent = 'Reproducir en feed';
-    playBtn.addEventListener('click', async () => {
-      let idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
-      let safety = 0;
-      while (idx === -1 && state.hasMore && safety < 12) {
-        safety += 1;
-        await maybeLoadNextPage();
-        idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
-      }
-      if (idx === -1) {
-        showToast('Esta noticia está oculta por una palabra bloqueada en tu algoritmo');
-        return;
-      }
-      switchView('feed');
-      requestAnimationFrame(() => scrollToCardIndex(idx, false));
-    });
-
-    const sourceUrl = safeUrl(item.source_url);
-    if (sourceUrl) {
-      const link = document.createElement('a');
-      link.className = 'btn btn-sm';
-      link.href = sourceUrl;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = 'Abrir fuente';
-      actions.appendChild(link);
-    }
-
-    const removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'btn btn-danger-soft btn-sm';
-    removeBtn.textContent = 'Quitar';
-    removeBtn.addEventListener('click', async () => {
-      await handleSave(item, null);
-      const feedBtn = dom.feedViewport.querySelector(
-        `.swipe-card[data-item-id="${CSS.escape(item.id)}"] [data-action="save"]`
-      );
-      if (feedBtn) {
-        feedBtn.classList.remove('is-saved');
-        feedBtn.setAttribute('aria-pressed', 'false');
-        feedBtn.innerHTML = ICONS.bookmark;
-      }
-      renderSavedView();
-    });
-
-    actions.prepend(playBtn);
-    actions.appendChild(removeBtn);
-
-    card.append(meta, title, takeaway, actions);
-    dom.savedList.appendChild(card);
-  });
-}
-
-/* ==========================================================================
-   View 4: "Cuenta" (Auth, Real "Estado del robot", Plans & iPhone PWA Guide)
+   View 5: "Cuenta" (Appearance, Auth, Real Robot Status, Plans & PWA)
    ========================================================================== */
 
 function buildAccountStatsGrid() {
@@ -1932,8 +2205,11 @@ function renderRobotStatusCard() {
 
   const statItems = [
     { val: String(totalArticles), label: 'Piezas totales' },
-    { val: status?.latest_article_date ? formatShortDate(status.latest_article_date) : 'Hoy', label: 'Última fecha' },
-    { val: aiLabel, label: 'Imágenes IA' }
+    {
+      val: status?.latest_article_date ? formatShortDate(status.latest_article_date) : 'Hoy',
+      label: 'Última fecha'
+    },
+    { val: aiLabel, label: 'Ilustraciones' }
   ];
 
   statItems.forEach((st) => {
@@ -1949,9 +2225,10 @@ function renderRobotStatusCard() {
     metrics.appendChild(box);
   });
 
-  const lastRun = Array.isArray(status?.recent_runs) && status.recent_runs.length > 0
-    ? status.recent_runs[0]
-    : null;
+  const lastRun =
+    Array.isArray(status?.recent_runs) && status.recent_runs.length > 0
+      ? status.recent_runs[0]
+      : null;
 
   const runBox = document.createElement('div');
   runBox.className = 'robot-run-box';
@@ -2229,7 +2506,7 @@ function renderAccountView() {
     const desc = document.createElement('p');
     desc.className = 'panel-card__desc';
     desc.textContent =
-      'No necesitas crear cuenta para disfrutar de Swipe. Tu algoritmo, gustos y noticias guardadas se conservan automáticamente en este dispositivo.';
+      'No necesitas crear cuenta para disfrutar de Swipe. Tu algoritmo, gustos y piezas guardadas se conservan automáticamente en este dispositivo.';
 
     const note = document.createElement('div');
     note.className = 'account-note';
@@ -2331,16 +2608,43 @@ async function hydrateCloudAccount() {
 }
 
 /* ==========================================================================
-   Global Controls (Nav, Keyboard Shortcuts, Desktop Arrows, PWA Install)
+   Global Controls (Nav, Theme, Feed Header, Keyboard, PWA Install)
    ========================================================================== */
 
 function bindGlobalControls() {
   dom.navButtons().forEach((btn) => {
     btn.addEventListener('click', () => {
-      switchView(btn.dataset.nav);
+      switchView(btn.dataset.nav, { focusSearch: btn.dataset.nav === 'search' });
     });
   });
 
+  // Top Reels header Search & Voice buttons
+  dom.btnFeedSearch?.addEventListener('click', () => {
+    switchView('search', { focusSearch: true });
+  });
+
+  dom.btnFeedVoice?.addEventListener('click', () => {
+    handleVoiceToggle(true);
+  });
+
+  // Theme switches (Sidebar + Account Appearance)
+  dom.btnSidebarTheme?.addEventListener('click', () => {
+    const next = state.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    showToast(next === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
+  });
+
+  dom.btnThemeLight?.addEventListener('click', () => {
+    applyTheme('light');
+    showToast('Modo claro activado');
+  });
+
+  dom.btnThemeDark?.addEventListener('click', () => {
+    applyTheme('dark');
+    showToast('Modo oscuro activado');
+  });
+
+  // Desktop stage up/down buttons
   dom.btnPrevCard?.addEventListener('click', () => {
     scrollToCardIndex(state.activeCardIndex - 1, true);
   });
@@ -2349,15 +2653,7 @@ function bindGlobalControls() {
     scrollToCardIndex(state.activeCardIndex + 1, true);
   });
 
-  dom.btnUnlockAudio?.addEventListener('click', () => {
-    handleVoiceToggle(true);
-  });
-
-  dom.btnDismissAudioBar?.addEventListener('click', () => {
-    state.audioBarDismissed = true;
-    updateVoiceUI();
-  });
-
+  // Keyboard shortcuts (disabled in inputs/textareas or when lightbox is open)
   document.addEventListener('keydown', (event) => {
     if (mediaLightbox?.isOpen()) return;
     if (isTypingElement(document.activeElement)) return;
@@ -2401,7 +2697,7 @@ function bindGlobalControls() {
     try {
       await state.deferredInstallPrompt.userChoice;
     } catch {
-      // Ignore dismissal
+      // Ignore
     }
     state.deferredInstallPrompt = null;
     dom.btnInstallPwa.hidden = true;
@@ -2431,10 +2727,19 @@ function registerServiceWorker() {
 }
 
 /* ==========================================================================
-   Bootstrap (Instant Page 1 via `/api/feed` or Block 1 + Background Status)
+   Bootstrap
    ========================================================================== */
 
 async function init() {
+  // Initialize Light Mode default (or saved Dark preference)
+  let savedTheme = 'light';
+  try {
+    savedTheme = localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+  } catch {
+    savedTheme = 'light';
+  }
+  applyTheme(savedTheme, { persist: false });
+
   const publicConfig = await loadPublicConfig();
   authService = createAuthService(publicConfig);
   storage = createStorageAdapter(authService);
@@ -2467,6 +2772,7 @@ async function init() {
 
   bindGlobalControls();
   bindFeedInteractions();
+  bindSearchControls();
   bindAlgorithmForms();
   registerServiceWorker();
 
@@ -2480,12 +2786,13 @@ async function init() {
   }
 
   await reloadFeedFromStart();
+  hideSplashScreen();
+
   renderAlgorithmView();
   renderSavedView();
   renderAccountView();
   updateVoiceUI();
 
-  // Fetch robot telemetry in background without blocking initial feed paint
   refreshRobotStatus();
 }
 

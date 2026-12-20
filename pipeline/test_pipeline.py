@@ -543,7 +543,15 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
         self.assertEqual(cfg["assets"]["binding"], "ASSETS")
         self.assertEqual(cfg["ai"]["binding"], "AI")
         self.assertEqual(cfg["triggers"]["crons"], ["25 5 * * *", "25 6 * * *", "25 17 * * *"])
-        self.assertNotIn("d1_databases", cfg)
+        if "d1_databases" in cfg:
+            self.assertGreaterEqual(len(cfg["d1_databases"]), 1)
+            db = cfg["d1_databases"][0]
+            self.assertEqual(db["binding"], "DB")
+            self.assertRegex(
+                db["database_id"],
+                r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            )
+            self.assertNotEqual(db["database_id"], "00000000-0000-0000-0000-000000000000")
 
     def test_worker_index_js_contains_required_routes_models_and_zero_npm_deps(self) -> None:
         src = (REPO_ROOT / "worker" / "index.js").read_text(encoding="utf-8")

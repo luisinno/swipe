@@ -1,13 +1,13 @@
 {
   "name": "Swipe",
   "short_name": "Swipe",
-  "description": "Noticias útiles diarias en formato corto y algoritmo 100 % transparente.",
+  "description": "Noticias útiles diarias y conocimiento verificado en formato corto con algoritmo 100 % transparente.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#07090f",
-  "theme_color": "#07090f",
+  "background_color": "#141414",
+  "theme_color": "#141414",
   "categories": ["news", "education", "productivity"],
   "icons": [
     {

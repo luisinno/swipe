@@ -1,154 +1,128 @@
-# Swipe — Guía del Sistema de Diseño (16 Categorías)
+# Swipe v4 — Guía del Sistema de Diseño (Estilo Instagram / Reels)
 
-Guía práctica para `@programador`. Todos los tokens, las **16 paletas de categoría** (+ 3 alias históricos), los tokens de **mini-pregunta / dato oculto**, safe-areas y `@keyframes` están listos en [`css/tokens.css`](../css/tokens.css).
+Guía práctica para `@programador`. Todos los tokens de **Modo claro por defecto**, **Modo oscuro opcional**, **Reels a pantalla completa**, las **16 categorías cálidas** (+ 3 alias históricos) y `@keyframes` están listos en [`css/tokens.css`](../css/tokens.css).
+
+> **REGLA VISUAL ABSOLUTA:** **CERO azules, CERO cian, CERO neones y CERO estética futurista de IA** en toda la aplicación (ni fondos pizarra azulada `#0f172a`, ni bordes/botones azules). Toda la interfaz usa neutros cálidos y acentos puntuales coral/naranja/rosa/morado.
 
 ---
 
 ## 1. Identidad de Marca e Iconos
 
-- **Nombre exacto:** `Swipe` (en `<title>`, barra lateral, `manifest.webmanifest`, `apple-mobile-web-app-title` e icono).
-- **Estética:** Editorial-tech oscura, nítida, alto contraste y rápida. Fondo base `#07090F` (`--bg-canvas`), acento eléctrico cian-índigo (`--brand-gradient`).
-- **Activos en `assets/icons/`:**
-  - `assets/icons/swipe-icon.svg` — Logo vectorial principal (sidebar desktop y favicon SVG).
-  - `assets/icons/favicon-32.png` — Favicon 32×32 PNG.
-  - `assets/icons/apple-touch-icon.png` — Icono iOS 180×180 (RGB sólido sin transparencia).
-  - `assets/icons/icon-192.png` y `assets/icons/icon-512.png` — Iconos PWA (`purpose: "any maskable"`, fondo sólido con zona segura).
-- **Metadatos recomendados en `<head>`:**
-  ```html
-  <title>Swipe — Noticias útiles en formato corto</title>
-  <meta name="theme-color" content="#07090f" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Swipe" />
-  <link rel="icon" type="image/svg+xml" href="assets/icons/swipe-icon.svg" />
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
-  ```
+- **Nombre exacto:** `Swipe` (en `<title>`, cabecera junto al icono, `manifest.webmanifest` y `apple-mobile-web-app-title`).
+- **Logo vectorial exacto (`assets/icons/swipe-icon.svg`):**
+  - 100 % plano y limpio, sin brillos ni texto diminuto dentro del icono.
+  - Fondo negro suave `#141414`, anillo fino circular coral (`#F2616B`) y dos flechas redondeadas hacia abajo (superior coral rosa `#EF476F`, inferior naranja `#F58529`).
+- **Activos PNG generados y verificados en `assets/icons/`:**
+  - `assets/icons/favicon-32.png` — 32×32 (esquinas redondeadas).
+  - `assets/icons/apple-touch-icon.png` — 180×180 (RGB sólido `#141414` sin transparencia para iPhone).
+  - `assets/icons/icon-192.png` y `assets/icons/icon-512.png` — RGB sólido `#141414` con zona segura `maskable`.
+- **Manifiesto y `<head>`:**
+  - `theme_color` y `background_color` del manifest: **`#141414`** (negro suave acorde al logo).
+  - Junto al logo `assets/icons/swipe-icon.svg` (28–32 px) en la cabecera/sidebar, muestra el wordmark **Swipe** en `var(--text-primary)` con `font-weight: 800; letter-spacing: var(--tracking-tight);`.
 
 ---
 
-## 2. Estructura de Layout (Móvil vs. Ordenador)
+## 2. Modo Claro por Defecto + Modo Oscuro Opcional
 
-### A. Móvil (`360px – 430px`, y `< 1024px`)
-- **Contenedor raíz:** `height: 100dvh; width: 100%; overflow: hidden; background: var(--bg-canvas);`
-- **Feed vertical a pantalla completa:**
-  - `height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain;`
-  - Cada tarjeta ocupa `height: 100dvh; scroll-snap-align: start; scroll-snap-stop: always; position: relative; overflow: hidden;`.
-- **Barra de progreso superior:** Posicionada en `top: calc(var(--safe-top) + 10px); left: 12px; right: 12px; z-index: var(--z-progress);`.
-- **Contenido editorial de la tarjeta:**
-  - `padding-top: calc(var(--safe-top) + 34px);`
-  - `padding-bottom: calc(var(--mobile-nav-total) + 20px);`
-  - `padding-left: calc(var(--safe-left) + 16px);`
-  - `padding-right: calc(var(--safe-right) + var(--action-rail-width) + 20px);` (reserva espacio limpio para que el texto jamás choque con el rail derecho).
-- **Rail de acciones derecho (pulgar):**
-  - `position: absolute; right: calc(var(--safe-right) + 10px); bottom: calc(var(--mobile-nav-total) + 22px); z-index: var(--z-card-controls);`
-  - Botones circulares translúcidos (`background: var(--bg-glass); backdrop-filter: var(--blur-sm); border: 1px solid var(--border-subtle);`) con área táctil mínima `var(--touch-target)` (`44px × 44px`): Me gusta, No me interesa, Guardar, Compartir, Voz/Silenciar, Abrir fuente.
-- **Barra inferior fija minimalista:**
-  - `position: fixed; left: 0; right: 0; bottom: 0; height: var(--mobile-nav-total); padding-bottom: var(--safe-bottom); z-index: var(--z-nav);`
-  - Fondo `var(--bg-glass-strong)` + `backdrop-filter: var(--blur-md)` + borde superior `1px solid var(--border-subtle)`.
-  - 4 pestañas exactas: **Para ti**, **Algoritmo**, **Guardados**, **Cuenta**.
+- **Modo claro principal (`:root`, por defecto):**
+  - Lienzo cálido `--bg-canvas: #FAF9F7`, tarjetas limpias `--bg-surface: #FFFFFF`, superficies secundarias `--bg-elevated: #F4F2EE` / `--bg-subtle: #ECE9E4`.
+  - Bordes piedra suave `--border-subtle: #E8E5E1` / `--border-default: #DCD8D2`.
+  - Texto negro suave `--text-primary: #141414`, secundario `--text-secondary: #5C5955`, atenuado `--text-muted: #8A857F`.
+- **Modo oscuro opcional (`<html data-theme="dark">`):**
+  - Neutros cálidos estilo Instagram: `--bg-canvas: #0B0B0C`, `--bg-surface: #141415`, `--bg-elevated: #1D1D1F`, `--border-subtle: #262628`, `--text-primary: #F5F5F4`, `--text-secondary: #A8A5A0`.
+- **Acento social puntual (NO abusar):**
+  - `--accent-coral: #EF5A6F` (controles/interruptores/sliders negros con acento coral).
+  - `--brand-gradient` (`#F58529 → #DD2A7B → #8134AF`) y `--progress-gradient`: usar **solo** como acento puntual en anillo activo, barra de progreso Reels, CTA principal, estado activo del slider y botón «Me gusta».
+
+---
+
+## 3. Navegación (5 Pestañas) y Layout Responsive
+
+Las **5 pestañas** exactas de navegación son:
+1. **Inicio** (feed Reels vertical a pantalla completa)
+2. **Buscar** (búsqueda y exploración por temas en tarjetas blancas redondeadas `16px`)
+3. **Guardados** (colección limpia del usuario)
+4. **Mi algoritmo** (modos rápidos y 16 sliders cálidos)
+5. **Cuenta** (selector Claro/Oscuro, estado del robot y preferencias)
+
+### A. Móvil (`360px – 430px`, `< 1024px`)
+- Contenedor raíz `height: 100dvh; width: 100%; overflow: hidden; background: var(--bg-canvas);`.
+- **Barra inferior fija (`--mobile-nav-total`: `60px + env(safe-area-inset-bottom)`):**
+  - `display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));`
+  - Fondo `var(--bg-surface)` (o `var(--bg-glass-strong)`) con borde superior `1px solid var(--border-subtle)`.
+  - Iconos lineales limpios con etiqueta corta (`font-size: var(--text-micro)`) y área táctil mínima `44×44px` (`--touch-target`).
+- **Feed Inicio (Reels a pantalla completa):**
+  - `height: calc(100dvh - var(--mobile-nav-total));` (o `100dvh` con padding inferior `var(--mobile-nav-total)`), `overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: contain;`.
+  - Rail de acciones derecho (`--action-rail-width: 56px`) a la altura del pulgar sobre la parte inferior derecha del Reel.
 
 ### B. Ordenador (`>= 1024px` hasta `1920px+`)
-- **Shell de aplicación:** `display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); height: 100dvh; overflow: hidden;`
-- **Navegación lateral izquierda fija (`248px`):**
-  - Oculta la barra inferior móvil (`display: none`).
-  - Cabecera con `assets/icons/swipe-icon.svg` (32×32) + wordmark **Swipe** (`font-family: var(--font-display); font-size: var(--text-brand); font-weight: 800;`).
-  - Lista vertical con las 4 vistas (**Para ti**, **Algoritmo**, **Guardados**, **Cuenta**), estado activo con `background: var(--bg-elevated)` y borde `var(--border-default)`.
-- **Escenario central 9:16 + Controles de teclado:**
-  - Zona derecha centrada (`display: flex; align-items: center; justify-content: center; gap: 24px; padding: 20px var(--desktop-gutter); height: 100dvh; overflow: hidden;`).
-  - **Contenedor del feed 9:16:**
+- Shell de dos columnas: `display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); height: 100dvh; overflow: hidden;`.
+- **Sidebar izquierdo fijo (`244px`):** Fondo `var(--bg-surface)`, borde derecho `1px solid var(--border-subtle)`, logo **Swipe** (`swipe-icon.svg` + texto), las **5 pestañas** y conmutador discreto de tema Claro/Oscuro.
+- **Escenario Reels centrado (`Inicio`):**
+  - Tarjeta vertical 9:16 limpia centrada en el lienzo cálido `var(--bg-canvas)`:
     ```css
     .feed-viewport {
       width: var(--stage-width-desktop);   /* min(calc(stage-h * 9 / 16), 460px) */
-      height: var(--stage-height-desktop); /* min(calc(100dvh - 40px), 860px) */
+      height: var(--stage-height-desktop); /* min(calc(100dvh - 36px), 860px) */
       border-radius: var(--radius-card-desktop);
       box-shadow: var(--shadow-card-desktop);
+      background: var(--reel-bg);
       overflow-y: auto;
       scroll-snap-type: y mandatory;
       scrollbar-width: none;
     }
-    .feed-viewport .swipe-card {
-      height: 100%;
-    }
     ```
-  - En desktop, el `padding-bottom` interno de la tarjeta baja a `22px` y el rail derecho se alinea en `bottom: 24px`.
-  - **Panel lateral de atajos (fuera de la tarjeta 9:16, a su derecha):**
-    - Botones circulares `↑` / `↓` para avanzar/retroceder tarjeta.
-    - Chips discretos de teclado (`font-family: var(--font-mono); font-size: var(--text-micro);`): `↑`/`↓` Cambiar, `Espacio` Pausar, `M` Silenciar.
+  - Controles externos discretos a la derecha del marco 9:16 (`↑` / `↓`, `Espacio` pausar, `M` silenciar) sobre `var(--bg-surface)` con borde `var(--border-subtle)`.
+- **Vistas de contenido (`Buscar`, `Guardados`, `Mi algoritmo`, `Cuenta`):**
+  - Contenedor scrolleable con tarjetas `background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-card);` (`16px`) y `max-width: 780px; margin: 0 auto;`.
 
 ---
 
-## 3. Sistema de 16 Categorías (+ 3 Alias Históricos)
+## 4. Anatomía del Reel a Pantalla Completa
 
-Añade `data-category="<slug>"` (o clase `.cat-<slug>`) a `<article class="swipe-card">` o a cualquier píldora/chip temático. Automáticamente inyecta `--card-accent`, `--card-accent-2`, `--card-soft`, `--card-border`, `--card-glow`, `--card-bg` y la firma visual de `.video-backdrop` como reserva animada si no hay imagen o mientras carga.
+Cada tarjeta `.swipe-card` vive sobre un marco cálido oscuro `--reel-bg: #141312` independientemente de si el resto de la app está en modo claro u oscuro (como Instagram Reels):
 
-| # | Slug | Etiqueta UI | `--card-accent` | `--card-accent-2` | Firma de `.video-backdrop` |
-|---|---|---|---|---|---|
-| 1 | `ia` | IA y tecnología | `#A78BFA` (Violeta) | `#22D3EE` (Cian eléctrico) | Aurora neuronal + partículas |
-| 2 | `ciencia` | Ciencia | `#38BDF8` (Azul cuántico) | `#34D399` (Esmeralda) | Anillos orbitales radiales |
-| 3 | `historia` | Historia | `#EAB37E` (Ámbar bronce) | `#F97316` (Terracota cálido) | Flujo cálido editorial |
-| 4 | `geografia` | Geografía | `#2DD4BF` (Turquesa oceánico) | `#4ADE80` (Verde mapa) | Curvas radiales topográficas |
-| 5 | `economia` | Economía y dinero | `#4ADE80` (Verde menta) | `#FBBF24` (Oro) | Barrido diagonal sutil |
-| 6 | `psicologia` | Psicología | `#A5B4FC` (Índigo) | `#F472B6` (Rosa lavanda) | Ondas suaves duales |
-| 7 | `salud` | Salud y hábitos | `#34D399` (Esmeralda) | `#2DD4BF` (Menta vital) | Respiración radial orgánica |
-| 8 | `deporte` | Deporte | `#FB923C` (Naranja energía) | `#FB7185` (Coral) | Impulso cinético rápido |
-| 9 | `cine` | Cine | `#FB7185` (Carmesí editorial) | `#FBBF24` (Dorado) | Haz anamórfico de foco |
-| 10 | `musica` | Música | `#F472B6` (Magenta neón) | `#A855F7` (Violeta) | Pulso armónico fluido |
-| 11 | `idiomas` | Idiomas | `#7DD3FC` (Azul cielo) | `#2DD4BF` (Turquesa) | Flujo suave de diálogo |
-| 12 | `matematicas` | Matemáticas | `#22D3EE` (Cian precisión) | `#60A5FA` (Azul cobalto) | Trama de puntos de precisión |
-| 13 | `filosofia` | Filosofía | `#E5C07B` (Oro antiguo) | `#C084FC` (Pizarra púrpura) | Halo radial contemplativo |
-| 14 | `productividad` | Productividad | `#FBBF24` (Ámbar brillante) | `#FB923C` (Naranja suave) | Ondas ascendentes de foco |
-| 15 | `estudios` | Estudios | `#FACC15` (Amarillo enfoque) | `#A3E635` (Lima) | Trama sutil de estudio |
-| 16 | `curiosidades` | Curiosidades | `#E879F9` (Fucsia suave) | `#22D3EE` (Cian) | Flujo prisma brillante |
-
-**Alias históricos preservados:** `tecnologia`, `habitos`, `desarrollo` siguen definidos en `[data-category="..."]` y `.cat-*` con sus tokens `--cat-*` intactos para evitar roturas con artículos anteriores.
+1. **Imagen a pantalla completa (`inset: 0; object-fit: cover;`):** Ocupa el 100 % del marco 9:16; si falla la carga, se muestra la reserva `.video-backdrop` cálida de su categoría (sin brillos neón).
+2. **Scrims de contraste (`--z-card-scrim`):** `--reel-scrim-top` arriba y `--reel-scrim-bottom` abajo para garantizar lectura nítida en blanco `--reel-text: #FFFFFF` con sombra sutil `text-shadow: var(--reel-shadow)`.
+3. **Barra de progreso superior (`--z-progress`):** Segmentos finos (`3px`) cuyo relleno activo usa `background: var(--progress-gradient)` con `swipe-progress-fill`.
+4. **Contenido inferior limpio (`--z-card-content`):**
+   - Píldora de categoría (`border-radius: var(--radius-pill)`), titular claro (`--text-headline`), subtítulos por partes (`--text-beat` + `swipe-beat-enter`), píldora opcional de **mini-pregunta / dato oculto** (`--reveal-bg`, `--reveal-border`, `--quiz-ok`, `--quiz-err`) y cierre **«Quédate con esto»** sobre `--reel-glass`.
+5. **Pausa sincronizada:** Añadir `.is-paused` o `data-paused="true"` congela barra de progreso y animación de fondo (`animation-play-state: paused`).
 
 ---
 
-## 4. Anatomía de la Tarjeta y Píldora Interactiva («Mini-pregunta / Dato oculto»)
+## 5. Las 16 Categorías Cálidas (+ 3 Alias Históricos)
 
-### Capas internas (de atrás hacia adelante)
-1. **Fondo animado de reserva (`--z-card-bg` / `--z-card-fx`):**
-   ```html
-   <div class="video-backdrop" aria-hidden="true">
-     <div class="video-backdrop__wave"></div>
-     <div class="video-backdrop__particles"></div>
-   </div>
-   ```
-2. **Scrims de legibilidad (`--z-card-scrim`):** Capas con `--scrim-top` y `--scrim-bottom`.
-3. **Barra de progreso superior estilo Reels/Stories (`--z-progress`):** Segmentos con `@keyframes swipe-progress-fill`.
-4. **Contenido editorial sincronizado (`--z-card-content`):**
-   - **Cabecera:** Píldora de categoría (`background: var(--card-soft); color: var(--card-accent); border: 1px solid var(--card-border);`) + etiqueta de tipo/fecha (`Nuevo` / fuente).
-   - **Titular + Media interactiva + Subtítulos (`summary_beats`):** Animados con `swipe-beat-enter`.
-   - **Píldora interactiva de mini-pregunta (`quiz`) o dato oculto (`fact`):**
-     - **Contenedor cerrado/abierto:** `background: var(--reveal-bg); border: 1px solid var(--reveal-border); border-radius: var(--radius-md); backdrop-filter: var(--blur-sm);` (hover: `var(--reveal-bg-hover)`).
-     - **Animación de respuesta revelada:** `animation: swipe-reveal-expand var(--dur-med) var(--ease-out-expo) both;`.
-     - **Estado acierto (`quiz`):** texto/icono `var(--quiz-ok)`, fondo `var(--quiz-ok-soft)`, borde `1px solid var(--quiz-ok-border)`.
-     - **Estado fallo (`quiz`):** texto/icono `var(--quiz-err)`, fondo `var(--quiz-err-soft)`, borde `1px solid var(--quiz-err-border)`.
-     - **Regla UX:** Compacta por defecto (1 línea + opciones o botón «Ver dato») y con `stopPropagation()` para que tocar la píldora no pause ni avance la tarjeta.
-   - **Bloque final «Quédate con esto»:** Borde izquierdo `3px solid var(--card-accent)`, fondo `var(--bg-glass-strong)` y `swipe-takeaway-reveal`.
-   - **Pie de fuente:** Chip clickable al medio oficial (`target="_blank" rel="noopener noreferrer"`).
-5. **Estado en pausa:** Añade `.is-paused` o `data-paused="true"` a la tarjeta para congelar fondo, ondas, partículas y barra de progreso (`animation-play-state: paused`).
+Aplica `data-category="<slug>"` o `.cat-<slug>`. En modo claro (Buscar, Mi algoritmo, Guardados) `--card-accent` usa tinta editorial de alto contraste sobre blanco; dentro de `.swipe-card` o `[data-theme="dark"]` cambia automáticamente a su variante luminosa `--cat-<slug>-reel` para contraste WCAG AAA sobre oscuro.
 
----
+| # | Slug | Etiqueta UI | Tono Claro (`--card-accent`) | Tono Reel / Oscuro (`--cat-*-reel`) |
+|---|---|---|---|---|
+| 1 | `ia` | IA y tecnología | `#7D3C8D` (Ciruela) | `#E0B0EC` |
+| 2 | `ciencia` | Ciencia | `#35684E` (Salvia profunda) | `#98D4B5` |
+| 3 | `historia` | Historia | `#964F22` (Bronce terracota) | `#E8B082` |
+| 4 | `geografia` | Geografía | `#466937` (Musgo botánico) | `#AAD095` |
+| 5 | `economia` | Economía y dinero | `#366647` (Oliva bosque) | `#9AD1AB` |
+| 6 | `psicologia` | Psicología | `#8A436A` (Malva empolvado) | `#E6ACCB` |
+| 7 | `salud` | Salud y hábitos | `#2F6C50` (Eucalipto cálido) | `#92D4B4` |
+| 8 | `deporte` | Deporte | `#B84220` (Coral terracota) | `#F5A07D` |
+| 9 | `cine` | Cine | `#A12944` (Vino carmesí) | `#F299AB` |
+| 10 | `musica` | Música | `#AC2867` (Rosa frambuesa) | `#F29EC6` |
+| 11 | `idiomas` | Idiomas | `#9C531C` (Arcilla albaricoque) | `#EEB585` |
+| 12 | `matematicas` | Matemáticas | `#665540` (Piedra latón) | `#D8C7AE` |
+| 13 | `filosofia` | Filosofía | `#825E1E` (Oro antiguo) | `#E6C888` |
+| 14 | `productividad` | Productividad | `#A6520E` (Ámbar miel) | `#F2B774` |
+| 15 | `estudios` | Estudios | `#7A5F10` (Ocre oliva) | `#EAD07A` |
+| 16 | `curiosidades` | Curiosidades | `#A63259` (Coral hibisco) | `#F2A2BD` |
 
-## 5. Tokens y Keyframes Disponibles en `css/tokens.css`
-
-- **Colores base:** `--bg-canvas`, `--bg-surface`, `--bg-elevated`, `--bg-glass`, `--bg-glass-strong`, `--text-primary`, `--text-secondary`, `--text-muted`, `--border-subtle`, `--border-default`, `--brand-gradient`.
-- **Categoría activa:** `--card-accent`, `--card-accent-2`, `--card-soft`, `--card-border`, `--card-glow`, `--card-bg` (y `--cat-<slug>-*` para las 16 categorías + 3 alias).
-- **Mini-pregunta / Dato oculto:** `--reveal-bg`, `--reveal-bg-hover`, `--reveal-border`, `--quiz-ok`, `--quiz-ok-soft`, `--quiz-ok-border`, `--quiz-err`, `--quiz-err-soft`, `--quiz-err-border`.
-- **Tipografía y Layout:** `--font-sans`, `--font-display`, `--font-mono`, `--text-micro` → `--text-headline`, `--safe-top/right/bottom/left`, `--mobile-nav-total`, `--action-rail-width`, `--sidebar-width`, `--stage-width-desktop`, `--stage-height-desktop`, `--touch-target`.
-- **Keyframes listos:** `swipe-progress-fill`, `swipe-beat-enter`, `swipe-beat-exit`, `swipe-takeaway-reveal`, `swipe-reveal-expand`, `swipe-hint-bounce`, `swipe-tap-feedback`, `swipe-action-pop`, `swipe-shimmer`.
+**Alias históricos preservados:** `tecnologia`, `habitos`, `desarrollo` siguen soportados sin tonos azules.
 
 ---
 
-## 6. Reglas Estrictas Anti-Desbordamiento y Accesibilidad
+## 6. Reglas Anti-Desbordamiento y Accesibilidad
 
-1. **Box-sizing global obligatorio:** `*, *::before, *::after { box-sizing: border-box; }` y `html, body { margin: 0; height: 100%; overflow: hidden; }`.
-2. **Usa `100dvh` (con respaldo `100vh`):** Nunca uses solo `100vh` en móvil o Safari iOS recortará la barra inferior.
-3. **Flex/Grid seguros:** Todo contenedor hijo con texto debe llevar `min-width: 0; max-width: 100%;` y los textos largos `overflow-wrap: break-word; word-break: normal;`.
-4. **Límite de altura con píldora `reveal` abierta:** En pantallas compactas (`360×640px` y `1280×720px`), al expandirse la respuesta de una mini-pregunta o dato oculto, mantén la píldora concisa (máx. 2–3 líneas) y nunca dejes que empuje el bloque «Quédate con esto» o el pie de fuente bajo la barra inferior.
-5. **Sin scroll horizontal jamás:** Verifica `document.documentElement.scrollWidth <= window.innerWidth` en `360px`, `390px`, `430px`, `1024px`, `1280px` y `1440px`.
-6. **Contraste y foco accesible:** Todos los acentos de las 16 categorías y `--quiz-ok` / `--quiz-err` cumplen contraste WCAG AA/AAA sobre fondo oscuro (`#07090F` / `#0D111C`). Mantén `:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }`.
-7. **Movimiento reducido:** `css/tokens.css` detiene las animaciones de fondo bajo `@media (prefers-reduced-motion: reduce)`; respeta esa media query en transiciones JS.
-8. **Selector de 16 temas en «Algoritmo»:** Usa una cuadrícula fluida (`grid-template-columns: repeat(auto-fill, minmax(145px, 1fr))` o lista compacta de sliders con `min-width: 0`) dentro de un contenedor scrolleable con `padding-bottom: calc(var(--mobile-nav-total) + 24px)` en móvil para que las 16 categorías se naveguen sin apretar controles.
+1. `*, *::before, *::after { box-sizing: border-box; }` y `html, body { margin: 0; height: 100%; overflow: hidden; }`.
+2. Usar `100dvh` (respaldo `100vh`) y respetar `env(safe-area-inset-*)` en iPhone.
+3. Todo hijo Flex/Grid con texto debe llevar `min-width: 0; max-width: 100%; overflow-wrap: break-word;`.
+4. **0 scroll horizontal** (`scrollWidth <= innerWidth`) en `360px`, `390px`, `430px`, `1024px`, `1280px` y `1440px`, incluidas las 5 pestañas inferiores en `360px`.
+5. **Foco visible sin azul:** `:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }` (coral/naranja).
+6. Respetar `@media (prefers-reduced-motion: reduce)` en animaciones JS y CSS.

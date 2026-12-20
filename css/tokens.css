@@ -1,280 +1,321 @@
 /* ==========================================================================
-   Swipe — Design Tokens, 16 Category Themes & Short-Video Motion Keyframes
-   Editorial-Tech Dark System · Mobile (360–430px) & Desktop (1024–1920px+)
+   Swipe v4 — Design Tokens (Clean Social Instagram / Reels Editorial System)
+   Light Mode Default (:root) + Optional Warm Neutral Dark ([data-theme="dark"])
+   STRICT RULE: ZERO blues, ZERO cyan, ZERO neon, ZERO futuristic AI styling.
    ========================================================================== */
 
 :root {
   /* ------------------------------------------------------------------------
-     1. Core Dark Palette (High-Contrast Editorial Obsidian)
+     1. Light Mode Default Palette (Warm Editorial Off-White & Soft Charcoal)
      ------------------------------------------------------------------------ */
-  color-scheme: dark;
+  color-scheme: light;
 
-  --bg-canvas: #07090f;
-  --bg-surface: #0d111c;
-  --bg-elevated: #131a2b;
-  --bg-elevated-hover: #1a2338;
-  --bg-panel: rgba(13, 17, 28, 0.86);
-  --bg-glass: rgba(15, 22, 38, 0.62);
-  --bg-glass-strong: rgba(9, 13, 23, 0.84);
-  --bg-chip: rgba(255, 255, 255, 0.08);
-  --bg-chip-hover: rgba(255, 255, 255, 0.14);
+  --bg-canvas: #faf9f7;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f2ee;
+  --bg-elevated-hover: #ece9e4;
+  --bg-subtle: #ece9e4;
+  --bg-panel: rgba(255, 255, 255, 0.94);
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --bg-glass-strong: rgba(250, 249, 247, 0.94);
+  --bg-chip: #f4f2ee;
+  --bg-chip-hover: #ece9e4;
 
-  /* Card legibility scrims (guarantees WCAG AA/AAA over animated backdrops) */
-  --scrim-top: linear-gradient(
-    180deg,
-    rgba(7, 9, 15, 0.84) 0%,
-    rgba(7, 9, 15, 0.34) 55%,
-    rgba(7, 9, 15, 0) 100%
-  );
-  --scrim-bottom: linear-gradient(
-    0deg,
-    rgba(7, 9, 15, 0.94) 0%,
-    rgba(7, 9, 15, 0.72) 45%,
-    rgba(7, 9, 15, 0.14) 82%,
-    rgba(7, 9, 15, 0) 100%
-  );
+  /* Borders & Hairlines (Warm Stone) */
+  --border-subtle: #e8e5e1;
+  --border-default: #dcd8d2;
+  --border-strong: #c8c3bc;
+  --border-focus: #ef5a6f;
 
-  /* Text / Ink hierarchy */
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-subtle: #64748b;
-  --text-inverse: #07090f;
+  /* Text / Ink Hierarchy (Warm Charcoal) */
+  --text-primary: #141414;
+  --text-secondary: #5c5955;
+  --text-muted: #8a857f;
+  --text-subtle: #a39e98;
+  --text-inverse: #ffffff;
+  --ink-solid: #141414;
+  --ink-inverse: #ffffff;
 
-  /* Borders & Hairlines */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-default: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.24);
-  --border-focus: #38bdf8;
+  /* Punctual Social Accent Palette (Coral / Orange / Rose-Pink / Purple) */
+  --accent-coral: #ef5a6f;
+  --accent-orange: #f58529;
+  --accent-pink: #dd2a7b;
+  --accent-purple: #8134af;
 
-  /* Brand Identity — Swipe Electric Accent */
-  --brand-primary: #38bdf8;
-  --brand-secondary: #6366f1;
-  --brand-tertiary: #8b5cf6;
-  --brand-cyan: #22d3ee;
-  --brand-gradient: linear-gradient(135deg, #22d3ee 0%, #3b82f6 52%, #8b5cf6 100%);
-  --brand-glow: rgba(56, 189, 248, 0.32);
+  --brand-primary: #ef5a6f;
+  --brand-secondary: #f58529;
+  --brand-tertiary: #8134af;
+  --brand-gradient: linear-gradient(135deg, #f58529 0%, #dd2a7b 52%, #8134af 100%);
+  --progress-gradient: linear-gradient(90deg, #f58529 0%, #dd2a7b 55%, #8134af 100%);
+  --brand-glow: rgba(239, 90, 111, 0.18);
 
-  /* Semantic / Interactive States */
-  --state-success: #34d399;
-  --state-warning: #fbbf24;
-  --state-danger: #fb7185;
-  --state-info: #38bdf8;
-  --state-like: #fb7185;
-  --state-dislike: #94a3b8;
-  --state-save: #fbbf24;
-
-  /* Interactive Mini-Quiz / Hidden-Fact Reveal Pill Tokens */
-  --reveal-bg: rgba(13, 19, 34, 0.78);
-  --reveal-bg-hover: rgba(20, 29, 50, 0.90);
-  --reveal-border: rgba(255, 255, 255, 0.16);
-  --quiz-ok: #34d399;
-  --quiz-ok-soft: rgba(52, 211, 153, 0.16);
-  --quiz-ok-border: rgba(52, 211, 153, 0.46);
-  --quiz-err: #fb7185;
-  --quiz-err-soft: rgba(251, 113, 133, 0.16);
-  --quiz-err-border: rgba(251, 113, 133, 0.46);
+  /* Semantic / Interactive States (Warm & Botanical, Zero Blue) */
+  --state-success: #2f7d57;
+  --state-warning: #c97a16;
+  --state-danger: #d63a59;
+  --state-info: #8134af;
+  --state-like: #dd2a7b;
+  --state-dislike: #8a857f;
+  --state-save: #c97a16;
 
   /* ------------------------------------------------------------------------
-     2. Category Color Palette — 16 Active Categories (+ 3 Legacy Aliases)
-        All primary accents verified for WCAG AAA contrast on dark obsidian.
+     2. Reels Full-Screen Media Card Tokens (Warm Charcoal Overlay)
+     ------------------------------------------------------------------------ */
+  --reel-bg: #141312;
+  --reel-text: #ffffff;
+  --reel-text-soft: rgba(255, 255, 255, 0.88);
+  --reel-scrim-top: linear-gradient(
+    180deg,
+    rgba(14, 13, 12, 0.62) 0%,
+    rgba(14, 13, 12, 0.18) 55%,
+    rgba(14, 13, 12, 0) 100%
+  );
+  --reel-scrim-bottom: linear-gradient(
+    0deg,
+    rgba(14, 13, 12, 0.88) 0%,
+    rgba(14, 13, 12, 0.58) 45%,
+    rgba(14, 13, 12, 0.14) 78%,
+    rgba(14, 13, 12, 0) 100%
+  );
+  --scrim-top: var(--reel-scrim-top);
+  --scrim-bottom: var(--reel-scrim-bottom);
+  --reel-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+  --reel-glass: rgba(20, 19, 18, 0.52);
+  --reel-glass-strong: rgba(20, 19, 18, 0.78);
+  --reel-glass-border: rgba(255, 255, 255, 0.18);
+
+  /* Interactive Mini-Quiz / Hidden-Fact Reveal Pill (over Reels imagery) */
+  --reveal-bg: rgba(20, 19, 18, 0.68);
+  --reveal-bg-hover: rgba(28, 26, 25, 0.84);
+  --reveal-border: rgba(255, 255, 255, 0.22);
+  --quiz-ok: #5ec28f;
+  --quiz-ok-soft: rgba(94, 194, 143, 0.20);
+  --quiz-ok-border: rgba(94, 194, 143, 0.50);
+  --quiz-err: #f26d85;
+  --quiz-err-soft: rgba(242, 109, 133, 0.20);
+  --quiz-err-border: rgba(242, 109, 133, 0.50);
+
+  /* ------------------------------------------------------------------------
+     3. 16 Warm Editorial Category Palettes (+ 3 Legacy Aliases)
+        Zero blues, zero cyan, zero neons.
+        - *-accent: WCAG AA/AAA editorial ink for Light Mode pills & sliders
+        - *-reel:   WCAG AAA luminous warm tint for Dark Mode & Reels overlays
+        - *-bg:     Warm dark fallback backdrop if a card image is unavailable
      ------------------------------------------------------------------------ */
 
-  /* 1. IA y tecnología (Electric Violet + Cyan) */
-  --cat-ia-accent: #a78bfa;
-  --cat-ia-accent-2: #22d3ee;
-  --cat-ia-soft: rgba(167, 139, 250, 0.16);
-  --cat-ia-border: rgba(167, 139, 250, 0.38);
-  --cat-ia-glow: rgba(139, 92, 246, 0.36);
-  --cat-ia-bg: linear-gradient(155deg, #0b0720 0%, #17103b 48%, #07192d 100%);
+  /* 1. IA y tecnología (Editorial Plum & Warm Coral) */
+  --cat-ia-accent: #7d3c8d;
+  --cat-ia-reel: #e0b0ec;
+  --cat-ia-accent-2: #e88d67;
+  --cat-ia-soft: rgba(125, 60, 141, 0.11);
+  --cat-ia-border: rgba(125, 60, 141, 0.28);
+  --cat-ia-glow: rgba(125, 60, 141, 0.22);
+  --cat-ia-bg: linear-gradient(155deg, #1b141d 0%, #2c1e30 48%, #1a1416 100%);
 
-  /* 2. Ciencia (Quantum Blue + Emerald) */
-  --cat-ciencia-accent: #38bdf8;
-  --cat-ciencia-accent-2: #34d399;
-  --cat-ciencia-soft: rgba(56, 189, 248, 0.16);
-  --cat-ciencia-border: rgba(56, 189, 248, 0.38);
-  --cat-ciencia-glow: rgba(14, 165, 233, 0.34);
-  --cat-ciencia-bg: linear-gradient(155deg, #051322 0%, #0a2538 48%, #06211f 100%);
+  /* 2. Ciencia (Deep Sage & Botanical Olive) */
+  --cat-ciencia-accent: #35684e;
+  --cat-ciencia-reel: #98d4b5;
+  --cat-ciencia-accent-2: #d4a853;
+  --cat-ciencia-soft: rgba(53, 104, 78, 0.11);
+  --cat-ciencia-border: rgba(53, 104, 78, 0.28);
+  --cat-ciencia-glow: rgba(53, 104, 78, 0.22);
+  --cat-ciencia-bg: linear-gradient(155deg, #131b17 0%, #1f2e26 48%, #171814 100%);
 
-  /* 3. Historia (Warm Bronze Amber + Terracotta) */
-  --cat-historia-accent: #eab37e;
-  --cat-historia-accent-2: #f97316;
-  --cat-historia-soft: rgba(234, 179, 126, 0.16);
-  --cat-historia-border: rgba(234, 179, 126, 0.38);
-  --cat-historia-glow: rgba(217, 119, 6, 0.32);
-  --cat-historia-bg: linear-gradient(155deg, #1a1109 0%, #2d1b0e 48%, #1c0e0a 100%);
+  /* 3. Historia (Warm Bronze & Terracotta) */
+  --cat-historia-accent: #964f22;
+  --cat-historia-reel: #e8b082;
+  --cat-historia-accent-2: #c96f45;
+  --cat-historia-soft: rgba(150, 79, 34, 0.11);
+  --cat-historia-border: rgba(150, 79, 34, 0.28);
+  --cat-historia-glow: rgba(150, 79, 34, 0.22);
+  --cat-historia-bg: linear-gradient(155deg, #1c140f 0%, #302117 48%, #191310 100%);
 
-  /* 4. Geografía (Oceanic Turquoise + Map Green) */
-  --cat-geografia-accent: #2dd4bf;
-  --cat-geografia-accent-2: #4ade80;
-  --cat-geografia-soft: rgba(45, 212, 191, 0.16);
-  --cat-geografia-border: rgba(45, 212, 191, 0.38);
-  --cat-geografia-glow: rgba(20, 184, 166, 0.32);
-  --cat-geografia-bg: linear-gradient(155deg, #04171a 0%, #092b30 48%, #082319 100%);
+  /* 4. Geografía (Botanical Moss & Warm Ochre) */
+  --cat-geografia-accent: #466937;
+  --cat-geografia-reel: #aad095;
+  --cat-geografia-accent-2: #d9a45b;
+  --cat-geografia-soft: rgba(70, 105, 55, 0.11);
+  --cat-geografia-border: rgba(70, 105, 55, 0.28);
+  --cat-geografia-glow: rgba(70, 105, 55, 0.22);
+  --cat-geografia-bg: linear-gradient(155deg, #151a13 0%, #242d1f 48%, #191713 100%);
 
-  /* 5. Economía y dinero (Financial Mint + Bullion Gold) */
-  --cat-economia-accent: #4ade80;
-  --cat-economia-accent-2: #fbbf24;
-  --cat-economia-soft: rgba(74, 222, 128, 0.15);
-  --cat-economia-border: rgba(74, 222, 128, 0.38);
-  --cat-economia-glow: rgba(34, 197, 94, 0.30);
-  --cat-economia-bg: linear-gradient(155deg, #061812 0%, #0c2a1e 48%, #1c1a0b 100%);
+  /* 5. Economía y dinero (Olive Forest & Antique Gold) */
+  --cat-economia-accent: #366647;
+  --cat-economia-reel: #9ad1ab;
+  --cat-economia-accent-2: #e0b862;
+  --cat-economia-soft: rgba(54, 102, 71, 0.11);
+  --cat-economia-border: rgba(54, 102, 71, 0.28);
+  --cat-economia-glow: rgba(54, 102, 71, 0.22);
+  --cat-economia-bg: linear-gradient(155deg, #121a15 0%, #1e2c23 48%, #1e1a11 100%);
 
-  /* 6. Psicología (Luminous Indigo + Lavender Rose) */
-  --cat-psicologia-accent: #a5b4fc;
-  --cat-psicologia-accent-2: #f472b6;
-  --cat-psicologia-soft: rgba(165, 180, 252, 0.16);
-  --cat-psicologia-border: rgba(165, 180, 252, 0.38);
-  --cat-psicologia-glow: rgba(129, 140, 248, 0.34);
-  --cat-psicologia-bg: linear-gradient(155deg, #100c24 0%, #1e153e 48%, #261028 100%);
+  /* 6. Psicología (Dusty Mauve & Rose Clay) */
+  --cat-psicologia-accent: #8a436a;
+  --cat-psicologia-reel: #e6accb;
+  --cat-psicologia-accent-2: #c988a8;
+  --cat-psicologia-soft: rgba(138, 67, 106, 0.11);
+  --cat-psicologia-border: rgba(138, 67, 106, 0.28);
+  --cat-psicologia-glow: rgba(138, 67, 106, 0.22);
+  --cat-psicologia-bg: linear-gradient(155deg, #1b1318 0%, #2e1f29 48%, #1a1416 100%);
 
-  /* 7. Salud y hábitos (Vital Emerald + Mint Teal) */
-  --cat-salud-accent: #34d399;
-  --cat-salud-accent-2: #2dd4bf;
-  --cat-salud-soft: rgba(52, 211, 153, 0.16);
-  --cat-salud-border: rgba(52, 211, 153, 0.38);
-  --cat-salud-glow: rgba(16, 185, 129, 0.32);
-  --cat-salud-bg: linear-gradient(155deg, #051614 0%, #0a2a24 48%, #071a1f 100%);
+  /* 7. Salud y hábitos (Warm Sage & Eucalyptus) */
+  --cat-salud-accent: #2f6c50;
+  --cat-salud-reel: #92d4b4;
+  --cat-salud-accent-2: #b5c989;
+  --cat-salud-soft: rgba(47, 108, 80, 0.11);
+  --cat-salud-border: rgba(47, 108, 80, 0.28);
+  --cat-salud-glow: rgba(47, 108, 80, 0.22);
+  --cat-salud-bg: linear-gradient(155deg, #121b17 0%, #1d2d25 48%, #171b16 100%);
 
-  /* 8. Deporte (Energy Orange + Kinetic Coral) */
-  --cat-deporte-accent: #fb923c;
-  --cat-deporte-accent-2: #fb7185;
-  --cat-deporte-soft: rgba(251, 146, 60, 0.16);
-  --cat-deporte-border: rgba(251, 146, 60, 0.40);
-  --cat-deporte-glow: rgba(249, 115, 22, 0.34);
-  --cat-deporte-bg: linear-gradient(155deg, #1b0d06 0%, #31150a 48%, #260c12 100%);
+  /* 8. Deporte (Terracotta Coral & Sunset Orange) */
+  --cat-deporte-accent: #b84220;
+  --cat-deporte-reel: #f5a07d;
+  --cat-deporte-accent-2: #f58529;
+  --cat-deporte-soft: rgba(184, 66, 32, 0.11);
+  --cat-deporte-border: rgba(184, 66, 32, 0.28);
+  --cat-deporte-glow: rgba(184, 66, 32, 0.22);
+  --cat-deporte-bg: linear-gradient(155deg, #1f130f 0%, #351f17 48%, #1d1312 100%);
 
-  /* 9. Cine (Editorial Crimson-Rose + Cinema Gold) */
-  --cat-cine-accent: #fb7185;
-  --cat-cine-accent-2: #fbbf24;
-  --cat-cine-soft: rgba(251, 113, 133, 0.16);
-  --cat-cine-border: rgba(251, 113, 133, 0.40);
-  --cat-cine-glow: rgba(225, 29, 72, 0.34);
-  --cat-cine-bg: linear-gradient(155deg, #1a070d 0%, #300d18 48%, #211509 100%);
+  /* 9. Cine (Editorial Wine Crimson & Warm Gold) */
+  --cat-cine-accent: #a12944;
+  --cat-cine-reel: #f299ab;
+  --cat-cine-accent-2: #e3b55c;
+  --cat-cine-soft: rgba(161, 41, 68, 0.11);
+  --cat-cine-border: rgba(161, 41, 68, 0.28);
+  --cat-cine-glow: rgba(161, 41, 68, 0.22);
+  --cat-cine-bg: linear-gradient(155deg, #1d1014 0%, #321820 48%, #1e1812 100%);
 
-  /* 10. Música (Neon Magenta + Synth Violet) */
-  --cat-musica-accent: #f472b6;
-  --cat-musica-accent-2: #a855f7;
-  --cat-musica-soft: rgba(244, 114, 182, 0.16);
-  --cat-musica-border: rgba(244, 114, 182, 0.40);
-  --cat-musica-glow: rgba(236, 72, 153, 0.34);
-  --cat-musica-bg: linear-gradient(155deg, #19071c 0%, #2d0d36 48%, #160b2b 100%);
+  /* 10. Música (Warm Berry Rose & Velvet Plum) */
+  --cat-musica-accent: #ac2867;
+  --cat-musica-reel: #f29ec6;
+  --cat-musica-accent-2: #b57edc;
+  --cat-musica-soft: rgba(172, 40, 103, 0.11);
+  --cat-musica-border: rgba(172, 40, 103, 0.28);
+  --cat-musica-glow: rgba(172, 40, 103, 0.22);
+  --cat-musica-bg: linear-gradient(155deg, #1d1118 0%, #331929 48%, #1c131d 100%);
 
-  /* 11. Idiomas (Sky Blue + Crisp Turquoise) */
-  --cat-idiomas-accent: #7dd3fc;
-  --cat-idiomas-accent-2: #2dd4bf;
-  --cat-idiomas-soft: rgba(125, 211, 252, 0.16);
-  --cat-idiomas-border: rgba(125, 211, 252, 0.38);
-  --cat-idiomas-glow: rgba(56, 189, 248, 0.32);
-  --cat-idiomas-bg: linear-gradient(155deg, #061420 0%, #0d263c 48%, #072228 100%);
+  /* 11. Idiomas (Warm Apricot Clay & Ochre Sand) */
+  --cat-idiomas-accent: #9c531c;
+  --cat-idiomas-reel: #eeb585;
+  --cat-idiomas-accent-2: #d97c66;
+  --cat-idiomas-soft: rgba(156, 83, 28, 0.11);
+  --cat-idiomas-border: rgba(156, 83, 28, 0.28);
+  --cat-idiomas-glow: rgba(156, 83, 28, 0.22);
+  --cat-idiomas-bg: linear-gradient(155deg, #1c1510 0%, #2f2219 48%, #1b1413 100%);
 
-  /* 12. Matemáticas (Precision Cyan + Cobalt Blue) */
-  --cat-matematicas-accent: #22d3ee;
-  --cat-matematicas-accent-2: #60a5fa;
-  --cat-matematicas-soft: rgba(34, 211, 238, 0.16);
-  --cat-matematicas-border: rgba(34, 211, 238, 0.38);
-  --cat-matematicas-glow: rgba(6, 182, 212, 0.34);
-  --cat-matematicas-bg: linear-gradient(155deg, #04121e 0%, #08233a 48%, #0b1633 100%);
+  /* 12. Matemáticas (Warm Stone Espresso & Brushed Brass) */
+  --cat-matematicas-accent: #665540;
+  --cat-matematicas-reel: #d8c7ae;
+  --cat-matematicas-accent-2: #d6a456;
+  --cat-matematicas-soft: rgba(102, 85, 64, 0.12);
+  --cat-matematicas-border: rgba(102, 85, 64, 0.28);
+  --cat-matematicas-glow: rgba(102, 85, 64, 0.22);
+  --cat-matematicas-bg: linear-gradient(155deg, #181614 0%, #292520 48%, #171513 100%);
 
-  /* 13. Filosofía (Antique Gold + Slate Purple) */
-  --cat-filosofia-accent: #e5c07b;
-  --cat-filosofia-accent-2: #c084fc;
-  --cat-filosofia-soft: rgba(229, 192, 123, 0.15);
-  --cat-filosofia-border: rgba(229, 192, 123, 0.38);
-  --cat-filosofia-glow: rgba(192, 132, 252, 0.30);
-  --cat-filosofia-bg: linear-gradient(155deg, #14101c 0%, #241c30 48%, #1d170e 100%);
+  /* 13. Filosofía (Antique Gold & Warm Stone Plum) */
+  --cat-filosofia-accent: #825e1e;
+  --cat-filosofia-reel: #e6c888;
+  --cat-filosofia-accent-2: #b896c8;
+  --cat-filosofia-soft: rgba(130, 94, 30, 0.11);
+  --cat-filosofia-border: rgba(130, 94, 30, 0.28);
+  --cat-filosofia-glow: rgba(130, 94, 30, 0.22);
+  --cat-filosofia-bg: linear-gradient(155deg, #191619 0%, #2a242a 48%, #1d1812 100%);
 
-  /* 14. Productividad (Bright Amber + Soft Orange) */
-  --cat-productividad-accent: #fbbf24;
-  --cat-productividad-accent-2: #fb923c;
-  --cat-productividad-soft: rgba(251, 191, 36, 0.15);
-  --cat-productividad-border: rgba(251, 191, 36, 0.38);
-  --cat-productividad-glow: rgba(245, 158, 11, 0.32);
-  --cat-productividad-bg: linear-gradient(155deg, #171006 0%, #2b1d09 48%, #1f110a 100%);
+  /* 14. Productividad (Warm Amber & Honey Terracotta) */
+  --cat-productividad-accent: #a6520e;
+  --cat-productividad-reel: #f2b774;
+  --cat-productividad-accent-2: #f58529;
+  --cat-productividad-soft: rgba(166, 82, 14, 0.11);
+  --cat-productividad-border: rgba(166, 82, 14, 0.28);
+  --cat-productividad-glow: rgba(166, 82, 14, 0.22);
+  --cat-productividad-bg: linear-gradient(155deg, #1d150e 0%, #312314 48%, #1c1410 100%);
 
-  /* 15. Estudios (Focus Yellow + Fresh Lime) */
-  --cat-estudios-accent: #facc15;
-  --cat-estudios-accent-2: #a3e635;
-  --cat-estudios-soft: rgba(250, 204, 21, 0.15);
-  --cat-estudios-border: rgba(250, 204, 21, 0.38);
-  --cat-estudios-glow: rgba(234, 179, 8, 0.30);
-  --cat-estudios-bg: linear-gradient(155deg, #0d1408 0%, #1c260f 48%, #0a1420 100%);
+  /* 15. Estudios (Warm Ochre Mustard & Olive Leaf) */
+  --cat-estudios-accent: #7a5f10;
+  --cat-estudios-reel: #ead07a;
+  --cat-estudios-accent-2: #a8bf6e;
+  --cat-estudios-soft: rgba(122, 95, 16, 0.11);
+  --cat-estudios-border: rgba(122, 95, 16, 0.28);
+  --cat-estudios-glow: rgba(122, 95, 16, 0.22);
+  --cat-estudios-bg: linear-gradient(155deg, #181710 0%, #292718 48%, #171813 100%);
 
-  /* 16. Curiosidades (Soft Fuchsia + Bright Cyan) */
-  --cat-curiosidades-accent: #e879f9;
-  --cat-curiosidades-accent-2: #22d3ee;
-  --cat-curiosidades-soft: rgba(232, 121, 249, 0.16);
-  --cat-curiosidades-border: rgba(232, 121, 249, 0.38);
-  --cat-curiosidades-glow: rgba(217, 70, 239, 0.34);
-  --cat-curiosidades-bg: linear-gradient(155deg, #170821 0%, #281038 48%, #081f2d 100%);
+  /* 16. Curiosidades (Warm Hibiscus Coral & Soft Orchid) */
+  --cat-curiosidades-accent: #a63259;
+  --cat-curiosidades-reel: #f2a2bd;
+  --cat-curiosidades-accent-2: #d98dd6;
+  --cat-curiosidades-soft: rgba(166, 50, 89, 0.11);
+  --cat-curiosidades-border: rgba(166, 50, 89, 0.28);
+  --cat-curiosidades-glow: rgba(166, 50, 89, 0.22);
+  --cat-curiosidades-bg: linear-gradient(155deg, #1d1218 0%, #311d29 48%, #1c1419 100%);
 
   /* Legacy Compatibility Aliases (historical data: tecnologia, habitos, desarrollo) */
-  --cat-tecnologia-accent: #38bdf8;
-  --cat-tecnologia-accent-2: #3b82f6;
-  --cat-tecnologia-soft: rgba(56, 189, 248, 0.16);
-  --cat-tecnologia-border: rgba(56, 189, 248, 0.38);
-  --cat-tecnologia-glow: rgba(14, 165, 233, 0.34);
-  --cat-tecnologia-bg: linear-gradient(155deg, #05111f 0%, #0b223b 48%, #091327 100%);
+  --cat-tecnologia-accent: #7d3c8d;
+  --cat-tecnologia-reel: #e0b0ec;
+  --cat-tecnologia-accent-2: #e88d67;
+  --cat-tecnologia-soft: rgba(125, 60, 141, 0.11);
+  --cat-tecnologia-border: rgba(125, 60, 141, 0.28);
+  --cat-tecnologia-glow: rgba(125, 60, 141, 0.22);
+  --cat-tecnologia-bg: linear-gradient(155deg, #1b141d 0%, #2c1e30 48%, #1a1416 100%);
 
-  --cat-habitos-accent: #fb923c;
-  --cat-habitos-accent-2: #fbbf24;
-  --cat-habitos-soft: rgba(251, 146, 60, 0.16);
-  --cat-habitos-border: rgba(251, 146, 60, 0.38);
-  --cat-habitos-glow: rgba(245, 158, 11, 0.32);
-  --cat-habitos-bg: linear-gradient(155deg, #170f06 0%, #2b1b0a 48%, #180e0e 100%);
+  --cat-habitos-accent: #a6520e;
+  --cat-habitos-reel: #f2b774;
+  --cat-habitos-accent-2: #f58529;
+  --cat-habitos-soft: rgba(166, 82, 14, 0.11);
+  --cat-habitos-border: rgba(166, 82, 14, 0.28);
+  --cat-habitos-glow: rgba(166, 82, 14, 0.22);
+  --cat-habitos-bg: linear-gradient(155deg, #1d150e 0%, #312314 48%, #1c1410 100%);
 
-  --cat-desarrollo-accent: #fb7185;
-  --cat-desarrollo-accent-2: #e879f9;
-  --cat-desarrollo-soft: rgba(251, 113, 133, 0.16);
-  --cat-desarrollo-border: rgba(251, 113, 133, 0.38);
-  --cat-desarrollo-glow: rgba(244, 63, 94, 0.32);
-  --cat-desarrollo-bg: linear-gradient(155deg, #180814 0%, #2d1025 48%, #140b22 100%);
+  --cat-desarrollo-accent: #a12944;
+  --cat-desarrollo-reel: #f299ab;
+  --cat-desarrollo-accent-2: #e3b55c;
+  --cat-desarrollo-soft: rgba(161, 41, 68, 0.11);
+  --cat-desarrollo-border: rgba(161, 41, 68, 0.28);
+  --cat-desarrollo-glow: rgba(161, 41, 68, 0.22);
+  --cat-desarrollo-bg: linear-gradient(155deg, #1d1014 0%, #321820 48%, #1e1812 100%);
 
   /* Default active card variables (overridden by [data-category] or .cat-*) */
-  --card-accent: var(--brand-primary);
-  --card-accent-2: var(--brand-tertiary);
-  --card-soft: rgba(56, 189, 248, 0.16);
-  --card-border: rgba(56, 189, 248, 0.34);
-  --card-glow: var(--brand-glow);
-  --card-bg: linear-gradient(155deg, #0a0e1a 0%, #111931 50%, #07090f 100%);
-  --card-orb-1: rgba(56, 189, 248, 0.28);
-  --card-orb-2: rgba(139, 92, 246, 0.24);
-  --card-wave: rgba(56, 189, 248, 0.16);
-  --card-particle: rgba(248, 250, 252, 0.34);
-  --card-anim-speed: 14s;
+  --card-accent: var(--accent-coral);
+  --card-accent-2: var(--accent-orange);
+  --card-soft: rgba(239, 90, 111, 0.12);
+  --card-border: rgba(239, 90, 111, 0.28);
+  --card-glow: rgba(239, 90, 111, 0.18);
+  --card-bg: linear-gradient(155deg, #1a1615 0%, #261e1d 50%, #141312 100%);
+  --card-orb-1: rgba(245, 133, 41, 0.20);
+  --card-orb-2: rgba(221, 42, 123, 0.18);
+  --card-wave: rgba(239, 90, 111, 0.14);
+  --card-particle: rgba(255, 255, 255, 0.22);
+  --card-anim-speed: 18s;
 
   /* ------------------------------------------------------------------------
-     3. Fluid Typography (clamp() tuned for Mobile 360px & Desktop 1920px)
+     4. Clean Sans-Serif Fluid Typography (clamp() Mobile 360px -> Desktop)
      ------------------------------------------------------------------------ */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
-    Roboto, Helvetica, Arial, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont,
-    'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display',
+    'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --text-micro: clamp(0.6875rem, 0.66rem + 0.12vw, 0.75rem);      /* 11–12px */
   --text-xs: clamp(0.75rem, 0.72rem + 0.14vw, 0.8125rem);         /* 12–13px */
   --text-sm: clamp(0.8125rem, 0.78rem + 0.18vw, 0.9375rem);       /* 13–15px */
   --text-base: clamp(0.9375rem, 0.90rem + 0.20vw, 1.0625rem);     /* 15–17px */
   --text-lg: clamp(1.0625rem, 1.00rem + 0.30vw, 1.25rem);         /* 17–20px */
-  --text-beat: clamp(1.0625rem, 0.98rem + 0.42vw, 1.3125rem);     /* 17–21px */
-  --text-headline: clamp(1.45rem, 1.22rem + 0.95vw, 1.95rem);     /* 23–31px */
-  --text-brand: clamp(1.25rem, 1.16rem + 0.35vw, 1.5rem);         /* 20–24px */
+  --text-beat: clamp(1.00rem, 0.94rem + 0.35vw, 1.22rem);         /* 16–19.5px */
+  --text-headline: clamp(1.375rem, 1.18rem + 0.85vw, 1.85rem);    /* 22–29.5px */
+  --text-brand: clamp(1.25rem, 1.16rem + 0.32vw, 1.45rem);        /* 20–23px */
 
-  --leading-tight: 1.12;
-  --leading-snug: 1.26;
-  --leading-normal: 1.46;
-  --leading-relaxed: 1.6;
+  --leading-tight: 1.14;
+  --leading-snug: 1.28;
+  --leading-normal: 1.48;
+  --leading-relaxed: 1.62;
 
   --tracking-tighter: -0.03em;
   --tracking-tight: -0.02em;
   --tracking-normal: 0em;
-  --tracking-wide: 0.06em;
-  --tracking-wider: 0.1em;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.09em;
 
   /* ------------------------------------------------------------------------
-     4. Spacing, Radii, Shadows & Elevation
+     5. Spacing, Rounded Radii & Soft Editorial Shadows (Light Default)
      ------------------------------------------------------------------------ */
   --space-1: 4px;
   --space-2: 8px;
@@ -285,43 +326,44 @@
   --space-8: 32px;
   --space-10: 40px;
 
-  --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-card: 16px;
   --radius-lg: 20px;
-  --radius-xl: 28px;
-  --radius-card-desktop: 26px;
-  --radius-pill: 9999px;
+  --radius-xl: 24px;
+  --radius-card-desktop: 22px;
+  --radius-pill: 999px;
 
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.62);
-  --shadow-card-desktop: 0 24px 72px rgba(0, 0, 0, 0.68),
-    0 0 0 1px rgba(255, 255, 255, 0.1);
-  --shadow-glow: 0 0 28px var(--card-glow);
+  --shadow-sm: 0 1px 4px rgba(20, 20, 20, 0.06);
+  --shadow-md: 0 8px 24px rgba(20, 20, 20, 0.09);
+  --shadow-lg: 0 18px 46px rgba(20, 20, 20, 0.14);
+  --shadow-card-desktop: 0 20px 56px rgba(20, 20, 20, 0.18),
+    0 0 0 1px rgba(20, 20, 20, 0.08);
+  --shadow-glow: 0 6px 20px var(--brand-glow);
 
   --blur-sm: blur(10px);
   --blur-md: blur(18px);
-  --blur-lg: blur(28px);
+  --blur-lg: blur(26px);
 
   /* ------------------------------------------------------------------------
-     5. Safe Areas, Layout Dimensions & Z-Index Stack
+     6. Safe Areas, Layout Dimensions & Z-Index Stack
      ------------------------------------------------------------------------ */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  /* Mobile layout metrics (360px–430px) */
-  --mobile-nav-height: 62px;
+  /* Mobile layout metrics (360px–430px, 5 bottom tabs) */
+  --mobile-nav-height: 60px;
   --mobile-nav-total: calc(var(--mobile-nav-height) + var(--safe-bottom));
   --action-rail-width: 56px;
   --touch-target: 44px;
 
   /* Desktop layout metrics (1024px–1920px+) */
-  --sidebar-width: 248px;
+  --sidebar-width: 244px;
   --desktop-gutter: 24px;
-  --stage-height-desktop: min(calc(100dvh - 40px), 860px);
+  --stage-height-desktop: min(calc(100dvh - 36px), 860px);
   --stage-width-desktop: min(calc(var(--stage-height-desktop) * 9 / 16), 460px);
 
   /* Z-index layers */
@@ -338,7 +380,7 @@
   --z-toast: 70;
 
   /* ------------------------------------------------------------------------
-     6. Motion Curves & Durations
+     7. Smooth Motion Curves & Durations
      ------------------------------------------------------------------------ */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-soft: cubic-bezier(0.45, 0, 0.55, 1);
@@ -346,9 +388,54 @@
 
   --dur-instant: 120ms;
   --dur-fast: 200ms;
-  --dur-med: 340ms;
-  --dur-slow: 560ms;
+  --dur-med: 320ms;
+  --dur-slow: 520ms;
   --beat-duration: 3800ms;
+}
+
+/* ==========================================================================
+   Optional Warm Neutral Dark Mode ([data-theme="dark"] — Instagram Style)
+   ZERO blue / slate-blue undertones.
+   ========================================================================== */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0b0b0c;
+  --bg-surface: #141415;
+  --bg-elevated: #1d1d1f;
+  --bg-elevated-hover: #262629;
+  --bg-subtle: #262629;
+  --bg-panel: rgba(20, 20, 21, 0.94);
+  --bg-glass: rgba(20, 20, 21, 0.82);
+  --bg-glass-strong: rgba(11, 11, 12, 0.94);
+  --bg-chip: #1d1d1f;
+  --bg-chip-hover: #262629;
+
+  --border-subtle: #262628;
+  --border-default: #333336;
+  --border-strong: #4a4a4f;
+  --border-focus: #f58529;
+
+  --text-primary: #f5f5f4;
+  --text-secondary: #a8a5a0;
+  --text-muted: #787570;
+  --text-subtle: #66635f;
+  --text-inverse: #141414;
+  --ink-solid: #f5f5f4;
+  --ink-inverse: #141414;
+
+  --state-success: #5ec28f;
+  --state-warning: #e9a23b;
+  --state-danger: #f26d85;
+  --state-info: #c48ae0;
+  --state-save: #e9a23b;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.64);
+  --shadow-card-desktop: 0 24px 64px rgba(0, 0, 0, 0.70),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 /* ==========================================================================
@@ -365,11 +452,19 @@
   --card-border: var(--cat-ia-border);
   --card-glow: var(--cat-ia-glow);
   --card-bg: var(--cat-ia-bg);
-  --card-orb-1: rgba(139, 92, 246, 0.38);
-  --card-orb-2: rgba(34, 211, 238, 0.28);
-  --card-wave: rgba(167, 139, 250, 0.22);
-  --card-particle: rgba(196, 181, 253, 0.45);
-  --card-anim-speed: 12s;
+  --card-orb-1: rgba(154, 84, 173, 0.24);
+  --card-orb-2: rgba(232, 141, 103, 0.20);
+  --card-wave: rgba(224, 176, 236, 0.16);
+  --card-particle: rgba(246, 233, 249, 0.28);
+  --card-anim-speed: 17s;
+}
+[data-theme="dark"] [data-category="ia"],
+[data-theme="dark"] .cat-ia,
+.swipe-card[data-category="ia"],
+.swipe-card.cat-ia {
+  --card-accent: var(--cat-ia-reel);
+  --card-soft: rgba(224, 176, 236, 0.16);
+  --card-border: rgba(224, 176, 236, 0.34);
 }
 
 /* 2. Ciencia */
@@ -381,11 +476,19 @@
   --card-border: var(--cat-ciencia-border);
   --card-glow: var(--cat-ciencia-glow);
   --card-bg: var(--cat-ciencia-bg);
-  --card-orb-1: rgba(56, 189, 248, 0.34);
-  --card-orb-2: rgba(52, 211, 153, 0.26);
-  --card-wave: rgba(56, 189, 248, 0.20);
-  --card-particle: rgba(125, 211, 252, 0.44);
-  --card-anim-speed: 14s;
+  --card-orb-1: rgba(94, 166, 130, 0.24);
+  --card-orb-2: rgba(212, 168, 83, 0.18);
+  --card-wave: rgba(152, 212, 181, 0.15);
+  --card-particle: rgba(228, 244, 235, 0.28);
+  --card-anim-speed: 18s;
+}
+[data-theme="dark"] [data-category="ciencia"],
+[data-theme="dark"] .cat-ciencia,
+.swipe-card[data-category="ciencia"],
+.swipe-card.cat-ciencia {
+  --card-accent: var(--cat-ciencia-reel);
+  --card-soft: rgba(152, 212, 181, 0.16);
+  --card-border: rgba(152, 212, 181, 0.34);
 }
 
 /* 3. Historia */
@@ -397,11 +500,19 @@
   --card-border: var(--cat-historia-border);
   --card-glow: var(--cat-historia-glow);
   --card-bg: var(--cat-historia-bg);
-  --card-orb-1: rgba(217, 119, 6, 0.32);
-  --card-orb-2: rgba(234, 88, 12, 0.24);
-  --card-wave: rgba(234, 179, 126, 0.20);
-  --card-particle: rgba(253, 224, 184, 0.38);
-  --card-anim-speed: 18s;
+  --card-orb-1: rgba(201, 111, 69, 0.26);
+  --card-orb-2: rgba(232, 176, 130, 0.20);
+  --card-wave: rgba(232, 176, 130, 0.16);
+  --card-particle: rgba(250, 232, 214, 0.28);
+  --card-anim-speed: 20s;
+}
+[data-theme="dark"] [data-category="historia"],
+[data-theme="dark"] .cat-historia,
+.swipe-card[data-category="historia"],
+.swipe-card.cat-historia {
+  --card-accent: var(--cat-historia-reel);
+  --card-soft: rgba(232, 176, 130, 0.16);
+  --card-border: rgba(232, 176, 130, 0.34);
 }
 
 /* 4. Geografía */
@@ -413,11 +524,19 @@
   --card-border: var(--cat-geografia-border);
   --card-glow: var(--cat-geografia-glow);
   --card-bg: var(--cat-geografia-bg);
-  --card-orb-1: rgba(45, 212, 191, 0.32);
-  --card-orb-2: rgba(74, 222, 128, 0.24);
-  --card-wave: rgba(45, 212, 191, 0.19);
-  --card-particle: rgba(153, 246, 228, 0.40);
-  --card-anim-speed: 17s;
+  --card-orb-1: rgba(110, 156, 86, 0.24);
+  --card-orb-2: rgba(217, 164, 91, 0.18);
+  --card-wave: rgba(170, 208, 149, 0.15);
+  --card-particle: rgba(233, 245, 224, 0.26);
+  --card-anim-speed: 19s;
+}
+[data-theme="dark"] [data-category="geografia"],
+[data-theme="dark"] .cat-geografia,
+.swipe-card[data-category="geografia"],
+.swipe-card.cat-geografia {
+  --card-accent: var(--cat-geografia-reel);
+  --card-soft: rgba(170, 208, 149, 0.16);
+  --card-border: rgba(170, 208, 149, 0.34);
 }
 
 /* 5. Economía y dinero */
@@ -429,11 +548,19 @@
   --card-border: var(--cat-economia-border);
   --card-glow: var(--cat-economia-glow);
   --card-bg: var(--cat-economia-bg);
-  --card-orb-1: rgba(34, 197, 94, 0.30);
-  --card-orb-2: rgba(251, 191, 36, 0.22);
-  --card-wave: rgba(74, 222, 128, 0.18);
-  --card-particle: rgba(187, 247, 208, 0.40);
-  --card-anim-speed: 15s;
+  --card-orb-1: rgba(82, 153, 108, 0.24);
+  --card-orb-2: rgba(224, 184, 98, 0.20);
+  --card-wave: rgba(154, 209, 171, 0.15);
+  --card-particle: rgba(232, 245, 234, 0.26);
+  --card-anim-speed: 18s;
+}
+[data-theme="dark"] [data-category="economia"],
+[data-theme="dark"] .cat-economia,
+.swipe-card[data-category="economia"],
+.swipe-card.cat-economia {
+  --card-accent: var(--cat-economia-reel);
+  --card-soft: rgba(154, 209, 171, 0.16);
+  --card-border: rgba(154, 209, 171, 0.34);
 }
 
 /* 6. Psicología */
@@ -445,11 +572,19 @@
   --card-border: var(--cat-psicologia-border);
   --card-glow: var(--cat-psicologia-glow);
   --card-bg: var(--cat-psicologia-bg);
-  --card-orb-1: rgba(129, 140, 248, 0.34);
-  --card-orb-2: rgba(244, 114, 182, 0.25);
-  --card-wave: rgba(165, 180, 252, 0.20);
-  --card-particle: rgba(224, 231, 255, 0.42);
-  --card-anim-speed: 16s;
+  --card-orb-1: rgba(178, 96, 142, 0.26);
+  --card-orb-2: rgba(201, 136, 168, 0.20);
+  --card-wave: rgba(230, 172, 203, 0.16);
+  --card-particle: rgba(248, 230, 239, 0.28);
+  --card-anim-speed: 19s;
+}
+[data-theme="dark"] [data-category="psicologia"],
+[data-theme="dark"] .cat-psicologia,
+.swipe-card[data-category="psicologia"],
+.swipe-card.cat-psicologia {
+  --card-accent: var(--cat-psicologia-reel);
+  --card-soft: rgba(230, 172, 203, 0.16);
+  --card-border: rgba(230, 172, 203, 0.34);
 }
 
 /* 7. Salud y hábitos */
@@ -461,11 +596,19 @@
   --card-border: var(--cat-salud-border);
   --card-glow: var(--cat-salud-glow);
   --card-bg: var(--cat-salud-bg);
-  --card-orb-1: rgba(52, 211, 153, 0.32);
-  --card-orb-2: rgba(45, 212, 191, 0.24);
-  --card-wave: rgba(52, 211, 153, 0.18);
-  --card-particle: rgba(167, 243, 208, 0.38);
-  --card-anim-speed: 18s;
+  --card-orb-1: rgba(76, 163, 122, 0.24);
+  --card-orb-2: rgba(181, 201, 137, 0.18);
+  --card-wave: rgba(146, 212, 180, 0.15);
+  --card-particle: rgba(226, 245, 235, 0.26);
+  --card-anim-speed: 20s;
+}
+[data-theme="dark"] [data-category="salud"],
+[data-theme="dark"] .cat-salud,
+.swipe-card[data-category="salud"],
+.swipe-card.cat-salud {
+  --card-accent: var(--cat-salud-reel);
+  --card-soft: rgba(146, 212, 180, 0.16);
+  --card-border: rgba(146, 212, 180, 0.34);
 }
 
 /* 8. Deporte */
@@ -477,11 +620,19 @@
   --card-border: var(--cat-deporte-border);
   --card-glow: var(--cat-deporte-glow);
   --card-bg: var(--cat-deporte-bg);
-  --card-orb-1: rgba(249, 115, 22, 0.36);
-  --card-orb-2: rgba(251, 113, 133, 0.26);
-  --card-wave: rgba(251, 146, 60, 0.22);
-  --card-particle: rgba(254, 215, 170, 0.44);
-  --card-anim-speed: 11s;
+  --card-orb-1: rgba(230, 102, 58, 0.28);
+  --card-orb-2: rgba(245, 133, 41, 0.22);
+  --card-wave: rgba(245, 160, 125, 0.17);
+  --card-particle: rgba(252, 232, 222, 0.30);
+  --card-anim-speed: 14s;
+}
+[data-theme="dark"] [data-category="deporte"],
+[data-theme="dark"] .cat-deporte,
+.swipe-card[data-category="deporte"],
+.swipe-card.cat-deporte {
+  --card-accent: var(--cat-deporte-reel);
+  --card-soft: rgba(245, 160, 125, 0.16);
+  --card-border: rgba(245, 160, 125, 0.34);
 }
 
 /* 9. Cine */
@@ -493,11 +644,19 @@
   --card-border: var(--cat-cine-border);
   --card-glow: var(--cat-cine-glow);
   --card-bg: var(--cat-cine-bg);
-  --card-orb-1: rgba(225, 29, 72, 0.34);
-  --card-orb-2: rgba(251, 191, 36, 0.22);
-  --card-wave: rgba(251, 113, 133, 0.20);
-  --card-particle: rgba(254, 205, 211, 0.40);
-  --card-anim-speed: 16s;
+  --card-orb-1: rgba(201, 64, 94, 0.28);
+  --card-orb-2: rgba(227, 181, 92, 0.20);
+  --card-wave: rgba(242, 153, 171, 0.16);
+  --card-particle: rgba(252, 232, 236, 0.28);
+  --card-anim-speed: 18s;
+}
+[data-theme="dark"] [data-category="cine"],
+[data-theme="dark"] .cat-cine,
+.swipe-card[data-category="cine"],
+.swipe-card.cat-cine {
+  --card-accent: var(--cat-cine-reel);
+  --card-soft: rgba(242, 153, 171, 0.16);
+  --card-border: rgba(242, 153, 171, 0.34);
 }
 
 /* 10. Música */
@@ -509,11 +668,19 @@
   --card-border: var(--cat-musica-border);
   --card-glow: var(--cat-musica-glow);
   --card-bg: var(--cat-musica-bg);
-  --card-orb-1: rgba(236, 72, 153, 0.36);
-  --card-orb-2: rgba(168, 85, 247, 0.28);
-  --card-wave: rgba(244, 114, 182, 0.22);
-  --card-particle: rgba(251, 207, 232, 0.44);
-  --card-anim-speed: 12s;
+  --card-orb-1: rgba(221, 42, 123, 0.26);
+  --card-orb-2: rgba(129, 52, 175, 0.22);
+  --card-wave: rgba(242, 158, 198, 0.16);
+  --card-particle: rgba(252, 232, 242, 0.28);
+  --card-anim-speed: 15s;
+}
+[data-theme="dark"] [data-category="musica"],
+[data-theme="dark"] .cat-musica,
+.swipe-card[data-category="musica"],
+.swipe-card.cat-musica {
+  --card-accent: var(--cat-musica-reel);
+  --card-soft: rgba(242, 158, 198, 0.16);
+  --card-border: rgba(242, 158, 198, 0.34);
 }
 
 /* 11. Idiomas */
@@ -525,11 +692,19 @@
   --card-border: var(--cat-idiomas-border);
   --card-glow: var(--cat-idiomas-glow);
   --card-bg: var(--cat-idiomas-bg);
-  --card-orb-1: rgba(56, 189, 248, 0.32);
-  --card-orb-2: rgba(45, 212, 191, 0.26);
-  --card-wave: rgba(125, 211, 252, 0.20);
-  --card-particle: rgba(186, 230, 253, 0.42);
-  --card-anim-speed: 15s;
+  --card-orb-1: rgba(214, 126, 62, 0.26);
+  --card-orb-2: rgba(217, 124, 102, 0.20);
+  --card-wave: rgba(238, 181, 133, 0.16);
+  --card-particle: rgba(250, 236, 224, 0.28);
+  --card-anim-speed: 17s;
+}
+[data-theme="dark"] [data-category="idiomas"],
+[data-theme="dark"] .cat-idiomas,
+.swipe-card[data-category="idiomas"],
+.swipe-card.cat-idiomas {
+  --card-accent: var(--cat-idiomas-reel);
+  --card-soft: rgba(238, 181, 133, 0.16);
+  --card-border: rgba(238, 181, 133, 0.34);
 }
 
 /* 12. Matemáticas */
@@ -541,11 +716,19 @@
   --card-border: var(--cat-matematicas-border);
   --card-glow: var(--cat-matematicas-glow);
   --card-bg: var(--cat-matematicas-bg);
-  --card-orb-1: rgba(6, 182, 212, 0.34);
-  --card-orb-2: rgba(59, 130, 246, 0.28);
-  --card-wave: rgba(34, 211, 238, 0.20);
-  --card-particle: rgba(165, 243, 252, 0.44);
-  --card-anim-speed: 14s;
+  --card-orb-1: rgba(168, 144, 112, 0.24);
+  --card-orb-2: rgba(214, 164, 86, 0.18);
+  --card-wave: rgba(216, 199, 174, 0.15);
+  --card-particle: rgba(242, 236, 226, 0.26);
+  --card-anim-speed: 18s;
+}
+[data-theme="dark"] [data-category="matematicas"],
+[data-theme="dark"] .cat-matematicas,
+.swipe-card[data-category="matematicas"],
+.swipe-card.cat-matematicas {
+  --card-accent: var(--cat-matematicas-reel);
+  --card-soft: rgba(216, 199, 174, 0.16);
+  --card-border: rgba(216, 199, 174, 0.34);
 }
 
 /* 13. Filosofía */
@@ -557,11 +740,19 @@
   --card-border: var(--cat-filosofia-border);
   --card-glow: var(--cat-filosofia-glow);
   --card-bg: var(--cat-filosofia-bg);
-  --card-orb-1: rgba(168, 85, 247, 0.28);
-  --card-orb-2: rgba(229, 192, 123, 0.22);
-  --card-wave: rgba(229, 192, 123, 0.17);
-  --card-particle: rgba(243, 232, 255, 0.38);
-  --card-anim-speed: 20s;
+  --card-orb-1: rgba(184, 150, 200, 0.22);
+  --card-orb-2: rgba(230, 200, 136, 0.20);
+  --card-wave: rgba(230, 200, 136, 0.15);
+  --card-particle: rgba(245, 238, 224, 0.26);
+  --card-anim-speed: 22s;
+}
+[data-theme="dark"] [data-category="filosofia"],
+[data-theme="dark"] .cat-filosofia,
+.swipe-card[data-category="filosofia"],
+.swipe-card.cat-filosofia {
+  --card-accent: var(--cat-filosofia-reel);
+  --card-soft: rgba(230, 200, 136, 0.16);
+  --card-border: rgba(230, 200, 136, 0.34);
 }
 
 /* 14. Productividad */
@@ -573,11 +764,19 @@
   --card-border: var(--cat-productividad-border);
   --card-glow: var(--cat-productividad-glow);
   --card-bg: var(--cat-productividad-bg);
-  --card-orb-1: rgba(245, 158, 11, 0.34);
-  --card-orb-2: rgba(251, 146, 60, 0.24);
-  --card-wave: rgba(251, 191, 36, 0.20);
-  --card-particle: rgba(254, 243, 199, 0.42);
-  --card-anim-speed: 13s;
+  --card-orb-1: rgba(232, 136, 48, 0.26);
+  --card-orb-2: rgba(245, 133, 41, 0.20);
+  --card-wave: rgba(242, 183, 116, 0.16);
+  --card-particle: rgba(252, 240, 224, 0.28);
+  --card-anim-speed: 16s;
+}
+[data-theme="dark"] [data-category="productividad"],
+[data-theme="dark"] .cat-productividad,
+.swipe-card[data-category="productividad"],
+.swipe-card.cat-productividad {
+  --card-accent: var(--cat-productividad-reel);
+  --card-soft: rgba(242, 183, 116, 0.16);
+  --card-border: rgba(242, 183, 116, 0.34);
 }
 
 /* 15. Estudios */
@@ -589,11 +788,19 @@
   --card-border: var(--cat-estudios-border);
   --card-glow: var(--cat-estudios-glow);
   --card-bg: var(--cat-estudios-bg);
-  --card-orb-1: rgba(250, 204, 21, 0.28);
-  --card-orb-2: rgba(163, 230, 53, 0.22);
-  --card-wave: rgba(250, 204, 21, 0.18);
-  --card-particle: rgba(254, 240, 138, 0.40);
-  --card-anim-speed: 15s;
+  --card-orb-1: rgba(212, 178, 64, 0.24);
+  --card-orb-2: rgba(168, 191, 110, 0.18);
+  --card-wave: rgba(234, 208, 122, 0.15);
+  --card-particle: rgba(248, 242, 218, 0.26);
+  --card-anim-speed: 18s;
+}
+[data-theme="dark"] [data-category="estudios"],
+[data-theme="dark"] .cat-estudios,
+.swipe-card[data-category="estudios"],
+.swipe-card.cat-estudios {
+  --card-accent: var(--cat-estudios-reel);
+  --card-soft: rgba(234, 208, 122, 0.16);
+  --card-border: rgba(234, 208, 122, 0.34);
 }
 
 /* 16. Curiosidades */
@@ -605,11 +812,19 @@
   --card-border: var(--cat-curiosidades-border);
   --card-glow: var(--cat-curiosidades-glow);
   --card-bg: var(--cat-curiosidades-bg);
-  --card-orb-1: rgba(217, 70, 239, 0.34);
-  --card-orb-2: rgba(34, 211, 238, 0.26);
-  --card-wave: rgba(232, 121, 249, 0.21);
-  --card-particle: rgba(245, 208, 254, 0.46);
-  --card-anim-speed: 13s;
+  --card-orb-1: rgba(214, 86, 128, 0.26);
+  --card-orb-2: rgba(217, 141, 214, 0.20);
+  --card-wave: rgba(242, 162, 189, 0.16);
+  --card-particle: rgba(252, 232, 240, 0.28);
+  --card-anim-speed: 16s;
+}
+[data-theme="dark"] [data-category="curiosidades"],
+[data-theme="dark"] .cat-curiosidades,
+.swipe-card[data-category="curiosidades"],
+.swipe-card.cat-curiosidades {
+  --card-accent: var(--cat-curiosidades-reel);
+  --card-soft: rgba(242, 162, 189, 0.16);
+  --card-border: rgba(242, 162, 189, 0.34);
 }
 
 /* Legacy Aliases — Preserved for historical feeds (tecnologia, habitos, desarrollo) */
@@ -621,11 +836,19 @@
   --card-border: var(--cat-tecnologia-border);
   --card-glow: var(--cat-tecnologia-glow);
   --card-bg: var(--cat-tecnologia-bg);
-  --card-orb-1: rgba(56, 189, 248, 0.34);
-  --card-orb-2: rgba(59, 130, 246, 0.26);
-  --card-wave: rgba(56, 189, 248, 0.20);
-  --card-particle: rgba(125, 211, 252, 0.42);
-  --card-anim-speed: 14s;
+  --card-orb-1: rgba(154, 84, 173, 0.24);
+  --card-orb-2: rgba(232, 141, 103, 0.20);
+  --card-wave: rgba(224, 176, 236, 0.16);
+  --card-particle: rgba(246, 233, 249, 0.28);
+  --card-anim-speed: 17s;
+}
+[data-theme="dark"] [data-category="tecnologia"],
+[data-theme="dark"] .cat-tecnologia,
+.swipe-card[data-category="tecnologia"],
+.swipe-card.cat-tecnologia {
+  --card-accent: var(--cat-tecnologia-reel);
+  --card-soft: rgba(224, 176, 236, 0.16);
+  --card-border: rgba(224, 176, 236, 0.34);
 }
 
 [data-category="habitos"],
@@ -636,11 +859,19 @@
   --card-border: var(--cat-habitos-border);
   --card-glow: var(--cat-habitos-glow);
   --card-bg: var(--cat-habitos-bg);
-  --card-orb-1: rgba(251, 146, 60, 0.34);
-  --card-orb-2: rgba(251, 191, 36, 0.24);
-  --card-wave: rgba(251, 146, 60, 0.20);
-  --card-particle: rgba(253, 186, 116, 0.42);
-  --card-anim-speed: 15s;
+  --card-orb-1: rgba(232, 136, 48, 0.26);
+  --card-orb-2: rgba(245, 133, 41, 0.20);
+  --card-wave: rgba(242, 183, 116, 0.16);
+  --card-particle: rgba(252, 240, 224, 0.28);
+  --card-anim-speed: 16s;
+}
+[data-theme="dark"] [data-category="habitos"],
+[data-theme="dark"] .cat-habitos,
+.swipe-card[data-category="habitos"],
+.swipe-card.cat-habitos {
+  --card-accent: var(--cat-habitos-reel);
+  --card-soft: rgba(242, 183, 116, 0.16);
+  --card-border: rgba(242, 183, 116, 0.34);
 }
 
 [data-category="desarrollo"],
@@ -651,15 +882,23 @@
   --card-border: var(--cat-desarrollo-border);
   --card-glow: var(--cat-desarrollo-glow);
   --card-bg: var(--cat-desarrollo-bg);
-  --card-orb-1: rgba(251, 113, 133, 0.34);
-  --card-orb-2: rgba(232, 121, 249, 0.25);
-  --card-wave: rgba(251, 113, 133, 0.19);
-  --card-particle: rgba(253, 164, 175, 0.42);
-  --card-anim-speed: 16s;
+  --card-orb-1: rgba(201, 64, 94, 0.28);
+  --card-orb-2: rgba(227, 181, 92, 0.20);
+  --card-wave: rgba(242, 153, 171, 0.16);
+  --card-particle: rgba(252, 232, 236, 0.28);
+  --card-anim-speed: 18s;
+}
+[data-theme="dark"] [data-category="desarrollo"],
+[data-theme="dark"] .cat-desarrollo,
+.swipe-card[data-category="desarrollo"],
+.swipe-card.cat-desarrollo {
+  --card-accent: var(--cat-desarrollo-reel);
+  --card-soft: rgba(242, 153, 171, 0.16);
+  --card-border: rgba(242, 153, 171, 0.34);
 }
 
 /* ==========================================================================
-   Short-Video Animated Backdrop Primitives (Ready-to-use Fallback & Mood)
+   Warm Editorial Fallback Backdrop (Shown cleanly if a Reel image fails)
    ========================================================================== */
 
 .video-backdrop {
@@ -672,7 +911,6 @@
   isolation: isolate;
 }
 
-/* Animated dual-orb gradient mesh */
 .video-backdrop::before,
 .video-backdrop::after {
   content: "";
@@ -680,7 +918,7 @@
   border-radius: 50%;
   pointer-events: none;
   will-change: transform, opacity;
-  filter: blur(54px);
+  filter: blur(64px);
 }
 
 .video-backdrop::before {
@@ -688,7 +926,7 @@
   aspect-ratio: 1;
   top: -16%;
   left: -18%;
-  background: radial-gradient(circle, var(--card-orb-1) 0%, transparent 68%);
+  background: radial-gradient(circle, var(--card-orb-1) 0%, transparent 70%);
   animation: swipe-orb-drift-a var(--card-anim-speed) var(--ease-in-out-soft) infinite alternate;
 }
 
@@ -697,17 +935,16 @@
   aspect-ratio: 1;
   right: -24%;
   bottom: 8%;
-  background: radial-gradient(circle, var(--card-orb-2) 0%, transparent 70%);
+  background: radial-gradient(circle, var(--card-orb-2) 0%, transparent 72%);
   animation: swipe-orb-drift-b calc(var(--card-anim-speed) * 1.25) var(--ease-in-out-soft) infinite alternate;
 }
 
-/* Soft kinetic wave ribbon */
 .video-backdrop__wave {
   position: absolute;
   inset: -20% -30%;
   z-index: var(--z-card-fx);
   pointer-events: none;
-  opacity: 0.72;
+  opacity: 0.60;
   background:
     radial-gradient(60% 24% at 50% 34%, var(--card-wave) 0%, transparent 72%),
     radial-gradient(54% 20% at 35% 66%, var(--card-orb-2) 0%, transparent 75%);
@@ -715,125 +952,25 @@
   will-change: transform;
 }
 
-/* Subtle upward floating particles / micro-grid texture */
 .video-backdrop__particles {
   position: absolute;
   inset: 0;
   z-index: var(--z-card-fx);
   pointer-events: none;
-  opacity: 0.42;
+  opacity: 0.28;
   background-image:
     radial-gradient(1.5px 1.5px at 18% 78%, var(--card-particle) 90%, transparent 100%),
     radial-gradient(2px 2px at 74% 62%, var(--card-particle) 90%, transparent 100%),
     radial-gradient(1.5px 1.5px at 42% 38%, var(--card-particle) 90%, transparent 100%),
-    radial-gradient(2.2px 2.2px at 84% 24%, var(--card-particle) 90%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 84% 24%, var(--card-particle) 90%, transparent 100%),
     radial-gradient(1.4px 1.4px at 26% 20%, var(--card-particle) 90%, transparent 100%),
-    radial-gradient(1.8px 1.8px at 62% 86%, var(--card-particle) 90%, transparent 100%);
+    radial-gradient(1.6px 1.6px at 62% 86%, var(--card-particle) 90%, transparent 100%);
   background-size: 100% 100%;
-  animation: swipe-particles-rise 11s linear infinite;
+  animation: swipe-particles-rise 14s linear infinite;
   will-change: transform, opacity;
 }
 
-/* --------------------------------------------------------------------------
-   Category-Specific Ambient Backdrop Signatures (GPU-friendly CSS only)
-   -------------------------------------------------------------------------- */
-
-/* Tech / Precision Scan Sweep (ia, ciencia, economia, tecnologia) */
-[data-category="tecnologia"] .video-backdrop__wave,
-.cat-tecnologia .video-backdrop__wave,
-[data-category="economia"] .video-backdrop__wave,
-.cat-economia .video-backdrop__wave {
-  background:
-    repeating-linear-gradient(
-      -28deg,
-      transparent 0px,
-      transparent 38px,
-      rgba(255, 255, 255, 0.035) 39px,
-      transparent 40px
-    ),
-    radial-gradient(65% 26% at 52% 30%, var(--card-wave) 0%, transparent 72%);
-  animation: swipe-scan-sweep 13s var(--ease-in-out-soft) infinite alternate;
-}
-
-/* Radial Breathing / Orbital Rings (salud, geografia, ciencia, filosofia) */
-[data-category="salud"] .video-backdrop__wave,
-.cat-salud .video-backdrop__wave,
-[data-category="filosofia"] .video-backdrop__wave,
-.cat-filosofia .video-backdrop__wave {
-  background:
-    radial-gradient(circle at 50% 42%, transparent 24%, var(--card-wave) 38%, transparent 56%);
-  animation: swipe-breathe 9.5s var(--ease-in-out-soft) infinite;
-}
-
-[data-category="ciencia"] .video-backdrop__wave,
-.cat-ciencia .video-backdrop__wave,
-[data-category="geografia"] .video-backdrop__wave,
-.cat-geografia .video-backdrop__wave {
-  background:
-    repeating-radial-gradient(
-      circle at 50% 40%,
-      transparent 0px,
-      transparent 34px,
-      rgba(255, 255, 255, 0.035) 35px,
-      transparent 36px
-    ),
-    radial-gradient(62% 28% at 48% 36%, var(--card-wave) 0%, transparent 72%);
-  animation: swipe-breathe 12s var(--ease-in-out-soft) infinite;
-}
-
-/* Kinetic Momentum & Stage Sweep (deporte, cine, productividad, habitos) */
-[data-category="deporte"] .video-backdrop__wave,
-.cat-deporte .video-backdrop__wave,
-[data-category="productividad"] .video-backdrop__wave,
-.cat-productividad .video-backdrop__wave,
-[data-category="habitos"] .video-backdrop__wave,
-.cat-habitos .video-backdrop__wave {
-  background:
-    radial-gradient(70% 22% at 50% 72%, var(--card-wave) 0%, transparent 72%),
-    radial-gradient(55% 18% at 62% 28%, var(--card-orb-2) 0%, transparent 74%);
-  animation: swipe-wave-flow 9.5s var(--ease-in-out-soft) infinite alternate;
-}
-
-[data-category="cine"] .video-backdrop__wave,
-.cat-cine .video-backdrop__wave {
-  background:
-    linear-gradient(120deg, transparent 22%, var(--card-wave) 48%, transparent 74%),
-    radial-gradient(58% 24% at 50% 24%, var(--card-orb-2) 0%, transparent 72%);
-  animation: swipe-scan-sweep 15s var(--ease-in-out-soft) infinite alternate;
-}
-
-/* Harmonic Pulse & Prism Drift (musica, psicologia, idiomas, curiosidades) */
-[data-category="musica"] .video-backdrop__wave,
-.cat-musica .video-backdrop__wave,
-[data-category="curiosidades"] .video-backdrop__wave,
-.cat-curiosidades .video-backdrop__wave {
-  background:
-    radial-gradient(54% 26% at 32% 38%, var(--card-wave) 0%, transparent 70%),
-    radial-gradient(52% 24% at 70% 62%, var(--card-orb-2) 0%, transparent 72%);
-  animation: swipe-wave-flow 10.5s var(--ease-in-out-soft) infinite alternate;
-}
-
-/* Editorial Warm Ember / Parchment Drift (historia) */
-[data-category="historia"] .video-backdrop__wave,
-.cat-historia .video-backdrop__wave {
-  background:
-    radial-gradient(66% 28% at 50% 34%, var(--card-wave) 0%, transparent 74%),
-    radial-gradient(50% 22% at 64% 72%, var(--card-orb-2) 0%, transparent 76%);
-  animation: swipe-wave-flow 16s var(--ease-in-out-soft) infinite alternate;
-}
-
-/* Precision Coordinate Dot-Grid (estudios, matematicas) */
-[data-category="estudios"] .video-backdrop__wave,
-.cat-estudios .video-backdrop__wave,
-[data-category="matematicas"] .video-backdrop__wave,
-.cat-matematicas .video-backdrop__wave {
-  background:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-    radial-gradient(64% 26% at 48% 36%, var(--card-wave) 0%, transparent 72%);
-  background-size: 28px 28px, 100% 100%;
-}
-
-/* Pause synchronization: freeze all video motion when a card is paused */
+/* Pause synchronization: freeze backdrop & progress when a Reel is paused */
 .is-paused .video-backdrop::before,
 .is-paused .video-backdrop::after,
 .is-paused .video-backdrop__wave,
@@ -848,84 +985,61 @@
 }
 
 /* ==========================================================================
-   Keyframes — Short-Video Motion, Subtitles, Progress & Micro-interactions
+   Smooth Editorial Keyframes (Reels Progress, Captions, Reveal & Actions)
    ========================================================================== */
 
 @keyframes swipe-orb-drift-a {
   0% {
     transform: translate3d(-4%, -3%, 0) scale(1);
-    opacity: 0.78;
+    opacity: 0.72;
   }
   50% {
-    transform: translate3d(12%, 10%, 0) scale(1.14);
-    opacity: 0.96;
+    transform: translate3d(10%, 8%, 0) scale(1.10);
+    opacity: 0.88;
   }
   100% {
-    transform: translate3d(4%, 18%, 0) scale(1.04);
-    opacity: 0.82;
+    transform: translate3d(4%, 14%, 0) scale(1.03);
+    opacity: 0.76;
   }
 }
 
 @keyframes swipe-orb-drift-b {
   0% {
-    transform: translate3d(6%, 4%, 0) scale(1.02);
-    opacity: 0.72;
+    transform: translate3d(5%, 4%, 0) scale(1.02);
+    opacity: 0.68;
   }
   50% {
-    transform: translate3d(-12%, -10%, 0) scale(1.18);
-    opacity: 0.94;
+    transform: translate3d(-10%, -8%, 0) scale(1.12);
+    opacity: 0.86;
   }
   100% {
-    transform: translate3d(-4%, -16%, 0) scale(0.98);
-    opacity: 0.78;
+    transform: translate3d(-4%, -14%, 0) scale(0.98);
+    opacity: 0.72;
   }
 }
 
 @keyframes swipe-wave-flow {
   0% {
-    transform: translate3d(-4%, 2%, 0) rotate(-3deg) scale(1);
+    transform: translate3d(-3%, 2%, 0) rotate(-2deg) scale(1);
   }
   100% {
-    transform: translate3d(5%, -4%, 0) rotate(3deg) scale(1.08);
-  }
-}
-
-@keyframes swipe-scan-sweep {
-  0% {
-    transform: translate3d(-6%, -4%, 0) scale(1);
-    opacity: 0.58;
-  }
-  100% {
-    transform: translate3d(6%, 5%, 0) scale(1.05);
-    opacity: 0.86;
-  }
-}
-
-@keyframes swipe-breathe {
-  0%,
-  100% {
-    transform: scale(0.94);
-    opacity: 0.45;
-  }
-  50% {
-    transform: scale(1.12);
-    opacity: 0.85;
+    transform: translate3d(4%, -3%, 0) rotate(2deg) scale(1.06);
   }
 }
 
 @keyframes swipe-particles-rise {
   0% {
-    transform: translate3d(0, 26px, 0);
+    transform: translate3d(0, 22px, 0);
     opacity: 0;
   }
   15% {
-    opacity: 0.44;
+    opacity: 0.28;
   }
   85% {
-    opacity: 0.44;
+    opacity: 0.28;
   }
   100% {
-    transform: translate3d(0, -42px, 0);
+    transform: translate3d(0, -34px, 0);
     opacity: 0;
   }
 }
@@ -940,17 +1054,15 @@
   }
 }
 
-/* Kinetic beat / subtitle entrance */
+/* Clean caption / beat entrance */
 @keyframes swipe-beat-enter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale(0.985);
-    filter: blur(4px);
+    transform: translate3d(0, 12px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -961,26 +1073,19 @@
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -10px, 0);
+    transform: translate3d(0, -8px, 0);
   }
 }
 
-/* Final "Quédate con esto" highlight reveal */
+/* Final "Quédate con esto" gentle reveal */
 @keyframes swipe-takeaway-reveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.97);
-    box-shadow: 0 0 0 0 var(--card-glow);
-  }
-  65% {
-    opacity: 1;
-    transform: translate3d(0, -2px, 0) scale(1.005);
-    box-shadow: 0 0 28px 0 var(--card-glow);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -988,7 +1093,7 @@
 @keyframes swipe-reveal-expand {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0) scale(0.985);
+    transform: translate3d(0, 6px, 0) scale(0.99);
   }
   100% {
     opacity: 1;
@@ -996,7 +1101,7 @@
   }
 }
 
-/* First-visit subtle swipe-up affordance */
+/* Subtle swipe affordance */
 @keyframes swipe-hint-bounce {
   0%,
   100% {
@@ -1004,7 +1109,7 @@
     opacity: 0.65;
   }
   50% {
-    transform: translate3d(0, -7px, 0);
+    transform: translate3d(0, -6px, 0);
     opacity: 1;
   }
 }
@@ -1013,15 +1118,15 @@
 @keyframes swipe-tap-feedback {
   0% {
     opacity: 0;
-    transform: scale(0.76);
+    transform: scale(0.8);
   }
   30% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: scale(1.03);
   }
   100% {
     opacity: 0;
-    transform: scale(1.2);
+    transform: scale(1.16);
   }
 }
 
@@ -1031,10 +1136,10 @@
     transform: scale(1);
   }
   40% {
-    transform: scale(1.26);
+    transform: scale(1.24);
   }
   70% {
-    transform: scale(0.94);
+    transform: scale(0.95);
   }
   100% {
     transform: scale(1);
