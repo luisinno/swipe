@@ -13,7 +13,11 @@
  */
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
-const LLAMA_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const WORKERS_AI_TEXT_MODELS = [
+  "@cf/meta/llama-3.1-8b-instruct-fast",
+  "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/meta/llama-3.2-3b-instruct",
+];
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const GEMINI_FALLBACK_MODELS = [
   "gemini-3.8-flash",
@@ -353,11 +357,11 @@ function buildVoiceScript(headline, beats, takeaway) {
 }
 
 function buildDefaultImagePrompt(headline, category) {
-  const label = CATEGORY_LABELS[category] || "technology and knowledge";
+  const label = CATEGORY_LABELS[category] || "editorial knowledge";
   return (
-    `Editorial visual illustration representing "${headline}" (${label}), ` +
-    "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan " +
-    "and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark"
+    `Editorial photography or sleek modern illustration representing "${headline}" (${label}), ` +
+    "warm atmospheric studio lighting, tactile magazine aesthetic, subtle coral and amber accents, " +
+    "high detail, centered focal subject, no text, no letters, no watermark"
   );
 }
 
@@ -764,28 +768,39 @@ async function handleGetFeed(request, env) {
 // Generación y entrega de imágenes IA únicas (`GET /api/image/:id`)
 // ---------------------------------------------------------------------------
 
-async function runFluxImageGeneration(env, prompt) {
+async function runFluxImageGeneration(env, prompt, errorLog = null) {
   if (!env.AI || !prompt) return null;
-  const result = await env.AI.run(FLUX_MODEL, {
-    prompt: String(prompt).slice(0, 750),
-    num_steps: 4,
-  });
+  try {
+    const result = await env.AI.run(FLUX_MODEL, {
+      prompt: String(prompt).slice(0, 750),
+      steps: 4,
+    });
 
-  if (!result) return null;
-  let bytes = null;
-  if (typeof result === "object" && typeof result.image === "string") {
-    bytes = decodeBase64ToBytes(result.image);
-  } else if (result instanceof Uint8Array) {
-    bytes = result;
-  } else if (result instanceof ArrayBuffer) {
-    bytes = new Uint8Array(result);
-  } else if (typeof result.getReader === "function") {
-    const ab = await new Response(result).arrayBuffer();
-    bytes = new Uint8Array(ab);
+    if (!result) {
+      if (errorLog) errorLog.push("Flux devolvió respuesta vacía");
+      return null;
+    }
+    let bytes = null;
+    if (typeof result === "object" && typeof result.image === "string") {
+      bytes = decodeBase64ToBytes(result.image);
+    } else if (result instanceof Uint8Array) {
+      bytes = result;
+    } else if (result instanceof ArrayBuffer) {
+      bytes = new Uint8Array(result);
+    } else if (typeof result.getReader === "function") {
+      const ab = await new Response(result).arrayBuffer();
+      bytes = new Uint8Array(ab);
+    }
+
+    if (!bytes || bytes.length < 512) {
+      if (errorLog) errorLog.push("Flux devolvió imagen vacía o inválida");
+      return null;
+    }
+    return { bytes, contentType: detectImageContentType(bytes) };
+  } catch (err) {
+    if (errorLog) errorLog.push(`Flux: ${String(err?.message || err).slice(0, 110)}`);
+    return null;
   }
-
-  if (!bytes || bytes.length < 512) return null;
-  return { bytes, contentType: detectImageContentType(bytes) };
 }
 
 async function storeGeneratedImageInD1(db, articleId, bytes, contentType) {
@@ -1064,7 +1079,7 @@ function buildSummaryPrompt(entry) {
     '- "takeaway": 1 frase accionable empezando por "Quédate con esto: "\n' +
     '- "voice_script": guion fluido en español listo para leer en voz alta (máx 450 caracteres)\n' +
     '- "tags": array de 3 a 5 etiquetas en minúsculas sin #\n' +
-    '- "image_prompt": prompt en inglés para escena editorial única estilo Swipe (dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan rim lighting, centered focal subject, no text, no letters, no watermark)\n' +
+    '- "image_prompt": prompt en inglés para escena editorial única estilo Swipe (warm atmospheric studio lighting, sleek editorial photography or digital art, subtle coral and amber accents, centered focal subject, no text, no letters, no watermark)\n' +
     '- "image_alt": descripción accesible en español (máx 110 caracteres)\n' +
     '- "interaction_type": "hotspots" | "compare" | "parallax"\n' +
     '- "hotspots": array de 2-3 puntos {"x":20..80,"y":20..80,"label":"...","detail":"..."} si es hotspots, si no []\n' +
@@ -1073,19 +1088,27 @@ function buildSummaryPrompt(entry) {
   );
 }
 
-function extractJsonObjectFromText(text) {
-  const cleaned = String(text || "")
+function extractJsonObjectFromText(rawInput) {
+  if (rawInput && typeof rawInput === "object" && !Array.isArray(rawInput)) {
+    return rawInput;
+  }
+  const cleaned = String(rawInput || "")
     .trim()
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/, "");
+  if (!cleaned) return null;
   try {
     const parsed = JSON.parse(cleaned);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
   } catch {
     const match = cleaned.match(/\{[\s\S]*\}/);
     if (match) {
-      const parsed = JSON.parse(match[0]);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+      try {
+        const parsed = JSON.parse(match[0]);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+      } catch {
+        return null;
+      }
     }
   }
   return null;
@@ -1149,38 +1172,102 @@ async function summarizeWithGeminiWorker(entry, apiKey, preferredModel, fatalTra
   return null;
 }
 
-async function summarizeWithWorkersAiLlama(entry, env) {
-  if (!env.AI) return null;
-  try {
-    const response = await env.AI.run(LLAMA_MODEL, {
-      messages: [
-        {
-          role: "system",
-          content: "Responde únicamente con un objeto JSON válido en español, sin markdown ni texto adicional.",
-        },
-        { role: "user", content: buildSummaryPrompt(entry) },
-      ],
-      max_tokens: 700,
-      temperature: 0.35,
-    });
-    const text = typeof response === "string" ? response : response?.response || "";
-    return extractJsonObjectFromText(text);
-  } catch {
+async function summarizeWithWorkersAiLlama(entry, env, diag) {
+  if (!env.AI) {
+    if (diag) diag.aiErrors.push("Binding AI no disponible");
     return null;
   }
+  const messages = [
+    {
+      role: "system",
+      content:
+        "Eres editor en español de Swipe. Responde SIEMPRE con un único objeto JSON válido en español, sin markdown ni texto fuera del JSON.",
+    },
+    { role: "user", content: buildSummaryPrompt(entry) },
+  ];
+
+  for (const model of WORKERS_AI_TEXT_MODELS) {
+    const attempts = [
+      { messages, max_tokens: 1100, temperature: 0.25, response_format: { type: "json_object" } },
+      { messages, max_tokens: 1100, temperature: 0.25 },
+    ];
+    for (let attemptIdx = 0; attemptIdx < attempts.length; attemptIdx += 1) {
+      try {
+        const response = await env.AI.run(model, attempts[attemptIdx]);
+        const rawCandidate =
+          response && typeof response === "object" && "response" in response
+            ? response.response
+            : response?.choices?.[0]?.message?.content ?? response;
+        const parsed = extractJsonObjectFromText(rawCandidate);
+        if (parsed) {
+          if (diag) diag.aiModelUsed = model;
+          return parsed;
+        }
+        if (diag) {
+          diag.aiErrors.push(`${model.split("/").pop()}: respuesta no JSON`);
+        }
+        break;
+      } catch (err) {
+        const msg = String(err?.message || err).slice(0, 100);
+        // Si falló solo por response_format en intento 0, probar sin response_format
+        if (attemptIdx === 0 && /response_format|schema|json_object|400|invalid/i.test(msg)) {
+          continue;
+        }
+        if (diag) diag.aiErrors.push(`${model.split("/").pop()}: ${msg}`);
+        break;
+      }
+    }
+  }
+  return null;
 }
 
-async function assembleWorkerArticle(entry, summaryObj) {
-  if (!summaryObj || typeof summaryObj !== "object") return null;
+function normalizeSummaryBeats(rawBeats, fallbackExcerpt) {
+  let beats = [];
+  if (Array.isArray(rawBeats)) {
+    beats = rawBeats.map((b) => String(b || "").trim()).filter((b) => b.length >= 10);
+  } else if (typeof rawBeats === "string" && rawBeats.trim().length >= 20) {
+    beats = rawBeats
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 10);
+  }
+  // Si el modelo devolvió 2 frases largas válidas, dividir la más larga o complementar con contexto breve
+  if (beats.length === 2) {
+    const extra = String(fallbackExcerpt || "")
+      .split(/(?<=[.!?])\s+/)
+      .map((s) => s.trim())
+      .find((s) => s.length >= 20 && s.length <= 180);
+    if (extra) beats.push(extra);
+  }
+  return beats.slice(0, 4);
+}
+
+async function assembleWorkerArticle(entry, summaryObj, diag = null) {
+  if (!summaryObj || typeof summaryObj !== "object") {
+    if (diag) diag.parseRejects.push("sin objeto resumen");
+    return null;
+  }
   const headline = String(summaryObj.headline || "").trim().replace(/^["«]|["»]$/g, "").slice(0, 85);
-  const beats = Array.isArray(summaryObj.summary_beats)
-    ? summaryObj.summary_beats.map((b) => String(b || "").trim()).filter((b) => b.length >= 10).slice(0, 4)
-    : [];
+  const beats = normalizeSummaryBeats(summaryObj.summary_beats, "");
   let takeaway = String(summaryObj.takeaway || "").trim();
-  if (takeaway && !takeaway.toLowerCase().startsWith("quédate con esto:")) {
+  if (!takeaway && beats.length >= 3) {
+    takeaway = `Quédate con esto: ${beats[beats.length - 1]}`;
+  } else if (takeaway && !takeaway.toLowerCase().startsWith("quédate con esto:")) {
     takeaway = `Quédate con esto: ${takeaway}`;
   }
-  if (!headline || beats.length < 3 || !takeaway) return null;
+
+  if (!headline) {
+    if (diag) diag.parseRejects.push("titular vacío");
+    return null;
+  }
+  if (beats.length < 2) {
+    if (diag) diag.parseRejects.push(`beats insuficientes (${beats.length})`);
+    return null;
+  }
+  if (!takeaway) {
+    if (diag) diag.parseRejects.push("takeaway vacío");
+    return null;
+  }
 
   const urlHash = await sha256Hex(entry.canonical_url, 8);
   const slugBase = normalizeText(headline).replace(/\s+/g, "-").slice(0, 48) || "pieza";
@@ -1215,7 +1302,8 @@ async function assembleWorkerArticle(entry, summaryObj) {
 }
 
 async function executeScheduledPipeline(env, { triggerSource, scheduledCron, origin }) {
-  const startedAt = new Date().toISOString();
+  const startedMs = Date.now();
+  const startedAt = new Date(startedMs).toISOString();
   const gate = shouldRunCronInSpain(scheduledCron);
   if (!gate.run) {
     return {
@@ -1238,27 +1326,36 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   await ensureDbInitialized(env, origin);
 
   let addedCount = 0;
+  let duplicateIgnored = 0;
   let imagesGenerated = 0;
+  let failedSources = 0;
+  const diag = {
+    aiModelUsed: "",
+    aiErrors: [],
+    fluxErrors: [],
+    parseRejects: [],
+    insertErrors: [],
+  };
   const notes = [gate.reason];
 
-  // 1) Reintentar hasta 4 imágenes pendientes existentes con Flux
+  // 1) Reintentar hasta 3 imágenes pendientes existentes con Flux (`steps: 4`)
   if (env.AI) {
     const pendingRows = await env.DB.prepare(
       `SELECT id, image_prompt, headline, category FROM articles
        WHERE image_status != 'ready'
-       ORDER BY published_at DESC, created_at DESC LIMIT 4`
+       ORDER BY published_at DESC, created_at DESC LIMIT 3`
     ).all();
 
     for (const row of pendingRows.results || []) {
-      try {
-        const prompt = row.image_prompt || buildDefaultImagePrompt(row.headline, normalizeCategory(row.category));
-        const generated = await runFluxImageGeneration(env, prompt);
-        if (generated) {
+      const prompt = row.image_prompt || buildDefaultImagePrompt(row.headline, normalizeCategory(row.category));
+      const generated = await runFluxImageGeneration(env, prompt, diag.fluxErrors);
+      if (generated) {
+        try {
           await storeGeneratedImageInD1(env.DB, row.id, generated.bytes, generated.contentType);
           imagesGenerated += 1;
+        } catch (err) {
+          diag.insertErrors.push(`D1 imagen: ${String(err?.message || err).slice(0, 80)}`);
         }
-      } catch {
-        // Se volverá a intentar en la siguiente tanda
       }
     }
   }
@@ -1294,7 +1391,10 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         },
         signal: AbortSignal.timeout(10_000),
       });
-      if (!resp.ok) continue;
+      if (!resp.ok) {
+        failedSources += 1;
+        continue;
+      }
       const xmlText = await resp.text();
       const parsed = parseRssOrAtomEntries(xmlText, src);
       let perSource = 0;
@@ -1308,11 +1408,11 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         perSource += 1;
       }
     } catch {
-      // Continuar con las demás fuentes
+      failedSources += 1;
     }
   }
 
-  // 3) Resumir hasta 6 candidatas nuevas (Gemini -> respaldo gratuito Workers AI Llama)
+  // 3) Resumir hasta 6 candidatas nuevas (Gemini -> respaldo gratuito Workers AI Llama fast)
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
   const preferredModel = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
   let newImagesBudget = Math.max(0, 4 - imagesGenerated);
@@ -1320,37 +1420,82 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   for (const entry of candidates.slice(0, 6)) {
     let summaryObj = await summarizeWithGeminiWorker(entry, env.GEMINI_API_KEY, preferredModel, fatalTracker);
     if (!summaryObj && env.AI) {
-      summaryObj = await summarizeWithWorkersAiLlama(entry, env);
+      summaryObj = await summarizeWithWorkersAiLlama(entry, env, diag);
     }
-    const article = await assembleWorkerArticle(entry, summaryObj);
+    const article = await assembleWorkerArticle(entry, summaryObj, diag);
     if (!article) continue;
 
-    await insertArticleIntoD1(env.DB, article);
-    addedCount += 1;
+    try {
+      const insertRes = await insertArticleIntoD1(env.DB, article);
+      const changes = Number(insertRes?.meta?.changes ?? 1);
+      if (changes > 0) {
+        addedCount += 1;
+      } else {
+        duplicateIgnored += 1;
+        continue;
+      }
+    } catch (err) {
+      diag.insertErrors.push(`D1 insert: ${String(err?.message || err).slice(0, 90)}`);
+      continue;
+    }
 
     if (env.AI && newImagesBudget > 0) {
-      try {
-        const generated = await runFluxImageGeneration(env, article.image_prompt);
-        if (generated) {
+      const generated = await runFluxImageGeneration(env, article.image_prompt, diag.fluxErrors);
+      if (generated) {
+        try {
           await storeGeneratedImageInD1(env.DB, article.id, generated.bytes, generated.contentType);
           imagesGenerated += 1;
           newImagesBudget -= 1;
+        } catch (err) {
+          diag.insertErrors.push(`D1 imagen: ${String(err?.message || err).slice(0, 80)}`);
         }
-      } catch {
-        // Queda en image_status = 'pending' para /api/image/:id o próximo cron
       }
     }
   }
 
+  const uniqueSample = (arr) => [...new Set(arr)].slice(0, 2).join("; ");
+  if (diag.aiModelUsed) notes.push(`IA=${diag.aiModelUsed.split("/").pop()}`);
   if (fatalTracker.lastError) notes.push(`Gemini: ${fatalTracker.lastError}`);
+  if (diag.aiErrors.length > 0 && addedCount === 0) notes.push(`Workers AI: ${uniqueSample(diag.aiErrors)}`);
+  if (diag.parseRejects.length > 0 && addedCount === 0) notes.push(`Formato rechazado: ${uniqueSample(diag.parseRejects)}`);
+  if (diag.insertErrors.length > 0) notes.push(`D1: ${uniqueSample(diag.insertErrors)}`);
+  if (diag.fluxErrors.length > 0 && imagesGenerated === 0) notes.push(`Imágenes: ${uniqueSample(diag.fluxErrors)}`);
+  if (duplicateIgnored > 0) notes.push(`duplicadas_D1=${duplicateIgnored}`);
+  if (failedSources > 0) notes.push(`fuentes_caidas=${failedSources}/${selectedSources.length}`);
 
   const pendingAfterRow = await env.DB.prepare(
     `SELECT COUNT(*) AS cnt FROM articles WHERE image_status != 'ready'`
   ).first();
   const imagesPending = Number(pendingAfterRow?.cnt || 0);
-  const finishedAt = new Date().toISOString();
-  const runStatus = addedCount > 0 || imagesGenerated > 0 ? "ok" : fatalTracker.lastError ? "partial" : "ok";
-  const details = `${notes.join(" | ")} · fuentes=${selectedSources.length} candidatas=${candidates.length}`;
+  const finishedMs = Date.now();
+  const finishedAt = new Date(finishedMs).toISOString();
+  const durationSec = ((finishedMs - startedMs) / 1000).toFixed(1);
+
+  let runStatus = "ok";
+  if (addedCount > 0) {
+    runStatus = diag.insertErrors.length > 0 ? "partial" : "ok";
+  } else if (candidates.length > 0) {
+    // Había candidatas nuevas pero no se insertó ninguna: JAMÁS marcar "ok"
+    runStatus = "error";
+    if (!fatalTracker.lastError && diag.aiErrors.length === 0 && diag.parseRejects.length === 0 && diag.insertErrors.length === 0) {
+      notes.push(
+        !env.GEMINI_API_KEY && !env.AI
+          ? "Sin modelo IA configurado (ni GEMINI_API_KEY ni binding AI)"
+          : "Ninguna candidata superó el resumen/inserción"
+      );
+    }
+  } else if (failedSources > 0 && failedSources === selectedSources.length) {
+    runStatus = "error";
+    notes.push("Todas las fuentes RSS de esta tanda fallaron");
+  } else if (imagesGenerated > 0) {
+    runStatus = "ok";
+    notes.push("Sin artículos nuevos en estas 5 fuentes; se generaron imágenes pendientes");
+  } else {
+    runStatus = "no_new";
+    notes.push("Sin artículos nuevos en las 5 fuentes de esta tanda (ya estaban en D1)");
+  }
+
+  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length}`;
 
   await env.DB.prepare(
     `INSERT INTO pipeline_runs (

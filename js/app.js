@@ -2238,10 +2238,39 @@ function renderRobotStatusCard() {
   const r1Label = document.createElement('span');
   r1Label.textContent = 'Última ejecución:';
   const r1Val = document.createElement('strong');
+  let detailEl = null;
   if (lastRun) {
     const when = formatDateTimeSpain(lastRun.finished_at || lastRun.started_at || lastRun.timestamp);
     const added = Number(lastRun.added_count || 0);
-    r1Val.textContent = `${when} (+${added} piezas · ${lastRun.status || 'ok'})`;
+    const imgs = Number(lastRun.images_generated || 0);
+    const rawStatus = String(lastRun.status || 'ok').toLowerCase();
+    const startMs = Date.parse(lastRun.started_at || '');
+    const endMs = Date.parse(lastRun.finished_at || '');
+    const durLabel =
+      Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs
+        ? ` · ${((endMs - startMs) / 1000).toFixed(1).replace('.', ',')} s`
+        : '';
+
+    const statusLabels = {
+      ok: added > 0 || imgs > 0 ? 'OK' : 'Sin novedades',
+      no_new: 'Sin novedades',
+      partial: 'Parcial',
+      error: 'Error (sin publicar)',
+      skipped_dst: 'Omitido (cambio horario)',
+      skipped_no_db: 'Sin D1',
+    };
+    const statusText = statusLabels[rawStatus] || rawStatus;
+    const imgSuffix = imgs > 0 ? `, +${imgs} img` : '';
+    r1Val.textContent = `${when} (+${added} piezas${imgSuffix}${durLabel} · ${statusText})`;
+
+    const detailText = String(lastRun.details || lastRun.error_summary || '').trim();
+    if (detailText) {
+      const isAlert = rawStatus === 'error' || rawStatus === 'partial' || (added === 0 && rawStatus !== 'no_new');
+      detailEl = document.createElement('p');
+      detailEl.className = `robot-run-detail${isAlert ? ' robot-run-detail--alert' : ''}`;
+      const prefix = added === 0 && rawStatus === 'error' ? 'Motivo (0 publicadas): ' : 'Detalle: ';
+      detailEl.textContent = `${prefix}${detailText}`;
+    }
   } else {
     r1Val.textContent = 'Archivo inicial sincronizado';
   }
@@ -2256,6 +2285,7 @@ function renderRobotStatusCard() {
   runRow2.append(r2Label, r2Val);
 
   runBox.append(runRow1, runRow2);
+  if (detailEl) runBox.append(detailEl);
 
   const actions = document.createElement('div');
   actions.className = 'account-actions-row';

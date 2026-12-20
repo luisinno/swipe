@@ -2635,6 +2635,24 @@ a {
   overflow-wrap: break-word;
 }
 
+.robot-run-detail {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.robot-run-detail--alert {
+  background: var(--quiz-err-soft);
+  border-color: var(--quiz-err-border);
+  color: var(--text-primary);
+}
+
 .account-note {
   padding: 12px 14px;
   border-radius: var(--radius-sm);

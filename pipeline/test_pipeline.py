@@ -561,7 +561,8 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "/api/status",
             "/api/cron/run",
             "@cf/black-forest-labs/flux-1-schnell",
-            "@cf/meta/llama-3.1-8b-instruct",
+            "@cf/meta/llama-3.1-8b-instruct-fast",
+            "steps: 4",
             "Europe/Madrid",
             "export default",
             "async fetch(",
@@ -569,8 +570,9 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
         ):
             self.assertIn(needle, src)
 
-        # Cero dependencias npm ni restos de Wikimedia Commons
+        # Cero dependencias npm, parámetro obsoleto num_steps ni restos de Wikimedia Commons
         self.assertNotRegex(src, r"^\s*import\s+.*from\s+", msg="worker/index.js no debe tener imports npm")
+        self.assertNotIn("num_steps:", src)
         self.assertNotIn("wikimedia.org", src.lower())
 
         # Verifica sintaxis con node si está disponible en el entorno (p. ej. GitHub Actions)
