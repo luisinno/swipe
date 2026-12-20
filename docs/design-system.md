@@ -1,6 +1,6 @@
-# Swipe — Guía del Sistema de Diseño
+# Swipe — Guía del Sistema de Diseño (16 Categorías)
 
-Guía práctica para `@programador`. Todos los tokens, paletas por categoría, safe-areas y `@keyframes` están listos en [`css/tokens.css`](../css/tokens.css).
+Guía práctica para `@programador`. Todos los tokens, las **16 paletas de categoría** (+ 3 alias históricos), los tokens de **mini-pregunta / dato oculto**, safe-areas y `@keyframes` están listos en [`css/tokens.css`](../css/tokens.css).
 
 ---
 
@@ -71,67 +71,84 @@ Guía práctica para `@programador`. Todos los tokens, paletas por categoría, s
       height: 100%;
     }
     ```
-  - En desktop, el `padding-bottom` interno de la tarjeta baja a `22px` (ya no hay barra inferior) y el rail derecho se alinea limpiamente en `bottom: 24px`.
+  - En desktop, el `padding-bottom` interno de la tarjeta baja a `22px` y el rail derecho se alinea en `bottom: 24px`.
   - **Panel lateral de atajos (fuera de la tarjeta 9:16, a su derecha):**
     - Botones circulares `↑` / `↓` para avanzar/retroceder tarjeta.
-    - Chips discretos de teclado (`font-family: var(--font-mono); font-size: var(--text-micro);`):
-      - `↑` / `↓` Cambiar
-      - `Espacio` Pausar
-      - `M` Silenciar
+    - Chips discretos de teclado (`font-family: var(--font-mono); font-size: var(--text-micro);`): `↑`/`↓` Cambiar, `Espacio` Pausar, `M` Silenciar.
 
 ---
 
-## 3. Anatomía de la Tarjeta «Vídeo Corto Animado»
+## 3. Sistema de 16 Categorías (+ 3 Alias Históricos)
 
-Añade `data-category="<slug>"` (o clase `.cat-<slug>`) al elemento `<article class="swipe-card">`:
+Añade `data-category="<slug>"` (o clase `.cat-<slug>`) a `<article class="swipe-card">` o a cualquier píldora/chip temático. Automáticamente inyecta `--card-accent`, `--card-accent-2`, `--card-soft`, `--card-border`, `--card-glow`, `--card-bg` y la firma visual de `.video-backdrop` como reserva animada si no hay imagen o mientras carga.
 
-| Slug | Etiqueta UI | Acento principal (`--card-accent`) | Motivo visual |
-|---|---|---|---|
-| `ia` | IA | `#A78BFA` (Violeta + Cian) | Aurora neuronal + partículas |
-| `tecnologia` | Tecnología | `#38BDF8` (Cian + Cobalto) | Barrido diagonal tech |
-| `salud` | Salud | `#34D399` (Esmeralda + Menta) | Ondas radiales de respiración |
-| `habitos` | Hábitos | `#FB923C` (Ámbar + Naranja) | Ondas cinéticas cálidas |
-| `desarrollo` | Desarrollo personal | `#FB7185` (Rosa + Orquídea) | Flujo suave editorial |
-| `estudios` | Estudios | `#FACC15` (Oro + Lima) | Trama sutil de enfoque |
+| # | Slug | Etiqueta UI | `--card-accent` | `--card-accent-2` | Firma de `.video-backdrop` |
+|---|---|---|---|---|---|
+| 1 | `ia` | IA y tecnología | `#A78BFA` (Violeta) | `#22D3EE` (Cian eléctrico) | Aurora neuronal + partículas |
+| 2 | `ciencia` | Ciencia | `#38BDF8` (Azul cuántico) | `#34D399` (Esmeralda) | Anillos orbitales radiales |
+| 3 | `historia` | Historia | `#EAB37E` (Ámbar bronce) | `#F97316` (Terracota cálido) | Flujo cálido editorial |
+| 4 | `geografia` | Geografía | `#2DD4BF` (Turquesa oceánico) | `#4ADE80` (Verde mapa) | Curvas radiales topográficas |
+| 5 | `economia` | Economía y dinero | `#4ADE80` (Verde menta) | `#FBBF24` (Oro) | Barrido diagonal sutil |
+| 6 | `psicologia` | Psicología | `#A5B4FC` (Índigo) | `#F472B6` (Rosa lavanda) | Ondas suaves duales |
+| 7 | `salud` | Salud y hábitos | `#34D399` (Esmeralda) | `#2DD4BF` (Menta vital) | Respiración radial orgánica |
+| 8 | `deporte` | Deporte | `#FB923C` (Naranja energía) | `#FB7185` (Coral) | Impulso cinético rápido |
+| 9 | `cine` | Cine | `#FB7185` (Carmesí editorial) | `#FBBF24` (Dorado) | Haz anamórfico de foco |
+| 10 | `musica` | Música | `#F472B6` (Magenta neón) | `#A855F7` (Violeta) | Pulso armónico fluido |
+| 11 | `idiomas` | Idiomas | `#7DD3FC` (Azul cielo) | `#2DD4BF` (Turquesa) | Flujo suave de diálogo |
+| 12 | `matematicas` | Matemáticas | `#22D3EE` (Cian precisión) | `#60A5FA` (Azul cobalto) | Trama de puntos de precisión |
+| 13 | `filosofia` | Filosofía | `#E5C07B` (Oro antiguo) | `#C084FC` (Pizarra púrpura) | Halo radial contemplativo |
+| 14 | `productividad` | Productividad | `#FBBF24` (Ámbar brillante) | `#FB923C` (Naranja suave) | Ondas ascendentes de foco |
+| 15 | `estudios` | Estudios | `#FACC15` (Amarillo enfoque) | `#A3E635` (Lima) | Trama sutil de estudio |
+| 16 | `curiosidades` | Curiosidades | `#E879F9` (Fucsia suave) | `#22D3EE` (Cian) | Flujo prisma brillante |
+
+**Alias históricos preservados:** `tecnologia`, `habitos`, `desarrollo` siguen definidos en `[data-category="..."]` y `.cat-*` con sus tokens `--cat-*` intactos para evitar roturas con artículos anteriores.
+
+---
+
+## 4. Anatomía de la Tarjeta y Píldora Interactiva («Mini-pregunta / Dato oculto»)
 
 ### Capas internas (de atrás hacia adelante)
-1. **Fondo animado (`--z-card-bg` / `--z-card-fx`):**
+1. **Fondo animado de reserva (`--z-card-bg` / `--z-card-fx`):**
    ```html
    <div class="video-backdrop" aria-hidden="true">
      <div class="video-backdrop__wave"></div>
      <div class="video-backdrop__particles"></div>
    </div>
    ```
-2. **Scrims de legibilidad (`--z-card-scrim`):** Pseudo-elementos o capas con `--scrim-top` y `--scrim-bottom` para garantizar lectura perfecta sobre cualquier gradiente.
-3. **Barra de progreso superior estilo Reels/Stories (`--z-progress`):**
-   - Flex horizontal con `gap: 4px`, 1 segmento por beat + 1 segmento para el bloque final.
-   - El segmento activo anima `.progress-segment__fill` con `animation: swipe-progress-fill var(--beat-duration) linear forwards; transform-origin: left center;`.
+2. **Scrims de legibilidad (`--z-card-scrim`):** Capas con `--scrim-top` y `--scrim-bottom`.
+3. **Barra de progreso superior estilo Reels/Stories (`--z-progress`):** Segmentos con `@keyframes swipe-progress-fill`.
 4. **Contenido editorial sincronizado (`--z-card-content`):**
-   - **Cabecera:** Píldora de categoría (`background: var(--card-soft); color: var(--card-accent); border: 1px solid var(--card-border);`) + fecha/medio discreto (`var(--text-xs)`).
-   - **Titular:** `font-family: var(--font-display); font-size: var(--text-headline); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight);` (máx. 3–4 líneas).
-   - **Zona de subtítulos por partes (`summary_beats`):** `font-size: var(--text-beat); line-height: var(--leading-snug);`. Al mostrar cada beat, aplica `animation: swipe-beat-enter var(--dur-slow) var(--ease-out-expo) both;`.
-   - **Bloque final «Quédate con esto»:** Tarjeta glass destacada con borde izquierdo `3px solid var(--card-accent)`, fondo `var(--bg-glass-strong)`, etiqueta `QUÉDATE CON ESTO` en `var(--card-accent)` y animación `swipe-takeaway-reveal var(--dur-slow) var(--ease-out-expo) both`.
-   - **Pie de fuente:** Chip clickable al medio oficial (`source_name` + enlace `target="_blank" rel="noopener noreferrer"`).
-5. **Estado en pausa:** Añade `.is-paused` o `data-paused="true"` a la tarjeta para congelar automáticamente fondo, ondas, partículas y barra de progreso (`animation-play-state: paused`).
+   - **Cabecera:** Píldora de categoría (`background: var(--card-soft); color: var(--card-accent); border: 1px solid var(--card-border);`) + etiqueta de tipo/fecha (`Nuevo` / fuente).
+   - **Titular + Media interactiva + Subtítulos (`summary_beats`):** Animados con `swipe-beat-enter`.
+   - **Píldora interactiva de mini-pregunta (`quiz`) o dato oculto (`fact`):**
+     - **Contenedor cerrado/abierto:** `background: var(--reveal-bg); border: 1px solid var(--reveal-border); border-radius: var(--radius-md); backdrop-filter: var(--blur-sm);` (hover: `var(--reveal-bg-hover)`).
+     - **Animación de respuesta revelada:** `animation: swipe-reveal-expand var(--dur-med) var(--ease-out-expo) both;`.
+     - **Estado acierto (`quiz`):** texto/icono `var(--quiz-ok)`, fondo `var(--quiz-ok-soft)`, borde `1px solid var(--quiz-ok-border)`.
+     - **Estado fallo (`quiz`):** texto/icono `var(--quiz-err)`, fondo `var(--quiz-err-soft)`, borde `1px solid var(--quiz-err-border)`.
+     - **Regla UX:** Compacta por defecto (1 línea + opciones o botón «Ver dato») y con `stopPropagation()` para que tocar la píldora no pause ni avance la tarjeta.
+   - **Bloque final «Quédate con esto»:** Borde izquierdo `3px solid var(--card-accent)`, fondo `var(--bg-glass-strong)` y `swipe-takeaway-reveal`.
+   - **Pie de fuente:** Chip clickable al medio oficial (`target="_blank" rel="noopener noreferrer"`).
+5. **Estado en pausa:** Añade `.is-paused` o `data-paused="true"` a la tarjeta para congelar fondo, ondas, partículas y barra de progreso (`animation-play-state: paused`).
 
 ---
 
-## 4. Tokens y Keyframes Disponibles en `css/tokens.css`
+## 5. Tokens y Keyframes Disponibles en `css/tokens.css`
 
-- **Colores:** `--bg-canvas`, `--bg-surface`, `--bg-elevated`, `--bg-glass`, `--bg-glass-strong`, `--text-primary`, `--text-secondary`, `--text-muted`, `--border-subtle`, `--border-default`, `--brand-gradient`, `--card-accent`, `--card-soft`, `--card-border`, `--card-glow`.
-- **Tipografía:** `--font-sans`, `--font-display`, `--font-mono`, `--text-micro` → `--text-headline`.
-- **Layout:** `--safe-top/right/bottom/left`, `--mobile-nav-total`, `--action-rail-width`, `--sidebar-width`, `--stage-width-desktop`, `--stage-height-desktop`, `--touch-target`.
-- **Keyframes listos:** `swipe-progress-fill`, `swipe-beat-enter`, `swipe-beat-exit`, `swipe-takeaway-reveal`, `swipe-hint-bounce`, `swipe-tap-feedback`, `swipe-action-pop`, `swipe-shimmer`.
+- **Colores base:** `--bg-canvas`, `--bg-surface`, `--bg-elevated`, `--bg-glass`, `--bg-glass-strong`, `--text-primary`, `--text-secondary`, `--text-muted`, `--border-subtle`, `--border-default`, `--brand-gradient`.
+- **Categoría activa:** `--card-accent`, `--card-accent-2`, `--card-soft`, `--card-border`, `--card-glow`, `--card-bg` (y `--cat-<slug>-*` para las 16 categorías + 3 alias).
+- **Mini-pregunta / Dato oculto:** `--reveal-bg`, `--reveal-bg-hover`, `--reveal-border`, `--quiz-ok`, `--quiz-ok-soft`, `--quiz-ok-border`, `--quiz-err`, `--quiz-err-soft`, `--quiz-err-border`.
+- **Tipografía y Layout:** `--font-sans`, `--font-display`, `--font-mono`, `--text-micro` → `--text-headline`, `--safe-top/right/bottom/left`, `--mobile-nav-total`, `--action-rail-width`, `--sidebar-width`, `--stage-width-desktop`, `--stage-height-desktop`, `--touch-target`.
+- **Keyframes listos:** `swipe-progress-fill`, `swipe-beat-enter`, `swipe-beat-exit`, `swipe-takeaway-reveal`, `swipe-reveal-expand`, `swipe-hint-bounce`, `swipe-tap-feedback`, `swipe-action-pop`, `swipe-shimmer`.
 
 ---
 
-## 5. Reglas Estrictas Anti-Desbordamiento y Accesibilidad
+## 6. Reglas Estrictas Anti-Desbordamiento y Accesibilidad
 
 1. **Box-sizing global obligatorio:** `*, *::before, *::after { box-sizing: border-box; }` y `html, body { margin: 0; height: 100%; overflow: hidden; }`.
 2. **Usa `100dvh` (con respaldo `100vh`):** Nunca uses solo `100vh` en móvil o Safari iOS recortará la barra inferior.
 3. **Flex/Grid seguros:** Todo contenedor hijo con texto debe llevar `min-width: 0; max-width: 100%;` y los textos largos `overflow-wrap: break-word; word-break: normal;`.
-4. **Límite de líneas en tarjeta:** Evita que una tarjeta supere la altura del viewport. Si un texto o el bloque «Quédate con esto» es largo en 360×640px, aplica `line-clamp` o permite scroll interno discreto solo en el bloque de texto, nunca desbordando los controles fijos.
-5. **Sin scroll horizontal jamás:** Verifica `document.documentElement.scrollWidth <= window.innerWidth` en `360px`, `390px`, `430px`, `1024px` y `1440px`.
-6. **Contraste y foco accesible:** Mantén texto principal en `--text-primary` (`#F8FAFC`) y `:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }`.
-7. **Movimiento reducido:** `css/tokens.css` ya detiene las animaciones de fondo bajo `@media (prefers-reduced-motion: reduce)`; respeta esa media query en transiciones JS de subtítulos.
-8. **Vistas secundarias (Algoritmo, Guardados, Cuenta):** Deben usar un contenedor scrolleable propio con `padding-bottom: calc(var(--mobile-nav-total) + 24px)` en móvil y `max-width: 720px; margin: 0 auto;` centrado en el área principal en ordenador.
+4. **Límite de altura con píldora `reveal` abierta:** En pantallas compactas (`360×640px` y `1280×720px`), al expandirse la respuesta de una mini-pregunta o dato oculto, mantén la píldora concisa (máx. 2–3 líneas) y nunca dejes que empuje el bloque «Quédate con esto» o el pie de fuente bajo la barra inferior.
+5. **Sin scroll horizontal jamás:** Verifica `document.documentElement.scrollWidth <= window.innerWidth` en `360px`, `390px`, `430px`, `1024px`, `1280px` y `1440px`.
+6. **Contraste y foco accesible:** Todos los acentos de las 16 categorías y `--quiz-ok` / `--quiz-err` cumplen contraste WCAG AA/AAA sobre fondo oscuro (`#07090F` / `#0D111C`). Mantén `:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }`.
+7. **Movimiento reducido:** `css/tokens.css` detiene las animaciones de fondo bajo `@media (prefers-reduced-motion: reduce)`; respeta esa media query en transiciones JS.
+8. **Selector de 16 temas en «Algoritmo»:** Usa una cuadrícula fluida (`grid-template-columns: repeat(auto-fill, minmax(145px, 1fr))` o lista compacta de sliders con `min-width: 0`) dentro de un contenedor scrolleable con `padding-bottom: calc(var(--mobile-nav-total) + 24px)` en móvil para que las 16 categorías se naveguen sin apretar controles.

@@ -3,518 +3,765 @@
   "count": 10,
   "items": [
     {
-      "id": "xataka-crisis-suministro-memoria-dram",
-      "canonical_url": "https://www.xataka.com/componentes/gran-crisis-suministro-nuestro-tiempo-no-petroleo-memoria-dram-horizonte-no-alentador",
-      "title_hash": "8d555ef64a7862b29fca54c7c335b375",
-      "category": "tecnologia",
-      "category_label": "Tecnología",
-      "headline": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+      "id": "ia-medgemma-2-salud-abierta",
+      "canonical_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
+      "title_hash": "3229d5683d123aba8517cdd4135ff630",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google lanza MedGemma 2, su modelo abierto más capaz para IA médica",
       "summary_beats": [
-        "La fabricación prioritaria de memoria HBM para servidores de inteligencia artificial ha desencadenado una escasez global de memoria DRAM.",
-        "Alrededor del 90% de la producción mundial se concentra en tres fabricantes: Samsung, SK Hynix y Micron.",
-        "Al redirigir obleas hacia chips más rentables para centros de datos, sube el precio de la RAM para móviles y ordenadores.",
-        "El cuello de botella muestra hasta qué punto la infraestructura física de semiconductores marca el ritmo real del sector tecnológico."
+        "Google Research presentó MedGemma 2, basado en la arquitectura abierta Gemma 4 y especializado en aplicaciones sanitarias.",
+        "Integra uso nativo de herramientas clínicas y fundamentación en evidencia médica para reducir respuestas imprecisas.",
+        "Se ofrece en varios tamaños para ejecutarse en servidores hospitalarios o en equipos locales preservando privacidad.",
+        "Su distribución abierta acelera herramientas de documentación, triaje y apoyo clínico sin depender de sistemas cerrados."
       ],
-      "takeaway": "Quédate con esto: la memoria se ha convertido en el recurso estratégico silencioso que explica la subida de precios en dispositivos.",
-      "source_name": "Xataka",
-      "source_url": "https://www.xataka.com/componentes/gran-crisis-suministro-nuestro-tiempo-no-petroleo-memoria-dram-horizonte-no-alentador",
-      "published_at": "2026-04-20",
+      "takeaway": "Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil en entornos sensibles sin sacar los datos de casa.",
+      "voice_script": "Google lanza MedGemma dos, su modelo abierto más capaz para inteligencia artificial médica. Basado en Gemma cuatro, incorpora herramientas clínicas nativas y tamaños compactos que pueden ejecutarse de forma privada dentro de hospitales. Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil protegiendo datos sensibles.",
+      "source_name": "Google Research Blog",
+      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+      "published_at": "2026-12-03",
       "tags": [
-        "semiconductores",
-        "dram",
-        "hardware",
-        "tecnologia"
+        "medgemma",
+        "gemma",
+        "salud-digital",
+        "ia"
       ],
-      "image_query": "computer memory chip wafer",
-      "image_alt": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
+      "image_url": "/api/image/ia-medgemma-2-salud-abierta",
+      "image_prompt": "Holographic translucent medical caduceus and glowing neural microchip hovering above sleek dark obsidian glass, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 36,
+          "label": "Base Gemma 4",
+          "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Tool-calling médico",
+          "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
+        },
+        {
+          "x": 74,
+          "y": 68,
+          "label": "Despliegue privado",
+          "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Sobre qué familia abierta de Google se construye MedGemma 2?",
+        "options": [
+          "Gemma 4",
+          "Imagen 2"
+        ],
+        "correct_index": 0,
+        "answer": "MedGemma 2 se apoya en la familia abierta Gemma 4 con capacidades médicas especializadas."
+      },
+      "image": {
+        "url": "/api/image/ia-medgemma-2-salud-abierta",
+        "thumb_url": "/api/image/ia-medgemma-2-salud-abierta",
+        "alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 36,
+            "label": "Base Gemma 4",
+            "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Tool-calling médico",
+            "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
+          },
+          {
+            "x": 74,
+            "y": 68,
+            "label": "Despliegue privado",
+            "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "spotify-wrapped-2026-identidad-sonora",
+      "canonical_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience",
+      "title_hash": "742c3e7a79ee45bc1c05cc62fc3a7c1d",
+      "kind": "news",
+      "category": "musica",
+      "category_label": "Música",
+      "headline": "Spotify Wrapped 2026 convierte tu historial en espejo cultural",
+      "summary_beats": [
+        "Spotify lanzó el 2 de diciembre de 2026 su edición anual de Wrapped para usuarios gratuitos y de pago, renovando sus tarjetas de identidad sonora.",
+        "Más allá de enumerar canciones y minutos escuchados, la plataforma traduce patrones de reproducción en relatos visuales listos para compartir.",
+        "El fenómeno demuestra cómo los datos privados de escucha se han transformado en un lenguaje social que resume estados de ánimo y etapas vitales.",
+        "A la vez, cada resumen recuerda cuánto influyen los algoritmos de recomendación en el mapa musical que creemos haber elegido en solitario."
+      ],
+      "takeaway": "Quédate con esto: nuestros datos de escucha ya no solo miden consumo musical; funcionan como un diario emocional y social de todo el año.",
+      "voice_script": "Cada diciembre ocurre el mismo ritual global: Spotify lanzó Wrapped 2026 el 2 de diciembre y millones de personas compartieron su mapa sonoro del año. Más que un simple ranking de minutos y artistas favoritos, estas tarjetas interactivas convierten un hábito íntimo en identidad social. Nos ayudan a recordar qué banda sonora acompañó cada mes, aunque también invitan a preguntarnos cuánto elegimos nosotros y cuánto nos guió el algoritmo.",
+      "source_name": "Spotify Newsroom",
+      "source_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/",
+      "published_at": "2026-12-02",
+      "tags": [
+        "musica",
+        "streaming",
+        "spotify",
+        "datos"
+      ],
+      "image_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+      "image_prompt": "Sleek over-ear studio headphones suspended mid-air emitting crystalline geometric audio prisms and glowing waveform spectrum arcs in deep dark space, reflective glass surfaces, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and neon magenta rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Escucha privada",
+        "after_label": "Ritual Wrapped",
+        "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
+        "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué hace tan viral a Wrapped cada diciembre",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Combina validación identitaria (mostrar tu gusto único) con sincronía social: millones reciben su resumen el mismo día."
+      },
+      "image": {
+        "url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+        "thumb_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+        "alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Escucha privada",
+          "after_label": "Ritual Wrapped",
+          "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
+          "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "mit-codigo-neuronal-comun-21-idiomas",
+      "canonical_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
+      "title_hash": "d388b34cdd6eb6c2f5253eab37a2b9d1",
+      "kind": "news",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "headline": "El MIT halla un código cerebral común tras 21 idiomas distintos",
+      "summary_beats": [
+        "Un estudio del MIT publicado en Nature Neuroscience analizó la actividad cerebral de hablantes de 21 lenguas muy diversas con ayuda de modelos multilingües de IA.",
+        "Aunque idiomas como el vietnamita tonal o el ruso de orden flexible parecen mundos aparte, todos activaron un mismo mecanismo computacional en el hemisferio izquierdo.",
+        "La red del lenguaje del cerebro no usa «programas» separados para cada lengua, sino un código neuronal compartido capaz de adaptarse a cualquier gramática.",
+        "El descubrimiento refuerza la idea de que bajo la enorme diversidad lingüística humana late una arquitectura cerebral sorprendentemente universal."
+      ],
+      "takeaway": "Quédate con esto: da igual lo exótico que parezca un idioma extranjero, tu cerebro ya trae de fábrica el código neuronal común para procesarlo.",
+      "voice_script": "Un estudio del MIT en Nature Neuroscience respondió una gran pregunta sobre los idiomas. Al analizar escáneres cerebrales en 21 lenguas tan distintas como el vietnamita tonal o el ruso, hallaron que el hemisferio izquierdo usa el mismo código neuronal común para todas. No tenemos un programa separado para cada lengua, sino una arquitectura universal que se adapta a cualquier gramática. Aprender otro idioma activa un circuito que ya compartimos.",
+      "source_name": "MIT News",
+      "source_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
+      "published_at": "2026-11-23",
+      "tags": [
+        "idiomas",
+        "neurociencia",
+        "mit",
+        "cerebro"
+      ],
+      "image_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+      "image_prompt": "A luminous crystal prism floating in dark space where twenty-one slender colored light threads converge into one unified glowing neural lattice inside a sleek glass sphere, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky azure teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 26,
+          "y": 40,
+          "label": "21 lenguas distintas",
+          "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
+        },
+        {
+          "x": 54,
+          "y": 50,
+          "label": "Hemisferio izquierdo",
+          "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
+        },
+        {
+          "x": 76,
+          "y": 64,
+          "label": "Puente con IA",
+          "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántos idiomas comparó el equipo del MIT en su estudio cerebral?",
+        "options": [
+          "21 idiomas diversos",
+          "5 idiomas europeos"
+        ],
+        "correct_index": 0,
+        "answer": "Analizaron 21 idiomas de familias muy variadas, demostrando que la convergencia neuronal supera las fronteras culturales."
+      },
+      "image": {
+        "url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+        "thumb_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+        "alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 26,
+            "y": 40,
+            "label": "21 lenguas distintas",
+            "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
+          },
+          {
+            "x": 54,
+            "y": 50,
+            "label": "Hemisferio izquierdo",
+            "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
+          },
+          {
+            "x": 76,
+            "y": 64,
+            "label": "Puente con IA",
+            "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "deporte-ejercicio-alta-intensidad-huesos",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
+      "title_hash": "2c7f79ff8143e46f81db7e19051d96ed",
+      "kind": "news",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "Por qué tus huesos necesitan estímulos más intensos que solo caminar",
+      "summary_beats": [
+        "Un metaanálisis de la Universidad Semmelweis evaluó cómo distintos tipos de ejercicio activan los marcadores de formación ósea.",
+        "Caminar de forma suave o levantar cargas ligeras ayuda a la salud general, pero puede quedarse corto para estimular el hueso.",
+        "Los movimientos dinámicos, de impacto controlado o mayor intensidad generan la señal mecánica necesaria para renovar tejido óseo.",
+        "Incluir progresivamente ejercicios de fuerza intensa o saltos suaves protege frente a la pérdida ósea y la osteoporosis."
+      ],
+      "takeaway": "Quédate con esto: además de caminar, añade estímulos de fuerza o impacto controlado cada semana para fortalecer tus huesos.",
+      "voice_script": "Por qué tus huesos necesitan estímulos más intensos que solo caminar. Un metaanálisis de la Universidad Semmelweis revela que el tejido óseo responde mejor a movimientos dinámicos y de mayor intensidad que al paseo suave para prevenir la osteoporosis. Quédate con esto: combina tus caminatas con fuerza o impacto controlado cada semana.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
+      "published_at": "2026-11-11",
+      "tags": [
+        "huesos",
+        "entrenamiento",
+        "fuerza",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+      "image_prompt": "Stylized luminous biomechanical runner mid-stride with subtle glowing trabecular bone lattice energy rings on dark studio floor, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 32,
+          "y": 42,
+          "label": "Señal mecánica",
+          "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
+        },
+        {
+          "x": 66,
+          "y": 58,
+          "label": "Prevención activa",
+          "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber qué institución realizó este metaanálisis",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El estudio fue dirigido por investigadores de la Universidad Semmelweis analizando biomarcadores de remodelación ósea."
+      },
+      "image": {
+        "url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+        "thumb_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+        "alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 32,
+            "y": 42,
+            "label": "Señal mecánica",
+            "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
+          },
+          {
+            "x": 66,
+            "y": 58,
+            "label": "Prevención activa",
+            "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "salud-nih-depresion-hipocampo-memoria",
+      "canonical_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "title_hash": "3bb1cf8f74309802c97253a1b9fd7c7e",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+      "summary_beats": [
+        "Una investigación financiada por los NIH examinó el hipocampo, región cerebral clave para la memoria y el aprendizaje.",
+        "En personas con historial de depresión se halló menor creación de neuronas nuevas y cambios en genes ligados al estrés.",
+        "Esas alteraciones afectan la conectividad entre células, explicando olvidos y menor resiliencia durante episodios depresivos.",
+        "Identificar estas rutas biológicas acerca tratamientos futuros más dirigidos a proteger la función cognitiva."
+      ],
+      "takeaway": "Quédate con esto: cuidar la salud mental protege directamente la memoria, la atención y la plasticidad cerebral.",
+      "voice_script": "Los Institutos Nacionales de Salud hallaron cómo la depresión altera el centro de la memoria cerebral. El análisis del hipocampo detectó menos neuronas nuevas y cambios en genes ligados al estrés, explicando fallos de memoria y menor resiliencia. Quédate con esto: cuidar la salud mental protege directamente tu memoria y tu cerebro.",
+      "source_name": "NIH News in Health",
+      "source_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "published_at": "2026-11-01",
+      "tags": [
+        "salud-mental",
+        "hipocampo",
+        "cerebro",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+      "image_prompt": "Sculptural translucent glass human brain highlighting a glowing emerald and cyan hippocampus region with delicate synaptic light pathways, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 48,
+          "y": 48,
+          "label": "Hipocampo",
+          "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
+        },
+        {
+          "x": 28,
+          "y": 60,
+          "label": "Neurogénesis",
+          "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
+        },
+        {
+          "x": 72,
+          "y": 38,
+          "label": "Genes de estrés",
+          "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para recordar qué función clave cumple el hipocampo",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El hipocampo es la estructura central donde el cerebro transforma experiencias recientes en memoria a largo plazo."
+      },
+      "image": {
+        "url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+        "thumb_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+        "alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 48,
+            "y": 48,
+            "label": "Hipocampo",
+            "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
+          },
+          {
+            "x": 28,
+            "y": 60,
+            "label": "Neurogénesis",
+            "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
+          },
+          {
+            "x": 72,
+            "y": 38,
+            "label": "Genes de estrés",
+            "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "economia-fmi-perspectivas-globales-2026",
+      "canonical_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
+      "title_hash": "83dad7271a3c7a5174f87eb2ef9f178d",
+      "kind": "news",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "El FMI prevé crecimiento global del 3,1% en 2026 bajo presión energética",
+      "summary_beats": [
+        "El informe de Perspectivas de la Economía Mundial del FMI estima que el crecimiento global se modera al 3,1% en 2026.",
+        "La economía aguanta mejor de lo temido, pero afronta fricciones geopolíticas y repuntes en los precios de la energía.",
+        "Con una inflación global prevista en el 4,7%, el organismo pide a los bancos centrales prudencia basada en datos.",
+        "Para familias y empresas, el mensaje apunta a mantener margen de liquidez y evitar sobreendeudamiento ante volatilidad."
+      ],
+      "takeaway": "Quédate con esto: en un entorno global de crecimiento moderado e inflación viva, un fondo de emergencia da tranquilidad real.",
+      "voice_script": "El Fondo Monetario Internacional prevé un crecimiento mundial del tres coma uno por ciento en dos mil veintiséis bajo presión energética. Con inflación global estimada en el cuatro coma siete por ciento, recomienda cautela monetaria y disciplina financiera. Quédate con esto: en entornos volátiles, mantener un fondo de emergencia aporta tranquilidad real.",
+      "source_name": "International Monetary Fund (IMF)",
+      "source_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
+      "published_at": "2026-10-13",
+      "tags": [
+        "fmi",
+        "macroeconomia",
+        "crecimiento",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-fmi-perspectivas-globales-2026",
+      "image_prompt": "Glowing translucent dark glass Earth globe wrapped in delicate golden and mint-green economic trade arcs and orbital data rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver la inflación global estimada por el FMI",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El informe de Perspectivas del FMI situó la inflación global de referencia en el 4,7% antes de moderarse."
+      },
+      "image": {
+        "url": "/api/image/economia-fmi-perspectivas-globales-2026",
+        "thumb_url": "/api/image/economia-fmi-perspectivas-globales-2026",
+        "alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "geografia-fosa-marianas-abismo-challenger",
+      "canonical_url": "https://www.britannica.com/place/Mariana-Trench",
+      "title_hash": "22ce63f059d310448dba0705218ddd14",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "La Fosa de las Marianas supera en más de 2 km la altura del Everest",
+      "summary_beats": [
+        "Situada en el Pacífico occidental, la Fosa de las Marianas es la trinchera oceánica más profunda conocida en la Tierra.",
+        "Se extiende a lo largo de más de 2.500 kilómetros y alberga el Abismo Challenger, a unos 10.935 metros bajo el mar.",
+        "Se formó por subducción, donde la placa del Pacífico se hunde lentamente bajo la placa de las Marianas.",
+        "Pese a la oscuridad total y presiones aplastantes, alberga microorganismos y fauna extrema adaptada al abismo."
+      ],
+      "takeaway": "Quédate con esto: el relieve oculto bajo el océano es todavía más extremo que las cordilleras más altas en tierra firme.",
+      "voice_script": "La Fosa de las Marianas supera en más de dos kilómetros la altura del Everest. Con casi once mil metros de profundidad en el Abismo Challenger, nace del choque entre placas tectónicas en el Pacífico y alberga vida adaptada a una presión extrema. Quédate con esto: el relieve oculto bajo el océano es aún más extremo que las grandes montañas.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/place/Mariana-Trench",
+      "published_at": "2026-09-10",
+      "tags": [
+        "oceanos",
+        "pacifico",
+        "tectonica",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+      "image_prompt": "Cross-section artistic view of a deep glowing abyssal ocean trench plunging far into dark sapphire waters with subtle bioluminescent specks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and ocean turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Monte Everest",
+        "after_label": "Abismo Challenger",
+        "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
+        "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cómo se llama el punto más profundo de la Fosa de las Marianas?",
+        "options": [
+          "Abismo Challenger",
+          "Dorsal Mesoatlántica"
+        ],
+        "correct_index": 0,
+        "answer": "El Abismo Challenger alcanza cerca de 10.935 metros de profundidad en el Pacífico occidental."
+      },
+      "image": {
+        "url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+        "thumb_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+        "alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Monte Everest",
+          "after_label": "Abismo Challenger",
+          "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
+          "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "deporte-maraton-fisiologia-42-kilometros",
+      "canonical_url": "https://www.britannica.com/sports/marathon",
+      "title_hash": "11eb1f3b2af712a74bd43fda0eb1e565",
+      "kind": "evergreen",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "Por qué el maratón mide exactamente 42,195 km y pone al límite tu energía",
+      "summary_beats": [
+        "El maratón moderno nació en los Juegos Olímpicos de Atenas 1896 inspirado en el mensajero griego de la batalla de Maratón.",
+        "Su distancia oficial de 42.195 metros se estandarizó décadas después y hoy reúne millones de corredores en seis grandes capitales.",
+        "Fisiológicamente exige un delicado equilibrio entre metabolismo aeróbico y las reservas limitadas de glucógeno muscular.",
+        "Cuando el glucógeno se agota cerca del kilómetro 30 aparece el famoso 'muro', evitable con ritmo sensato e hidratación."
+      ],
+      "takeaway": "Quédate con esto: en resistencia larga gana quien gestiona su energía y ritmo desde el primer kilómetro, no quien sale más rápido.",
+      "voice_script": "Por qué el maratón mide exactamente cuarenta y dos kilómetros con ciento noventa y cinco metros y lleva al límite tu energía. Nacido en los Juegos de mil ochocientos noventa y seis, exige dosificar el glucógeno muscular para no chocar contra el muro del kilómetro treinta. Quédate con esto: en resistencia gana quien gestiona mejor su ritmo desde el inicio.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/sports/marathon",
+      "published_at": "2026-08-25",
+      "tags": [
+        "maraton",
+        "resistencia",
+        "fisiologia",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+      "image_prompt": "Dynamic minimalist marathon runner silhouette glowing with rhythmic orange and cyan stride trails along a sleek night city avenue, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué año se disputó el primer maratón de los Juegos Olímpicos modernos?",
+        "options": [
+          "1896 en Atenas",
+          "1924 en París"
+        ],
+        "correct_index": 0,
+        "answer": "El maratón se incorporó en el renacimiento de los Juegos Olímpicos modernos en Atenas 1896."
+      },
+      "image": {
+        "url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+        "thumb_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+        "alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "historia-piedra-rosetta-jeroglificos",
+      "canonical_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "title_hash": "efd24daa80d416091d9a409b949db26d",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto",
+      "summary_beats": [
+        "Durante siglos, los jeroglíficos egipcios fueron un código indescifrable que mantenía muda a una civilización milenaria.",
+        "La Piedra de Rosetta conservó el mismo decreto oficial grabado en tres escrituras: jeroglífica, demótica y griego antiguo.",
+        "Al poder leer el griego y comparar nombres reales repetidos, los estudiosos descifraron el sistema fonético y simbólico.",
+        "Una sola estela trilingüe abrió el acceso directo a tres mil años de historia, ciencia, leyes y literatura egipcia."
+      ],
+      "takeaway": "Quédate con esto: encontrar un punto de referencia compartido puede desbloquear problemas que parecían imposibles durante siglos.",
+      "voice_script": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto. Esta estela conservó un mismo decreto grabado en jeroglíficos, demótico y griego antiguo, ofreciendo la clave comparativa que permitió descifrar miles de años de historia egipcia. Quédate con esto: un punto de referencia compartido puede desbloquear problemas que parecían imposibles.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "published_at": "2026-08-18",
+      "tags": [
+        "egipto",
+        "arqueologia",
+        "escritura",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+      "image_prompt": "Ancient dark granodiorite carved stele tablet illuminated by three subtle distinct bands of warm bronze amber and cyan light in a museum spotlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 28,
+          "label": "Franja jeroglífica",
+          "detail": "Escritura sagrada reservada a templos y monumentos reales."
+        },
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Escritura demótica",
+          "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
+        },
+        {
+          "x": 50,
+          "y": 72,
+          "label": "Griego antiguo",
+          "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántas escrituras distintas contiene la Piedra de Rosetta?",
+        "options": [
+          "Tres: jeroglífica, demótica y griega",
+          "Dos: jeroglífica y latín clásico"
+        ],
+        "correct_index": 0,
+        "answer": "El decreto aparece en tres escrituras distintas, siendo el griego antiguo la clave inicial para descifrarlo."
+      },
+      "image": {
+        "url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "thumb_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 28,
+            "label": "Franja jeroglífica",
+            "detail": "Escritura sagrada reservada a templos y monumentos reales."
+          },
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Escritura demótica",
+            "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
+          },
+          {
+            "x": 50,
+            "y": 72,
+            "label": "Griego antiguo",
+            "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "geografia-cinturon-de-fuego-pacifico",
+      "canonical_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "title_hash": "c29287b2b55485b445c3aec0db272510",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos",
+      "summary_beats": [
+        "El Cinturón de Fuego forma un gigantesco arco en herradura alrededor de la cuenca del océano Pacífico.",
+        "Allí convergen múltiples placas tectónicas que chocan, se deslizan o se hunden bajo la corteza oceánica.",
+        "Esa fricción constante origina la gran mayoría de los terremotos más potentes y volcanes activos del planeta.",
+        "Estudiar sus zonas de subducción permite mejorar sistemas de alerta temprana de tsunamis en costas de todo el Pacífico."
+      ],
+      "takeaway": "Quédate con esto: los mapas de placas tectónicas explican por qué los grandes terremotos y volcanes se agrupan en bordes concretos.",
+      "voice_script": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos de la Tierra. Este arco gigante bordea el océano Pacífico donde chocan y se hunden varias placas tectónicas, generando la mayor actividad sísmica del planeta. Quédate con esto: conocer los bordes tectónicos permite diseñar alertas tempranas que salvan vidas.",
+      "source_name": "NOAA Ocean Exploration",
+      "source_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "published_at": "2026-08-05",
+      "tags": [
+        "volcanes",
+        "terremotos",
+        "pacifico",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+      "image_prompt": "Dark orbital relief view of the Pacific Ocean rim glowing with a delicate turquoise tectonic plate horseshoe and warm amber volcanic hotspots, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+      "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 28,
           "y": 42,
-          "label": "Prioridad HBM",
-          "detail": "Las fábricas desvían capacidad hacia memoria de alto ancho de banda para IA."
+          "label": "Arco asiático",
+          "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
         },
         {
-          "x": 56,
-          "y": 54,
-          "label": "90% en 3 firmas",
-          "detail": "Samsung, SK Hynix y Micron concentran casi toda la oferta mundial."
+          "x": 74,
+          "y": 56,
+          "label": "Cordillera andina",
+          "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
         },
         {
-          "x": 76,
-          "y": 38,
-          "label": "Efecto en precios",
-          "detail": "La menor oferta de DRAM encarece ordenadores y smartphones de consumo."
+          "x": 50,
+          "y": 26,
+          "label": "Trincheras oceánicas",
+          "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
         }
       ],
       "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer la forma exacta del Cinturón de Fuego",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Más que un círculo cerrado, dibuja una gran herradura tectónica que bordea casi todo el océano Pacífico."
+      },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg/960px-Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg/330px-Aurora_2ch_mixer_board_arrived_%282009-07-28_11.20.55_by_c-g.%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "La memoria DRAM vive una crisis de suministro por el auge de la IA",
-        "credit": "c-g. · CC BY 2.0 (Wikimedia Commons)",
-        "license": "CC BY 2.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Aurora_2ch_mixer_board_arrived_(2009-07-28_11.20.55_by_c-g.).jpg",
+        "url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "thumb_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
             "x": 28,
             "y": 42,
-            "label": "Prioridad HBM",
-            "detail": "Las fábricas desvían capacidad hacia memoria de alto ancho de banda para IA."
+            "label": "Arco asiático",
+            "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
           },
           {
-            "x": 56,
-            "y": 54,
-            "label": "90% en 3 firmas",
-            "detail": "Samsung, SK Hynix y Micron concentran casi toda la oferta mundial."
+            "x": 74,
+            "y": 56,
+            "label": "Cordillera andina",
+            "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
           },
           {
-            "x": 76,
-            "y": 38,
-            "label": "Efecto en precios",
-            "detail": "La menor oferta de DRAM encarece ordenadores y smartphones de consumo."
+            "x": 50,
+            "y": 26,
+            "label": "Trincheras oceánicas",
+            "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "cal-newport-gestion-tiempo-redes-sociales",
-      "canonical_url": "https://calnewport.com/what-do-social-media-companies-fear-time-management",
-      "title_hash": "5a30ac9f80f44619b5e2293b9ed4c721",
-      "category": "habitos",
-      "category_label": "Hábitos",
-      "headline": "Planificar tu día reduce de forma natural el tiempo en redes sociales",
-      "summary_beats": [
-        "Cal Newport analiza un estudio publicado en Frontiers in Psychology sobre la relación entre gestión del tiempo y uso de redes.",
-        "Solemos pensar que las redes arruinan nuestra agenda, pero los datos sugieren también el camino inverso.",
-        "Cuando estructures con claridad tus bloques de trabajo y ocio, queda menos espacio vacío que las apps llenan por inercia.",
-        "En vez de depender solo de bloqueadores, diseñar un horario atractivo reduce la tentación de deslizar sin rumbo."
-      ],
-      "takeaway": "Quédate con esto: decide la noche anterior qué harás en tus bloques libres para no regalar tu atención a la inercia del móvil.",
-      "source_name": "Cal Newport — Study Hacks",
-      "source_url": "https://calnewport.com/what-do-social-media-companies-fear-time-management/",
-      "published_at": "2026-03-02",
-      "tags": [
-        "gestion-tiempo",
-        "redes-sociales",
-        "atencion",
-        "habitos"
-      ],
-      "image_query": "smartphone coffee notebook desk",
-      "image_alt": "Agenda abierta junto a un café y un teléfono móvil sobre un escritorio ordenado",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 34,
-          "y": 48,
-          "label": "Agenda con intención",
-          "detail": "Asignar bloques claros evita huecos ambiguos donde entra el scroll automático."
-        },
-        {
-          "x": 68,
-          "y": 54,
-          "label": "Menos dependencia",
-          "detail": "Una mejor planificación personal reduce de forma orgánica el tiempo en redes."
-        }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg/960px-Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg/330px-Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Agenda abierta junto a un café y un teléfono móvil sobre un escritorio ordenado",
-        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
-        "license": "CC BY 2.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Coffee_and_workspace_setup_on_a_desk_during_a_productive_morning_session.jpg",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 34,
-            "y": 48,
-            "label": "Agenda con intención",
-            "detail": "Asignar bloques claros evita huecos ambiguos donde entra el scroll automático."
-          },
-          {
-            "x": 68,
-            "y": 54,
-            "label": "Menos dependencia",
-            "detail": "Una mejor planificación personal reduce de forma orgánica el tiempo en redes."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "xataka-baterias-almacenamiento-minimo-historico",
-      "canonical_url": "https://www.xataka.com/energia/ultima-pieza-puzzle-renovable-ya-encaja-precio-baterias-almacenamiento-ha-llegado-a-su-minimo",
-      "title_hash": "03705e9ba83ff4cea1033dc28b1f7a37",
-      "category": "tecnologia",
-      "category_label": "Tecnología",
-      "headline": "Las baterías de red tocan mínimo histórico y destraban las renovables",
-      "summary_beats": [
-        "El coste del almacenamiento eléctrico con baterías cayó un 27% interanual hasta los 78 dólares por MWh según datos de BloombergNEF.",
-        "Este desplome derriba el gran obstáculo económico de la energía solar y eólica: guardar electricidad cuando sobra para usarla de noche.",
-        "Con baterías más baratas, las redes eléctricas pueden estabilizar precios y reducir el desperdicio en horas de máxima generación.",
-        "Al mismo tiempo, el auge acelera la carrera industrial y geopolítica por asegurar cadenas de suministro de materiales críticos."
-      ],
-      "takeaway": "Quédate con esto: el abaratamiento de las baterías convierte a las renovables en una fuente gestionable a gran escala.",
-      "source_name": "Xataka",
-      "source_url": "https://www.xataka.com/energia/ultima-pieza-puzzle-renovable-ya-encaja-precio-baterias-almacenamiento-ha-llegado-a-su-minimo",
-      "published_at": "2026-02-20",
-      "tags": [
-        "baterias",
-        "energia",
-        "renovables",
-        "tecnologia"
-      ],
-      "image_query": "solar panels battery grid",
-      "image_alt": "Las baterías de red tocan mínimo histórico y destraban las renovables",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Antes",
-        "after_label": "2026",
-        "before_note": "Almacenar excedente solar y eólico encarecía la red eléctrica",
-        "after_note": "El coste cae un 27% interanual hasta 78 dólares por MWh"
-      },
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp/960px-Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp/330px-Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Las baterías de red tocan mínimo histórico y destraban las renovables",
-        "credit": "Wikideas1 · CC0 (Wikimedia Commons)",
-        "license": "CC0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Solar_landfill_with_Tesla_Megapacks_with_solar_canopies_3.webp",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Antes",
-          "after_label": "2026",
-          "before_note": "Almacenar excedente solar y eólico encarecía la red eléctrica",
-          "after_note": "El coste cae un 27% interanual hasta 78 dólares por MWh"
-        }
-      },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "learning-scientists-espaciado-real-estudio",
-      "canonical_url": "https://www.learningscientists.org/blog/2026/2/12-are-you-sure-youre-spacing",
-      "title_hash": "8e06ed5344c9f44e5db91c2da21c5c40",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "Crees que espacias tu estudio, pero quizá solo haces mini-atracones",
-      "summary_beats": [
-        "The Learning Scientists revisa un estudio de 2026 que contrasta lo que los universitarios dicen hacer con cómo repasan de verdad.",
-        "Muchos estudiantes creen practicar estudio espaciado solo por estudiar varios días seguidos, aunque en realidad revisen temas distintos cada día.",
-        "El verdadero efecto espaciado ocurre cuando vuelves al mismo contenido tras dejar pasar días y permitiendo un ligero olvido.",
-        "Distribuir repasos breves del mismo bloque mejora el rendimiento académico y refuerza la autorregulación sin estudiar más horas."
-      ],
-      "takeaway": "Quédate con esto: programa dos o tres repasos cortos del mismo tema en días separados en vez de verlo una sola vez de golpe.",
-      "source_name": "The Learning Scientists",
-      "source_url": "https://www.learningscientists.org/blog/2026/2/12-are-you-sure-youre-spacing",
-      "published_at": "2026-02-12",
-      "tags": [
-        "espaciado",
-        "memoria",
-        "planificacion",
-        "estudios"
-      ],
-      "image_query": "calendar study desk planner",
-      "image_alt": "Calendario de planificación sobre un escritorio junto a material de estudio",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Atracón",
-        "after_label": "Espaciado real",
-        "before_note": "Estudiar un tema una sola vez en bloque largo antes del examen",
-        "after_note": "Volver al mismo tema tras varios días de pausa fija el recuerdo"
-      },
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg/960px-Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg/330px-Notes_from_chemistry_lectures_at_Oxford_Female_College%2C_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_%28page_4%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Calendario de planificación sobre un escritorio junto a material de estudio",
-        "credit": "Shanklin, Amanda C · Public domain (Wikimedia Commons)",
-        "license": "Public domain",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Notes_from_chemistry_lectures_at_Oxford_Female_College,_1862-1864_-_DPLA_-_65dee97c97f4d59ce1d2464a270cd557_(page_4).jpg",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Atracón",
-          "after_label": "Espaciado real",
-          "before_note": "Estudiar un tema una sola vez en bloque largo antes del examen",
-          "after_note": "Volver al mismo tema tras varios días de pausa fija el recuerdo"
-        }
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "harvard-cafe-te-menor-riesgo-demencia",
-      "canonical_url": "https://news.harvard.edu/gazette/story/2026/02/drinking-2-3-cups-of-coffee-a-day-tied-to-lower-dementia-risk",
-      "title_hash": "d94d6f1a504780b37c6540ccbd276bae",
-      "category": "salud",
-      "category_label": "Salud",
-      "headline": "Tomar 2 a 3 tazas de café o té al día se asocia a menor riesgo de demencia",
-      "summary_beats": [
-        "Investigadores de Harvard, Mass General Brigham y el Broad Institute analizaron datos de más de 130.000 personas durante años.",
-        "El consumo moderado de dos a tres tazas diarias de café o té se asoció con menor riesgo de demencia y declive cognitivo más lento.",
-        "Los compuestos bioactivos y antioxidantes presentes en ambas bebidas podrían ayudar a proteger vasos sanguíneos y neuronas.",
-        "El beneficio se observa con consumo moderado y sin abusar de azúcares añadidos ni comprometer el descanso nocturno."
-      ],
-      "takeaway": "Quédate con esto: dos o tres tazas de café o té al día, sin exceso de azúcar y lejos de la noche, pueden ser un hábito aliado del cerebro.",
-      "source_name": "Harvard Gazette",
-      "source_url": "https://news.harvard.edu/gazette/story/2026/02/drinking-2-3-cups-of-coffee-a-day-tied-to-lower-dementia-risk/",
-      "published_at": "2026-02-09",
-      "tags": [
-        "cafe",
-        "cerebro",
-        "demencia",
-        "salud"
-      ],
-      "image_query": "coffee cup tea morning",
-      "image_alt": "Taza de café caliente sobre una mesa con luz natural de mañana",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/960px-A_small_cup_of_coffee.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/330px-A_small_cup_of_coffee.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Taza de café caliente sobre una mesa con luz natural de mañana",
-        "credit": "Julius Schorzman · CC BY-SA 2.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 2.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "ness-labs-matriz-devocion-friccion",
-      "canonical_url": "https://nesslabs.com/discipline-is-overrated-the-devotion-friction-matrix",
-      "title_hash": "a21c78cf594d91fb7f798c70c5a2ee80",
-      "category": "habitos",
-      "category_label": "Hábitos",
-      "headline": "La disciplina está sobrevalorada: diseña hábitos con menos fricción",
-      "summary_beats": [
-        "Ness Labs cuestiona el consejo clásico de que sostener un hábito depende únicamente de apretar los dientes y tener más fuerza de voluntad.",
-        "Presenta la matriz Devoción-Fricción para diagnosticar por qué abandonas: falta de sentido real o demasiados obstáculos para empezar.",
-        "Reducir pasos previos —dejar listo el material o acortar la sesión mínima— funciona mucho mejor que culparse por falta de constancia.",
-        "Cuando bajas la fricción y conectas el hábito con algo que te importa, la constancia deja de sentirse como una pelea diaria."
-      ],
-      "takeaway": "Quédate con esto: si un hábito te cuesta demasiado, quita dos pasos de fricción antes de exigirte más disciplina.",
-      "source_name": "Ness Labs",
-      "source_url": "https://nesslabs.com/discipline-is-overrated-the-devotion-friction-matrix",
-      "published_at": "2026-01-08",
-      "tags": [
-        "friccion",
-        "disciplina",
-        "rutinas",
-        "habitos"
-      ],
-      "image_query": "minimalist wooden desk workspace",
-      "image_alt": "Escritorio de madera despejado y minimalista preparado para empezar a trabajar",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Fuerza bruta",
-        "after_label": "Baja fricción",
-        "before_note": "Depender de la voluntad frente a tareas difíciles de iniciar",
-        "after_note": "Simplificar el arranque y apoyarse en interés genuino sostiene el hábito"
-      },
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Top_Workspace_Office.jpg/960px-Top_Workspace_Office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Top_Workspace_Office.jpg/330px-Top_Workspace_Office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Escritorio de madera despejado y minimalista preparado para empezar a trabajar",
-        "credit": "Kristin Hardwick · CC0 (Wikimedia Commons)",
-        "license": "CC0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Top_Workspace_Office.jpg",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Fuerza bruta",
-          "after_label": "Baja fricción",
-          "before_note": "Depender de la voluntad frente a tareas difíciles de iniciar",
-          "after_note": "Simplificar el arranque y apoyarse en interés genuino sostiene el hábito"
-        }
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "google-gemini-3-deep-think",
-      "canonical_url": "https://blog.google/technology/ai/gemini-3",
-      "title_hash": "b8102e6245d775672b1a898060fb902e",
-      "category": "ia",
-      "category_label": "IA",
-      "headline": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
-      "summary_beats": [
-        "Google presentó Gemini 3 como su nueva familia insignia multimodal y agéntica basada en una arquitectura dispersa Mixture-of-Experts.",
-        "Incorpora el modo Deep Think para descomponer paso a paso problemas complejos de ciencia, ingeniería y matemáticas.",
-        "Su API permite ajustar el nivel de pensamiento por tarea, equilibrando velocidad de respuesta y profundidad analítica.",
-        "Está diseñado para transformar indicaciones en planes ejecutables capaces de construir y probar proyectos completos."
-      ],
-      "takeaway": "Quédate con esto: ajustar cuánto tiempo piensa un modelo según la dificultad de la tarea optimiza calidad y latencia.",
-      "source_name": "Google Blog",
-      "source_url": "https://blog.google/technology/ai/gemini-3/",
-      "published_at": "2025-11-18",
-      "tags": [
-        "gemini",
-        "google-ai",
-        "razonamiento",
-        "ia"
-      ],
-      "image_query": "computer processor circuit board",
-      "image_alt": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg/960px-Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg/330px-Technomatic_Multiform_Z80_2nd_processor_circuit_board_%28top%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Gemini 3 impulsa el razonamiento profundo y los flujos con agentes",
-        "credit": "Chris Whytehead · CC BY-SA 3.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 3.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Technomatic_Multiform_Z80_2nd_processor_circuit_board_(top).jpg",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "harvard-caminar-3000-5000-pasos-alzheimer",
-      "canonical_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers",
-      "title_hash": "0b208e48286ddaded91ec3f33384fd77",
-      "category": "salud",
-      "category_label": "Salud",
-      "headline": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
-      "summary_beats": [
-        "Un estudio de Harvard y Mass General Brigham publicado en Nature Medicine siguió a 296 adultos mayores durante casi nueve años.",
-        "Quienes caminaban entre 3.000 y 5.000 pasos diarios retrasaron el deterioro cognitivo una media de tres años frente a personas sedentarias.",
-        "Alcanzar entre 5.000 y 7.500 pasos diarios se asoció con un retraso de hasta siete años y menor acumulación de proteína tau.",
-        "El hallazgo demuestra que no hace falta obsesionarse con 10.000 pasos: incluso aumentos modestos protegen el cerebro."
-      ],
-      "takeaway": "Quédate con esto: añadir una caminata corta de 20 a 30 minutos al día ya aporta una defensa real para tu salud cerebral.",
-      "source_name": "Harvard Gazette",
-      "source_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers/",
-      "published_at": "2025-11-03",
-      "tags": [
-        "ejercicio",
-        "cerebro",
-        "longevidad",
-        "salud"
-      ],
-      "image_query": "people walking forest park",
-      "image_alt": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Sedentario",
-        "after_label": "3.000–7.500 pasos",
-        "before_note": "Menos de 3.000 pasos diarios: acumulación más rápida de proteína tau",
-        "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
-      },
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Walking_reflection.jpg/960px-Walking_reflection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Walking_reflection.jpg/330px-Walking_reflection.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
-        "credit": "Tomascastelazo · CC BY-SA 4.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 4.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Walking_reflection.jpg",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Sedentario",
-          "after_label": "3.000–7.500 pasos",
-          "before_note": "Menos de 3.000 pasos diarios: acumulación más rápida de proteína tau",
-          "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
-        }
-      },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "cal-newport-great-lock-in-enfoque",
-      "canonical_url": "https://calnewport.com/the-great-lock-in-of-2025",
-      "title_hash": "db2313b36c2a088e23c0de8d1dbc87dd",
-      "category": "habitos",
-      "category_label": "Hábitos",
-      "headline": "Por qué cerrar el año enfocado supera a los propósitos de enero",
-      "summary_beats": [
-        "Cal Newport analiza la tendencia de dedicar los últimos cuatro meses del año a un bloque serio de enfoque sin distracciones.",
-        "En lugar de aplazar los cambios hasta enero, quienes se comprometen antes aprovechan la inercia real de su calendario actual.",
-        "Newport interpreta este movimiento como una reacción saludable frente a la fatiga digital y la pérdida de control ante las pantallas.",
-        "Fijar un horizonte acotado de pocas semanas reduce la fricción mental y hace más fácil proteger tiempo de trabajo profundo."
-      ],
-      "takeaway": "Quédate con esto: no esperes a una fecha simbólica; elige hoy un bloque de 30 días para proteger una sola prioridad.",
-      "source_name": "Cal Newport — Study Hacks",
-      "source_url": "https://calnewport.com/the-great-lock-in-of-2025/",
-      "published_at": "2025-09-29",
-      "tags": [
-        "enfoque",
-        "trabajo-profundo",
-        "productividad",
-        "habitos"
-      ],
-      "image_query": "person writing notebook desk",
-      "image_alt": "Por qué cerrar el año enfocado supera a los propósitos de enero",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/A_journal_writing_book.jpg/960px-A_journal_writing_book.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/A_journal_writing_book.jpg/330px-A_journal_writing_book.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Por qué cerrar el año enfocado supera a los propósitos de enero",
-        "credit": "David Schwarzenberg · CC0 (Wikimedia Commons)",
-        "license": "CC0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:A_journal_writing_book.jpg",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "ness-labs-pequenos-experimentos-habitos",
-      "canonical_url": "https://nesslabs.com/2025/05/how-to-come-up-with-tiny-experiments",
-      "title_hash": "401488793b5ec036c1e89bf2d13b5158",
-      "category": "habitos",
-      "category_label": "Hábitos",
-      "headline": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
-      "summary_beats": [
-        "Ness Labs propone sustituir los cambios radicales de rutina por pequeños experimentos acotados en el tiempo y de bajo riesgo.",
-        "En vez de prometerse un hábito para siempre, defines una acción concreta y la pruebas durante un periodo breve como hipótesis.",
-        "Este enfoque elimina la culpa si algo no funciona: cada prueba te da datos reales sobre qué encaja con tu energía y horarios.",
-        "La curiosidad mantiene la motivación mucho más estable que la autoexigencia rígida o las metas perfeccionistas."
-      ],
-      "takeaway": "Quédate con esto: convierte tu próximo hábito en una prueba de 7 días sin presión y ajusta según lo que observes.",
-      "source_name": "Ness Labs",
-      "source_url": "https://nesslabs.com/2025/05/how-to-come-up-with-tiny-experiments",
-      "published_at": "2025-05-29",
-      "tags": [
-        "experimentos",
-        "curiosidad",
-        "rutinas",
-        "habitos"
-      ],
-      "image_query": "chemistry glass flask notebook",
-      "image_alt": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Desk_with_notebook_pens_and_glasses.jpg/960px-Desk_with_notebook_pens_and_glasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Desk_with_notebook_pens_and_glasses.jpg/330px-Desk_with_notebook_pens_and_glasses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Cambia metas rígidas por pequeños experimentos para crear hábitos",
-        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
-        "license": "CC BY 2.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Desk_with_notebook_pens_and_glasses.jpg",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-18T21:58:55Z"
+      "created_at": "2026-12-20T13:15:51Z"
     }
   ]
 }

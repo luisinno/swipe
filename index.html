@@ -241,7 +241,7 @@
                 </button>
               </div>
 
-              <!-- 4 Quick Modes -->
+              <!-- 4 -> 6 Quick Modes -->
               <section class="panel-card" aria-labelledby="heading-modes">
                 <div class="panel-card__head">
                   <h2 class="panel-card__title" id="heading-modes">Modos rápidos en un toque</h2>
@@ -250,11 +250,21 @@
                 <div class="modes-grid" id="algo-modes-grid"></div>
               </section>
 
-              <!-- 6 Category Sliders (0-100) -->
+              <!-- 16 Category Sliders (0-100) -->
               <section class="panel-card" aria-labelledby="heading-sliders">
                 <div class="panel-card__head">
-                  <h2 class="panel-card__title" id="heading-sliders">Peso por tema (0–100 %)</h2>
+                  <h2 class="panel-card__title" id="heading-sliders">Peso por tema (16 temas · 0–100 %)</h2>
                   <span class="panel-card__hint">Arrastra para priorizar o silenciar</span>
+                </div>
+                <div class="slider-search-row">
+                  <input
+                    type="search"
+                    id="input-filter-categories"
+                    class="text-input text-input--compact"
+                    placeholder="Filtrar entre los 16 temas (ej. ciencia, cine, economía)…"
+                    autocomplete="off"
+                    aria-label="Filtrar categorías del algoritmo"
+                  />
                 </div>
                 <div class="sliders-list" id="algo-sliders-list"></div>
               </section>
@@ -359,6 +369,9 @@
 
               <!-- Account Status / Auth Section (Rendered dynamically) -->
               <section class="panel-card" id="account-auth-card" aria-label="Estado de cuenta"></section>
+
+              <!-- Real Robot Status Panel (/api/status -> data/status.json) -->
+              <section class="panel-card" id="account-robot-card" aria-label="Estado del robot editorial"></section>
 
               <!-- Plans Comparison (Driven by js/services/plans.js) -->
               <section class="panel-card" aria-labelledby="heading-plans">

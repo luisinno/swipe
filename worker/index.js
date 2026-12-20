@@ -1,0 +1,1495 @@
+/**
+ * Swipe v3 — Cloudflare Worker (ES Module puro, 0 dependencias npm)
+ *
+ * Funciona tanto CON Cloudflare D1 (`env.DB`) como en modo degradado elegante
+ * sin `env.DB` (leyendo `data/index.json` + `data/blocks/*.json` desde `env.ASSETS`).
+ *
+ * Endpoints:
+ *   GET  /api/feed        — Paginación real por cursor con algoritmo de 16 temas
+ *   GET  /api/image/:id   — Imagen editorial IA única (Edge cache -> D1 -> Assets -> Flux)
+ *   GET  /api/status      — Auditoría real (D1, Workers AI, imágenes, historial de crons)
+ *   POST /api/cron/run    — Disparo manual seguro (opcional `Authorization: Bearer CRON_SECRET`)
+ *   *                     — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
+ */
+
+const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const LLAMA_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+const GEMINI_FALLBACK_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash",
+];
+
+const USER_AGENT = "SwipeWorkerBot/3.0 (+https://github.com/swipe-app; RSS/Atom Reader)";
+
+const CATEGORY_LABELS = {
+  ia: "IA y tecnología",
+  ciencia: "Ciencia",
+  historia: "Historia",
+  geografia: "Geografía",
+  economia: "Economía y dinero",
+  psicologia: "Psicología",
+  salud: "Salud y hábitos",
+  deporte: "Deporte",
+  cine: "Cine",
+  musica: "Música",
+  idiomas: "Idiomas",
+  matematicas: "Matemáticas",
+  filosofia: "Filosofía",
+  productividad: "Productividad",
+  estudios: "Estudios",
+  curiosidades: "Curiosidades",
+};
+
+const LEGACY_CATEGORY_MAP = {
+  tecnologia: "ia",
+  habitos: "salud",
+  desarrollo: "psicologia",
+};
+
+const DEFAULT_WEIGHTS = {
+  ia: 85,
+  ciencia: 75,
+  historia: 65,
+  geografia: 60,
+  economia: 70,
+  psicologia: 70,
+  salud: 75,
+  deporte: 60,
+  cine: 60,
+  musica: 60,
+  idiomas: 65,
+  matematicas: 65,
+  filosofia: 60,
+  productividad: 75,
+  estudios: 75,
+  curiosidades: 70,
+};
+
+const TRACKING_PARAMS = new Set([
+  "fbclid", "gclid", "dclid", "gbraid", "wbraid", "msclkid",
+  "mc_cid", "mc_eid", "igshid", "ref", "ref_src", "ref_url",
+  "si", "s", "ocid", "ncid", "cmpid", "rss", "source", "spm", "yclid",
+]);
+
+const D1_INIT_STATEMENTS = [
+  `CREATE TABLE IF NOT EXISTS articles (
+    id TEXT PRIMARY KEY,
+    canonical_url TEXT UNIQUE NOT NULL,
+    title_hash TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'news',
+    category TEXT NOT NULL,
+    category_label TEXT NOT NULL,
+    headline TEXT NOT NULL,
+    summary_beats TEXT NOT NULL,
+    takeaway TEXT NOT NULL,
+    voice_script TEXT NOT NULL,
+    source_name TEXT NOT NULL,
+    source_url TEXT NOT NULL,
+    published_at TEXT NOT NULL,
+    tags TEXT NOT NULL DEFAULT '[]',
+    image_url TEXT,
+    image_prompt TEXT,
+    image_alt TEXT,
+    image_status TEXT NOT NULL DEFAULT 'pending',
+    interaction_type TEXT NOT NULL DEFAULT 'parallax',
+    hotspots TEXT DEFAULT '[]',
+    compare_data TEXT,
+    reveal_data TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles (published_at DESC, created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_articles_category ON articles (category, published_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_articles_image_status ON articles (image_status, published_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_articles_title_hash ON articles (title_hash)`,
+  `CREATE TABLE IF NOT EXISTS article_images (
+    article_id TEXT PRIMARY KEY REFERENCES articles(id) ON DELETE CASCADE,
+    content_type TEXT NOT NULL,
+    data BLOB NOT NULL,
+    model TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS pipeline_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    trigger_source TEXT NOT NULL,
+    scheduled_cron TEXT,
+    started_at TEXT NOT NULL,
+    finished_at TEXT NOT NULL,
+    status TEXT NOT NULL,
+    added_count INTEGER NOT NULL DEFAULT 0,
+    images_generated INTEGER NOT NULL DEFAULT 0,
+    images_pending INTEGER NOT NULL DEFAULT 0,
+    details TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_started_at ON pipeline_runs (started_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS user_profiles (
+    id TEXT PRIMARY KEY,
+    email TEXT UNIQUE,
+    display_name TEXT,
+    plan TEXT NOT NULL DEFAULT 'free',
+    plan_status TEXT NOT NULL DEFAULT 'active',
+    billing_customer_id TEXT UNIQUE,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_preferences (
+    user_id TEXT PRIMARY KEY REFERENCES user_profiles(id) ON DELETE CASCADE,
+    weights TEXT NOT NULL DEFAULT '{}',
+    active_mode TEXT NOT NULL DEFAULT 'equilibrado',
+    custom_topics TEXT NOT NULL DEFAULT '[]',
+    blocked_words TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS user_interactions (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES user_profiles(id) ON DELETE CASCADE,
+    item_id TEXT NOT NULL REFERENCES articles(id) ON DELETE CASCADE,
+    liked INTEGER NOT NULL DEFAULT 0,
+    disliked INTEGER NOT NULL DEFAULT 0,
+    saved INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL,
+    UNIQUE (user_id, item_id)
+  )`,
+];
+
+let dbBootstrapped = false;
+let assetsArchiveCache = { loadedAt: 0, items: [], latestDate: "" };
+
+// ---------------------------------------------------------------------------
+// Utilidades generales, normalización y horario España
+// ---------------------------------------------------------------------------
+
+function normalizeCategory(raw) {
+  const slug = String(raw || "ia").trim().toLowerCase();
+  const mapped = LEGACY_CATEGORY_MAP[slug] || slug;
+  return CATEGORY_LABELS[mapped] ? mapped : "ia";
+}
+
+function normalizeText(value) {
+  return String(value || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeUrl(raw) {
+  const input = String(raw || "").trim();
+  if (!input) return "";
+  try {
+    const parsed = new URL(input);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return "";
+    parsed.hash = "";
+    const kept = [];
+    for (const [k, v] of parsed.searchParams.entries()) {
+      const lk = k.toLowerCase();
+      if (lk.startsWith("utm_") || TRACKING_PARAMS.has(lk)) continue;
+      kept.push([k, v]);
+    }
+    kept.sort((a, b) => a[0].toLowerCase().localeCompare(b[0].toLowerCase()) || a[1].localeCompare(b[1]));
+    parsed.search = "";
+    for (const [k, v] of kept) parsed.searchParams.append(k, v);
+    let path = parsed.pathname.replace(/\/{2,}/g, "/");
+    if (path !== "/" && path.endsWith("/")) path = path.slice(0, -1);
+    parsed.pathname = path;
+    return parsed.toString();
+  } catch {
+    return "";
+  }
+}
+
+async function sha256Hex(text, length = 32) {
+  const bytes = new TextEncoder().encode(String(text || ""));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, length);
+}
+
+function safeJsonParse(raw, fallback) {
+  if (raw === null || raw === undefined || raw === "") return fallback;
+  if (typeof raw !== "string") return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function encodeCursor(obj) {
+  const json = JSON.stringify(obj);
+  const bytes = new TextEncoder().encode(json);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function decodeCursor(raw) {
+  if (!raw || typeof raw !== "string") return { offset: 0 };
+  try {
+    const padded = raw.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((raw.length + 3) % 4);
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    const parsed = JSON.parse(new TextDecoder().decode(bytes));
+    const offset = Number.isInteger(parsed?.offset) && parsed.offset >= 0 ? parsed.offset : 0;
+    return { offset };
+  } catch {
+    return { offset: 0 };
+  }
+}
+
+function decodeBase64ToBytes(b64) {
+  const cleaned = String(b64 || "").replace(/^data:[^;]+;base64,/, "").replace(/\s+/g, "");
+  const binary = atob(cleaned);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function detectImageContentType(bytes) {
+  if (!bytes || bytes.length < 4) return "image/jpeg";
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) return "image/webp";
+  return "image/jpeg";
+}
+
+function constantTimeEqual(a, b) {
+  const sa = String(a || "");
+  const sb = String(b || "");
+  if (sa.length !== sb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < sa.length; i += 1) diff |= sa.charCodeAt(i) ^ sb.charCodeAt(i);
+  return diff === 0;
+}
+
+function getSpainOffsetHours(now = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Europe/Madrid",
+      timeZoneName: "shortOffset",
+    }).formatToParts(now);
+    const tzName = parts.find((p) => p.type === "timeZoneName")?.value || "GMT+1";
+    const match = tzName.match(/([+-])(\d{1,2})/);
+    if (match) {
+      const sign = match[1] === "-" ? -1 : 1;
+      return sign * Number(match[2]);
+    }
+  } catch {
+    // Fallback CET (+1)
+  }
+  return 1;
+}
+
+function formatSpainTime(now = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("es-ES", {
+      timeZone: "Europe/Madrid",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZoneName: "short",
+    }).format(now);
+  } catch {
+    return now.toISOString();
+  }
+}
+
+function shouldRunCronInSpain(cronExpr, now = new Date()) {
+  if (!cronExpr) return { run: true, reason: "manual" };
+  const offset = getSpainOffsetHours(now);
+  if (cronExpr === "25 6 * * *") {
+    return offset === 1
+      ? { run: true, reason: "Invierno CET (+1): tanda mañana 07:25 España" }
+      : { run: false, reason: `Cron 06:25 UTC omitido en verano (GMT+${offset})` };
+  }
+  if (cronExpr === "25 5 * * *") {
+    return offset === 2
+      ? { run: true, reason: "Verano CEST (+2): tanda mañana 07:25 España" }
+      : { run: false, reason: `Cron 05:25 UTC omitido en invierno (GMT+${offset})` };
+  }
+  if (cronExpr === "25 17 * * *") {
+    const localHour = offset === 2 ? "19:25" : "18:25";
+    return { run: true, reason: `Tanda tarde ${localHour} España (GMT+${offset})` };
+  }
+  return { run: true, reason: `Cron personalizado: ${cronExpr}` };
+}
+
+function getNextScheduledSpainLabel(now = new Date()) {
+  const offset = getSpainOffsetHours(now);
+  const eveningHour = offset === 2 ? 19 : 18;
+  try {
+    const hm = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Madrid",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(now);
+    const [h, m] = hm.split(":").map(Number);
+    const mins = h * 60 + m;
+    if (mins < 7 * 60 + 25) return "Hoy 07:25 (hora de España)";
+    if (mins < eveningHour * 60 + 25) return `Hoy ${eveningHour}:25 (hora de España)`;
+    return "Mañana 07:25 (hora de España)";
+  } catch {
+    return "07:25 / 18:25 (hora de España)";
+  }
+}
+
+function buildVoiceScript(headline, beats, takeaway) {
+  const parts = [headline, ...(Array.isArray(beats) ? beats : []), takeaway]
+    .map((p) => String(p || "").trim())
+    .filter(Boolean);
+  const joined = parts.join(" ");
+  if (joined.length <= 480) return joined;
+  return joined.slice(0, 477).replace(/\s+\S*$/, "") + "...";
+}
+
+function buildDefaultImagePrompt(headline, category) {
+  const label = CATEGORY_LABELS[category] || "technology and knowledge";
+  return (
+    `Editorial visual illustration representing "${headline}" (${label}), ` +
+    "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan " +
+    "and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark"
+  );
+}
+
+function jsonResponse(payload, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      ...extraHeaders,
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Normalización de registro de artículo (D1 <-> API <-> Assets estáticos)
+// ---------------------------------------------------------------------------
+
+function normalizeArticleRecord(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const canonical = normalizeUrl(raw.canonical_url || raw.source_url || "");
+  const headline = String(raw.headline || "").trim();
+  if (!canonical || !headline) return null;
+
+  const id = String(raw.id || "").trim() || `art-${Math.abs(hashString(canonical)).toString(36)}`;
+  const category = normalizeCategory(raw.category);
+  const categoryLabel = CATEGORY_LABELS[category];
+  const kind = raw.kind === "evergreen" ? "evergreen" : "news";
+
+  const rawBeats = safeJsonParse(raw.summary_beats, []);
+  const summaryBeats = Array.isArray(rawBeats)
+    ? rawBeats.map((b) => String(b || "").trim()).filter(Boolean).slice(0, 4)
+    : [];
+
+  const takeaway = String(raw.takeaway || "").trim();
+  const voiceScript = String(raw.voice_script || "").trim() || buildVoiceScript(headline, summaryBeats, takeaway);
+  const tags = Array.isArray(safeJsonParse(raw.tags, []))
+    ? safeJsonParse(raw.tags, []).map((t) => String(t || "").trim().toLowerCase()).filter(Boolean).slice(0, 5)
+    : [category];
+
+  const rawHotspots = safeJsonParse(raw.hotspots, []);
+  const hotspots = Array.isArray(rawHotspots) ? rawHotspots : [];
+  const compare = safeJsonParse(raw.compare_data ?? raw.compare, null);
+  const reveal = safeJsonParse(raw.reveal_data ?? raw.reveal, null);
+
+  let interactionType = String(raw.interaction_type || raw.image?.interaction_type || "parallax").toLowerCase();
+  if (!["hotspots", "compare", "parallax"].includes(interactionType)) interactionType = "parallax";
+  if (interactionType === "hotspots" && hotspots.length < 2) interactionType = "parallax";
+  if (interactionType === "compare" && (!compare || !compare.before_note || !compare.after_note)) {
+    interactionType = "parallax";
+  }
+
+  const imageUrl = String(raw.image_url || raw.image?.url || `/api/image/${encodeURIComponent(id)}`).trim();
+  const imageAlt = String(raw.image_alt || raw.image?.alt || headline).trim().slice(0, 120);
+  const imagePrompt = String(raw.image_prompt || "").trim() || buildDefaultImagePrompt(headline, category);
+  const imageStatus = ["ready", "pending", "failed"].includes(raw.image_status)
+    ? raw.image_status
+    : raw.image?.status === "ready"
+      ? "ready"
+      : "pending";
+
+  const publishedAt = String(raw.published_at || new Date().toISOString().slice(0, 10)).slice(0, 10);
+  const createdAt = String(raw.created_at || `${publishedAt}T06:25:00Z`);
+
+  return {
+    id,
+    canonical_url: canonical,
+    title_hash: String(raw.title_hash || ""),
+    kind,
+    category,
+    category_label: categoryLabel,
+    headline,
+    summary_beats: summaryBeats,
+    takeaway,
+    voice_script: voiceScript,
+    source_name: String(raw.source_name || "Fuente verificada").trim(),
+    source_url: String(raw.source_url || canonical).trim(),
+    published_at: publishedAt,
+    tags,
+    image_url: imageUrl,
+    image_prompt: imagePrompt,
+    image_alt: imageAlt,
+    image_status: imageStatus,
+    interaction_type: interactionType,
+    hotspots: interactionType === "hotspots" ? hotspots : [],
+    compare: interactionType === "compare" ? compare : null,
+    reveal: reveal && typeof reveal === "object" ? reveal : null,
+    image: {
+      url: imageUrl,
+      thumb_url: imageUrl,
+      alt: imageAlt,
+      credit: "Ilustración generada por IA · Swipe",
+      license: "AI Generated · Swipe",
+      source_page: "",
+      status: imageStatus,
+      interaction_type: interactionType,
+      hotspots: interactionType === "hotspots" ? hotspots : [],
+      compare: interactionType === "compare" ? compare : null,
+    },
+    created_at: createdAt,
+  };
+}
+
+function hashString(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    h = (h * 31 + str.charCodeAt(i)) | 0;
+  }
+  return h;
+}
+
+// ---------------------------------------------------------------------------
+// Carga de activos estáticos (`env.ASSETS`) y bootstrap de D1 (`env.DB`)
+// ---------------------------------------------------------------------------
+
+async function fetchAssetJson(env, origin, assetPath) {
+  if (!env.ASSETS) return null;
+  const cleanPath = assetPath.startsWith("/") ? assetPath : `/${assetPath}`;
+  try {
+    const res = await env.ASSETS.fetch(new Request(`${origin}${cleanPath}`));
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+async function loadArchiveFromAssets(env, origin) {
+  const now = Date.now();
+  if (assetsArchiveCache.items.length > 0 && now - assetsArchiveCache.loadedAt < 60_000) {
+    return assetsArchiveCache;
+  }
+
+  const byUrl = new Map();
+  const addItems = (list) => {
+    if (!Array.isArray(list)) return;
+    for (const raw of list) {
+      const normalized = normalizeArticleRecord(raw);
+      if (normalized && !byUrl.has(normalized.canonical_url)) {
+        byUrl.set(normalized.canonical_url, normalized);
+      }
+    }
+  };
+
+  const indexJson = await fetchAssetJson(env, origin, "/data/index.json");
+  if (indexJson && Array.isArray(indexJson.blocks) && indexJson.blocks.length > 0) {
+    for (const blk of indexJson.blocks) {
+      if (!blk?.path) continue;
+      const blkJson = await fetchAssetJson(env, origin, blk.path);
+      addItems(blkJson?.items);
+    }
+  }
+
+  if (byUrl.size === 0) {
+    const feedJson = await fetchAssetJson(env, origin, "/data/feed.json");
+    addItems(Array.isArray(feedJson) ? feedJson : feedJson?.items);
+  }
+  if (byUrl.size === 0) {
+    const [p1, p2, seed] = await Promise.all([
+      fetchAssetJson(env, origin, "/data/seed-part1.json"),
+      fetchAssetJson(env, origin, "/data/seed-part2.json"),
+      fetchAssetJson(env, origin, "/data/seed-items.json"),
+    ]);
+    addItems(p1);
+    addItems(p2);
+    addItems(seed);
+  }
+
+  const items = Array.from(byUrl.values()).sort((a, b) =>
+    `${b.published_at}|${b.created_at}`.localeCompare(`${a.published_at}|${a.created_at}`)
+  );
+
+  const newsDates = items.filter((i) => i.kind === "news").map((i) => i.published_at);
+  const latestDate = newsDates[0] || items[0]?.published_at || "";
+
+  assetsArchiveCache = { loadedAt: now, items, latestDate };
+  return assetsArchiveCache;
+}
+
+async function insertArticleIntoD1(db, item) {
+  const titleHash = item.title_hash || (await sha256Hex(normalizeText(item.headline), 32));
+  const imageUrl = item.image_url || `/api/image/${encodeURIComponent(item.id)}`;
+  return db
+    .prepare(
+      `INSERT OR IGNORE INTO articles (
+        id, canonical_url, title_hash, kind, category, category_label,
+        headline, summary_beats, takeaway, voice_script,
+        source_name, source_url, published_at, tags,
+        image_url, image_prompt, image_alt, image_status,
+        interaction_type, hotspots, compare_data, reveal_data, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      item.id,
+      item.canonical_url,
+      titleHash,
+      item.kind || "news",
+      item.category,
+      item.category_label,
+      item.headline,
+      JSON.stringify(item.summary_beats || []),
+      item.takeaway,
+      item.voice_script,
+      item.source_name,
+      item.source_url,
+      item.published_at,
+      JSON.stringify(item.tags || []),
+      imageUrl,
+      item.image_prompt || buildDefaultImagePrompt(item.headline, item.category),
+      item.image_alt || item.headline,
+      item.image_status || "pending",
+      item.interaction_type || "parallax",
+      JSON.stringify(item.hotspots || []),
+      item.compare ? JSON.stringify(item.compare) : null,
+      item.reveal ? JSON.stringify(item.reveal) : null,
+      item.created_at || new Date().toISOString()
+    )
+    .run();
+}
+
+async function ensureDbInitialized(env, origin) {
+  if (!env.DB) return false;
+  if (!dbBootstrapped) {
+    const batchStmts = D1_INIT_STATEMENTS.map((sql) => env.DB.prepare(sql));
+    await env.DB.batch(batchStmts);
+    dbBootstrapped = true;
+  }
+
+  const countRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles").first();
+  if ((countRow?.cnt || 0) === 0 && env.ASSETS) {
+    const seeded = await loadArchiveFromAssets(env, origin);
+    for (const item of seeded.items) {
+      await insertArticleIntoD1(env.DB, item);
+    }
+  }
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+// Algoritmo de ranking y GET /api/feed (cursor real)
+// ---------------------------------------------------------------------------
+
+function parseListParam(raw) {
+  if (!raw) return [];
+  const trimmed = String(raw).trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith("[")) {
+    const parsed = safeJsonParse(trimmed, []);
+    return Array.isArray(parsed) ? parsed.map((x) => String(x || "").trim()).filter(Boolean) : [];
+  }
+  return trimmed
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function parseWeightsParam(raw) {
+  const weights = { ...DEFAULT_WEIGHTS };
+  if (!raw) return weights;
+  const parsed = safeJsonParse(raw, null);
+  if (!parsed || typeof parsed !== "object") return weights;
+  for (const [k, v] of Object.entries(parsed)) {
+    const cat = normalizeCategory(k);
+    const num = Number(v);
+    if (Number.isFinite(num)) weights[cat] = Math.max(0, Math.min(100, num));
+  }
+  return weights;
+}
+
+function rankAndFilterArticles(allItems, params) {
+  const weights = parseWeightsParam(params.get("weights"));
+  const customTopics = parseListParam(params.get("custom")).map(normalizeText).filter(Boolean);
+  const blockedWords = parseListParam(params.get("blocked")).map(normalizeText).filter(Boolean);
+  const excludeIds = new Set(parseListParam(params.get("exclude")));
+  const dislikedIds = new Set(parseListParam(params.get("disliked")));
+  const likedSet = new Set(parseListParam(params.get("liked")));
+
+  const eligible = allItems.filter((item) => {
+    if (excludeIds.has(item.id) || dislikedIds.has(item.id)) return false;
+    if (blockedWords.length > 0) {
+      const haystack = normalizeText(
+        `${item.headline} ${(item.summary_beats || []).join(" ")} ${item.takeaway} ${(item.tags || []).join(" ")} ${item.category_label}`
+      );
+      if (blockedWords.some((word) => word && haystack.includes(word))) return false;
+    }
+    return true;
+  });
+
+  const newsDates = eligible
+    .filter((i) => i.kind === "news" && i.published_at)
+    .map((i) => i.published_at)
+    .sort()
+    .reverse();
+  const latestDate = newsDates[0] || eligible[0]?.published_at || "";
+
+  const scoreItem = (item, isNew) => {
+    const w = weights[item.category] ?? 65;
+    let score = w;
+    let reason = `Tu interés en ${item.category_label} (${Math.round(w)} %)`;
+
+    const haystack = normalizeText(
+      `${item.headline} ${(item.tags || []).join(" ")} ${item.category_label} ${item.takeaway}`
+    );
+    for (const topic of customTopics) {
+      if (haystack.includes(topic)) {
+        score += 85;
+        reason = `Coincide con tu tema «${topic}»`;
+        break;
+      }
+    }
+
+    if (likedSet.has(item.category) || likedSet.has(item.id)) {
+      score += 10;
+    }
+
+    if (isNew) {
+      reason = `Novedad de hoy · ${reason}`;
+    } else if (item.kind === "evergreen") {
+      score += 4; // Conocimiento atemporal mantiene interés vivo en scroll profundo
+      reason = `Conocimiento clave · ${reason}`;
+    } else {
+      // Suave bonificación por recencia relativa
+      const ageDays = Math.max(
+        0,
+        (Date.now() - Date.parse(`${item.published_at}T00:00:00Z`)) / 86_400_000
+      );
+      if (Number.isFinite(ageDays)) score += Math.max(0, 12 - ageDays * 0.4);
+    }
+
+    return {
+      ...item,
+      is_new: isNew,
+      score: Math.round(score * 10) / 10,
+      reason,
+    };
+  };
+
+  const latestBucket = [];
+  const restBucket = [];
+  for (const item of eligible) {
+    const isNew = Boolean(latestDate && item.kind === "news" && item.published_at >= latestDate);
+    if (isNew) latestBucket.push(scoreItem(item, true));
+    else restBucket.push(scoreItem(item, false));
+  }
+
+  const byScoreDesc = (a, b) =>
+    b.score - a.score || b.published_at.localeCompare(a.published_at) || a.id.localeCompare(b.id);
+
+  latestBucket.sort(byScoreDesc);
+  restBucket.sort(byScoreDesc);
+
+  return {
+    ordered: [...latestBucket, ...restBucket],
+    latestDate,
+  };
+}
+
+async function handleGetFeed(request, env) {
+  const url = new URL(request.url);
+  const limitRaw = Number.parseInt(url.searchParams.get("limit") || "10", 10);
+  const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(30, limitRaw)) : 10;
+  const { offset } = decodeCursor(url.searchParams.get("cursor"));
+
+  let allItems = [];
+  let storageMode = "assets";
+  let lastRun = null;
+
+  if (env.DB) {
+    await ensureDbInitialized(env, url.origin);
+    storageMode = "d1";
+    const rowsRes = await env.DB.prepare(
+      `SELECT * FROM articles ORDER BY published_at DESC, created_at DESC LIMIT 2000`
+    ).all();
+    allItems = (rowsRes.results || []).map(normalizeArticleRecord).filter(Boolean);
+    lastRun = await env.DB.prepare(
+      `SELECT id, trigger_source, scheduled_cron, started_at, finished_at, status, added_count, images_generated, images_pending
+       FROM pipeline_runs ORDER BY id DESC LIMIT 1`
+    ).first();
+  } else {
+    const loaded = await loadArchiveFromAssets(env, url.origin);
+    allItems = loaded.items;
+    lastRun = await fetchAssetJson(env, url.origin, "/data/status.json");
+  }
+
+  const { ordered, latestDate } = rankAndFilterArticles(allItems, url.searchParams);
+  const slice = ordered.slice(offset, offset + limit);
+  const nextOffset = offset + slice.length;
+  const hasMore = nextOffset < ordered.length;
+  const nextCursor = hasMore ? encodeCursor({ offset: nextOffset, v: 1 }) : null;
+
+  return jsonResponse({
+    items: slice,
+    next_cursor: nextCursor,
+    has_more: hasMore,
+    total_count: ordered.length,
+    latest_date: latestDate,
+    storage_mode: storageMode,
+    last_run: lastRun || null,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Generación y entrega de imágenes IA únicas (`GET /api/image/:id`)
+// ---------------------------------------------------------------------------
+
+async function runFluxImageGeneration(env, prompt) {
+  if (!env.AI || !prompt) return null;
+  const result = await env.AI.run(FLUX_MODEL, {
+    prompt: String(prompt).slice(0, 750),
+    num_steps: 4,
+  });
+
+  if (!result) return null;
+  let bytes = null;
+  if (typeof result === "object" && typeof result.image === "string") {
+    bytes = decodeBase64ToBytes(result.image);
+  } else if (result instanceof Uint8Array) {
+    bytes = result;
+  } else if (result instanceof ArrayBuffer) {
+    bytes = new Uint8Array(result);
+  } else if (typeof result.getReader === "function") {
+    const ab = await new Response(result).arrayBuffer();
+    bytes = new Uint8Array(ab);
+  }
+
+  if (!bytes || bytes.length < 512) return null;
+  return { bytes, contentType: detectImageContentType(bytes) };
+}
+
+async function storeGeneratedImageInD1(db, articleId, bytes, contentType) {
+  if (!db) return;
+  const nowIso = new Date().toISOString();
+  await db.batch([
+    db
+      .prepare(
+        `INSERT OR REPLACE INTO article_images (article_id, content_type, data, model, created_at)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+      .bind(articleId, contentType, bytes, FLUX_MODEL, nowIso),
+    db
+      .prepare(`UPDATE articles SET image_status = 'ready', image_url = ? WHERE id = ?`)
+      .bind(`/api/image/${encodeURIComponent(articleId)}`, articleId),
+  ]);
+}
+
+async function handleGetImage(request, env, ctx, rawId) {
+  const articleId = decodeURIComponent(rawId || "").trim();
+  if (!articleId || articleId.length > 120 || !/^[a-zA-Z0-9._-]+$/.test(articleId)) {
+    return jsonResponse({ error: "invalid_image_id" }, 400);
+  }
+
+  const url = new URL(request.url);
+  const cache = caches.default;
+  const cacheKey = new Request(`${url.origin}/api/image/${encodeURIComponent(articleId)}`, { method: "GET" });
+
+  // 1) Edge CDN Cache
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  const makeImageResponse = (bytes, contentType, sourceTag) =>
+    new Response(bytes, {
+      status: 200,
+      headers: {
+        "Content-Type": contentType,
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "X-Swipe-Image-Source": sourceTag,
+      },
+    });
+
+  // 2) Cloudflare D1 (`article_images`)
+  if (env.DB) {
+    try {
+      await ensureDbInitialized(env, url.origin);
+      const imgRow = await env.DB.prepare(
+        `SELECT content_type, data FROM article_images WHERE article_id = ?`
+      )
+        .bind(articleId)
+        .first();
+      if (imgRow?.data) {
+        const bytes =
+          imgRow.data instanceof Uint8Array
+            ? imgRow.data
+            : new Uint8Array(Array.isArray(imgRow.data) ? imgRow.data : imgRow.data);
+        const resp = makeImageResponse(bytes, imgRow.content_type || "image/jpeg", "d1");
+        ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+        return resp;
+      }
+    } catch {
+      // Continuar a assets / Workers AI
+    }
+  }
+
+  // 3) Activo estático pre-generado (`/assets/generated/<id>.jpg` o `.webp`)
+  if (env.ASSETS) {
+    for (const ext of ["jpg", "webp"]) {
+      try {
+        const assetRes = await env.ASSETS.fetch(
+          new Request(`${url.origin}/assets/generated/${encodeURIComponent(articleId)}.${ext}`)
+        );
+        const ct = assetRes.headers.get("content-type") || "";
+        if (assetRes.ok && ct.startsWith("image/")) {
+          const bytes = new Uint8Array(await assetRes.arrayBuffer());
+          const resp = makeImageResponse(bytes, ct, "assets");
+          ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+          return resp;
+        }
+      } catch {
+        // Probar siguiente extensión
+      }
+    }
+  }
+
+  // 4) Generación bajo demanda con Cloudflare Workers AI (`flux-1-schnell`)
+  if (env.AI) {
+    let prompt = "";
+    if (env.DB) {
+      const row = await env.DB.prepare(
+        `SELECT image_prompt, headline, category FROM articles WHERE id = ?`
+      )
+        .bind(articleId)
+        .first();
+      if (row) {
+        prompt = row.image_prompt || buildDefaultImagePrompt(row.headline, normalizeCategory(row.category));
+      }
+    }
+    if (!prompt && env.ASSETS) {
+      const archive = await loadArchiveFromAssets(env, url.origin);
+      const found = archive.items.find((it) => it.id === articleId);
+      if (found) {
+        prompt = found.image_prompt || buildDefaultImagePrompt(found.headline, found.category);
+      }
+    }
+
+    if (prompt) {
+      try {
+        const generated = await runFluxImageGeneration(env, prompt);
+        if (generated) {
+          if (env.DB) {
+            ctx.waitUntil(storeGeneratedImageInD1(env.DB, articleId, generated.bytes, generated.contentType));
+          }
+          const resp = makeImageResponse(generated.bytes, generated.contentType, "workers-ai");
+          ctx.waitUntil(cache.put(cacheKey, resp.clone()));
+          return resp;
+        }
+      } catch {
+        // Caer a 503 limpio para que el frontend use fondo animado y el cron reintente
+      }
+    }
+  }
+
+  // 5) Respaldo limpio sin cachear el fallo
+  return jsonResponse({ error: "image_unavailable", article_id: articleId, retry: true }, 503);
+}
+
+// ---------------------------------------------------------------------------
+// Auditoría real (`GET /api/status`)
+// ---------------------------------------------------------------------------
+
+async function handleGetStatus(request, env) {
+  const url = new URL(request.url);
+  const now = new Date();
+  const baseStatus = {
+    db_connected: Boolean(env.DB),
+    ai_connected: Boolean(env.AI),
+    storage_mode: env.DB ? "d1" : "assets",
+    total_articles: 0,
+    latest_article_date: "",
+    ready_images: 0,
+    pending_images: 0,
+    spain_now: formatSpainTime(now),
+    next_scheduled_spain: getNextScheduledSpainLabel(now),
+    recent_runs: [],
+  };
+
+  if (env.DB) {
+    await ensureDbInitialized(env, url.origin);
+    const [totals, runs] = await Promise.all([
+      env.DB.prepare(
+        `SELECT
+           COUNT(*) AS total_articles,
+           MAX(published_at) AS latest_article_date,
+           SUM(CASE WHEN image_status = 'ready' THEN 1 ELSE 0 END) AS ready_images,
+           SUM(CASE WHEN image_status != 'ready' THEN 1 ELSE 0 END) AS pending_images
+         FROM articles`
+      ).first(),
+      env.DB.prepare(
+        `SELECT id, trigger_source, scheduled_cron, started_at, finished_at, status,
+                added_count, images_generated, images_pending, details
+         FROM pipeline_runs ORDER BY id DESC LIMIT 10`
+      ).all(),
+    ]);
+
+    baseStatus.total_articles = Number(totals?.total_articles || 0);
+    baseStatus.latest_article_date = String(totals?.latest_article_date || "");
+    baseStatus.ready_images = Number(totals?.ready_images || 0);
+    baseStatus.pending_images = Number(totals?.pending_images || 0);
+    baseStatus.recent_runs = runs.results || [];
+  } else {
+    const archive = await loadArchiveFromAssets(env, url.origin);
+    const statusFile = await fetchAssetJson(env, url.origin, "/data/status.json");
+    baseStatus.total_articles = archive.items.length;
+    baseStatus.latest_article_date = archive.latestDate;
+    baseStatus.ready_images = archive.items.filter((i) => i.image_status === "ready").length;
+    baseStatus.pending_images = archive.items.length - baseStatus.ready_images;
+    baseStatus.recent_runs = statusFile ? [statusFile] : [];
+  }
+
+  return jsonResponse(baseStatus);
+}
+
+// ---------------------------------------------------------------------------
+// Ingesta RSS/Atom ligera + Resumen (Gemini -> Workers AI Llama) + Flux Cron
+// ---------------------------------------------------------------------------
+
+function stripXmlText(raw, maxChars = 1400) {
+  return String(raw || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxChars);
+}
+
+function extractXmlTag(block, tagNames) {
+  for (const name of tagNames) {
+    const re = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${name}>`, "i");
+    const m = block.match(re);
+    if (m && m[1]) return m[1].trim();
+  }
+  return "";
+}
+
+function extractAtomHref(entryBlock) {
+  const altMatch = entryBlock.match(/<link[^>]*rel=["']alternate["'][^>]*href=["']([^"']+)["'][^>]*\/?>/i);
+  if (altMatch) return altMatch[1];
+  const anyMatch = entryBlock.match(/<link[^>]*href=["']([^"']+)["'][^>]*\/?>/i);
+  return anyMatch ? anyMatch[1] : "";
+}
+
+function parsePubDateIso(raw) {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!raw) return today;
+  const cleaned = stripXmlText(raw, 80);
+  const direct = cleaned.match(/(\d{4}-\d{2}-\d{2})/);
+  if (direct) return direct[1];
+  const ts = Date.parse(cleaned);
+  return Number.isFinite(ts) ? new Date(ts).toISOString().slice(0, 10) : today;
+}
+
+function parseRssOrAtomEntries(xmlText, source) {
+  const entries = [];
+  const isAtom = /<feed[\s>]/i.test(xmlText) && /<entry[\s>]/i.test(xmlText);
+  const blockRe = isAtom ? /<entry[\s>][\s\S]*?<\/entry>/gi : /<item[\s>][\s\S]*?<\/item>/gi;
+  const category = normalizeCategory(source.category);
+  const sourceName = String(source.name || source.id || "Fuente oficial").trim();
+
+  const matches = xmlText.match(blockRe) || [];
+  for (const block of matches.slice(0, 6)) {
+    const rawTitle = stripXmlText(extractXmlTag(block, ["title"]), 200);
+    const rawLink = isAtom
+      ? extractAtomHref(block)
+      : stripXmlText(extractXmlTag(block, ["link", "guid"]), 400);
+    const canonical = normalizeUrl(rawLink);
+    if (!rawTitle || !canonical) continue;
+
+    const excerpt = stripXmlText(
+      extractXmlTag(block, ["content:encoded", "summary", "description", "content"]),
+      1200
+    );
+    const pubDate = parsePubDateIso(extractXmlTag(block, ["pubDate", "published", "updated", "dc:date"]));
+    entries.push({
+      raw_title: rawTitle,
+      canonical_url: canonical,
+      excerpt,
+      published_at: pubDate,
+      source_name: sourceName,
+      category,
+      category_label: CATEGORY_LABELS[category],
+    });
+  }
+  return entries;
+}
+
+function buildSummaryPrompt(entry) {
+  return (
+    "Eres editor senior de Swipe (app de noticias útiles y conocimiento breve en español).\n" +
+    "Resume fielmente la noticia usando SOLO la información dada (sin inventar datos).\n" +
+    `Categoría: ${entry.category_label} (${entry.category})\n` +
+    `Fuente: ${entry.source_name}\n` +
+    `Titular original: ${entry.raw_title}\n` +
+    `Extracto: ${entry.excerpt || "(sin extracto)"}\n\n` +
+    "Devuelve EXCLUSIVAMENTE un JSON válido con:\n" +
+    '- "headline": titular claro en español (máx 75 caracteres)\n' +
+    '- "summary_beats": array de 3 o 4 frases cortas en español\n' +
+    '- "takeaway": 1 frase accionable empezando por "Quédate con esto: "\n' +
+    '- "voice_script": guion fluido en español listo para leer en voz alta (máx 450 caracteres)\n' +
+    '- "tags": array de 3 a 5 etiquetas en minúsculas sin #\n' +
+    '- "image_prompt": prompt en inglés para escena editorial única estilo Swipe (dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan rim lighting, centered focal subject, no text, no letters, no watermark)\n' +
+    '- "image_alt": descripción accesible en español (máx 110 caracteres)\n' +
+    '- "interaction_type": "hotspots" | "compare" | "parallax"\n' +
+    '- "hotspots": array de 2-3 puntos {"x":20..80,"y":20..80,"label":"...","detail":"..."} si es hotspots, si no []\n' +
+    '- "compare": {"before_label":"Antes","after_label":"Ahora","before_note":"...","after_note":"..."} si es compare, si no null\n' +
+    '- "reveal": {"type":"quiz"|"fact","prompt":"...","options":["A","B"],"correct_index":0,"answer":"..."}'
+  );
+}
+
+function extractJsonObjectFromText(text) {
+  const cleaned = String(text || "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "");
+  try {
+    const parsed = JSON.parse(cleaned);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+  } catch {
+    const match = cleaned.match(/\{[\s\S]*\}/);
+    if (match) {
+      const parsed = JSON.parse(match[0]);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    }
+  }
+  return null;
+}
+
+async function summarizeWithGeminiWorker(entry, apiKey, preferredModel, fatalTracker) {
+  if (!apiKey || fatalTracker.consecutiveFatal >= 2) return null;
+  const models = [preferredModel, ...GEMINI_FALLBACK_MODELS].filter(
+    (m, i, arr) => m && arr.indexOf(m) === i
+  );
+  const payload = JSON.stringify({
+    contents: [{ parts: [{ text: buildSummaryPrompt(entry) }] }],
+    generationConfig: {
+      temperature: 0.35,
+      responseMimeType: "application/json",
+    },
+  });
+
+  let sawFatal = false;
+  for (const model of models) {
+    const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`;
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "x-goog-api-key": apiKey,
+        },
+        body: payload,
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        fatalTracker.consecutiveFatal = 2; // Error de clave: cortar inmediatamente
+        fatalTracker.lastError = `Gemini HTTP ${res.status} (clave inválida o sin permisos)`;
+        return null;
+      }
+      if (res.status === 404 || res.status === 429) {
+        sawFatal = true;
+        fatalTracker.lastError = `Gemini ${model} HTTP ${res.status}`;
+        continue;
+      }
+      if (!res.ok) {
+        fatalTracker.lastError = `Gemini ${model} HTTP ${res.status}`;
+        return null;
+      }
+
+      const body = await res.json();
+      const text = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+      const parsed = extractJsonObjectFromText(text);
+      if (parsed) {
+        fatalTracker.consecutiveFatal = 0;
+        return parsed;
+      }
+    } catch (err) {
+      fatalTracker.lastError = `Gemini error de red: ${String(err?.message || err).slice(0, 80)}`;
+      return null;
+    }
+  }
+
+  if (sawFatal) fatalTracker.consecutiveFatal += 1;
+  return null;
+}
+
+async function summarizeWithWorkersAiLlama(entry, env) {
+  if (!env.AI) return null;
+  try {
+    const response = await env.AI.run(LLAMA_MODEL, {
+      messages: [
+        {
+          role: "system",
+          content: "Responde únicamente con un objeto JSON válido en español, sin markdown ni texto adicional.",
+        },
+        { role: "user", content: buildSummaryPrompt(entry) },
+      ],
+      max_tokens: 700,
+      temperature: 0.35,
+    });
+    const text = typeof response === "string" ? response : response?.response || "";
+    return extractJsonObjectFromText(text);
+  } catch {
+    return null;
+  }
+}
+
+async function assembleWorkerArticle(entry, summaryObj) {
+  if (!summaryObj || typeof summaryObj !== "object") return null;
+  const headline = String(summaryObj.headline || "").trim().replace(/^["«]|["»]$/g, "").slice(0, 85);
+  const beats = Array.isArray(summaryObj.summary_beats)
+    ? summaryObj.summary_beats.map((b) => String(b || "").trim()).filter((b) => b.length >= 10).slice(0, 4)
+    : [];
+  let takeaway = String(summaryObj.takeaway || "").trim();
+  if (takeaway && !takeaway.toLowerCase().startsWith("quédate con esto:")) {
+    takeaway = `Quédate con esto: ${takeaway}`;
+  }
+  if (!headline || beats.length < 3 || !takeaway) return null;
+
+  const urlHash = await sha256Hex(entry.canonical_url, 8);
+  const slugBase = normalizeText(headline).replace(/\s+/g, "-").slice(0, 48) || "pieza";
+  const id = `${slugBase}-${urlHash}`;
+  const titleHash = await sha256Hex(normalizeText(entry.raw_title), 32);
+
+  return normalizeArticleRecord({
+    id,
+    canonical_url: entry.canonical_url,
+    title_hash: titleHash,
+    kind: "news",
+    category: entry.category,
+    category_label: entry.category_label,
+    headline,
+    summary_beats: beats,
+    takeaway,
+    voice_script: summaryObj.voice_script || buildVoiceScript(headline, beats, takeaway),
+    source_name: entry.source_name,
+    source_url: entry.canonical_url,
+    published_at: entry.published_at,
+    tags: Array.isArray(summaryObj.tags) && summaryObj.tags.length > 0 ? summaryObj.tags : [entry.category],
+    image_url: `/api/image/${encodeURIComponent(id)}`,
+    image_prompt: summaryObj.image_prompt || buildDefaultImagePrompt(headline, entry.category),
+    image_alt: summaryObj.image_alt || headline,
+    image_status: "pending",
+    interaction_type: summaryObj.interaction_type || "parallax",
+    hotspots: summaryObj.hotspots || [],
+    compare: summaryObj.compare || null,
+    reveal: summaryObj.reveal || null,
+    created_at: new Date().toISOString(),
+  });
+}
+
+async function executeScheduledPipeline(env, { triggerSource, scheduledCron, origin }) {
+  const startedAt = new Date().toISOString();
+  const gate = shouldRunCronInSpain(scheduledCron);
+  if (!gate.run) {
+    return {
+      status: "skipped_dst",
+      trigger_source: triggerSource,
+      scheduled_cron: scheduledCron,
+      reason: gate.reason,
+    };
+  }
+
+  if (!env.DB) {
+    return {
+      status: "skipped_no_db",
+      trigger_source: triggerSource,
+      scheduled_cron: scheduledCron,
+      reason: "Binding DB (Cloudflare D1) no configurado todavía. Vincúlalo en Settings -> Bindings -> D1.",
+    };
+  }
+
+  await ensureDbInitialized(env, origin);
+
+  let addedCount = 0;
+  let imagesGenerated = 0;
+  const notes = [gate.reason];
+
+  // 1) Reintentar hasta 4 imágenes pendientes existentes con Flux
+  if (env.AI) {
+    const pendingRows = await env.DB.prepare(
+      `SELECT id, image_prompt, headline, category FROM articles
+       WHERE image_status != 'ready'
+       ORDER BY published_at DESC, created_at DESC LIMIT 4`
+    ).all();
+
+    for (const row of pendingRows.results || []) {
+      try {
+        const prompt = row.image_prompt || buildDefaultImagePrompt(row.headline, normalizeCategory(row.category));
+        const generated = await runFluxImageGeneration(env, prompt);
+        if (generated) {
+          await storeGeneratedImageInD1(env.DB, row.id, generated.bytes, generated.contentType);
+          imagesGenerated += 1;
+        }
+      } catch {
+        // Se volverá a intentar en la siguiente tanda
+      }
+    }
+  }
+
+  // 2) Cargar fuentes RSS/Atom rotatorias de `config/sources.json` (máx 5 feeds -> <50 subrequests Free)
+  const sourcesJson = await fetchAssetJson(env, origin, "/config/sources.json");
+  const allSources = (Array.isArray(sourcesJson) ? sourcesJson : sourcesJson?.sources || []).filter(
+    (s) => s && s.rss_url && s.enabled !== false
+  );
+
+  const runCounterRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM pipeline_runs").first();
+  const runIdx = Number(runCounterRow?.cnt || 0);
+  const batchSize = Math.min(5, allSources.length);
+  const selectedSources = [];
+  for (let i = 0; i < batchSize; i += 1) {
+    selectedSources.push(allSources[(runIdx * batchSize + i) % allSources.length]);
+  }
+
+  // Índice de deduplicación existente en D1
+  const existingRows = await env.DB.prepare(
+    `SELECT canonical_url, title_hash FROM articles ORDER BY published_at DESC LIMIT 1500`
+  ).all();
+  const seenUrls = new Set((existingRows.results || []).map((r) => r.canonical_url));
+  const seenHashes = new Set((existingRows.results || []).map((r) => r.title_hash));
+
+  const candidates = [];
+  for (const src of selectedSources) {
+    try {
+      const resp = await fetch(src.rss_url, {
+        headers: {
+          "User-Agent": USER_AGENT,
+          Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9",
+        },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!resp.ok) continue;
+      const xmlText = await resp.text();
+      const parsed = parseRssOrAtomEntries(xmlText, src);
+      let perSource = 0;
+      for (const entry of parsed) {
+        if (perSource >= 2) break;
+        const tHash = await sha256Hex(normalizeText(entry.raw_title), 32);
+        if (seenUrls.has(entry.canonical_url) || seenHashes.has(tHash)) continue;
+        seenUrls.add(entry.canonical_url);
+        seenHashes.add(tHash);
+        candidates.push(entry);
+        perSource += 1;
+      }
+    } catch {
+      // Continuar con las demás fuentes
+    }
+  }
+
+  // 3) Resumir hasta 6 candidatas nuevas (Gemini -> respaldo gratuito Workers AI Llama)
+  const fatalTracker = { consecutiveFatal: 0, lastError: "" };
+  const preferredModel = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
+  let newImagesBudget = Math.max(0, 4 - imagesGenerated);
+
+  for (const entry of candidates.slice(0, 6)) {
+    let summaryObj = await summarizeWithGeminiWorker(entry, env.GEMINI_API_KEY, preferredModel, fatalTracker);
+    if (!summaryObj && env.AI) {
+      summaryObj = await summarizeWithWorkersAiLlama(entry, env);
+    }
+    const article = await assembleWorkerArticle(entry, summaryObj);
+    if (!article) continue;
+
+    await insertArticleIntoD1(env.DB, article);
+    addedCount += 1;
+
+    if (env.AI && newImagesBudget > 0) {
+      try {
+        const generated = await runFluxImageGeneration(env, article.image_prompt);
+        if (generated) {
+          await storeGeneratedImageInD1(env.DB, article.id, generated.bytes, generated.contentType);
+          imagesGenerated += 1;
+          newImagesBudget -= 1;
+        }
+      } catch {
+        // Queda en image_status = 'pending' para /api/image/:id o próximo cron
+      }
+    }
+  }
+
+  if (fatalTracker.lastError) notes.push(`Gemini: ${fatalTracker.lastError}`);
+
+  const pendingAfterRow = await env.DB.prepare(
+    `SELECT COUNT(*) AS cnt FROM articles WHERE image_status != 'ready'`
+  ).first();
+  const imagesPending = Number(pendingAfterRow?.cnt || 0);
+  const finishedAt = new Date().toISOString();
+  const runStatus = addedCount > 0 || imagesGenerated > 0 ? "ok" : fatalTracker.lastError ? "partial" : "ok";
+  const details = `${notes.join(" | ")} · fuentes=${selectedSources.length} candidatas=${candidates.length}`;
+
+  await env.DB.prepare(
+    `INSERT INTO pipeline_runs (
+      trigger_source, scheduled_cron, started_at, finished_at, status,
+      added_count, images_generated, images_pending, details
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  )
+    .bind(
+      triggerSource,
+      scheduledCron || null,
+      startedAt,
+      finishedAt,
+      runStatus,
+      addedCount,
+      imagesGenerated,
+      imagesPending,
+      details
+    )
+    .run();
+
+  return {
+    status: runStatus,
+    trigger_source: triggerSource,
+    scheduled_cron: scheduledCron || null,
+    started_at: startedAt,
+    finished_at: finishedAt,
+    added_count: addedCount,
+    images_generated: imagesGenerated,
+    images_pending: imagesPending,
+    details,
+  };
+}
+
+async function handleManualCronRun(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    const expected = `Bearer ${env.CRON_SECRET}`;
+    if (!constantTimeEqual(authHeader, expected)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+
+  const url = new URL(request.url);
+  const result = await executeScheduledPipeline(env, {
+    triggerSource: "manual",
+    scheduledCron: null,
+    origin: url.origin,
+  });
+  return jsonResponse(result, 200);
+}
+
+// ---------------------------------------------------------------------------
+// Cabeceras de seguridad y caché PWA para activos estáticos (`env.ASSETS`)
+// ---------------------------------------------------------------------------
+
+function applyStaticHeaders(response, pathname) {
+  const headers = new Headers(response.headers);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-Frame-Options", "DENY");
+  headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+
+  if (pathname === "/sw.js" || pathname === "/service-worker.js") {
+    headers.set("Cache-Control", "no-cache, no-store, must-revalidate");
+    headers.set("Service-Worker-Allowed", "/");
+  } else if (pathname === "/manifest.webmanifest" || pathname === "/manifest.json") {
+    headers.set("Content-Type", "application/manifest+json; charset=utf-8");
+    headers.set("Cache-Control", "no-cache, must-revalidate");
+  } else if (pathname.startsWith("/data/") && pathname.endsWith(".json")) {
+    headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+  } else if (pathname.startsWith("/assets/")) {
+    headers.set("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (pathname.startsWith("/css/") || pathname.startsWith("/js/")) {
+    headers.set("Cache-Control", "public, max-age=3600, must-revalidate");
+  }
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Entrypoints de Cloudflare Worker (`fetch` + `scheduled`)
+// ---------------------------------------------------------------------------
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const { pathname } = url;
+
+    try {
+      if (pathname === "/api/feed" && request.method === "GET") {
+        return await handleGetFeed(request, env);
+      }
+
+      if (pathname.startsWith("/api/image/") && request.method === "GET") {
+        const rawId = pathname.slice("/api/image/".length);
+        return await handleGetImage(request, env, ctx, rawId);
+      }
+
+      if (pathname === "/api/status" && request.method === "GET") {
+        return await handleGetStatus(request, env);
+      }
+
+      if (pathname === "/api/cron/run" && request.method === "POST") {
+        return await handleManualCronRun(request, env);
+      }
+
+      if (pathname.startsWith("/api/")) {
+        return jsonResponse({ error: "not_found" }, 404);
+      }
+
+      if (env.ASSETS) {
+        const assetResponse = await env.ASSETS.fetch(request);
+        return applyStaticHeaders(assetResponse, pathname);
+      }
+
+      return jsonResponse({ error: "assets_binding_missing" }, 500);
+    } catch (err) {
+      return jsonResponse(
+        {
+          error: "internal_error",
+          message: String(err?.message || "Error inesperado en Swipe Worker").slice(0, 180),
+        },
+        500
+      );
+    }
+  },
+
+  async scheduled(event, env, ctx) {
+    const origin = env.PUBLIC_SITE_URL || "https://swipe.workers.dev";
+    ctx.waitUntil(
+      executeScheduledPipeline(env, {
+        triggerSource: "cron",
+        scheduledCron: event.cron || null,
+        origin,
+      })
+    );
+  },
+};

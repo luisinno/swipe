@@ -1,0 +1,689 @@
+{
+  "block_id": "block-0004",
+  "count": 10,
+  "items": [
+    {
+      "id": "salud-ritmo-circadiano-reloj-biologico",
+      "canonical_url": "https://www.britannica.com/science/circadian-rhythm",
+      "title_hash": "59a8b68d47a5517463332cee324db16e",
+      "kind": "evergreen",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "Tu reloj circadiano de 24 horas dirige sueño, hormonas y energía",
+      "summary_beats": [
+        "El ritmo circadiano es un reloj biológico interno de unas 24 horas que regula funciones clave en casi todo el organismo.",
+        "Está coordinado por el núcleo supraquiasmático del cerebro, que usa la luz natural como señal principal de sincronización.",
+        "Marca cuándo sube el cortisol para activarte, cuándo baja tu temperatura corporal y cuándo empieza a liberarse melatonina.",
+        "Exponerte a luz natural por la mañana y atenuar pantallas de noche mantiene alineados tu descanso y tu metabolismo."
+      ],
+      "takeaway": "Quédate con esto: diez minutos de luz solar al despertar y menos luz brillante por la noche reajustan tu reloj biológico gratis.",
+      "voice_script": "Tu reloj circadiano de veinticuatro horas dirige el sueño, las hormonas y la energía diaria. Coordinado desde el cerebro, se sincroniza sobre todo con la luz natural para decidir cuándo activarte y cuándo preparar el descanso. Quédate con esto: diez minutos de luz natural al despertar y menos brillo nocturno reajustan tu descanso gratis.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/circadian-rhythm",
+      "published_at": "2026-07-21",
+      "tags": [
+        "ritmo-circadiano",
+        "sueno",
+        "luz-natural",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+      "image_prompt": "Minimalist luminous 24-hour celestial dial transitioning smoothly from warm golden sunrise arc to deep tranquil midnight indigo with emerald pulse ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 38,
+          "label": "Luz matinal",
+          "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
+        },
+        {
+          "x": 72,
+          "y": 60,
+          "label": "Señal nocturna",
+          "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuál es la señal externa más potente para sincronizar el reloj circadiano?",
+        "options": [
+          "La exposición a la luz",
+          "La presión atmosférica"
+        ],
+        "correct_index": 0,
+        "answer": "La luz captada por los ojos es el principal sincronizador del reloj maestro en el núcleo supraquiasmático."
+      },
+      "image": {
+        "url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+        "thumb_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+        "alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 38,
+            "label": "Luz matinal",
+            "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
+          },
+          {
+            "x": 72,
+            "y": 60,
+            "label": "Señal nocturna",
+            "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "ciencia-telescopio-james-webb-infrarrojo",
+      "canonical_url": "https://science.nasa.gov/mission/webb",
+      "title_hash": "0a2c5244cb778e5620ee1645001ebfa7",
+      "kind": "evergreen",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "Cómo el telescopio James Webb observa las primeras galaxias en infrarrojo",
+      "summary_beats": [
+        "El telescopio espacial James Webb de la NASA es el observatorio más grande y complejo lanzado al espacio.",
+        "Opera en luz infrarroja desde una órbita cercana al punto de Lagrange L2, a un millón y medio de kilómetros de la Tierra.",
+        "A diferencia de la luz visible, el infrarrojo atraviesa nubes densas de polvo cósmico y capta luz estirada del universo temprano.",
+        "Gracias a ello analiza atmósferas de exoplanetas y revela galaxias formadas poco después del Big Bang."
+      ],
+      "takeaway": "Quédate con esto: cambiar de luz visible a infrarrojo permitió pasar de ver estrellas cercanas a observar el amanecer cósmico.",
+      "voice_script": "Cómo el telescopio James Webb observa las primeras galaxias en infrarrojo. Situado cerca del punto de Lagrange L2, capta luz infrarroja capaz de atravesar nubes de polvo cósmico y estudiar atmósferas de exoplanetas. Quédate con esto: observar en infrarrojo abrió una ventana directa hacia el origen de las primeras galaxias.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/mission/webb/",
+      "published_at": "2026-07-12",
+      "tags": [
+        "nasa",
+        "astronomia",
+        "james-webb",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
+      "image_prompt": "Iconic golden hexagonal segmented space telescope mirror reflecting deep infrared nebula stars against velvet black deep space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and quantum blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Espejo hexagonal dorado de telescopio espacial reflejando nebulosas profundas",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Luz visible",
+        "after_label": "Infrarrojo Webb",
+        "before_note": "El polvo interestelar bloquea guarderías estelares y galaxias muy lejanas",
+        "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué región orbital trabaja el telescopio espacial James Webb?",
+        "options": [
+          "Cerca del punto de Lagrange L2",
+          "En órbita baja terrestre junto a la EEI"
+        ],
+        "correct_index": 0,
+        "answer": "Webb orbita alrededor del punto L2 Sol-Tierra para mantenerse frío y protegido del brillo solar."
+      },
+      "image": {
+        "url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
+        "thumb_url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
+        "alt": "Espejo hexagonal dorado de telescopio espacial reflejando nebulosas profundas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Luz visible",
+          "after_label": "Infrarrojo Webb",
+          "before_note": "El polvo interestelar bloquea guarderías estelares y galaxias muy lejanas",
+          "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "guardian-multilinguismo-rejuvenece-cerebro",
+      "canonical_url": "https://www.theguardian.com/education/2026/jul/06/learning-another-language-appears-to-slow-brain-ageing-scientists-say",
+      "title_hash": "71bce2ae923b50259797d64817b4552c",
+      "kind": "evergreen",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "headline": "Hablar varios idiomas hace que tu cerebro parezca 13 años más joven",
+      "summary_beats": [
+        "Una investigación presentada en el Foro FENS de Neurociencia en 2026 midió la edad cerebral biológica de hablantes multilingües en el País Vasco mediante magnetoencefalografía e IA.",
+        "Los resultados mostraron un efecto escalonado notable: quienes hablaban dos idiomas presentaban cerebros unos 6 años más jóvenes que su edad cronológica.",
+        "En las personas que dominaban cuatro lenguas, la diferencia alcanzaba hasta 13 años menos de envejecimiento cerebral estimado.",
+        "Alternar vocabularios y frenar interferencias entre idiomas actúa como un gimnasio ejecutivo continuo que fortalece la reserva cognitiva."
+      ],
+      "takeaway": "Quédate con esto: estudiar y practicar otro idioma no solo abre puertas culturales; entrena a diario redes ejecutivas que protegen el cerebro con los años.",
+      "voice_script": "Aprender idiomas podría ser uno de los mejores escudos contra el envejecimiento cerebral. Un estudio presentado en el Foro Europeo de Neurociencia analizó a hablantes del País Vasco combinando magnetoencefalografía e inteligencia artificial. El gradiente fue llamativo: hablar dos idiomas se asoció con un cerebro unos seis años más joven, y dominar cuatro llegó hasta trece años de ventaja biológica. Cambiar de lengua obliga al cerebro a entrenarse sin pausa.",
+      "source_name": "The Guardian",
+      "source_url": "https://www.theguardian.com/education/2026/jul/06/learning-another-language-appears-to-slow-brain-ageing-scientists-say",
+      "published_at": "2026-07-06",
+      "tags": [
+        "idiomas",
+        "bilinguismo",
+        "cerebro",
+        "longevidad"
+      ],
+      "image_url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
+      "image_prompt": "An hourglass crafted from dark smoked glass and brushed titanium whose glowing cyan sand transforms upward into vibrant blooming neural filaments and interconnected rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise sky blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Reloj de arena de cristal oscuro cuya luz se transforma en filamentos neuronales brillantes",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "2 idiomas",
+        "after_label": "4 idiomas",
+        "before_note": "Edad cerebral biológica estimada alrededor de 6 años más joven que la edad real.",
+        "after_note": "Efecto acumulativo: cerebros estimados hasta 13 años más jóvenes en pruebas de MEG e IA."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber por qué alternar idiomas ejercita el cerebro",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Al hablar una lengua, el cerebro bilingüe mantiene activas las demás y debe inhibirlas en milisegundos, fortaleciendo el control ejecutivo."
+      },
+      "image": {
+        "url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
+        "thumb_url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
+        "alt": "Reloj de arena de cristal oscuro cuya luz se transforma en filamentos neuronales brillantes",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "2 idiomas",
+          "after_label": "4 idiomas",
+          "before_note": "Edad cerebral biológica estimada alrededor de 6 años más joven que la edad real.",
+          "after_note": "Efecto acumulativo: cerebros estimados hasta 13 años más jóvenes en pruebas de MEG e IA."
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "historia-imprenta-gutenberg-conocimiento",
+      "canonical_url": "https://www.britannica.com/technology/printing-press",
+      "title_hash": "aa962b8f5c244732bc562d46cd874d43",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "La imprenta de tipos móviles abarató el saber y transformó Europa",
+      "summary_beats": [
+        "A mediados del siglo XV, Johannes Gutenberg combinó tipos metálicos móviles, tinta oleosa y prensa mecánica en Europa.",
+        "Hasta entonces, copiar un solo libro a mano en un monasterio llevaba meses y lo convertía en un objeto de lujo.",
+        "La impresión en serie desplomó el coste de los textos, disparó la alfabetización y aceleró la ciencia y el debate público.",
+        "Aquel salto en distribución de información inauguró la primera gran revolución mediática de la era moderna."
+      ],
+      "takeaway": "Quédate con esto: cuando baja drásticamente el coste de compartir conocimiento, toda la sociedad cambia de escala.",
+      "voice_script": "La imprenta de tipos móviles abarató el saber y transformó Europa. En el siglo quince, Gutenberg pasó de copias manuales que tardaban meses a libros impresos en serie, impulsando la alfabetización y el nacimiento de la ciencia moderna. Quédate con esto: cuando cae el coste de difundir conocimiento, toda la sociedad cambia de escala.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/technology/printing-press",
+      "published_at": "2026-07-04",
+      "tags": [
+        "gutenberg",
+        "libros",
+        "revolucion",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-imprenta-gutenberg-conocimiento",
+      "image_prompt": "Precision antique brass and iron mechanical printing press with glowing warm metallic movable type blocks and parchment paper, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Prensa mecánica antigua con tipos metálicos móviles bajo iluminación cálida",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Manuscrito",
+        "after_label": "Imprenta",
+        "before_note": "Meses de copia a mano para producir un único ejemplar costoso",
+        "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir la clave técnica de Gutenberg",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Su gran avance fue integrar tipos metálicos móviles reutilizables en aleación duradera con prensa de tornillo."
+      },
+      "image": {
+        "url": "/api/image/historia-imprenta-gutenberg-conocimiento",
+        "thumb_url": "/api/image/historia-imprenta-gutenberg-conocimiento",
+        "alt": "Prensa mecánica antigua con tipos metálicos móviles bajo iluminación cálida",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Manuscrito",
+          "after_label": "Imprenta",
+          "before_note": "Meses de copia a mano para producir un único ejemplar costoso",
+          "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "deporte-tour-de-francia-resistencia-extrema",
+      "canonical_url": "https://www.britannica.com/sports/Tour-de-France",
+      "title_hash": "a99c9375b4f3764ddc635487cffabb98",
+      "kind": "evergreen",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "El Tour de France nació en 1903 para vender un diario y hoy suma 3.600 km",
+      "summary_beats": [
+        "Henri Desgrange creó el Tour de France en 1903 con un objetivo comercial directo: disparar las ventas del diario L'Auto.",
+        "Hoy es la prueba ciclista más exigente del mundo: tres semanas en julio recorriendo unos 3.600 kilómetros por etapas.",
+        "Los equipos combinan estrategia colectiva en llano y montaña para proteger a su líder y ahorrar energía frente al viento.",
+        "Quien acumula el menor tiempo total cruza París vistiendo el icónico maillot amarillo."
+      ],
+      "takeaway": "Quédate con esto: incluso en pruebas donde brilla un ganador individual, el trabajo silencioso del equipo decide la carrera.",
+      "voice_script": "El Tour de Francia nació en mil novecientos tres para vender un periódico y hoy supera los tres mil seiscientos kilómetros. Durante tres semanas de llano y alta montaña, la estrategia colectiva decide quién llega a París vestido de amarillo. Quédate con esto: incluso donde gana una persona, el trabajo silencioso del equipo marca la diferencia.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/sports/Tour-de-France",
+      "published_at": "2026-07-01",
+      "tags": [
+        "ciclismo",
+        "tour-de-francia",
+        "estrategia",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
+      "image_prompt": "Sleek peloton of minimalist racing cyclists ascending a misty alpine switchback road with a single glowing golden yellow lead highlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Pelotón ciclista ascendiendo una carretera de montaña alpina con un líder destacado",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber cómo nació el periódico que impulsó la carrera",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El Tour se creó en 1903 para relanzar las ventas del diario deportivo francés L'Auto, impreso en papel amarillo."
+      },
+      "image": {
+        "url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
+        "thumb_url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
+        "alt": "Pelotón ciclista ascendiendo una carretera de montaña alpina con un líder destacado",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "geografia-corriente-del-golfo-clima",
+      "canonical_url": "https://www.britannica.com/place/Gulf-Stream",
+      "title_hash": "273bbe130e514d92dcb7a443214c997f",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "La Corriente del Golfo funciona como la calefacción oceánica de Europa",
+      "summary_beats": [
+        "La Corriente del Golfo es un potente río de agua cálida que nace en el Caribe y cruza el estrecho de Florida.",
+        "Asciende velozmente junto a la costa este estadounidense antes de cruzar el Atlántico rumbo al noroeste europeo.",
+        "Al transportar enormes cantidades de calor tropical, suaviza los inviernos de Europa occidental frente a latitudes similares de Canadá.",
+        "Por eso los climatólogos vigilan la circulación atlántica como pieza vital de la estabilidad climática regional."
+      ],
+      "takeaway": "Quédate con esto: las corrientes oceánicas redistribuyen tanto calor que dos ciudades en la misma latitud pueden tener climas opuestos.",
+      "voice_script": "La Corriente del Golfo funciona como la calefacción oceánica de Europa. Este potente flujo de agua cálida viaja desde el Caribe hasta cruzar el Atlántico norte, suavizando los inviernos europeos frente a latitudes equivalentes de Norteamérica. Quédate con esto: las corrientes marinas explican por qué lugares en la misma latitud tienen climas opuestos.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/place/Gulf-Stream",
+      "published_at": "2026-06-28",
+      "tags": [
+        "oceanos",
+        "clima",
+        "atlantico",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-corriente-del-golfo-clima",
+      "image_prompt": "Aerial stylized satellite illustration of the North Atlantic Ocean showing a luminous warm flowing current stream curving from the Caribbean toward Europe, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and seafoam turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué estrecho sale la Corriente del Golfo hacia el Atlántico Norte?",
+        "options": [
+          "El estrecho de Florida",
+          "El estrecho de Bering"
+        ],
+        "correct_index": 0,
+        "answer": "La corriente nace en el Caribe, pasa por el estrecho de Florida y sube por la costa este hacia Europa."
+      },
+      "image": {
+        "url": "/api/image/geografia-corriente-del-golfo-clima",
+        "thumb_url": "/api/image/geografia-corriente-del-golfo-clima",
+        "alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "ia-inteligencia-artificial-historia-fundamentos",
+      "canonical_url": "https://www.britannica.com/technology/artificial-intelligence",
+      "title_hash": "864589b3137cde519194015cd35749b0",
+      "kind": "evergreen",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "De Alan Turing a las redes neuronales: dos caminos que crearon la IA actual",
+      "summary_beats": [
+        "La inteligencia artificial estudia cómo lograr que los ordenadores razonen, aprendan, perciban y procesen lenguaje.",
+        "Tras las bases teóricas de pioneros como Alan Turing, el campo se dividió históricamente en dos grandes enfoques.",
+        "La IA simbólica programaba reglas lógicas explícitas, mientras el enfoque conexionista entrena redes neuronales con datos.",
+        "Hoy el impulso viene de combinar redes profundas capaces de aprender patrones con herramientas de lógica y verificación."
+      ],
+      "takeaway": "Quédate con esto: la IA moderna no surgió de la nada; es la fusión de 70 años de lógica simbólica y aprendizaje estadístico.",
+      "voice_script": "De Alan Turing a las redes neuronales: los dos caminos que crearon la inteligencia artificial actual. Durante décadas convivieron la IA simbólica basada en reglas lógicas y las redes neuronales que aprenden de datos, cuya combinación impulsa las herramientas de hoy. Quédate con esto: la IA moderna es fruto de setenta años de lógica y aprendizaje estadístico.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/technology/artificial-intelligence",
+      "published_at": "2026-06-15",
+      "tags": [
+        "historia-ia",
+        "redes-neuronales",
+        "turing",
+        "ia"
+      ],
+      "image_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
+      "image_prompt": "Artistic duality sculpture merging clean geometric crystalline logic blocks on one side with an organic glowing neural web on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 46,
+          "label": "IA simbólica",
+          "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
+        },
+        {
+          "x": 70,
+          "y": 50,
+          "label": "Redes neuronales",
+          "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para recordar quién propuso la célebre prueba de imitación",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Alan Turing sentó las bases teóricas tempranas de la computación inteligente y la evaluación de máquinas pensantes."
+      },
+      "image": {
+        "url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
+        "thumb_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
+        "alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 46,
+            "label": "IA simbólica",
+            "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
+          },
+          {
+            "x": 70,
+            "y": 50,
+            "label": "Redes neuronales",
+            "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "psicologia-sesgo-de-confirmacion-decisiones",
+      "canonical_url": "https://www.britannica.com/science/confirmation-bias",
+      "title_hash": "9e7b75db2eea61040af6a9ff5189ebd7",
+      "kind": "evergreen",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor",
+      "summary_beats": [
+        "El sesgo de confirmación es la tendencia automática a buscar, interpretar y recordar datos que respaldan lo que ya crees.",
+        "Opera casi siempre sin darte cuenta, haciéndote descartar evidencia incómoda y exagerar cualquier señal que te da la razón.",
+        "Amplificado por algoritmos y grupos homogéneos, genera cámaras de eco, polarización y errores costosos al decidir.",
+        "Una vacuna sencilla consiste en buscar activamente un buen argumento en contra antes de cerrar una decisión importante."
+      ],
+      "takeaway": "Quédate con esto: antes de dar por buena una idea importante, pregúntate qué dato concreto te haría cambiar de opinión.",
+      "voice_script": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor de lo que ya crees. Funciona de forma inconsciente, descarta evidencia incómoda y alimenta cámaras de eco y errores de juicio. Quédate con esto: antes de cerrar una decisión importante, pregúntate qué dato concreto te haría cambiar de opinión.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/confirmation-bias",
+      "published_at": "2026-06-02",
+      "tags": [
+        "sesgos",
+        "pensamiento-critico",
+        "decisiones",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+      "image_prompt": "Sculptural optical prism lens filtering scattered light beams so only a single narrow glowing indigo ray passes through into a mirror chamber, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 46,
+          "label": "Búsqueda selectiva",
+          "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Filtro de interpretación",
+          "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
+        },
+        {
+          "x": 76,
+          "y": 40,
+          "label": "Cámara de eco",
+          "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuál es la mejor defensa práctica contra el sesgo de confirmación?",
+        "options": [
+          "Buscar activamente evidencia que pueda refutar tu idea",
+          "Confiar en tu primera intuición sin leer más"
+        ],
+        "correct_index": 0,
+        "answer": "Intentar falsar tu propia hipótesis obliga al cerebro a valorar datos que normalmente pasaría por alto."
+      },
+      "image": {
+        "url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+        "thumb_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+        "alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 46,
+            "label": "Búsqueda selectiva",
+            "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Filtro de interpretación",
+            "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
+          },
+          {
+            "x": 76,
+            "y": 40,
+            "label": "Cámara de eco",
+            "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "ciencia-crispr-edicion-genetica-precision",
+      "canonical_url": "https://www.britannica.com/science/CRISPR",
+      "title_hash": "9b81a28a99ca4a0a7372683127e29701",
+      "kind": "evergreen",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "CRISPR nació como defensa bacteriana y hoy edita el ADN con precisión",
+      "summary_beats": [
+        "CRISPR es una tecnología de edición genética adaptada de un sistema inmunitario natural que usan las bacterias contra virus.",
+        "Emplea un ARN guía que conduce a una enzima como Cas9 hasta una secuencia exacta del ADN para cortarla o corregirla.",
+        "Su rapidez y versatilidad han transformado la biomedicina, desde terapias para enfermedades genéticas hasta cultivos resistentes.",
+        "A la vez, su enorme poder mantiene abierto un debate ético internacional sobre los límites de editar genes humanos."
+      ],
+      "takeaway": "Quédate con esto: grandes revoluciones médicas surgen al estudiar mecanismos sencillos de la naturaleza como las defensas bacterianas.",
+      "voice_script": "CRISPR nació como una defensa natural de las bacterias y hoy permite editar el ADN con precisión molecular. Mediante un ARN guía y enzimas como Cas nueve, localiza secuencias exactas para corregir errores genéticos e impulsar nuevas terapias. Quédate con esto: observar mecanismos simples de la naturaleza ha originado grandes revoluciones médicas.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/CRISPR",
+      "published_at": "2026-05-20",
+      "tags": [
+        "genetica",
+        "crispr",
+        "biomedicina",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+      "image_prompt": "Luminous translucent DNA double helix illuminated at one precise glowing emerald molecular editing point with delicate crystalline guide strand, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 44,
+          "label": "ARN guía",
+          "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Enzima Cas9",
+          "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
+        },
+        {
+          "x": 74,
+          "y": 38,
+          "label": "Reparación genética",
+          "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber de qué organismo proviene CRISPR",
+        "options": [],
+        "correct_index": 0,
+        "answer": "CRISPR procede del sistema natural de defensa que usan muchas bacterias para recordar y cortar ADN de virus invasores."
+      },
+      "image": {
+        "url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+        "thumb_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+        "alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 44,
+            "label": "ARN guía",
+            "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Enzima Cas9",
+            "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
+          },
+          {
+            "x": 74,
+            "y": 38,
+            "label": "Reparación genética",
+            "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "historia-ruta-de-la-seda-intercambio",
+      "canonical_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
+      "title_hash": "100528a995aa2e935ecfffe703d886a0",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas",
+      "summary_beats": [
+        "Lejos de ser un único camino, la Ruta de la Seda fue una red de unos 6.400 kilómetros de rutas caravaneras entre China y Occidente.",
+        "Por ella circularon seda, especias, lana, oro y vidrio, conectando imperios que apenas se conocían directamente.",
+        "Junto a los comerciantes viajaron conocimientos científicos, técnicas como el papel, religiones y corrientes filosóficas.",
+        "Aquel tejido comercial demostró hace más de dos mil años que el intercambio abierto acelera la innovación cultural."
+      ],
+      "takeaway": "Quédate con esto: las redes que conectan mundos distintos multiplican tanto el intercambio de ideas como el comercio.",
+      "voice_script": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas durante siglos. Esta red de más de seis mil kilómetros unió China con el Mediterráneo transportando seda, especias, inventos, filosofías y religiones. Quédate con esto: las redes que conectan mundos distintos multiplican tanto el comercio como la innovación.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
+      "published_at": "2026-05-14",
+      "tags": [
+        "ruta-de-la-seda",
+        "comercio",
+        "cultura",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-ruta-de-la-seda-intercambio",
+      "image_prompt": "Flowing iridescent silk ribbon curving across stylized dark desert dunes beneath a luminous golden compass constellation, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm terracotta bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Era la Ruta de la Seda una sola carretera continua?",
+        "options": [
+          "No, era una red interconectada de rutas caravaneras",
+          "Sí, una calzada única construida en un solo año"
+        ],
+        "correct_index": 0,
+        "answer": "Comprendía múltiples ramales terrestres y marítimos que enlazaban ciudades oasis entre Asia oriental y el Mediterráneo."
+      },
+      "image": {
+        "url": "/api/image/historia-ruta-de-la-seda-intercambio",
+        "thumb_url": "/api/image/historia-ruta-de-la-seda-intercambio",
+        "alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    }
+  ]
+}

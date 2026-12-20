@@ -1,9 +1,15 @@
 /* ==========================================================================
-   Swipe — Service Worker v2 (PWA Offline Shell + Network-First Blocks/Index)
+   Swipe v3 — Service Worker
+   - `swipe-shell-v3`: PWA shell, scripts, styles & icons
+   - `swipe-data-v3`: network-first for `/api/feed`, `/api/status`, `data/index.json`,
+                      `data/blocks/*.json` & `data/status.json` (never caches errors)
+   - `swipe-images-v3`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v2';
-const DATA_CACHE = 'swipe-data-v2';
+const SHELL_CACHE = 'swipe-shell-v3';
+const DATA_CACHE = 'swipe-data-v3';
+const IMAGE_CACHE = 'swipe-images-v3';
+const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, IMAGE_CACHE]);
 
 const SHELL_ASSETS = [
   './',
@@ -24,14 +30,13 @@ const SHELL_ASSETS = [
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png',
-  './data/seed-items.json'
+  './assets/icons/icon-512.png'
 ];
 
 const DATA_ASSETS = [
   './data/index.json',
   './data/blocks/block-0001.json',
-  './data/feed.json',
+  './data/status.json',
   './config/public-config.json'
 ];
 
@@ -59,7 +64,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key !== SHELL_CACHE && key !== DATA_CACHE)
+          .filter((key) => !VALID_CACHES.has(key))
           .map((key) => caches.delete(key))
       );
       await self.clients.claim();
@@ -67,11 +72,29 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+async function cacheFirstImage(request) {
+  const cache = await caches.open(IMAGE_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(request);
+    const ct = response?.headers?.get('content-type') || '';
+    // Strictly cache only valid 200 OK images; never cache 503/404/JSON errors
+    if (response && response.status === 200 && ct.startsWith('image/')) {
+      cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch {
+    return new Response(null, { status: 503, statusText: 'Image Unavailable Offline' });
+  }
+}
+
 async function networkFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   try {
     const response = await fetch(request);
-    if (response && response.ok) {
+    if (response && response.status === 200) {
       cache.put(request, response.clone()).catch(() => {});
     }
     return response;
@@ -92,17 +115,14 @@ async function staleWhileRevalidate(request, cacheName) {
 
   const networkPromise = fetch(request)
     .then((response) => {
-      if (response && response.ok) {
+      if (response && response.status === 200) {
         cache.put(request, response.clone()).catch(() => {});
       }
       return response;
     })
     .catch(() => null);
 
-  if (cached) {
-    return cached;
-  }
-
+  if (cached) return cached;
   const fresh = await networkPromise;
   if (fresh) return fresh;
 
@@ -118,23 +138,32 @@ self.addEventListener('fetch', (event) => {
 
   const pathname = url.pathname;
 
-  // Network-first with offline cache fallback for v2 index, blocks, feed and public config
+  // 1. Unique AI images: cache-first when 200 OK image/* (never cache 503 errors)
+  if (pathname.startsWith('/api/image/')) {
+    event.respondWith(cacheFirstImage(request));
+    return;
+  }
+
+  // 2. Worker API feed/status + static v3 data files: network-first with offline cache fallback
   if (
+    pathname === '/api/feed' ||
+    pathname === '/api/status' ||
     pathname.endsWith('/data/index.json') ||
     pathname.includes('/data/blocks/') ||
     pathname.endsWith('/data/feed.json') ||
+    pathname.endsWith('/data/status.json') ||
     pathname.endsWith('/config/public-config.json')
   ) {
     event.respondWith(networkFirst(request, DATA_CACHE));
     return;
   }
 
-  // Navigation requests: network-first with cached index.html fallback
+  // 3. Navigation requests: network-first with cached index.html fallback
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request, SHELL_CACHE));
     return;
   }
 
-  // Static shell, scripts, styles, icons and seed fallback
+  // 4. Static shell, scripts, styles and icons
   event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));
 });

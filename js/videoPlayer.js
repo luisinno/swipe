@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Swipe — Animated Short-Video Card Player (Beats + Progress + Voice Sync)
+   Swipe v3 — Animated Short-Video Card Player
+   (Beats + Progress + Fluent `voice_script` Narration Sync)
    ========================================================================== */
 
 import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js';
@@ -33,6 +34,7 @@ export class CardVideoPlayer {
     this._remainingMs = 0;
     this._waitingForSpeech = false;
     this._timerDone = false;
+    this._speakingFullScript = false;
   }
 
   _clearTimers() {
@@ -69,6 +71,7 @@ export class CardVideoPlayer {
 
   stop() {
     this._clearTimers();
+    this._speakingFullScript = false;
     this.voice.stop();
     if (this.activeCard) {
       this.activeCard.classList.remove('is-active-card', 'is-paused');
@@ -92,7 +95,6 @@ export class CardVideoPlayer {
   playCard(cardEl, item) {
     if (!cardEl || !item) return;
 
-    // Avoid restarting if already playing this exact card
     if (this.activeCard === cardEl && this.activeItem?.id === item.id) {
       if (this.isPaused) {
         this.resume();
@@ -112,7 +114,7 @@ export class CardVideoPlayer {
     cardEl.classList.remove('is-paused');
     cardEl.removeAttribute('data-paused');
 
-    this._renderStep(0, { autoAdvance: true, speak: true });
+    this._renderStep(0, { autoAdvance: true, speak: true, allowFullScript: true });
     this.onStateChange({ paused: false, finished: false, itemId: item.id });
   }
 
@@ -121,9 +123,14 @@ export class CardVideoPlayer {
     const bounded = clamp(stepIndex, 0, this.steps.length - 1);
     this.isFinished = false;
     this.isPaused = false;
+    this._speakingFullScript = false;
     this.activeCard.classList.remove('is-paused');
     this.activeCard.removeAttribute('data-paused');
-    this._renderStep(bounded, { autoAdvance: true, speak: true });
+    this._renderStep(bounded, {
+      autoAdvance: true,
+      speak: true,
+      allowFullScript: bounded === 0
+    });
     this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id });
   }
 
@@ -132,7 +139,6 @@ export class CardVideoPlayer {
     if (this.currentStep < this.steps.length - 1) {
       this.goToStep(this.currentStep + 1);
     } else {
-      // Loop back to first beat on explicit next tap at end
       this.goToStep(0);
     }
   }
@@ -150,6 +156,7 @@ export class CardVideoPlayer {
     if (!this.activeCard || this.isPaused) return;
     this.isPaused = true;
     this._clearTimers();
+    this._speakingFullScript = false;
     this.voice.stop();
 
     const elapsed = Date.now() - this._stepStartedAt;
@@ -173,7 +180,10 @@ export class CardVideoPlayer {
     this.activeCard.removeAttribute('data-paused');
 
     const step = this.steps[this.currentStep];
-    this._scheduleAdvance(step, this._remainingMs || step.durationMs, { speak: true });
+    this._scheduleAdvance(step, this._remainingMs || step.durationMs, {
+      speak: true,
+      allowFullScript: this.currentStep === 0
+    });
     this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id });
   }
 
@@ -194,6 +204,7 @@ export class CardVideoPlayer {
   handleVoiceToggle(enabled) {
     if (!this.activeCard || !this.steps.length) return;
     if (!enabled) {
+      this._speakingFullScript = false;
       this.voice.stop();
       this._waitingForSpeech = false;
       if (this._timerDone && !this.isPaused && !this.isFinished) {
@@ -202,7 +213,6 @@ export class CardVideoPlayer {
       return;
     }
 
-    // Voice was just turned ON -> speak the currently visible step if not paused
     if (!this.isPaused) {
       const step = this.steps[this.currentStep];
       if (!step) return;
@@ -210,14 +220,18 @@ export class CardVideoPlayer {
         this.goToStep(0);
         return;
       }
-      this._speakCurrentStep(step);
+      this._speakCurrentStep(step, this.currentStep === 0);
     }
   }
 
-  _renderStep(index, { autoAdvance = true, speak = true } = {}) {
+  _renderStep(index, { autoAdvance = true, speak = true, allowFullScript = false } = {}) {
     if (!this.activeCard || !this.steps[index]) return;
     this._clearTimers();
-    this.voice.stop();
+
+    // Keep continuous `voice_script` playing across auto-advanced beats
+    if (!this._speakingFullScript) {
+      this.voice.stop();
+    }
 
     this.currentStep = index;
     const step = this.steps[index];
@@ -241,14 +255,13 @@ export class CardVideoPlayer {
         seg.classList.add('is-active');
         seg.style.setProperty('--beat-duration', `${step.durationMs}ms`);
         if (fill) {
-          // Force reflow so the fill animation starts cleanly from 0
           void fill.offsetWidth;
           fill.style.animation = '';
         }
       }
     });
 
-    // 2. Update beat/takeaway visual stage
+    // 2. Update beat / takeaway visual stage
     const beatWrap = this.activeCard.querySelector('.card-beat-stage');
     const beatTextEl = this.activeCard.querySelector('.card-beat-text');
     const beatCounterEl = this.activeCard.querySelector('.card-beat-counter');
@@ -291,16 +304,36 @@ export class CardVideoPlayer {
     }
 
     if (autoAdvance) {
-      this._scheduleAdvance(step, step.durationMs, { speak });
+      this._scheduleAdvance(step, step.durationMs, {
+        speak: speak && !this._speakingFullScript,
+        allowFullScript
+      });
     }
   }
 
-  _speakCurrentStep(step) {
+  _speakCurrentStep(step, allowFullScript = false) {
     if (!this.voice.isEnabled()) {
       this._waitingForSpeech = false;
       return;
     }
 
+    const fluentScript = this.activeItem?.voice_script;
+    if (allowFullScript && fluentScript) {
+      this._speakingFullScript = true;
+      this._waitingForSpeech = false;
+      const started = this.voice.speak(fluentScript, {
+        onEnd: () => {
+          this._speakingFullScript = false;
+        },
+        onError: () => {
+          this._speakingFullScript = false;
+        }
+      });
+      if (!started) this._speakingFullScript = false;
+      return;
+    }
+
+    this._speakingFullScript = false;
     this._waitingForSpeech = true;
     const started = this.voice.speak(step.speechText, {
       onEnd: () => {
@@ -323,7 +356,7 @@ export class CardVideoPlayer {
     }
   }
 
-  _scheduleAdvance(step, durationMs, { speak = true } = {}) {
+  _scheduleAdvance(step, durationMs, { speak = true, allowFullScript = false } = {}) {
     this._clearTimers();
     this._stepStartedAt = Date.now();
     this._remainingMs = durationMs;
@@ -331,7 +364,7 @@ export class CardVideoPlayer {
     this._waitingForSpeech = false;
 
     if (speak) {
-      this._speakCurrentStep(step);
+      this._speakCurrentStep(step, allowFullScript);
     }
 
     this._timerId = setTimeout(() => {
@@ -341,7 +374,6 @@ export class CardVideoPlayer {
       }
     }, durationMs);
 
-    // Safety cap so a silent/broken SpeechSynthesis onend never freezes the card
     if (this._waitingForSpeech) {
       this._safetyTimerId = setTimeout(() => {
         this._waitingForSpeech = false;
@@ -357,9 +389,12 @@ export class CardVideoPlayer {
     this._clearTimers();
 
     if (this.currentStep < this.steps.length - 1) {
-      this._renderStep(this.currentStep + 1, { autoAdvance: true, speak: true });
+      this._renderStep(this.currentStep + 1, {
+        autoAdvance: true,
+        speak: true,
+        allowFullScript: false
+      });
     } else {
-      // Completed final takeaway segment: hold smoothly on takeaway and reveal Replay button
       this.isFinished = true;
       const lastSeg = this.activeCard.querySelectorAll('.progress-segment')[this.currentStep];
       if (lastSeg) {

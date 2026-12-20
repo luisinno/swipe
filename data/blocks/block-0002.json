@@ -3,614 +3,626 @@
   "count": 10,
   "items": [
     {
-      "id": "scott-young-comprender-es-memoria-disfrazada",
-      "canonical_url": "https://www.scotthyoung.com/blog/2026/12/02/understanding-is-memory-in-disguise",
-      "title_hash": "fa408b899ffb5328a81c8a64a1ef1566",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+      "id": "cal-newport-internet-muriendo-atencion",
+      "canonical_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay",
+      "title_hash": "d0dd8bfac0c80447129cacfc36ab5c18",
+      "kind": "news",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "headline": "Cal Newport: ¿y si el cansancio de internet salvara tu atención?",
       "summary_beats": [
-        "Scott H. Young revisa la teoría de la carga cognitiva para desmontar el mito de que memorizar y comprender son opuestos.",
-        "Tu memoria de trabajo solo maneja unos pocos elementos a la vez, mientras que tu memoria a largo plazo almacena patrones casi sin límite.",
-        "Cuando dominas los conceptos básicos y los agrupas en bloques, liberas espacio mental para razonar sobre problemas complejos.",
-        "Sin una base bien recordada, el cerebro se satura al intentar conectar ideas nuevas durante un examen o proyecto."
+        "En un ensayo del 14 de diciembre de 2026, Cal Newport analiza el hartazgo creciente ante un internet saturado de ruido sintético, enlaces rotos y feeds adictivos.",
+        "Lejos de verlo solo como una tragedia, sugiere que una red menos fascinante podría reducir por fin el magnetismo que secuestra horas de foco cada día.",
+        "Inspirándose en el ensayista Wendell Berry, propone usar esa decepción digital para recuperar prácticas lentas: leer libros completos, escribir sin prisa y cuidar el entorno local.",
+        "Cuando las plataformas dejan de sentirse indispensables, volver a elegir dónde pones tu atención resulta mucho más fácil."
       ],
-      "takeaway": "Quédate con esto: afianzar los fundamentos en memoria es el trampolín que hace posible la comprensión profunda.",
-      "source_name": "Scott H. Young",
-      "source_url": "https://www.scotthyoung.com/blog/2026/12/02/understanding-is-memory-in-disguise/",
-      "published_at": "2026-12-02",
+      "takeaway": "Quédate con esto: el desencanto con el ruido infinito de las redes es una oportunidad perfecta para recuperar tiempo de foco profundo y vida analógica.",
+      "voice_script": "El 14 de diciembre de 2026 Cal Newport lanzó una reflexión provocadora: quizá que internet se vuelva cada vez más ruidoso y artificial acabe siendo una buena noticia para nuestra atención. Durante quince años las redes fueron demasiado irresistibles. Si hoy los feeds se llenan de contenido sintético que nos aburre, puede que por fin soltemos el teléfono y volvamos a leer libros, conversar sin prisa y trabajar con foco real. A veces el desencanto libera.",
+      "source_name": "Cal Newport",
+      "source_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay/",
+      "published_at": "2026-12-14",
       "tags": [
-        "memoria",
-        "aprendizaje",
-        "carga-cognitiva",
-        "estudios"
+        "productividad",
+        "atencion",
+        "cal-newport",
+        "enfoque"
       ],
-      "image_query": "open book study lamp",
-      "image_alt": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
+      "image_url": "/api/image/cal-newport-internet-muriendo-atencion",
+      "image_prompt": "A calm minimalist dark walnut desk illuminated by a single warm amber brass reading lamp, an open physical clothbound notebook and fountain pen in sharp focus while a faded glass smartphone lies face-down in deep shadow at the edge, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
+      "image_status": "pending",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_Scholar_in_his_Study_%28SM_616%29.png/960px-A_Scholar_in_his_Study_%28SM_616%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/A_Scholar_in_his_Study_%28SM_616%29.png/330px-A_Scholar_in_his_Study_%28SM_616%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Por qué entender de verdad un tema depende de tu memoria a largo plazo",
-        "credit": "Justus Juncker · Public domain (Wikimedia Commons)",
-        "license": "Public domain",
-        "source_page": "https://commons.wikimedia.org/wiki/File:A_Scholar_in_his_Study_(SM_616).png",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "cal-newport-en-busca-vida-profunda",
-      "canonical_url": "https://calnewport.com/in-search-of-the-deep-life",
-      "title_hash": "569c153596a080772fdf38c6f4772ab1",
-      "category": "desarrollo",
-      "category_label": "Desarrollo personal",
-      "headline": "La productividad no sirve de nada si no apunta a una vida con propósito",
-      "summary_beats": [
-        "Cal Newport reflexiona sobre cómo los sistemas de bloques de tiempo y minimalismo digital pierden sentido sin un rumbo vital claro.",
-        "Optimizar tareas triviales solo te hace más rápido haciendo cosas que no importan en el trabajo ni en tu vida personal.",
-        "Propone partir de pilares concretos —comunidad, oficio, salud y familia— y diseñar tu agenda alrededor de ellos.",
-        "Cuando tus prioridades vitales mandan, decir que no a distracciones y compromisos vacíos se vuelve mucho más sencillo."
-      ],
-      "takeaway": "Quédate con esto: antes de afinar otro sistema de productividad, define tres pilares que de verdad quieras cuidar este mes.",
-      "source_name": "Cal Newport — Study Hacks",
-      "source_url": "https://calnewport.com/in-search-of-the-deep-life/",
-      "published_at": "2026-11-16",
-      "tags": [
-        "proposito",
-        "minimalismo-digital",
-        "prioridades",
-        "desarrollo"
-      ],
-      "image_query": "forest cabin mountain lake",
-      "image_alt": "Lago tranquilo rodeado de bosque y montañas bajo una luz serena",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Lake_Mountain_Lookout_Pix-3.jpg/960px-Lake_Mountain_Lookout_Pix-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Lake_Mountain_Lookout_Pix-3.jpg/330px-Lake_Mountain_Lookout_Pix-3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Lago tranquilo rodeado de bosque y montañas bajo una luz serena",
-        "credit": "U.S. Forest Service · Public domain (Wikimedia Commons)",
-        "license": "Public domain",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Lake_Mountain_Lookout_Pix-3.jpg",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "nih-depresion-hipocampo-memoria",
-      "canonical_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
-      "title_hash": "3bb1cf8f74309802c97253a1b9fd7c7e",
-      "category": "salud",
-      "category_label": "Salud",
-      "headline": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
-      "summary_beats": [
-        "Una investigación respaldada por los NIH analizó el hipocampo, la región cerebral clave para la memoria y el aprendizaje.",
-        "En tejido cerebral de personas con historial de depresión se detectó menor generación de neuronas nuevas y cambios en genes ligados al estrés.",
-        "Estas alteraciones afectan la conectividad celular, lo que ayuda a explicar los fallos de memoria y menor resiliencia emocional.",
-        "Comprender este mecanismo biológico abre la puerta a tratamientos más precisos que protejan la salud cognitiva."
-      ],
-      "takeaway": "Quédate con esto: cuidar la salud mental también protege directamente la memoria y la capacidad de aprendizaje.",
-      "source_name": "NIH News in Health",
-      "source_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
-      "published_at": "2026-11-01",
-      "tags": [
-        "salud-mental",
-        "cerebro",
-        "memoria",
-        "nih"
-      ],
-      "image_query": "human brain mri neuroscience",
-      "image_alt": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 48,
-          "y": 48,
-          "label": "Hipocampo",
-          "detail": "Región clave del cerebro encargada de consolidar recuerdos y aprendizaje."
-        },
-        {
-          "x": 30,
-          "y": 62,
-          "label": "Menos neurogénesis",
-          "detail": "Se hallaron interrupciones en la creación de nuevas neuronas asociadas a depresión."
-        },
-        {
-          "x": 70,
-          "y": 38,
-          "label": "Genes del estrés",
-          "detail": "Cambios en la actividad genética vinculados al estrés y la conectividad celular."
-        }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Dissociative_identity_disorder_neuroscience_brain_imaging.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Dissociative_identity_disorder_neuroscience_brain_imaging.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-        "alt": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
-        "credit": "Significant rCBF increases in genuine EP (DIDep) compared to gen · CC BY-SA 4.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 4.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Dissociative_identity_disorder_neuroscience_brain_imaging.png",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 48,
-            "y": 48,
-            "label": "Hipocampo",
-            "detail": "Región clave del cerebro encargada de consolidar recuerdos y aprendizaje."
-          },
-          {
-            "x": 30,
-            "y": 62,
-            "label": "Menos neurogénesis",
-            "detail": "Se hallaron interrupciones en la creación de nuevas neuronas asociadas a depresión."
-          },
-          {
-            "x": 70,
-            "y": 38,
-            "label": "Genes del estrés",
-            "detail": "Cambios en la actividad genética vinculados al estrés y la conectividad celular."
-          }
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿A qué escritor rural cita Cal Newport para defender una vida más intencional?",
+        "options": [
+          "Wendell Berry",
+          "Isaac Asimov"
         ],
+        "correct_index": 0,
+        "answer": "Newport recurre a Wendell Berry para recordar que rechazar herramientas que degradan la atención abre espacio a una vida más rica."
+      },
+      "image": {
+        "url": "/api/image/cal-newport-internet-muriendo-atencion",
+        "thumb_url": "/api/image/cal-newport-internet-muriendo-atencion",
+        "alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-18T21:58:55Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
-      "id": "scott-young-metodo-simple-memoria-recuperacion",
-      "canonical_url": "https://www.scotthyoung.com/blog/2026/10/06/the-simple-method-that-boosts-memory",
-      "title_hash": "84c0d7fc802f2f884e7b8730a1c61223",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "La práctica de recuperación supera incluso a los mapas mentales",
+      "id": "deporte-creatina-fuerza-adultos-45-65",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "title_hash": "477311ec44357cab574478a54d5ca238",
+      "kind": "news",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "La creatina mejora fuerza y masa magra en adultos de 45 a 65 años",
       "summary_beats": [
-        "Scott H. Young compara métodos populares de estudio y muestra por qué intentar recordar sin mirar sigue siendo el más eficaz.",
-        "Frente a técnicas visuales como los mapas mentales con apuntes delante, la recuperación activa gana incluso en preguntas de inferencia.",
-        "El esfuerzo de extraer una idea desde cero actúa como dificultad deseable que fortalece las rutas de acceso en memoria.",
-        "La clave no es sufrir estudiando más horas, sino calibrar retos breves donde realmente tengas que recordar lo aprendido."
+        "Un estudio de Texas A&M University probó 12 semanas de suplementación con creatina en adultos de 45 a 65 años.",
+        "Los participantes ganaron tejido magro, fuerza muscular y mejor composición corporal incluso sin un programa reglado de gimnasio.",
+        "A partir de los 45 años, frenar la pérdida de músculo protege el metabolismo, el equilibrio y el rendimiento físico.",
+        "Combinada con entrenamiento de fuerza regular, la creatina potencia aún más la conservación muscular a largo plazo."
       ],
-      "takeaway": "Quédate con esto: cierra el libro al terminar cada tema y escribe en una hoja en blanco todo lo que recuerdes antes de releer.",
-      "source_name": "Scott H. Young",
-      "source_url": "https://www.scotthyoung.com/blog/2026/10/06/the-simple-method-that-boosts-memory/",
-      "published_at": "2026-10-06",
+      "takeaway": "Quédate con esto: entrenar fuerza tras los 45 es clave, y la creatina cuenta con respaldo científico como apoyo seguro.",
+      "voice_script": "La creatina mejora la fuerza y la masa magra en adultos de cuarenta y cinco a sesenta y cinco años. Un ensayo de doce semanas de Texas A&M observó ganancias de fuerza y tejido magro incluso sin gimnasio reglado, y mayores beneficios al combinarla con ejercicio. Quédate con esto: entrenar fuerza tras los cuarenta y cinco es clave y la creatina tiene respaldo científico.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "published_at": "2026-12-13",
       "tags": [
-        "recuperacion-activa",
-        "memoria",
-        "examenes",
-        "estudios"
+        "creatina",
+        "fuerza",
+        "entrenamiento",
+        "deporte"
       ],
-      "image_query": "student notebook pen studying",
-      "image_alt": "Cuaderno de notas abierto con bolígrafo durante una sesión de estudio activo",
+      "image_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+      "image_prompt": "Sleek matte black athletic dumbbell and glowing stylized muscle fiber energy waves floating in dynamic balance, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
+      "image_status": "pending",
       "interaction_type": "compare",
       "hotspots": [],
       "compare": {
-        "before_label": "Mapas con apuntes",
-        "after_label": "Sin mirar",
-        "before_note": "Sensación cómoda de fluidez, pero menor retención al pasar los días",
-        "after_note": "Recuperar de memoria supera en recuerdo e inferencias complejas"
+        "before_label": "Sin apoyo",
+        "after_label": "12 semanas",
+        "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
+        "after_note": "Aumento medible de tejido magro y fuerza con creatina"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué franja de edad evaluó Texas A&M este protocolo de creatina?",
+        "options": [
+          "Adultos de 45 a 65 años",
+          "Solo atletas menores de 22 años"
+        ],
+        "correct_index": 0,
+        "answer": "El ensayo de 12 semanas evaluó específicamente a adultos de mediana edad entre 45 y 65 años."
       },
       "image": {
-        "url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Afghan_school_girls_in_Herat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-        "thumb_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Afghan_school_girls_in_Herat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-        "alt": "Cuaderno de notas abierto con bolígrafo durante una sesión de estudio activo",
-        "credit": "TSgt Laura K. Smith; · CC BY 2.0 (Wikimedia Commons)",
-        "license": "CC BY 2.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Afghan_school_girls_in_Herat.jpg",
+        "url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+        "thumb_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+        "alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
         "interaction_type": "compare",
         "hotspots": [],
         "compare": {
-          "before_label": "Mapas con apuntes",
-          "after_label": "Sin mirar",
-          "before_note": "Sensación cómoda de fluidez, pero menor retención al pasar los días",
-          "after_note": "Recuperar de memoria supera en recuerdo e inferencias complejas"
+          "before_label": "Sin apoyo",
+          "after_label": "12 semanas",
+          "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
+          "after_note": "Aumento medible de tejido magro y fuerza con creatina"
         }
       },
-      "created_at": "2026-12-19T11:43:51Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
-      "id": "edutopia-plan-4-pasos-metacognicion",
-      "canonical_url": "https://www.edutopia.org/article/a-4-step-plan-for-promoting-metacognition-in-middle-school",
-      "title_hash": "fd4741ced792163e3f79b7262ace888a",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "Un plan en 4 pasos para entrenar cómo piensas cuando estudias",
+      "id": "quanta-avalancha-ia-demostraciones-matematicas",
+      "canonical_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211",
+      "title_hash": "193494ad20b937fec0c94416701c1130",
+      "kind": "news",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "La avalancha de la IA sacude las matemáticas formales en 2026",
       "summary_beats": [
-        "Edutopia propone una guía práctica en cuatro pasos para enseñar metacognición: observar y ajustar cómo aprendes.",
-        "Empieza por nombrar el proceso con preguntas claras —qué sé ya y qué me falta— y mostrar ejemplos reales en voz alta.",
-        "El tercer paso da vocabulario concreto para detectar bloqueos, y el cuarto crea pausas habituales para evaluar si el método funciona.",
-        "Aunque el artículo se centra en aulas, cualquier estudiante puede aplicar estas cuatro preguntas al cerrar su sesión diaria."
+        "Quanta Magazine documentó en diciembre de 2026 una oleada inédita de avances matemáticos impulsados por modelos de IA combinados con verificadores formales como Lean.",
+        "Solo en las primeras semanas del mes aparecieron resultados en análisis, topología, geometría algebraica y teoría de números revisados paso a paso por ordenador.",
+        "Aunque la verificación automática elimina errores lógicos, varios matemáticos advierten un dilema nuevo: demostraciones correctas pero difíciles de comprender para humanos.",
+        "La disciplina entra en una etapa híbrida donde la máquina explora millones de caminos y el matemático decide qué preguntas y estructuras tienen verdadero sentido."
       ],
-      "takeaway": "Quédate con esto: dedica dos minutos al acabar de estudiar a preguntarte qué técnica te funcionó mejor y qué debes ajustar mañana.",
-      "source_name": "Edutopia",
-      "source_url": "https://www.edutopia.org/article/a-4-step-plan-for-promoting-metacognition-in-middle-school",
-      "published_at": "2026-10-02",
+      "takeaway": "Quédate con esto: la IA con verificación formal acelera el descubrimiento matemático, pero comprender el «por qué» de un teorema sigue siendo una tarea profundamente humana.",
+      "voice_script": "Diciembre de 2026 ha marcado un punto de inflexión en las matemáticas, según cuenta Quanta Magazine. Una avalancha de modelos de inteligencia artificial conectados a asistentes formales como Lean ha empezado a atacar problemas abiertos en topología, análisis y teoría de números. Cada paso queda verificado sin margen de alucinación, pero surge un reto nuevo: ¿de qué sirve una prueba impecable si ningún humano la entiende? Las matemáticas ya no serán iguales.",
+      "source_name": "Quanta Magazine",
+      "source_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/",
+      "published_at": "2026-12-11",
       "tags": [
-        "metacognicion",
-        "estrategias",
-        "educacion",
-        "estudios"
+        "matematicas",
+        "ia",
+        "lean",
+        "demostraciones"
       ],
-      "image_query": "classroom students learning books",
-      "image_alt": "Estudiantes trabajando con libros y cuadernos en un aula luminosa",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 25,
-          "y": 42,
-          "label": "1. Nombrar y modelar",
-          "detail": "Hacer explícitas preguntas clave: qué sé ya y qué sigo sin dominar."
-        },
-        {
-          "x": 52,
-          "y": 56,
-          "label": "2. Vocabulario claro",
-          "detail": "Poner palabras precisas a cada estrategia para detectar cuándo te atascas."
-        },
-        {
-          "x": 76,
-          "y": 40,
-          "label": "3. Rutina de revisión",
-          "detail": "Reservar pausas periódicas para comprobar si el método actual da resultados."
-        }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Graz_University-Library_reading-room.jpg/960px-Graz_University-Library_reading-room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Graz_University-Library_reading-room.jpg/330px-Graz_University-Library_reading-room.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Estudiantes trabajando con libros y cuadernos en un aula luminosa",
-        "credit": "Dr. Marcus Gossler · CC BY-SA 3.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 3.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Graz_University-Library_reading-room.jpg",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 25,
-            "y": 42,
-            "label": "1. Nombrar y modelar",
-            "detail": "Hacer explícitas preguntas clave: qué sé ya y qué sigo sin dominar."
-          },
-          {
-            "x": 52,
-            "y": 56,
-            "label": "2. Vocabulario claro",
-            "detail": "Poner palabras precisas a cada estrategia para detectar cuándo te atascas."
-          },
-          {
-            "x": 76,
-            "y": 40,
-            "label": "3. Rutina de revisión",
-            "detail": "Reservar pausas periódicas para comprobar si el método actual da resultados."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "xataka-componentes-pc-2026-precios",
-      "canonical_url": "https://www.xataka.com/componentes/2026-nos-ha-traido-varios-prodigios-tecnicos-componentes-ordenador-tambien-es-ano-que-menos-usuarios-pueden-permitirselos",
-      "title_hash": "ba80a61b90808d47d3d20d0981611cd2",
-      "category": "tecnologia",
-      "category_label": "Tecnología",
-      "headline": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
-      "summary_beats": [
-        "El hardware de ordenador ha vivido avances notables en procesadores y eficiencia durante 2026, pero el coste para el usuario sube.",
-        "La causa principal es el enorme apetito de los centros de datos de IA por CPUs, memoria HBM y almacenamiento NAND Flash.",
-        "Al absorber gran parte de la capacidad industrial, los fabricantes priorizan pedidos corporativos sobre el mercado doméstico.",
-        "Para quien quiera renovar equipo, comparar generaciones previas y ajustar especificaciones cobra más valor que nunca."
-      ],
-      "takeaway": "Quédate con esto: antes de comprar hardware nuevo, evalúa si un salto de generación previa cubre tus necesidades por mucho menos.",
-      "source_name": "Xataka",
-      "source_url": "https://www.xataka.com/componentes/2026-nos-ha-traido-varios-prodigios-tecnicos-componentes-ordenador-tambien-es-ano-que-menos-usuarios-pueden-permitirselos",
-      "published_at": "2026-10-02",
-      "tags": [
-        "hardware",
-        "pc",
-        "chips",
-        "tecnologia"
-      ],
-      "image_query": "computer motherboard cpu hardware",
-      "image_alt": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
-      "interaction_type": "parallax",
+      "image_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+      "image_prompt": "An intricate luminous crystal polyhedron constructed from glowing interlocking cobalt and cyan geometric bridges floating above a dark obsidian chessboard plane, streams of precision light locking facets together, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
+      "image_status": "pending",
+      "interaction_type": "compare",
       "hotspots": [],
-      "compare": null,
+      "compare": {
+        "before_label": "Demostración clásica",
+        "after_label": "Prueba híbrida con IA",
+        "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
+        "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué herramienta evita que la IA alucine en matemáticas",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los asistentes de prueba como Lean comprueban cada deducción contra axiomas formales: si un paso falla, el sistema lo rechaza al instante."
+      },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg/960px-Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg/330px-Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Los PC logran grandes saltos técnicos en 2026 pero se encarecen por la IA",
-        "credit": "AVRS · CC BY-SA 3.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 3.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Lucky_Star_6LX2_6EX2_1.1_motherboard_no-cpu_slots-on-top.jpg",
-        "interaction_type": "parallax",
+        "url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+        "thumb_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+        "alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "learning-scientists-practica-recuperacion-variada",
-      "canonical_url": "https://www.learningscientists.org/blog/2026/9/17-varying-retrieval-practice-to-promote-transfer-of-learning-a-set-of-experiments",
-      "title_hash": "c3be2ecd117de3b746fb910dd30aa22b",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
-      "summary_beats": [
-        "The Learning Scientists analiza una serie de experimentos sobre cómo mejorar la práctica de recuperación al estudiar.",
-        "Recordar un concepto sin mirar apuntes ya supera a releer, pero repetir siempre el mismo tipo de pregunta limita su uso real.",
-        "Cuando combinas autoevaluación con ejemplos distintos y escenarios variados, el cerebro extrae el principio subyacente.",
-        "El resultado es una mayor transferencia: puedes aplicar lo aprendido a problemas nuevos que no habías visto antes."
-      ],
-      "takeaway": "Quédate con esto: al repasar sin apuntes, cambia el contexto de las preguntas para aprender a aplicar la teoría en casos nuevos.",
-      "source_name": "The Learning Scientists",
-      "source_url": "https://www.learningscientists.org/blog/2026/9/17-varying-retrieval-practice-to-promote-transfer-of-learning-a-set-of-experiments",
-      "published_at": "2026-09-17",
-      "tags": [
-        "recuperacion-activa",
-        "tecnicas-de-estudio",
-        "ciencia-cognitiva",
-        "estudios"
-      ],
-      "image_query": "university library books desk",
-      "image_alt": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 26,
-          "y": 50,
-          "label": "Autoevaluación",
-          "detail": "Intentar recordar sin mirar las notas activa la consolidación de la memoria."
-        },
-        {
-          "x": 54,
-          "y": 38,
-          "label": "Ejemplos variados",
-          "detail": "Mezclar contextos distintos evita memorizar una única plantilla rígida."
-        },
-        {
-          "x": 77,
-          "y": 60,
-          "label": "Transferencia",
-          "detail": "Permite resolver problemas nuevos aplicando el principio profundo aprendido."
+        "compare": {
+          "before_label": "Demostración clásica",
+          "after_label": "Prueba híbrida con IA",
+          "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
+          "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
         }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg/960px-The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg/330px-The_reference_%28service%3F%29_desk_area_inside_the_Pomona_Public_Library%2C_ca.1900_%28CHS-5276%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Variar los ejercicios al autoevaluarte dispara tu capacidad de aplicarlos",
-        "credit": "Pierce, C.C. (Charles C.), 1861-1946 · Public domain (Wikimedia Commons)",
-        "license": "Public domain",
-        "source_page": "https://commons.wikimedia.org/wiki/File:The_reference_(service%3F)_desk_area_inside_the_Pomona_Public_Library,_ca.1900_(CHS-5276).jpg",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 26,
-            "y": 50,
-            "label": "Autoevaluación",
-            "detail": "Intentar recordar sin mirar las notas activa la consolidación de la memoria."
-          },
-          {
-            "x": 54,
-            "y": 38,
-            "label": "Ejemplos variados",
-            "detail": "Mezclar contextos distintos evita memorizar una única plantilla rígida."
-          },
-          {
-            "x": 77,
-            "y": 60,
-            "label": "Transferencia",
-            "detail": "Permite resolver problemas nuevos aplicando el principio profundo aprendido."
-          }
-        ],
-        "compare": null
       },
-      "created_at": "2026-12-18T21:58:55Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
-      "id": "google-antigravity-custom-agents",
-      "canonical_url": "https://antigravity.google/blog/introducing-custom-agents",
-      "title_hash": "7b32d114ea0db8e4df410c997ea2a853",
-      "category": "ia",
-      "category_label": "IA",
-      "headline": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+      "id": "nasa-bennu-trifosfato-bloques-vida",
+      "canonical_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life",
+      "title_hash": "9c55f5418e822e7dc787cab5c69c943c",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "headline": "El asteroide Bennu esconde fósforo clave para la energía vital",
       "summary_beats": [
-        "Google incorporó soporte nativo para Custom Agents en Antigravity 2.0 y su CLI para superar los límites de los asistentes genéricos.",
-        "Cada agente se define en un archivo con su rol, instrucciones acotadas, herramientas permitidas y reglas claras de trabajo.",
-        "Mediante descubrimiento progresivo, las reglas detalladas solo se cargan cuando hacen falta, evitando saturar la ventana de contexto.",
-        "Esta arquitectura ya impulsa plugins oficiales para auditorías de accesibilidad en Flutter y seguridad en Firebase."
+        "El 11 de diciembre de 2026 la NASA anunció un hallazgo extraordinario en el polvo traído del asteroide Bennu por la misión OSIRIS-REx.",
+        "Los equipos científicos detectaron por primera vez en material extraterrestre trifosfato —la columna vertebral energética del ATP celular— y enlaces carbono-oxígeno-fósforo.",
+        "Estas moléculas demuestran que los ingredientes químicos más delicados para encender la biología pueden formarse de manera natural en el espacio profundo.",
+        "Impactos de asteroides primitivos como Bennu habrían sembrado la Tierra joven con un kit prebiótico mucho más completo de lo imaginado."
       ],
-      "takeaway": "Quédate con esto: dividir el trabajo en agentes especializados con instrucciones cortas da mejores resultados que un prompt gigante.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/introducing-custom-agents",
-      "published_at": "2026-08-12",
+      "takeaway": "Quédate con esto: los bloques químicos que hoy mueven la energía de tus células ya existían flotando en asteroides antes de que surgiera la vida en la Tierra.",
+      "voice_script": "Una pizca de polvo espacial acaba de acercarnos al origen de la vida. El 11 de diciembre de 2026 la NASA reveló que las muestras del asteroide Bennu traídas por OSIRIS-REx contienen trifosfato —la pieza energética esencial del ATP de nuestras células— y enlaces orgánicos de fósforo nunca vistos antes fuera de la Tierra. Esto demuestra que el espacio ya fabricaba química prebiótica avanzada hace miles de millones de años, lista para caer sobre mundos jóvenes.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life/",
+      "published_at": "2026-12-11",
       "tags": [
-        "antigravity",
-        "agentes",
-        "desarrollo",
-        "ia"
+        "curiosidades",
+        "nasa",
+        "asteroide",
+        "astrobiologia"
       ],
-      "image_query": "software developer coding monitor",
-      "image_alt": "Google lanza agentes a medida en Antigravity para tareas especializadas",
+      "image_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+      "image_prompt": "A pristine dark carbonaceous asteroid rock fragment levitating inside a sleek sterile glass laboratory chamber, tiny crystalline mineral veins glowing softly with electric cyan and fuchsia bioluminescent molecular structures rising above it, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
+      "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
-          "x": 24,
-          "y": 40,
-          "label": "Rol en archivo",
-          "detail": "Configuración reproducible con misión, límites y herramientas permitidas."
-        },
-        {
-          "x": 54,
+          "x": 50,
           "y": 54,
-          "label": "Carga progresiva",
-          "detail": "Las reglas detalladas se cargan solo bajo demanda para no inflar el contexto."
+          "label": "Muestra virgen de Bennu",
+          "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
         },
         {
-          "x": 76,
+          "x": 30,
           "y": 36,
-          "label": "Plugins especializados",
-          "detail": "Usado en auditorías automáticas de accesibilidad y seguridad."
+          "label": "Trifosfato",
+          "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
+        },
+        {
+          "x": 72,
+          "y": 40,
+          "label": "Enlaces C-O-P",
+          "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
         }
       ],
       "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué es tan relevante el trifosfato hallado en Bennu?",
+        "options": [
+          "Forma la base energética del ATP celular",
+          "Sirve como combustible líquido para cohetes"
+        ],
+        "correct_index": 0,
+        "answer": "El trifosfato es esencial para el ATP, la «moneda energética» que impulsa las reacciones dentro de las células vivas."
+      },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Data_Center_3_%28UNC%29.jpg/960px-Data_Center_3_%28UNC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Data_Center_3_%28UNC%29.jpg/330px-Data_Center_3_%28UNC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Google lanza agentes a medida en Antigravity para tareas especializadas",
-        "credit": "Ana Las Heras · CC BY-SA 4.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 4.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Data_Center_3_(UNC).jpg",
+        "url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+        "thumb_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+        "alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
-            "x": 24,
-            "y": 40,
-            "label": "Rol en archivo",
-            "detail": "Configuración reproducible con misión, límites y herramientas permitidas."
-          },
-          {
-            "x": 54,
+            "x": 50,
             "y": 54,
-            "label": "Carga progresiva",
-            "detail": "Las reglas detalladas se cargan solo bajo demanda para no inflar el contexto."
+            "label": "Muestra virgen de Bennu",
+            "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
           },
           {
-            "x": 76,
+            "x": 30,
             "y": 36,
-            "label": "Plugins especializados",
-            "detail": "Usado en auditorías automáticas de accesibilidad y seguridad."
+            "label": "Trifosfato",
+            "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
+          },
+          {
+            "x": 72,
+            "y": 40,
+            "label": "Enlaces C-O-P",
+            "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-18T21:58:55Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
-      "id": "deepmind-securing-future-ai-agents",
-      "canonical_url": "https://deepmind.google/discover/blog/securing-the-future-of-ai-agents",
-      "title_hash": "28f21bdd44b37e0d57f98ee3f94b8236",
-      "category": "ia",
-      "category_label": "IA",
-      "headline": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
+      "id": "nasa-chandra-par-agujeros-negros-primitivos",
+      "canonical_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair",
+      "title_hash": "5a064fe48f10a0985b76a78f011b12bc",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "headline": "Chandra confirma el par de agujeros negros más cercano del alba",
       "summary_beats": [
-        "Google DeepMind presentó su AI Control Roadmap v0.1, un marco de defensa en profundidad para agentes de IA cada vez más capaces.",
-        "Plantea tratar a los agentes potentes con cautela conservadora, igual que los sistemas corporativos previenen errores o riesgos internos.",
-        "Introduce la taxonomía de amenazas TRAIT&R, inspirada en MITRE ATT&CK, para catalogar fallos y conductas peligrosas.",
-        "Propone capas técnicas como sandboxing y supervisores de doble control capaces de frenar acciones irreversibles en tiempo real."
+        "El 9 de diciembre de 2026 la NASA confirmó gracias al observatorio de rayos X Chandra el hallazgo de dos agujeros negros supermasivos bailando a una distancia récord.",
+        "Están a 11.800 millones de años luz —cuando el universo tenía apenas 2.000 millones de años— y separados por solo 570 años luz entre sí.",
+        "Para distinguirlos tan lejos, los astrónomos aprovecharon una lente gravitacional: una galaxia intermedia curvó el espacio-tiempo y actuó como lupa cósmica.",
+        "Observar una pareja tan ceñida tan pronto ayuda a explicar cómo crecieron tan deprisa las primeras galaxias gigantes tras el Big Bang."
       ],
-      "takeaway": "Quédate con esto: la seguridad en agentes no depende solo del modelo, sino de límites claros, aislamiento y supervisión activa.",
-      "source_name": "Google DeepMind",
-      "source_url": "https://deepmind.google/discover/blog/securing-the-future-of-ai-agents/",
-      "published_at": "2026-06-18",
+      "takeaway": "Quédate con esto: gracias a lupas naturales de gravedad, hoy podemos espiar colisiones de agujeros negros que ocurrieron cuando el universo era un adolescente.",
+      "voice_script": "El 9 de diciembre de 2026 la NASA confirmó un récord cósmico con el telescopio de rayos X Chandra: el par de agujeros negros supermasivos más cercano jamás visto en el universo primitivo. Están a casi doce mil millones de años luz, pero les separan apenas 570 años luz. ¿Cómo pudieron verlos tan lejos? Gracias a una lente gravitacional, una galaxia situada delante que deformó el espacio-tiempo como una lupa gigantesca. Un retrato directo del cosmos bebé.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/",
+      "published_at": "2026-12-09",
       "tags": [
-        "deepmind",
-        "seguridad-ia",
-        "agentes",
-        "ia"
+        "curiosidades",
+        "nasa",
+        "agujeros-negros",
+        "astronomia"
       ],
-      "image_query": "cybersecurity digital lock network",
-      "image_alt": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 44,
-          "label": "Taxonomía TRAIT&R",
-          "detail": "Mapa de amenazas inspirado en MITRE ATT&CK para anticipar fallos de agentes."
-        },
-        {
-          "x": 52,
-          "y": 62,
-          "label": "Sandboxing",
-          "detail": "Entornos aislados que limitan qué archivos o acciones puede tocar un agente."
-        },
-        {
-          "x": 74,
-          "y": 36,
-          "label": "Doble control",
-          "detail": "Supervisores que observan el razonamiento y frenan acciones irreversibles."
-        }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/BT_Italia_Settimo_Milanese.jpg/960px-BT_Italia_Settimo_Milanese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/BT_Italia_Settimo_Milanese.jpg/330px-BT_Italia_Settimo_Milanese.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "DeepMind publica su hoja de ruta para controlar agentes de IA autónomos",
-        "credit": "Davide Alotto · CC0 (Wikimedia Commons)",
-        "license": "CC0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:BT_Italia_Settimo_Milanese.jpg",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 44,
-            "label": "Taxonomía TRAIT&R",
-            "detail": "Mapa de amenazas inspirado en MITRE ATT&CK para anticipar fallos de agentes."
-          },
-          {
-            "x": 52,
-            "y": 62,
-            "label": "Sandboxing",
-            "detail": "Entornos aislados que limitan qué archivos o acciones puede tocar un agente."
-          },
-          {
-            "x": 74,
-            "y": 36,
-            "label": "Doble control",
-            "detail": "Supervisores que observan el razonamiento y frenan acciones irreversibles."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-18T21:58:55Z"
-    },
-    {
-      "id": "farnam-street-habitos-y-ambiciones",
-      "canonical_url": "https://fs.blog/habits-match-ambitions",
-      "title_hash": "565b2499e36131371a755042d164f4ff",
-      "category": "desarrollo",
-      "category_label": "Desarrollo personal",
-      "headline": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
-      "summary_beats": [
-        "Farnam Street recuerda una regla práctica: lo que realmente predice tu futuro son tus rutinas diarias, no tus metas declaradas.",
-        "Los grandes resultados rara vez nacen de un golpe de suerte, sino de docenas de acciones pequeñas acumuladas en la misma dirección.",
-        "También propone una técnica para desacuerdos: asumir que la otra persona tiene información valiosa antes de intentar convencerla.",
-        "Alinear conducta y criterio diario convierte la mejora personal en un proceso sostenible y menos dependiente de la fuerza de voluntad."
-      ],
-      "takeaway": "Quédate con esto: revisa tu agenda de esta semana y comprueba si refleja de verdad el objetivo que dices perseguir.",
-      "source_name": "Farnam Street",
-      "source_url": "https://fs.blog/habits-match-ambitions/",
-      "published_at": "2026-05-10",
-      "tags": [
-        "modelos-mentales",
-        "decisiones",
-        "habitos",
-        "desarrollo"
-      ],
-      "image_query": "mountain trail hiking sunrise",
-      "image_alt": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
+      "image_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+      "image_prompt": "Two tightly orbiting supermassive black holes warping glowing electric cyan and orchid fuchsia X-ray accretion rings in deep cosmic velvet darkness, framed by a subtle curved gravitational lensing halo of bent starlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
+      "image_status": "pending",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir qué edad tenía el universo en esa imagen",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La luz que captó Chandra salió cuando el universo tenía unos 2.000 millones de años, menos del 15 % de su edad actual."
+      },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg/960px-Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg/330px-Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca%2C_20210620_0451_7539.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Confía en tus hábitos diarios, no solo en tus grandes ambiciones",
-        "credit": "Jakub Hałun · CC BY-SA 4.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 4.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Babia_G%C3%B3ra_po_wschodzie_s%C5%82o%C5%84ca,_20210620_0451_7539.jpg",
+        "url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+        "thumb_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+        "alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-18T21:58:55Z"
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "economia-reserva-federal-subida-tipos-dic-2026",
+      "canonical_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "title_hash": "0399b028e3591863b644de5d510177cc",
+      "kind": "news",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "La Reserva Federal sube tipos al rango 4%–4,25% por inflación persistente",
+      "summary_beats": [
+        "El comité monetario de la Reserva Federal votó por unanimidad (12-0) elevar los tipos de interés en 25 puntos básicos.",
+        "El rango oficial pasa a situarse entre el 4% y el 4,25% ante una actividad resistente y presiones inflacionarias persistentes.",
+        "Las proyecciones actualizadas apuntan a tipos más altos durante más tiempo, con una mediana prevista del 4,6% para 2027.",
+        "El movimiento encarece préstamos variables y tarjetas, pero también eleva la remuneración del ahorro en renta fija segura."
+      ],
+      "takeaway": "Quédate con esto: en ciclos de tipos altos conviene evitar deuda variable cara y revisar cuánto rinde tu ahorro líquido.",
+      "voice_script": "La Reserva Federal sube los tipos de interés al rango del cuatro al cuatro coma veinticinco por ciento. El comité votó por unanimidad elevar un cuarto de punto ante la inflación persistente y señaló un escenario de tipos altos hacia dos mil veintisiete. Quédate con esto: en ciclos de tipos altos conviene evitar deuda variable cara y revisar cuánto rinde tu ahorro.",
+      "source_name": "Federal Reserve Board",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "published_at": "2026-12-09",
+      "tags": [
+        "tipos-de-interes",
+        "reserva-federal",
+        "inflacion",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+      "image_prompt": "Minimalist neoclassical stone central bank pillars illuminated by rising luminous emerald and gold interest rate chart beams, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint green rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Columnas clásicas de banco central iluminadas por haces ascendentes de gráficos financieros",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Decisión previa",
+        "after_label": "Dic 2026",
+        "before_note": "Rango anterior un cuarto de punto más bajo antes del ajuste",
+        "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cómo votó el comité de la Reserva Federal esta subida de 25 puntos básicos?",
+        "options": [
+          "Por unanimidad (12 a 0)",
+          "Por mayoría ajustada de un voto"
+        ],
+        "correct_index": 0,
+        "answer": "Los 12 miembros votantes del FOMC aprobaron de forma unánime la subida del 9 de diciembre de 2026."
+      },
+      "image": {
+        "url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+        "thumb_url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+        "alt": "Columnas clásicas de banco central iluminadas por haces ascendentes de gráficos financieros",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Decisión previa",
+          "after_label": "Dic 2026",
+          "before_note": "Rango anterior un cuarto de punto más bajo antes del ajuste",
+          "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "rolling-stone-mejores-albumes-2026",
+      "canonical_url": "https://ca.rollingstone.com/music/music-features/best-albums-of-2026",
+      "title_hash": "83d40c07baacaf94b5ac44d31952e285",
+      "kind": "news",
+      "category": "musica",
+      "category_label": "Música",
+      "headline": "Lo mejor de la música en 2026: el regreso del álbum completo",
+      "summary_beats": [
+        "La lista de los 100 mejores discos de 2026 publicada por Rolling Stone en diciembre confirma un giro: el álbum conceptual vuelve a mandar frente al sencillo aislado.",
+        "Obras como «Popstar» de Tinashe, «The Great Divide» de Noah Kahan y «Dopamine Chamber» de Fontaines D.C. lideran el pulso crítico del año.",
+        "El repaso de 2026 refleja una mezcla sin fronteras donde el R&B futurista, el folk confesional y el post-punk conviven en las listas principales.",
+        "Frente al consumo fragmentado en clips de quince segundos, los discos más celebrados del año apuestan por secuencias pensadas para escucharse de principio a fin."
+      ],
+      "takeaway": "Quédate con esto: incluso en la era de los fragmentos virales, los discos con narrativa propia siguen marcando la memoria cultural de cada año.",
+      "voice_script": "La lista de los cien mejores álbumes de 2026 de Rolling Stone deja una tendencia muy clara: el disco pensado de principio a fin ha vuelto a conquistar a la crítica. Títulos como Popstar de Tinashe, The Great Divide de Noah Kahan o Dopamine Chamber de Fontaines D.C. cruzan pop electrónico, folk y post-punk sin pedir permiso. En un mundo dominado por fragmentos de quince segundos, la música que más ha dejado huella este año pide sentarse y escuchar la obra entera.",
+      "source_name": "Rolling Stone",
+      "source_url": "https://ca.rollingstone.com/music/music-features/best-albums-of-2026/",
+      "published_at": "2026-12-07",
+      "tags": [
+        "musica",
+        "albumes-2026",
+        "critica",
+        "rolling-stone"
+      ],
+      "image_url": "/api/image/rolling-stone-mejores-albumes-2026",
+      "image_prompt": "A floating obsidian vinyl record spinning above a minimalist glowing turntable with luminous magenta and violet soundwave ribbons radiating into dark velvet space, analog equalizer needles softly lit, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and magenta violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Disco de vinilo negro flotando sobre un tocadiscos con ondas luminosas magenta y violeta",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué disco de Tinashe brilló en los rankings críticos de 2026?",
+        "options": [
+          "Popstar",
+          "Lost Weekend"
+        ],
+        "correct_index": 0,
+        "answer": "«Popstar» de Tinashe destacó tanto en Rolling Stone como en Pitchfork por fusionar pop, R&B y texturas electrónicas."
+      },
+      "image": {
+        "url": "/api/image/rolling-stone-mejores-albumes-2026",
+        "thumb_url": "/api/image/rolling-stone-mejores-albumes-2026",
+        "alt": "Disco de vinilo negro flotando sobre un tocadiscos con ondas luminosas magenta y violeta",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "salud-melatonina-uso-prolongado-corazon",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "title_hash": "cd06073f62a7060f7ef10ff188917f8b",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "Un estudio vincula el uso prolongado de melatonina a más riesgo cardíaco",
+      "summary_beats": [
+        "Un análisis preliminar con más de 130.000 adultos con insomnio crónico estudió el consumo continuado de melatonina.",
+        "Tomarla durante un año o más se asoció con un riesgo estimado hasta un 90% mayor de insuficiencia cardíaca y hospitalización.",
+        "Al ser un estudio observacional preliminar, no demuestra causalidad directa, pero desmonta la idea de que es inocua sin límite.",
+        "Los médicos aconsejan reservarla para usos breves y abordar el insomnio crónico con higiene del sueño y terapia cognitiva."
+      ],
+      "takeaway": "Quédate con esto: que un suplemento no requiera receta no implica que deba tomarse cada noche durante años sin control médico.",
+      "voice_script": "Un estudio vincula el uso prolongado de melatonina con mayor riesgo cardíaco. Un análisis de más de ciento treinta mil adultos con insomnio observó más hospitalizaciones cardíacas tras un año o más de consumo continuo, recordando que no es inocua a largo plazo. Quédate con esto: consulta a un médico antes de tomar suplementos cada noche durante años.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "published_at": "2026-12-06",
+      "tags": [
+        "sueno",
+        "melatonina",
+        "corazon",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+      "image_prompt": "Translucent glass sleeping moon crescent beside a softly glowing anatomical heart pulse waveform in tranquil dark space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and vital emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Luna creciente de cristal junto a una onda luminosa de pulso cardíaco",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Prueba este estudio observacional que la melatonina cause daño directo?",
+        "options": [
+          "No, muestra asociación preliminar que requiere cautela",
+          "Sí, demuestra causalidad definitiva en todos los casos"
+        ],
+        "correct_index": 0,
+        "answer": "Al ser un estudio observacional preliminar, alerta sobre un posible riesgo y pide evitar uso crónico sin supervisión."
+      },
+      "image": {
+        "url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+        "thumb_url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+        "alt": "Luna creciente de cristal junto a una onda luminosa de pulso cardíaco",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "sep-arte-y-valor-etico-invierno-2026",
+      "canonical_url": "https://plato.stanford.edu/entries/art-ethical-value",
+      "title_hash": "df98783ae268150c215aa8f0e577e255",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "¿Puede ser gran arte una obra moralmente cuestionable?",
+      "summary_beats": [
+        "El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó «Art and Ethical Value», un mapa riguroso sobre el choque entre estética y moral.",
+        "El autonomismo defiende que el mérito artístico y el juicio ético son esferas independientes: una obra cruel o inmoral podría seguir siendo estéticamente brillante.",
+        "En el extremo opuesto, el eticismo sostiene que si una película o novela te invita a aprobar actitudes crueles, falla en su objetivo emocional y pierde valor artístico.",
+        "Entre ambos surge el inmoralismo moderado: a veces explorar perspectivas oscuras enriquece la obra justamente porque incomoda y expande nuestra comprensión."
+      ],
+      "takeaway": "Quédate con esto: distinguir si juzgas el valor estético, el impacto moral o la intención de una obra aclara uno de los debates culturales más intensos de hoy.",
+      "voice_script": "¿Una obra moralmente reprobable puede seguir siendo una obra maestra? El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó una entrada dedicada a este dilema: Arte y valor ético. Los autonomistas separan belleza y moral por completo; los eticistas responden que si una obra te pide celebrar la crueldad, también fracasa artísticamente. Y una tercera postura recuerda que a veces el arte nos sacude precisamente porque se atreve a mirar zonas incómodas.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/art-ethical-value/",
+      "published_at": "2026-12-05",
+      "tags": [
+        "filosofia",
+        "estetica",
+        "etica",
+        "arte"
+      ],
+      "image_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+      "image_prompt": "An ornate antique brass balance scale resting on dark slate, weighing a glowing classical marble mask on one pan against a luminous faceted amethyst prism on the other, subtle chiaroscuro beams cutting through velvet darkness, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm gold amethyst rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué problema bautizó Hume en este debate",
+        "options": [],
+        "correct_index": 0,
+        "answer": "David Hume señaló la «resistencia imaginativa»: aceptamos mundos con dragones sin esfuerzo, pero nuestra mente se rebela cuando una ficción pide aprobar algo inmoral."
+      },
+      "image": {
+        "url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+        "thumb_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+        "alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "psicologia-resiliencia-red-de-apoyo",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "title_hash": "289cbc43fed98fe7784e2ff520055436",
+      "kind": "news",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
+      "summary_beats": [
+        "Investigadores citados por Greater Good desmontan el mito de que la resiliencia depende únicamente de aguantar en silencio.",
+        "Al estudiar a personas mayores de 50 años ante problemas de salud prolongados, el entorno resultó decisivo para recuperarse.",
+        "Estabilidad económica, acceso a cuidados y amistades que escuchan pesan más que la pura fuerza de voluntad individual.",
+        "Entenderlo reduce la autoculpa en etapas difíciles y nos invita a construir lazos antes de que llegue la tormenta."
+      ],
+      "takeaway": "Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
+      "voice_script": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo. Investigaciones recogidas por Greater Good muestran que la estabilidad, el acceso a cuidados y las relaciones cercanas pesan mucho más que el aguante individual aislado. Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "published_at": "2026-12-04",
+      "tags": [
+        "resiliencia",
+        "apoyo-social",
+        "emociones",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+      "image_prompt": "Interlocking illuminated geometric bridges supporting a glowing glass sphere across a misty dark canyon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and indigo rose rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 46,
+          "label": "Vínculos cercanos",
+          "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
+        },
+        {
+          "x": 70,
+          "y": 54,
+          "label": "Soporte material",
+          "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué grupo analizó la investigación",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El estudio siguió a adultos mayores de 50 años afrontando procesos prolongados como el COVID persistente."
+      },
+      "image": {
+        "url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+        "thumb_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+        "alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 46,
+            "label": "Vínculos cercanos",
+            "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
+          },
+          {
+            "x": 70,
+            "y": 54,
+            "label": "Soporte material",
+            "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
     }
   ]
 }

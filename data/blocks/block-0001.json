@@ -3,101 +3,282 @@
   "count": 10,
   "items": [
     {
-      "id": "google-research-mathematical-proof-gemini",
+      "id": "villeneuve-dune-3-sin-ia-generativa",
+      "canonical_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858",
+      "title_hash": "e2e7da20794c0e728ee05cc5c67f9a5d",
+      "kind": "news",
+      "category": "cine",
+      "category_label": "Cine",
+      "headline": "Denis Villeneuve zanja el debate: «Dune: Parte Tres» no usa IA",
+      "summary_beats": [
+        "En plena gira de estreno en diciembre de 2026, Denis Villeneuve confirmó que «Dune: Parte Tres» emplea abundante CGI tradicional, pero cero inteligencia artificial generativa.",
+        "El director distinguió el trabajo artesanal de los artistas digitales frente a los «prompts», que a su juicio solo regurgitan lo ya creado sin experiencia vital.",
+        "Para ilustrar lo irremplazable del oficio humano citó a Javier Bardem: una copia sintética repetiría sus gestos pasados, pero jamás sorprendería entrando en lo desconocido.",
+        "Villeneuve aceptó la tecnología como herramienta auxiliar, pero trazó una línea roja clara si aspira a sustituir la intuición creativa."
+      ],
+      "takeaway": "Quédate con esto: en el cine de gran escala, el CGI potencia la mirada humana, mientras la IA generativa sigue chocando con la imprevisibilidad artística.",
+      "voice_script": "En pleno estreno de Dune: Parte Tres, Denis Villeneuve ha sido tajante: la película usa muchísimo CGI, pero ni un solo plano con inteligencia artificial generativa. Según el director, un prompt solo regurgita cosas ya vistas y carece de vivencia. Puso como ejemplo a Javier Bardem: una IA podría imitar su pasado, pero nunca dar un salto imprevisible en el rodaje. La tecnología sirve como herramienta, dice Villeneuve, nunca como sustituto del riesgo humano.",
+      "source_name": "Variety",
+      "source_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858/",
+      "published_at": "2026-12-19",
+      "tags": [
+        "cine",
+        "dune",
+        "villeneuve",
+        "ia"
+      ],
+      "image_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
+      "image_prompt": "A solitary cinema film camera lens resting atop golden desert sand dunes under a moody twilight sky, subtle holographic wireframe dust contrasting with tactile celluloid film strips, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral amber rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
+      "image_status": "ready",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "IA generativa",
+        "after_label": "CGI artesanal",
+        "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
+        "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿A qué actor citó Villeneuve para defender lo imprevisible?",
+        "options": [
+          "Javier Bardem",
+          "Timothée Chalamet"
+        ],
+        "correct_index": 0,
+        "answer": "Citó a Javier Bardem: explicó que una IA solo imitaría sus papeles previos, pero no inventaría un gesto inédito."
+      },
+      "image": {
+        "url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
+        "thumb_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
+        "alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "IA generativa",
+          "after_label": "CGI artesanal",
+          "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
+          "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "ciencia-erupciones-volcanicas-enfriamiento-holoceno",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
+      "title_hash": "0040ba48b36377cb564b159fc1a9a31d",
+      "kind": "news",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "Una sola erupción volcánica puede enfriar el planeta durante siglos",
+      "summary_beats": [
+        "Un estudio publicado en Nature Communications explica qué desencadenó unos 22 enfriamientos abruptos del Holoceno.",
+        "Una erupción volcánica masiva actúa como chispa inicial que expande el hielo ártico y altera corrientes del Atlántico Norte.",
+        "Ese efecto dominó desplaza cinturones de lluvia tropicales y hace crecer glaciares mucho después de disiparse la ceniza.",
+        "Entender estas cascadas climáticas ayuda a afinar los modelos actuales sobre puntos de inflexión del sistema terrestre."
+      ],
+      "takeaway": "Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
+      "voice_script": "Una sola erupción volcánica puede enfriar el planeta durante siglos. Una investigación publicada en Nature Communications revela que grandes erupciones activaron un efecto dominó en el hielo ártico y las corrientes del Atlántico Norte, prolongando el frío mucho después de disiparse las cenizas. Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
+      "published_at": "2026-12-19",
+      "tags": [
+        "clima",
+        "volcanes",
+        "oceanos",
+        "ciencia"
+      ],
+      "image_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
+      "image_prompt": "Dramatic towering volcanic plume erupting beneath polar aurora and expanding arctic sea ice over swirling dark North Atlantic ocean currents, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and quantum emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
+      "image_status": "ready",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 34,
+          "y": 32,
+          "label": "Chispa volcánica",
+          "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
+        },
+        {
+          "x": 68,
+          "y": 46,
+          "label": "Hielo ártico",
+          "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
+        },
+        {
+          "x": 50,
+          "y": 72,
+          "label": "Corrientes oceánicas",
+          "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué el frío persiste tras desaparecer la ceniza volcánica?",
+        "options": [
+          "Porque altera el hielo marino y corrientes oceánicas",
+          "Porque la ceniza tarda 300 años en caer al suelo"
+        ],
+        "correct_index": 0,
+        "answer": "El enfriamiento inicial desencadena retroalimentaciones de hielo y corrientes oceánicas que duran siglos."
+      },
+      "image": {
+        "url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
+        "thumb_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
+        "alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 34,
+            "y": 32,
+            "label": "Chispa volcánica",
+            "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
+          },
+          {
+            "x": 68,
+            "y": 46,
+            "label": "Hielo ártico",
+            "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
+          },
+          {
+            "x": 50,
+            "y": 72,
+            "label": "Corrientes oceánicas",
+            "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
+      "canonical_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218",
+      "title_hash": "d9ddc04aeec97eeff4a0fafa7bc9fe9a",
+      "kind": "news",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "¿Por qué la naturaleza rima? Las mismas fórmulas en todo",
+      "summary_beats": [
+        "Un ensayo publicado por Natalie Wolchover en Quanta Magazine el 18 de diciembre de 2026 explora un misterio central: por qué fenómenos físicos sin relación comparten ecuaciones casi idénticas.",
+        "La difusión del calor, el movimiento errático de partículas microscópicas e incluso ciertos modelos financieros obedecen estructuras matemáticas gemelas.",
+        "Los físicos debaten si estas rimas revelan leyes profundas de simetría universal o si también reflejan el modo en que la mente humana simplifica sistemas complejos.",
+        "Cuando una ecuación reaparece en otro campo, los científicos pueden importar soluciones ya probadas y descubrir conexiones ocultas en la realidad."
+      ],
+      "takeaway": "Quédate con esto: las matemáticas actúan como un traductor universal porque patrones muy distintos del cosmos obedecen las mismas reglas de simetría.",
+      "voice_script": "¿Te has fijado en que la física parece repetir sus propias fórmulas? Un ensayo de Quanta Magazine del 18 de diciembre de 2026 examina por qué fenómenos tan distintos como el flujo del calor, las ondas cuánticas y el azar financiero obedecen ecuaciones casi calcadas. Los científicos debaten cuánto se debe a simetrías profundas del universo y cuánto a nuestra manera de modelarlo. Lo seguro es que dominar una buena ecuación abre puertas en diez ciencias a la vez.",
+      "source_name": "Quanta Magazine",
+      "source_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "matematicas",
+        "fisica",
+        "ecuaciones",
+        "simetria"
+      ],
+      "image_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+      "image_prompt": "Two symmetrical translucent glass spheres mirroring each other in dark void, one containing glowing ocean wave ripples and the other containing glowing starry orbital harmonics, connected by luminous cyan geometric resonance curves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué ayuda encontrar la misma ecuación en dos campos distintos?",
+        "options": [
+          "Permite trasladar soluciones ya demostradas",
+          "Significa que una de las dos teorías es falsa"
+        ],
+        "correct_index": 0,
+        "answer": "Las analogías matemáticas permiten reutilizar herramientas ya probadas en un área para resolver problemas abiertos en otra."
+      },
+      "image": {
+        "url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+        "thumb_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+        "alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "ia-google-research-pruebas-matematicas",
       "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
       "title_hash": "44aa1f707cd135e117da19a56f878e6d",
+      "kind": "news",
       "category": "ia",
-      "category_label": "IA",
+      "category_label": "IA y tecnología",
       "headline": "Google Research usa Gemini para descubrir demostraciones matemáticas",
       "summary_beats": [
-        "El equipo Cogentic de Google Research publicó nuevos avances en el uso de Gemini para descubrir demostraciones matemáticas.",
-        "En lugar de limitarse a resumir teoría existente, el sistema explora pasos lógicos formales para resolver problemas complejos.",
-        "Verificar cada paso reduce alucinaciones y convierte a la IA en un asistente fiable para investigación de frontera.",
-        "Estas técnicas de razonamiento verificable se trasladan luego a ingeniería de software y validación de sistemas críticos."
+        "El equipo Cogentic de Google Research mostró cómo Gemini ayuda a descubrir y construir demostraciones matemáticas formales.",
+        "En vez de limitarse a repetir teoremas conocidos, explora cadenas lógicas paso a paso en problemas teóricos abiertos.",
+        "La verificación estricta de cada deducción reduce errores y eleva la fiabilidad del razonamiento automatizado.",
+        "Este avance sienta bases para software más seguro, verificación formal de chips y apoyo real a investigadores."
       ],
-      "takeaway": "Quédate con esto: combinar modelos de lenguaje con verificación formal convierte a la IA en una herramienta científica rigurosa.",
+      "takeaway": "Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
+      "voice_script": "Google Research usa Gemini para descubrir demostraciones matemáticas. El equipo Cogentic mostró cómo el modelo explora pasos lógicos formales para atacar problemas teóricos, reduciendo errores mediante verificación estricta. Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
       "source_name": "Google Research Blog",
       "source_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
       "published_at": "2026-12-18",
       "tags": [
         "gemini",
         "google-research",
-        "matematicas",
+        "razonamiento",
         "ia"
       ],
-      "image_query": "mathematics blackboard equations",
-      "image_alt": "Pizarra cubierta de fórmulas y ecuaciones matemáticas escritas con tiza",
+      "image_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
+      "image_prompt": "Luminous geometric polyhedra and crystalline logical proof structures floating in symmetry above a dark reflective slate surface, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
+      "image_status": "ready",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir qué equipo lidera este avance",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El trabajo lo impulsa el Cogentic Team de Google Research combinando Gemini con búsqueda de pruebas matemáticas."
+      },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Blackboard_bold_on_a_blackboard.jpg/960px-Blackboard_bold_on_a_blackboard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Blackboard_bold_on_a_blackboard.jpg/330px-Blackboard_bold_on_a_blackboard.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Pizarra cubierta de fórmulas y ecuaciones matemáticas escritas con tiza",
-        "credit": "Jacob Rus · CC BY-SA 4.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 4.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Blackboard_bold_on_a_blackboard.jpg",
+        "url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
+        "thumb_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
+        "alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
         "interaction_type": "parallax",
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-19T11:43:51Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
-      "id": "ars-state-department-cybersecurity-2026",
-      "canonical_url": "https://arstechnica.com/gadgets/2026/12/state-department-takes-systems-offline-amid-cybersecurity-investigation",
-      "title_hash": "24413eef3c1084a9f8fb6247cb6b29d3",
-      "category": "tecnologia",
-      "category_label": "Tecnología",
-      "headline": "El Departamento de Estado de EE. UU. desconecta sistemas por ciberataque",
-      "summary_beats": [
-        "El Departamento de Estado estadounidense desconectó varios sistemas informáticos tras detectar un posible incidente de seguridad.",
-        "El equipo de respuesta a incidentes cibernéticos mantiene los equipos fuera de línea como medida preventiva durante la auditoría.",
-        "El suceso llega en medio de una ola de intrusiones contra agencias públicas mediante vulnerabilidades críticas en software.",
-        "El caso subraya por qué aislar rápido redes afectadas y parchar vulnerabilidades sigue siendo la primera línea de defensa."
-      ],
-      "takeaway": "Quédate con esto: mantener sistemas actualizados y contar con protocolos de aislamiento rápido limita el daño de cualquier brecha.",
-      "source_name": "Ars Technica",
-      "source_url": "https://arstechnica.com/gadgets/2026/12/state-department-takes-systems-offline-amid-cybersecurity-investigation/",
-      "published_at": "2026-12-18",
-      "tags": [
-        "ciberseguridad",
-        "redes",
-        "seguridad",
-        "tecnologia"
-      ],
-      "image_query": "network cables server rack",
-      "image_alt": "Cables de red conectados a un bastidor de servidores informáticos de seguridad",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg/960px-EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg/330px-EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Cables de red conectados a un bastidor de servidores informáticos de seguridad",
-        "credit": "Federal Bureau of Investigation · Public domain (Wikimedia Commons)",
-        "license": "Public domain",
-        "source_page": "https://commons.wikimedia.org/wiki/File:EFTA00002522_-_Cluttered_server_rack_filled_with_colorful_cables_and_networking_equipment.jpg",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "gemini-helium-google-antigravity",
+      "id": "ia-gemini-helium-antigravity",
       "canonical_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
       "title_hash": "de47b6063c61999f85acee224e163058",
+      "kind": "news",
       "category": "ia",
-      "category_label": "IA",
+      "category_label": "IA y tecnología",
       "headline": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
       "summary_beats": [
-        "Google ha lanzado Gemini Helium en Antigravity, un modelo optimizado para velocidad y eficiencia en flujos frecuentes.",
-        "Iguala puntuaciones de inteligencia punteras usando más de un 40% menos de tokens de salida y completa turnos de código hasta 2x más rápido.",
-        "Incluye cuatro niveles de razonamiento ajustables y reduce un 54% las relecturas innecesarias de archivos al programar.",
-        "Encaja como ejecutor ágil en tareas con varios subagentes en paralelo mientras los modelos mayores planifican."
+        "Google lanzó Gemini Helium en Antigravity, un modelo diseñado para alta velocidad y eficiencia en tareas repetitivas.",
+        "Iguala puntuaciones de inteligencia punteras usando más de un 40% menos de tokens de salida y ejecuta código hasta 2x más rápido.",
+        "Ofrece cuatro niveles ajustables de pensamiento y reduce un 54% las relecturas innecesarias de archivos al programar.",
+        "Funciona como ejecutor ágil en enjambres de subagentes mientras los modelos pesados se concentran en la estrategia."
       ],
-      "takeaway": "Quédate con esto: delegar la ejecución rápida a modelos eficientes reduce coste y tiempo sin perder precisión.",
+      "takeaway": "Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
+      "voice_script": "Gemini Helium acelera hasta el doble los flujos con agentes en Antigravity. Google presentó este modelo de alta eficiencia que iguala puntuaciones punteras con más de un cuarenta por ciento menos de tokens de salida y reduce a la mitad las relecturas innecesarias de código. Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
       "source_name": "Google Antigravity Blog",
       "source_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
       "published_at": "2026-12-18",
@@ -107,442 +288,356 @@
         "agentes",
         "ia"
       ],
-      "image_query": "server room data center",
-      "image_alt": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
+      "image_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
+      "image_prompt": "Futuristic translucent crystalline neural core pulsing with light streams routing parallel glowing agent nodes in sleek dark obsidian studio, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
+      "image_status": "ready",
       "interaction_type": "compare",
       "hotspots": [],
       "compare": {
         "before_label": "Antes",
-        "after_label": "Ahora",
-        "before_note": "Modelos pesados con mayor latencia y consumo de tokens en cada turno",
-        "after_note": "Gemini Helium ejecuta código hasta 2x más rápido con >40% menos tokens"
+        "after_label": "Gemini Helium",
+        "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
+        "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántos tokens de salida ahorra Gemini Helium frente a modelos mayores?",
+        "options": [
+          "Más de un 40% menos",
+          "Aproximadamente un 5% menos"
+        ],
+        "correct_index": 0,
+        "answer": "Gemini Helium iguala puntuaciones de referencia utilizando más de un 40% menos de tokens de salida."
       },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/139_Server_Room_01.jpg/960px-139_Server_Room_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/139_Server_Room_01.jpg/330px-139_Server_Room_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
-        "credit": "Indrajit Das · CC BY-SA 3.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 3.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:139_Server_Room_01.jpg",
+        "url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
+        "thumb_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
+        "alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
         "interaction_type": "compare",
         "hotspots": [],
         "compare": {
           "before_label": "Antes",
-          "after_label": "Ahora",
-          "before_note": "Modelos pesados con mayor latencia y consumo de tokens en cada turno",
-          "after_note": "Gemini Helium ejecuta código hasta 2x más rápido con >40% menos tokens"
+          "after_label": "Gemini Helium",
+          "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
+          "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
         }
       },
-      "created_at": "2026-12-18T21:58:55Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
-      "id": "greater-good-top-10-vida-con-sentido-2026",
+      "id": "dunesday-avengers-doomsday-dune-3-taquilla",
+      "canonical_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings",
+      "title_hash": "e91bdfb08995c35c20d2edc6215912bf",
+      "kind": "news",
+      "category": "cine",
+      "category_label": "Cine",
+      "headline": "«Dunesday» sacude la taquilla: récord de 75 M$ en preestrenos",
+      "summary_beats": [
+        "El 18 de diciembre de 2026 chocaron en cines «Avengers: Doomsday» y «Dune: Parte Tres», en un duelo bautizado en redes como «Dunesday».",
+        "La superproducción de Marvel recaudó 75 millones de dólares solo en pases previos del jueves en EE. UU., la mayor cifra de la historia en ese formato.",
+        "La épica de Denis Villeneuve sumó 20 millones en preestrenos y retuvo tres semanas de exclusividad en salas IMAX, forzando a Disney a usar formatos alternativos.",
+        "El evento disparó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando que el cine-evento sigue llenando salas pese a críticas dispares."
+      ],
+      "takeaway": "Quédate con esto: cuando dos grandes estrenos convierten ir al cine en fenómeno cultural compartido, las salas baten récords incluso en plena era del streaming.",
+      "voice_script": "El 18 de diciembre de 2026 pasará a la historia de la taquilla como Dunesday. Ese día chocaron Avengers: Doomsday y Dune: Parte Tres. Marvel rompió el récord absoluto de preestrenos en Estados Unidos con 75 millones de dólares en una sola noche, mientras Dune sumó 20 millones y blindó las pantallas IMAX durante tres semanas. Cadenas como AMC batieron su mejor jornada histórica, confirmando que el cine como evento colectivo sigue más vivo que nunca.",
+      "source_name": "Forbes",
+      "source_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "cine",
+        "taquilla",
+        "imax",
+        "dunesday"
+      ],
+      "image_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+      "image_prompt": "A monumental grand cinema auditorium screen split by two dramatic beams of projector light, metallic crimson mask silhouette on one side and glowing desert planet eclipse on the other, velvet seats in shadow, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
+      "image_status": "ready",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 44,
+          "label": "75 M$ en jueves",
+          "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
+        },
+        {
+          "x": 72,
+          "y": 46,
+          "label": "Exclusiva IMAX",
+          "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
+        },
+        {
+          "x": 50,
+          "y": 76,
+          "label": "Efecto evento",
+          "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir la jugada de Disney sin salas IMAX",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Al quedar fuera de IMAX por contrato de Dune, Disney impulsó su propio sello «Infinity Vision» para pantallas gigantes alternativas."
+      },
+      "image": {
+        "url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+        "thumb_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+        "alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 44,
+            "label": "75 M$ en jueves",
+            "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
+          },
+          {
+            "x": 72,
+            "y": 46,
+            "label": "Exclusiva IMAX",
+            "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
+          },
+          {
+            "x": 50,
+            "y": 76,
+            "label": "Efecto evento",
+            "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "ciencia-tardigrados-supervivencia-marte",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
+      "title_hash": "95f0fa12a6c19e7886b1ae2bfc6935d8",
+      "kind": "news",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "Los tardígrados podrían sobrevivir más de 1.000 años en Marte",
+      "summary_beats": [
+        "Un estudio liderado por Penn State en la revista Astrobiology evaluó cuánto resistirían los tardígrados en el entorno marciano.",
+        "Estos animales microscópicos podrían superar los 1.000 años en estado latente si quedan protegidos de la radiación ultravioleta.",
+        "Sin escudo frente a la luz UV y minerales reactivos del suelo marciano, su supervivencia cae drásticamente.",
+        "El hallazgo obliga a extremar la esterilización de sondas espaciales para no contaminar Marte con vida terrestre."
+      ],
+      "takeaway": "Quédate con esto: la protección planetaria es esencial porque organismos diminutos de la Tierra pueden resistir siglos en Marte.",
+      "voice_script": "Los tardígrados podrían sobrevivir más de mil años en Marte. Investigadores de Penn State publicaron en Astrobiology que estos seres microscópicos aguantarían en estado latente si están protegidos de la radiación ultravioleta, lo que refuerza las normas de esterilización espacial. Quédate con esto: la protección planetaria es esencial porque organismos diminutos pueden resistir siglos en Marte.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
+      "published_at": "2026-12-18",
+      "tags": [
+        "astrobiologia",
+        "marte",
+        "tardigrados",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+      "image_prompt": "Macro microscopic translucent tardigrade suspended gently above glowing reddish Martian regolith dust under subtle scientific rim light, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver cómo sobreviven sin agua ni comida",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Al deshidratarse entran en estado 'tun', reduciendo su metabolismo casi a cero para soportar condiciones extremas."
+      },
+      "image": {
+        "url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+        "thumb_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+        "alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "scott-young-aprender-rapido-se-siente-lento",
+      "canonical_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower",
+      "title_hash": "e8a2f31615e239c11de770e7a7df6819",
+      "kind": "news",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "La paradoja del estudio: aprender más rápido se siente más lento",
+      "summary_beats": [
+        "En su ensayo del 17 de diciembre de 2026, Scott H. Young analiza por qué nuestra intuición casi siempre nos engaña al elegir cómo estudiar.",
+        "Releer apuntes o hacer sesiones intensivas de atracón produce una fluidez engañosa: sientes que avanzas deprisa porque todo resulta familiar al instante.",
+        "En cambio, las «dificultades deseables» como espaciar repasos o examinarte sin mirar se sienten lentas, torpes y frustrantes mientras las practicas.",
+        "Sin embargo, esa fricción cognitiva es precisamente lo que consolida la memoria a largo plazo: lo cómodo se olvida en días y lo incómodo permanece meses."
+      ],
+      "takeaway": "Quédate con esto: si estudiar te resulta demasiado fluido y sin esfuerzo, probablemente estás reconociendo texto en vez de aprenderlo de verdad.",
+      "voice_script": "El 17 de diciembre de 2026 Scott Young recordó una paradoja clave de la ciencia del aprendizaje: los métodos que te hacen aprender más rápido se sienten mucho más lentos. Releer y subrayar resulta cómodo y te hace creer que dominas el tema, pero esa memoria se evapora en días. En cambio, cerrar el libro, espaciar sesiones y esforzarte por recordar incomoda y frustra. Justo esa dificultad deseable es la señal de que tu cerebro está construyendo recuerdos duraderos.",
+      "source_name": "Scott H. Young",
+      "source_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower/",
+      "published_at": "2026-12-17",
+      "tags": [
+        "estudios",
+        "aprendizaje",
+        "memoria",
+        "scott-young"
+      ],
+      "image_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
+      "image_prompt": "Two sleek illuminated mountain trails ascending through dark obsidian terrain, one flat smooth dim path fading early into fog and the other a rugged stepped glowing saffron gold and lime ridge climbing high into a bright horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Estudio cómodo",
+        "after_label": "Dificultad deseable",
+        "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
+        "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué los científicos llaman «dificultades deseables» al espaciado y la autoevaluación?",
+        "options": [
+          "Porque el esfuerzo de recuperar fortalece la memoria",
+          "Porque obligan a estudiar el doble de horas"
+        ],
+        "correct_index": 0,
+        "answer": "Superar la fricción de rescatar un recuerdo parcialmente olvidado refuerza mucho más la huella neuronal que releerlo."
+      },
+      "image": {
+        "url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
+        "thumb_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
+        "alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Estudio cómodo",
+          "after_label": "Dificultad deseable",
+          "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
+          "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "psicologia-ciencia-vida-con-sentido-2026",
       "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
       "title_hash": "4177426864134d23970c46b0df64c989",
-      "category": "desarrollo",
-      "category_label": "Desarrollo personal",
+      "kind": "news",
+      "category": "psicologia",
+      "category_label": "Psicología",
       "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
       "summary_beats": [
-        "El centro Greater Good de UC Berkeley recopiló los diez hallazgos más útiles de 2026 sobre bienestar y comportamiento prosocial.",
-        "Uno de los resultados clave muestra que ampliar la perspectiva temporal ayuda a soltar rencores y facilita el perdón.",
-        "También destaca que gestionar los desacuerdos con curiosidad en lugar de evitarlos fortalece la confianza cotidiana.",
-        "El mensaje común de los estudios es claro: la vida con sentido se construye en comunidad, no en solitario."
+        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
+        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
+        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
+        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
       ],
-      "takeaway": "Quédate con esto: cambiar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
+      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
+      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
       "source_name": "Greater Good Magazine (UC Berkeley)",
       "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
       "published_at": "2026-12-17",
       "tags": [
         "bienestar",
-        "psicologia",
         "vinculos",
-        "desarrollo"
+        "psicologia-positiva",
+        "psicologia"
       ],
-      "image_query": "friends smiling outdoor sunlight",
-      "image_alt": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
+      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
+      "image_status": "pending",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
+        "options": [
+          "Ampliar la perspectiva temporal del problema",
+          "Suprimir cualquier emoción negativa al instante"
+        ],
+        "correct_index": 0,
+        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
+      },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Iraqi_girl_smiles.jpg/960px-Iraqi_girl_smiles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Iraqi_girl_smiles.jpg/330px-Iraqi_girl_smiles.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
-        "credit": "Christiaan Briggs · CC BY-SA 3.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 3.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Iraqi_girl_smiles.jpg",
+        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-18T21:58:55Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
-      "id": "google-research-2026-breakthroughs",
-      "canonical_url": "https://research.google/blog/google-research-2026-asking-bold-questions-accelerating-breakthroughs",
-      "title_hash": "af14d506546301a929ef56ed543a8a98",
-      "category": "ia",
-      "category_label": "IA",
-      "headline": "Google Research repasa sus hitos de 2026 en IA científica, salud y clima",
+      "id": "sep-existencialismo-revision-invierno-2026",
+      "canonical_url": "https://plato.stanford.edu/entries/existentialism",
+      "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "Existencialismo revisado en 2026: elegir sin guion previo",
       "summary_beats": [
-        "Yossi Matias resumió los principales avances de Google Research en 2026 en IA agéntica, ciencia, salud y computación cuántica.",
-        "Destacan herramientas científicas como Co-Scientist y ERA, pensadas para acelerar hipótesis y descubrimiento computacional.",
-        "En impacto real, las plataformas de Earth AI mejoran modelos globales del clima y alertas tempranas frente a inundaciones.",
-        "El balance refleja un giro claro: pasar de modelos conversacionales a sistemas que resuelven problemas físicos y médicos."
+        "La Enciclopedia de Filosofía de Stanford publicó el 15 de diciembre de 2026 su edición revisada sobre el existencialismo, renovando un debate más vigente que nunca.",
+        "Frente a la idea de una esencia fija que dicta quién eres, pensadores como Kierkegaard, Sartre y Beauvoir sostienen que primero existimos y luego nos definimos actuando.",
+        "La célebre angustia existencial no es mero pesimismo, sino el vértigo lúcido de descubrir que ninguna etiqueta, costumbre o algoritmo decide por nosotros.",
+        "Vivir con autenticidad exige asumir la responsabilidad de nuestras elecciones sin refugiarnos en la excusa cómoda de «yo soy así»."
       ],
-      "takeaway": "Quédate con esto: el mayor salto de la IA actual no está en chatear mejor, sino en acelerar ciencia, salud y predicción climática.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/google-research-2026-asking-bold-questions-accelerating-breakthroughs/",
+      "takeaway": "Quédate con esto: según el existencialismo, tu identidad no es un molde heredado sino el resultado continuo de las decisiones que tomas cada día.",
+      "voice_script": "El 15 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford actualizó su entrada sobre el existencialismo, y sus ideas suenan más actuales que nunca. Para Sartre, Beauvoir o Kierkegaard, la existencia precede a la esencia: primero llegamos al mundo y luego nos definimos eligiendo. Esa libertad da vértigo, pero quita excusas. En una era llena de perfiles y algoritmos, la autenticidad sigue consistiendo en decidir tu propio guion.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/existentialism/",
       "published_at": "2026-12-15",
       "tags": [
-        "google-research",
-        "ciencia",
-        "earth-ai",
-        "ia"
+        "filosofia",
+        "existencialismo",
+        "libertad",
+        "stanford"
       ],
-      "image_query": "supercomputer science laboratory",
-      "image_alt": "Laboratorio de investigación científica con equipamiento avanzado de computación",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 26,
-          "y": 38,
-          "label": "Co-Scientist y ERA",
-          "detail": "Asistentes científicos que ayudan a formular hipótesis y acelerar descubrimiento computacional."
-        },
-        {
-          "x": 54,
-          "y": 58,
-          "label": "Salud con IA",
-          "detail": "Modelos clínicos y cribados médicos desplegados a escala en entornos reales."
-        },
-        {
-          "x": 76,
-          "y": 34,
-          "label": "Earth AI",
-          "detail": "Predicción global geoespacial e hidrológica para anticipar fenómenos extremos."
-        }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/COMPUTER_ROOM_DISCHARGE.JPG/960px-COMPUTER_ROOM_DISCHARGE.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/COMPUTER_ROOM_DISCHARGE.JPG/330px-COMPUTER_ROOM_DISCHARGE.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Laboratorio de investigación científica con equipamiento avanzado de computación",
-        "credit": "Keith4048 · Public domain (Wikimedia Commons)",
-        "license": "Public domain",
-        "source_page": "https://commons.wikimedia.org/wiki/File:COMPUTER_ROOM_DISCHARGE.JPG",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 26,
-            "y": 38,
-            "label": "Co-Scientist y ERA",
-            "detail": "Asistentes científicos que ayudan a formular hipótesis y acelerar descubrimiento computacional."
-          },
-          {
-            "x": 54,
-            "y": 58,
-            "label": "Salud con IA",
-            "detail": "Modelos clínicos y cribados médicos desplegados a escala en entornos reales."
-          },
-          {
-            "x": 76,
-            "y": 34,
-            "label": "Earth AI",
-            "detail": "Predicción global geoespacial e hidrológica para anticipar fenómenos extremos."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "sciencedaily-creatina-fuerza-adultos-45-65",
-      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
-      "title_hash": "477311ec44357cab574478a54d5ca238",
-      "category": "salud",
-      "category_label": "Salud",
-      "headline": "La creatina mejora fuerza y masa magra en adultos de 45 a 65 años",
-      "summary_beats": [
-        "Investigadores de Texas A&M University evaluaron un protocolo de 12 semanas con suplementación de creatina en adultos de 45 a 65 años.",
-        "Los participantes ganaron tejido magro, aumentaron su fuerza y mejoraron su composición corporal incluso sin un plan reglado de gimnasio.",
-        "A partir de la mediana edad, preservar masa muscular es clave para proteger metabolismo, movilidad e independencia futura.",
-        "Aunque no sustituye al entrenamiento de fuerza, el estudio confirma el potencial de la creatina como apoyo seguro basado en evidencia."
-      ],
-      "takeaway": "Quédate con esto: conservar músculo tras los 45 es prioridad de salud; consulta con un profesional si la creatina encaja en tu rutina.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
-      "published_at": "2026-12-13",
-      "tags": [
-        "creatina",
-        "musculo",
-        "longevidad",
-        "salud"
-      ],
-      "image_query": "dumbbell fitness strength training",
-      "image_alt": "Mancuernas y equipamiento de entrenamiento de fuerza sobre suelo deportivo",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Sin suplemento",
-        "after_label": "12 semanas",
-        "before_note": "Tendencia natural a perder masa magra y fuerza con la edad",
-        "after_note": "Ganancia medible de tejido magro y fuerza en adultos de 45 a 65 años"
-      },
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg/960px-Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg/330px-Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright%2C_spacious_room_while_focusing_on_fitness_and_strength_training.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Mancuernas y equipamiento de entrenamiento de fuerza sobre suelo deportivo",
-        "credit": "Shixart1985 · CC BY 2.0 (Wikimedia Commons)",
-        "license": "CC BY 2.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Woman_lifting_pink_dumbbells_during_an_indoor_workout_session_in_a_bright,_spacious_room_while_focusing_on_fitness_and_strength_training.jpg",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Sin suplemento",
-          "after_label": "12 semanas",
-          "before_note": "Tendencia natural a perder masa magra y fuerza con la edad",
-          "after_note": "Ganancia medible de tejido magro y fuerza en adultos de 45 a 65 años"
-        }
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "xataka-residuos-baterias-43-por-ciento",
-      "canonical_url": "https://www.xataka.com/energia/mundo-fabrica-cada-vez-mas-baterias-tiene-problema-no-sabe-que-hacer-43-cuando-se-agotan",
-      "title_hash": "6e840c09d87f7ca1b7346ace7e86e075",
-      "category": "tecnologia",
-      "category_label": "Tecnología",
-      "headline": "El 43% de las baterías agotadas se queda sin reciclar adecuadamente",
-      "summary_beats": [
-        "El consumo global de baterías se ha más que duplicado en 15 años, impulsado por coches eléctricos y almacenamiento energético.",
-        "Según informes de la ONU, el planeta generó 15,6 millones de toneladas de residuos de baterías y el 43% no se gestionó bien.",
-        "Esa brecha industrial supone perder materiales críticos como litio y níquel valorados en unos 32.000 millones de dólares.",
-        "Sin multiplicar las plantas de reciclaje antes de 2030, el cuello de botella ambiental y económico seguirá creciendo."
-      ],
-      "takeaway": "Quédate con esto: reciclar baterías en puntos limpios recupera litio y níquel clave para que la transición energética sea circular.",
-      "source_name": "Xataka",
-      "source_url": "https://www.xataka.com/energia/mundo-fabrica-cada-vez-mas-baterias-tiene-problema-no-sabe-que-hacer-43-cuando-se-agotan",
-      "published_at": "2026-12-12",
-      "tags": [
-        "baterias",
-        "reciclaje",
-        "energia",
-        "tecnologia"
-      ],
-      "image_query": "lithium battery recycling",
-      "image_alt": "Celdas y paquetes de baterías de iones de litio preparados para reciclaje industrial",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Gestionado (57%)",
-        "after_label": "Sin reciclar (43%)",
-        "before_note": "Parte de los residuos de baterías entra en circuitos de tratamiento",
-        "after_note": "43% sin gestión adecuada: 32.000 M USD perdidos en litio y níquel"
-      },
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg/960px-Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg/330px-Ultra_Simple_Microchip_PIC_Development_Board_%285997789111%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Celdas y paquetes de baterías de iones de litio preparados para reciclaje industrial",
-        "credit": "Dilshan Jayakody from Maharagama, Sri Lanka · CC BY-SA 2.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 2.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Ultra_Simple_Microchip_PIC_Development_Board_(5997789111).jpg",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Gestionado (57%)",
-          "after_label": "Sin reciclar (43%)",
-          "before_note": "Parte de los residuos de baterías entra en circuitos de tratamiento",
-          "after_note": "43% sin gestión adecuada: 32.000 M USD perdidos en litio y níquel"
-        }
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "sciencedaily-melatonina-uso-prolongado-corazon",
-      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
-      "title_hash": "cd06073f62a7060f7ef10ff188917f8b",
-      "category": "salud",
-      "category_label": "Salud",
-      "headline": "Un estudio vincula el uso prolongado de melatonina a más riesgo cardíaco",
-      "summary_beats": [
-        "Un estudio preliminar con más de 130.000 adultos con insomnio crónico analizó el consumo continuado de suplementos de melatonina.",
-        "Quienes la tomaban durante un año o más mostraron un riesgo estimado hasta un 90% mayor de insuficiencia cardíaca y hospitalización.",
-        "Al ser un análisis observacional preliminar, no prueba causa directa, pero cuestiona la idea de que es inocua a largo plazo.",
-        "Los especialistas recomiendan reservarla para usos puntuales y tratar el insomnio crónico con higiene del sueño o terapia cognitiva."
-      ],
-      "takeaway": "Quédate con esto: que un suplemento se venda sin receta no significa que deba tomarse cada noche durante años sin control médico.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
-      "published_at": "2026-12-06",
-      "tags": [
-        "sueno",
-        "melatonina",
-        "corazon",
-        "salud"
-      ],
-      "image_query": "stethoscope medical heart health",
-      "image_alt": "Estetoscopio médico sobre mesa clínica representando cuidado cardiovascular",
+      "image_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+      "image_prompt": "A lone minimalist marble human silhouette standing at the edge of a floating dark obsidian crossroads suspended in starry mist, holding a glowing antique gold compass lantern illuminating multiple diverging stone paths, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
+      "image_status": "pending",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué resume el lema existencialista «la existencia precede a la esencia»?",
+        "options": [
+          "Nos definimos mediante nuestras elecciones",
+          "Nacemos con un destino cerrado de antemano"
+        ],
+        "correct_index": 0,
+        "answer": "A diferencia de una herramienta diseñada para un fin previo, el ser humano se construye a través de sus actos libres."
+      },
       "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/2023_Stetoskop.jpg/960px-2023_Stetoskop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/2023_Stetoskop.jpg/330px-2023_Stetoskop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Estetoscopio médico sobre mesa clínica representando cuidado cardiovascular",
-        "credit": "Jacek Halicki · CC BY-SA 4.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 4.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg",
+        "url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "thumb_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "greater-good-resiliencia-mas-alla-individual",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "title_hash": "289cbc43fed98fe7784e2ff520055436",
-      "category": "desarrollo",
-      "category_label": "Desarrollo personal",
-      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
-      "summary_beats": [
-        "Un análisis de Greater Good cuestiona la idea popular de que la resiliencia es solo aguante individual ante la adversidad.",
-        "A partir de investigaciones con mayores de 50 años que conviven con problemas crónicos, se observa un papel decisivo del entorno.",
-        "Contar con estabilidad laboral, acceso a cuidados y relaciones que escuchan marca la diferencia mucho más que la pura fuerza interior.",
-        "Entenderlo reduce la autoculpa en momentos difíciles y nos recuerda pedir y ofrecer ayuda de forma activa."
-      ],
-      "takeaway": "Quédate con esto: construir resiliencia real significa invertir en tus redes de apoyo antes de que lleguen las crisis.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "published_at": "2026-12-04",
-      "tags": [
-        "resiliencia",
-        "apoyo-social",
-        "psicologia",
-        "desarrollo"
-      ],
-      "image_query": "community people talking park",
-      "image_alt": "Personas compartiendo una conversación cercana en un parque rodeado de árboles",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 32,
-          "y": 46,
-          "label": "Red de apoyo",
-          "detail": "Las relaciones de confianza amortiguan el desgaste emocional en procesos largos."
-        },
-        {
-          "x": 68,
-          "y": 54,
-          "label": "Condiciones reales",
-          "detail": "Recursos materiales, salud y estabilidad facilitan recuperarse mejor que el esfuerzo aislado."
-        }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Yachats_Community_Park.jpg/960px-Yachats_Community_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Yachats_Community_Park.jpg/330px-Yachats_Community_Park.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Personas compartiendo una conversación cercana en un parque rodeado de árboles",
-        "credit": "Crankelwitz ( talk ) · CC BY-SA 3.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 3.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:Yachats_Community_Park.jpg",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 32,
-            "y": 46,
-            "label": "Red de apoyo",
-            "detail": "Las relaciones de confianza amortiguan el desgaste emocional en procesos largos."
-          },
-          {
-            "x": 68,
-            "y": 54,
-            "label": "Condiciones reales",
-            "detail": "Recursos materiales, salud y estabilidad facilitan recuperarse mejor que el esfuerzo aislado."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
-    },
-    {
-      "id": "google-research-medgemma-2",
-      "canonical_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
-      "title_hash": "3229d5683d123aba8517cdd4135ff630",
-      "category": "ia",
-      "category_label": "IA",
-      "headline": "Google lanza MedGemma 2, su modelo abierto más capaz para IA médica",
-      "summary_beats": [
-        "Google Research presentó MedGemma 2, construido sobre la familia abierta Gemma 4 para desarrolladores de tecnología sanitaria.",
-        "Incorpora soporte nativo para invocar herramientas clínicas y fundamentar respuestas en fuentes médicas verificables.",
-        "Llega en varios tamaños para ejecutarse tanto en servidores hospitalarios como en dispositivos locales con privacidad estricta.",
-        "Su enfoque abierto acelera aplicaciones de triaje, documentación y apoyo clínico sin depender de sistemas cerrados."
-      ],
-      "takeaway": "Quédate con esto: los modelos abiertos especializados permiten llevar IA médica útil a entornos locales protegiendo datos sensibles.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-      "published_at": "2026-12-03",
-      "tags": [
-        "medgemma",
-        "gemma",
-        "salud-ia",
-        "ia"
-      ],
-      "image_query": "medical doctor digital tablet",
-      "image_alt": "Profesional sanitario consultando información clínica en una tableta digital",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 35,
-          "label": "Base Gemma 4",
-          "detail": "Modelo abierto adaptado específicamente a lenguaje, flujos y contexto clínico."
-        },
-        {
-          "x": 55,
-          "y": 52,
-          "label": "Herramientas médicas",
-          "detail": "Soporte nativo para tool-calling y fundamentación en evidencia sanitaria."
-        },
-        {
-          "x": 74,
-          "y": 68,
-          "label": "Nube o local",
-          "detail": "Disponible en distintos tamaños para servidores o ejecución privada en edge."
-        }
-      ],
-      "compare": null,
-      "image": {
-        "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/CERN_Server_03.jpg/960px-CERN_Server_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/CERN_Server_03.jpg/330px-CERN_Server_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-        "alt": "Profesional sanitario consultando información clínica en una tableta digital",
-        "credit": "Florian Hirzinger - www.fh-ap.com · CC BY-SA 3.0 (Wikimedia Commons)",
-        "license": "CC BY-SA 3.0",
-        "source_page": "https://commons.wikimedia.org/wiki/File:CERN_Server_03.jpg",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 35,
-            "label": "Base Gemma 4",
-            "detail": "Modelo abierto adaptado específicamente a lenguaje, flujos y contexto clínico."
-          },
-          {
-            "x": 55,
-            "y": 52,
-            "label": "Herramientas médicas",
-            "detail": "Soporte nativo para tool-calling y fundamentación en evidencia sanitaria."
-          },
-          {
-            "x": 74,
-            "y": 68,
-            "label": "Nube o local",
-            "detail": "Disponible en distintos tamaños para servidores o ejecución privada en edge."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-19T11:43:51Z"
+      "created_at": "2026-12-20T13:15:51Z"
     }
   ]
 }

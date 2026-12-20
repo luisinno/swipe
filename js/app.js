@@ -1,5 +1,9 @@
 /* ==========================================================================
-   Swipe — Main Application Controller (v2: Block Infinite Scroll + Interactive Media)
+   Swipe v3 — Main Application Controller
+   - 16 Categories + 6 Quick Modes
+   - Real Cursor Pagination (`GET /api/feed` -> seamless fallback `data/index.json`)
+   - Interactive AI Media (Parallax + Hotspots + Compare + Mini-Quiz / Hidden Fact)
+   - Real Robot Status Panel (`GET /api/status` -> `data/status.json`)
    ========================================================================== */
 
 import {
@@ -7,7 +11,9 @@ import {
   CATEGORY_MAP,
   clamp,
   debounce,
+  formatDateTimeSpain,
   formatShortDate,
+  getNextScheduledSpainFallback,
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
@@ -26,7 +32,11 @@ import {
 } from './algorithm.js';
 import { VoiceEngine } from './voice.js';
 import { CardVideoPlayer } from './videoPlayer.js';
-import { createCardMediaElement, createMediaLightbox } from './interactiveMedia.js';
+import {
+  createCardMediaElement,
+  createMediaLightbox,
+  createRevealPillElement
+} from './interactiveMedia.js';
 import { getPlanCatalog, getUserPlanSummary } from './services/plans.js';
 import { createAuthService } from './services/authService.js';
 import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js';
@@ -64,23 +74,26 @@ const ICONS = {
 
 const state = {
   currentView: 'feed',
-  feedIndex: null,
   loadedItemsMap: new Map(),
   rawItems: [],
   rankedItems: [],
   sessionSeenIds: new Set(),
-  nextBlockIdx: 0,
-  isLoadingBlock: false,
-  allBlocksLoaded: false,
+  nextCursor: null,
+  hasMore: true,
+  isLoadingPage: false,
   hasEndCard: false,
-  blockedCount: 0,
+  totalFeedCount: 0,
+  latestDate: '',
+  storageMode: 'assets',
   feedSource: '',
-  feedUpdatedAt: '',
+  blockedCount: 0,
+  robotStatus: null,
   preferences: createDefaultPreferences(),
   interactions: {},
   profile: null,
   activeCardIndex: 0,
   savedFilter: 'all',
+  categorySearch: '',
   authTab: 'login',
   audioBarDismissed: false,
   deferredInstallPrompt: null,
@@ -94,6 +107,8 @@ let videoPlayer = null;
 let mediaLightbox = null;
 let cardObserver = null;
 let toastTimer = null;
+let programmaticScrollUntil = 0;
+let feedQuerySeq = 0;
 
 // Cached DOM references
 const dom = {
@@ -115,6 +130,7 @@ const dom = {
   algoTopTopicSummary: document.getElementById('algo-top-topic-summary'),
   algoActiveModePill: document.getElementById('algo-active-mode-pill'),
   algoModesGrid: document.getElementById('algo-modes-grid'),
+  inputFilterCategories: document.getElementById('input-filter-categories'),
   algoSlidersList: document.getElementById('algo-sliders-list'),
   formCustomTopic: document.getElementById('form-custom-topic'),
   inputCustomTopic: document.getElementById('input-custom-topic'),
@@ -129,6 +145,7 @@ const dom = {
   savedList: document.getElementById('saved-list'),
   accountModeBadge: document.getElementById('account-mode-badge'),
   accountAuthCard: document.getElementById('account-auth-card'),
+  accountRobotCard: document.getElementById('account-robot-card'),
   plansGrid: document.getElementById('plans-grid'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   toastRegion: document.getElementById('toast-region')
@@ -179,13 +196,17 @@ function getSavedCount() {
 
 function getTotalArchiveCount() {
   return Math.max(
-    state.feedIndex?.total_items || 0,
-    state.rawItems.length
+    state.totalFeedCount || 0,
+    state.robotStatus?.total_articles || 0,
+    state.rankedItems.length
   );
 }
 
-function getLatestDate() {
-  return state.feedIndex?.latest_date || '';
+function getNextScheduleLabel() {
+  return (
+    state.robotStatus?.next_scheduled_spain ||
+    getNextScheduledSpainFallback()
+  );
 }
 
 function updateBadgesAndMeta() {
@@ -202,10 +223,11 @@ function updateBadgesAndMeta() {
   if (dom.sidebarFeedMeta) {
     const visible = state.rankedItems.length;
     const totalArchive = getTotalArchiveCount();
+    const modeTag = state.storageMode === 'd1' ? 'D1' : 'historial';
     if (state.blockedCount > 0) {
-      dom.sidebarFeedMeta.textContent = `${visible} visibles · ${totalArchive} en historial (${state.blockedCount} filtradas)`;
+      dom.sidebarFeedMeta.textContent = `${visible} cargadas · ${totalArchive} en ${modeTag} (${state.blockedCount} filtradas)`;
     } else {
-      dom.sidebarFeedMeta.textContent = `${visible} cargadas · ${totalArchive} en historial`;
+      dom.sidebarFeedMeta.textContent = `${visible} cargadas · ${totalArchive} en ${modeTag}`;
     }
   }
   if (dom.savedCountPill) {
@@ -309,13 +331,14 @@ function switchView(nextView) {
     renderSavedView();
   } else if (nextView === 'account') {
     renderAccountView();
+    refreshRobotStatus();
   }
 
   updateVoiceUI();
 }
 
 /* ==========================================================================
-   Feed Rendering, Interactive Media Cards & End-of-History Card
+   Feed Rendering, Interactive AI Media, Reveal Pill & End-of-History Card
    ========================================================================== */
 
 function createRailAction({ action, label, iconHtml, href, pressed, extraClass }) {
@@ -359,10 +382,11 @@ function buildSwipeCard(item, index) {
   const article = document.createElement('article');
   article.className = `swipe-card cat-${item.category}`;
   article.dataset.category = item.category;
+  article.dataset.kind = item.kind || 'news';
   article.dataset.itemId = item.id;
   article.dataset.index = String(index);
 
-  // 1. Animated Backdrop (Design System Tokens)
+  // 1. Animated Backdrop (16 category palettes in css/tokens.css)
   const backdrop = document.createElement('div');
   backdrop.className = 'video-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
@@ -380,7 +404,7 @@ function buildSwipeCard(item, index) {
   scrimBottom.className = 'card-scrim-bottom';
   scrimBottom.setAttribute('aria-hidden', 'true');
 
-  // 3. Top Segmented Progress Bar (Reels / Stories style)
+  // 3. Top Segmented Progress Bar
   const progressBar = document.createElement('div');
   progressBar.className = 'card-progress';
   progressBar.setAttribute('role', 'tablist');
@@ -407,7 +431,6 @@ function buildSwipeCard(item, index) {
     progressBar.appendChild(segBtn);
   }
 
-  // Paused status badge + center tap feedback pulse
   const pausedBadge = document.createElement('div');
   pausedBadge.className = 'card-paused-badge';
   pausedBadge.textContent = 'En pausa';
@@ -420,7 +443,6 @@ function buildSwipeCard(item, index) {
   const content = document.createElement('div');
   content.className = 'card-content';
 
-  // Header: category pill + optional "Nuevo" badge + date + headline
   const header = document.createElement('header');
   header.className = 'card-header';
 
@@ -431,7 +453,6 @@ function buildSwipeCard(item, index) {
   catPill.className = 'category-pill';
   catPill.textContent =
     item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
-
   meta.appendChild(catPill);
 
   if (item.isNew) {
@@ -439,6 +460,11 @@ function buildSwipeCard(item, index) {
     newBadge.className = 'new-badge';
     newBadge.textContent = 'Nuevo';
     meta.appendChild(newBadge);
+  } else if (item.kind === 'evergreen') {
+    const saberBadge = document.createElement('span');
+    saberBadge.className = 'kind-badge kind-badge--evergreen';
+    saberBadge.textContent = 'Saber';
+    meta.appendChild(saberBadge);
   }
 
   const dateEl = document.createElement('span');
@@ -452,7 +478,7 @@ function buildSwipeCard(item, index) {
 
   header.append(meta, headline);
 
-  // Interactive visual media slot (cleanly placed between headline and subtitles)
+  // Dedicated interactive AI image zone (cleanly between headline & beats)
   const mediaEl = createCardMediaElement(item, {
     onOpenLightbox: (image, triggerBtn) => {
       mediaLightbox.open(image, triggerBtn);
@@ -462,7 +488,7 @@ function buildSwipeCard(item, index) {
     article.classList.add('card--no-media');
   }
 
-  // Middle synchronized beat / takeaway stage
+  // Middle synchronized beat / takeaway + interactive reveal pill
   const stageMiddle = document.createElement('div');
   stageMiddle.className = 'card-stage-middle';
 
@@ -524,6 +550,12 @@ function buildSwipeCard(item, index) {
   takeawayBox.append(takeawayEyebrow, takeawayBody, replayBtn);
   stageMiddle.append(beatToolbar, beatStage, takeawayBox);
 
+  // Interactive Mini-Quiz / Hidden Fact pill
+  const revealEl = createRevealPillElement(item);
+  if (revealEl) {
+    stageMiddle.appendChild(revealEl);
+  }
+
   // Footer: transparent "Por qué te sale" + verified source link
   const footer = document.createElement('footer');
   footer.className = 'card-footer';
@@ -557,7 +589,7 @@ function buildSwipeCard(item, index) {
 
   sourceRow.appendChild(sourceLink);
 
-  if (index === 0 && (state.rankedItems.length > 1 || !state.allBlocksLoaded)) {
+  if (index === 0 && (state.rankedItems.length > 1 || state.hasMore)) {
     const hint = document.createElement('span');
     hint.className = 'swipe-hint';
     hint.textContent = 'Desliza ↑';
@@ -671,8 +703,8 @@ function buildEndOfHistoryCard() {
 
   const schedule = document.createElement('p');
   schedule.className = 'end-card-schedule';
-  schedule.textContent =
-    'Próxima actualización automática mañana a las 07:23 (hora de España).';
+  schedule.id = 'end-card-schedule-text';
+  schedule.textContent = `Próxima tanda automática: ${getNextScheduleLabel()}.`;
 
   const actions = document.createElement('div');
   actions.className = 'end-card-actions';
@@ -698,18 +730,23 @@ function buildEndOfHistoryCard() {
 
 function updateEndCardStats() {
   const statsEl = dom.feedViewport.querySelector('#end-card-stats-text');
-  if (!statsEl) return;
-  const seenCount = Math.min(
-    Math.max(state.sessionSeenIds.size, 1),
-    Math.max(state.rankedItems.length, 1)
-  );
-  const totalArchive = getTotalArchiveCount();
-  statsEl.textContent = `Has recorrido ${seenCount} de ${totalArchive} piezas disponibles en Swipe.`;
+  if (statsEl) {
+    const seenCount = Math.min(
+      Math.max(state.sessionSeenIds.size, 1),
+      Math.max(state.rankedItems.length, 1)
+    );
+    const totalArchive = getTotalArchiveCount();
+    statsEl.textContent = `Has recorrido ${seenCount} de ${totalArchive} piezas disponibles en Swipe.`;
+  }
+  const schedEl = dom.feedViewport.querySelector('#end-card-schedule-text');
+  if (schedEl) {
+    schedEl.textContent = `Próxima tanda automática: ${getNextScheduleLabel()}.`;
+  }
 }
 
 function ensureEndCardMounted() {
-  if (!state.allBlocksLoaded || state.rankedItems.length === 0) return;
-  let existing = dom.feedViewport.querySelector('.swipe-card--end');
+  if (state.hasMore || state.rankedItems.length === 0) return;
+  const existing = dom.feedViewport.querySelector('.swipe-card--end');
   if (existing) {
     existing.dataset.index = String(state.rankedItems.length);
     updateEndCardStats();
@@ -725,8 +762,6 @@ function ensureEndCardMounted() {
   }
   updateDesktopStageControls();
 }
-
-let programmaticScrollUntil = 0;
 
 function setupCardObserver() {
   if (cardObserver) {
@@ -757,7 +792,6 @@ function setupCardObserver() {
         return;
       }
 
-      // End-of-history card snapped into view
       if (target.dataset.endCard === 'true') {
         state.activeCardIndex = state.rankedItems.length;
         videoPlayer.stop();
@@ -774,9 +808,8 @@ function setupCardObserver() {
         updateDesktopStageControls();
         videoPlayer.playCard(target, item);
 
-        // Lazy-load next block of 10 when within <= 3 cards of the end
         if (idx >= state.rankedItems.length - 3) {
-          maybeLoadNextBlock();
+          maybeLoadNextPage();
         }
       }
     },
@@ -814,7 +847,7 @@ function playCardAtIndex(index) {
     state.sessionSeenIds.add(item.id);
     videoPlayer.playCard(target, item);
     if (safeIndex >= state.rankedItems.length - 3) {
-      maybeLoadNextBlock();
+      maybeLoadNextPage();
     }
   }
 }
@@ -841,76 +874,189 @@ function scrollToCardIndex(index, smooth = true) {
     return;
   }
 
-  if (targetIdx >= state.rankedItems.length - 3) {
-    maybeLoadNextBlock();
-  }
-
   if (state.rankedItems[targetIdx]) {
     state.sessionSeenIds.add(state.rankedItems[targetIdx].id);
     videoPlayer.playCard(target, state.rankedItems[targetIdx]);
   }
+
+  if (targetIdx >= state.rankedItems.length - 3) {
+    maybeLoadNextPage();
+  }
 }
 
 /* ==========================================================================
-   Block-by-Block Lazy Loader (10 en 10, Zero Repeats, Preserves Scroll)
+   Cursor-Based Infinite Pagination (`/api/feed` -> fallback `data/blocks/*`)
    ========================================================================== */
 
 function registerLoadedItems(items) {
-  let added = 0;
   items.forEach((item) => {
-    if (item?.id && !state.loadedItemsMap.has(item.id)) {
+    if (item?.id) {
       state.loadedItemsMap.set(item.id, item);
-      added += 1;
     }
   });
   state.rawItems = Array.from(state.loadedItemsMap.values());
-  return added;
 }
 
-async function maybeLoadNextBlock() {
-  if (state.isLoadingBlock || state.allBlocksLoaded) return false;
-  const totalBlocks = state.feedIndex?.blocks?.length || 0;
-  if (state.nextBlockIdx >= totalBlocks) {
-    state.allBlocksLoaded = true;
-    ensureEndCardMounted();
-    updateBadgesAndMeta();
+function renderEmptyFeedState() {
+  const empty = document.createElement('div');
+  empty.className = 'feed-empty-card';
+
+  const title = document.createElement('h2');
+  title.textContent =
+    state.preferences.blocked_words.length > 0
+      ? 'Tus palabras bloqueadas ocultaron las noticias disponibles'
+      : 'No hay noticias disponibles ahora mismo';
+
+  const desc = document.createElement('p');
+  desc.textContent =
+    state.preferences.blocked_words.length > 0
+      ? 'Quita alguna palabra bloqueada o restablece tu algoritmo para volver a ver el feed completo.'
+      : 'Comprueba tu conexión o recarga la app para sincronizar las noticias del día.';
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn btn-primary';
+  btn.textContent =
+    state.preferences.blocked_words.length > 0 ? 'Ajustar mi algoritmo' : 'Reintentar';
+  btn.addEventListener('click', () => {
+    if (state.preferences.blocked_words.length > 0) {
+      switchView('algorithm');
+    } else {
+      window.location.reload();
+    }
+  });
+
+  empty.append(title, desc, btn);
+  dom.feedViewport.appendChild(empty);
+}
+
+/**
+ * Starts a fresh ranked feed query (Page 1 = 10 items) from `/api/feed`
+ * (or local block 0 fallback). Preserves `preserveItemId` when requested.
+ */
+async function reloadFeedFromStart({ preserveItemId = null } = {}) {
+  const seq = ++feedQuerySeq;
+  state.isLoadingPage = true;
+  state.nextCursor = null;
+  state.hasMore = true;
+  state.hasEndCard = false;
+  state.blockedCount = 0;
+
+  try {
+    const page = await storage.fetchFeedPage({
+      limit: 10,
+      cursor: null,
+      preferences: state.preferences,
+      interactions: state.interactions
+    });
+
+    if (seq !== feedQuerySeq) return;
+
+    state.nextCursor = page.next_cursor;
+    state.hasMore = Boolean(page.has_more);
+    state.totalFeedCount = page.total_count;
+    state.latestDate = page.latest_date || state.latestDate;
+    state.storageMode = page.storage_mode || state.storageMode;
+    state.feedSource = page.source || state.feedSource;
+    state.blockedCount = page.blocked_count || 0;
+
+    registerLoadedItems(page.items);
+    state.rankedItems = [...page.items];
+
+    videoPlayer.stop();
+    dom.feedViewport.replaceChildren();
+
+    if (state.rankedItems.length === 0) {
+      renderEmptyFeedState();
+      state.activeCardIndex = 0;
+      updateDesktopStageControls();
+      updateBadgesAndMeta();
+      updateAlgorithmSummary();
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    state.rankedItems.forEach((item, idx) => {
+      fragment.appendChild(buildSwipeCard(item, idx));
+    });
+
+    if (!state.hasMore) {
+      fragment.appendChild(buildEndOfHistoryCard());
+      state.hasEndCard = true;
+    }
+
+    dom.feedViewport.appendChild(fragment);
+    setupCardObserver();
+
+    let targetIdx = 0;
+    if (preserveItemId) {
+      const found = state.rankedItems.findIndex((i) => i.id === preserveItemId);
+      if (found !== -1) targetIdx = found;
+    }
+
+    state.activeCardIndex = targetIdx;
     updateDesktopStageControls();
+    updateBadgesAndMeta();
+    updateAlgorithmSummary();
+    updateVoiceUI();
+
+    if (state.currentView === 'feed') {
+      scrollToCardIndex(targetIdx, false);
+    } else {
+      dom.feedViewport.scrollTop = 0;
+    }
+  } finally {
+    if (seq === feedQuerySeq) {
+      state.isLoadingPage = false;
+    }
+  }
+}
+
+/**
+ * Lazily loads the next page of 10 items via `state.nextCursor` without
+ * resetting scroll position or duplicating any card already seen in the session.
+ */
+async function maybeLoadNextPage() {
+  if (state.isLoadingPage || !state.hasMore || !state.nextCursor) {
+    if (!state.hasMore) ensureEndCardMounted();
     return false;
   }
 
-  state.isLoadingBlock = true;
-  let appendedCount = 0;
+  const seq = feedQuerySeq;
+  state.isLoadingPage = true;
+  let appended = 0;
 
   try {
-    while (state.nextBlockIdx < totalBlocks) {
-      const idxToFetch = state.nextBlockIdx;
-      state.nextBlockIdx += 1;
-
-      const blockItems = await storage.loadBlockByIndex(idxToFetch);
-      registerLoadedItems(blockItems);
-
-      // Build exclusion set of everything already rendered or seen this session
+    while (state.hasMore && state.nextCursor && appended === 0) {
       const alreadyShownOrSeen = new Set(state.sessionSeenIds);
       state.rankedItems.forEach((entry) => alreadyShownOrSeen.add(entry.id));
 
-      const { rankedItems: nextRanked, blockedCount } = rankFeed(
-        blockItems,
-        state.preferences,
-        state.interactions,
-        {
-          latestDate: getLatestDate(),
-          excludeIds: alreadyShownOrSeen
-        }
-      );
+      const page = await storage.fetchFeedPage({
+        limit: 10,
+        cursor: state.nextCursor,
+        preferences: state.preferences,
+        interactions: state.interactions,
+        excludeIds: alreadyShownOrSeen
+      });
 
-      state.blockedCount += blockedCount;
+      if (seq !== feedQuerySeq) return false;
 
-      if (nextRanked.length > 0) {
+      state.nextCursor = page.next_cursor;
+      state.hasMore = Boolean(page.has_more);
+      if (page.total_count) state.totalFeedCount = page.total_count;
+      state.blockedCount += page.blocked_count || 0;
+
+      registerLoadedItems(page.items);
+
+      // Strict client-side guard against any repeated ID in session
+      const freshItems = page.items.filter((it) => it?.id && !alreadyShownOrSeen.has(it.id));
+
+      if (freshItems.length > 0) {
         const startIdx = state.rankedItems.length;
         const fragment = document.createDocumentFragment();
         const newCardEls = [];
 
-        nextRanked.forEach((item, offset) => {
+        freshItems.forEach((item, offset) => {
           const cardIdx = startIdx + offset;
           state.rankedItems.push(item);
           const cardEl = buildSwipeCard(item, cardIdx);
@@ -918,7 +1064,6 @@ async function maybeLoadNextBlock() {
           fragment.appendChild(cardEl);
         });
 
-        // Insert before end card if one existed, without disturbing scroll position
         const existingEnd = dom.feedViewport.querySelector('.swipe-card--end');
         if (existingEnd) {
           dom.feedViewport.insertBefore(fragment, existingEnd);
@@ -931,14 +1076,11 @@ async function maybeLoadNextBlock() {
           newCardEls.forEach((el) => cardObserver.observe(el));
         }
 
-        appendedCount += nextRanked.length;
-        // Loaded a fresh batch of cards cleanly; stop until user nears the new end
-        break;
+        appended += freshItems.length;
       }
     }
 
-    if (state.nextBlockIdx >= totalBlocks) {
-      state.allBlocksLoaded = true;
+    if (!state.hasMore) {
       ensureEndCardMounted();
     }
 
@@ -946,102 +1088,12 @@ async function maybeLoadNextBlock() {
     updateBadgesAndMeta();
     updateAlgorithmSummary();
   } finally {
-    state.isLoadingBlock = false;
+    if (seq === feedQuerySeq) {
+      state.isLoadingPage = false;
+    }
   }
 
-  return appendedCount > 0;
-}
-
-async function ensureAllBlocksLoaded() {
-  const totalBlocks = state.feedIndex?.blocks?.length || 0;
-  while (state.nextBlockIdx < totalBlocks) {
-    const idx = state.nextBlockIdx;
-    state.nextBlockIdx += 1;
-    const items = await storage.loadBlockByIndex(idx);
-    registerLoadedItems(items);
-  }
-  state.allBlocksLoaded = true;
-}
-
-function renderFeed({ preserveItemId = null, resetToTop = false } = {}) {
-  const { rankedItems, blockedCount } = rankFeed(
-    state.rawItems,
-    state.preferences,
-    state.interactions,
-    { latestDate: getLatestDate() }
-  );
-  state.rankedItems = rankedItems;
-  state.blockedCount = blockedCount;
-  state.hasEndCard = false;
-
-  videoPlayer.stop();
-  dom.feedViewport.replaceChildren();
-
-  if (rankedItems.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'feed-empty-card';
-
-    const title = document.createElement('h2');
-    title.textContent =
-      state.blockedCount > 0
-        ? 'Tus palabras bloqueadas ocultaron las noticias cargadas'
-        : 'No hay noticias disponibles ahora mismo';
-
-    const desc = document.createElement('p');
-    desc.textContent =
-      state.blockedCount > 0
-        ? 'Quita alguna palabra bloqueada o restablece tu algoritmo para volver a ver el feed completo.'
-        : 'Comprueba tu conexión o recarga la app para sincronizar las noticias del día.';
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-primary';
-    btn.textContent = state.blockedCount > 0 ? 'Ajustar mi algoritmo' : 'Reintentar';
-    btn.addEventListener('click', () => {
-      if (state.blockedCount > 0) {
-        switchView('algorithm');
-      } else {
-        window.location.reload();
-      }
-    });
-
-    empty.append(title, desc, btn);
-    dom.feedViewport.appendChild(empty);
-    state.activeCardIndex = 0;
-    updateDesktopStageControls();
-    updateBadgesAndMeta();
-    return;
-  }
-
-  const fragment = document.createDocumentFragment();
-  rankedItems.forEach((item, idx) => {
-    fragment.appendChild(buildSwipeCard(item, idx));
-  });
-
-  if (state.allBlocksLoaded) {
-    fragment.appendChild(buildEndOfHistoryCard());
-    state.hasEndCard = true;
-  }
-
-  dom.feedViewport.appendChild(fragment);
-  setupCardObserver();
-
-  let targetIdx = 0;
-  if (!resetToTop && preserveItemId) {
-    const found = rankedItems.findIndex((item) => item.id === preserveItemId);
-    if (found !== -1) targetIdx = found;
-  }
-
-  state.activeCardIndex = targetIdx;
-  updateDesktopStageControls();
-  updateBadgesAndMeta();
-  updateVoiceUI();
-
-  if (state.currentView === 'feed') {
-    scrollToCardIndex(targetIdx, false);
-  } else {
-    dom.feedViewport.scrollTop = 0;
-  }
+  return appended > 0;
 }
 
 /* ==========================================================================
@@ -1059,10 +1111,10 @@ function triggerTapFeedback(cardEl, paused) {
 
 function updateCardWhyLines() {
   const { rankedItems } = rankFeed(
-    state.rawItems,
+    state.rankedItems,
     state.preferences,
     state.interactions,
-    { latestDate: getLatestDate() }
+    { latestDate: state.latestDate }
   );
   const byId = new Map(rankedItems.map((i) => [i.id, i.whyShown]));
   dom.feedViewport.querySelectorAll('.swipe-card:not(.swipe-card--end)').forEach((card) => {
@@ -1144,16 +1196,20 @@ async function handleDislike(cardEl, item, btn) {
     )
   );
 
-  const currentIdx = state.rankedItems.findIndex((entry) => entry.id === item.id);
-  const nextItem =
-    currentIdx >= 0 && currentIdx + 1 < state.rankedItems.length
-      ? state.rankedItems[currentIdx + 1]
-      : null;
-
   await storage.savePreferences(state.preferences);
   await storage.saveInteraction(item.id, nextEntry, state.interactions);
+  updateBadgesAndMeta();
 
-  renderFeed({ preserveItemId: nextItem ? nextItem.id : null, resetToTop: !nextItem });
+  // Advance cleanly to next piece immediately
+  const nextIdx = state.activeCardIndex + 1;
+  if (nextIdx < getTotalRenderedSlots()) {
+    scrollToCardIndex(nextIdx, true);
+  } else if (state.hasMore) {
+    await maybeLoadNextPage();
+    if (nextIdx < getTotalRenderedSlots()) {
+      scrollToCardIndex(nextIdx, true);
+    }
+  }
 }
 
 async function handleSave(item, btn) {
@@ -1217,12 +1273,9 @@ function handleVoiceToggle(fromUnlockBanner = false) {
     return;
   }
 
-  let enabled;
-  if (fromUnlockBanner) {
-    enabled = voiceEngine.unlockAndEnable();
-  } else {
-    enabled = voiceEngine.toggle();
-  }
+  const enabled = fromUnlockBanner
+    ? voiceEngine.unlockAndEnable()
+    : voiceEngine.toggle();
 
   if (enabled) {
     state.audioBarDismissed = true;
@@ -1235,28 +1288,26 @@ function handleVoiceToggle(fromUnlockBanner = false) {
   videoPlayer.handleVoiceToggle(enabled);
 }
 
-function restartFromBeginning() {
+async function restartFromBeginning() {
   state.sessionSeenIds.clear();
-  renderFeed({ resetToTop: true });
+  await reloadFeedFromStart();
   showToast('Feed reiniciado desde el principio');
 }
 
 function bindFeedInteractions() {
-  // Also trigger lazy block loading on scroll proximity (smooth wheel / swipe safeguard)
   const handleScrollNearEnd = debounce(() => {
-    if (state.currentView !== 'feed' || state.allBlocksLoaded || state.isLoadingBlock) return;
+    if (state.currentView !== 'feed' || !state.hasMore || state.isLoadingPage) return;
     const vp = dom.feedViewport;
     if (!vp || vp.clientHeight <= 0) return;
     const approxIndex = Math.round(vp.scrollTop / vp.clientHeight);
     if (approxIndex >= state.rankedItems.length - 3) {
-      maybeLoadNextBlock();
+      maybeLoadNextPage();
     }
   }, 120);
 
   dom.feedViewport.addEventListener('scroll', handleScrollNearEnd, { passive: true });
 
   dom.feedViewport.addEventListener('click', (event) => {
-    // End-of-history card buttons
     const endActionBtn = event.target.closest('[data-end-action]');
     if (endActionBtn) {
       event.stopPropagation();
@@ -1318,9 +1369,10 @@ function bindFeedInteractions() {
       return;
     }
 
-    // 4. Ignore clicks inside interactive media controls or external links
+    // 4. Ignore clicks inside interactive media, reveal pill or external links
     if (
       event.target.closest('a') ||
+      event.target.closest('.card-reveal') ||
       event.target.closest('.media-hotspot') ||
       event.target.closest('.media-hotspot-card') ||
       event.target.closest('.media-expand-btn') ||
@@ -1330,7 +1382,7 @@ function bindFeedInteractions() {
       return;
     }
 
-    // 5. Center tap anywhere else on card -> pause / resume
+    // 5. Center tap anywhere else -> pause / resume
     if (videoPlayer.activeCard !== cardEl) {
       videoPlayer.playCard(cardEl, item);
       return;
@@ -1341,12 +1393,13 @@ function bindFeedInteractions() {
 }
 
 /* ==========================================================================
-   View 2: "Mi algoritmo" (Modes, 6 Sliders, Custom Topics, Blocked Words)
+   View 2: "Mi algoritmo" (6 Quick Modes, 16 Sliders, Custom Topics, Blocked)
    ========================================================================== */
 
-const savePreferencesDebounced = debounce(async () => {
+const syncSliderChangesDebounced = debounce(async () => {
   await storage.savePreferences(state.preferences);
-}, 220);
+  await reloadFeedFromStart();
+}, 240);
 
 function updateAlgorithmSummary() {
   const visible = state.rankedItems.length;
@@ -1356,7 +1409,7 @@ function updateAlgorithmSummary() {
   if (dom.algoVisibleSummary) {
     const blockedText =
       state.blockedCount > 0 ? ` · ${state.blockedCount} bloqueadas` : '';
-    dom.algoVisibleSummary.textContent = `${visible} cargadas (${totalArchive} en historial)${blockedText}`;
+    dom.algoVisibleSummary.textContent = `${visible} cargadas (${totalArchive} disponibles)${blockedText}`;
   }
   if (dom.algoTopTopicSummary) {
     dom.algoTopTopicSummary.textContent = `Tema principal: ${top.category.label} (${top.weight} %)`;
@@ -1397,39 +1450,31 @@ function renderTagChips(container, items, { blocked = false, onRemove }) {
   });
 }
 
-function renderAlgorithmView() {
-  // 1. 4 Quick Modes
-  dom.algoModesGrid.replaceChildren();
-  ALGORITHM_MODES.forEach((mode) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `mode-btn${state.preferences.active_mode === mode.id ? ' is-active' : ''}`;
-    btn.setAttribute('aria-pressed', String(state.preferences.active_mode === mode.id));
+function renderCategorySliders() {
+  const query = normalizeText(state.categorySearch);
+  const filteredCats = query
+    ? CATEGORIES.filter(
+        (cat) =>
+          normalizeText(cat.label).includes(query) ||
+          normalizeText(cat.slug).includes(query) ||
+          normalizeText(cat.description).includes(query)
+      )
+    : CATEGORIES;
 
-    const name = document.createElement('span');
-    name.className = 'mode-btn__name';
-    name.textContent = mode.name;
-
-    const desc = document.createElement('span');
-    desc.className = 'mode-btn__desc';
-    desc.textContent = mode.shortDesc;
-
-    btn.append(name, desc);
-    btn.addEventListener('click', async () => {
-      state.preferences = applyQuickMode(state.preferences, mode.id);
-      await storage.savePreferences(state.preferences);
-      renderFeed({ resetToTop: true });
-      renderAlgorithmView();
-      showToast(`${mode.name} activado · Feed reordenado`);
-    });
-
-    dom.algoModesGrid.appendChild(btn);
-  });
-
-  // 2. 6 Sliders (0-100)
   dom.algoSlidersList.replaceChildren();
-  CATEGORIES.forEach((cat) => {
-    const val = Math.round(clamp(state.preferences.weights?.[cat.slug] ?? cat.defaultWeight, 0, 100));
+
+  if (filteredCats.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'tag-chips__empty';
+    empty.textContent = 'Ningún tema coincide con esa búsqueda.';
+    dom.algoSlidersList.appendChild(empty);
+    return;
+  }
+
+  filteredCats.forEach((cat) => {
+    const val = Math.round(
+      clamp(state.preferences.weights?.[cat.slug] ?? cat.defaultWeight, 0, 100)
+    );
 
     const row = document.createElement('div');
     row.className = `slider-row cat-${cat.slug}`;
@@ -1482,14 +1527,46 @@ function renderAlgorithmView() {
         b.setAttribute('aria-pressed', 'false');
       });
 
-      renderFeed({ resetToTop: true });
       updateAlgorithmSummary();
-      savePreferencesDebounced();
+      syncSliderChangesDebounced();
     });
 
     row.append(top, input);
     dom.algoSlidersList.appendChild(row);
   });
+}
+
+function renderAlgorithmView() {
+  // 1. 6 Quick Modes
+  dom.algoModesGrid.replaceChildren();
+  ALGORITHM_MODES.forEach((mode) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `mode-btn${state.preferences.active_mode === mode.id ? ' is-active' : ''}`;
+    btn.setAttribute('aria-pressed', String(state.preferences.active_mode === mode.id));
+
+    const name = document.createElement('span');
+    name.className = 'mode-btn__name';
+    name.textContent = mode.name;
+
+    const desc = document.createElement('span');
+    desc.className = 'mode-btn__desc';
+    desc.textContent = mode.shortDesc;
+
+    btn.append(name, desc);
+    btn.addEventListener('click', async () => {
+      state.preferences = applyQuickMode(state.preferences, mode.id);
+      await storage.savePreferences(state.preferences);
+      await reloadFeedFromStart();
+      renderAlgorithmView();
+      showToast(`${mode.name} activado · Feed reordenado`);
+    });
+
+    dom.algoModesGrid.appendChild(btn);
+  });
+
+  // 2. 16 Sliders (with live filter)
+  renderCategorySliders();
 
   // 3. Custom Topics
   renderTagChips(dom.listCustomTopics, state.preferences.custom_topics, {
@@ -1500,7 +1577,7 @@ function renderAlgorithmView() {
         custom_topics: state.preferences.custom_topics.filter((t) => t !== word)
       };
       await storage.savePreferences(state.preferences);
-      renderFeed({ resetToTop: true });
+      await reloadFeedFromStart();
       renderAlgorithmView();
       showToast(`Tema «${word}» eliminado`);
     }
@@ -1515,7 +1592,7 @@ function renderAlgorithmView() {
         blocked_words: state.preferences.blocked_words.filter((w) => w !== word)
       };
       await storage.savePreferences(state.preferences);
-      renderFeed({ resetToTop: true });
+      await reloadFeedFromStart();
       renderAlgorithmView();
       showToast(`Bloqueo «${word}» eliminado`);
     }
@@ -1525,6 +1602,11 @@ function renderAlgorithmView() {
 }
 
 function bindAlgorithmForms() {
+  dom.inputFilterCategories?.addEventListener('input', () => {
+    state.categorySearch = dom.inputFilterCategories.value || '';
+    renderCategorySliders();
+  });
+
   dom.formCustomTopic.addEventListener('submit', async (event) => {
     event.preventDefault();
     const raw = dom.inputCustomTopic.value.trim();
@@ -1546,7 +1628,7 @@ function bindAlgorithmForms() {
     };
     dom.inputCustomTopic.value = '';
     await storage.savePreferences(state.preferences);
-    renderFeed({ resetToTop: true });
+    await reloadFeedFromStart();
     renderAlgorithmView();
     showToast(`Tema añadido: «${raw}»`);
   });
@@ -1572,15 +1654,17 @@ function bindAlgorithmForms() {
     };
     dom.inputBlockedWord.value = '';
     await storage.savePreferences(state.preferences);
-    renderFeed({ resetToTop: true });
+    await reloadFeedFromStart();
     renderAlgorithmView();
     showToast(`Palabra bloqueada: «${raw}»`);
   });
 
   dom.btnResetAlgorithm.addEventListener('click', async () => {
     state.preferences = createDefaultPreferences();
+    state.categorySearch = '';
+    if (dom.inputFilterCategories) dom.inputFilterCategories.value = '';
     await storage.savePreferences(state.preferences);
-    renderFeed({ resetToTop: true });
+    await reloadFeedFromStart();
     renderAlgorithmView();
     showToast('Algoritmo restablecido a valores equilibrados');
   });
@@ -1591,7 +1675,7 @@ function bindAlgorithmForms() {
 }
 
 /* ==========================================================================
-   View 3: "Guardados" (Category Filters, Source Link, Play in Feed, Remove)
+   View 3: "Guardados" (16-Category Filters, Source Link, Play in Feed, Remove)
    ========================================================================== */
 
 function getAllSavedItems() {
@@ -1618,16 +1702,22 @@ function renderSavedView() {
   updateBadgesAndMeta();
 
   dom.savedCategoryFilters.replaceChildren();
-  const filters = [{ slug: 'all', label: `Todas (${allSaved.length})` }];
+  const filters = [{ slug: 'all', label: `Todas (${allSaved.length})`, count: allSaved.length }];
+
+  const withSaved = [];
+  const withoutSaved = [];
   CATEGORIES.forEach((cat) => {
     const count = allSaved.filter((i) => i.category === cat.slug).length;
-    filters.push({
+    const entry = {
       slug: cat.slug,
-      label: count > 0 ? `${cat.label} (${count})` : cat.label
-    });
+      label: count > 0 ? `${cat.label} (${count})` : cat.label,
+      count
+    };
+    if (count > 0) withSaved.push(entry);
+    else withoutSaved.push(entry);
   });
 
-  filters.forEach((f) => {
+  [...filters, ...withSaved, ...withoutSaved].forEach((f) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `filter-chip${state.savedFilter === f.slug ? ' is-active' : ''}`;
@@ -1718,9 +1808,10 @@ function renderSavedView() {
     playBtn.textContent = 'Reproducir en feed';
     playBtn.addEventListener('click', async () => {
       let idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
-      if (idx === -1 && !state.allBlocksLoaded) {
-        await ensureAllBlocksLoaded();
-        renderFeed({ preserveItemId: item.id });
+      let safety = 0;
+      while (idx === -1 && state.hasMore && safety < 12) {
+        safety += 1;
+        await maybeLoadNextPage();
         idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
       }
       if (idx === -1) {
@@ -1768,7 +1859,7 @@ function renderSavedView() {
 }
 
 /* ==========================================================================
-   View 4: "Cuenta" (Local Mode / Supabase Auth, Plans & iPhone PWA Guide)
+   View 4: "Cuenta" (Auth, Real "Estado del robot", Plans & iPhone PWA Guide)
    ========================================================================== */
 
 function buildAccountStatsGrid() {
@@ -1799,6 +1890,121 @@ function buildAccountStatsGrid() {
   });
 
   return grid;
+}
+
+function renderRobotStatusCard() {
+  if (!dom.accountRobotCard) return;
+  dom.accountRobotCard.replaceChildren();
+
+  const status = state.robotStatus;
+  const isD1 = Boolean(status?.db_connected || status?.storage_mode === 'd1');
+
+  const head = document.createElement('div');
+  head.className = 'panel-card__head';
+
+  const titleWrap = document.createElement('div');
+  const title = document.createElement('h2');
+  title.className = 'panel-card__title';
+  title.id = 'heading-robot';
+  title.textContent = 'Estado del robot';
+
+  const subtitle = document.createElement('p');
+  subtitle.className = 'panel-card__desc';
+  subtitle.textContent =
+    'Auditoría en vivo del archivo, la base de datos y las tandas automáticas en España.';
+  titleWrap.append(title, subtitle);
+
+  const modePill = document.createElement('span');
+  modePill.className = `status-pill${isD1 ? ' status-pill--success' : ''}`;
+  modePill.textContent = isD1 ? 'Cloudflare D1' : 'Archivo estático';
+
+  head.append(titleWrap, modePill);
+
+  const metrics = document.createElement('div');
+  metrics.className = 'account-stats-grid';
+
+  const totalArticles = status?.total_articles ?? getTotalArchiveCount();
+  const readyImgs = Number(status?.ready_images || 0);
+  const pendingImgs = Number(status?.pending_images || 0);
+  const aiLabel = status?.ai_connected
+    ? `${readyImgs} listas · ${pendingImgs} auto`
+    : `${totalArticles} con reserva`;
+
+  const statItems = [
+    { val: String(totalArticles), label: 'Piezas totales' },
+    { val: status?.latest_article_date ? formatShortDate(status.latest_article_date) : 'Hoy', label: 'Última fecha' },
+    { val: aiLabel, label: 'Imágenes IA' }
+  ];
+
+  statItems.forEach((st) => {
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    const valEl = document.createElement('span');
+    valEl.className = 'stat-box__val stat-box__val--sm';
+    valEl.textContent = st.val;
+    const labelEl = document.createElement('span');
+    labelEl.className = 'stat-box__label';
+    labelEl.textContent = st.label;
+    box.append(valEl, labelEl);
+    metrics.appendChild(box);
+  });
+
+  const lastRun = Array.isArray(status?.recent_runs) && status.recent_runs.length > 0
+    ? status.recent_runs[0]
+    : null;
+
+  const runBox = document.createElement('div');
+  runBox.className = 'robot-run-box';
+
+  const runRow1 = document.createElement('div');
+  runRow1.className = 'robot-run-row';
+  const r1Label = document.createElement('span');
+  r1Label.textContent = 'Última ejecución:';
+  const r1Val = document.createElement('strong');
+  if (lastRun) {
+    const when = formatDateTimeSpain(lastRun.finished_at || lastRun.started_at || lastRun.timestamp);
+    const added = Number(lastRun.added_count || 0);
+    r1Val.textContent = `${when} (+${added} piezas · ${lastRun.status || 'ok'})`;
+  } else {
+    r1Val.textContent = 'Archivo inicial sincronizado';
+  }
+  runRow1.append(r1Label, r1Val);
+
+  const runRow2 = document.createElement('div');
+  runRow2.className = 'robot-run-row';
+  const r2Label = document.createElement('span');
+  r2Label.textContent = 'Próxima ejecución (España):';
+  const r2Val = document.createElement('strong');
+  r2Val.textContent = getNextScheduleLabel();
+  runRow2.append(r2Label, r2Val);
+
+  runBox.append(runRow1, runRow2);
+
+  const actions = document.createElement('div');
+  actions.className = 'account-actions-row';
+
+  const refreshBtn = document.createElement('button');
+  refreshBtn.type = 'button';
+  refreshBtn.className = 'btn btn-ghost btn-sm';
+  refreshBtn.textContent = 'Actualizar estado';
+  refreshBtn.addEventListener('click', async () => {
+    refreshBtn.disabled = true;
+    await refreshRobotStatus();
+    showToast('Estado del robot actualizado');
+  });
+  actions.appendChild(refreshBtn);
+
+  dom.accountRobotCard.append(head, metrics, runBox, actions);
+}
+
+async function refreshRobotStatus() {
+  state.robotStatus = await storage.loadRobotStatus();
+  if (state.robotStatus?.storage_mode) {
+    state.storageMode = state.robotStatus.storage_mode;
+  }
+  renderRobotStatusCard();
+  updateEndCardStats();
+  updateBadgesAndMeta();
 }
 
 function renderPlansGrid() {
@@ -2050,6 +2256,7 @@ function renderAccountView() {
       divider,
       buildAuthSection(false)
     );
+    renderRobotStatusCard();
     renderPlansGrid();
     return;
   }
@@ -2085,7 +2292,7 @@ function renderAccountView() {
       state.preferences = await storage.loadPreferences();
       state.interactions = await storage.loadInteractions();
       state.profile = await storage.loadProfile();
-      renderFeed();
+      await reloadFeedFromStart();
       renderAccountView();
       showToast('Datos sincronizados con tu cuenta');
     });
@@ -2105,11 +2312,13 @@ function renderAccountView() {
     row.append(info, actions);
 
     dom.accountAuthCard.append(row, buildAccountStatsGrid());
+    renderRobotStatusCard();
     renderPlansGrid();
     return;
   }
 
   dom.accountAuthCard.append(buildAuthSection(true), buildAccountStatsGrid());
+  renderRobotStatusCard();
   renderPlansGrid();
 }
 
@@ -2117,7 +2326,7 @@ async function hydrateCloudAccount() {
   state.profile = await storage.loadProfile();
   state.preferences = await storage.loadPreferences();
   state.interactions = await storage.loadInteractions();
-  renderFeed();
+  await reloadFeedFromStart();
   renderAccountView();
 }
 
@@ -2149,7 +2358,6 @@ function bindGlobalControls() {
     updateVoiceUI();
   });
 
-  // Keyboard shortcuts (disabled when typing in inputs/textareas or when lightbox is open)
   document.addEventListener('keydown', (event) => {
     if (mediaLightbox?.isOpen()) return;
     if (isTypingElement(document.activeElement)) return;
@@ -2193,7 +2401,7 @@ function bindGlobalControls() {
     try {
       await state.deferredInstallPrompt.userChoice;
     } catch {
-      // Ignore user dismissal errors
+      // Ignore dismissal
     }
     state.deferredInstallPrompt = null;
     dom.btnInstallPwa.hidden = true;
@@ -2217,13 +2425,13 @@ function registerServiceWorker() {
   }
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Non-fatal if SW cannot register in restricted environments
+      // Non-fatal
     });
   });
 }
 
 /* ==========================================================================
-   Bootstrap (Instant Startup with Block 1 Only -> Lazy Load Next Blocks)
+   Bootstrap (Instant Page 1 via `/api/feed` or Block 1 + Background Status)
    ========================================================================== */
 
 async function init() {
@@ -2271,24 +2479,14 @@ async function init() {
     }
   }
 
-  // Load v2 block index + ONLY Block 1 (10 items) for instant startup
-  const feedIndex = await storage.loadFeedIndex();
-  state.feedIndex = feedIndex;
-  state.feedSource = feedIndex.source;
-  state.feedUpdatedAt = feedIndex.updated_at;
-  state.loadedItemsMap.clear();
-  state.sessionSeenIds.clear();
-  state.nextBlockIdx = 1;
-  state.allBlocksLoaded = (feedIndex.blocks?.length || 0) <= 1;
-
-  const firstBlockItems = await storage.loadBlockByIndex(0);
-  registerLoadedItems(firstBlockItems);
-
-  renderFeed({ resetToTop: true });
+  await reloadFeedFromStart();
   renderAlgorithmView();
   renderSavedView();
   renderAccountView();
   updateVoiceUI();
+
+  // Fetch robot telemetry in background without blocking initial feed paint
+  refreshRobotStatus();
 }
 
 init();

@@ -1,23 +1,20 @@
 /* ==========================================================================
-   Swipe — Transparent Ranking Algorithm Engine (v2: Latest-Day First + No Repeats)
+   Swipe v3 — Transparent Ranking Algorithm Engine (16 Categories + 6 Modes)
    ========================================================================== */
 
 import {
   CATEGORIES,
   CATEGORY_MAP,
+  LEGACY_CATEGORY_MAP,
   clamp,
   extractDatePart,
+  normalizeCategorySlug,
   normalizeText
 } from './utils.js';
 
-export const DEFAULT_WEIGHTS = {
-  ia: 90,
-  tecnologia: 75,
-  salud: 70,
-  habitos: 65,
-  desarrollo: 65,
-  estudios: 65
-};
+export const DEFAULT_WEIGHTS = Object.fromEntries(
+  CATEGORIES.map((c) => [c.slug, c.defaultWeight])
+);
 
 export const DEFAULT_PREFERENCES = {
   weights: { ...DEFAULT_WEIGHTS },
@@ -29,58 +26,87 @@ export const DEFAULT_PREFERENCES = {
 export const LIKE_DELTA = 8;
 export const DISLIKE_DELTA = -12;
 
+function buildModeWeights(overrides, base = 42) {
+  const weights = {};
+  CATEGORIES.forEach((cat) => {
+    weights[cat.slug] = overrides[cat.slug] ?? base;
+  });
+  return weights;
+}
+
 export const ALGORITHM_MODES = [
   {
-    id: 'ia',
-    name: 'Modo IA',
-    shortDesc: 'Prioriza modelos, agentes y tecnología clave.',
-    weights: {
+    id: 'ia_tech',
+    name: 'Modo IA y Tech',
+    shortDesc: 'Prioriza IA, matemáticas, ciencia y productividad.',
+    weights: buildModeWeights({
       ia: 100,
-      tecnologia: 85,
-      estudios: 55,
-      habitos: 45,
-      desarrollo: 45,
-      salud: 40
-    }
+      matematicas: 88,
+      ciencia: 88,
+      productividad: 82,
+      estudios: 68,
+      economia: 60,
+      curiosidades: 58
+    }, 38)
   },
   {
     id: 'examen',
     name: 'Modo examen',
-    shortDesc: 'Enfoque total en memoria, estudio y hábitos.',
-    weights: {
+    shortDesc: 'Estudios, matemáticas, idiomas, productividad e historia.',
+    weights: buildModeWeights({
       estudios: 100,
-      habitos: 85,
-      desarrollo: 70,
-      salud: 65,
-      ia: 50,
-      tecnologia: 45
-    }
+      matematicas: 92,
+      idiomas: 90,
+      productividad: 88,
+      historia: 84,
+      ciencia: 72,
+      psicologia: 64
+    }, 35)
   },
   {
-    id: 'salud',
-    name: 'Modo salud',
-    shortDesc: 'Evidencia práctica de salud, mente y rutinas.',
-    weights: {
+    id: 'salud_deporte',
+    name: 'Modo salud y deporte',
+    shortDesc: 'Cuerpo, hábitos, ejercicio y psicología práctica.',
+    weights: buildModeWeights({
       salud: 100,
-      habitos: 90,
-      desarrollo: 75,
-      estudios: 45,
-      tecnologia: 35,
-      ia: 35
-    }
+      deporte: 95,
+      psicologia: 86,
+      productividad: 68,
+      ciencia: 64
+    }, 36)
+  },
+  {
+    id: 'cultura_arte',
+    name: 'Modo cultura y arte',
+    shortDesc: 'Cine, música, historia, filosofía y geografía.',
+    weights: buildModeWeights({
+      cine: 96,
+      musica: 96,
+      historia: 92,
+      filosofia: 88,
+      geografia: 86,
+      idiomas: 72,
+      curiosidades: 72
+    }, 36)
+  },
+  {
+    id: 'mente_dinero',
+    name: 'Modo mente y dinero',
+    shortDesc: 'Economía, psicología, productividad y filosofía.',
+    weights: buildModeWeights({
+      economia: 100,
+      psicologia: 94,
+      productividad: 90,
+      filosofia: 85,
+      ia: 70,
+      historia: 64
+    }, 36)
   },
   {
     id: 'curioso',
     name: 'Modo curioso',
-    shortDesc: 'Mezcla equilibrada de los 6 temas al 80 %.',
-    weights: {
-      ia: 80,
-      tecnologia: 80,
-      salud: 80,
-      habitos: 80,
-      desarrollo: 80,
-      estudios: 80
-    }
+    shortDesc: 'Mezcla alta y equilibrada de los 16 temas.',
+    weights: buildModeWeights({}, 82)
   }
 ];
 
@@ -88,12 +114,64 @@ export const ALGORITHM_MODE_MAP = Object.fromEntries(
   ALGORITHM_MODES.map((m) => [m.id, m])
 );
 
+const LEGACY_MODE_MAP = {
+  ia: 'ia_tech',
+  salud: 'salud_deporte'
+};
+
 export function createDefaultPreferences() {
   return {
     weights: { ...DEFAULT_WEIGHTS },
     active_mode: 'equilibrado',
     custom_topics: [],
     blocked_words: []
+  };
+}
+
+/**
+ * Cleanly migrates saved v1/v2 preferences (6 categories + legacy slugs)
+ * into the full 16-category v3 shape without breaking user settings.
+ */
+export function migratePreferences(raw) {
+  const baseWeights = { ...DEFAULT_WEIGHTS };
+  const incoming = raw?.weights && typeof raw.weights === 'object' ? raw.weights : {};
+
+  // First apply legacy slugs if present (tecnologia -> ia, habitos -> salud, desarrollo -> psicologia)
+  Object.entries(LEGACY_CATEGORY_MAP).forEach(([legacySlug, newSlug]) => {
+    if (incoming[legacySlug] !== undefined && incoming[newSlug] === undefined) {
+      baseWeights[newSlug] = Math.round(clamp(incoming[legacySlug], 0, 100));
+    }
+  });
+
+  // Then apply all direct 16-category weights
+  CATEGORIES.forEach((cat) => {
+    if (incoming[cat.slug] !== undefined) {
+      baseWeights[cat.slug] = Math.round(clamp(incoming[cat.slug], 0, 100));
+    }
+  });
+
+  const rawMode =
+    typeof raw?.active_mode === 'string' && raw.active_mode.trim()
+      ? raw.active_mode.trim()
+      : 'equilibrado';
+  const mappedMode = LEGACY_MODE_MAP[rawMode] || rawMode;
+  const activeMode =
+    mappedMode === 'equilibrado' ||
+    mappedMode === 'personalizado' ||
+    Boolean(ALGORITHM_MODE_MAP[mappedMode])
+      ? mappedMode
+      : 'equilibrado';
+
+  const cleanList = (arr) =>
+    Array.isArray(arr)
+      ? [...new Set(arr.map((s) => String(s || '').trim()).filter(Boolean))].slice(0, 40)
+      : [];
+
+  return {
+    weights: baseWeights,
+    active_mode: activeMode,
+    custom_topics: cleanList(raw?.custom_topics),
+    blocked_words: cleanList(raw?.blocked_words)
   };
 }
 
@@ -108,7 +186,8 @@ export function applyQuickMode(preferences, modeId) {
 }
 
 export function applyWeightDelta(preferences, categorySlug, delta) {
-  const catMeta = CATEGORY_MAP[categorySlug];
+  const normalizedSlug = normalizeCategorySlug(categorySlug);
+  const catMeta = CATEGORY_MAP[normalizedSlug];
   if (!catMeta) {
     return {
       nextPreferences: preferences,
@@ -119,7 +198,9 @@ export function applyWeightDelta(preferences, categorySlug, delta) {
     };
   }
 
-  const oldWeight = Math.round(clamp(preferences.weights?.[categorySlug] ?? 50, 0, 100));
+  const oldWeight = Math.round(
+    clamp(preferences.weights?.[normalizedSlug] ?? catMeta.defaultWeight, 0, 100)
+  );
   const newWeight = Math.round(clamp(oldWeight + delta, 0, 100));
   const appliedDelta = newWeight - oldWeight;
 
@@ -128,7 +209,7 @@ export function applyWeightDelta(preferences, categorySlug, delta) {
     active_mode: 'personalizado',
     weights: {
       ...preferences.weights,
-      [categorySlug]: newWeight
+      [normalizedSlug]: newWeight
     }
   };
 
@@ -192,15 +273,15 @@ export function getTopCategory(weights = DEFAULT_WEIGHTS) {
 }
 
 /**
- * Ranks feed items transparently based on:
- * 1. Strict priority for latest-day items (`published_at >= latestDate`) first,
- *    ordered among themselves by user's algorithm, tagged with `isNew: true`.
- * 2. Previous history items ordered by user's algorithm.
- * 3. `excludeIds` guarantees seen items in the same session are never repeated.
+ * Local ranking engine matching `worker/index.js`:
+ * - Latest-day `news` pieces (`published_at >= latestDate`) ALWAYS first (bucket 0).
+ * - Previous news + `evergreen` knowledge pieces ordered by user's algorithm (bucket 1).
+ * - Disliked items sunk to end (bucket 2).
+ * - `excludeIds` guarantees zero repeats in the same session.
  */
 export function rankFeed(items, preferences, interactions = {}, options = {}) {
-  const prefs = preferences || createDefaultPreferences();
-  const weights = prefs.weights || DEFAULT_WEIGHTS;
+  const prefs = migratePreferences(preferences || createDefaultPreferences());
+  const weights = prefs.weights;
   const customTopics = (prefs.custom_topics || [])
     .map((raw) => ({ raw, norm: normalizeText(raw) }))
     .filter((t) => t.norm.length > 0);
@@ -217,7 +298,6 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
 
   const latestDateNorm = extractDatePart(options?.latestDate || '');
 
-  // Count likes per category so past likes transparently reinforce affinity
   const likesByCategory = {};
   items.forEach((item) => {
     if (interactions[item.id]?.liked) {
@@ -225,7 +305,6 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     }
   });
 
-  // Compute reference timestamp from newest item in batch for stable recency scoring
   const timestamps = items.map((item) => parseTimestamp(item.published_at || item.created_at));
   const maxTimestamp = timestamps.reduce((a, b) => Math.max(a, b), 0);
   const DAY_MS = 86400000;
@@ -239,7 +318,6 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     if (!item?.id || localSeen.has(item.id)) return;
     localSeen.add(item.id);
 
-    // Exclude already-seen session IDs to guarantee zero repetition
     if (excludeSet && excludeSet.has(item.id)) {
       excludedCount += 1;
       return;
@@ -247,36 +325,34 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
 
     const searchable = buildSearchableText(item);
 
-    // 1. Hard filter for blocked words
     if (blockedWords.length > 0 && blockedWords.some((word) => searchable.includes(word))) {
       blockedCount += 1;
       return;
     }
 
-    const catMeta = CATEGORY_MAP[item.category] || { label: item.category_label || item.category };
-    const weight = Math.round(clamp(weights[item.category] ?? 50, 0, 100));
+    const catSlug = normalizeCategorySlug(item.category);
+    const catMeta = CATEGORY_MAP[catSlug] || { label: item.category_label || catSlug };
+    const weight = Math.round(clamp(weights[catSlug] ?? 65, 0, 100));
 
-    // 2. Latest-day flag ("Nuevo")
     const itemDateNorm = extractDatePart(item.published_at || '');
-    const isNew = Boolean(latestDateNorm && itemDateNorm && itemDateNorm >= latestDateNorm);
+    const isEvergreen = item.kind === 'evergreen';
+    const isNew = Boolean(
+      !isEvergreen && latestDateNorm && itemDateNorm && itemDateNorm >= latestDateNorm
+    );
 
-    // 3. Custom topic matches
     const matchedTopics = customTopics
       .filter((topic) => searchable.includes(topic.norm))
       .map((topic) => topic.raw);
     const topicBoost = Math.min(matchedTopics.length * 85, 130);
 
-    // 4. Past like affinity in this category
-    const catLikes = likesByCategory[item.category] || 0;
+    const catLikes = likesByCategory[catSlug] || 0;
     const affinityBoost = Math.min(catLikes * 4, 16);
 
-    // 5. Recency boost (up to +16 for latest items, decaying smoothly)
     const itemTs = timestamps[idx] || 0;
     const ageDays =
       maxTimestamp > 0 && itemTs > 0 ? Math.max(0, (maxTimestamp - itemTs) / DAY_MS) : 180;
-    const recencyBoost = Math.max(0, 16 * Math.exp(-ageDays / 110));
+    const recencyBoost = isEvergreen ? 4 : Math.max(0, 14 * Math.exp(-ageDays / 90));
 
-    // 6. Direct item interaction state
     const interaction = interactions[item.id] || {};
     let interactionAdjustment = 0;
     if (interaction.disliked) interactionAdjustment = -120;
@@ -284,7 +360,6 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
 
     const score = weight + topicBoost + affinityBoost + recencyBoost + interactionAdjustment;
 
-    // Build honest, concise 1-line explanation
     let whyShown = '';
     const activeModeObj = ALGORITHM_MODE_MAP[prefs.active_mode];
 
@@ -293,25 +368,21 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     } else if (matchedTopics.length > 0) {
       whyShown = `Coincide con tu tema «${matchedTopics[0]}» · ${catMeta.label} al ${weight} %`;
     } else if (isNew && activeModeObj && weight >= 80) {
-      whyShown = `Novedad del día · ${activeModeObj.name} (${catMeta.label} al ${weight} %)`;
+      whyShown = `Novedad de hoy · ${activeModeObj.name} (${catMeta.label} al ${weight} %)`;
     } else if (isNew) {
-      whyShown = `Novedad del día · ${catMeta.label} al ${weight} % en tu algoritmo`;
+      whyShown = `Novedad de hoy · ${catMeta.label} al ${weight} % en tu algoritmo`;
+    } else if (isEvergreen) {
+      whyShown = `Conocimiento clave · ${catMeta.label} al ${weight} %`;
     } else if (activeModeObj && weight >= 80) {
       whyShown = `${activeModeObj.name} activo · ${catMeta.label} priorizado al ${weight} %`;
     } else if (catLikes > 0 && weight >= 65) {
       whyShown = `Reforzado por tus «Me gusta» en ${catMeta.label} (${weight} %)`;
     } else if (weight >= 80) {
       whyShown = `Prioridad alta en tu algoritmo: ${catMeta.label} al ${weight} %`;
-    } else if (ageDays <= 35) {
-      whyShown = `Reciente en ${catMeta.label} · peso actual ${weight} %`;
     } else {
       whyShown = `Tu algoritmo tiene ${catMeta.label} al ${weight} %`;
     }
 
-    // Strict bucket ordering:
-    // 0: Latest-day pieces (always first, ordered among themselves by score)
-    // 1: Historical pieces (ordered by score)
-    // 2: Disliked pieces (sunk to the very end)
     const bucket = interaction.disliked ? 2 : isNew ? 0 : 1;
 
     scored.push({

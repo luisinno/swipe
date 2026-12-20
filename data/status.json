@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-12-20T13:15:51Z",
+  "status": "ok",
+  "trigger": "rebuild-archive",
+  "added_count": 64,
+  "total_items": 64,
+  "blocks_count": 7,
+  "sources_loaded": 0,
+  "failed_sources": 0,
+  "error_summary": ""
+}

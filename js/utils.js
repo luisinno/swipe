@@ -1,49 +1,119 @@
 /* ==========================================================================
-   Swipe — Shared Utilities, Categories & Safe Sanitization Helpers
+   Swipe v3 — Shared Utilities, 16 Categories & Safe Sanitization Helpers
    ========================================================================== */
 
 export const CATEGORIES = [
   {
     slug: 'ia',
-    label: 'IA',
-    fullLabel: 'Inteligencia Artificial',
-    defaultWeight: 90,
-    description: 'Modelos, agentes, herramientas prácticas y seguridad en IA.'
+    label: 'IA y tecnología',
+    shortLabel: 'IA y Tech',
+    defaultWeight: 85,
+    description: 'Modelos, agentes, software, hardware y herramientas prácticas.'
   },
   {
-    slug: 'tecnologia',
-    label: 'Tecnología',
-    fullLabel: 'Tecnología',
+    slug: 'ciencia',
+    label: 'Ciencia',
+    shortLabel: 'Ciencia',
     defaultWeight: 75,
-    description: 'Hardware, energía, semiconductores y software que impacta tu día.'
+    description: 'Física, astronomía, biología, clima y hallazgos verificados.'
+  },
+  {
+    slug: 'historia',
+    label: 'Historia',
+    shortLabel: 'Historia',
+    defaultWeight: 65,
+    description: 'Hechos clave, civilizaciones y lecciones que explican el presente.'
+  },
+  {
+    slug: 'geografia',
+    label: 'Geografía',
+    shortLabel: 'Geografía',
+    defaultWeight: 60,
+    description: 'Territorios, océanos, mapas, fronteras y dinámicas del planeta.'
+  },
+  {
+    slug: 'economia',
+    label: 'Economía y dinero',
+    shortLabel: 'Economía',
+    defaultWeight: 70,
+    description: 'Finanzas personales, inflación, mercados y decisiones económicas.'
+  },
+  {
+    slug: 'psicologia',
+    label: 'Psicología',
+    shortLabel: 'Psicología',
+    defaultWeight: 70,
+    description: 'Sesgos cognitivos, emociones, vínculos y comportamiento humano.'
   },
   {
     slug: 'salud',
-    label: 'Salud',
-    fullLabel: 'Salud',
-    defaultWeight: 70,
-    description: 'Evidencia científica aplicable sobre cuerpo, sueño y salud mental.'
+    label: 'Salud y hábitos',
+    shortLabel: 'Salud',
+    defaultWeight: 75,
+    description: 'Evidencia científica sobre cuerpo, sueño, nutrición y rutinas.'
   },
   {
-    slug: 'habitos',
-    label: 'Hábitos',
-    fullLabel: 'Hábitos',
-    defaultWeight: 65,
-    description: 'Enfoque, rutinas sostenibles y sistemas contra la fatiga digital.'
+    slug: 'deporte',
+    label: 'Deporte',
+    shortLabel: 'Deporte',
+    defaultWeight: 60,
+    description: 'Rendimiento, ciencia del ejercicio, fisiología y grandes hitos.'
   },
   {
-    slug: 'desarrollo',
-    label: 'Desarrollo personal',
-    fullLabel: 'Desarrollo personal',
+    slug: 'cine',
+    label: 'Cine',
+    shortLabel: 'Cine',
+    defaultWeight: 60,
+    description: 'Dirección, lenguaje visual, estrenos y oficio cinematográfico.'
+  },
+  {
+    slug: 'musica',
+    label: 'Música',
+    shortLabel: 'Música',
+    defaultWeight: 60,
+    description: 'Historia sonora, teoría musical, acústica e industria actual.'
+  },
+  {
+    slug: 'idiomas',
+    label: 'Idiomas',
+    shortLabel: 'Idiomas',
     defaultWeight: 65,
-    description: 'Modelos mentales, toma de decisiones, bienestar y vínculos.'
+    description: 'Lingüística, etimología, aprendizaje de lenguas y comunicación.'
+  },
+  {
+    slug: 'matematicas',
+    label: 'Matemáticas',
+    shortLabel: 'Matemáticas',
+    defaultWeight: 65,
+    description: 'Patrones, probabilidad, lógica y belleza numérica cotidiana.'
+  },
+  {
+    slug: 'filosofia',
+    label: 'Filosofía',
+    shortLabel: 'Filosofía',
+    defaultWeight: 60,
+    description: 'Ética, pensamiento crítico, ideas clásicas y dilemas modernos.'
+  },
+  {
+    slug: 'productividad',
+    label: 'Productividad',
+    shortLabel: 'Productividad',
+    defaultWeight: 75,
+    description: 'Trabajo profundo, gestión de atención y sistemas sostenibles.'
   },
   {
     slug: 'estudios',
     label: 'Estudios',
-    fullLabel: 'Estudios',
-    defaultWeight: 65,
-    description: 'Ciencia del aprendizaje, memoria activa y técnicas eficaces.'
+    shortLabel: 'Estudios',
+    defaultWeight: 75,
+    description: 'Ciencia del aprendizaje, memoria activa y técnicas de examen.'
+  },
+  {
+    slug: 'curiosidades',
+    label: 'Curiosidades',
+    shortLabel: 'Curiosidades',
+    defaultWeight: 70,
+    description: 'Datos sorprendentes verificados que abren nuevas preguntas.'
   }
 ];
 
@@ -53,7 +123,19 @@ export const CATEGORY_MAP = Object.fromEntries(
 
 export const VALID_CATEGORY_SLUGS = new Set(CATEGORIES.map((c) => c.slug));
 
+export const LEGACY_CATEGORY_MAP = {
+  tecnologia: 'ia',
+  habitos: 'salud',
+  desarrollo: 'psicologia'
+};
+
 const VALID_INTERACTION_TYPES = new Set(['parallax', 'hotspots', 'compare']);
+
+export function normalizeCategorySlug(raw) {
+  const norm = normalizeText(String(raw || 'ia'));
+  const mapped = LEGACY_CATEGORY_MAP[norm] || norm;
+  return VALID_CATEGORY_SLUGS.has(mapped) ? mapped : 'ia';
+}
 
 export function clamp(value, min, max) {
   const num = Number(value);
@@ -72,7 +154,6 @@ export function normalizeText(str) {
 
 /**
  * Validates external URLs to strictly allow http:// or https:// only.
- * Prevents javascript:, data:, vbscript: and malformed links.
  */
 export function safeUrl(raw) {
   if (typeof raw !== 'string') return null;
@@ -87,6 +168,25 @@ export function safeUrl(raw) {
   } catch {
     return null;
   }
+}
+
+/**
+ * Validates image URLs allowing safe same-origin Swipe paths
+ * (`/api/image/...`, `/assets/...`, `./assets/...`) or `https://`/`http://`.
+ */
+export function safeImageUrl(raw) {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (
+    (trimmed.startsWith('/api/image/') ||
+      trimmed.startsWith('/assets/') ||
+      trimmed.startsWith('./assets/')) &&
+    !trimmed.includes('..')
+  ) {
+    return trimmed;
+  }
+  return safeUrl(trimmed);
 }
 
 export function extractDatePart(isoString) {
@@ -119,6 +219,52 @@ export function formatShortDate(isoString) {
   }
 }
 
+export function formatDateTimeSpain(isoString) {
+  if (!isoString) return 'Sin registros todavía';
+  try {
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return String(isoString);
+    return new Intl.DateTimeFormat('es-ES', {
+      timeZone: 'Europe/Madrid',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(date);
+  } catch {
+    return String(isoString);
+  }
+}
+
+export function getNextScheduledSpainFallback(now = new Date()) {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Europe/Madrid',
+      timeZoneName: 'shortOffset'
+    }).formatToParts(now);
+    const tzName = parts.find((p) => p.type === 'timeZoneName')?.value || 'GMT+1';
+    const m = tzName.match(/([+-])(\d{1,2})/);
+    const offset = m ? (m[1] === '-' ? -1 : 1) * Number(m[2]) : 1;
+    const eveningHour = offset === 2 ? 19 : 18;
+
+    const hm = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Madrid',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(now);
+    const [h, min] = hm.split(':').map(Number);
+    const totalMins = h * 60 + min;
+    if (totalMins < 7 * 60 + 25) return 'Hoy 07:25 (hora de España)';
+    if (totalMins < eveningHour * 60 + 25) return `Hoy ${eveningHour}:25 (hora de España)`;
+    return 'Mañana 07:25 (hora de España)';
+  } catch {
+    return '07:25 / 18:25 (hora de España)';
+  }
+}
+
 export function prefersReducedMotion() {
   return (
     typeof window !== 'undefined' &&
@@ -135,15 +281,50 @@ export function debounce(fn, waitMs = 250) {
   };
 }
 
-function normalizeImageMetadata(rawImage, rawItem, fallbackAlt) {
-  if (!rawImage || typeof rawImage !== 'object') return null;
+function normalizeRevealMetadata(rawReveal) {
+  if (!rawReveal || typeof rawReveal !== 'object') return null;
+  const type = String(rawReveal.type || '').trim().toLowerCase();
+  const prompt = typeof rawReveal.prompt === 'string' ? rawReveal.prompt.trim() : '';
+  const answer = typeof rawReveal.answer === 'string' ? rawReveal.answer.trim() : '';
+  if (!answer) return null;
 
-  const url = safeUrl(rawImage.url);
+  if (type === 'quiz') {
+    const options = Array.isArray(rawReveal.options)
+      ? rawReveal.options
+          .map((o) => (typeof o === 'string' ? o.trim() : ''))
+          .filter(Boolean)
+          .slice(0, 2)
+      : [];
+    if (options.length >= 2 && prompt) {
+      const idx = Number(rawReveal.correct_index);
+      const correctIndex = idx === 1 ? 1 : 0;
+      return {
+        type: 'quiz',
+        prompt,
+        options,
+        correct_index: correctIndex,
+        answer
+      };
+    }
+  }
+
+  return {
+    type: 'fact',
+    prompt: prompt || 'Dato oculto · Toca para descubrir',
+    options: [],
+    correct_index: 0,
+    answer
+  };
+}
+
+function normalizeImageMetadata(rawImage, rawItem, fallbackAlt) {
+  const rawUrl = rawImage?.url || rawItem?.image_url || '';
+  const url = safeImageUrl(rawUrl);
   if (!url) return null;
-  const thumbUrl = safeUrl(rawImage.thumb_url) || url;
+  const thumbUrl = safeImageUrl(rawImage?.thumb_url) || url;
 
   const rawType = String(
-    rawImage.interaction_type || rawItem?.interaction_type || 'parallax'
+    rawImage?.interaction_type || rawItem?.interaction_type || 'parallax'
   )
     .trim()
     .toLowerCase();
@@ -151,7 +332,7 @@ function normalizeImageMetadata(rawImage, rawItem, fallbackAlt) {
     ? rawType
     : 'parallax';
 
-  const rawHotspots = Array.isArray(rawImage.hotspots)
+  const rawHotspots = Array.isArray(rawImage?.hotspots)
     ? rawImage.hotspots
     : Array.isArray(rawItem?.hotspots)
       ? rawItem.hotspots
@@ -174,7 +355,7 @@ function normalizeImageMetadata(rawImage, rawItem, fallbackAlt) {
     .slice(0, 4);
 
   const rawCompare =
-    rawImage.compare && typeof rawImage.compare === 'object'
+    rawImage?.compare && typeof rawImage.compare === 'object'
       ? rawImage.compare
       : rawItem?.compare && typeof rawItem.compare === 'object'
         ? rawItem.compare
@@ -212,18 +393,21 @@ function normalizeImageMetadata(rawImage, rawItem, fallbackAlt) {
     effectiveType = 'parallax';
   }
 
+  const credit =
+    (typeof rawImage?.credit === 'string' && rawImage.credit.trim()) ||
+    'Ilustración generada por IA · Swipe';
+
   return {
     url,
     thumb_url: thumbUrl,
     alt:
-      (typeof rawImage.alt === 'string' && rawImage.alt.trim()) ||
+      (typeof rawImage?.alt === 'string' && rawImage.alt.trim()) ||
       (typeof rawItem?.image_alt === 'string' && rawItem.image_alt.trim()) ||
       fallbackAlt,
-    credit:
-      (typeof rawImage.credit === 'string' && rawImage.credit.trim()) ||
-      'Wikimedia Commons',
-    license: typeof rawImage.license === 'string' ? rawImage.license.trim() : '',
-    source_page: safeUrl(rawImage.source_page),
+    credit,
+    license: typeof rawImage?.license === 'string' ? rawImage.license.trim() : '',
+    source_page: safeUrl(rawImage?.source_page),
+    status: typeof rawImage?.status === 'string' ? rawImage.status : rawItem?.image_status || 'pending',
     interaction_type: effectiveType,
     hotspots,
     compare
@@ -242,9 +426,9 @@ export function normalizeFeedItem(raw) {
   const sourceUrl = safeUrl(raw.source_url || raw.canonical_url);
   if (!id || !headline || !sourceUrl) return null;
 
-  const rawCategory = normalizeText(String(raw.category || ''));
-  const category = VALID_CATEGORY_SLUGS.has(rawCategory) ? rawCategory : 'tecnologia';
+  const category = normalizeCategorySlug(raw.category);
   const categoryMeta = CATEGORY_MAP[category];
+  const kind = raw.kind === 'evergreen' ? 'evergreen' : 'news';
 
   const beats = Array.isArray(raw.summary_beats)
     ? raw.summary_beats
@@ -260,6 +444,11 @@ export function normalizeFeedItem(raw) {
       ? raw.takeaway.trim()
       : beats[beats.length - 1];
 
+  const voiceScript =
+    typeof raw.voice_script === 'string' && raw.voice_script.trim()
+      ? raw.voice_script.trim()
+      : '';
+
   const sourceName =
     typeof raw.source_name === 'string' && raw.source_name.trim()
       ? raw.source_name.trim()
@@ -271,23 +460,30 @@ export function normalizeFeedItem(raw) {
         .filter(Boolean)
     : [];
 
+  const normalizedImage = normalizeImageMetadata(raw.image, raw, headline);
+
   return {
     id,
     canonical_url: safeUrl(raw.canonical_url) || sourceUrl,
     title_hash: typeof raw.title_hash === 'string' ? raw.title_hash : '',
+    kind,
     category,
-    category_label:
-      typeof raw.category_label === 'string' && raw.category_label.trim()
-        ? raw.category_label.trim()
-        : categoryMeta.label,
+    category_label: categoryMeta.label,
     headline,
     summary_beats: beats,
     takeaway,
+    voice_script: voiceScript,
     source_name: sourceName,
     source_url: sourceUrl,
     published_at: typeof raw.published_at === 'string' ? raw.published_at : '',
     tags,
-    image: normalizeImageMetadata(raw.image, raw, headline),
+    image_url: normalizedImage?.url || '',
+    image_alt: normalizedImage?.alt || headline,
+    image_status: normalizedImage?.status || 'pending',
+    image: normalizedImage,
+    reveal: normalizeRevealMetadata(raw.reveal),
+    isNew: Boolean(raw.is_new || raw.isNew),
+    whyShown: typeof raw.reason === 'string' && raw.reason.trim() ? raw.reason.trim() : '',
     created_at: typeof raw.created_at === 'string' ? raw.created_at : ''
   };
 }

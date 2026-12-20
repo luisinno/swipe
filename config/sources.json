@@ -1,13 +1,23 @@
 {
-  "version": 1,
-  "updated_at": "2026-12-18",
+  "version": 3,
+  "updated_at": "2026-12-20",
   "categories": [
-    { "id": "ia", "label": "IA" },
-    { "id": "tecnologia", "label": "Tecnología" },
-    { "id": "salud", "label": "Salud" },
-    { "id": "habitos", "label": "Hábitos" },
-    { "id": "desarrollo", "label": "Desarrollo personal" },
-    { "id": "estudios", "label": "Estudios" }
+    { "id": "ia", "label": "IA y tecnología" },
+    { "id": "ciencia", "label": "Ciencia" },
+    { "id": "historia", "label": "Historia" },
+    { "id": "geografia", "label": "Geografía" },
+    { "id": "economia", "label": "Economía y dinero" },
+    { "id": "psicologia", "label": "Psicología" },
+    { "id": "salud", "label": "Salud y hábitos" },
+    { "id": "deporte", "label": "Deporte" },
+    { "id": "cine", "label": "Cine" },
+    { "id": "musica", "label": "Música" },
+    { "id": "idiomas", "label": "Idiomas" },
+    { "id": "matematicas", "label": "Matemáticas" },
+    { "id": "filosofia", "label": "Filosofía" },
+    { "id": "productividad", "label": "Productividad" },
+    { "id": "estudios", "label": "Estudios" },
+    { "id": "curiosidades", "label": "Curiosidades" }
   ],
   "sources": [
     {
@@ -62,7 +72,7 @@
       "rss_url": "https://research.google/blog/rss/",
       "site_url": "https://research.google/blog/",
       "language": "en",
-      "priority": 88
+      "priority": 89
     },
     {
       "id": "openai-news",
@@ -71,21 +81,12 @@
       "rss_url": "https://openai.com/news/rss.xml",
       "site_url": "https://openai.com/news/",
       "language": "en",
-      "priority": 85
-    },
-    {
-      "id": "huggingface-blog",
-      "name": "Hugging Face Blog",
-      "category": "ia",
-      "rss_url": "https://huggingface.co/blog/feed.xml",
-      "site_url": "https://huggingface.co/blog/",
-      "language": "en",
-      "priority": 82
+      "priority": 86
     },
     {
       "id": "mit-tech-review",
       "name": "MIT Technology Review",
-      "category": "tecnologia",
+      "category": "ia",
       "rss_url": "https://www.technologyreview.com/feed",
       "site_url": "https://www.technologyreview.com/",
       "language": "en",
@@ -94,29 +95,173 @@
     {
       "id": "ars-technica",
       "name": "Ars Technica",
-      "category": "tecnologia",
+      "category": "ia",
       "rss_url": "https://feeds.arstechnica.com/arstechnica/index",
       "site_url": "https://arstechnica.com/",
       "language": "en",
-      "priority": 80
-    },
-    {
-      "id": "the-verge",
-      "name": "The Verge",
-      "category": "tecnologia",
-      "rss_url": "https://www.theverge.com/rss/index.xml",
-      "site_url": "https://www.theverge.com/",
-      "language": "en",
-      "priority": 78
+      "priority": 82
     },
     {
       "id": "xataka",
       "name": "Xataka",
-      "category": "tecnologia",
+      "category": "ia",
       "rss_url": "https://feeds.weblogssl.com/xataka2",
       "site_url": "https://www.xataka.com/",
       "language": "es",
-      "priority": 76
+      "priority": 80
+    },
+    {
+      "id": "nature-journal",
+      "name": "Nature",
+      "category": "ciencia",
+      "rss_url": "https://www.nature.com/nature.rss",
+      "site_url": "https://www.nature.com/",
+      "language": "en",
+      "priority": 86
+    },
+    {
+      "id": "quanta-magazine",
+      "name": "Quanta Magazine",
+      "category": "ciencia",
+      "rss_url": "https://www.quantamagazine.org/feed/",
+      "site_url": "https://www.quantamagazine.org/",
+      "language": "en",
+      "priority": 84
+    },
+    {
+      "id": "nasa-breaking-news",
+      "name": "NASA Breaking News",
+      "category": "ciencia",
+      "rss_url": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
+      "site_url": "https://www.nasa.gov/news/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "sciencedaily-science",
+      "name": "ScienceDaily — Top Science",
+      "category": "ciencia",
+      "rss_url": "https://www.sciencedaily.com/rss/top/science.xml",
+      "site_url": "https://www.sciencedaily.com/news/top/science/",
+      "language": "en",
+      "priority": 79
+    },
+    {
+      "id": "smithsonian-history",
+      "name": "Smithsonian Magazine — History",
+      "category": "historia",
+      "rss_url": "https://www.smithsonianmag.com/rss/history/",
+      "site_url": "https://www.smithsonianmag.com/category/history/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "history-today",
+      "name": "History Today",
+      "category": "historia",
+      "rss_url": "https://www.historytoday.com/feed/rss.xml",
+      "site_url": "https://www.historytoday.com/",
+      "language": "en",
+      "priority": 77
+    },
+    {
+      "id": "nasa-earth-feed",
+      "name": "NASA — Earth & Science Feed",
+      "category": "geografia",
+      "rss_url": "https://www.nasa.gov/feed/",
+      "site_url": "https://earthobservatory.nasa.gov/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "sciencedaily-earth-climate",
+      "name": "ScienceDaily — Earth & Climate",
+      "category": "geografia",
+      "rss_url": "https://www.sciencedaily.com/rss/earth_climate.xml",
+      "site_url": "https://www.sciencedaily.com/news/earth_climate/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "usgs-earthquakes",
+      "name": "USGS Earthquake Hazards",
+      "category": "geografia",
+      "rss_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/rss.php",
+      "site_url": "https://earthquake.usgs.gov/",
+      "language": "en",
+      "priority": 74
+    },
+    {
+      "id": "imf-publications",
+      "name": "IMF — Publications & Research",
+      "category": "economia",
+      "rss_url": "https://www.imf.org/en/publications/rss?language=eng",
+      "site_url": "https://www.imf.org/",
+      "language": "en",
+      "priority": 84
+    },
+    {
+      "id": "ecb-press",
+      "name": "European Central Bank (ECB)",
+      "category": "economia",
+      "rss_url": "https://www.ecb.europa.eu/rss/press.html",
+      "site_url": "https://www.ecb.europa.eu/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "federal-reserve-press",
+      "name": "Federal Reserve Board",
+      "category": "economia",
+      "rss_url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "site_url": "https://www.federalreserve.gov/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "npr-business",
+      "name": "NPR Business",
+      "category": "economia",
+      "rss_url": "https://feeds.npr.org/1006/rss.xml",
+      "site_url": "https://www.npr.org/sections/business/",
+      "language": "en",
+      "priority": 77
+    },
+    {
+      "id": "greater-good-berkeley",
+      "name": "Greater Good Magazine (UC Berkeley)",
+      "category": "psicologia",
+      "rss_url": "https://greatergood.berkeley.edu/site/rss/articles",
+      "site_url": "https://greatergood.berkeley.edu/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "psyche",
+      "name": "Psyche",
+      "category": "psicologia",
+      "rss_url": "https://psyche.co/feed.rss",
+      "site_url": "https://psyche.co/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "psychology-today",
+      "name": "Psychology Today",
+      "category": "psicologia",
+      "rss_url": "https://www.psychologytoday.com/intl/front/feed",
+      "site_url": "https://www.psychologytoday.com/intl",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "farnam-street",
+      "name": "Farnam Street",
+      "category": "psicologia",
+      "rss_url": "https://fs.blog/feed/",
+      "site_url": "https://fs.blog/",
+      "language": "en",
+      "priority": 77
     },
     {
       "id": "nih-news-in-health",
@@ -134,7 +279,7 @@
       "rss_url": "https://news.harvard.edu/gazette/section/health-medicine/feed/",
       "site_url": "https://news.harvard.edu/gazette/section/health-medicine/",
       "language": "en",
-      "priority": 82
+      "priority": 83
     },
     {
       "id": "sciencedaily-health",
@@ -143,7 +288,7 @@
       "rss_url": "https://www.sciencedaily.com/rss/top/health.xml",
       "site_url": "https://www.sciencedaily.com/news/top/health/",
       "language": "en",
-      "priority": 80
+      "priority": 81
     },
     {
       "id": "medlineplus-new",
@@ -152,70 +297,169 @@
       "rss_url": "https://www.medlineplus.gov/groupfeeds/new.xml",
       "site_url": "https://medlineplus.gov/",
       "language": "en",
-      "priority": 75
+      "priority": 76
     },
     {
       "id": "james-clear",
       "name": "James Clear",
-      "category": "habitos",
+      "category": "salud",
       "rss_url": "https://jamesclear.com/feed",
       "site_url": "https://jamesclear.com/",
+      "language": "en",
+      "priority": 75
+    },
+    {
+      "id": "bbc-sport-football",
+      "name": "BBC Sport",
+      "category": "deporte",
+      "rss_url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
+      "site_url": "https://www.bbc.com/sport",
+      "language": "en",
+      "priority": 81
+    },
+    {
+      "id": "espn-top-news",
+      "name": "ESPN Top Headlines",
+      "category": "deporte",
+      "rss_url": "https://www.espn.com/espn/rss/news",
+      "site_url": "https://www.espn.com/",
+      "language": "en",
+      "priority": 79
+    },
+    {
+      "id": "sciencedaily-fitness",
+      "name": "ScienceDaily — Fitness & Sports",
+      "category": "deporte",
+      "rss_url": "https://www.sciencedaily.com/rss/health_medicine/fitness.xml",
+      "site_url": "https://www.sciencedaily.com/news/health_medicine/fitness/",
+      "language": "en",
+      "priority": 77
+    },
+    {
+      "id": "indiewire",
+      "name": "IndieWire",
+      "category": "cine",
+      "rss_url": "https://www.indiewire.com/feed/",
+      "site_url": "https://www.indiewire.com/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "espinof",
+      "name": "Espinof",
+      "category": "cine",
+      "rss_url": "https://www.espinof.com/index.xml",
+      "site_url": "https://www.espinof.com/",
+      "language": "es",
+      "priority": 76
+    },
+    {
+      "id": "npr-music",
+      "name": "NPR Music",
+      "category": "musica",
+      "rss_url": "https://feeds.npr.org/1039/rss.xml",
+      "site_url": "https://www.npr.org/music/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "pitchfork",
+      "name": "Pitchfork",
+      "category": "musica",
+      "rss_url": "https://pitchfork.com/feed/rss",
+      "site_url": "https://pitchfork.com/",
+      "language": "en",
+      "priority": 76
+    },
+    {
+      "id": "duolingo-blog",
+      "name": "Duolingo Blog",
+      "category": "idiomas",
+      "rss_url": "https://blog.duolingo.com/rss/",
+      "site_url": "https://blog.duolingo.com/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "cambridge-dictionary-blog",
+      "name": "Cambridge Dictionary Blog",
+      "category": "idiomas",
+      "rss_url": "https://dictionaryblog.cambridge.org/feed/",
+      "site_url": "https://dictionaryblog.cambridge.org/",
+      "language": "en",
+      "priority": 76
+    },
+    {
+      "id": "quanta-mathematics",
+      "name": "Quanta Magazine — Mathematics",
+      "category": "matematicas",
+      "rss_url": "https://www.quantamagazine.org/mathematics/feed/",
+      "site_url": "https://www.quantamagazine.org/mathematics/",
       "language": "en",
       "priority": 82
     },
     {
+      "id": "sciencedaily-computers-math",
+      "name": "ScienceDaily — Computers & Math",
+      "category": "matematicas",
+      "rss_url": "https://www.sciencedaily.com/rss/computers_math.xml",
+      "site_url": "https://www.sciencedaily.com/news/computers_math/",
+      "language": "en",
+      "priority": 77
+    },
+    {
+      "id": "stanford-encyclopedia-philosophy",
+      "name": "Stanford Encyclopedia of Philosophy",
+      "category": "filosofia",
+      "rss_url": "https://plato.stanford.edu/rss/sep.xml",
+      "site_url": "https://plato.stanford.edu/",
+      "language": "en",
+      "priority": 81
+    },
+    {
+      "id": "aeon",
+      "name": "Aeon",
+      "category": "filosofia",
+      "rss_url": "https://aeon.co/feed.rss",
+      "site_url": "https://aeon.co/",
+      "language": "en",
+      "priority": 79
+    },
+    {
+      "id": "daily-nous",
+      "name": "Daily Nous",
+      "category": "filosofia",
+      "rss_url": "https://dailynous.com/feed/",
+      "site_url": "https://dailynous.com/",
+      "language": "en",
+      "priority": 75
+    },
+    {
+      "id": "cal-newport",
+      "name": "Cal Newport — Study Hacks",
+      "category": "productividad",
+      "rss_url": "https://calnewport.com/blog/feed/",
+      "site_url": "https://calnewport.com/blog/",
+      "language": "en",
+      "priority": 81
+    },
+    {
       "id": "ness-labs",
       "name": "Ness Labs",
-      "category": "habitos",
+      "category": "productividad",
       "rss_url": "https://nesslabs.com/feed",
       "site_url": "https://nesslabs.com/",
       "language": "en",
       "priority": 80
     },
     {
-      "id": "cal-newport",
-      "name": "Cal Newport — Study Hacks",
-      "category": "habitos",
-      "rss_url": "https://calnewport.com/blog/feed/",
-      "site_url": "https://calnewport.com/blog/",
-      "language": "en",
-      "priority": 78
-    },
-    {
-      "id": "psychology-today",
-      "name": "Psychology Today",
-      "category": "habitos",
-      "rss_url": "https://www.psychologytoday.com/intl/front/feed",
-      "site_url": "https://www.psychologytoday.com/intl",
+      "id": "zen-habits",
+      "name": "Zen Habits",
+      "category": "productividad",
+      "rss_url": "https://zenhabits.net/feed/",
+      "site_url": "https://zenhabits.net/",
       "language": "en",
       "priority": 75
-    },
-    {
-      "id": "farnam-street",
-      "name": "Farnam Street",
-      "category": "desarrollo",
-      "rss_url": "https://fs.blog/feed/",
-      "site_url": "https://fs.blog/",
-      "language": "en",
-      "priority": 82
-    },
-    {
-      "id": "greater-good-berkeley",
-      "name": "Greater Good Magazine (UC Berkeley)",
-      "category": "desarrollo",
-      "rss_url": "https://greatergood.berkeley.edu/site/rss/articles",
-      "site_url": "https://greatergood.berkeley.edu/",
-      "language": "en",
-      "priority": 80
-    },
-    {
-      "id": "psyche",
-      "name": "Psyche",
-      "category": "desarrollo",
-      "rss_url": "https://psyche.co/feed.rss",
-      "site_url": "https://psyche.co/",
-      "language": "en",
-      "priority": 77
     },
     {
       "id": "learning-scientists",
@@ -224,16 +468,7 @@
       "rss_url": "https://www.learningscientists.org/blog?format=rss",
       "site_url": "https://www.learningscientists.org/blog",
       "language": "en",
-      "priority": 84
-    },
-    {
-      "id": "sciencedaily-mind-brain",
-      "name": "ScienceDaily — Mind & Brain",
-      "category": "estudios",
-      "rss_url": "https://www.sciencedaily.com/rss/mind_brain.xml",
-      "site_url": "https://www.sciencedaily.com/news/mind_brain/",
-      "language": "en",
-      "priority": 80
+      "priority": 83
     },
     {
       "id": "scott-young",
@@ -241,6 +476,15 @@
       "category": "estudios",
       "rss_url": "https://www.scotthyoung.com/blog/feed/",
       "site_url": "https://www.scotthyoung.com/blog/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "sciencedaily-mind-brain",
+      "name": "ScienceDaily — Mind & Brain",
+      "category": "estudios",
+      "rss_url": "https://www.sciencedaily.com/rss/mind_brain.xml",
+      "site_url": "https://www.sciencedaily.com/news/mind_brain/",
       "language": "en",
       "priority": 78
     },
@@ -252,6 +496,33 @@
       "site_url": "https://www.edutopia.org/",
       "language": "en",
       "priority": 76
+    },
+    {
+      "id": "atlas-obscura",
+      "name": "Atlas Obscura",
+      "category": "curiosidades",
+      "rss_url": "https://www.atlasobscura.com/feeds/latest",
+      "site_url": "https://www.atlasobscura.com/",
+      "language": "en",
+      "priority": 80
+    },
+    {
+      "id": "livescience",
+      "name": "Live Science",
+      "category": "curiosidades",
+      "rss_url": "https://www.livescience.com/feeds/all",
+      "site_url": "https://www.livescience.com/",
+      "language": "en",
+      "priority": 78
+    },
+    {
+      "id": "mental-floss",
+      "name": "Mental Floss",
+      "category": "curiosidades",
+      "rss_url": "https://www.mentalfloss.com/rss.xml",
+      "site_url": "https://www.mentalfloss.com/",
+      "language": "en",
+      "priority": 75
     }
   ]
 }

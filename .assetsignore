@@ -1,0 +1,17 @@
+# Excluir código de backend, pipeline, esquemas SQL, CI y secretos de Cloudflare Static Assets
+worker/
+pipeline/
+supabase/
+d1/
+docs/
+.github/
+.git/
+.gitignore
+wrangler.jsonc
+vercel.json
+.env
+.env.*
+.env.example
+*.py
+*.pyc
+__pycache__/

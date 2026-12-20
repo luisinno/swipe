@@ -102,8 +102,14 @@ CREATE TABLE IF NOT EXISTS public.news_items (
   id TEXT PRIMARY KEY,
   canonical_url TEXT NOT NULL UNIQUE,
   title_hash TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'news' CHECK (kind IN ('news', 'evergreen')),
   category TEXT NOT NULL CHECK (
-    category IN ('ia', 'tecnologia', 'salud', 'habitos', 'desarrollo', 'estudios')
+    category IN (
+      'ia', 'ciencia', 'historia', 'geografia', 'economia', 'psicologia',
+      'salud', 'deporte', 'cine', 'musica', 'idiomas', 'matematicas',
+      'filosofia', 'productividad', 'estudios', 'curiosidades',
+      'tecnologia', 'habitos', 'desarrollo'
+    )
   ),
   category_label TEXT NOT NULL,
   headline TEXT NOT NULL CHECK (char_length(trim(headline)) > 0),
@@ -112,16 +118,32 @@ CREATE TABLE IF NOT EXISTS public.news_items (
     AND jsonb_array_length(summary_beats) BETWEEN 1 AND 6
   ),
   takeaway TEXT NOT NULL CHECK (char_length(trim(takeaway)) > 0),
+  voice_script TEXT,
   source_name TEXT NOT NULL,
   source_url TEXT NOT NULL,
   published_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   tags TEXT[] NOT NULL DEFAULT '{}',
   image JSONB,
+  image_prompt TEXT,
+  reveal JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Migración idempotente para instalaciones previas sin la columna `image`
+-- Migración idempotente para instalaciones previas (v1/v2 -> v3, 16 categorías)
 ALTER TABLE public.news_items ADD COLUMN IF NOT EXISTS image JSONB;
+ALTER TABLE public.news_items ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'news';
+ALTER TABLE public.news_items ADD COLUMN IF NOT EXISTS voice_script TEXT;
+ALTER TABLE public.news_items ADD COLUMN IF NOT EXISTS image_prompt TEXT;
+ALTER TABLE public.news_items ADD COLUMN IF NOT EXISTS reveal JSONB;
+ALTER TABLE public.news_items DROP CONSTRAINT IF EXISTS news_items_category_check;
+ALTER TABLE public.news_items ADD CONSTRAINT news_items_category_check CHECK (
+  category IN (
+    'ia', 'ciencia', 'historia', 'geografia', 'economia', 'psicologia',
+    'salud', 'deporte', 'cine', 'musica', 'idiomas', 'matematicas',
+    'filosofia', 'productividad', 'estudios', 'curiosidades',
+    'tecnologia', 'habitos', 'desarrollo'
+  )
+);
 
 COMMENT ON TABLE public.news_items IS 'Feed editorial de Swipe: noticias resumidas en español, deduplicadas por canonical_url y title_hash.';
 

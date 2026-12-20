@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Swipe — Design Tokens, Category Themes & Short-Video Motion Keyframes
+   Swipe — Design Tokens, 16 Category Themes & Short-Video Motion Keyframes
    Editorial-Tech Dark System · Mobile (360–430px) & Desktop (1024–1920px+)
    ========================================================================== */
 
@@ -64,10 +64,23 @@
   --state-dislike: #94a3b8;
   --state-save: #fbbf24;
 
+  /* Interactive Mini-Quiz / Hidden-Fact Reveal Pill Tokens */
+  --reveal-bg: rgba(13, 19, 34, 0.78);
+  --reveal-bg-hover: rgba(20, 29, 50, 0.90);
+  --reveal-border: rgba(255, 255, 255, 0.16);
+  --quiz-ok: #34d399;
+  --quiz-ok-soft: rgba(52, 211, 153, 0.16);
+  --quiz-ok-border: rgba(52, 211, 153, 0.46);
+  --quiz-err: #fb7185;
+  --quiz-err-soft: rgba(251, 113, 133, 0.16);
+  --quiz-err-border: rgba(251, 113, 133, 0.46);
+
   /* ------------------------------------------------------------------------
-     2. Category Color Palette (6 Categories, WCAG AAA on Dark Surfaces)
+     2. Category Color Palette — 16 Active Categories (+ 3 Legacy Aliases)
+        All primary accents verified for WCAG AAA contrast on dark obsidian.
      ------------------------------------------------------------------------ */
-  /* IA — Inteligencia Artificial (Electric Violet + Cyan) */
+
+  /* 1. IA y tecnología (Electric Violet + Cyan) */
   --cat-ia-accent: #a78bfa;
   --cat-ia-accent-2: #22d3ee;
   --cat-ia-soft: rgba(167, 139, 250, 0.16);
@@ -75,15 +88,47 @@
   --cat-ia-glow: rgba(139, 92, 246, 0.36);
   --cat-ia-bg: linear-gradient(155deg, #0b0720 0%, #17103b 48%, #07192d 100%);
 
-  /* Tecnología (Cyber Sky + Cobalt) */
-  --cat-tecnologia-accent: #38bdf8;
-  --cat-tecnologia-accent-2: #3b82f6;
-  --cat-tecnologia-soft: rgba(56, 189, 248, 0.16);
-  --cat-tecnologia-border: rgba(56, 189, 248, 0.38);
-  --cat-tecnologia-glow: rgba(14, 165, 233, 0.34);
-  --cat-tecnologia-bg: linear-gradient(155deg, #05111f 0%, #0b223b 48%, #091327 100%);
+  /* 2. Ciencia (Quantum Blue + Emerald) */
+  --cat-ciencia-accent: #38bdf8;
+  --cat-ciencia-accent-2: #34d399;
+  --cat-ciencia-soft: rgba(56, 189, 248, 0.16);
+  --cat-ciencia-border: rgba(56, 189, 248, 0.38);
+  --cat-ciencia-glow: rgba(14, 165, 233, 0.34);
+  --cat-ciencia-bg: linear-gradient(155deg, #051322 0%, #0a2538 48%, #06211f 100%);
 
-  /* Salud (Vital Emerald + Mint Teal) */
+  /* 3. Historia (Warm Bronze Amber + Terracotta) */
+  --cat-historia-accent: #eab37e;
+  --cat-historia-accent-2: #f97316;
+  --cat-historia-soft: rgba(234, 179, 126, 0.16);
+  --cat-historia-border: rgba(234, 179, 126, 0.38);
+  --cat-historia-glow: rgba(217, 119, 6, 0.32);
+  --cat-historia-bg: linear-gradient(155deg, #1a1109 0%, #2d1b0e 48%, #1c0e0a 100%);
+
+  /* 4. Geografía (Oceanic Turquoise + Map Green) */
+  --cat-geografia-accent: #2dd4bf;
+  --cat-geografia-accent-2: #4ade80;
+  --cat-geografia-soft: rgba(45, 212, 191, 0.16);
+  --cat-geografia-border: rgba(45, 212, 191, 0.38);
+  --cat-geografia-glow: rgba(20, 184, 166, 0.32);
+  --cat-geografia-bg: linear-gradient(155deg, #04171a 0%, #092b30 48%, #082319 100%);
+
+  /* 5. Economía y dinero (Financial Mint + Bullion Gold) */
+  --cat-economia-accent: #4ade80;
+  --cat-economia-accent-2: #fbbf24;
+  --cat-economia-soft: rgba(74, 222, 128, 0.15);
+  --cat-economia-border: rgba(74, 222, 128, 0.38);
+  --cat-economia-glow: rgba(34, 197, 94, 0.30);
+  --cat-economia-bg: linear-gradient(155deg, #061812 0%, #0c2a1e 48%, #1c1a0b 100%);
+
+  /* 6. Psicología (Luminous Indigo + Lavender Rose) */
+  --cat-psicologia-accent: #a5b4fc;
+  --cat-psicologia-accent-2: #f472b6;
+  --cat-psicologia-soft: rgba(165, 180, 252, 0.16);
+  --cat-psicologia-border: rgba(165, 180, 252, 0.38);
+  --cat-psicologia-glow: rgba(129, 140, 248, 0.34);
+  --cat-psicologia-bg: linear-gradient(155deg, #100c24 0%, #1e153e 48%, #261028 100%);
+
+  /* 7. Salud y hábitos (Vital Emerald + Mint Teal) */
   --cat-salud-accent: #34d399;
   --cat-salud-accent-2: #2dd4bf;
   --cat-salud-soft: rgba(52, 211, 153, 0.16);
@@ -91,7 +136,86 @@
   --cat-salud-glow: rgba(16, 185, 129, 0.32);
   --cat-salud-bg: linear-gradient(155deg, #051614 0%, #0a2a24 48%, #071a1f 100%);
 
-  /* Hábitos (Warm Amber + Tangerine) */
+  /* 8. Deporte (Energy Orange + Kinetic Coral) */
+  --cat-deporte-accent: #fb923c;
+  --cat-deporte-accent-2: #fb7185;
+  --cat-deporte-soft: rgba(251, 146, 60, 0.16);
+  --cat-deporte-border: rgba(251, 146, 60, 0.40);
+  --cat-deporte-glow: rgba(249, 115, 22, 0.34);
+  --cat-deporte-bg: linear-gradient(155deg, #1b0d06 0%, #31150a 48%, #260c12 100%);
+
+  /* 9. Cine (Editorial Crimson-Rose + Cinema Gold) */
+  --cat-cine-accent: #fb7185;
+  --cat-cine-accent-2: #fbbf24;
+  --cat-cine-soft: rgba(251, 113, 133, 0.16);
+  --cat-cine-border: rgba(251, 113, 133, 0.40);
+  --cat-cine-glow: rgba(225, 29, 72, 0.34);
+  --cat-cine-bg: linear-gradient(155deg, #1a070d 0%, #300d18 48%, #211509 100%);
+
+  /* 10. Música (Neon Magenta + Synth Violet) */
+  --cat-musica-accent: #f472b6;
+  --cat-musica-accent-2: #a855f7;
+  --cat-musica-soft: rgba(244, 114, 182, 0.16);
+  --cat-musica-border: rgba(244, 114, 182, 0.40);
+  --cat-musica-glow: rgba(236, 72, 153, 0.34);
+  --cat-musica-bg: linear-gradient(155deg, #19071c 0%, #2d0d36 48%, #160b2b 100%);
+
+  /* 11. Idiomas (Sky Blue + Crisp Turquoise) */
+  --cat-idiomas-accent: #7dd3fc;
+  --cat-idiomas-accent-2: #2dd4bf;
+  --cat-idiomas-soft: rgba(125, 211, 252, 0.16);
+  --cat-idiomas-border: rgba(125, 211, 252, 0.38);
+  --cat-idiomas-glow: rgba(56, 189, 248, 0.32);
+  --cat-idiomas-bg: linear-gradient(155deg, #061420 0%, #0d263c 48%, #072228 100%);
+
+  /* 12. Matemáticas (Precision Cyan + Cobalt Blue) */
+  --cat-matematicas-accent: #22d3ee;
+  --cat-matematicas-accent-2: #60a5fa;
+  --cat-matematicas-soft: rgba(34, 211, 238, 0.16);
+  --cat-matematicas-border: rgba(34, 211, 238, 0.38);
+  --cat-matematicas-glow: rgba(6, 182, 212, 0.34);
+  --cat-matematicas-bg: linear-gradient(155deg, #04121e 0%, #08233a 48%, #0b1633 100%);
+
+  /* 13. Filosofía (Antique Gold + Slate Purple) */
+  --cat-filosofia-accent: #e5c07b;
+  --cat-filosofia-accent-2: #c084fc;
+  --cat-filosofia-soft: rgba(229, 192, 123, 0.15);
+  --cat-filosofia-border: rgba(229, 192, 123, 0.38);
+  --cat-filosofia-glow: rgba(192, 132, 252, 0.30);
+  --cat-filosofia-bg: linear-gradient(155deg, #14101c 0%, #241c30 48%, #1d170e 100%);
+
+  /* 14. Productividad (Bright Amber + Soft Orange) */
+  --cat-productividad-accent: #fbbf24;
+  --cat-productividad-accent-2: #fb923c;
+  --cat-productividad-soft: rgba(251, 191, 36, 0.15);
+  --cat-productividad-border: rgba(251, 191, 36, 0.38);
+  --cat-productividad-glow: rgba(245, 158, 11, 0.32);
+  --cat-productividad-bg: linear-gradient(155deg, #171006 0%, #2b1d09 48%, #1f110a 100%);
+
+  /* 15. Estudios (Focus Yellow + Fresh Lime) */
+  --cat-estudios-accent: #facc15;
+  --cat-estudios-accent-2: #a3e635;
+  --cat-estudios-soft: rgba(250, 204, 21, 0.15);
+  --cat-estudios-border: rgba(250, 204, 21, 0.38);
+  --cat-estudios-glow: rgba(234, 179, 8, 0.30);
+  --cat-estudios-bg: linear-gradient(155deg, #0d1408 0%, #1c260f 48%, #0a1420 100%);
+
+  /* 16. Curiosidades (Soft Fuchsia + Bright Cyan) */
+  --cat-curiosidades-accent: #e879f9;
+  --cat-curiosidades-accent-2: #22d3ee;
+  --cat-curiosidades-soft: rgba(232, 121, 249, 0.16);
+  --cat-curiosidades-border: rgba(232, 121, 249, 0.38);
+  --cat-curiosidades-glow: rgba(217, 70, 239, 0.34);
+  --cat-curiosidades-bg: linear-gradient(155deg, #170821 0%, #281038 48%, #081f2d 100%);
+
+  /* Legacy Compatibility Aliases (historical data: tecnologia, habitos, desarrollo) */
+  --cat-tecnologia-accent: #38bdf8;
+  --cat-tecnologia-accent-2: #3b82f6;
+  --cat-tecnologia-soft: rgba(56, 189, 248, 0.16);
+  --cat-tecnologia-border: rgba(56, 189, 248, 0.38);
+  --cat-tecnologia-glow: rgba(14, 165, 233, 0.34);
+  --cat-tecnologia-bg: linear-gradient(155deg, #05111f 0%, #0b223b 48%, #091327 100%);
+
   --cat-habitos-accent: #fb923c;
   --cat-habitos-accent-2: #fbbf24;
   --cat-habitos-soft: rgba(251, 146, 60, 0.16);
@@ -99,21 +223,12 @@
   --cat-habitos-glow: rgba(245, 158, 11, 0.32);
   --cat-habitos-bg: linear-gradient(155deg, #170f06 0%, #2b1b0a 48%, #180e0e 100%);
 
-  /* Desarrollo personal (Editorial Rose + Orchid) */
   --cat-desarrollo-accent: #fb7185;
   --cat-desarrollo-accent-2: #e879f9;
   --cat-desarrollo-soft: rgba(251, 113, 133, 0.16);
   --cat-desarrollo-border: rgba(251, 113, 133, 0.38);
   --cat-desarrollo-glow: rgba(244, 63, 94, 0.32);
   --cat-desarrollo-bg: linear-gradient(155deg, #180814 0%, #2d1025 48%, #140b22 100%);
-
-  /* Estudios (Luminous Academic Gold + Fresh Lime) */
-  --cat-estudios-accent: #facc15;
-  --cat-estudios-accent-2: #a3e635;
-  --cat-estudios-soft: rgba(250, 204, 21, 0.15);
-  --cat-estudios-border: rgba(250, 204, 21, 0.38);
-  --cat-estudios-glow: rgba(234, 179, 8, 0.30);
-  --cat-estudios-bg: linear-gradient(155deg, #0d1408 0%, #1c260f 48%, #0a1420 100%);
 
   /* Default active card variables (overridden by [data-category] or .cat-*) */
   --card-accent: var(--brand-primary);
@@ -237,9 +352,11 @@
 }
 
 /* ==========================================================================
-   Category Context Mapping (Use either data-category="..." or .cat-*)
+   Category Context Mapping — 16 Active Categories + 3 Legacy Aliases
+   Use either [data-category="<slug>"] or .cat-<slug>
    ========================================================================== */
 
+/* 1. IA y tecnología */
 [data-category="ia"],
 .cat-ia {
   --card-accent: var(--cat-ia-accent);
@@ -255,21 +372,87 @@
   --card-anim-speed: 12s;
 }
 
-[data-category="tecnologia"],
-.cat-tecnologia {
-  --card-accent: var(--cat-tecnologia-accent);
-  --card-accent-2: var(--cat-tecnologia-accent-2);
-  --card-soft: var(--cat-tecnologia-soft);
-  --card-border: var(--cat-tecnologia-border);
-  --card-glow: var(--cat-tecnologia-glow);
-  --card-bg: var(--cat-tecnologia-bg);
+/* 2. Ciencia */
+[data-category="ciencia"],
+.cat-ciencia {
+  --card-accent: var(--cat-ciencia-accent);
+  --card-accent-2: var(--cat-ciencia-accent-2);
+  --card-soft: var(--cat-ciencia-soft);
+  --card-border: var(--cat-ciencia-border);
+  --card-glow: var(--cat-ciencia-glow);
+  --card-bg: var(--cat-ciencia-bg);
   --card-orb-1: rgba(56, 189, 248, 0.34);
-  --card-orb-2: rgba(59, 130, 246, 0.26);
+  --card-orb-2: rgba(52, 211, 153, 0.26);
   --card-wave: rgba(56, 189, 248, 0.20);
-  --card-particle: rgba(125, 211, 252, 0.42);
+  --card-particle: rgba(125, 211, 252, 0.44);
   --card-anim-speed: 14s;
 }
 
+/* 3. Historia */
+[data-category="historia"],
+.cat-historia {
+  --card-accent: var(--cat-historia-accent);
+  --card-accent-2: var(--cat-historia-accent-2);
+  --card-soft: var(--cat-historia-soft);
+  --card-border: var(--cat-historia-border);
+  --card-glow: var(--cat-historia-glow);
+  --card-bg: var(--cat-historia-bg);
+  --card-orb-1: rgba(217, 119, 6, 0.32);
+  --card-orb-2: rgba(234, 88, 12, 0.24);
+  --card-wave: rgba(234, 179, 126, 0.20);
+  --card-particle: rgba(253, 224, 184, 0.38);
+  --card-anim-speed: 18s;
+}
+
+/* 4. Geografía */
+[data-category="geografia"],
+.cat-geografia {
+  --card-accent: var(--cat-geografia-accent);
+  --card-accent-2: var(--cat-geografia-accent-2);
+  --card-soft: var(--cat-geografia-soft);
+  --card-border: var(--cat-geografia-border);
+  --card-glow: var(--cat-geografia-glow);
+  --card-bg: var(--cat-geografia-bg);
+  --card-orb-1: rgba(45, 212, 191, 0.32);
+  --card-orb-2: rgba(74, 222, 128, 0.24);
+  --card-wave: rgba(45, 212, 191, 0.19);
+  --card-particle: rgba(153, 246, 228, 0.40);
+  --card-anim-speed: 17s;
+}
+
+/* 5. Economía y dinero */
+[data-category="economia"],
+.cat-economia {
+  --card-accent: var(--cat-economia-accent);
+  --card-accent-2: var(--cat-economia-accent-2);
+  --card-soft: var(--cat-economia-soft);
+  --card-border: var(--cat-economia-border);
+  --card-glow: var(--cat-economia-glow);
+  --card-bg: var(--cat-economia-bg);
+  --card-orb-1: rgba(34, 197, 94, 0.30);
+  --card-orb-2: rgba(251, 191, 36, 0.22);
+  --card-wave: rgba(74, 222, 128, 0.18);
+  --card-particle: rgba(187, 247, 208, 0.40);
+  --card-anim-speed: 15s;
+}
+
+/* 6. Psicología */
+[data-category="psicologia"],
+.cat-psicologia {
+  --card-accent: var(--cat-psicologia-accent);
+  --card-accent-2: var(--cat-psicologia-accent-2);
+  --card-soft: var(--cat-psicologia-soft);
+  --card-border: var(--cat-psicologia-border);
+  --card-glow: var(--cat-psicologia-glow);
+  --card-bg: var(--cat-psicologia-bg);
+  --card-orb-1: rgba(129, 140, 248, 0.34);
+  --card-orb-2: rgba(244, 114, 182, 0.25);
+  --card-wave: rgba(165, 180, 252, 0.20);
+  --card-particle: rgba(224, 231, 255, 0.42);
+  --card-anim-speed: 16s;
+}
+
+/* 7. Salud y hábitos */
 [data-category="salud"],
 .cat-salud {
   --card-accent: var(--cat-salud-accent);
@@ -283,6 +466,166 @@
   --card-wave: rgba(52, 211, 153, 0.18);
   --card-particle: rgba(167, 243, 208, 0.38);
   --card-anim-speed: 18s;
+}
+
+/* 8. Deporte */
+[data-category="deporte"],
+.cat-deporte {
+  --card-accent: var(--cat-deporte-accent);
+  --card-accent-2: var(--cat-deporte-accent-2);
+  --card-soft: var(--cat-deporte-soft);
+  --card-border: var(--cat-deporte-border);
+  --card-glow: var(--cat-deporte-glow);
+  --card-bg: var(--cat-deporte-bg);
+  --card-orb-1: rgba(249, 115, 22, 0.36);
+  --card-orb-2: rgba(251, 113, 133, 0.26);
+  --card-wave: rgba(251, 146, 60, 0.22);
+  --card-particle: rgba(254, 215, 170, 0.44);
+  --card-anim-speed: 11s;
+}
+
+/* 9. Cine */
+[data-category="cine"],
+.cat-cine {
+  --card-accent: var(--cat-cine-accent);
+  --card-accent-2: var(--cat-cine-accent-2);
+  --card-soft: var(--cat-cine-soft);
+  --card-border: var(--cat-cine-border);
+  --card-glow: var(--cat-cine-glow);
+  --card-bg: var(--cat-cine-bg);
+  --card-orb-1: rgba(225, 29, 72, 0.34);
+  --card-orb-2: rgba(251, 191, 36, 0.22);
+  --card-wave: rgba(251, 113, 133, 0.20);
+  --card-particle: rgba(254, 205, 211, 0.40);
+  --card-anim-speed: 16s;
+}
+
+/* 10. Música */
+[data-category="musica"],
+.cat-musica {
+  --card-accent: var(--cat-musica-accent);
+  --card-accent-2: var(--cat-musica-accent-2);
+  --card-soft: var(--cat-musica-soft);
+  --card-border: var(--cat-musica-border);
+  --card-glow: var(--cat-musica-glow);
+  --card-bg: var(--cat-musica-bg);
+  --card-orb-1: rgba(236, 72, 153, 0.36);
+  --card-orb-2: rgba(168, 85, 247, 0.28);
+  --card-wave: rgba(244, 114, 182, 0.22);
+  --card-particle: rgba(251, 207, 232, 0.44);
+  --card-anim-speed: 12s;
+}
+
+/* 11. Idiomas */
+[data-category="idiomas"],
+.cat-idiomas {
+  --card-accent: var(--cat-idiomas-accent);
+  --card-accent-2: var(--cat-idiomas-accent-2);
+  --card-soft: var(--cat-idiomas-soft);
+  --card-border: var(--cat-idiomas-border);
+  --card-glow: var(--cat-idiomas-glow);
+  --card-bg: var(--cat-idiomas-bg);
+  --card-orb-1: rgba(56, 189, 248, 0.32);
+  --card-orb-2: rgba(45, 212, 191, 0.26);
+  --card-wave: rgba(125, 211, 252, 0.20);
+  --card-particle: rgba(186, 230, 253, 0.42);
+  --card-anim-speed: 15s;
+}
+
+/* 12. Matemáticas */
+[data-category="matematicas"],
+.cat-matematicas {
+  --card-accent: var(--cat-matematicas-accent);
+  --card-accent-2: var(--cat-matematicas-accent-2);
+  --card-soft: var(--cat-matematicas-soft);
+  --card-border: var(--cat-matematicas-border);
+  --card-glow: var(--cat-matematicas-glow);
+  --card-bg: var(--cat-matematicas-bg);
+  --card-orb-1: rgba(6, 182, 212, 0.34);
+  --card-orb-2: rgba(59, 130, 246, 0.28);
+  --card-wave: rgba(34, 211, 238, 0.20);
+  --card-particle: rgba(165, 243, 252, 0.44);
+  --card-anim-speed: 14s;
+}
+
+/* 13. Filosofía */
+[data-category="filosofia"],
+.cat-filosofia {
+  --card-accent: var(--cat-filosofia-accent);
+  --card-accent-2: var(--cat-filosofia-accent-2);
+  --card-soft: var(--cat-filosofia-soft);
+  --card-border: var(--cat-filosofia-border);
+  --card-glow: var(--cat-filosofia-glow);
+  --card-bg: var(--cat-filosofia-bg);
+  --card-orb-1: rgba(168, 85, 247, 0.28);
+  --card-orb-2: rgba(229, 192, 123, 0.22);
+  --card-wave: rgba(229, 192, 123, 0.17);
+  --card-particle: rgba(243, 232, 255, 0.38);
+  --card-anim-speed: 20s;
+}
+
+/* 14. Productividad */
+[data-category="productividad"],
+.cat-productividad {
+  --card-accent: var(--cat-productividad-accent);
+  --card-accent-2: var(--cat-productividad-accent-2);
+  --card-soft: var(--cat-productividad-soft);
+  --card-border: var(--cat-productividad-border);
+  --card-glow: var(--cat-productividad-glow);
+  --card-bg: var(--cat-productividad-bg);
+  --card-orb-1: rgba(245, 158, 11, 0.34);
+  --card-orb-2: rgba(251, 146, 60, 0.24);
+  --card-wave: rgba(251, 191, 36, 0.20);
+  --card-particle: rgba(254, 243, 199, 0.42);
+  --card-anim-speed: 13s;
+}
+
+/* 15. Estudios */
+[data-category="estudios"],
+.cat-estudios {
+  --card-accent: var(--cat-estudios-accent);
+  --card-accent-2: var(--cat-estudios-accent-2);
+  --card-soft: var(--cat-estudios-soft);
+  --card-border: var(--cat-estudios-border);
+  --card-glow: var(--cat-estudios-glow);
+  --card-bg: var(--cat-estudios-bg);
+  --card-orb-1: rgba(250, 204, 21, 0.28);
+  --card-orb-2: rgba(163, 230, 53, 0.22);
+  --card-wave: rgba(250, 204, 21, 0.18);
+  --card-particle: rgba(254, 240, 138, 0.40);
+  --card-anim-speed: 15s;
+}
+
+/* 16. Curiosidades */
+[data-category="curiosidades"],
+.cat-curiosidades {
+  --card-accent: var(--cat-curiosidades-accent);
+  --card-accent-2: var(--cat-curiosidades-accent-2);
+  --card-soft: var(--cat-curiosidades-soft);
+  --card-border: var(--cat-curiosidades-border);
+  --card-glow: var(--cat-curiosidades-glow);
+  --card-bg: var(--cat-curiosidades-bg);
+  --card-orb-1: rgba(217, 70, 239, 0.34);
+  --card-orb-2: rgba(34, 211, 238, 0.26);
+  --card-wave: rgba(232, 121, 249, 0.21);
+  --card-particle: rgba(245, 208, 254, 0.46);
+  --card-anim-speed: 13s;
+}
+
+/* Legacy Aliases — Preserved for historical feeds (tecnologia, habitos, desarrollo) */
+[data-category="tecnologia"],
+.cat-tecnologia {
+  --card-accent: var(--cat-tecnologia-accent);
+  --card-accent-2: var(--cat-tecnologia-accent-2);
+  --card-soft: var(--cat-tecnologia-soft);
+  --card-border: var(--cat-tecnologia-border);
+  --card-glow: var(--cat-tecnologia-glow);
+  --card-bg: var(--cat-tecnologia-bg);
+  --card-orb-1: rgba(56, 189, 248, 0.34);
+  --card-orb-2: rgba(59, 130, 246, 0.26);
+  --card-wave: rgba(56, 189, 248, 0.20);
+  --card-particle: rgba(125, 211, 252, 0.42);
+  --card-anim-speed: 14s;
 }
 
 [data-category="habitos"],
@@ -315,23 +658,8 @@
   --card-anim-speed: 16s;
 }
 
-[data-category="estudios"],
-.cat-estudios {
-  --card-accent: var(--cat-estudios-accent);
-  --card-accent-2: var(--cat-estudios-accent-2);
-  --card-soft: var(--cat-estudios-soft);
-  --card-border: var(--cat-estudios-border);
-  --card-glow: var(--cat-estudios-glow);
-  --card-bg: var(--cat-estudios-bg);
-  --card-orb-1: rgba(250, 204, 21, 0.28);
-  --card-orb-2: rgba(163, 230, 53, 0.22);
-  --card-wave: rgba(250, 204, 21, 0.18);
-  --card-particle: rgba(254, 240, 138, 0.40);
-  --card-anim-speed: 15s;
-}
-
 /* ==========================================================================
-   Short-Video Animated Backdrop Primitives (Ready-to-use Classes)
+   Short-Video Animated Backdrop Primitives (Ready-to-use Fallback & Mood)
    ========================================================================== */
 
 .video-backdrop {
@@ -406,40 +734,101 @@
   will-change: transform, opacity;
 }
 
-/* Category-specific ambient motion signatures */
+/* --------------------------------------------------------------------------
+   Category-Specific Ambient Backdrop Signatures (GPU-friendly CSS only)
+   -------------------------------------------------------------------------- */
+
+/* Tech / Precision Scan Sweep (ia, ciencia, economia, tecnologia) */
 [data-category="tecnologia"] .video-backdrop__wave,
-.cat-tecnologia .video-backdrop__wave {
+.cat-tecnologia .video-backdrop__wave,
+[data-category="economia"] .video-backdrop__wave,
+.cat-economia .video-backdrop__wave {
   background:
     repeating-linear-gradient(
       -28deg,
       transparent 0px,
       transparent 38px,
-      rgba(56, 189, 248, 0.045) 39px,
+      rgba(255, 255, 255, 0.035) 39px,
       transparent 40px
     ),
     radial-gradient(65% 26% at 52% 30%, var(--card-wave) 0%, transparent 72%);
   animation: swipe-scan-sweep 13s var(--ease-in-out-soft) infinite alternate;
 }
 
+/* Radial Breathing / Orbital Rings (salud, geografia, ciencia, filosofia) */
 [data-category="salud"] .video-backdrop__wave,
-.cat-salud .video-backdrop__wave {
+.cat-salud .video-backdrop__wave,
+[data-category="filosofia"] .video-backdrop__wave,
+.cat-filosofia .video-backdrop__wave {
   background:
     radial-gradient(circle at 50% 42%, transparent 24%, var(--card-wave) 38%, transparent 56%);
-  animation: swipe-breathe 9s var(--ease-in-out-soft) infinite;
+  animation: swipe-breathe 9.5s var(--ease-in-out-soft) infinite;
 }
 
+[data-category="ciencia"] .video-backdrop__wave,
+.cat-ciencia .video-backdrop__wave,
+[data-category="geografia"] .video-backdrop__wave,
+.cat-geografia .video-backdrop__wave {
+  background:
+    repeating-radial-gradient(
+      circle at 50% 40%,
+      transparent 0px,
+      transparent 34px,
+      rgba(255, 255, 255, 0.035) 35px,
+      transparent 36px
+    ),
+    radial-gradient(62% 28% at 48% 36%, var(--card-wave) 0%, transparent 72%);
+  animation: swipe-breathe 12s var(--ease-in-out-soft) infinite;
+}
+
+/* Kinetic Momentum & Stage Sweep (deporte, cine, productividad, habitos) */
+[data-category="deporte"] .video-backdrop__wave,
+.cat-deporte .video-backdrop__wave,
+[data-category="productividad"] .video-backdrop__wave,
+.cat-productividad .video-backdrop__wave,
 [data-category="habitos"] .video-backdrop__wave,
 .cat-habitos .video-backdrop__wave {
   background:
     radial-gradient(70% 22% at 50% 72%, var(--card-wave) 0%, transparent 72%),
     radial-gradient(55% 18% at 62% 28%, var(--card-orb-2) 0%, transparent 74%);
-  animation: swipe-wave-flow 10s var(--ease-in-out-soft) infinite alternate;
+  animation: swipe-wave-flow 9.5s var(--ease-in-out-soft) infinite alternate;
 }
 
-[data-category="estudios"] .video-backdrop__wave,
-.cat-estudios .video-backdrop__wave {
+[data-category="cine"] .video-backdrop__wave,
+.cat-cine .video-backdrop__wave {
   background:
-    radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.08) 1px, transparent 1px),
+    linear-gradient(120deg, transparent 22%, var(--card-wave) 48%, transparent 74%),
+    radial-gradient(58% 24% at 50% 24%, var(--card-orb-2) 0%, transparent 72%);
+  animation: swipe-scan-sweep 15s var(--ease-in-out-soft) infinite alternate;
+}
+
+/* Harmonic Pulse & Prism Drift (musica, psicologia, idiomas, curiosidades) */
+[data-category="musica"] .video-backdrop__wave,
+.cat-musica .video-backdrop__wave,
+[data-category="curiosidades"] .video-backdrop__wave,
+.cat-curiosidades .video-backdrop__wave {
+  background:
+    radial-gradient(54% 26% at 32% 38%, var(--card-wave) 0%, transparent 70%),
+    radial-gradient(52% 24% at 70% 62%, var(--card-orb-2) 0%, transparent 72%);
+  animation: swipe-wave-flow 10.5s var(--ease-in-out-soft) infinite alternate;
+}
+
+/* Editorial Warm Ember / Parchment Drift (historia) */
+[data-category="historia"] .video-backdrop__wave,
+.cat-historia .video-backdrop__wave {
+  background:
+    radial-gradient(66% 28% at 50% 34%, var(--card-wave) 0%, transparent 74%),
+    radial-gradient(50% 22% at 64% 72%, var(--card-orb-2) 0%, transparent 76%);
+  animation: swipe-wave-flow 16s var(--ease-in-out-soft) infinite alternate;
+}
+
+/* Precision Coordinate Dot-Grid (estudios, matematicas) */
+[data-category="estudios"] .video-backdrop__wave,
+.cat-estudios .video-backdrop__wave,
+[data-category="matematicas"] .video-backdrop__wave,
+.cat-matematicas .video-backdrop__wave {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
     radial-gradient(64% 26% at 48% 36%, var(--card-wave) 0%, transparent 72%);
   background-size: 28px 28px, 100% 100%;
 }
@@ -592,6 +981,18 @@
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  }
+}
+
+/* Interactive Mini-Quiz / Hidden-Fact Pill Reveal */
+@keyframes swipe-reveal-expand {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 

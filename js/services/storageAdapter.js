@@ -1,19 +1,28 @@
 /* ==========================================================================
-   Swipe — Decoupled Storage Adapter (Block-Based Lazy Feed + Local + Supabase)
-   Aligned with supabase/schema.sql:
-   - news_items (includes image JSONB)
-   - profiles
-   - user_preferences
-   - user_interactions
+   Swipe v3 — Decoupled Storage Adapter
+   - Primary: Real cursor pagination via Cloudflare Worker `GET /api/feed`
+              and robot telemetry via `GET /api/status`
+   - Seamless Fallback: `data/index.json` + lazy `data/blocks/*.json` (10 by 10)
+              and `data/status.json` (works offline & on static local servers)
+   - Cloud Account Ready: Supabase Auth + PostgREST (`profiles`, `user_preferences`,
+              `user_interactions`) when configured in `config/public-config.json`
    ========================================================================== */
 
-import { CATEGORIES, clamp, extractDatePart, normalizeFeedItem } from '../utils.js';
-import { DEFAULT_PREFERENCES } from '../algorithm.js';
+import {
+  extractDatePart,
+  getNextScheduledSpainFallback,
+  normalizeFeedItem
+} from '../utils.js';
+import {
+  DEFAULT_PREFERENCES,
+  migratePreferences,
+  rankFeed
+} from '../algorithm.js';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',
-  INDEX_CACHE: 'swipe_index_cache_v2',
-  BLOCK_CACHE_PREFIX: 'swipe_block_v2_',
+  INDEX_CACHE: 'swipe_index_cache_v3',
+  BLOCK_CACHE_PREFIX: 'swipe_block_v3_',
   SAVED_SNAPSHOTS: 'swipe_saved_snapshots_v1',
   PREFERENCES: 'swipe_preferences_v1',
   INTERACTIONS: 'swipe_interactions_v1'
@@ -55,32 +64,6 @@ export async function loadPublicConfig() {
   }
 }
 
-function sanitizePreferences(raw) {
-  const baseWeights = { ...DEFAULT_PREFERENCES.weights };
-  const incomingWeights = raw?.weights && typeof raw.weights === 'object' ? raw.weights : {};
-
-  CATEGORIES.forEach((cat) => {
-    if (incomingWeights[cat.slug] !== undefined) {
-      baseWeights[cat.slug] = Math.round(clamp(incomingWeights[cat.slug], 0, 100));
-    }
-  });
-
-  const cleanList = (arr) =>
-    Array.isArray(arr)
-      ? [...new Set(arr.map((s) => String(s || '').trim()).filter(Boolean))].slice(0, 40)
-      : [];
-
-  return {
-    weights: baseWeights,
-    active_mode:
-      typeof raw?.active_mode === 'string' && raw.active_mode.trim()
-        ? raw.active_mode.trim()
-        : DEFAULT_PREFERENCES.active_mode,
-    custom_topics: cleanList(raw?.custom_topics),
-    blocked_words: cleanList(raw?.blocked_words)
-  };
-}
-
 function sanitizeInteractions(raw) {
   if (!raw || typeof raw !== 'object') return {};
   const result = {};
@@ -110,13 +93,16 @@ function extractItems(payload) {
   return list.map(normalizeFeedItem).filter(Boolean);
 }
 
-function computeLatestDate(items) {
-  let latest = '';
+function computeLatestNewsDate(items) {
+  let latestNews = '';
+  let latestAny = '';
   items.forEach((item) => {
     const d = extractDatePart(item.published_at || item.created_at);
-    if (d && d > latest) latest = d;
+    if (!d) return;
+    if (d > latestAny) latestAny = d;
+    if (item.kind !== 'evergreen' && d > latestNews) latestNews = d;
   });
-  return latest;
+  return latestNews || latestAny;
 }
 
 function buildVirtualIndex(items, source, updatedAt = '', pageSize = DEFAULT_PAGE_SIZE) {
@@ -140,7 +126,7 @@ function buildVirtualIndex(items, source, updatedAt = '', pageSize = DEFAULT_PAG
       version: 2,
       source,
       updated_at: updatedAt || new Date().toISOString(),
-      latest_date: computeLatestDate(items),
+      latest_date: computeLatestNewsDate(items),
       total_items: items.length,
       page_size: pageSize,
       blocks
@@ -161,6 +147,7 @@ function sanitizeBlockPath(rawPath) {
 export function createStorageAdapter(authService) {
   let currentIndex = null;
   const blockCache = new Map();
+  let workerFeedAvailable = null; // null = unknown, true = Worker live, false = static fallback
 
   async function restFetch(path, options = {}, requireAuth = false) {
     const { baseUrl, anonKey, configured } = authService.getConfig();
@@ -199,40 +186,12 @@ export function createStorageAdapter(authService) {
   }
 
   /**
-   * Loads feed index (v2 block manifest) with full resilience cascade:
-   * 1. Supabase `news_items` (when configured)
-   * 2. `./data/index.json` (block-by-block lazy loading)
-   * 3. `./data/feed.json` (virtual blocks of 10)
-   * 4. `./data/seed-items.json` (virtual blocks of 10)
-   * 5. Offline localStorage cache
+   * Loads static block index (`data/index.json` -> `feed.json` -> `seed-items.json` -> cache).
    */
   async function loadFeedIndex() {
-    blockCache.clear();
+    if (currentIndex) return currentIndex;
 
-    // 1. Supabase news_items (when configured)
-    if (authService.isConfigured()) {
-      try {
-        const rows = await restFetch(
-          '/news_items?select=*&order=published_at.desc,created_at.desc&limit=200',
-          { method: 'GET' },
-          false
-        );
-        const items = extractItems(rows);
-        if (items.length > 0) {
-          const updatedAt =
-            items[0].created_at || items[0].published_at || new Date().toISOString();
-          const { index, virtualMap } = buildVirtualIndex(items, 'supabase', updatedAt);
-          currentIndex = index;
-          virtualMap.forEach((slice, idx) => blockCache.set(idx, slice));
-          writeJsonLocal(KEYS.FEED_CACHE, { items, updated_at: updatedAt, source: 'supabase' });
-          return currentIndex;
-        }
-      } catch {
-        // Fall through to data/index.json
-      }
-    }
-
-    // 2. Primary v2 block index (`data/index.json`)
+    // 1. Primary v2/v3 block index (`data/index.json`)
     try {
       const res = await fetch('./data/index.json', { cache: 'no-cache' });
       if (res.ok) {
@@ -272,10 +231,10 @@ export function createStorageAdapter(authService) {
         }
       }
     } catch {
-      // Fall through to feed.json
+      // Fall through
     }
 
-    // 3. Fallback: `data/feed.json`
+    // 2. Fallback: `data/feed.json`
     try {
       const res = await fetch('./data/feed.json', { cache: 'no-cache' });
       if (res.ok) {
@@ -291,10 +250,10 @@ export function createStorageAdapter(authService) {
         }
       }
     } catch {
-      // Fall through to seed-items.json
+      // Fall through
     }
 
-    // 4. Fallback: `data/seed-items.json`
+    // 3. Fallback: `data/seed-items.json`
     try {
       const res = await fetch('./data/seed-items.json');
       if (res.ok) {
@@ -308,10 +267,10 @@ export function createStorageAdapter(authService) {
         }
       }
     } catch {
-      // Fall through to localStorage cache
+      // Fall through
     }
 
-    // 5. Offline localStorage fallback (cached index or legacy feed cache)
+    // 4. Offline localStorage fallback
     const cachedIdx = readJsonLocal(KEYS.INDEX_CACHE, null);
     if (cachedIdx?.blocks?.length) {
       currentIndex = { ...cachedIdx, source: 'cache' };
@@ -330,24 +289,18 @@ export function createStorageAdapter(authService) {
     return currentIndex;
   }
 
-  /**
-   * Lazily fetches a single block of 10 items and caches it in memory
-   * (plus localStorage for offline revisits) so no block is requested twice.
-   */
   async function loadBlockByIndex(blockIdx) {
     if (blockIdx < 0) return [];
     if (blockCache.has(blockIdx)) {
       return blockCache.get(blockIdx);
     }
 
-    if (!currentIndex) {
-      await loadFeedIndex();
-      if (blockCache.has(blockIdx)) {
-        return blockCache.get(blockIdx);
-      }
+    const idx = await loadFeedIndex();
+    if (blockCache.has(blockIdx)) {
+      return blockCache.get(blockIdx);
     }
 
-    const blockMeta = currentIndex?.blocks?.[blockIdx];
+    const blockMeta = idx?.blocks?.[blockIdx];
     if (!blockMeta) return [];
 
     if (blockMeta.path) {
@@ -361,7 +314,7 @@ export function createStorageAdapter(authService) {
           return items;
         }
       } catch {
-        // Fall back to offline localStorage block cache
+        // Fall through to localStorage cache
       }
 
       const cachedBlock = readJsonLocal(`${KEYS.BLOCK_CACHE_PREFIX}${blockMeta.id}`, null);
@@ -377,17 +330,178 @@ export function createStorageAdapter(authService) {
   }
 
   /**
-   * Backward-compatible helper that loads block 0 via the index pipeline.
+   * Primary v3 cursor-based feed loader:
+   * - Calls `GET /api/feed?limit=10&cursor=...&weights=...&custom=...&blocked=...`
+   *   when Cloudflare Worker is live (D1 or Assets).
+   * - Transparently falls back to `data/index.json` + lazy `data/blocks/*.json`
+   *   (10 by 10, ranked locally with identical latest-day + algorithm rules)
+   *   when running on a static server or offline.
    */
-  async function loadFeed() {
-    const idx = await loadFeedIndex();
-    const firstBlock = await loadBlockByIndex(0);
+  async function fetchFeedPage({
+    limit = DEFAULT_PAGE_SIZE,
+    cursor = null,
+    preferences = DEFAULT_PREFERENCES,
+    interactions = {},
+    excludeIds = null
+  } = {}) {
+    const cleanPrefs = migratePreferences(preferences);
+
+    // 1. Try Cloudflare Worker `GET /api/feed` unless already detected unavailable
+    if (workerFeedAvailable !== false) {
+      try {
+        const params = new URLSearchParams();
+        params.set('limit', String(limit));
+        if (cursor && typeof cursor === 'string' && !cursor.startsWith('block:')) {
+          params.set('cursor', cursor);
+        }
+        params.set('weights', JSON.stringify(cleanPrefs.weights));
+        if (cleanPrefs.custom_topics.length > 0) {
+          params.set('custom', cleanPrefs.custom_topics.join(','));
+        }
+        if (cleanPrefs.blocked_words.length > 0) {
+          params.set('blocked', cleanPrefs.blocked_words.join(','));
+        }
+
+        const likedIds = [];
+        const dislikedIds = [];
+        Object.entries(interactions || {}).forEach(([id, entry]) => {
+          if (entry?.liked) likedIds.push(id);
+          else if (entry?.disliked) dislikedIds.push(id);
+        });
+        if (likedIds.length > 0) params.set('liked', likedIds.slice(0, 60).join(','));
+        if (dislikedIds.length > 0) params.set('disliked', dislikedIds.slice(0, 60).join(','));
+
+        // Only send explicit exclude on initial page when not walking a deterministic cursor
+        if (!cursor && excludeIds && excludeIds.size > 0) {
+          params.set('exclude', Array.from(excludeIds).slice(0, 80).join(','));
+        }
+        params.set('mode', cleanPrefs.active_mode);
+
+        const res = await fetch(`/api/feed?${params.toString()}`, {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' }
+        });
+
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const payload = await res.json();
+          if (payload && Array.isArray(payload.items)) {
+            workerFeedAvailable = true;
+            const items = payload.items.map(normalizeFeedItem).filter(Boolean);
+            return {
+              items,
+              next_cursor: payload.next_cursor || null,
+              has_more: Boolean(payload.has_more),
+              total_count: Number(payload.total_count) || items.length,
+              latest_date: extractDatePart(payload.latest_date || ''),
+              storage_mode: payload.storage_mode || 'assets',
+              last_run: payload.last_run || null,
+              source: 'api'
+            };
+          }
+        }
+        workerFeedAvailable = false;
+      } catch {
+        workerFeedAvailable = false;
+      }
+    }
+
+    // 2. Static / Offline Block Fallback (`data/index.json` + lazy `data/blocks/*.json`)
+    const index = await loadFeedIndex();
+    const totalBlocks = index.blocks.length;
+    let startBlockIdx = 0;
+    if (typeof cursor === 'string' && cursor.startsWith('block:')) {
+      const parsed = Number.parseInt(cursor.slice(6), 10);
+      if (Number.isFinite(parsed) && parsed >= 0) startBlockIdx = parsed;
+    }
+
+    const collected = [];
+    let blockedTotal = 0;
+    let nextBlockIdx = startBlockIdx;
+
+    while (nextBlockIdx < totalBlocks && collected.length === 0) {
+      const blockItems = await loadBlockByIndex(nextBlockIdx);
+      nextBlockIdx += 1;
+
+      const { rankedItems, blockedCount } = rankFeed(
+        blockItems,
+        cleanPrefs,
+        interactions,
+        {
+          latestDate: index.latest_date,
+          excludeIds
+        }
+      );
+      blockedTotal += blockedCount;
+      collected.push(...rankedItems);
+    }
+
+    const hasMore = nextBlockIdx < totalBlocks;
     return {
-      items: firstBlock,
-      updated_at: idx.updated_at,
-      latest_date: idx.latest_date,
-      total_items: idx.total_items,
-      source: idx.source
+      items: collected,
+      next_cursor: hasMore ? `block:${nextBlockIdx}` : null,
+      has_more: hasMore,
+      total_count: Math.max(index.total_items - blockedTotal, collected.length),
+      latest_date: index.latest_date,
+      storage_mode: 'assets',
+      last_run: null,
+      blocked_count: blockedTotal,
+      source: index.source
+    };
+  }
+
+  /**
+   * Loads real robot status from `GET /api/status` with automatic fallback
+   * to `./data/status.json` + `./data/index.json`.
+   */
+  async function loadRobotStatus() {
+    try {
+      const res = await fetch('/api/status', {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      });
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('application/json')) {
+        const data = await res.json();
+        if (data && typeof data === 'object' && 'total_articles' in data) {
+          return data;
+        }
+      }
+    } catch {
+      // Fall back to static status.json
+    }
+
+    let statusFile = null;
+    try {
+      const res = await fetch('./data/status.json', { cache: 'no-cache' });
+      if (res.ok) statusFile = await res.json();
+    } catch {
+      // Ignore
+    }
+
+    const index = await loadFeedIndex();
+    const totalArticles = Number(statusFile?.total_items || index?.total_items || 0);
+
+    return {
+      db_connected: false,
+      ai_connected: false,
+      storage_mode: 'assets',
+      total_articles: totalArticles,
+      latest_article_date: index?.latest_date || '',
+      ready_images: 0,
+      pending_images: totalArticles,
+      next_scheduled_spain: getNextScheduledSpainFallback(),
+      recent_runs: statusFile
+        ? [
+            {
+              trigger_source: statusFile.trigger || 'github-actions',
+              finished_at: statusFile.timestamp || index?.updated_at || '',
+              status: statusFile.status || 'ok',
+              added_count: Number(statusFile.added_count || 0),
+              details: statusFile.error_summary || ''
+            }
+          ]
+        : []
     };
   }
 
@@ -414,7 +528,10 @@ export function createStorageAdapter(authService) {
   }
 
   function loadLocalPreferences() {
-    return sanitizePreferences(readJsonLocal(KEYS.PREFERENCES, DEFAULT_PREFERENCES));
+    const raw = readJsonLocal(KEYS.PREFERENCES, DEFAULT_PREFERENCES);
+    const migrated = migratePreferences(raw);
+    writeJsonLocal(KEYS.PREFERENCES, migrated);
+    return migrated;
   }
 
   function loadLocalInteractions() {
@@ -433,7 +550,7 @@ export function createStorageAdapter(authService) {
         true
       );
       if (Array.isArray(rows) && rows.length > 0) {
-        const remote = sanitizePreferences(rows[0]);
+        const remote = migratePreferences(rows[0]);
         writeJsonLocal(KEYS.PREFERENCES, remote);
         return remote;
       }
@@ -444,7 +561,7 @@ export function createStorageAdapter(authService) {
   }
 
   async function savePreferences(prefs) {
-    const clean = sanitizePreferences(prefs);
+    const clean = migratePreferences(prefs);
     writeJsonLocal(KEYS.PREFERENCES, clean);
 
     const user = authService.getUser();
@@ -585,16 +702,17 @@ export function createStorageAdapter(authService) {
           true
         );
       } catch {
-        // Ignore partial sync failures if an item_id doesn't exist remotely yet
+        // Ignore partial sync failures
       }
     }
     return true;
   }
 
   return {
+    fetchFeedPage,
     loadFeedIndex,
     loadBlockByIndex,
-    loadFeed,
+    loadRobotStatus,
     loadSavedSnapshots,
     saveItemSnapshot,
     loadLocalPreferences,

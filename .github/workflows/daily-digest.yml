@@ -14,11 +14,6 @@ on:
         required: false
         default: false
         type: boolean
-      enrich_images:
-        description: 'Solo enriquecer imágenes faltantes vía Wikimedia Commons (--enrich-images)'
-        required: false
-        default: false
-        type: boolean
       max_new:
         description: 'Máximo de noticias nuevas a resumir en esta ejecución'
         required: false
@@ -81,7 +76,7 @@ jobs:
         if: steps.check-schedule.outputs.should_run == 'true'
         run: python -m unittest pipeline/test_pipeline.py
 
-      - name: Descargar fuentes RSS/Atom, resumir con Gemini y resolver imágenes Wikimedia
+      - name: Descargar fuentes RSS/Atom y resumir con Gemini (diagnóstico real)
         if: steps.check-schedule.outputs.should_run == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -89,27 +84,53 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
-          INPUT_ENRICH_IMAGES: ${{ inputs.enrich_images }}
           INPUT_MAX_NEW: ${{ inputs.max_new || '12' }}
         run: |
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             python pipeline/fetch_and_summarize.py --dry-run
-          elif [ "$INPUT_ENRICH_IMAGES" = "true" ]; then
-            python pipeline/fetch_and_summarize.py --enrich-images
           else
             python pipeline/fetch_and_summarize.py --max-new "$INPUT_MAX_NEW"
           fi
 
-      - name: Guardar cambios en data/feed.json, data/index.json y data/blocks/ si hay novedades
+      - name: Ping opcional de respaldo al Worker de Cloudflare (/api/cron/run)
+        if: steps.check-schedule.outputs.should_run == 'true' && inputs.dry_run != true
+        env:
+          SWIPE_CRON_URL: ${{ secrets.SWIPE_CRON_URL }}
+          SWIPE_CRON_SECRET: ${{ secrets.SWIPE_CRON_SECRET }}
+        run: |
+          if [ -z "$SWIPE_CRON_URL" ]; then
+            echo "SWIPE_CRON_URL no configurado; se omite el ping opcional al Worker."
+            exit 0
+          fi
+          echo "Lanzando ping de respaldo a Cloudflare Worker..."
+          if [ -n "$SWIPE_CRON_SECRET" ]; then
+            HTTP_CODE=$(curl -sS -o /tmp/worker-cron.json -w "%{http_code}" \
+              -X POST "$SWIPE_CRON_URL" \
+              -H "Authorization: Bearer $SWIPE_CRON_SECRET" \
+              -H "Content-Type: application/json" \
+              --max-time 60 || echo "000")
+          else
+            HTTP_CODE=$(curl -sS -o /tmp/worker-cron.json -w "%{http_code}" \
+              -X POST "$SWIPE_CRON_URL" \
+              -H "Content-Type: application/json" \
+              --max-time 60 || echo "000")
+          fi
+          echo "Respuesta Cloudflare Worker HTTP $HTTP_CODE"
+          if [ -f /tmp/worker-cron.json ]; then
+            cat /tmp/worker-cron.json
+            echo ""
+          fi
+
+      - name: Guardar cambios en data/feed.json, data/index.json, data/blocks/ y data/status.json
         if: steps.check-schedule.outputs.should_run == 'true' && inputs.dry_run != true
         run: |
-          if [ -n "$(git status --porcelain data/feed.json data/index.json data/blocks)" ]; then
+          if [ -n "$(git status --porcelain data/feed.json data/index.json data/blocks data/status.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A data/feed.json data/index.json data/blocks/
-            git commit -m "chore(feed): actualizar archivo histórico diario de Swipe"
+            git add -A data/feed.json data/index.json data/blocks/ data/status.json
+            git commit -m "chore(feed): actualizar archivo histórico y estado diario de Swipe"
             git pull --rebase --autostash origin "${{ github.ref_name }}"
             git push origin "HEAD:${{ github.ref_name }}"
           else
-            echo "No hay cambios nuevos en data/feed.json, data/index.json ni data/blocks/; se omite el commit."
+            echo "No hay cambios nuevos en data/; se omite el commit."
           fi

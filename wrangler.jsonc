@@ -1,0 +1,41 @@
+{
+  // Swipe v3 — Cloudflare Workers + Static Assets + Workers AI (0 €/mes, sin tarjeta)
+  "name": "swipe",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "ai": {
+    // Cloudflare Workers AI (Plan Free: 10.000 Neurons/día sin tarjeta)
+    // - Imágenes editoriales únicas: @cf/black-forest-labs/flux-1-schnell
+    // - Texto de respaldo automático: @cf/meta/llama-3.1-8b-instruct
+    "binding": "AI"
+  },
+  "triggers": {
+    // Máximo 3 crons en plan Free. Control horario Europe/Madrid dentro de worker/index.js:
+    // - Invierno CET (+0100): 06:25 UTC (07:25 España) y 17:25 UTC (18:25 España)
+    // - Verano CEST (+0200): 05:25 UTC (07:25 España) y 17:25 UTC (19:25 España)
+    "crons": [
+      "25 5 * * *",
+      "25 6 * * *",
+      "25 17 * * *"
+    ]
+  }
+  // ===========================================================================
+  // Cloudflare D1 (OPCIONAL, 0 €/mes, 500 MB, 5M lecturas/día, sin tarjeta)
+  // ---------------------------------------------------------------------------
+  // IMPORTANTE: NO pongas aquí un `database_id` falso o fallará Workers Builds.
+  // Para activar D1 al instante en 1 clic desde el panel de Cloudflare:
+  //   1. Storage & Databases -> D1 SQL Database -> Create -> nombre: "swipe-db"
+  //   2. Workers & Pages -> swipe -> Settings -> Bindings -> Add -> D1 database
+  //        - Variable name: DB
+  //        - D1 database: swipe-db
+  //   3. Guarda: el Worker creará automáticamente las tablas al arrancar
+  //      (o puedes ejecutar manualmente `d1/schema.sql` en la consola D1).
+  //
+  // Mientras `DB` no esté vinculado, Swipe funciona al 100 % en modo degradado
+  // sirviendo el archivo estático `data/index.json` + `data/blocks/*.json`.
+  // ===========================================================================
+}

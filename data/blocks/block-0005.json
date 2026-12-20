@@ -1,0 +1,732 @@
+{
+  "block_id": "block-0005",
+  "count": 10,
+  "items": [
+    {
+      "id": "economia-interes-compuesto-crecimiento-exponencial",
+      "canonical_url": "https://www.britannica.com/money/compound-interest",
+      "title_hash": "84dda345dbbeb1b51dd4a7f35a4d69b2",
+      "kind": "evergreen",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "El interés compuesto: por qué empezar pronto vence a aportar más tarde",
+      "summary_beats": [
+        "El interés compuesto consiste en generar intereses no solo sobre el capital inicial, sino también sobre los intereses ya acumulados.",
+        "A diferencia del interés simple que crece en línea recta, el compuesto despega de forma exponencial con el paso de los años.",
+        "Por eso el tiempo es el ingrediente más valioso al ahorrar o invertir: unos años de ventaja pesan más que grandes aportes tardíos.",
+        "Ojo con su cara opuesta: en tarjetas o préstamos caros, el mismo efecto multiplica rápidamente la deuda si no se amortiza."
+      ],
+      "takeaway": "Quédate con esto: pon el interés compuesto a trabajar a tu favor empezando cuanto antes y evita que juegue en tu contra en deudas.",
+      "voice_script": "El interés compuesto explica por qué empezar pronto suele vencer a aportar mucho más tarde. Al generar intereses sobre los intereses previos, el crecimiento se vuelve exponencial con el tiempo, tanto a favor del ahorro como en contra si acumulas deuda cara. Quédate con esto: empieza cuanto antes y evita que el interés compuesto juegue en tu contra.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/money/compound-interest",
+      "published_at": "2026-05-08",
+      "tags": [
+        "finanzas-personales",
+        "ahorro",
+        "interes-compuesto",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
+      "image_prompt": "Sleek glowing exponential ascending crystalline staircase of translucent emerald and gold coins curving upward in dark studio space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Interés simple",
+        "after_label": "Compuesto",
+        "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
+        "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué diferencia clave define al interés compuesto frente al simple?",
+        "options": [
+          "Calcula intereses sobre capital e intereses acumulados",
+          "Solo se aplica a depósitos menores de un año"
+        ],
+        "correct_index": 0,
+        "answer": "Al reinvertir los intereses generados en cada periodo, la base crece y acelera el rendimiento futuro."
+      },
+      "image": {
+        "url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
+        "thumb_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
+        "alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Interés simple",
+          "after_label": "Compuesto",
+          "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
+          "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "geografia-rio-amazonas-cuenca-planeta",
+      "canonical_url": "https://www.britannica.com/place/Amazon-River",
+      "title_hash": "c000e0264341824c032552a292111258",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "El río Amazonas descarga más agua que cualquier otro río del planeta",
+      "summary_beats": [
+        "El Amazonas nace en los Andes peruanos, atraviesa Sudamérica y desemboca en el océano Atlántico con un caudal incomparable.",
+        "Su cuenca hidrográfica abarca cerca de siete millones de kilómetros cuadrados, la mayor del mundo.",
+        "Sostiene la selva amazónica, un ecosistema esencial que recicla humedad atmosférica y alberga una biodiversidad única.",
+        "El río y el bosque forman un sistema inseparable: el agua alimenta la selva y la selva genera gran parte de su propia lluvia."
+      ],
+      "takeaway": "Quédate con esto: la cuenca del Amazonas funciona como un motor hídrico continental cuyo equilibrio depende de mantener vivo su bosque.",
+      "voice_script": "El río Amazonas descarga más agua que cualquier otro río del planeta. Nace en los Andes de Perú y su cuenca de siete millones de kilómetros cuadrados sostiene la mayor selva tropical de la Tierra, formando un ciclo vivo de agua y lluvia. Quédate con esto: el equilibrio hídrico de la región depende de preservar el bosque amazónico.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/place/Amazon-River",
+      "published_at": "2026-04-16",
+      "tags": [
+        "amazonas",
+        "rios",
+        "biodiversidad",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
+      "image_prompt": "Sweeping nocturnal aerial artwork of a luminous winding turquoise river meandering through deep emerald rainforest canopy under soft mist, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and deep jungle turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Vista aérea nocturna de un gran río serpenteante cruzando la selva amazónica",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer la superficie aproximada de su cuenca",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La cuenca hidrográfica del Amazonas supera los 7 millones de kilómetros cuadrados (unos 2,7 millones de millas cuadradas)."
+      },
+      "image": {
+        "url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
+        "thumb_url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
+        "alt": "Vista aérea nocturna de un gran río serpenteante cruzando la selva amazónica",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "psicologia-disonancia-cognitiva-conflicto-mental",
+      "canonical_url": "https://www.britannica.com/science/cognitive-dissonance",
+      "title_hash": "6000de908bd18d3ae035d0c8b7493a15",
+      "kind": "evergreen",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "Por qué inventas excusas cuando tus actos chocan con tus valores",
+      "summary_beats": [
+        "Leon Festinger formuló en los años 50 la teoría de la disonancia cognitiva para explicar el malestar de contradecirse.",
+        "Ocurre cuando sostienes dos ideas opuestas o actúas en contra de un valor que consideras importante.",
+        "Para aliviar esa tensión incómoda, la mente suele elegir el camino rápido: justificarse o minimizar el daño en vez de cambiar.",
+        "Detectar esa incomodidad a tiempo sirve como brújula honesta para corregir el rumbo antes de autoengañarte."
+      ],
+      "takeaway": "Quédate con esto: cuando te pilles justificando algo que no encaja contigo, úsalo como señal para ajustar tus actos, no tu relato.",
+      "voice_script": "Por qué inventas excusas cuando tus actos chocan con tus valores. La disonancia cognitiva, descrita por Leon Festinger, es la tensión mental que surge al contradecirte y que suele empujarte a racionalizar errores en lugar de corregirlos. Quédate con esto: cuando te sorprendas justificándote, ajusta tus actos en lugar de retorcer tu relato.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/cognitive-dissonance",
+      "published_at": "2026-04-09",
+      "tags": [
+        "disonancia-cognitiva",
+        "autoengano",
+        "conducta",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+      "image_prompt": "Two sleek hovering opposing magnetic glass hemispheres glowing with indigo and lavender tension arcs pulling apart in dark minimalist space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para recordar qué psicólogo formuló esta teoría",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El psicólogo social Leon Festinger formuló la teoría de la disonancia cognitiva en la década de 1950."
+      },
+      "image": {
+        "url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+        "thumb_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+        "alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "historia-biblioteca-alejandria-saber",
+      "canonical_url": "https://www.britannica.com/topic/Library-of-Alexandria",
+      "title_hash": "ca4118c6c80709c65d842ce36212cd45",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad",
+      "summary_beats": [
+        "Fundada bajo la dinastía ptolemaica en Egipto, fue la biblioteca más célebre y ambiciosa del mundo clásico.",
+        "Formaba parte del Museion, un centro real de investigación donde sabios de todo el Mediterráneo estudiaban ciencia y letras.",
+        "Su objetivo era recopilar, copiar y catalogar en rollos de papiro el conocimiento universal disponible entonces.",
+        "Su posterior desaparición recordó a la humanidad el riesgo de concentrar el patrimonio cultural en un único lugar sin copias."
+      ],
+      "takeaway": "Quédate con esto: preservar y respaldar el conocimiento en múltiples soportes es tan importante como crearlo.",
+      "voice_script": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad. Integrada en el Museion de Egipto, reunió a sabios de todo el Mediterráneo para copiar y catalogar el conocimiento en papiro, recordándonos la fragilidad de no diversificar copias. Quédate con esto: respaldar el conocimiento es tan importante como generarlo.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Library-of-Alexandria",
+      "published_at": "2026-03-22",
+      "tags": [
+        "alejandria",
+        "antiguedad",
+        "conocimiento",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-biblioteca-alejandria-saber",
+      "image_prompt": "Grand atmospheric classical stone library rotunda filled with glowing warm golden papyrus scroll shelves bathed in a cool skylight shaft, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer el nombre del centro de investigación que la alojaba",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La biblioteca formaba parte del Museion, el gran instituto real dedicado a las musas y a la investigación en Alejandría."
+      },
+      "image": {
+        "url": "/api/image/historia-biblioteca-alejandria-saber",
+        "thumb_url": "/api/image/historia-biblioteca-alejandria-saber",
+        "alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "economia-inflacion-como-erosiona-poder-adquisitivo",
+      "canonical_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
+      "title_hash": "344064ff094d70fb40eccd6d4f3c18ca",
+      "kind": "evergreen",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "Qué es la inflación y por qué dos motores distintos disparan los precios",
+      "summary_beats": [
+        "Según la guía básica del FMI, la inflación mide el ritmo al que sube el nivel general de precios y cae el poder de compra.",
+        "Puede nacer por tirón de demanda cuando el gasto colectivo supera lo que la economía es capaz de producir.",
+        "También surge por empujón de costes cuando se encarecen insumos críticos como la energía o se atascan suministros.",
+        "Dejar ahorros a largo plazo quietos sin rentabilidad hace que pierdan capacidad de compra aunque la cifra en cuenta no baje."
+      ],
+      "takeaway": "Quédate con esto: no mires solo cuánto dinero tienes hoy, sino cuánto poder adquisitivo real conserva tras descontar la inflación.",
+      "voice_script": "Qué es la inflación y por qué dos motores distintos disparan los precios. La guía del Fondo Monetario Internacional explica que puede nacer por exceso de demanda o por subida de costes como la energía, erosionando el dinero quieto con el paso de los años. Quédate con esto: evalúa siempre tu ahorro en poder adquisitivo real, no solo en cifras.",
+      "source_name": "International Monetary Fund (IMF)",
+      "source_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
+      "published_at": "2026-03-11",
+      "tags": [
+        "inflacion",
+        "dinero",
+        "poder-adquisitivo",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
+      "image_prompt": "Minimalist glass balance scale with luminous mint-green currency tokens on one pan rising against glowing golden price wave bars on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint green rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 44,
+          "label": "Tirón de demanda",
+          "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
+        },
+        {
+          "x": 72,
+          "y": 48,
+          "label": "Empujón de costes",
+          "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
+        },
+        {
+          "x": 50,
+          "y": 72,
+          "label": "Poder adquisitivo",
+          "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver los dos grandes tipos de presión inflacionaria",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los economistas distinguen entre inflación de demanda (demand-pull) e inflación de costes (cost-push)."
+      },
+      "image": {
+        "url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
+        "thumb_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
+        "alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 44,
+            "label": "Tirón de demanda",
+            "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
+          },
+          {
+            "x": 72,
+            "y": 48,
+            "label": "Empujón de costes",
+            "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
+          },
+          {
+            "x": 50,
+            "y": 72,
+            "label": "Poder adquisitivo",
+            "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "cal-newport-crisis-atencion-original-steno",
+      "canonical_url": "https://calnewport.com/the-original-attention-crisis",
+      "title_hash": "6ea110db952bcba42e9fbd3641437633",
+      "kind": "evergreen",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "headline": "La primera crisis de atención nació en el siglo XVII con la imprenta",
+      "summary_beats": [
+        "Creemos que la sobrecarga informativa empezó con el móvil, pero Cal Newport rescata el diario del anatomista y geólogo del siglo XVII Nicolás Steno.",
+        "Abandonado a un torrente inédito de libros impresos y cartas científicas, Steno se sentía desbordado y temía dispersarse sin terminar ninguna investigación.",
+        "Sus reglas personales de 1659 parecen un manual moderno de productividad: fijar horas concretas para las tareas difíciles, evitar las prisas dañinas y centrarse en un tema cada vez.",
+        "La lección cruza cuatro siglos: cada revolución informativa exige inventar barreras deliberadas para proteger el pensamiento profundo."
+      ],
+      "takeaway": "Quédate con esto: la distracción no es solo un fallo de fuerza de voluntad; desde la imprenta requiere reglas claras de tiempo y prioridad.",
+      "voice_script": "Pensamos que la sobrecarga de información es cosa de notificaciones, pero Cal Newport recuerda que en el siglo XVII el científico Nicolás Steno sufrió la misma angustia por culpa de la imprenta. Entre tantos libros nuevos temía no profundizar en nada. Su receta en 1659 fue sorprendentemente actual: reservar horas fijas para el trabajo difícil, huir de la prisa frenética y atacar un solo tema a la vez. Cuatro siglos después, el antídoto contra el ruido sigue siendo el mismo.",
+      "source_name": "Cal Newport",
+      "source_url": "https://calnewport.com/the-original-attention-crisis/",
+      "published_at": "2026-03-09",
+      "tags": [
+        "productividad",
+        "historia",
+        "time-blocking",
+        "foco"
+      ],
+      "image_url": "/api/image/cal-newport-crisis-atencion-original-steno",
+      "image_prompt": "An antique 17th-century brass sundial and leather-bound scientist journal surrounded by floating translucent parchment pages in dark space, organized into crisp glowing amber geometric time blocks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 40,
+          "label": "Bloques fijos",
+          "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Sin prisa dañina",
+          "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
+        },
+        {
+          "x": 74,
+          "y": 66,
+          "label": "Un solo tema",
+          "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber por qué Nicolás Steno es famoso en la ciencia",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Gracias a su disciplina de estudio, Steno sentó las bases de la estratigrafía moderna al explicar cómo se forman y superponen las capas geológicas."
+      },
+      "image": {
+        "url": "/api/image/cal-newport-crisis-atencion-original-steno",
+        "thumb_url": "/api/image/cal-newport-crisis-atencion-original-steno",
+        "alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 40,
+            "label": "Bloques fijos",
+            "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Sin prisa dañina",
+            "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
+          },
+          {
+            "x": 74,
+            "y": 66,
+            "label": "Un solo tema",
+            "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "salud-caminar-3000-5000-pasos-alzheimer",
+      "canonical_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers",
+      "title_hash": "0b208e48286ddaded91ec3f33384fd77",
+      "kind": "evergreen",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+      "summary_beats": [
+        "Un estudio de Harvard y Mass General Brigham publicado en Nature Medicine siguió a 296 adultos mayores durante casi nueve años.",
+        "Caminar entre 3.000 y 5.000 pasos diarios se asoció con retrasar el deterioro cognitivo una media de tres años.",
+        "Llegar a entre 5.000 y 7.500 pasos elevó ese retraso hasta siete años y frenó la acumulación de proteína tau.",
+        "La conclusión libera de la obsesión por los 10.000 pasos: incluso aumentos pequeños y constantes protegen tu cerebro."
+      ],
+      "takeaway": "Quédate con esto: una caminata diaria de 20 a 30 minutos ya construye una defensa medible para tu memoria futura.",
+      "voice_script": "Caminar solo tres mil a cinco mil pasos al día puede retrasar el alzhéimer. Un estudio de Harvard publicado en Nature Medicine observó que ese hábito modesto retrasó tres años el deterioro cognitivo y hasta siete años al llegar a siete mil quinientos pasos. Quédate con esto: una caminata diaria de veinte o treinta minutos ya protege tu cerebro.",
+      "source_name": "Harvard Gazette",
+      "source_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers/",
+      "published_at": "2025-11-03",
+      "tags": [
+        "caminar",
+        "alzheimer",
+        "longevidad",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
+      "image_prompt": "Serene twilight forest walking path lined with soft bioluminescent emerald stepping stones leading toward a glowing horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and vital emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Sedentario",
+        "after_label": "3.000–7.500 pasos",
+        "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
+        "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer cuántos años duró el seguimiento del estudio",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El Harvard Aging Brain Study siguió a 296 adultos mayores durante una mediana cercana a los nueve años."
+      },
+      "image": {
+        "url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
+        "thumb_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
+        "alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Sedentario",
+          "after_label": "3.000–7.500 pasos",
+          "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
+          "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+        }
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "britannica-efecto-kuleshov-montaje-cine",
+      "canonical_url": "https://www.britannica.com/topic/Kuleshov-effect",
+      "title_hash": "0082b70423654cde0fec96b6bef9aa5b",
+      "kind": "evergreen",
+      "category": "cine",
+      "category_label": "Cine",
+      "headline": "El efecto Kuleshov: por qué el montaje inventa emociones",
+      "summary_beats": [
+        "En los años veinte, el cineasta soviético Lev Kuleshov demostró que el significado en el cine nace del choque entre dos planos consecutivos, no de uno solo.",
+        "Intercaló exactamente la misma toma neutra del actor Iván Mozzhujin con un plato de sopa, una niña en un ataúd y una mujer recostada en un diván.",
+        "El público elogió la supuesta sutileza interpretativa del actor, jurando haber visto hambre, tristeza profunda y deseo en un rostro que nunca cambió.",
+        "El experimento fundó la gramática moderna del montaje: el espectador completa en su cerebro la emoción que la edición le sugiere."
+      ],
+      "takeaway": "Quédate con esto: en el lenguaje audiovisual, el contexto que rodea una imagen transforma por completo lo que creemos ver en ella.",
+      "voice_script": "En los años veinte, el director ruso Lev Kuleshov hizo un truco que cambió el cine para siempre. Tomó el mismo primer plano inexpresivo de un actor y lo montó junto a tres imágenes distintas: un plato de sopa, un ataúd y una mujer en un sofá. El público salió maravillado por cómo el actor expresaba hambre, duelo y deseo, aunque su rostro jamás se movió un milímetro. Así nació el efecto Kuleshov: en el cine, la emoción no está en el plano, sino en el corte.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Kuleshov-effect",
+      "published_at": "2024-06-15",
+      "tags": [
+        "cine",
+        "montaje",
+        "kuleshov",
+        "narrativa"
+      ],
+      "image_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
+      "image_prompt": "A classic sculpted neutral theatrical face illuminated in a dark editing suite, flanked by three floating translucent 35mm film frames depicting a steaming bowl, a quiet rose, and a warm lamp, vintage film splicer below, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 45,
+          "label": "Plano neutro",
+          "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
+        },
+        {
+          "x": 24,
+          "y": 38,
+          "label": "Plano de contexto",
+          "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
+        },
+        {
+          "x": 76,
+          "y": 64,
+          "label": "Regla del corte",
+          "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántas expresiones distintas grabó el actor en el experimento?",
+        "options": [
+          "Tres expresiones sutiles",
+          "Solo una expresión neutra"
+        ],
+        "correct_index": 1,
+        "answer": "Solo una: Kuleshov reutilizó exactamente el mismo metraje neutro y dejó que la mente del espectador inventara el resto."
+      },
+      "image": {
+        "url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
+        "thumb_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
+        "alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 45,
+            "label": "Plano neutro",
+            "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
+          },
+          {
+            "x": 24,
+            "y": 38,
+            "label": "Plano de contexto",
+            "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
+          },
+          {
+            "x": 76,
+            "y": 64,
+            "label": "Regla del corte",
+            "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "britannica-sucesion-fibonacci-proporcion-aurea",
+      "canonical_url": "https://www.britannica.com/science/Fibonacci-number",
+      "title_hash": "3af43d9b4eb30dc76134e9b3662f6ef3",
+      "kind": "evergreen",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "Fibonacci y el número áureo: por qué los girasoles cuentan",
+      "summary_beats": [
+        "La sucesión de Fibonacci arranca con 1 y 1, y cada nuevo número nace sumando los dos anteriores: 2, 3, 5, 8, 13, 21, 34 y así hasta el infinito.",
+        "Al dividir cualquier término por el anterior, el cociente se acerca cada vez más a la proporción áurea φ, aproximadamente 1,618.",
+        "Esa relación aparece en las espirales de pipas de girasol, escamas de piñas y disposición de hojas porque optimiza el espacio y la luz sin solapamientos.",
+        "No es misticismo, sino eficiencia geométrica: crecer siguiendo ángulos ligados al número áureo evita que los brotes se tapen unos a otros."
+      ],
+      "takeaway": "Quédate con esto: la famosa espiral de Fibonacci aparece en la naturaleza porque es la solución matemática más eficiente para empaquetar semillas y hojas.",
+      "voice_script": "Si cuentas las espirales de un girasol o de una piña casi siempre obtendrás números de Fibonacci: trece en un sentido, veintiuno en el otro, o treinta y cuatro y cincuenta y cinco. En esta serie, cada número es la suma de los dos anteriores y su cociente se acerca a 1,618, el célebre número áureo. ¿Por qué les gusta tanto a las plantas? Nada de magia: es pura geometría eficiente. Ese ángulo irracional permite empaquetar más semillas y captar más luz sin solaparse.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/Fibonacci-number",
+      "published_at": "2024-05-01",
+      "tags": [
+        "matematicas",
+        "fibonacci",
+        "geometria",
+        "naturaleza"
+      ],
+      "image_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
+      "image_prompt": "A macro dark editorial sculpture of a metallic obsidian and glowing cyan sunflower seed head displaying immaculate intersecting Fibonacci logarithmic spirals radiating from the center, fine golden geometric arcs hovering delicately above, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Ángulo áureo",
+          "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
+        },
+        {
+          "x": 28,
+          "y": 42,
+          "label": "Espirales opuestas",
+          "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
+        },
+        {
+          "x": 74,
+          "y": 64,
+          "label": "Límite φ ≈ 1,618",
+          "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer el origen real del problema de Fibonacci",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Leonardo de Pisa popularizó la serie en 1202 en su «Liber Abaci» usando un acertijo sobre parejas de conejos, aunque matemáticos indios ya la estudiaban siglos antes."
+      },
+      "image": {
+        "url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
+        "thumb_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
+        "alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Ángulo áureo",
+            "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
+          },
+          {
+            "x": 28,
+            "y": 42,
+            "label": "Espirales opuestas",
+            "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
+          },
+          {
+            "x": 74,
+            "y": 64,
+            "label": "Límite φ ≈ 1,618",
+            "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "sep-barco-teseo-identidad-en-el-tiempo",
+      "canonical_url": "https://plato.stanford.edu/entries/identity-time",
+      "title_hash": "2ecbd18ea304a51fd95441fa466c5f49",
+      "kind": "evergreen",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "El barco de Teseo: si cambias todas sus piezas, ¿sigue siendo él?",
+      "summary_beats": [
+        "Recogido por Plutarco y analizado en la metafísica contemporánea de la identidad, el barco de Teseo plantea un enigma engañosamente simple.",
+        "Si reemplazamos una por una todas las tablas podridas de un barco histórico hasta que no queda ni una astilla original, ¿sigue siendo el mismo barco?",
+        "Thomas Hobbes complicó el acertijo siglos después: ¿qué pasa si alguien guarda las tablas viejas y arma con ellas un segundo barco idéntico?",
+        "El dilema nos obliga a decidir si nuestra propia identidad depende de la materia física —que también se renueva— o de la continuidad de nuestra forma y memoria."
+      ],
+      "takeaway": "Quédate con esto: el barco de Teseo revela que ser «el mismo» a lo largo del tiempo tiene menos que ver con no cambiar que con mantener una continuidad viva.",
+      "voice_script": "Imagina el legendario barco de Teseo en un museo. Con los años, cada tabla podrida se cambia por una nueva hasta que no queda ni un trozo de la madera original. ¿Sigue siendo el mismo barco? Y peor aún, como añadió Hobbes: si alguien recoge todas las tablas viejas y monta un segundo barco, ¿cuál es el auténtico? Este clásico acertijo filosófico nos toca de cerca: nuestras células y recuerdos también cambian, pero seguimos sintiendo que somos la misma persona.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/identity-time/",
+      "published_at": "2024-04-12",
+      "tags": [
+        "filosofia",
+        "identidad",
+        "metafisica",
+        "paradojas"
+      ],
+      "image_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
+      "image_prompt": "A majestic ancient wooden trireme ship floating in dark mirror-calm water, half built from weathered antique dark oak planks and seamlessly transitioning mid-hull into luminous translucent golden glass planks hovering into place, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 54,
+          "label": "Continuidad formal",
+          "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
+        },
+        {
+          "x": 70,
+          "y": 48,
+          "label": "Identidad material",
+          "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
+        },
+        {
+          "x": 50,
+          "y": 32,
+          "label": "Eco humano",
+          "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber qué filósofo añadió el segundo barco al enigma",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Fue Thomas Hobbes en el siglo XVII quien introdujo el escenario del segundo barco reconstruido con las tablas viejas, haciendo el dilema aún más incisivo."
+      },
+      "image": {
+        "url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
+        "thumb_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
+        "alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 54,
+            "label": "Continuidad formal",
+            "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
+          },
+          {
+            "x": 70,
+            "y": 48,
+            "label": "Identidad material",
+            "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
+          },
+          {
+            "x": 50,
+            "y": 32,
+            "label": "Eco humano",
+            "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    }
+  ]
+}
