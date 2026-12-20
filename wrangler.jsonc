@@ -22,20 +22,13 @@
       "25 6 * * *",
       "25 17 * * *"
     ]
-  }
-  // ===========================================================================
-  // Cloudflare D1 (OPCIONAL, 0 €/mes, 500 MB, 5M lecturas/día, sin tarjeta)
-  // ---------------------------------------------------------------------------
-  // IMPORTANTE: NO pongas aquí un `database_id` falso o fallará Workers Builds.
-  // Para activar D1 al instante en 1 clic desde el panel de Cloudflare:
-  //   1. Storage & Databases -> D1 SQL Database -> Create -> nombre: "swipe-db"
-  //   2. Workers & Pages -> swipe -> Settings -> Bindings -> Add -> D1 database
-  //        - Variable name: DB
-  //        - D1 database: swipe-db
-  //   3. Guarda: el Worker creará automáticamente las tablas al arrancar
-  //      (o puedes ejecutar manualmente `d1/schema.sql` en la consola D1).
-  //
-  // Mientras `DB` no esté vinculado, Swipe funciona al 100 % en modo degradado
-  // sirviendo el archivo estático `data/index.json` + `data/blocks/*.json`.
-  // ===========================================================================
+  },
+  "d1_databases": [
+    {
+      // Base de datos SQLite en la nube (Plan Free: 500 MB, 5M lecturas/día, 100k escrituras/día, 0 € sin tarjeta)
+      "binding": "DB",
+      "database_name": "swipe-db",
+      "database_id": "c73e660c-704e-466e-ba6c-ecd50d3407f3"
+    }
+  ]
 }
