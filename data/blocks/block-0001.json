@@ -159,6 +159,82 @@
       "created_at": "2026-12-20T13:15:51Z"
     },
     {
+      "id": "google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
+      "title_hash": "5e7f080080fe638ce81ebd57ee5b779e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google repasa sus avances de investigación para la era agéntica",
+      "summary_beats": [
+        "Google publica su repaso de investigación correspondiente al año 2026.",
+        "El informe destaca avances tecnológicos enfocados en la denominada era agéntica.",
+        "Se incluyen visuales de proyectos como robots en cocinas y los modelos Gemini Neon y Gemma 4."
+      ],
+      "takeaway": "Quédate con esto: Google afianza su liderazgo en la era agéntica con nuevos avances de investigación y modelos tecnológicos.",
+      "voice_script": "Google ha publicado su repaso de investigación para la era agéntica en 2026. El informe destaca importantes avances tecnológicos, incluyendo innovaciones en robótica y los modelos Gemini Neon y Gemma 4.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
+      "published_at": "2026-12-18",
+      "tags": [
+        "google",
+        "ia",
+        "tecnologia",
+        "investigacion"
+      ],
+      "image_url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+      "image_prompt": "Collage of research visuals including a robot in a kitchen and tech tiles, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Collage de investigación con un robot en la cocina y elementos tecnológicos.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Robótica",
+          "detail": "Visual de un robot en entornos cotidianos como la cocina."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Gemini Neon y Gemma 4",
+          "detail": "Nuevos elementos visuales para los modelos de la compañía."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué era define el enfoque de investigación de Google para 2026?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La investigación se centra en la llamada era agéntica."
+      },
+      "image": {
+        "url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+        "thumb_url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+        "alt": "Collage de investigación con un robot en la cocina y elementos tecnológicos.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Robótica",
+            "detail": "Visual de un robot en entornos cotidianos como la cocina."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Gemini Neon y Gemma 4",
+            "detail": "Nuevos elementos visuales para los modelos de la compañía."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T15:48:59Z"
+    },
+    {
       "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
       "canonical_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218",
       "title_hash": "d9ddc04aeec97eeff4a0fafa7bc9fe9a",
@@ -468,6 +544,82 @@
       "created_at": "2026-12-20T13:15:51Z"
     },
     {
+      "id": "google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "title_hash": "ae38798fe0d77d70812e50ad03930cd5",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google presenta EmbeddingGemma para Biomedicine",
+      "summary_beats": [
+        "Google ha anunciado el lanzamiento de EmbeddingGemma for Biomedicine.",
+        "La iniciativa busca impulsar soluciones tecnológicas en el ámbito de la salud.",
+        "Forma parte de los avances recientes compartidos en el blog oficial de IA."
+      ],
+      "takeaway": "Quédate con esto: EmbeddingGemma for Biomedicine es la nueva apuesta de Google centrada en el sector biomédico.",
+      "voice_script": "Google ha presentado EmbeddingGemma for Biomedicine, una nueva herramienta enfocada en el sector biomédico anunciada en su blog oficial de inteligencia artificial. Esta tecnología busca aportar soluciones innovadoras al ámbito de la salud y la tecnología.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "published_at": "2026-12-17",
+      "tags": [
+        "google",
+        "biomedicina",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Google Blog",
+          "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Biomedicina",
+          "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuál es el enfoque principal de este nuevo lanzamiento?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Está centrado en la biomedicina y la tecnología de Google."
+      },
+      "image": {
+        "url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "thumb_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Google Blog",
+            "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Biomedicina",
+            "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T15:49:30Z"
+    },
+    {
       "id": "scott-young-aprender-rapido-se-siente-lento",
       "canonical_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower",
       "title_hash": "e8a2f31615e239c11de770e7a7df6819",
@@ -528,114 +680,6 @@
           "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
           "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
         }
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "psicologia-ciencia-vida-con-sentido-2026",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "title_hash": "4177426864134d23970c46b0df64c989",
-      "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
-      "summary_beats": [
-        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
-        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
-        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
-        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
-      ],
-      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "published_at": "2026-12-17",
-      "tags": [
-        "bienestar",
-        "vinculos",
-        "psicologia-positiva",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
-        "options": [
-          "Ampliar la perspectiva temporal del problema",
-          "Suprimir cualquier emoción negativa al instante"
-        ],
-        "correct_index": 0,
-        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
-      },
-      "image": {
-        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "sep-existencialismo-revision-invierno-2026",
-      "canonical_url": "https://plato.stanford.edu/entries/existentialism",
-      "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
-      "kind": "news",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "Existencialismo revisado en 2026: elegir sin guion previo",
-      "summary_beats": [
-        "La Enciclopedia de Filosofía de Stanford publicó el 15 de diciembre de 2026 su edición revisada sobre el existencialismo, renovando un debate más vigente que nunca.",
-        "Frente a la idea de una esencia fija que dicta quién eres, pensadores como Kierkegaard, Sartre y Beauvoir sostienen que primero existimos y luego nos definimos actuando.",
-        "La célebre angustia existencial no es mero pesimismo, sino el vértigo lúcido de descubrir que ninguna etiqueta, costumbre o algoritmo decide por nosotros.",
-        "Vivir con autenticidad exige asumir la responsabilidad de nuestras elecciones sin refugiarnos en la excusa cómoda de «yo soy así»."
-      ],
-      "takeaway": "Quédate con esto: según el existencialismo, tu identidad no es un molde heredado sino el resultado continuo de las decisiones que tomas cada día.",
-      "voice_script": "El 15 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford actualizó su entrada sobre el existencialismo, y sus ideas suenan más actuales que nunca. Para Sartre, Beauvoir o Kierkegaard, la existencia precede a la esencia: primero llegamos al mundo y luego nos definimos eligiendo. Esa libertad da vértigo, pero quita excusas. En una era llena de perfiles y algoritmos, la autenticidad sigue consistiendo en decidir tu propio guion.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/existentialism/",
-      "published_at": "2026-12-15",
-      "tags": [
-        "filosofia",
-        "existencialismo",
-        "libertad",
-        "stanford"
-      ],
-      "image_url": "/api/image/sep-existencialismo-revision-invierno-2026",
-      "image_prompt": "A lone minimalist marble human silhouette standing at the edge of a floating dark obsidian crossroads suspended in starry mist, holding a glowing antique gold compass lantern illuminating multiple diverging stone paths, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué resume el lema existencialista «la existencia precede a la esencia»?",
-        "options": [
-          "Nos definimos mediante nuestras elecciones",
-          "Nacemos con un destino cerrado de antemano"
-        ],
-        "correct_index": 0,
-        "answer": "A diferencia de una herramienta diseñada para un fin previo, el ser humano se construye a través de sus actos libres."
-      },
-      "image": {
-        "url": "/api/image/sep-existencialismo-revision-invierno-2026",
-        "thumb_url": "/api/image/sep-existencialismo-revision-invierno-2026",
-        "alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
       },
       "created_at": "2026-12-20T13:15:51Z"
     }

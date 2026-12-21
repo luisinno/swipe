@@ -3,6 +3,187 @@
   "count": 10,
   "items": [
     {
+      "id": "historia-piedra-rosetta-jeroglificos",
+      "canonical_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "title_hash": "efd24daa80d416091d9a409b949db26d",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto",
+      "summary_beats": [
+        "Durante siglos, los jeroglíficos egipcios fueron un código indescifrable que mantenía muda a una civilización milenaria.",
+        "La Piedra de Rosetta conservó el mismo decreto oficial grabado en tres escrituras: jeroglífica, demótica y griego antiguo.",
+        "Al poder leer el griego y comparar nombres reales repetidos, los estudiosos descifraron el sistema fonético y simbólico.",
+        "Una sola estela trilingüe abrió el acceso directo a tres mil años de historia, ciencia, leyes y literatura egipcia."
+      ],
+      "takeaway": "Quédate con esto: encontrar un punto de referencia compartido puede desbloquear problemas que parecían imposibles durante siglos.",
+      "voice_script": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto. Esta estela conservó un mismo decreto grabado en jeroglíficos, demótico y griego antiguo, ofreciendo la clave comparativa que permitió descifrar miles de años de historia egipcia. Quédate con esto: un punto de referencia compartido puede desbloquear problemas que parecían imposibles.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "published_at": "2026-08-18",
+      "tags": [
+        "egipto",
+        "arqueologia",
+        "escritura",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+      "image_prompt": "Ancient dark granodiorite carved stele tablet illuminated by three subtle distinct bands of warm bronze amber and cyan light in a museum spotlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 28,
+          "label": "Franja jeroglífica",
+          "detail": "Escritura sagrada reservada a templos y monumentos reales."
+        },
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Escritura demótica",
+          "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
+        },
+        {
+          "x": 50,
+          "y": 72,
+          "label": "Griego antiguo",
+          "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántas escrituras distintas contiene la Piedra de Rosetta?",
+        "options": [
+          "Tres: jeroglífica, demótica y griega",
+          "Dos: jeroglífica y latín clásico"
+        ],
+        "correct_index": 0,
+        "answer": "El decreto aparece en tres escrituras distintas, siendo el griego antiguo la clave inicial para descifrarlo."
+      },
+      "image": {
+        "url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "thumb_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 28,
+            "label": "Franja jeroglífica",
+            "detail": "Escritura sagrada reservada a templos y monumentos reales."
+          },
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Escritura demótica",
+            "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
+          },
+          {
+            "x": 50,
+            "y": 72,
+            "label": "Griego antiguo",
+            "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "geografia-cinturon-de-fuego-pacifico",
+      "canonical_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "title_hash": "c29287b2b55485b445c3aec0db272510",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos",
+      "summary_beats": [
+        "El Cinturón de Fuego forma un gigantesco arco en herradura alrededor de la cuenca del océano Pacífico.",
+        "Allí convergen múltiples placas tectónicas que chocan, se deslizan o se hunden bajo la corteza oceánica.",
+        "Esa fricción constante origina la gran mayoría de los terremotos más potentes y volcanes activos del planeta.",
+        "Estudiar sus zonas de subducción permite mejorar sistemas de alerta temprana de tsunamis en costas de todo el Pacífico."
+      ],
+      "takeaway": "Quédate con esto: los mapas de placas tectónicas explican por qué los grandes terremotos y volcanes se agrupan en bordes concretos.",
+      "voice_script": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos de la Tierra. Este arco gigante bordea el océano Pacífico donde chocan y se hunden varias placas tectónicas, generando la mayor actividad sísmica del planeta. Quédate con esto: conocer los bordes tectónicos permite diseñar alertas tempranas que salvan vidas.",
+      "source_name": "NOAA Ocean Exploration",
+      "source_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "published_at": "2026-08-05",
+      "tags": [
+        "volcanes",
+        "terremotos",
+        "pacifico",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+      "image_prompt": "Dark orbital relief view of the Pacific Ocean rim glowing with a delicate turquoise tectonic plate horseshoe and warm amber volcanic hotspots, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 42,
+          "label": "Arco asiático",
+          "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
+        },
+        {
+          "x": 74,
+          "y": 56,
+          "label": "Cordillera andina",
+          "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
+        },
+        {
+          "x": 50,
+          "y": 26,
+          "label": "Trincheras oceánicas",
+          "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer la forma exacta del Cinturón de Fuego",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Más que un círculo cerrado, dibuja una gran herradura tectónica que bordea casi todo el océano Pacífico."
+      },
+      "image": {
+        "url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "thumb_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 42,
+            "label": "Arco asiático",
+            "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
+          },
+          {
+            "x": 74,
+            "y": 56,
+            "label": "Cordillera andina",
+            "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
+          },
+          {
+            "x": 50,
+            "y": 26,
+            "label": "Trincheras oceánicas",
+            "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
       "id": "salud-ritmo-circadiano-reloj-biologico",
       "canonical_url": "https://www.britannica.com/science/circadian-rhythm",
       "title_hash": "59a8b68d47a5517463332cee324db16e",
@@ -538,149 +719,6 @@
             "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
           }
         ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "ciencia-crispr-edicion-genetica-precision",
-      "canonical_url": "https://www.britannica.com/science/CRISPR",
-      "title_hash": "9b81a28a99ca4a0a7372683127e29701",
-      "kind": "evergreen",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "headline": "CRISPR nació como defensa bacteriana y hoy edita el ADN con precisión",
-      "summary_beats": [
-        "CRISPR es una tecnología de edición genética adaptada de un sistema inmunitario natural que usan las bacterias contra virus.",
-        "Emplea un ARN guía que conduce a una enzima como Cas9 hasta una secuencia exacta del ADN para cortarla o corregirla.",
-        "Su rapidez y versatilidad han transformado la biomedicina, desde terapias para enfermedades genéticas hasta cultivos resistentes.",
-        "A la vez, su enorme poder mantiene abierto un debate ético internacional sobre los límites de editar genes humanos."
-      ],
-      "takeaway": "Quédate con esto: grandes revoluciones médicas surgen al estudiar mecanismos sencillos de la naturaleza como las defensas bacterianas.",
-      "voice_script": "CRISPR nació como una defensa natural de las bacterias y hoy permite editar el ADN con precisión molecular. Mediante un ARN guía y enzimas como Cas nueve, localiza secuencias exactas para corregir errores genéticos e impulsar nuevas terapias. Quédate con esto: observar mecanismos simples de la naturaleza ha originado grandes revoluciones médicas.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/CRISPR",
-      "published_at": "2026-05-20",
-      "tags": [
-        "genetica",
-        "crispr",
-        "biomedicina",
-        "ciencia"
-      ],
-      "image_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-      "image_prompt": "Luminous translucent DNA double helix illuminated at one precise glowing emerald molecular editing point with delicate crystalline guide strand, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 44,
-          "label": "ARN guía",
-          "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Enzima Cas9",
-          "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
-        },
-        {
-          "x": 74,
-          "y": 38,
-          "label": "Reparación genética",
-          "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber de qué organismo proviene CRISPR",
-        "options": [],
-        "correct_index": 0,
-        "answer": "CRISPR procede del sistema natural de defensa que usan muchas bacterias para recordar y cortar ADN de virus invasores."
-      },
-      "image": {
-        "url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-        "thumb_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-        "alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 44,
-            "label": "ARN guía",
-            "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Enzima Cas9",
-            "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
-          },
-          {
-            "x": 74,
-            "y": 38,
-            "label": "Reparación genética",
-            "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "historia-ruta-de-la-seda-intercambio",
-      "canonical_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
-      "title_hash": "100528a995aa2e935ecfffe703d886a0",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "headline": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas",
-      "summary_beats": [
-        "Lejos de ser un único camino, la Ruta de la Seda fue una red de unos 6.400 kilómetros de rutas caravaneras entre China y Occidente.",
-        "Por ella circularon seda, especias, lana, oro y vidrio, conectando imperios que apenas se conocían directamente.",
-        "Junto a los comerciantes viajaron conocimientos científicos, técnicas como el papel, religiones y corrientes filosóficas.",
-        "Aquel tejido comercial demostró hace más de dos mil años que el intercambio abierto acelera la innovación cultural."
-      ],
-      "takeaway": "Quédate con esto: las redes que conectan mundos distintos multiplican tanto el intercambio de ideas como el comercio.",
-      "voice_script": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas durante siglos. Esta red de más de seis mil kilómetros unió China con el Mediterráneo transportando seda, especias, inventos, filosofías y religiones. Quédate con esto: las redes que conectan mundos distintos multiplican tanto el comercio como la innovación.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
-      "published_at": "2026-05-14",
-      "tags": [
-        "ruta-de-la-seda",
-        "comercio",
-        "cultura",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-ruta-de-la-seda-intercambio",
-      "image_prompt": "Flowing iridescent silk ribbon curving across stylized dark desert dunes beneath a luminous golden compass constellation, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm terracotta bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Era la Ruta de la Seda una sola carretera continua?",
-        "options": [
-          "No, era una red interconectada de rutas caravaneras",
-          "Sí, una calzada única construida en un solo año"
-        ],
-        "correct_index": 0,
-        "answer": "Comprendía múltiples ramales terrestres y marítimos que enlazaban ciudades oasis entre Asia oriental y el Mediterráneo."
-      },
-      "image": {
-        "url": "/api/image/historia-ruta-de-la-seda-intercambio",
-        "thumb_url": "/api/image/historia-ruta-de-la-seda-intercambio",
-        "alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
         "compare": null
       },
       "created_at": "2026-12-20T13:15:51Z"

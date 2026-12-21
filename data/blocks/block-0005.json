@@ -3,6 +3,149 @@
   "count": 10,
   "items": [
     {
+      "id": "ciencia-crispr-edicion-genetica-precision",
+      "canonical_url": "https://www.britannica.com/science/CRISPR",
+      "title_hash": "9b81a28a99ca4a0a7372683127e29701",
+      "kind": "evergreen",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "CRISPR nació como defensa bacteriana y hoy edita el ADN con precisión",
+      "summary_beats": [
+        "CRISPR es una tecnología de edición genética adaptada de un sistema inmunitario natural que usan las bacterias contra virus.",
+        "Emplea un ARN guía que conduce a una enzima como Cas9 hasta una secuencia exacta del ADN para cortarla o corregirla.",
+        "Su rapidez y versatilidad han transformado la biomedicina, desde terapias para enfermedades genéticas hasta cultivos resistentes.",
+        "A la vez, su enorme poder mantiene abierto un debate ético internacional sobre los límites de editar genes humanos."
+      ],
+      "takeaway": "Quédate con esto: grandes revoluciones médicas surgen al estudiar mecanismos sencillos de la naturaleza como las defensas bacterianas.",
+      "voice_script": "CRISPR nació como una defensa natural de las bacterias y hoy permite editar el ADN con precisión molecular. Mediante un ARN guía y enzimas como Cas nueve, localiza secuencias exactas para corregir errores genéticos e impulsar nuevas terapias. Quédate con esto: observar mecanismos simples de la naturaleza ha originado grandes revoluciones médicas.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/CRISPR",
+      "published_at": "2026-05-20",
+      "tags": [
+        "genetica",
+        "crispr",
+        "biomedicina",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+      "image_prompt": "Luminous translucent DNA double helix illuminated at one precise glowing emerald molecular editing point with delicate crystalline guide strand, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 44,
+          "label": "ARN guía",
+          "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Enzima Cas9",
+          "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
+        },
+        {
+          "x": 74,
+          "y": 38,
+          "label": "Reparación genética",
+          "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber de qué organismo proviene CRISPR",
+        "options": [],
+        "correct_index": 0,
+        "answer": "CRISPR procede del sistema natural de defensa que usan muchas bacterias para recordar y cortar ADN de virus invasores."
+      },
+      "image": {
+        "url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+        "thumb_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+        "alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 44,
+            "label": "ARN guía",
+            "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Enzima Cas9",
+            "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
+          },
+          {
+            "x": 74,
+            "y": 38,
+            "label": "Reparación genética",
+            "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "historia-ruta-de-la-seda-intercambio",
+      "canonical_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
+      "title_hash": "100528a995aa2e935ecfffe703d886a0",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas",
+      "summary_beats": [
+        "Lejos de ser un único camino, la Ruta de la Seda fue una red de unos 6.400 kilómetros de rutas caravaneras entre China y Occidente.",
+        "Por ella circularon seda, especias, lana, oro y vidrio, conectando imperios que apenas se conocían directamente.",
+        "Junto a los comerciantes viajaron conocimientos científicos, técnicas como el papel, religiones y corrientes filosóficas.",
+        "Aquel tejido comercial demostró hace más de dos mil años que el intercambio abierto acelera la innovación cultural."
+      ],
+      "takeaway": "Quédate con esto: las redes que conectan mundos distintos multiplican tanto el intercambio de ideas como el comercio.",
+      "voice_script": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas durante siglos. Esta red de más de seis mil kilómetros unió China con el Mediterráneo transportando seda, especias, inventos, filosofías y religiones. Quédate con esto: las redes que conectan mundos distintos multiplican tanto el comercio como la innovación.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
+      "published_at": "2026-05-14",
+      "tags": [
+        "ruta-de-la-seda",
+        "comercio",
+        "cultura",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-ruta-de-la-seda-intercambio",
+      "image_prompt": "Flowing iridescent silk ribbon curving across stylized dark desert dunes beneath a luminous golden compass constellation, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm terracotta bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Era la Ruta de la Seda una sola carretera continua?",
+        "options": [
+          "No, era una red interconectada de rutas caravaneras",
+          "Sí, una calzada única construida en un solo año"
+        ],
+        "correct_index": 0,
+        "answer": "Comprendía múltiples ramales terrestres y marítimos que enlazaban ciudades oasis entre Asia oriental y el Mediterráneo."
+      },
+      "image": {
+        "url": "/api/image/historia-ruta-de-la-seda-intercambio",
+        "thumb_url": "/api/image/historia-ruta-de-la-seda-intercambio",
+        "alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
       "id": "economia-interes-compuesto-crecimiento-exponencial",
       "canonical_url": "https://www.britannica.com/money/compound-interest",
       "title_hash": "84dda345dbbeb1b51dd4a7f35a4d69b2",
@@ -544,184 +687,6 @@
             "y": 64,
             "label": "Regla del corte",
             "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "britannica-sucesion-fibonacci-proporcion-aurea",
-      "canonical_url": "https://www.britannica.com/science/Fibonacci-number",
-      "title_hash": "3af43d9b4eb30dc76134e9b3662f6ef3",
-      "kind": "evergreen",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
-      "headline": "Fibonacci y el número áureo: por qué los girasoles cuentan",
-      "summary_beats": [
-        "La sucesión de Fibonacci arranca con 1 y 1, y cada nuevo número nace sumando los dos anteriores: 2, 3, 5, 8, 13, 21, 34 y así hasta el infinito.",
-        "Al dividir cualquier término por el anterior, el cociente se acerca cada vez más a la proporción áurea φ, aproximadamente 1,618.",
-        "Esa relación aparece en las espirales de pipas de girasol, escamas de piñas y disposición de hojas porque optimiza el espacio y la luz sin solapamientos.",
-        "No es misticismo, sino eficiencia geométrica: crecer siguiendo ángulos ligados al número áureo evita que los brotes se tapen unos a otros."
-      ],
-      "takeaway": "Quédate con esto: la famosa espiral de Fibonacci aparece en la naturaleza porque es la solución matemática más eficiente para empaquetar semillas y hojas.",
-      "voice_script": "Si cuentas las espirales de un girasol o de una piña casi siempre obtendrás números de Fibonacci: trece en un sentido, veintiuno en el otro, o treinta y cuatro y cincuenta y cinco. En esta serie, cada número es la suma de los dos anteriores y su cociente se acerca a 1,618, el célebre número áureo. ¿Por qué les gusta tanto a las plantas? Nada de magia: es pura geometría eficiente. Ese ángulo irracional permite empaquetar más semillas y captar más luz sin solaparse.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/Fibonacci-number",
-      "published_at": "2024-05-01",
-      "tags": [
-        "matematicas",
-        "fibonacci",
-        "geometria",
-        "naturaleza"
-      ],
-      "image_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-      "image_prompt": "A macro dark editorial sculpture of a metallic obsidian and glowing cyan sunflower seed head displaying immaculate intersecting Fibonacci logarithmic spirals radiating from the center, fine golden geometric arcs hovering delicately above, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Ángulo áureo",
-          "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
-        },
-        {
-          "x": 28,
-          "y": 42,
-          "label": "Espirales opuestas",
-          "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
-        },
-        {
-          "x": 74,
-          "y": 64,
-          "label": "Límite φ ≈ 1,618",
-          "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el origen real del problema de Fibonacci",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Leonardo de Pisa popularizó la serie en 1202 en su «Liber Abaci» usando un acertijo sobre parejas de conejos, aunque matemáticos indios ya la estudiaban siglos antes."
-      },
-      "image": {
-        "url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-        "thumb_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-        "alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 50,
-            "label": "Ángulo áureo",
-            "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
-          },
-          {
-            "x": 28,
-            "y": 42,
-            "label": "Espirales opuestas",
-            "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
-          },
-          {
-            "x": 74,
-            "y": 64,
-            "label": "Límite φ ≈ 1,618",
-            "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "sep-barco-teseo-identidad-en-el-tiempo",
-      "canonical_url": "https://plato.stanford.edu/entries/identity-time",
-      "title_hash": "2ecbd18ea304a51fd95441fa466c5f49",
-      "kind": "evergreen",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "El barco de Teseo: si cambias todas sus piezas, ¿sigue siendo él?",
-      "summary_beats": [
-        "Recogido por Plutarco y analizado en la metafísica contemporánea de la identidad, el barco de Teseo plantea un enigma engañosamente simple.",
-        "Si reemplazamos una por una todas las tablas podridas de un barco histórico hasta que no queda ni una astilla original, ¿sigue siendo el mismo barco?",
-        "Thomas Hobbes complicó el acertijo siglos después: ¿qué pasa si alguien guarda las tablas viejas y arma con ellas un segundo barco idéntico?",
-        "El dilema nos obliga a decidir si nuestra propia identidad depende de la materia física —que también se renueva— o de la continuidad de nuestra forma y memoria."
-      ],
-      "takeaway": "Quédate con esto: el barco de Teseo revela que ser «el mismo» a lo largo del tiempo tiene menos que ver con no cambiar que con mantener una continuidad viva.",
-      "voice_script": "Imagina el legendario barco de Teseo en un museo. Con los años, cada tabla podrida se cambia por una nueva hasta que no queda ni un trozo de la madera original. ¿Sigue siendo el mismo barco? Y peor aún, como añadió Hobbes: si alguien recoge todas las tablas viejas y monta un segundo barco, ¿cuál es el auténtico? Este clásico acertijo filosófico nos toca de cerca: nuestras células y recuerdos también cambian, pero seguimos sintiendo que somos la misma persona.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/identity-time/",
-      "published_at": "2024-04-12",
-      "tags": [
-        "filosofia",
-        "identidad",
-        "metafisica",
-        "paradojas"
-      ],
-      "image_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-      "image_prompt": "A majestic ancient wooden trireme ship floating in dark mirror-calm water, half built from weathered antique dark oak planks and seamlessly transitioning mid-hull into luminous translucent golden glass planks hovering into place, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 54,
-          "label": "Continuidad formal",
-          "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
-        },
-        {
-          "x": 70,
-          "y": 48,
-          "label": "Identidad material",
-          "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
-        },
-        {
-          "x": 50,
-          "y": 32,
-          "label": "Eco humano",
-          "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber qué filósofo añadió el segundo barco al enigma",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Fue Thomas Hobbes en el siglo XVII quien introdujo el escenario del segundo barco reconstruido con las tablas viejas, haciendo el dilema aún más incisivo."
-      },
-      "image": {
-        "url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-        "thumb_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-        "alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 54,
-            "label": "Continuidad formal",
-            "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
-          },
-          {
-            "x": 70,
-            "y": 48,
-            "label": "Identidad material",
-            "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
-          },
-          {
-            "x": 50,
-            "y": 32,
-            "label": "Eco humano",
-            "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
           }
         ],
         "compare": null

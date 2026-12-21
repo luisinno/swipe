@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20T13:15:51Z",
+  "updated_at": "2026-12-21T15:51:18Z",
   "item_count": 30,
   "items": [
     {
@@ -157,6 +157,82 @@
         "compare": null
       },
       "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
+      "title_hash": "5e7f080080fe638ce81ebd57ee5b779e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google repasa sus avances de investigación para la era agéntica",
+      "summary_beats": [
+        "Google publica su repaso de investigación correspondiente al año 2026.",
+        "El informe destaca avances tecnológicos enfocados en la denominada era agéntica.",
+        "Se incluyen visuales de proyectos como robots en cocinas y los modelos Gemini Neon y Gemma 4."
+      ],
+      "takeaway": "Quédate con esto: Google afianza su liderazgo en la era agéntica con nuevos avances de investigación y modelos tecnológicos.",
+      "voice_script": "Google ha publicado su repaso de investigación para la era agéntica en 2026. El informe destaca importantes avances tecnológicos, incluyendo innovaciones en robótica y los modelos Gemini Neon y Gemma 4.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
+      "published_at": "2026-12-18",
+      "tags": [
+        "google",
+        "ia",
+        "tecnologia",
+        "investigacion"
+      ],
+      "image_url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+      "image_prompt": "Collage of research visuals including a robot in a kitchen and tech tiles, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Collage de investigación con un robot en la cocina y elementos tecnológicos.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Robótica",
+          "detail": "Visual de un robot en entornos cotidianos como la cocina."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Gemini Neon y Gemma 4",
+          "detail": "Nuevos elementos visuales para los modelos de la compañía."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué era define el enfoque de investigación de Google para 2026?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La investigación se centra en la llamada era agéntica."
+      },
+      "image": {
+        "url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+        "thumb_url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
+        "alt": "Collage de investigación con un robot en la cocina y elementos tecnológicos.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Robótica",
+            "detail": "Visual de un robot en entornos cotidianos como la cocina."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Gemini Neon y Gemma 4",
+            "detail": "Nuevos elementos visuales para los modelos de la compañía."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T15:48:59Z"
     },
     {
       "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
@@ -466,6 +542,82 @@
         "compare": null
       },
       "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "title_hash": "ae38798fe0d77d70812e50ad03930cd5",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google presenta EmbeddingGemma para Biomedicine",
+      "summary_beats": [
+        "Google ha anunciado el lanzamiento de EmbeddingGemma for Biomedicine.",
+        "La iniciativa busca impulsar soluciones tecnológicas en el ámbito de la salud.",
+        "Forma parte de los avances recientes compartidos en el blog oficial de IA."
+      ],
+      "takeaway": "Quédate con esto: EmbeddingGemma for Biomedicine es la nueva apuesta de Google centrada en el sector biomédico.",
+      "voice_script": "Google ha presentado EmbeddingGemma for Biomedicine, una nueva herramienta enfocada en el sector biomédico anunciada en su blog oficial de inteligencia artificial. Esta tecnología busca aportar soluciones innovadoras al ámbito de la salud y la tecnología.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "published_at": "2026-12-17",
+      "tags": [
+        "google",
+        "biomedicina",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Google Blog",
+          "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Biomedicina",
+          "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuál es el enfoque principal de este nuevo lanzamiento?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Está centrado en la biomedicina y la tecnología de Google."
+      },
+      "image": {
+        "url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "thumb_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Google Blog",
+            "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Biomedicina",
+            "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T15:49:30Z"
     },
     {
       "id": "scott-young-aprender-rapido-se-siente-lento",
@@ -1837,187 +1989,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "historia-piedra-rosetta-jeroglificos",
-      "canonical_url": "https://www.britannica.com/topic/Rosetta-Stone",
-      "title_hash": "efd24daa80d416091d9a409b949db26d",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "headline": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto",
-      "summary_beats": [
-        "Durante siglos, los jeroglíficos egipcios fueron un código indescifrable que mantenía muda a una civilización milenaria.",
-        "La Piedra de Rosetta conservó el mismo decreto oficial grabado en tres escrituras: jeroglífica, demótica y griego antiguo.",
-        "Al poder leer el griego y comparar nombres reales repetidos, los estudiosos descifraron el sistema fonético y simbólico.",
-        "Una sola estela trilingüe abrió el acceso directo a tres mil años de historia, ciencia, leyes y literatura egipcia."
-      ],
-      "takeaway": "Quédate con esto: encontrar un punto de referencia compartido puede desbloquear problemas que parecían imposibles durante siglos.",
-      "voice_script": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto. Esta estela conservó un mismo decreto grabado en jeroglíficos, demótico y griego antiguo, ofreciendo la clave comparativa que permitió descifrar miles de años de historia egipcia. Quédate con esto: un punto de referencia compartido puede desbloquear problemas que parecían imposibles.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Rosetta-Stone",
-      "published_at": "2026-08-18",
-      "tags": [
-        "egipto",
-        "arqueologia",
-        "escritura",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-piedra-rosetta-jeroglificos",
-      "image_prompt": "Ancient dark granodiorite carved stele tablet illuminated by three subtle distinct bands of warm bronze amber and cyan light in a museum spotlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 28,
-          "label": "Franja jeroglífica",
-          "detail": "Escritura sagrada reservada a templos y monumentos reales."
-        },
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Escritura demótica",
-          "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
-        },
-        {
-          "x": 50,
-          "y": 72,
-          "label": "Griego antiguo",
-          "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántas escrituras distintas contiene la Piedra de Rosetta?",
-        "options": [
-          "Tres: jeroglífica, demótica y griega",
-          "Dos: jeroglífica y latín clásico"
-        ],
-        "correct_index": 0,
-        "answer": "El decreto aparece en tres escrituras distintas, siendo el griego antiguo la clave inicial para descifrarlo."
-      },
-      "image": {
-        "url": "/api/image/historia-piedra-rosetta-jeroglificos",
-        "thumb_url": "/api/image/historia-piedra-rosetta-jeroglificos",
-        "alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 28,
-            "label": "Franja jeroglífica",
-            "detail": "Escritura sagrada reservada a templos y monumentos reales."
-          },
-          {
-            "x": 50,
-            "y": 50,
-            "label": "Escritura demótica",
-            "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
-          },
-          {
-            "x": 50,
-            "y": 72,
-            "label": "Griego antiguo",
-            "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "geografia-cinturon-de-fuego-pacifico",
-      "canonical_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
-      "title_hash": "c29287b2b55485b445c3aec0db272510",
-      "kind": "evergreen",
-      "category": "geografia",
-      "category_label": "Geografía",
-      "headline": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos",
-      "summary_beats": [
-        "El Cinturón de Fuego forma un gigantesco arco en herradura alrededor de la cuenca del océano Pacífico.",
-        "Allí convergen múltiples placas tectónicas que chocan, se deslizan o se hunden bajo la corteza oceánica.",
-        "Esa fricción constante origina la gran mayoría de los terremotos más potentes y volcanes activos del planeta.",
-        "Estudiar sus zonas de subducción permite mejorar sistemas de alerta temprana de tsunamis en costas de todo el Pacífico."
-      ],
-      "takeaway": "Quédate con esto: los mapas de placas tectónicas explican por qué los grandes terremotos y volcanes se agrupan en bordes concretos.",
-      "voice_script": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos de la Tierra. Este arco gigante bordea el océano Pacífico donde chocan y se hunden varias placas tectónicas, generando la mayor actividad sísmica del planeta. Quédate con esto: conocer los bordes tectónicos permite diseñar alertas tempranas que salvan vidas.",
-      "source_name": "NOAA Ocean Exploration",
-      "source_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
-      "published_at": "2026-08-05",
-      "tags": [
-        "volcanes",
-        "terremotos",
-        "pacifico",
-        "geografia"
-      ],
-      "image_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
-      "image_prompt": "Dark orbital relief view of the Pacific Ocean rim glowing with a delicate turquoise tectonic plate horseshoe and warm amber volcanic hotspots, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 42,
-          "label": "Arco asiático",
-          "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
-        },
-        {
-          "x": 74,
-          "y": 56,
-          "label": "Cordillera andina",
-          "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
-        },
-        {
-          "x": 50,
-          "y": 26,
-          "label": "Trincheras oceánicas",
-          "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer la forma exacta del Cinturón de Fuego",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Más que un círculo cerrado, dibuja una gran herradura tectónica que bordea casi todo el océano Pacífico."
-      },
-      "image": {
-        "url": "/api/image/geografia-cinturon-de-fuego-pacifico",
-        "thumb_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
-        "alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 42,
-            "label": "Arco asiático",
-            "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
-          },
-          {
-            "x": 74,
-            "y": 56,
-            "label": "Cordillera andina",
-            "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
-          },
-          {
-            "x": 50,
-            "y": 26,
-            "label": "Trincheras oceánicas",
-            "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-20T13:15:51Z"

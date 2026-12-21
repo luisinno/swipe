@@ -3,6 +3,184 @@
   "count": 10,
   "items": [
     {
+      "id": "britannica-sucesion-fibonacci-proporcion-aurea",
+      "canonical_url": "https://www.britannica.com/science/Fibonacci-number",
+      "title_hash": "3af43d9b4eb30dc76134e9b3662f6ef3",
+      "kind": "evergreen",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "Fibonacci y el número áureo: por qué los girasoles cuentan",
+      "summary_beats": [
+        "La sucesión de Fibonacci arranca con 1 y 1, y cada nuevo número nace sumando los dos anteriores: 2, 3, 5, 8, 13, 21, 34 y así hasta el infinito.",
+        "Al dividir cualquier término por el anterior, el cociente se acerca cada vez más a la proporción áurea φ, aproximadamente 1,618.",
+        "Esa relación aparece en las espirales de pipas de girasol, escamas de piñas y disposición de hojas porque optimiza el espacio y la luz sin solapamientos.",
+        "No es misticismo, sino eficiencia geométrica: crecer siguiendo ángulos ligados al número áureo evita que los brotes se tapen unos a otros."
+      ],
+      "takeaway": "Quédate con esto: la famosa espiral de Fibonacci aparece en la naturaleza porque es la solución matemática más eficiente para empaquetar semillas y hojas.",
+      "voice_script": "Si cuentas las espirales de un girasol o de una piña casi siempre obtendrás números de Fibonacci: trece en un sentido, veintiuno en el otro, o treinta y cuatro y cincuenta y cinco. En esta serie, cada número es la suma de los dos anteriores y su cociente se acerca a 1,618, el célebre número áureo. ¿Por qué les gusta tanto a las plantas? Nada de magia: es pura geometría eficiente. Ese ángulo irracional permite empaquetar más semillas y captar más luz sin solaparse.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/Fibonacci-number",
+      "published_at": "2024-05-01",
+      "tags": [
+        "matematicas",
+        "fibonacci",
+        "geometria",
+        "naturaleza"
+      ],
+      "image_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
+      "image_prompt": "A macro dark editorial sculpture of a metallic obsidian and glowing cyan sunflower seed head displaying immaculate intersecting Fibonacci logarithmic spirals radiating from the center, fine golden geometric arcs hovering delicately above, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Ángulo áureo",
+          "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
+        },
+        {
+          "x": 28,
+          "y": 42,
+          "label": "Espirales opuestas",
+          "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
+        },
+        {
+          "x": 74,
+          "y": 64,
+          "label": "Límite φ ≈ 1,618",
+          "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer el origen real del problema de Fibonacci",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Leonardo de Pisa popularizó la serie en 1202 en su «Liber Abaci» usando un acertijo sobre parejas de conejos, aunque matemáticos indios ya la estudiaban siglos antes."
+      },
+      "image": {
+        "url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
+        "thumb_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
+        "alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Ángulo áureo",
+            "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
+          },
+          {
+            "x": 28,
+            "y": 42,
+            "label": "Espirales opuestas",
+            "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
+          },
+          {
+            "x": 74,
+            "y": 64,
+            "label": "Límite φ ≈ 1,618",
+            "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "sep-barco-teseo-identidad-en-el-tiempo",
+      "canonical_url": "https://plato.stanford.edu/entries/identity-time",
+      "title_hash": "2ecbd18ea304a51fd95441fa466c5f49",
+      "kind": "evergreen",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "El barco de Teseo: si cambias todas sus piezas, ¿sigue siendo él?",
+      "summary_beats": [
+        "Recogido por Plutarco y analizado en la metafísica contemporánea de la identidad, el barco de Teseo plantea un enigma engañosamente simple.",
+        "Si reemplazamos una por una todas las tablas podridas de un barco histórico hasta que no queda ni una astilla original, ¿sigue siendo el mismo barco?",
+        "Thomas Hobbes complicó el acertijo siglos después: ¿qué pasa si alguien guarda las tablas viejas y arma con ellas un segundo barco idéntico?",
+        "El dilema nos obliga a decidir si nuestra propia identidad depende de la materia física —que también se renueva— o de la continuidad de nuestra forma y memoria."
+      ],
+      "takeaway": "Quédate con esto: el barco de Teseo revela que ser «el mismo» a lo largo del tiempo tiene menos que ver con no cambiar que con mantener una continuidad viva.",
+      "voice_script": "Imagina el legendario barco de Teseo en un museo. Con los años, cada tabla podrida se cambia por una nueva hasta que no queda ni un trozo de la madera original. ¿Sigue siendo el mismo barco? Y peor aún, como añadió Hobbes: si alguien recoge todas las tablas viejas y monta un segundo barco, ¿cuál es el auténtico? Este clásico acertijo filosófico nos toca de cerca: nuestras células y recuerdos también cambian, pero seguimos sintiendo que somos la misma persona.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/identity-time/",
+      "published_at": "2024-04-12",
+      "tags": [
+        "filosofia",
+        "identidad",
+        "metafisica",
+        "paradojas"
+      ],
+      "image_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
+      "image_prompt": "A majestic ancient wooden trireme ship floating in dark mirror-calm water, half built from weathered antique dark oak planks and seamlessly transitioning mid-hull into luminous translucent golden glass planks hovering into place, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 54,
+          "label": "Continuidad formal",
+          "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
+        },
+        {
+          "x": 70,
+          "y": 48,
+          "label": "Identidad material",
+          "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
+        },
+        {
+          "x": 50,
+          "y": 32,
+          "label": "Eco humano",
+          "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber qué filósofo añadió el segundo barco al enigma",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Fue Thomas Hobbes en el siglo XVII quien introdujo el escenario del segundo barco reconstruido con las tablas viejas, haciendo el dilema aún más incisivo."
+      },
+      "image": {
+        "url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
+        "thumb_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
+        "alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 54,
+            "label": "Continuidad formal",
+            "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
+          },
+          {
+            "x": 70,
+            "y": 48,
+            "label": "Identidad material",
+            "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
+          },
+          {
+            "x": 50,
+            "y": 32,
+            "label": "Eco humano",
+            "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
       "id": "britannica-arte-foley-sonido-cine",
       "canonical_url": "https://www.britannica.com/technology/foley-technique",
       "title_hash": "7ee0f778d41bbe61f222d0ce060b2f1b",
@@ -524,149 +702,6 @@
             "detail": "Un pequeño dial marcaba el ciclo de cuatro años de los grandes juegos panhelénicos."
           }
         ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "quanta-teorema-incompletitud-godel",
-      "canonical_url": "https://www.quantamagazine.org/how-godels-proof-works-20200714",
-      "title_hash": "b0ed765a94111922d21b343a57296539",
-      "kind": "evergreen",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
-      "headline": "El teorema de Gödel: siempre habrá verdades imposibles de probar",
-      "summary_beats": [
-        "En 1931, el lógico austriaco Kurt Gödel derribó el sueño de crear un sistema matemático cerrado capaz de demostrar cualquier afirmación verdadera.",
-        "Su truco genial fue asignar un número único a cada símbolo y regla lógica, permitiendo que las matemáticas hablaran sobre sí mismas mediante aritmética.",
-        "Así construyó una frase matemática equivalente a «esta afirmación no puede demostrarse»: si fuera falsa sería demostrable, creando contradicción; luego debe ser verdadera e indemostrable.",
-        "Sus teoremas de incompletitud fijaron un límite permanente tanto para la lógica pura como para lo que cualquier algoritmo podrá probar por sí solo."
-      ],
-      "takeaway": "Quédate con esto: en matemáticas, la verdad siempre es más grande que lo demostrable; ningún sistema formal consistente logra abarcarlo todo.",
-      "voice_script": "En 1931, un joven lógico de veinticinco años dinamitó el sueño de unas matemáticas perfectas y cerradas. Kurt Gödel tradujo las reglas de la lógica a números y construyó una ecuación que dice: «Esta afirmación no puede demostrarse». Si el sistema lograra demostrarla, se contradiría; así que la afirmación es verdadera, pero imposible de probar dentro de sus propias reglas. Gödel demostró para siempre que la verdad matemática siempre desborda a cualquier conjunto de axiomas.",
-      "source_name": "Quanta Magazine",
-      "source_url": "https://www.quantamagazine.org/how-godels-proof-works-20200714/",
-      "published_at": "2020-07-14",
-      "tags": [
-        "matematicas",
-        "logica",
-        "godel",
-        "teoremas"
-      ],
-      "image_url": "/api/image/quanta-teorema-incompletitud-godel",
-      "image_prompt": "An impossible Escher-like translucent glass Penrose staircase folding endlessly into itself in dark space, illuminated by sharp cobalt and electric cyan laser edges, subtle glowing geometric mirror loop at center, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escalera geométrica imposible de cristal translúcido en bucle infinito con luz cian",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 38,
-          "label": "Numeración de Gödel",
-          "detail": "Cada fórmula lógica se codifica como un entero único para analizar pruebas con aritmética."
-        },
-        {
-          "x": 66,
-          "y": 46,
-          "label": "Autorreferencia",
-          "detail": "El sistema genera una frase que afirma su propia indemostrabilidad sin caer en trucos verbales."
-        },
-        {
-          "x": 50,
-          "y": 74,
-          "label": "Segundo teorema",
-          "detail": "Ningún sistema consistente lo bastante rico puede demostrar su propia consistencia."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué demostró Kurt Gödel en 1931 sobre la aritmética formal?",
-        "options": [
-          "Que toda verdad es demostrable",
-          "Que existen verdades indemostrables en el sistema"
-        ],
-        "correct_index": 1,
-        "answer": "Su primer teorema de incompletitud probó que todo sistema consistente capaz de hacer aritmética deja verdades fuera de alcance."
-      },
-      "image": {
-        "url": "/api/image/quanta-teorema-incompletitud-godel",
-        "thumb_url": "/api/image/quanta-teorema-incompletitud-godel",
-        "alt": "Escalera geométrica imposible de cristal translúcido en bucle infinito con luz cian",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 38,
-            "label": "Numeración de Gödel",
-            "detail": "Cada fórmula lógica se codifica como un entero único para analizar pruebas con aritmética."
-          },
-          {
-            "x": 66,
-            "y": 46,
-            "label": "Autorreferencia",
-            "detail": "El sistema genera una frase que afirma su propia indemostrabilidad sin caer en trucos verbales."
-          },
-          {
-            "x": 50,
-            "y": 74,
-            "label": "Segundo teorema",
-            "detail": "Ningún sistema consistente lo bastante rico puede demostrar su propia consistencia."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "ness-labs-efecto-generacion-memoria-activa",
-      "canonical_url": "https://nesslabs.com/generation-effect-3",
-      "title_hash": "7a20451e25de3bcbc72c8fe474179398",
-      "kind": "evergreen",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "El efecto generación: explicar un tema fija más memoria que leer",
-      "summary_beats": [
-        "Documentado desde 1978 y divulgado por Ness Labs, el efecto generación demuestra que recordamos mucho mejor aquello que producimos activamente que lo que solo leemos.",
-        "Cuando subrayas o copias literal, el cerebro opera en piloto automático; cuando reformulas una idea con tus palabras, debe enlazarla con lo que ya sabes.",
-        "Pasar de «tomar apuntes» a «crear apuntes» —escribir resúmenes de memoria, inventar ejemplos o explicar un concepto en voz alta— multiplica la comprensión.",
-        "Además, intentar explicar algo sin mirar delata al instante los huecos reales que una lectura pasiva ocultaba."
-      ],
-      "takeaway": "Quédate con esto: cierra la página y reconstruye la idea con tus propias palabras; producir conocimiento siempre vence a consumirlo en pasivo.",
-      "voice_script": "Si quieres recordar de verdad lo que lees, suelta el subrayador. Desde 1978 la psicología cognitiva conoce el efecto generación: el cerebro retiene muchísimo más cuando genera una versión propia de la información que cuando la lee de forma pasiva. Como resume Ness Labs, la clave está en pasar de copiar apuntes a construirlos. Cerrar el libro y resumir tres ideas con tus palabras o explicarlas en voz alta destapa tus lagunas y fija el recuerdo.",
-      "source_name": "Ness Labs",
-      "source_url": "https://nesslabs.com/generation-effect-3",
-      "published_at": "2019-08-09",
-      "tags": [
-        "estudios",
-        "memoria",
-        "apuntes",
-        "generacion"
-      ],
-      "image_url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
-      "image_prompt": "A glowing minimalist glass fountain pen drawing radiant saffron gold and electric cyan constellations directly into mid-air above an open dark slate notebook, abstract luminous nodes connecting into structured mental maps, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Pluma luminosa trazando mapas mentales de luz dorada sobre un cuaderno abierto",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el experimento original de 1978",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Slamecka y Graf comprobaron que las personas recordaban significativamente más palabras cuando debían completar una pista (p. ej. rápido - l_nt_) que cuando las leían ya escritas."
-      },
-      "image": {
-        "url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
-        "thumb_url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
-        "alt": "Pluma luminosa trazando mapas mentales de luz dorada sobre un cuaderno abierto",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
         "compare": null
       },
       "created_at": "2026-12-20T13:15:51Z"
