@@ -2,6 +2,8 @@
    Swipe v3 — Shared Utilities, 16 Categories & Safe Sanitization Helpers
    ========================================================================== */
 
+import { validateStory } from './story/storySchema.js';
+
 export const CATEGORIES = [
   {
     slug: 'ia',
@@ -482,6 +484,7 @@ export function normalizeFeedItem(raw) {
     image_status: normalizedImage?.status || 'pending',
     image: normalizedImage,
     reveal: normalizeRevealMetadata(raw.reveal),
+    story: validateStory(raw.story),
     isNew: Boolean(raw.is_new || raw.isNew),
     whyShown: typeof raw.reason === 'string' && raw.reason.trim() ? raw.reason.trim() : '',
     created_at: typeof raw.created_at === 'string' ? raw.created_at : ''

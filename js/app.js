@@ -451,14 +451,20 @@ function createRailAction({ action, label, iconHtml, pressed, extraClass }) {
 function buildSwipeCard(item, index) {
   const interaction = state.interactions[item.id] || {};
   const validSourceUrl = safeUrl(item.source_url) || '#';
-  const totalSegments = (item.summary_beats?.length || 1) + 1;
+  const hasStory = Boolean(item.story);
+  const totalSegments = hasStory
+    ? item.story.beats.length
+    : (item.summary_beats?.length || 1) + 1;
 
   const article = document.createElement('article');
-  article.className = `swipe-card cat-${item.category}`;
+  article.className = `swipe-card cat-${item.category}${hasStory ? ' has-story-3d' : ''}`;
   article.dataset.category = item.category;
   article.dataset.kind = item.kind || 'news';
   article.dataset.itemId = item.id;
   article.dataset.index = String(index);
+  if (hasStory) {
+    article.dataset.storyTemplate = item.story.template;
+  }
 
   // 1. Warm fallback animated backdrop (shows if image fails or is loading)
   const backdrop = document.createElement('div');
@@ -479,6 +485,28 @@ function buildSwipeCard(item, index) {
   });
   if (!mediaEl) {
     article.classList.add('card--no-media');
+  }
+
+  // 2b. Optional Swipe 3D WebGL stage + subtle edge beat-skip zones (mounted only when active)
+  let storyStage = null;
+  let edgePrev = null;
+  let edgeNext = null;
+  if (hasStory) {
+    storyStage = document.createElement('div');
+    storyStage.className = 'story-3d-stage';
+    storyStage.hidden = true;
+
+    edgePrev = document.createElement('button');
+    edgePrev.type = 'button';
+    edgePrev.className = 'story-edge-nav story-edge-nav--prev';
+    edgePrev.dataset.beatNav = 'prev';
+    edgePrev.setAttribute('aria-label', 'Escena anterior');
+
+    edgeNext = document.createElement('button');
+    edgeNext.type = 'button';
+    edgeNext.className = 'story-edge-nav story-edge-nav--next';
+    edgeNext.dataset.beatNav = 'next';
+    edgeNext.setAttribute('aria-label', 'Siguiente escena');
   }
 
   // 3. Reels contrast scrims (top & bottom)
@@ -514,6 +542,14 @@ function buildSwipeCard(item, index) {
     item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
   meta.appendChild(catPill);
 
+  if (hasStory) {
+    const badge3d = document.createElement('span');
+    badge3d.className = 'story-3d-badge';
+    badge3d.textContent = '3D';
+    badge3d.setAttribute('aria-label', 'Historia interactiva 3D');
+    meta.appendChild(badge3d);
+  }
+
   if (item.isNew) {
     const newBadge = document.createElement('span');
     newBadge.className = 'new-badge';
@@ -546,30 +582,47 @@ function buildSwipeCard(item, index) {
 
   const beatCounter = document.createElement('span');
   beatCounter.className = 'card-beat-counter';
-  beatCounter.textContent = `Dato 1 de ${totalSegments - 1}`;
+  beatCounter.textContent = hasStory
+    ? `Inicio · 1/${totalSegments}`
+    : `Dato 1 de ${totalSegments - 1}`;
 
   const prevBeatBtn = document.createElement('button');
   prevBeatBtn.type = 'button';
   prevBeatBtn.className = 'beat-step-btn';
   prevBeatBtn.dataset.beatNav = 'prev';
-  prevBeatBtn.setAttribute('aria-label', 'Dato anterior');
+  prevBeatBtn.setAttribute('aria-label', hasStory ? 'Escena anterior' : 'Dato anterior');
   prevBeatBtn.textContent = '‹';
 
   const nextBeatBtn = document.createElement('button');
   nextBeatBtn.type = 'button';
   nextBeatBtn.className = 'beat-step-btn';
   nextBeatBtn.dataset.beatNav = 'next';
-  nextBeatBtn.setAttribute('aria-label', 'Siguiente dato');
+  nextBeatBtn.setAttribute('aria-label', hasStory ? 'Siguiente escena' : 'Siguiente dato');
   nextBeatBtn.textContent = '›';
 
-  beatToolbar.append(beatCounter, prevBeatBtn, nextBeatBtn);
+  const storyReplayInline = document.createElement('button');
+  storyReplayInline.type = 'button';
+  storyReplayInline.className = 'card-story-replay-inline';
+  storyReplayInline.dataset.action = 'replay';
+  storyReplayInline.hidden = !hasStory;
+  storyReplayInline.setAttribute('aria-label', 'Repetir historia 3D desde el inicio');
+  const srIcon = document.createElement('span');
+  srIcon.innerHTML = ICONS.replay;
+  srIcon.setAttribute('aria-hidden', 'true');
+  const srLabel = document.createElement('span');
+  srLabel.textContent = 'Repetir';
+  storyReplayInline.append(srIcon, srLabel);
+
+  beatToolbar.append(beatCounter, prevBeatBtn, nextBeatBtn, storyReplayInline);
 
   const beatStage = document.createElement('div');
   beatStage.className = 'card-beat-stage';
 
   const beatText = document.createElement('p');
   beatText.className = 'card-beat-text';
-  beatText.textContent = item.summary_beats[0] || '';
+  beatText.textContent = hasStory
+    ? item.story.beats[0]?.subtitle || item.summary_beats[0] || ''
+    : item.summary_beats[0] || '';
   beatStage.appendChild(beatText);
 
   const takeawayBox = document.createElement('div');
@@ -707,9 +760,11 @@ function buildSwipeCard(item, index) {
     segBtn.dataset.step = String(s);
     segBtn.setAttribute(
       'aria-label',
-      s === totalSegments - 1
-        ? 'Ir a Quédate con esto'
-        : `Ir al dato ${s + 1} de ${totalSegments - 1}`
+      hasStory
+        ? `Ir a la escena ${s + 1} de ${totalSegments}`
+        : s === totalSegments - 1
+          ? 'Ir a Quédate con esto'
+          : `Ir al dato ${s + 1} de ${totalSegments - 1}`
     );
 
     const track = document.createElement('span');
@@ -723,9 +778,10 @@ function buildSwipeCard(item, index) {
 
   article.append(backdrop);
   if (mediaEl) article.append(mediaEl);
+  if (storyStage) article.append(storyStage);
+  article.append(scrimTop, scrimBottom);
+  if (edgePrev && edgeNext) article.append(edgePrev, edgeNext);
   article.append(
-    scrimTop,
-    scrimBottom,
     pausedBadge,
     tapFeedback,
     content,
@@ -1473,14 +1529,22 @@ function bindFeedInteractions() {
         } else {
           showToast('Esta tarjeta no tiene ilustración ampliable');
         }
-      } else if (action === 'replay') videoPlayer.goToStep(0);
+      } else if (action === 'replay') {
+        const inlineBtn = cardEl.querySelector('.card-story-replay-inline');
+        if (inlineBtn) inlineBtn.classList.remove('is-highlighted');
+        videoPlayer.goToStep(0);
+      }
       return;
     }
 
-    // 4. Ignore clicks inside interactive media, reveal pill or external links
+    // 4. Ignore clicks inside interactive media, 3D chips/popovers, reveal pill or external links
     if (
+      videoPlayer.shouldIgnoreCardClick() ||
       event.target.closest('a') ||
       event.target.closest('.card-reveal') ||
+      event.target.closest('.story-3d-chip') ||
+      event.target.closest('.story-detail-pill') ||
+      event.target.closest('.story-3d-hint') ||
       event.target.closest('.media-hotspot') ||
       event.target.closest('.media-hotspot-card') ||
       event.target.closest('.compare-slider') ||
@@ -1630,6 +1694,13 @@ function renderSearchResults() {
     catPill.textContent =
       item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
     meta.appendChild(catPill);
+
+    if (item.story) {
+      const b3d = document.createElement('span');
+      b3d.className = 'story-3d-badge story-3d-badge--light';
+      b3d.textContent = '3D';
+      meta.appendChild(b3d);
+    }
 
     if (item.isNew) {
       const nb = document.createElement('span');

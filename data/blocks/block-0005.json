@@ -49,6 +49,7 @@
         "correct_index": 0,
         "answer": "Al reinvertir los intereses generados en cada periodo, la base crece y acelera el rendimiento futuro."
       },
+      "story": null,
       "image": {
         "url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
         "thumb_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
@@ -64,7 +65,7 @@
           "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "geografia-rio-amazonas-cuenca-planeta",
@@ -105,6 +106,7 @@
         "correct_index": 0,
         "answer": "La cuenca hidrográfica del Amazonas supera los 7 millones de kilómetros cuadrados (unos 2,7 millones de millas cuadradas)."
       },
+      "story": null,
       "image": {
         "url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
         "thumb_url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
@@ -115,7 +117,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "psicologia-disonancia-cognitiva-conflicto-mental",
@@ -156,6 +158,7 @@
         "correct_index": 0,
         "answer": "El psicólogo social Leon Festinger formuló la teoría de la disonancia cognitiva en la década de 1950."
       },
+      "story": null,
       "image": {
         "url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
         "thumb_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
@@ -166,7 +169,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "historia-biblioteca-alejandria-saber",
@@ -207,6 +210,7 @@
         "correct_index": 0,
         "answer": "La biblioteca formaba parte del Museion, el gran instituto real dedicado a las musas y a la investigación en Alejandría."
       },
+      "story": null,
       "image": {
         "url": "/api/image/historia-biblioteca-alejandria-saber",
         "thumb_url": "/api/image/historia-biblioteca-alejandria-saber",
@@ -217,7 +221,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "economia-inflacion-como-erosiona-poder-adquisitivo",
@@ -277,6 +281,7 @@
         "correct_index": 0,
         "answer": "Los economistas distinguen entre inflación de demanda (demand-pull) e inflación de costes (cost-push)."
       },
+      "story": null,
       "image": {
         "url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
         "thumb_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
@@ -306,7 +311,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "cal-newport-crisis-atencion-original-steno",
@@ -366,6 +371,7 @@
         "correct_index": 0,
         "answer": "Gracias a su disciplina de estudio, Steno sentó las bases de la estratigrafía moderna al explicar cómo se forman y superponen las capas geológicas."
       },
+      "story": null,
       "image": {
         "url": "/api/image/cal-newport-crisis-atencion-original-steno",
         "thumb_url": "/api/image/cal-newport-crisis-atencion-original-steno",
@@ -395,7 +401,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "salud-caminar-3000-5000-pasos-alzheimer",
@@ -441,6 +447,7 @@
         "correct_index": 0,
         "answer": "El Harvard Aging Brain Study siguió a 296 adultos mayores durante una mediana cercana a los nueve años."
       },
+      "story": null,
       "image": {
         "url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
         "thumb_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
@@ -456,7 +463,7 @@
           "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "britannica-efecto-kuleshov-montaje-cine",
@@ -519,6 +526,7 @@
         "correct_index": 1,
         "answer": "Solo una: Kuleshov reutilizó exactamente el mismo metraje neutro y dejó que la mente del espectador inventara el resto."
       },
+      "story": null,
       "image": {
         "url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
         "thumb_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
@@ -548,7 +556,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "britannica-sucesion-fibonacci-proporcion-aurea",
@@ -608,6 +616,7 @@
         "correct_index": 0,
         "answer": "Leonardo de Pisa popularizó la serie en 1202 en su «Liber Abaci» usando un acertijo sobre parejas de conejos, aunque matemáticos indios ya la estudiaban siglos antes."
       },
+      "story": null,
       "image": {
         "url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
         "thumb_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
@@ -637,7 +646,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "sep-barco-teseo-identidad-en-el-tiempo",
@@ -697,6 +706,7 @@
         "correct_index": 0,
         "answer": "Fue Thomas Hobbes en el siglo XVII quien introdujo el escenario del segundo barco reconstruido con las tablas viejas, haciendo el dilema aún más incisivo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
         "thumb_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
@@ -726,7 +736,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     }
   ]
 }

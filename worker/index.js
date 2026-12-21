@@ -102,6 +102,7 @@ const D1_INIT_STATEMENTS = [
     hotspots TEXT DEFAULT '[]',
     compare_data TEXT,
     reveal_data TEXT,
+    story_data TEXT,
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles (published_at DESC, created_at DESC)`,
@@ -407,6 +408,7 @@ function normalizeArticleRecord(raw) {
   const hotspots = Array.isArray(rawHotspots) ? rawHotspots : [];
   const compare = safeJsonParse(raw.compare_data ?? raw.compare, null);
   const reveal = safeJsonParse(raw.reveal_data ?? raw.reveal, null);
+  const story = safeJsonParse(raw.story_data ?? raw.story, null);
 
   let interactionType = String(raw.interaction_type || raw.image?.interaction_type || "parallax").toLowerCase();
   if (!["hotspots", "compare", "parallax"].includes(interactionType)) interactionType = "parallax";
@@ -450,6 +452,7 @@ function normalizeArticleRecord(raw) {
     hotspots: interactionType === "hotspots" ? hotspots : [],
     compare: interactionType === "compare" ? compare : null,
     reveal: reveal && typeof reveal === "object" ? reveal : null,
+    story: story && typeof story === "object" ? story : null,
     image: {
       url: imageUrl,
       thumb_url: imageUrl,
@@ -552,8 +555,8 @@ async function insertArticleIntoD1(db, item) {
         headline, summary_beats, takeaway, voice_script,
         source_name, source_url, published_at, tags,
         image_url, image_prompt, image_alt, image_status,
-        interaction_type, hotspots, compare_data, reveal_data, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        interaction_type, hotspots, compare_data, reveal_data, story_data, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       item.id,
@@ -578,6 +581,7 @@ async function insertArticleIntoD1(db, item) {
       JSON.stringify(item.hotspots || []),
       item.compare ? JSON.stringify(item.compare) : null,
       item.reveal ? JSON.stringify(item.reveal) : null,
+      item.story ? JSON.stringify(item.story) : null,
       item.created_at || new Date().toISOString()
     )
     .run();
@@ -588,15 +592,40 @@ async function ensureDbInitialized(env, origin) {
   if (!dbBootstrapped) {
     const batchStmts = D1_INIT_STATEMENTS.map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
-    dbBootstrapped = true;
-  }
-
-  const countRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles").first();
-  if ((countRow?.cnt || 0) === 0 && env.ASSETS) {
-    const seeded = await loadArchiveFromAssets(env, origin);
-    for (const item of seeded.items) {
-      await insertArticleIntoD1(env.DB, item);
+    try {
+      await env.DB.prepare("ALTER TABLE articles ADD COLUMN story_data TEXT").run();
+    } catch {
+      // La columna story_data ya existe en bases de datos migradas
     }
+
+    const countRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles").first();
+    if ((countRow?.cnt || 0) === 0 && env.ASSETS) {
+      const seeded = await loadArchiveFromAssets(env, origin);
+      for (const item of seeded.items) {
+        await insertArticleIntoD1(env.DB, item);
+      }
+    }
+
+    // Backfill no destructivo de historias 3D desde data/blocks/block-0001.json
+    if (env.ASSETS) {
+      const block1 = await fetchAssetJson(env, origin, "/data/blocks/block-0001.json");
+      const blockItems = Array.isArray(block1?.items) ? block1.items : [];
+      for (const item of blockItems) {
+        if (item?.id && item?.story && typeof item.story === "object") {
+          try {
+            await env.DB.prepare(
+              "UPDATE articles SET story_data = ? WHERE id = ? AND (story_data IS NULL OR story_data = '')"
+            )
+              .bind(JSON.stringify(item.story), item.id)
+              .run();
+          } catch {
+            // No interrumpir el arranque si una fila falla
+          }
+        }
+      }
+    }
+
+    dbBootstrapped = true;
   }
   return true;
 }

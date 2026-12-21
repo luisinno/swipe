@@ -3342,6 +3342,355 @@ a {
   }
 }
 
+/* ==========================================================================
+   Swipe 3D — Full-Bleed WebGL Stage, Projected Chips, Detail Pill & Controls
+   (Warm Instagram editorial styling — ZERO blue / cyan / neon)
+   ========================================================================== */
+
+.story-3d-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(239, 90, 111, 0.22);
+  color: #f7f3ee;
+  border: 1px solid rgba(245, 133, 41, 0.52);
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  white-space: nowrap;
+}
+
+.story-3d-badge--light {
+  background: rgba(239, 90, 111, 0.12);
+  color: #b8324a;
+  border: 1px solid rgba(239, 90, 111, 0.34);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+[data-theme="dark"] .story-3d-badge--light {
+  background: rgba(239, 90, 111, 0.2);
+  color: #f7c3cb;
+  border-color: rgba(239, 90, 111, 0.45);
+}
+
+/* Stage wrapper intentionally uses z-index: auto so canvas sits at z:2
+   (below scrims & text) while chips/detail popovers sit at z:14..16 */
+.story-3d-stage {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.story-3d-stage[hidden] {
+  display: none;
+}
+
+.story-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  z-index: var(--z-card-fx);
+  touch-action: pan-y;
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.story-3d-canvas:active {
+  cursor: grabbing;
+}
+
+/* Smoothly hide underlying AI illustration while WebGL 3D is active,
+   preserving instant zero-blank fallback whenever WebGL unmounts or fails */
+.swipe-card.is-story-3d-active .card-media {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease;
+}
+
+.swipe-card.is-story-fallback .card-media {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.story-3d-labels {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.story-3d-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 162px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(22, 20, 19, 0.78);
+  border: 1px solid rgba(247, 243, 238, 0.22);
+  color: #f7f3ee;
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  will-change: transform;
+}
+
+.story-3d-chip:hover {
+  background: rgba(34, 30, 28, 0.92);
+  border-color: rgba(245, 133, 41, 0.58);
+}
+
+.story-3d-chip.is-focus {
+  border-color: rgba(245, 133, 41, 0.65);
+  background: rgba(28, 24, 22, 0.88);
+}
+
+.story-3d-chip.is-selected {
+  border-color: var(--accent-coral);
+  background: rgba(36, 22, 24, 0.94);
+  box-shadow: 0 0 0 2px rgba(239, 90, 111, 0.34), 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.story-3d-chip__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-coral);
+  flex-shrink: 0;
+}
+
+.story-3d-chip__text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.story-3d-chip__val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #f58529;
+  flex-shrink: 0;
+}
+
+.story-3d-chip__lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: #f7f3ee;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.story-3d-hint {
+  position: absolute;
+  top: calc(var(--safe-top) + 54px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  max-width: calc(100% - 40px);
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  background: rgba(22, 20, 19, 0.64);
+  border: 1px solid rgba(247, 243, 238, 0.16);
+  color: rgba(247, 243, 238, 0.86);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  backdrop-filter: var(--blur-sm);
+  -webkit-backdrop-filter: var(--blur-sm);
+}
+
+.story-detail-pill {
+  position: absolute;
+  top: calc(var(--safe-top) + 56px);
+  left: calc(var(--safe-left) + 14px);
+  right: calc(var(--safe-right) + var(--action-rail-width) + 14px);
+  z-index: 16;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(22, 20, 19, 0.90);
+  border: 1px solid rgba(239, 90, 111, 0.48);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+  animation: swipe-beat-enter 200ms var(--ease-out-expo) both;
+}
+
+.story-detail-pill[hidden] {
+  display: none;
+}
+
+.story-detail-pill__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-detail-pill__titles {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.story-detail-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-coral);
+  flex-shrink: 0;
+}
+
+.story-detail-pill__title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f7f3ee;
+}
+
+.story-detail-pill__value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #f58529;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(245, 133, 41, 0.16);
+}
+
+.story-detail-pill__close {
+  appearance: none;
+  border: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(247, 243, 238, 0.14);
+  color: #f7f3ee;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.story-detail-pill__desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: rgba(247, 243, 238, 0.90);
+}
+
+/* Subtle left/right tap edge zones to skip beats on 3D story cards */
+.story-edge-nav {
+  position: absolute;
+  top: calc(var(--safe-top) + 64px);
+  height: 36%;
+  width: 34px;
+  z-index: 12;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.story-edge-nav--prev {
+  left: 0;
+}
+
+.story-edge-nav--next {
+  right: calc(var(--safe-right) + var(--action-rail-width) + 4px);
+}
+
+/* Inline "Repetir" button in beat toolbar for 3D stories */
+.card-story-replay-inline {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--reel-glass);
+  border: 1px solid var(--reel-glass-border);
+  color: var(--reel-text);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.card-story-replay-inline[hidden] {
+  display: none;
+}
+
+.card-story-replay-inline:hover {
+  background: var(--reel-glass-strong);
+  border-color: rgba(245, 133, 41, 0.55);
+}
+
+.card-story-replay-inline.is-highlighted {
+  background: var(--brand-gradient);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.card-story-replay-inline svg {
+  width: 12px;
+  height: 12px;
+}
+
+@media (max-height: 690px) and (max-width: 1023px) {
+  .story-3d-hint {
+    top: calc(var(--safe-top) + 58px);
+    font-size: 10.5px;
+    padding: 3px 9px;
+  }
+
+  .story-detail-pill {
+    top: calc(var(--safe-top) + 58px);
+    padding: 8px 10px;
+  }
+
+  .story-3d-chip {
+    padding: 4px 8px;
+    max-width: 142px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card-media__img,
   .media-hotspot__pulse,

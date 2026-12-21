@@ -41,6 +41,7 @@
         "correct_index": 0,
         "answer": "Para recrear el sonido de los huevos de velociraptor rompiéndose al nacer, el equipo rompió conos de helado crujientes frente al micrófono."
       },
+      "story": null,
       "image": {
         "url": "/api/image/britannica-arte-foley-sonido-cine",
         "thumb_url": "/api/image/britannica-arte-foley-sonido-cine",
@@ -51,7 +52,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "britannica-manuscrito-voynich-enigma-medieval",
@@ -97,6 +98,7 @@
         "correct_index": 0,
         "answer": "Se conserva en la Biblioteca Beinecke de Libros Raros y Manuscritos de la Universidad de Yale, completamente digitalizado para cualquiera que intente descifrarlo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
         "thumb_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
@@ -112,7 +114,7 @@
           "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "britannica-piedra-rosetta-decreto-egipcio",
@@ -153,6 +155,7 @@
         "correct_index": 0,
         "answer": "La losa original era una estela mucho más alta: de sus tres bandas, la superior en jeroglíficos es la más fragmentada y conserva solo 14 líneas."
       },
+      "story": null,
       "image": {
         "url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
         "thumb_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
@@ -163,7 +166,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "sep-estoicismo-dicotomia-control",
@@ -212,6 +215,7 @@
         "correct_index": 0,
         "answer": "Zenón de Citio reunía a sus discípulos en la Stoa Poikile (el «Pórtico Pintado») del ágora de Atenas."
       },
+      "story": null,
       "image": {
         "url": "/api/image/sep-estoicismo-dicotomia-control",
         "thumb_url": "/api/image/sep-estoicismo-dicotomia-control",
@@ -227,7 +231,7 @@
           "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "ness-labs-efecto-zeigarnik-tareas-abiertas",
@@ -276,6 +280,7 @@
         "correct_index": 0,
         "answer": "Notó junto a su mentor Kurt Lewin que los camareros retenían pedidos pendientes al detalle y los borraban al cerrar la cuenta."
       },
+      "story": null,
       "image": {
         "url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
         "thumb_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
@@ -291,7 +296,7 @@
           "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "smithsonian-idiomas-silbados-silbo-gomero",
@@ -354,6 +359,7 @@
         "correct_index": 1,
         "answer": "Los lingüistas han documentado más de 80 comunidades con hablas silbadas, desde Canarias y Turquía hasta Oaxaca y los Pirineos."
       },
+      "story": null,
       "image": {
         "url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
         "thumb_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
@@ -383,7 +389,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "ness-labs-mito-sistema-productividad-perfecto",
@@ -424,6 +430,7 @@
         "correct_index": 0,
         "answer": "Pregúntate si tu sistema aguanta una semana caótica sin mantenimiento: si colapsa cuando más ocupado estás, es demasiado complejo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
         "thumb_url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
@@ -434,7 +441,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "smithsonian-mecanismo-anticitera-ordenador-griego",
@@ -497,6 +504,7 @@
         "correct_index": 1,
         "answer": "Tuvieron que pasar más de mil años, hasta los relojes astronómicos medievales, para igualar la complejidad de sus engranajes."
       },
+      "story": null,
       "image": {
         "url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
         "thumb_url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
@@ -526,7 +534,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "quanta-teorema-incompletitud-godel",
@@ -589,6 +597,7 @@
         "correct_index": 1,
         "answer": "Su primer teorema de incompletitud probó que todo sistema consistente capaz de hacer aritmética deja verdades fuera de alcance."
       },
+      "story": null,
       "image": {
         "url": "/api/image/quanta-teorema-incompletitud-godel",
         "thumb_url": "/api/image/quanta-teorema-incompletitud-godel",
@@ -618,7 +627,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "ness-labs-efecto-generacion-memoria-activa",
@@ -659,6 +668,7 @@
         "correct_index": 0,
         "answer": "Slamecka y Graf comprobaron que las personas recordaban significativamente más palabras cuando debían completar una pista (p. ej. rápido - l_nt_) que cuando las leían ya escritas."
       },
+      "story": null,
       "image": {
         "url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
         "thumb_url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
@@ -669,7 +679,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     }
   ]
 }

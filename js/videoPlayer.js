@@ -1,9 +1,13 @@
 /* ==========================================================================
-   Swipe v3 — Animated Short-Video Card Player
-   (Beats + Progress + Fluent `voice_script` Narration Sync)
+   Swipe v5 — Animated Short-Video & 3D Story Card Player
+   - Supports both:
+     1) Swipe 3D data-driven stories (`item.story` via `StoryPlayer` + WebGL)
+        with automatic 2s watchdog fallback to the AI interactive illustration
+     2) Standard short-video cards (`summary_beats` + `takeaway` + `voice_script`)
    ========================================================================== */
 
 import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js';
+import { StoryPlayer } from './story/storyPlayer.js';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')
@@ -16,10 +20,18 @@ function computeStepDurationMs(text, isTakeaway = false) {
   return Math.round(clamp(words * 320 + 1700, 3800, 7800));
 }
 
+const ROLE_LABELS = {
+  hook: 'Inicio',
+  what: 'Qué pasó',
+  why: 'Por qué importa',
+  closing: 'Cierre'
+};
+
 export class CardVideoPlayer {
   constructor(voiceEngine, { onStateChange } = {}) {
     this.voice = voiceEngine;
     this.onStateChange = onStateChange || (() => {});
+    this.storyPlayer = new StoryPlayer();
 
     this.activeCard = null;
     this.activeItem = null;
@@ -27,6 +39,7 @@ export class CardVideoPlayer {
     this.currentStep = 0;
     this.isPaused = false;
     this.isFinished = false;
+    this.isStoryMode = false;
 
     this._timerId = null;
     this._safetyTimerId = null;
@@ -69,10 +82,59 @@ export class CardVideoPlayer {
     return beats;
   }
 
+  _buildStorySteps(story) {
+    return story.beats.map((beat, index) => ({
+      type: 'story-beat',
+      role: beat.role,
+      index,
+      text: beat.subtitle,
+      speechText: beat.voice || beat.subtitle,
+      durationMs: Math.round(clamp(beat.duration * 1000, 2500, 10000)),
+      storyBeat: beat
+    }));
+  }
+
+  _syncProgressBarSegments(cardEl, count, isStory) {
+    const progressBar = cardEl?.querySelector('.card-progress');
+    if (!progressBar) return;
+    const existing = progressBar.querySelectorAll('.progress-segment');
+    if (existing.length === count) return;
+
+    progressBar.replaceChildren();
+    for (let s = 0; s < count; s += 1) {
+      const segBtn = document.createElement('button');
+      segBtn.type = 'button';
+      segBtn.className = 'progress-segment';
+      segBtn.dataset.step = String(s);
+      segBtn.setAttribute(
+        'aria-label',
+        isStory
+          ? `Ir a la escena ${s + 1} de ${count}`
+          : s === count - 1
+            ? 'Ir a Quédate con esto'
+            : `Ir al dato ${s + 1} de ${count - 1}`
+      );
+      const track = document.createElement('span');
+      track.className = 'progress-segment__track';
+      const fill = document.createElement('span');
+      fill.className = 'progress-segment__fill';
+      track.appendChild(fill);
+      segBtn.appendChild(track);
+      progressBar.appendChild(segBtn);
+    }
+  }
+
+  shouldIgnoreCardClick() {
+    return this.isStoryMode && this.storyPlayer.shouldIgnoreCardClick();
+  }
+
   stop() {
     this._clearTimers();
     this._speakingFullScript = false;
     this.voice.stop();
+    this.storyPlayer.unmount();
+    this.isStoryMode = false;
+
     if (this.activeCard) {
       this.activeCard.classList.remove('is-active-card', 'is-paused');
       this.activeCard.removeAttribute('data-paused');
@@ -92,6 +154,20 @@ export class CardVideoPlayer {
     this.onStateChange({ paused: false, finished: false });
   }
 
+  _switchToStandardFallback(cardEl, item) {
+    if (this.activeCard !== cardEl || this.activeItem?.id !== item.id) return;
+    this.isStoryMode = false;
+    this.steps = this._buildSteps(item);
+    this._syncProgressBarSegments(cardEl, this.steps.length, false);
+    this.currentStep = 0;
+    this.isFinished = false;
+    this.isPaused = false;
+    cardEl.classList.remove('is-paused');
+    cardEl.removeAttribute('data-paused');
+    this._renderStep(0, { autoAdvance: true, speak: true, allowFullScript: true });
+    this.onStateChange({ paused: false, finished: false, itemId: item.id, story3d: false });
+  }
+
   playCard(cardEl, item) {
     if (!cardEl || !item) return;
 
@@ -105,7 +181,6 @@ export class CardVideoPlayer {
     this.stop();
     this.activeCard = cardEl;
     this.activeItem = item;
-    this.steps = this._buildSteps(item);
     this.currentStep = 0;
     this.isPaused = false;
     this.isFinished = false;
@@ -114,8 +189,30 @@ export class CardVideoPlayer {
     cardEl.classList.remove('is-paused');
     cardEl.removeAttribute('data-paused');
 
+    // Attempt Swipe 3D Story mode when item carries a validated `story`
+    if (item.story) {
+      const mounted3D = this.storyPlayer.mount(cardEl, item, {
+        onFallback: () => {
+          this._switchToStandardFallback(cardEl, item);
+        }
+      });
+
+      if (mounted3D) {
+        this.isStoryMode = true;
+        this.steps = this._buildStorySteps(item.story);
+        this._syncProgressBarSegments(cardEl, this.steps.length, true);
+        this._renderStep(0, { autoAdvance: true, speak: true, allowFullScript: false });
+        this.onStateChange({ paused: false, finished: false, itemId: item.id, story3d: true });
+        return;
+      }
+    }
+
+    // Standard short-video AI illustration mode (also instant fallback if WebGL unavailable)
+    this.isStoryMode = false;
+    this.steps = this._buildSteps(item);
+    this._syncProgressBarSegments(cardEl, this.steps.length, false);
     this._renderStep(0, { autoAdvance: true, speak: true, allowFullScript: true });
-    this.onStateChange({ paused: false, finished: false, itemId: item.id });
+    this.onStateChange({ paused: false, finished: false, itemId: item.id, story3d: false });
   }
 
   goToStep(stepIndex) {
@@ -126,10 +223,13 @@ export class CardVideoPlayer {
     this._speakingFullScript = false;
     this.activeCard.classList.remove('is-paused');
     this.activeCard.removeAttribute('data-paused');
+    if (this.isStoryMode) {
+      this.storyPlayer.setPaused(false);
+    }
     this._renderStep(bounded, {
       autoAdvance: true,
       speak: true,
-      allowFullScript: bounded === 0
+      allowFullScript: !this.isStoryMode && bounded === 0
     });
     this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id });
   }
@@ -159,6 +259,10 @@ export class CardVideoPlayer {
     this._speakingFullScript = false;
     this.voice.stop();
 
+    if (this.isStoryMode) {
+      this.storyPlayer.setPaused(true);
+    }
+
     const elapsed = Date.now() - this._stepStartedAt;
     this._remainingMs = Math.max(450, this._remainingMs - elapsed);
 
@@ -179,10 +283,14 @@ export class CardVideoPlayer {
     this.activeCard.classList.remove('is-paused');
     this.activeCard.removeAttribute('data-paused');
 
+    if (this.isStoryMode) {
+      this.storyPlayer.setPaused(false);
+    }
+
     const step = this.steps[this.currentStep];
     this._scheduleAdvance(step, this._remainingMs || step.durationMs, {
       speak: true,
-      allowFullScript: this.currentStep === 0
+      allowFullScript: !this.isStoryMode && this.currentStep === 0
     });
     this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id });
   }
@@ -220,7 +328,7 @@ export class CardVideoPlayer {
         this.goToStep(0);
         return;
       }
-      this._speakCurrentStep(step, this.currentStep === 0);
+      this._speakCurrentStep(step, !this.isStoryMode && this.currentStep === 0);
     }
   }
 
@@ -228,7 +336,6 @@ export class CardVideoPlayer {
     if (!this.activeCard || !this.steps[index]) return;
     this._clearTimers();
 
-    // Keep continuous `voice_script` playing across auto-advanced beats
     if (!this._speakingFullScript) {
       this.voice.stop();
     }
@@ -238,7 +345,12 @@ export class CardVideoPlayer {
     const total = this.steps.length;
     const reduced = prefersReducedMotion();
 
-    // 1. Update segmented top progress bar
+    // Sync 3D engine beat when in Story 3D mode
+    if (this.isStoryMode && step.storyBeat) {
+      this.storyPlayer.setBeat(step.storyBeat, index);
+    }
+
+    // 1. Update segmented bottom progress bar
     const segments = this.activeCard.querySelectorAll('.progress-segment');
     segments.forEach((seg, idx) => {
       const fill = seg.querySelector('.progress-segment__fill');
@@ -268,16 +380,23 @@ export class CardVideoPlayer {
     const takeawayEl = this.activeCard.querySelector('.card-takeaway');
     const takeawayBodyEl = this.activeCard.querySelector('.card-takeaway__body');
     const replayBtn = this.activeCard.querySelector('.card-replay-btn');
+    const storyReplayBtn = this.activeCard.querySelector('.card-story-replay-inline');
 
     if (beatCounterEl) {
-      beatCounterEl.textContent =
-        step.type === 'takeaway' ? 'Clave final' : `Dato ${index + 1} de ${total - 1}`;
+      if (step.type === 'story-beat') {
+        const roleTag = ROLE_LABELS[step.role] || 'Escena';
+        beatCounterEl.textContent = `${roleTag} · ${index + 1}/${total}`;
+      } else {
+        beatCounterEl.textContent =
+          step.type === 'takeaway' ? 'Clave final' : `Dato ${index + 1} de ${total - 1}`;
+      }
     }
 
-    if (step.type === 'beat') {
+    if (step.type === 'beat' || step.type === 'story-beat') {
       if (beatWrap) beatWrap.hidden = false;
       if (takeawayEl) takeawayEl.hidden = true;
       if (replayBtn) replayBtn.hidden = true;
+      if (storyReplayBtn) storyReplayBtn.hidden = !(step.type === 'story-beat');
 
       if (beatTextEl) {
         beatTextEl.textContent = step.text;
@@ -289,6 +408,7 @@ export class CardVideoPlayer {
       }
     } else {
       if (beatWrap) beatWrap.hidden = true;
+      if (storyReplayBtn) storyReplayBtn.hidden = true;
       if (takeawayEl) {
         takeawayEl.hidden = false;
         takeawayEl.classList.remove('is-revealing');
@@ -317,7 +437,8 @@ export class CardVideoPlayer {
       return;
     }
 
-    const fluentScript = this.activeItem?.voice_script;
+    // In Story 3D mode, narrate beat-by-beat using each beat's tailored `beat.voice`
+    const fluentScript = !this.isStoryMode ? this.activeItem?.voice_script : '';
     if (allowFullScript && fluentScript) {
       this._speakingFullScript = true;
       this._waitingForSpeech = false;
@@ -401,8 +522,16 @@ export class CardVideoPlayer {
         lastSeg.classList.remove('is-active');
         lastSeg.classList.add('is-complete');
       }
-      const replayBtn = this.activeCard.querySelector('.card-replay-btn');
-      if (replayBtn) replayBtn.hidden = false;
+      if (this.isStoryMode) {
+        const storyReplayBtn = this.activeCard.querySelector('.card-story-replay-inline');
+        if (storyReplayBtn) {
+          storyReplayBtn.hidden = false;
+          storyReplayBtn.classList.add('is-highlighted');
+        }
+      } else {
+        const replayBtn = this.activeCard.querySelector('.card-replay-btn');
+        if (replayBtn) replayBtn.hidden = false;
+      }
       this.onStateChange({ paused: false, finished: true, itemId: this.activeItem?.id });
     }
   }

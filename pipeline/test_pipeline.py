@@ -528,6 +528,11 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
                 "user_interactions",
             ):
                 self.assertIn(expected, tables)
+            cols = {
+                row[1]
+                for row in conn.execute("PRAGMA table_info(articles)").fetchall()
+            }
+            self.assertIn("story_data", cols)
         finally:
             conn.close()
 
@@ -567,6 +572,8 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "export default",
             "async fetch(",
             "async scheduled(",
+            "ALTER TABLE articles ADD COLUMN story_data TEXT",
+            "story_data",
         ):
             self.assertIn(needle, src)
 
@@ -587,6 +594,95 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
                 timeout=15,
             )
             self.assertEqual(proc.returncode, 0, msg=f"Error de sintaxis JS en worker/index.js: {proc.stderr}")
+
+
+class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
+    def _sample_valid_story(self) -> dict:
+        bar = {
+            "kind": "bar",
+            "id": "a",
+            "label": "Serie A",
+            "value": 75,
+            "unit": "M$",
+            "display_value": "75 M$",
+            "detail": "Dato verificado de prueba.",
+            "color": "#EF5A6F",
+            "max_value": 100,
+        }
+        return {
+            "version": 1,
+            "template": "grafica",
+            "total_duration": 20,
+            "palette": {"accent": "#EF5A6F", "secondary": "#F58529", "highlight": "#E59A3C"},
+            "beats": [
+                {
+                    "id": f"b{i}",
+                    "role": role,
+                    "duration": 5.0,
+                    "subtitle": "Subtítulo breve y claro con menos de doce palabras.",
+                    "voice": "Locución natural en español para este beat.",
+                    "scene_type": "grafica",
+                    "camera": {"azimuth": 0.2, "elevation": 0.25, "distance": 5.0, "drift": 0.1},
+                    "objects": [bar],
+                    "interactive": {"focus_id": "a", "hint": "Toca la barra para ver el dato"},
+                }
+                for i, role in enumerate(("hook", "what", "why", "closing"), start=1)
+            ],
+        }
+
+    def test_validate_story_accepts_valid_and_rejects_bad_duration_beats_words_and_empty_objects(self) -> None:
+        valid = self._sample_valid_story()
+        ok, errs = fp.validate_story(valid)
+        self.assertTrue(ok, msg=f"Errores inesperados: {errs}")
+
+        # Duración fuera de 15..30 s
+        bad_dur = json.loads(json.dumps(valid))
+        bad_dur["total_duration"] = 10
+        self.assertFalse(fp.validate_story(bad_dur)[0])
+
+        # Menos de 3 beats
+        too_few = json.loads(json.dumps(valid))
+        too_few["beats"] = too_few["beats"][:2]
+        self.assertFalse(fp.validate_story(too_few)[0])
+
+        # Subtítulo > 12 palabras
+        long_sub = json.loads(json.dumps(valid))
+        long_sub["beats"][0]["subtitle"] = "uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece"
+        ok_sub, errs_sub = fp.validate_story(long_sub)
+        self.assertFalse(ok_sub)
+        self.assertTrue(any("12 palabras" in e for e in errs_sub))
+
+        # Beat sin objetos con datos reales
+        empty_objs = json.loads(json.dumps(valid))
+        empty_objs["beats"][1]["objects"] = []
+        ok_obj, errs_obj = fp.validate_story(empty_objs)
+        self.assertFalse(ok_obj)
+        self.assertTrue(any("objects" in e for e in errs_obj))
+
+    def test_phase1_three_stories_live_in_block_0001_and_pass_validation_100_percent(self) -> None:
+        block1 = json.loads((REPO_ROOT / "data" / "blocks" / "block-0001.json").read_text(encoding="utf-8"))
+        index_json = json.loads((REPO_ROOT / "data" / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual(index_json["total_items"], 64)
+
+        expected = {
+            "ciencia-erupciones-volcanicas-enfriamiento-holoceno": "globo",
+            "ia-gemini-helium-antigravity": "red",
+            "dunesday-avengers-doomsday-dune-3-taquilla": "grafica",
+        }
+        found: dict[str, dict] = {}
+        for item in block1["items"]:
+            if item["id"] in expected:
+                found[item["id"]] = item
+
+        self.assertEqual(set(found.keys()), set(expected.keys()))
+        for item_id, template in expected.items():
+            story = found[item_id].get("story")
+            self.assertIsInstance(story, dict, msg=f"Falta story en {item_id}")
+            ok, errs = fp.validate_story(story)
+            self.assertTrue(ok, msg=f"Story inválida en {item_id}: {errs}")
+            self.assertEqual(story["template"], template)
+            for beat in story["beats"]:
+                self.assertLessEqual(len(beat["subtitle"].split()), 12)
 
 
 if __name__ == "__main__":

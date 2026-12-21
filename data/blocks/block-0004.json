@@ -57,6 +57,7 @@
         "correct_index": 0,
         "answer": "La luz captada por los ojos es el principal sincronizador del reloj maestro en el núcleo supraquiasmático."
       },
+      "story": null,
       "image": {
         "url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
         "thumb_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
@@ -80,7 +81,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "ciencia-telescopio-james-webb-infrarrojo",
@@ -129,6 +130,7 @@
         "correct_index": 0,
         "answer": "Webb orbita alrededor del punto L2 Sol-Tierra para mantenerse frío y protegido del brillo solar."
       },
+      "story": null,
       "image": {
         "url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
         "thumb_url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
@@ -144,7 +146,7 @@
           "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "guardian-multilinguismo-rejuvenece-cerebro",
@@ -190,6 +192,7 @@
         "correct_index": 0,
         "answer": "Al hablar una lengua, el cerebro bilingüe mantiene activas las demás y debe inhibirlas en milisegundos, fortaleciendo el control ejecutivo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
         "thumb_url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
@@ -205,7 +208,7 @@
           "after_note": "Efecto acumulativo: cerebros estimados hasta 13 años más jóvenes en pruebas de MEG e IA."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "historia-imprenta-gutenberg-conocimiento",
@@ -251,6 +254,7 @@
         "correct_index": 0,
         "answer": "Su gran avance fue integrar tipos metálicos móviles reutilizables en aleación duradera con prensa de tornillo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/historia-imprenta-gutenberg-conocimiento",
         "thumb_url": "/api/image/historia-imprenta-gutenberg-conocimiento",
@@ -266,7 +270,7 @@
           "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "deporte-tour-de-francia-resistencia-extrema",
@@ -307,6 +311,7 @@
         "correct_index": 0,
         "answer": "El Tour se creó en 1903 para relanzar las ventas del diario deportivo francés L'Auto, impreso en papel amarillo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
         "thumb_url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
@@ -317,7 +322,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "geografia-corriente-del-golfo-clima",
@@ -361,6 +366,7 @@
         "correct_index": 0,
         "answer": "La corriente nace en el Caribe, pasa por el estrecho de Florida y sube por la costa este hacia Europa."
       },
+      "story": null,
       "image": {
         "url": "/api/image/geografia-corriente-del-golfo-clima",
         "thumb_url": "/api/image/geografia-corriente-del-golfo-clima",
@@ -371,7 +377,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "ia-inteligencia-artificial-historia-fundamentos",
@@ -425,6 +431,7 @@
         "correct_index": 0,
         "answer": "Alan Turing sentó las bases teóricas tempranas de la computación inteligente y la evaluación de máquinas pensantes."
       },
+      "story": null,
       "image": {
         "url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
         "thumb_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
@@ -448,7 +455,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "psicologia-sesgo-de-confirmacion-decisiones",
@@ -511,6 +518,7 @@
         "correct_index": 0,
         "answer": "Intentar falsar tu propia hipótesis obliga al cerebro a valorar datos que normalmente pasaría por alto."
       },
+      "story": null,
       "image": {
         "url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
         "thumb_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
@@ -540,7 +548,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "ciencia-crispr-edicion-genetica-precision",
@@ -600,6 +608,7 @@
         "correct_index": 0,
         "answer": "CRISPR procede del sistema natural de defensa que usan muchas bacterias para recordar y cortar ADN de virus invasores."
       },
+      "story": null,
       "image": {
         "url": "/api/image/ciencia-crispr-edicion-genetica-precision",
         "thumb_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
@@ -629,7 +638,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "historia-ruta-de-la-seda-intercambio",
@@ -673,6 +682,7 @@
         "correct_index": 0,
         "answer": "Comprendía múltiples ramales terrestres y marítimos que enlazaban ciudades oasis entre Asia oriental y el Mediterráneo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/historia-ruta-de-la-seda-intercambio",
         "thumb_url": "/api/image/historia-ruta-de-la-seda-intercambio",
@@ -683,7 +693,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     }
   ]
 }

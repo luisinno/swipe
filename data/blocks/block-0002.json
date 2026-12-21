@@ -44,6 +44,7 @@
         "correct_index": 0,
         "answer": "Newport recurre a Wendell Berry para recordar que rechazar herramientas que degradan la atención abre espacio a una vida más rica."
       },
+      "story": null,
       "image": {
         "url": "/api/image/cal-newport-internet-muriendo-atencion",
         "thumb_url": "/api/image/cal-newport-internet-muriendo-atencion",
@@ -54,7 +55,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "deporte-creatina-fuerza-adultos-45-65",
@@ -103,6 +104,7 @@
         "correct_index": 0,
         "answer": "El ensayo de 12 semanas evaluó específicamente a adultos de mediana edad entre 45 y 65 años."
       },
+      "story": null,
       "image": {
         "url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
         "thumb_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
@@ -118,7 +120,7 @@
           "after_note": "Aumento medible de tejido magro y fuerza con creatina"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "quanta-avalancha-ia-demostraciones-matematicas",
@@ -164,6 +166,7 @@
         "correct_index": 0,
         "answer": "Los asistentes de prueba como Lean comprueban cada deducción contra axiomas formales: si un paso falla, el sistema lo rechaza al instante."
       },
+      "story": null,
       "image": {
         "url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
         "thumb_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
@@ -179,7 +182,7 @@
           "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "nasa-bennu-trifosfato-bloques-vida",
@@ -242,6 +245,7 @@
         "correct_index": 0,
         "answer": "El trifosfato es esencial para el ATP, la «moneda energética» que impulsa las reacciones dentro de las células vivas."
       },
+      "story": null,
       "image": {
         "url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
         "thumb_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
@@ -271,7 +275,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "nasa-chandra-par-agujeros-negros-primitivos",
@@ -312,6 +316,7 @@
         "correct_index": 0,
         "answer": "La luz que captó Chandra salió cuando el universo tenía unos 2.000 millones de años, menos del 15 % de su edad actual."
       },
+      "story": null,
       "image": {
         "url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
         "thumb_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
@@ -322,7 +327,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "economia-reserva-federal-subida-tipos-dic-2026",
@@ -371,6 +376,7 @@
         "correct_index": 0,
         "answer": "Los 12 miembros votantes del FOMC aprobaron de forma unánime la subida del 9 de diciembre de 2026."
       },
+      "story": null,
       "image": {
         "url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
         "thumb_url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
@@ -386,7 +392,7 @@
           "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "rolling-stone-mejores-albumes-2026",
@@ -430,6 +436,7 @@
         "correct_index": 0,
         "answer": "«Popstar» de Tinashe destacó tanto en Rolling Stone como en Pitchfork por fusionar pop, R&B y texturas electrónicas."
       },
+      "story": null,
       "image": {
         "url": "/api/image/rolling-stone-mejores-albumes-2026",
         "thumb_url": "/api/image/rolling-stone-mejores-albumes-2026",
@@ -440,7 +447,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "salud-melatonina-uso-prolongado-corazon",
@@ -484,6 +491,7 @@
         "correct_index": 0,
         "answer": "Al ser un estudio observacional preliminar, alerta sobre un posible riesgo y pide evitar uso crónico sin supervisión."
       },
+      "story": null,
       "image": {
         "url": "/api/image/salud-melatonina-uso-prolongado-corazon",
         "thumb_url": "/api/image/salud-melatonina-uso-prolongado-corazon",
@@ -494,7 +502,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "sep-arte-y-valor-etico-invierno-2026",
@@ -535,6 +543,7 @@
         "correct_index": 0,
         "answer": "David Hume señaló la «resistencia imaginativa»: aceptamos mundos con dragones sin esfuerzo, pero nuestra mente se rebela cuando una ficción pide aprobar algo inmoral."
       },
+      "story": null,
       "image": {
         "url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
         "thumb_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
@@ -545,7 +554,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "psicologia-resiliencia-red-de-apoyo",
@@ -599,6 +608,7 @@
         "correct_index": 0,
         "answer": "El estudio siguió a adultos mayores de 50 años afrontando procesos prolongados como el COVID persistente."
       },
+      "story": null,
       "image": {
         "url": "/api/image/psicologia-resiliencia-red-de-apoyo",
         "thumb_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
@@ -622,7 +632,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     }
   ]
 }

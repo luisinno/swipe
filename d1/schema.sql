@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS articles (
   hotspots TEXT DEFAULT '[]',             -- JSON array de puntos interactivos
   compare_data TEXT,                      -- JSON object {before_label, after_label, before_note, after_note} o NULL
   reveal_data TEXT,                       -- JSON object {type, prompt, options, correct_index, answer} o NULL
+  story_data TEXT,                        -- JSON object de historia 3D (version, template, total_duration, palette, beats) o NULL
   created_at TEXT NOT NULL
 );
 

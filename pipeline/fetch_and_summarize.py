@@ -106,6 +106,10 @@ LEGACY_CATEGORY_MAP: dict[str, str] = {
 VALID_KINDS = frozenset({"news", "evergreen"})
 VALID_INTERACTION_TYPES = frozenset({"hotspots", "compare", "parallax"})
 VALID_IMAGE_STATUSES = frozenset({"pending", "ready", "failed"})
+VALID_STORY_TEMPLATES = frozenset({"globo", "grafica", "red"})
+VALID_STORY_ROLES = frozenset({"hook", "what", "why", "closing"})
+STORY_MAX_SUBTITLE_WORDS = 12
+STORY_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 TRACKING_QUERY_PARAMS = frozenset(
     {
@@ -611,6 +615,168 @@ def sanitize_reveal(raw_reveal: Any) -> dict[str, Any] | None:
     }
 
 
+def _is_number(val: Any) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool)
+
+
+def _validate_story_object(obj: Any, template: str) -> tuple[bool, str]:
+    """Valida que un objeto de escena 3D contenga datos reales para su plantilla."""
+    if not isinstance(obj, dict):
+        return False, "objeto no es dict"
+
+    kind = str(obj.get("kind") or "").strip().lower()
+    obj_id = str(obj.get("id") or "").strip()
+    label = str(obj.get("label") or "").strip()
+    if not obj_id or not label:
+        return False, "objeto sin id o label"
+
+    if template == "globo":
+        if kind == "marker":
+            lat = obj.get("lat")
+            lon = obj.get("lon")
+            if not (_is_number(lat) and -90 <= lat <= 90 and _is_number(lon) and -180 <= lon <= 180):
+                return False, f"marker '{obj_id}' con coordenadas inválidas"
+            if not str(obj.get("value") or "").strip() or not str(obj.get("detail") or "").strip():
+                return False, f"marker '{obj_id}' sin value o detail"
+            return True, ""
+        if kind == "arc":
+            if not (
+                str(obj.get("from_id") or "").strip()
+                and str(obj.get("to_id") or "").strip()
+                and str(obj.get("detail") or "").strip()
+            ):
+                return False, f"arc '{obj_id}' incompleto"
+            return True, ""
+        return False, f"kind '{kind}' inválido para plantilla globo"
+
+    if template == "grafica":
+        if kind == "bar":
+            val = obj.get("value")
+            max_val = obj.get("max_value")
+            if not (_is_number(val) and _is_number(max_val) and max_val > 0):
+                return False, f"bar '{obj_id}' sin value/max_value numéricos válidos"
+            if not str(obj.get("display_value") or "").strip() or not str(obj.get("detail") or "").strip():
+                return False, f"bar '{obj_id}' sin display_value o detail"
+            return True, ""
+        if kind == "point":
+            if not (_is_number(obj.get("value")) and str(obj.get("detail") or "").strip()):
+                return False, f"point '{obj_id}' incompleto"
+            return True, ""
+        return False, f"kind '{kind}' inválido para plantilla grafica"
+
+    if template == "red":
+        if kind == "node":
+            pos = obj.get("pos")
+            if not (isinstance(pos, list) and len(pos) == 3 and all(_is_number(c) for c in pos)):
+                return False, f"node '{obj_id}' sin pos [x,y,z] numérico"
+            if not str(obj.get("value") or "").strip() or not str(obj.get("detail") or "").strip():
+                return False, f"node '{obj_id}' sin value o detail"
+            return True, ""
+        if kind == "edge":
+            if not (str(obj.get("from_id") or "").strip() and str(obj.get("to_id") or "").strip()):
+                return False, f"edge '{obj_id}' sin from_id/to_id"
+            return True, ""
+        return False, f"kind '{kind}' inválido para plantilla red"
+
+    return False, f"plantilla no soportada: {template}"
+
+
+def validate_story(story: Any) -> tuple[bool, list[str]]:
+    """Valida el contrato estricto de historia 3D `story` de Swipe Fase 1."""
+    errors: list[str] = []
+    if not isinstance(story, dict):
+        return False, ["story debe ser un objeto JSON"]
+
+    if story.get("version") != 1:
+        errors.append("story.version debe ser 1")
+
+    template = str(story.get("template") or "").strip().lower()
+    if template not in VALID_STORY_TEMPLATES:
+        errors.append(f"story.template inválido: {story.get('template')}")
+
+    total_duration = story.get("total_duration")
+    if not (_is_number(total_duration) and 15 <= total_duration <= 30):
+        errors.append(f"story.total_duration debe estar entre 15 y 30 s: {total_duration}")
+
+    palette = story.get("palette")
+    if not isinstance(palette, dict):
+        errors.append("story.palette debe ser un objeto")
+    else:
+        for key in ("accent", "secondary", "highlight"):
+            color = str(palette.get(key) or "").strip()
+            if not STORY_HEX_COLOR_RE.match(color):
+                errors.append(f"story.palette.{key} debe ser color hex #RRGGBB: {color}")
+
+    beats = story.get("beats")
+    if not isinstance(beats, list) or not (3 <= len(beats) <= 5):
+        errors.append("story.beats debe tener entre 3 y 5 beats")
+        return False, errors
+
+    primary_kinds = {"globo": "marker", "grafica": "bar", "red": "node"}
+    sum_duration = 0.0
+    for idx, beat in enumerate(beats):
+        prefix = f"beats[{idx}]"
+        if not isinstance(beat, dict):
+            errors.append(f"{prefix} debe ser un objeto")
+            continue
+
+        if not str(beat.get("id") or "").strip():
+            errors.append(f"{prefix}.id es obligatorio")
+
+        if beat.get("role") not in VALID_STORY_ROLES:
+            errors.append(f"{prefix}.role inválido: {beat.get('role')}")
+
+        dur = beat.get("duration")
+        if not (_is_number(dur) and 2.0 <= dur <= 12.0):
+            errors.append(f"{prefix}.duration debe estar entre 2 y 12 s: {dur}")
+        else:
+            sum_duration += float(dur)
+
+        subtitle = str(beat.get("subtitle") or "").strip()
+        words = subtitle.split()
+        if not subtitle or len(words) > STORY_MAX_SUBTITLE_WORDS:
+            errors.append(
+                f"{prefix}.subtitle obligatorio con máximo {STORY_MAX_SUBTITLE_WORDS} palabras (tiene {len(words)})"
+            )
+
+        if not str(beat.get("voice") or "").strip():
+            errors.append(f"{prefix}.voice es obligatorio")
+
+        if str(beat.get("scene_type") or "").strip().lower() != template:
+            errors.append(f"{prefix}.scene_type debe coincidir con template '{template}'")
+
+        cam = beat.get("camera")
+        if not isinstance(cam, dict) or not all(
+            _is_number(cam.get(k)) for k in ("azimuth", "elevation", "distance", "drift")
+        ):
+            errors.append(f"{prefix}.camera requiere azimuth, elevation, distance y drift numéricos")
+
+        objects = beat.get("objects")
+        if not isinstance(objects, list) or not objects:
+            errors.append(f"{prefix}.objects debe ser una lista no vacía con datos reales")
+        else:
+            primary_count = 0
+            for obj in objects:
+                ok_obj, obj_err = _validate_story_object(obj, template)
+                if not ok_obj:
+                    errors.append(f"{prefix}: {obj_err}")
+                elif obj.get("kind") in (primary_kinds.get(template), "point"):
+                    primary_count += 1
+            if primary_count == 0:
+                errors.append(f"{prefix}.objects debe incluir al menos un dato primario ({primary_kinds.get(template)})")
+
+        interactive = beat.get("interactive")
+        if not isinstance(interactive, dict) or not str(interactive.get("focus_id") or "").strip() or not str(
+            interactive.get("hint") or ""
+        ).strip():
+            errors.append(f"{prefix}.interactive requiere focus_id y hint")
+
+    if not (15.0 <= sum_duration <= 30.0):
+        errors.append(f"La suma de duraciones de beats ({sum_duration:.1f}s) debe estar entre 15 y 30 s")
+
+    return (len(errors) == 0, errors)
+
+
 # ---------------------------------------------------------------------------
 # Carga y guardado del archivo histórico por bloques (sin límite de 60)
 # ---------------------------------------------------------------------------
@@ -681,6 +847,20 @@ def hydrate_existing_item(
     visual = sanitize_visual_metadata(item, fallback_alt=headline, headline=headline, category=category)
     reveal = sanitize_reveal(item.get("reveal") or item.get("reveal_data"))
 
+    raw_story = item.get("story") or item.get("story_data")
+    if isinstance(raw_story, str) and raw_story.strip():
+        try:
+            raw_story = json.loads(raw_story)
+        except json.JSONDecodeError:
+            raw_story = None
+    validated_story = None
+    if isinstance(raw_story, dict):
+        story_ok, story_errors = validate_story(raw_story)
+        if story_ok:
+            validated_story = raw_story
+        else:
+            logger.warning("Story descartada en '%s': %s", item_id, "; ".join(story_errors))
+
     image_url, image_status, image_obj = resolve_ai_image_descriptor(
         item_id,
         image_prompt=visual["image_prompt"],
@@ -715,6 +895,7 @@ def hydrate_existing_item(
         "hotspots": visual["hotspots"],
         "compare": visual["compare"],
         "reveal": reveal,
+        "story": validated_story,
         "image": image_obj,
         "created_at": str(
             item.get("created_at") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -1034,6 +1215,11 @@ def validate_news_item(item: dict[str, Any]) -> tuple[bool, list[str]]:
     image = item.get("image")
     if not isinstance(image, dict) or image.get("credit") != AI_IMAGE_CREDIT:
         errors.append("image debe contener el crédito editorial de IA de Swipe")
+
+    if item.get("story") is not None:
+        story_ok, story_errors = validate_story(item["story"])
+        if not story_ok:
+            errors.extend(f"story: {err}" for err in story_errors)
 
     return (len(errors) == 0, errors)
 
@@ -1412,6 +1598,7 @@ def assemble_news_item(
         "hotspots": visual["hotspots"],
         "compare": visual["compare"],
         "reveal": reveal,
+        "story": summary_obj.get("story") if isinstance(summary_obj.get("story"), dict) and validate_story(summary_obj.get("story"))[0] else None,
         "image": image_obj,
         "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }

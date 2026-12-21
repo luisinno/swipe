@@ -63,6 +63,7 @@
         "correct_index": 0,
         "answer": "MedGemma 2 se apoya en la familia abierta Gemma 4 con capacidades médicas especializadas."
       },
+      "story": null,
       "image": {
         "url": "/api/image/ia-medgemma-2-salud-abierta",
         "thumb_url": "/api/image/ia-medgemma-2-salud-abierta",
@@ -92,7 +93,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "spotify-wrapped-2026-identidad-sonora",
@@ -138,6 +139,7 @@
         "correct_index": 0,
         "answer": "Combina validación identitaria (mostrar tu gusto único) con sincronía social: millones reciben su resumen el mismo día."
       },
+      "story": null,
       "image": {
         "url": "/api/image/spotify-wrapped-2026-identidad-sonora",
         "thumb_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
@@ -153,7 +155,7 @@
           "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "mit-codigo-neuronal-comun-21-idiomas",
@@ -216,6 +218,7 @@
         "correct_index": 0,
         "answer": "Analizaron 21 idiomas de familias muy variadas, demostrando que la convergencia neuronal supera las fronteras culturales."
       },
+      "story": null,
       "image": {
         "url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
         "thumb_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
@@ -245,7 +248,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "deporte-ejercicio-alta-intensidad-huesos",
@@ -299,6 +302,7 @@
         "correct_index": 0,
         "answer": "El estudio fue dirigido por investigadores de la Universidad Semmelweis analizando biomarcadores de remodelación ósea."
       },
+      "story": null,
       "image": {
         "url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
         "thumb_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
@@ -322,7 +326,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "salud-nih-depresion-hipocampo-memoria",
@@ -382,6 +386,7 @@
         "correct_index": 0,
         "answer": "El hipocampo es la estructura central donde el cerebro transforma experiencias recientes en memoria a largo plazo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/salud-nih-depresion-hipocampo-memoria",
         "thumb_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
@@ -411,7 +416,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "economia-fmi-perspectivas-globales-2026",
@@ -452,6 +457,7 @@
         "correct_index": 0,
         "answer": "El informe de Perspectivas del FMI situó la inflación global de referencia en el 4,7% antes de moderarse."
       },
+      "story": null,
       "image": {
         "url": "/api/image/economia-fmi-perspectivas-globales-2026",
         "thumb_url": "/api/image/economia-fmi-perspectivas-globales-2026",
@@ -462,7 +468,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "geografia-fosa-marianas-abismo-challenger",
@@ -511,6 +517,7 @@
         "correct_index": 0,
         "answer": "El Abismo Challenger alcanza cerca de 10.935 metros de profundidad en el Pacífico occidental."
       },
+      "story": null,
       "image": {
         "url": "/api/image/geografia-fosa-marianas-abismo-challenger",
         "thumb_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
@@ -526,7 +533,7 @@
           "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "deporte-maraton-fisiologia-42-kilometros",
@@ -570,6 +577,7 @@
         "correct_index": 0,
         "answer": "El maratón se incorporó en el renacimiento de los Juegos Olímpicos modernos en Atenas 1896."
       },
+      "story": null,
       "image": {
         "url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
         "thumb_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
@@ -580,7 +588,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "historia-piedra-rosetta-jeroglificos",
@@ -643,6 +651,7 @@
         "correct_index": 0,
         "answer": "El decreto aparece en tres escrituras distintas, siendo el griego antiguo la clave inicial para descifrarlo."
       },
+      "story": null,
       "image": {
         "url": "/api/image/historia-piedra-rosetta-jeroglificos",
         "thumb_url": "/api/image/historia-piedra-rosetta-jeroglificos",
@@ -672,7 +681,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     },
     {
       "id": "geografia-cinturon-de-fuego-pacifico",
@@ -732,6 +741,7 @@
         "correct_index": 0,
         "answer": "Más que un círculo cerrado, dibuja una gran herradura tectónica que bordea casi todo el océano Pacífico."
       },
+      "story": null,
       "image": {
         "url": "/api/image/geografia-cinturon-de-fuego-pacifico",
         "thumb_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
@@ -761,7 +771,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T21:32:10Z"
     }
   ]
 }
