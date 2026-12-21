@@ -21,6 +21,7 @@ Usa únicamente la librería estándar de Python 3 (cero dependencias externas).
 from __future__ import annotations
 
 import argparse
+import colorsys
 import difflib
 import email.utils
 import hashlib
@@ -108,6 +109,13 @@ VALID_INTERACTION_TYPES = frozenset({"hotspots", "compare", "parallax"})
 VALID_IMAGE_STATUSES = frozenset({"pending", "ready", "failed"})
 VALID_STORY_TEMPLATES = frozenset({"globo", "grafica", "red"})
 VALID_STORY_ROLES = frozenset({"hook", "what", "why", "closing"})
+VALID_STORY_V2_SCENES = frozenset({"laboratorio", "oficina-tech"})
+VALID_STORY_V2_ROLES = frozenset({"hook", "banter", "demo", "closing"})
+VALID_STORY_V2_SPEAKERS = frozenset({"cora", "naro"})
+VALID_STORY_V2_CAMERAS = frozenset({"general", "medio", "primer_plano"})
+VALID_STORY_V2_FACINGS = frozenset({"cora", "naro", "camera", "prop"})
+VALID_STORY_V2_EXPRESSIONS = frozenset({"normal", "sorpresa", "duda", "alegria", "enfado", "guino"})
+VALID_STORY_V2_GESTURES = frozenset({"senalar", "encoger_hombros", "saludar", "sujetar", "teclear", "celebrar"})
 STORY_MAX_SUBTITLE_WORDS = 12
 STORY_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -681,98 +689,162 @@ def _validate_story_object(obj: Any, template: str) -> tuple[bool, str]:
     return False, f"plantilla no soportada: {template}"
 
 
+def _is_blue_or_cyan_hex(hex_color: str) -> bool:
+    """Devuelve True si el color #RRGGBB cae en rango azul/cian prohibido en paleta Instagram."""
+    if not STORY_HEX_COLOR_RE.match(hex_color):
+        return False
+    r = int(hex_color[1:3], 16) / 255.0
+    g = int(hex_color[3:5], 16) / 255.0
+    b = int(hex_color[5:7], 16) / 255.0
+    h, s, _v = colorsys.rgb_to_hsv(r, g, b)
+    deg = h * 360.0
+    return s > 0.2 and 175.0 <= deg <= 265.0
+
+
 def validate_story(story: Any) -> tuple[bool, list[str]]:
-    """Valida el contrato estricto de historia 3D `story` de Swipe Fase 1."""
+    """Valida el contrato estricto de historia 3D actuada `story` v2 (personajes Cora & Naro)."""
     errors: list[str] = []
     if not isinstance(story, dict):
         return False, ["story debe ser un objeto JSON"]
 
-    if story.get("version") != 1:
-        errors.append("story.version debe ser 1")
+    if story.get("version") != 2:
+        errors.append(f"story.version debe ser 2 (recibido: {story.get('version')})")
 
-    template = str(story.get("template") or "").strip().lower()
-    if template not in VALID_STORY_TEMPLATES:
-        errors.append(f"story.template inválido: {story.get('template')}")
+    if story.get("format") != "acted-3d":
+        errors.append(f"story.format debe ser 'acted-3d' (recibido: {story.get('format')})")
+
+    scene = str(story.get("scene") or "").strip().lower()
+    if scene not in VALID_STORY_V2_SCENES:
+        errors.append(f"story.scene inválido: {story.get('scene')}")
 
     total_duration = story.get("total_duration")
-    if not (_is_number(total_duration) and 15 <= total_duration <= 30):
-        errors.append(f"story.total_duration debe estar entre 15 y 30 s: {total_duration}")
+    if not (_is_number(total_duration) and 30 <= total_duration <= 60):
+        errors.append(f"story.total_duration debe estar entre 30 y 60 s: {total_duration}")
 
-    palette = story.get("palette")
-    if not isinstance(palette, dict):
-        errors.append("story.palette debe ser un objeto")
+    speakers = story.get("speakers")
+    if not isinstance(speakers, dict):
+        errors.append("story.speakers debe ser un objeto con cora y naro")
     else:
-        for key in ("accent", "secondary", "highlight"):
-            color = str(palette.get(key) or "").strip()
-            if not STORY_HEX_COLOR_RE.match(color):
-                errors.append(f"story.palette.{key} debe ser color hex #RRGGBB: {color}")
+        for sp_key in ("cora", "naro"):
+            sp = speakers.get(sp_key)
+            if not isinstance(sp, dict):
+                errors.append(f"story.speakers.{sp_key} es obligatorio")
+                continue
+            if not str(sp.get("name") or "").strip() or not str(sp.get("voice") or "").strip():
+                errors.append(f"story.speakers.{sp_key} requiere name y voice")
+            col = str(sp.get("color") or "").strip()
+            if not STORY_HEX_COLOR_RE.match(col) or _is_blue_or_cyan_hex(col):
+                errors.append(f"story.speakers.{sp_key}.color debe ser hex cálido válido (sin azules): {col}")
 
-    beats = story.get("beats")
-    if not isinstance(beats, list) or not (3 <= len(beats) <= 5):
-        errors.append("story.beats debe tener entre 3 y 5 beats")
+    shots = story.get("shots")
+    if not isinstance(shots, list) or not (5 <= len(shots) <= 10):
+        errors.append("story.shots debe tener entre 5 y 10 planos")
         return False, errors
 
     primary_kinds = {"globo": "marker", "grafica": "bar", "red": "node"}
+    seen_shot_ids: set[str] = set()
     sum_duration = 0.0
-    for idx, beat in enumerate(beats):
-        prefix = f"beats[{idx}]"
-        if not isinstance(beat, dict):
+
+    for idx, shot in enumerate(shots):
+        prefix = f"shots[{idx}]"
+        if not isinstance(shot, dict):
             errors.append(f"{prefix} debe ser un objeto")
             continue
 
-        if not str(beat.get("id") or "").strip():
-            errors.append(f"{prefix}.id es obligatorio")
+        shot_id = str(shot.get("id") or "").strip()
+        if not shot_id or shot_id in seen_shot_ids:
+            errors.append(f"{prefix}.id obligatorio y único")
+        else:
+            seen_shot_ids.add(shot_id)
 
-        if beat.get("role") not in VALID_STORY_ROLES:
-            errors.append(f"{prefix}.role inválido: {beat.get('role')}")
+        if shot.get("role") not in VALID_STORY_V2_ROLES:
+            errors.append(f"{prefix}.role inválido: {shot.get('role')}")
 
-        dur = beat.get("duration")
-        if not (_is_number(dur) and 2.0 <= dur <= 12.0):
-            errors.append(f"{prefix}.duration debe estar entre 2 y 12 s: {dur}")
+        dur = shot.get("duration")
+        if not (_is_number(dur) and 3.0 <= dur <= 12.0):
+            errors.append(f"{prefix}.duration debe estar entre 3 y 12 s: {dur}")
         else:
             sum_duration += float(dur)
 
-        subtitle = str(beat.get("subtitle") or "").strip()
-        words = subtitle.split()
-        if not subtitle or len(words) > STORY_MAX_SUBTITLE_WORDS:
-            errors.append(
-                f"{prefix}.subtitle obligatorio con máximo {STORY_MAX_SUBTITLE_WORDS} palabras (tiene {len(words)})"
-            )
+        if str(shot.get("scene") or "").strip().lower() not in VALID_STORY_V2_SCENES:
+            errors.append(f"{prefix}.scene inválido: {shot.get('scene')}")
 
-        if not str(beat.get("voice") or "").strip():
-            errors.append(f"{prefix}.voice es obligatorio")
+        if str(shot.get("speaker") or "").strip().lower() not in VALID_STORY_V2_SPEAKERS:
+            errors.append(f"{prefix}.speaker debe ser 'cora' o 'naro'")
 
-        if str(beat.get("scene_type") or "").strip().lower() != template:
-            errors.append(f"{prefix}.scene_type debe coincidir con template '{template}'")
+        dialogue = str(shot.get("dialogue") or "").strip()
+        words = dialogue.split()
+        if not dialogue or not (6 <= len(words) <= 24):
+            errors.append(f"{prefix}.dialogue debe tener entre 6 y 24 palabras (tiene {len(words)})")
 
-        cam = beat.get("camera")
-        if not isinstance(cam, dict) or not all(
-            _is_number(cam.get(k)) for k in ("azimuth", "elevation", "distance", "drift")
-        ):
-            errors.append(f"{prefix}.camera requiere azimuth, elevation, distance y drift numéricos")
+        if str(shot.get("camera_shot") or "").strip().lower() not in VALID_STORY_V2_CAMERAS:
+            errors.append(f"{prefix}.camera_shot inválido: {shot.get('camera_shot')}")
 
-        objects = beat.get("objects")
-        if not isinstance(objects, list) or not objects:
-            errors.append(f"{prefix}.objects debe ser una lista no vacía con datos reales")
+        chars = shot.get("characters")
+        if not isinstance(chars, dict):
+            errors.append(f"{prefix}.characters es obligatorio")
         else:
-            primary_count = 0
-            for obj in objects:
-                ok_obj, obj_err = _validate_story_object(obj, template)
-                if not ok_obj:
-                    errors.append(f"{prefix}: {obj_err}")
-                elif obj.get("kind") in (primary_kinds.get(template), "point"):
-                    primary_count += 1
-            if primary_count == 0:
-                errors.append(f"{prefix}.objects debe incluir al menos un dato primario ({primary_kinds.get(template)})")
+            for actor in ("cora", "naro"):
+                st = chars.get(actor)
+                if not isinstance(st, dict):
+                    errors.append(f"{prefix}.characters.{actor} es obligatorio")
+                    continue
+                pos = st.get("pos")
+                if not (isinstance(pos, list) and len(pos) == 3 and all(_is_number(c) for c in pos)):
+                    errors.append(f"{prefix}.characters.{actor}.pos debe ser [x,y,z] numérico")
+                if st.get("facing") not in VALID_STORY_V2_FACINGS:
+                    errors.append(f"{prefix}.characters.{actor}.facing inválido")
+                if st.get("expression") not in VALID_STORY_V2_EXPRESSIONS:
+                    errors.append(f"{prefix}.characters.{actor}.expression inválido")
+                if st.get("gesture") not in VALID_STORY_V2_GESTURES:
+                    errors.append(f"{prefix}.characters.{actor}.gesture inválido")
 
-        interactive = beat.get("interactive")
-        if not isinstance(interactive, dict) or not str(interactive.get("focus_id") or "").strip() or not str(
-            interactive.get("hint") or ""
-        ).strip():
-            errors.append(f"{prefix}.interactive requiere focus_id y hint")
+        prop = shot.get("prop")
+        if not isinstance(prop, dict):
+            errors.append(f"{prefix}.prop es obligatorio")
+        else:
+            prop_type = str(prop.get("type") or "").strip().lower()
+            if prop_type not in VALID_STORY_TEMPLATES:
+                errors.append(f"{prefix}.prop.type inválido: {prop.get('type')}")
+            if not str(prop.get("focus_id") or "").strip():
+                errors.append(f"{prefix}.prop.focus_id es obligatorio")
+            prop_data = prop.get("data")
+            if not isinstance(prop_data, list) or not prop_data:
+                errors.append(f"{prefix}.prop.data debe ser una lista no vacía con datos reales")
+            else:
+                primary_count = 0
+                for obj in prop_data:
+                    ok_obj, obj_err = _validate_story_object(obj, prop_type)
+                    if not ok_obj:
+                        errors.append(f"{prefix}.prop: {obj_err}")
+                    elif obj.get("kind") in (primary_kinds.get(prop_type), "point"):
+                        primary_count += 1
+                    col = str(obj.get("color") or "").strip()
+                    if col and _is_blue_or_cyan_hex(col):
+                        errors.append(f"{prefix}.prop: color azul/cian prohibido {col}")
+                if primary_count == 0:
+                    errors.append(f"{prefix}.prop.data requiere al menos un dato primario")
 
-    if not (15.0 <= sum_duration <= 30.0):
-        errors.append(f"La suma de duraciones de beats ({sum_duration:.1f}s) debe estar entre 15 y 30 s")
+        comic_fx = shot.get("comic_fx")
+        if comic_fx is not None:
+            if not isinstance(comic_fx, dict):
+                errors.append(f"{prefix}.comic_fx debe ser objeto o null")
+            else:
+                if not str(comic_fx.get("text") or "").strip():
+                    errors.append(f"{prefix}.comic_fx.text es obligatorio")
+                if comic_fx.get("target") not in VALID_STORY_V2_SPEAKERS:
+                    errors.append(f"{prefix}.comic_fx.target debe ser cora o naro")
+                fx_col = str(comic_fx.get("color") or "").strip()
+                if not STORY_HEX_COLOR_RE.match(fx_col) or _is_blue_or_cyan_hex(fx_col):
+                    errors.append(f"{prefix}.comic_fx.color debe ser hex cálido válido: {fx_col}")
+
+    if not (30.0 <= sum_duration <= 60.0):
+        errors.append(f"La suma de duraciones de planos ({sum_duration:.1f}s) debe estar entre 30 y 60 s")
+
+    # Comprobación global anti-azules en cualquier hex de story
+    for hx in set(re.findall(r"#[0-9a-fA-F]{6}", json.dumps(story))):
+        if _is_blue_or_cyan_hex(hx):
+            errors.append(f"Color azul/cian prohibido encontrado en story: {hx}")
 
     return (len(errors) == 0, errors)
 
@@ -1784,15 +1856,22 @@ def rebuild_archive_from_seeds(
     page_size: int = DEFAULT_PAGE_SIZE,
     feed_mirror_limit: int = DEFAULT_FEED_MIRROR_LIMIT,
 ) -> dict[str, Any]:
-    """Reconstruye `data/index.json`, `data/blocks/*.json` y `data/feed.json` desde los seeds v3."""
+    """Reconstruye `data/index.json`, `data/blocks/*.json` y `data/feed.json` desde seeds,
+    preservando cualquier pieza adicional ya añadida por el robot en `data/blocks/*.json`.
+    """
     by_url: dict[str, dict[str, Any]] = {}
+    # 1) Cargar primero piezas actuales de los bloques (preserva noticias añadidas por el robot)
+    for existing_item in _load_items_from_blocks(index_path, blocks_dir, generated_dir=generated_dir):
+        by_url[existing_item["canonical_url"]] = existing_item
+
+    # 2) Aplicar/actualizar con las piezas de seed (p. ej. historias 3D v2)
     for seed_file in seed_paths:
         if not seed_file.exists():
             continue
         raw = json.loads(seed_file.read_text(encoding="utf-8"))
         for raw_item in _extract_items_list(raw):
             hydrated = hydrate_existing_item(raw_item, generated_dir=generated_dir)
-            if hydrated and hydrated["canonical_url"] not in by_url:
+            if hydrated:
                 by_url[hydrated["canonical_url"]] = hydrated
 
     items = merge_archive(list(by_url.values()), [])

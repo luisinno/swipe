@@ -62,6 +62,22 @@ CREATE TABLE IF NOT EXISTS article_images (
 );
 
 -- ----------------------------------------------------------------------------
+-- 2b. Audio TTS natural MP3 por plano (Cloudflare Workers AI Deepgram Aura-2 ES)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS story_audio (
+  cache_key TEXT PRIMARY KEY,
+  article_id TEXT NOT NULL,
+  shot_id TEXT NOT NULL,
+  speaker TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  data BLOB NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_story_audio_article
+  ON story_audio (article_id);
+
+-- ----------------------------------------------------------------------------
 -- 3. Registro real de ejecuciones del pipeline / cron (auditoría `/api/status`)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS pipeline_runs (

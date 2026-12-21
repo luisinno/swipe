@@ -1,23 +1,29 @@
 /* ==========================================================================
    Swipe 3D — Single WebGL Three.js Engine (`storyEngine.js`)
-   - Renders ONLY the single active visible card
-   - 2-second watchdog -> clean automatic fallback to AI image on any failure
-   - Smooth camera interpolation + horizontal orbit (`touch-action: pan-y`)
-   - Raycasting + 2D projected label chips in upper-middle safe zone
-   - Complete `.dispose()` cleanup on `unmount()` (zero WebGL memory leaks)
-   - Warm editorial dark studio `#161413` (ZERO blue/cyan/neon)
+   - Supports `version: 2` (`acted-3d`: Cora & Naro low-poly actors,
+     `laboratorio`/`oficina-tech` scenarios, real camera cuts `general`/
+     `medio`/`primer_plano`, progressive subtle zoom, comic FX pop tags,
+     live lip-sync amplitude, and interactive 3D props `globo`/`red`/`grafica`)
+   - Also supports `version: 1` (`diagram-3d`) for backwards compatibility
+   - Single active `<canvas>`, full `.dispose()` on `unmount()`, 2s watchdog
+     with automatic fallback to AI illustration, `touch-action: pan-y`
+   - Warm editorial dark studio `#1A1614` (ZERO blue/cyan/neon)
    ========================================================================== */
 
 import * as THREE from '../vendor/three.module.min.js';
 import { prefersReducedMotion } from '../utils.js';
+import { createCharacterRig } from './actors/characterRig.js';
+import { createScenario } from './scenes/scenarios.js';
+import { createStoryProp } from './scenes/props.js';
 import { createGloboTemplate } from './templates/globo.js';
 import { createGraficaTemplate } from './templates/grafica.js';
 import { createRedTemplate } from './templates/red.js';
 
 const WATCHDOG_MS = 2000;
-const DRAG_THRESHOLD_PX = 8;
+const HORIZ_SWIPE_MIN_PX = 42;
+const DRAG_THRESHOLD_PX = 10;
 
-const TEMPLATE_FACTORIES = {
+const V1_FACTORIES = {
   globo: createGloboTemplate,
   grafica: createGraficaTemplate,
   red: createRedTemplate
@@ -25,9 +31,6 @@ const TEMPLATE_FACTORIES = {
 
 let cachedWebGLSupport = null;
 
-/**
- * Checks safely whether WebGL is available in this browser without throwing.
- */
 export function isWebGLAvailable() {
   if (cachedWebGLSupport !== null) return cachedWebGLSupport;
   if (typeof document === 'undefined' || typeof window === 'undefined') {
@@ -57,21 +60,40 @@ export class StoryEngine {
   constructor() {
     this.container = null;
     this.story = null;
+    this.isActedMode = false;
+
     this.onFallback = null;
     this.onFirstFrame = null;
     this.onSelectObject = null;
     this.onTapBackground = null;
+    this.onSwipeShot = null;
+    this.onFrame = null;
+    this.getAmplitude = null;
 
     this.renderer = null;
     this.scene = null;
     this.camera = null;
-    this.template = null;
+
+    // Acted-3D v2 entities
+    this.scenario = null;
+    this.actors = null;
+    this.prop = null;
+    this.currentShot = null;
+    this.currentShotIndex = 0;
+    this.shotElapsed = 0;
+
+    // V1 compatibility entity
+    this.templateV1 = null;
+
+    // Atmosphere & DOM overlays
     this.dustGeo = null;
     this.dustMat = null;
     this.labelsLayer = null;
+    this.comicFxEl = null;
     this.detailPill = null;
-    this.hintEl = null;
+    this.chipElements = new Map();
 
+    // Lifecycle & state
     this.rafId = null;
     this.watchdogId = null;
     this.resizeObserver = null;
@@ -79,31 +101,35 @@ export class StoryEngine {
     this.firstFrameDrawn = false;
     this.isPaused = false;
     this.reducedMotion = false;
-
     this.elapsed = 0;
     this.lastFrameTime = 0;
-    this.currentBeat = null;
-    this.currentBeatIndex = 0;
     this.selectedId = '';
 
-    // Camera spherical state
+    // Camera framing state (real cuts + progressive gentle zoom)
+    this.shotCamBasePos = new THREE.Vector3(0, 1.85, 4.6);
+    this.shotCamLookAt = new THREE.Vector3(0, 1.05, 0.1);
+    this.shotCamZoomDir = new THREE.Vector3(0, 0, -1);
+    this.shotZoomAmount = 0.24;
+
+    // V1 orbit camera state
     this.camTarget = { azimuth: 0.3, elevation: 0.28, distance: 5.2, drift: 0.1 };
     this.camCurrent = { azimuth: 0.3, elevation: 0.28, distance: 5.2 };
     this.userYawOffset = 0;
     this.targetUserYaw = 0;
 
-    // Pointer / horizontal-orbit gesture state (iPhone vertical swipe safe)
+    // Pointer / gesture state (iPhone vertical swipe safe!)
     this.pointerActive = false;
     this.pointerId = null;
     this.pointerStartX = 0;
     this.pointerStartY = 0;
     this.pointerLastX = 0;
-    this.gestureMode = 'undecided'; // 'undecided' | 'horizontal' | 'vertical'
+    this.gestureMode = 'undecided';
     this.didDrag = false;
+    this._suppressNextClick = false;
 
     this.raycaster = new THREE.Raycaster();
     this.ndc = new THREE.Vector2();
-    this.chipElements = new Map();
+    this._tmpVec = new THREE.Vector3();
 
     this._onPointerDown = this._handlePointerDown.bind(this);
     this._onPointerMove = this._handlePointerMove.bind(this);
@@ -115,21 +141,33 @@ export class StoryEngine {
   mount(
     container,
     story,
-    { onFallback, onFirstFrame, onSelectObject, onTapBackground } = {}
+    {
+      onFallback,
+      onFirstFrame,
+      onSelectObject,
+      onTapBackground,
+      onSwipeShot,
+      onFrame,
+      getAmplitude
+    } = {}
   ) {
     this.unmount();
 
-    if (!container || !story || !TEMPLATE_FACTORIES[story.template]) {
+    if (!container || !story) {
       if (typeof onFallback === 'function') onFallback('invalid-story');
       return false;
     }
 
     this.container = container;
     this.story = story;
+    this.isActedMode = story.version === 2 && story.format === 'acted-3d';
     this.onFallback = typeof onFallback === 'function' ? onFallback : () => {};
     this.onFirstFrame = typeof onFirstFrame === 'function' ? onFirstFrame : () => {};
     this.onSelectObject = typeof onSelectObject === 'function' ? onSelectObject : () => {};
     this.onTapBackground = typeof onTapBackground === 'function' ? onTapBackground : () => {};
+    this.onSwipeShot = typeof onSwipeShot === 'function' ? onSwipeShot : () => {};
+    this.onFrame = typeof onFrame === 'function' ? onFrame : () => {};
+    this.getAmplitude = typeof getAmplitude === 'function' ? getAmplitude : () => 0;
 
     if (!isWebGLAvailable()) {
       this._triggerFallback('webgl-unavailable');
@@ -141,6 +179,7 @@ export class StoryEngine {
     this.isPaused = false;
     this.reducedMotion = prefersReducedMotion();
     this.elapsed = 0;
+    this.shotElapsed = 0;
     this.lastFrameTime = performance.now();
     this.selectedId = '';
     this.userYawOffset = 0;
@@ -167,52 +206,56 @@ export class StoryEngine {
       renderer.setSize(width, height, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.1;
       renderer.domElement.className = 'story-3d-canvas';
       renderer.domElement.setAttribute('aria-hidden', 'true');
       renderer.domElement.addEventListener('webglcontextlost', this._onContextLost, false);
-
       this.renderer = renderer;
 
-      // Scene with warm dark editorial backdrop (#161413 — ZERO blue)
+      // Warm dark charcoal studio (#1A1614 — ZERO blue)
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#161413');
-      scene.fog = new THREE.FogExp2('#161413', 0.042);
+      scene.background = new THREE.Color('#1A1614');
+      scene.fog = new THREE.FogExp2('#1A1614', 0.036);
       this.scene = scene;
 
-      // Camera positioned so subject frames naturally in the upper-middle safe window
       const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 45);
       this.camera = camera;
 
-      // Warm studio lighting rig (ZERO blue lights)
-      const hemi = new THREE.HemisphereLight('#F7F3EE', '#2A221E', 1.15);
+      // Warm editorial 3-point studio lighting (ZERO blue lights)
+      const hemi = new THREE.HemisphereLight('#FFF6EB', '#2D2420', 1.25);
       scene.add(hemi);
 
-      const keyLight = new THREE.DirectionalLight('#FFF5E8', 1.65);
-      keyLight.position.set(4.5, 6.2, 5.2);
+      const keyLight = new THREE.DirectionalLight('#FFF3E2', 1.6);
+      keyLight.position.set(3.8, 5.8, 5.2);
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight('#F58529', 0.95);
-      rimLight.position.set(-5.0, 2.2, -4.0);
+      const rimLight = new THREE.DirectionalLight('#F58529', 0.9);
+      rimLight.position.set(-4.6, 3.2, -3.4);
       scene.add(rimLight);
 
-      const fillLight = new THREE.DirectionalLight('#EF5A6F', 0.42);
-      fillLight.position.set(2.5, -3.0, 3.0);
-      scene.add(fillLight);
+      const warmFill = new THREE.DirectionalLight('#EF5A6F', 0.45);
+      warmFill.position.set(2.8, 1.8, 3.4);
+      scene.add(warmFill);
 
-      // Subtle warm atmospheric particles
       this._buildWarmDust(scene);
 
-      // Build closed template (`globo`, `grafica`, `red`)
-      const factory = TEMPLATE_FACTORIES[story.template];
-      this.template = factory({
-        THREE,
-        story,
-        scene,
-        reducedMotion: this.reducedMotion
-      });
+      if (this.isActedMode) {
+        this._mountActedScene(scene, story);
+      } else {
+        const factory = V1_FACTORIES[story.template];
+        if (!factory) {
+          this._triggerFallback('unsupported-template');
+          return false;
+        }
+        this.templateV1 = factory({
+          THREE,
+          story,
+          scene,
+          reducedMotion: this.reducedMotion
+        });
+      }
 
-      // DOM layers inside `.story-3d-stage`
+      // Mount canvas & minimal Reels DOM overlays
       container.replaceChildren();
       container.appendChild(renderer.domElement);
 
@@ -220,10 +263,10 @@ export class StoryEngine {
       this.labelsLayer.className = 'story-3d-labels';
       container.appendChild(this.labelsLayer);
 
-      this.hintEl = document.createElement('div');
-      this.hintEl.className = 'story-3d-hint';
-      this.hintEl.hidden = true;
-      container.appendChild(this.hintEl);
+      this.comicFxEl = document.createElement('div');
+      this.comicFxEl.className = 'story-comic-fx';
+      this.comicFxEl.hidden = true;
+      container.appendChild(this.comicFxEl);
 
       this.detailPill = document.createElement('div');
       this.detailPill.className = 'story-detail-pill';
@@ -231,30 +274,30 @@ export class StoryEngine {
       this.detailPill.addEventListener('click', (e) => e.stopPropagation());
       container.appendChild(this.detailPill);
 
-      // Pointer listeners for horizontal orbit + tap raycasting (`touch-action: pan-y`)
       renderer.domElement.addEventListener('pointerdown', this._onPointerDown);
       renderer.domElement.addEventListener('pointermove', this._onPointerMove);
       renderer.domElement.addEventListener('pointerup', this._onPointerUp);
       renderer.domElement.addEventListener('pointercancel', this._onPointerUp);
 
-      // Responsive container resize
       if (typeof ResizeObserver !== 'undefined') {
         this.resizeObserver = new ResizeObserver(() => this._handleResize());
         this.resizeObserver.observe(container);
       }
 
-      // Initialize beat 0 camera immediately so first frame looks crisp
-      const firstBeat = story.beats[0];
-      if (firstBeat) {
+      // Initialize first shot or beat
+      if (this.isActedMode && story.shots[0]) {
+        this.setShot(story.shots[0], 0, { immediatePose: true });
+      } else if (story.beats?.[0]) {
+        const b0 = story.beats[0];
         this.camCurrent = {
-          azimuth: firstBeat.camera.azimuth,
-          elevation: firstBeat.camera.elevation,
-          distance: firstBeat.camera.distance
+          azimuth: b0.camera.azimuth,
+          elevation: b0.camera.elevation,
+          distance: b0.camera.distance
         };
-        this.setBeat(firstBeat, 0);
+        this.setBeat(b0, 0);
       }
 
-      // Render synchronous first frame & verify WebGL context is healthy
+      // Render synchronous first frame & verify WebGL context health
       this._renderSingleFrame(0.016);
       const glCtx = renderer.getContext();
       if (!glCtx || (typeof glCtx.isContextLost === 'function' && glCtx.isContextLost())) {
@@ -271,23 +314,52 @@ export class StoryEngine {
     }
   }
 
+  _mountActedScene(scene, story) {
+    this.scenario = createScenario({
+      THREE,
+      type: story.scene || 'oficina-tech'
+    });
+    scene.add(this.scenario.group);
+
+    const cora = createCharacterRig({
+      THREE,
+      id: 'cora',
+      reducedMotion: this.reducedMotion
+    });
+    const naro = createCharacterRig({
+      THREE,
+      id: 'naro',
+      reducedMotion: this.reducedMotion
+    });
+    scene.add(cora.group, naro.group);
+    this.actors = { cora, naro };
+
+    this.prop = createStoryProp({
+      THREE,
+      story,
+      scene,
+      anchorPos: this.scenario.propAnchorPos,
+      reducedMotion: this.reducedMotion
+    });
+  }
+
   _buildWarmDust(scene) {
-    const count = 48;
+    const count = 40;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
-      const angle = (i / count) * Math.PI * 2 * 3.17;
-      const radius = 3.2 + (i % 7) * 0.65;
+      const angle = (i / count) * Math.PI * 2 * 2.7;
+      const radius = 3.0 + (i % 6) * 0.6;
       positions[i * 3] = Math.cos(angle) * radius;
-      positions[i * 3 + 1] = ((i % 11) - 5) * 0.62;
-      positions[i * 3 + 2] = Math.sin(angle) * radius - 1.4;
+      positions[i * 3 + 1] = 0.6 + (i % 9) * 0.36;
+      positions[i * 3 + 2] = Math.sin(angle) * radius - 1.2;
     }
     this.dustGeo = new THREE.BufferGeometry();
     this.dustGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     this.dustMat = new THREE.PointsMaterial({
       color: new THREE.Color('#E59A3C'),
-      size: 0.045,
+      size: 0.04,
       transparent: true,
-      opacity: 0.28
+      opacity: 0.24
     });
     scene.add(new THREE.Points(this.dustGeo, this.dustMat));
   }
@@ -323,31 +395,135 @@ export class StoryEngine {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height, false);
+    if (this.isActedMode && this.currentShot) {
+      this._applyCameraCut(this.currentShot);
+    }
   }
 
+  /**
+   * Acted-3D v2: cuts cleanly to the new shot (actors, prop, camera cut, comic FX).
+   */
+  setShot(shot, shotIndex = 0, { immediatePose = false } = {}) {
+    if (!this.mounted || !this.isActedMode || !shot) return;
+    this.currentShot = shot;
+    this.currentShotIndex = shotIndex;
+    this.shotElapsed = 0;
+
+    if (this.actors) {
+      this.actors.cora.setState(shot.characters.cora, immediatePose);
+      this.actors.naro.setState(shot.characters.naro, immediatePose);
+    }
+
+    if (this.prop && shot.prop) {
+      this.prop.setShot(shot, shotIndex);
+    }
+
+    // Real instant camera cut (`general`, `medio`, `primer_plano`)
+    this._applyCameraCut(shot);
+
+    // Comic FX pop badge (`¡BOOM!`, `¿QUÉ?`, `¡2X!`, etc.)
+    this._renderComicFx(shot.comic_fx);
+
+    // Render cut frame immediately so camera, chips & comic FX never flash 1 frame stale
+    if (this.firstFrameDrawn) {
+      this._renderSingleFrame(0.016);
+    }
+  }
+
+  _applyCameraCut(shot) {
+    if (!this.camera) return;
+    const aspect = this.camera.aspect || 0.52;
+    const portraitBoost = aspect < 0.72 ? Math.min(1.82, 0.88 / Math.max(aspect, 0.44)) : 1.0;
+
+    const speakerKey = shot.speaker === 'naro' ? 'naro' : 'cora';
+    const speakerPose = shot.characters?.[speakerKey]?.pos || [speakerKey === 'cora' ? -0.95 : 0.95, 0, 0.18];
+    const sx = speakerPose[0];
+    const sz = speakerPose[2];
+
+    // Shift lookAt slightly lower so the subject sits cleanly in the upper-middle 9:16 window
+    // above the bottom word-by-word subtitles and below the top Swipe header!
+    const yFrameOffset = aspect < 0.72 ? -0.34 : -0.18;
+
+    if (shot.camera_shot === 'primer_plano') {
+      // Expressive close-up on active speaker's face & shoulders
+      this.shotCamLookAt.set(sx * 0.88, 1.46 + yFrameOffset * 0.52, sz);
+      this.shotCamBasePos.set(
+        sx * 0.78,
+        1.66,
+        sz + 2.35 * Math.min(1.34, portraitBoost)
+      );
+      this.shotZoomAmount = 0.18;
+    } else if (shot.camera_shot === 'medio') {
+      // Medium shot framing active speaker + central 3D prop without clipping
+      const midX = sx * 0.30;
+      this.shotCamLookAt.set(midX, 1.24 + yFrameOffset * 0.85, 0.18);
+      this.shotCamBasePos.set(
+        midX + (speakerKey === 'cora' ? -0.18 : 0.18),
+        1.68,
+        3.55 * portraitBoost
+      );
+      this.shotZoomAmount = 0.24;
+    } else {
+      // `general`: wide two-shot framing Cora, Naro, workbench & central 3D prop cleanly inside 9:16
+      this.shotCamLookAt.set(0, 1.18 + yFrameOffset, 0.16);
+      this.shotCamBasePos.set(0, 1.84, 4.32 * portraitBoost);
+      this.shotZoomAmount = 0.26;
+    }
+
+    this.shotCamZoomDir
+      .copy(this.shotCamLookAt)
+      .sub(this.shotCamBasePos)
+      .normalize();
+
+    this.camera.position.copy(this.shotCamBasePos);
+    this.camera.lookAt(this.shotCamLookAt);
+  }
+
+  _renderComicFx(comicFx) {
+    if (!this.comicFxEl) return;
+    if (!comicFx || !comicFx.text) {
+      this.comicFxEl.hidden = true;
+      this.comicFxEl.textContent = '';
+      return;
+    }
+    this.comicFxEl.textContent = comicFx.text;
+    this.comicFxEl.style.setProperty('--comic-color', comicFx.color || '#EF5A6F');
+    this.comicFxEl.hidden = false;
+    this.comicFxEl.classList.remove('is-popping');
+    void this.comicFxEl.offsetWidth;
+    this.comicFxEl.classList.add('is-popping');
+  }
+
+  _positionComicFx() {
+    if (!this.comicFxEl || this.comicFxEl.hidden || !this.currentShot?.comic_fx || !this.actors || !this.camera || !this.container) {
+      return;
+    }
+    const targetActor = this.actors[this.currentShot.comic_fx.target] || this.actors.cora;
+    if (!targetActor) return;
+    const rect = this.container.getBoundingClientRect();
+    const w = rect.width || this.container.clientWidth || 390;
+    const h = rect.height || this.container.clientHeight || 720;
+
+    targetActor.getHeadWorldPos(this._tmpVec);
+    this._tmpVec.y += 0.22;
+    this._tmpVec.project(this.camera);
+
+    const px = Math.min(w - 86, Math.max(76, (this._tmpVec.x * 0.5 + 0.5) * w));
+    const py = Math.min(h * 0.36, Math.max(78, (-this._tmpVec.y * 0.5 + 0.5) * h));
+    this.comicFxEl.style.transform = `translate3d(${Math.round(px)}px, ${Math.round(py)}px, 0) translate(-50%, -50%) rotate(-5deg)`;
+  }
+
+  // V1 backwards-compatible beat setter
   setBeat(beat, beatIndex = 0) {
-    if (!this.mounted || !beat) return;
-    this.currentBeat = beat;
-    this.currentBeatIndex = beatIndex;
+    if (!this.mounted || this.isActedMode || !beat) return;
     this.camTarget = {
       azimuth: beat.camera.azimuth,
       elevation: beat.camera.elevation,
       distance: beat.camera.distance,
       drift: beat.camera.drift
     };
-
-    if (this.template) {
-      this.template.setBeat(beat, beatIndex);
-    }
-
-    if (this.hintEl) {
-      const hintText = beat.interactive?.hint || '';
-      if (hintText && !this.selectedId) {
-        this.hintEl.textContent = hintText;
-        this.hintEl.hidden = false;
-      } else if (!hintText) {
-        this.hintEl.hidden = true;
-      }
+    if (this.templateV1) {
+      this.templateV1.setBeat(beat, beatIndex);
     }
   }
 
@@ -363,12 +539,8 @@ export class StoryEngine {
     }
 
     this.selectedId = storyObj.id;
-    if (this.template) {
-      this.template.setSelected(this.selectedId);
-    }
-    if (this.hintEl) {
-      this.hintEl.hidden = true;
-    }
+    if (this.prop) this.prop.setSelected(this.selectedId);
+    if (this.templateV1) this.templateV1.setSelected(this.selectedId);
 
     this._renderDetailPill(storyObj);
     this._syncChipSelection();
@@ -377,9 +549,8 @@ export class StoryEngine {
 
   clearSelection() {
     this.selectedId = '';
-    if (this.template) {
-      this.template.setSelected('');
-    }
+    if (this.prop) this.prop.setSelected('');
+    if (this.templateV1) this.templateV1.setSelected('');
     if (this.detailPill) {
       this.detailPill.hidden = true;
       this.detailPill.replaceChildren();
@@ -407,7 +578,7 @@ export class StoryEngine {
 
     titleWrap.append(dot, title);
 
-    if (obj.value) {
+    if (obj.value && obj.value.toLowerCase() !== (obj.label || '').toLowerCase()) {
       const val = document.createElement('span');
       val.className = 'story-detail-pill__value';
       val.textContent = obj.value;
@@ -465,36 +636,51 @@ export class StoryEngine {
       if (Math.abs(totalDx) < DRAG_THRESHOLD_PX && Math.abs(totalDy) < DRAG_THRESHOLD_PX) {
         return;
       }
-      if (Math.abs(totalDx) > Math.abs(totalDy)) {
+      if (Math.abs(totalDx) > Math.abs(totalDy) * 1.25) {
         this.gestureMode = 'horizontal';
         this.didDrag = true;
       } else {
-        // Vertical gesture -> NEVER interfere with iPhone native vertical swipe!
+        // Vertical gesture -> NEVER interfere with iPhone native vertical scroll-snap!
         this.gestureMode = 'vertical';
         this.pointerActive = false;
         return;
       }
     }
 
-    if (this.gestureMode === 'horizontal') {
+    if (this.gestureMode === 'horizontal' && !this.isActedMode) {
       const stepDx = event.clientX - this.pointerLastX;
       this.pointerLastX = event.clientX;
-      this.targetUserYaw = Math.max(
-        -1.35,
-        Math.min(1.35, this.targetUserYaw + stepDx * 0.0085)
-      );
+      this.targetUserYaw = Math.max(-1.35, Math.min(1.35, this.targetUserYaw + stepDx * 0.0085));
     }
   }
 
   _handlePointerUp(event) {
     if (!this.mounted || !this.pointerActive || event.pointerId !== this.pointerId) return;
+    const totalDx = event.clientX - this.pointerStartX;
+    const totalDy = event.clientY - this.pointerStartY;
+    const wasHorizontal = this.gestureMode === 'horizontal';
     const wasTap = !this.didDrag && this.gestureMode !== 'vertical';
+
     this.pointerActive = false;
     this.pointerId = null;
     this.gestureMode = 'undecided';
 
+    // Horizontal swipe on acted 3D changes shot (`prev` / `next`) cleanly!
+    if (
+      this.isActedMode &&
+      wasHorizontal &&
+      Math.abs(totalDx) > HORIZ_SWIPE_MIN_PX &&
+      Math.abs(totalDx) > Math.abs(totalDy) * 1.4
+    ) {
+      this._suppressNextClick = true;
+      setTimeout(() => {
+        this._suppressNextClick = false;
+      }, 80);
+      this.onSwipeShot(totalDx < 0 ? 'next' : 'prev');
+      return;
+    }
+
     if (!wasTap) {
-      // Suppress synthetic click right after horizontal drag
       this._suppressNextClick = true;
       setTimeout(() => {
         this._suppressNextClick = false;
@@ -502,7 +688,7 @@ export class StoryEngine {
       return;
     }
 
-    // Raycast tap against 3D interactive meshes
+    // Raycast tap against interactive 3D prop meshes
     const hit = this._raycastClientPoint(event.clientX, event.clientY);
     if (hit) {
       this._suppressNextClick = true;
@@ -513,7 +699,6 @@ export class StoryEngine {
       return;
     }
 
-    // Tapped empty canvas -> dismiss open detail pill if any, otherwise let caller pause/resume
     if (this.selectedId) {
       this._suppressNextClick = true;
       setTimeout(() => {
@@ -531,7 +716,10 @@ export class StoryEngine {
   }
 
   _raycastClientPoint(clientX, clientY) {
-    if (!this.renderer || !this.camera || !this.template) return null;
+    if (!this.renderer || !this.camera) return null;
+    const targetCtrl = this.isActedMode ? this.prop : this.templateV1;
+    if (!targetCtrl) return null;
+
     const rect = this.renderer.domElement.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
 
@@ -539,7 +727,7 @@ export class StoryEngine {
     this.ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.ndc, this.camera);
 
-    const meshes = this.template.getInteractiveMeshes();
+    const meshes = targetCtrl.getInteractiveMeshes();
     if (!meshes.length) return null;
     const hits = this.raycaster.intersectObjects(meshes, false);
     if (hits.length > 0 && hits[0].object?.userData?.storyObject) {
@@ -549,6 +737,19 @@ export class StoryEngine {
   }
 
   _updateCamera(dt) {
+    if (this.isActedMode) {
+      // Gentle progressive push-in zoom during the shot (respects reducedMotion & pause)
+      const shotDur = Math.max(2.5, this.currentShot?.duration || 5.0);
+      const t = this.reducedMotion ? 0 : Math.min(1, this.shotElapsed / shotDur);
+      const zoomOffset = t * this.shotZoomAmount;
+      this.camera.position
+        .copy(this.shotCamBasePos)
+        .addScaledVector(this.shotCamZoomDir, zoomOffset);
+      this.camera.lookAt(this.shotCamLookAt);
+      return;
+    }
+
+    // V1 spherical camera interpolation
     const ease = this.reducedMotion ? 1 : Math.min(1, dt * 3.4);
     let diffAz = this.camTarget.azimuth - this.camCurrent.azimuth;
     while (diffAz > Math.PI) diffAz -= Math.PI * 2;
@@ -559,57 +760,71 @@ export class StoryEngine {
     this.userYawOffset += (this.targetUserYaw - this.userYawOffset) * Math.min(1, dt * 8);
 
     const driftAmp = this.reducedMotion || this.isPaused ? 0 : this.camTarget.drift || 0.08;
-    const driftAz = Math.sin(this.elapsed * 0.45) * driftAmp;
-    const driftEl = Math.cos(this.elapsed * 0.35) * driftAmp * 0.32;
-
-    const az = this.camCurrent.azimuth + this.userYawOffset + driftAz;
-    const el = Math.max(-0.6, Math.min(1.15, this.camCurrent.elevation + driftEl));
-    const aspect = this.camera?.aspect || 0.52;
-    // Portrait 9:16 viewports narrow horizontal FOV; pull camera back so full 3D globe/bars/network stay cleanly framed
-    const portraitFactor =
-      aspect < 0.9 ? Math.min(2.35, Math.max(1.0, 1.08 / aspect)) : 1.0;
+    const az = this.camCurrent.azimuth + this.userYawOffset + Math.sin(this.elapsed * 0.45) * driftAmp;
+    const el = Math.max(-0.6, Math.min(1.15, this.camCurrent.elevation + Math.cos(this.elapsed * 0.35) * driftAmp * 0.32));
+    const aspect = this.camera.aspect || 0.52;
+    const portraitFactor = aspect < 0.72 ? Math.min(1.55, 0.78 / Math.max(aspect, 0.44)) : 1.0;
     const dist = this.camCurrent.distance * portraitFactor;
-
-    // Look below world origin so the 3D subject floats in the clear upper-middle window above Reels text
-    const lookY = aspect < 0.9 ? -1.18 : -0.65;
     const cosEl = Math.cos(el);
     this.camera.position.set(
       Math.sin(az) * cosEl * dist,
-      Math.sin(el) * dist + lookY + 0.35,
+      Math.sin(el) * dist + 0.12,
       Math.cos(az) * cosEl * dist
     );
-    this.camera.lookAt(0, lookY, 0);
+    this.camera.lookAt(0, aspect < 0.72 ? -0.68 : -0.42, 0);
   }
 
   _projectLabelChips() {
-    if (!this.labelsLayer || !this.template || !this.camera || !this.container) return;
+    if (!this.labelsLayer || !this.camera || !this.container) return;
+    const targetCtrl = this.isActedMode ? this.prop : this.templateV1;
+    if (!targetCtrl) return;
+
+    // On close-ups (`primer_plano`), keep the screen ultra clean so the actor shines!
+    if (this.isActedMode && this.currentShot?.camera_shot === 'primer_plano') {
+      this.chipElements.forEach((el) => el.remove());
+      this.chipElements.clear();
+      return;
+    }
+
     const rect = this.container.getBoundingClientRect();
     const w = rect.width || this.container.clientWidth || 390;
     const h = rect.height || this.container.clientHeight || 720;
 
-    const anchors = this.template.getLabelAnchors(this.camera);
-    const activeIds = new Set();
+    let anchors = targetCtrl.getLabelAnchors(this.camera);
+    // In acted-3d mode, keep only focused / key prop chips (max 2) for ultra-clean Reels screen!
+    if (this.isActedMode && anchors.length > 2) {
+      const focused = anchors.filter((a) => a.isFocus);
+      anchors = focused.length > 0 ? focused.slice(0, 2) : anchors.slice(0, 2);
+    }
 
-    // Compute safe projection band so chips NEVER clip left/right edges or overlap top bar / detail pill / bottom text
-    const pillBottom =
-      this.detailPill && !this.detailPill.hidden
-        ? this.detailPill.getBoundingClientRect().bottom - rect.top + 16
-        : 0;
-    const minY = Math.max(88, h * 0.14, pillBottom);
-    const maxY = Math.min(h * 0.45, h - 340);
-    const safeMaxY = Math.max(minY + 26, maxY);
+    const activeIds = new Set();
+    const pillOpen = Boolean(this.detailPill && !this.detailPill.hidden);
+    const pillBottom = pillOpen ? this.detailPill.offsetTop + this.detailPill.offsetHeight + 14 : 0;
+    const minY = Math.max(82, pillBottom, h * 0.14);
+    const maxY = Math.min(h * 0.48, h - 300);
+    const safeMaxY = Math.max(minY + 34, maxY);
+    const leftPad = 12;
+    const rightPad = 76;
 
     const projected = [];
     anchors.forEach((anchor) => {
       const p = anchor.worldPos.clone().project(this.camera);
-      if (p.z > 1) return; // behind camera
-      const rawX = (p.x * 0.5 + 0.5) * w;
+      if (p.z > 1) return;
+      const px = (p.x * 0.5 + 0.5) * w;
       const py = Math.min(safeMaxY, Math.max(minY, (-p.y * 0.5 + 0.5) * h));
-      projected.push({ anchor, x: rawX, y: py });
+      projected.push({ anchor, x: px, y: py });
       activeIds.add(anchor.id);
     });
 
-    // Remove stale chips
+    projected.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < projected.length; i += 1) {
+      const prev = projected[i - 1];
+      const cur = projected[i];
+      if (Math.abs(cur.x - prev.x) < 126 && cur.y - prev.y < 32) {
+        cur.y = Math.min(safeMaxY, prev.y + 34);
+      }
+    }
+
     this.chipElements.forEach((el, id) => {
       if (!activeIds.has(id)) {
         el.remove();
@@ -617,9 +832,7 @@ export class StoryEngine {
       }
     });
 
-    // Create / update chip contents first so we can clamp with real widths
-    projected.forEach((entry) => {
-      const { anchor } = entry;
+    projected.forEach(({ anchor, x, y }) => {
       let btn = this.chipElements.get(anchor.id);
       if (!btn) {
         btn = document.createElement('button');
@@ -629,13 +842,10 @@ export class StoryEngine {
 
         const dot = document.createElement('span');
         dot.className = 'story-3d-chip__dot';
-
         const textWrap = document.createElement('span');
         textWrap.className = 'story-3d-chip__text';
-
         const valSpan = document.createElement('strong');
         valSpan.className = 'story-3d-chip__val';
-
         const lblSpan = document.createElement('span');
         lblSpan.className = 'story-3d-chip__lbl';
 
@@ -660,55 +870,68 @@ export class StoryEngine {
       const dotEl = btn.querySelector('.story-3d-chip__dot');
       const valEl = btn.querySelector('.story-3d-chip__val');
       const lblEl = btn.querySelector('.story-3d-chip__lbl');
+      const dupText =
+        anchor.value &&
+        anchor.label &&
+        anchor.value.trim().toLowerCase() === anchor.label.trim().toLowerCase();
+
       if (dotEl && anchor.color) dotEl.style.background = anchor.color;
-      const valTxt = (anchor.value || '').trim();
-      const lblTxt = (anchor.label || '').trim();
-      const sameText = valTxt && lblTxt && valTxt.toLowerCase() === lblTxt.toLowerCase();
       if (valEl) {
-        valEl.textContent = valTxt;
-        valEl.hidden = !valTxt;
+        valEl.textContent = dupText ? '' : anchor.value || '';
+        valEl.hidden = !anchor.value || dupText;
       }
       if (lblEl) {
-        lblEl.textContent = sameText ? '' : lblTxt;
-        lblEl.hidden = Boolean(sameText || !lblTxt);
+        lblEl.textContent = anchor.label || '';
       }
 
       btn.classList.toggle('is-focus', Boolean(anchor.isFocus));
       btn.classList.toggle('is-selected', anchor.id === this.selectedId);
       btn.setAttribute('aria-pressed', String(anchor.id === this.selectedId));
 
-      const halfW = Math.min(90, Math.max(46, (btn.offsetWidth || 120) / 2));
-      const minX = halfW + 10;
-      const maxX = Math.max(minX, w - halfW - 10);
-      entry.x = Math.min(maxX, Math.max(minX, entry.x));
-      entry.btn = btn;
-    });
-
-    // Lightweight anti-overlap vertical nudge between projected chips
-    projected.sort((a, b) => a.y - b.y);
-    for (let i = 1; i < projected.length; i += 1) {
-      const prev = projected[i - 1];
-      const cur = projected[i];
-      if (Math.abs(cur.x - prev.x) < 126 && cur.y - prev.y < 30) {
-        cur.y = Math.min(safeMaxY, prev.y + 32);
-      }
-    }
-
-    projected.forEach(({ btn, x, y }) => {
-      if (btn) {
-        btn.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0) translate(-50%, -50%)`;
-      }
+      const halfW = Math.max(46, (btn.offsetWidth || 120) / 2);
+      const clampedX = Math.min(Math.max(leftPad + halfW, w - rightPad - halfW), Math.max(leftPad + halfW, x));
+      btn.style.transform = `translate3d(${Math.round(clampedX)}px, ${Math.round(y)}px, 0) translate(-50%, -50%)`;
     });
   }
 
   _renderSingleFrame(dt) {
     if (!this.renderer || !this.scene || !this.camera) return;
     this._updateCamera(dt);
-    if (this.template) {
-      this.template.update(dt, this.elapsed);
+
+    if (this.isActedMode) {
+      const amp = this.isPaused ? 0 : this.getAmplitude(this.elapsed);
+      const speaker = this.currentShot?.speaker || 'cora';
+
+      if (this.actors) {
+        this.actors.cora.setSpeaking(speaker === 'cora' && !this.isPaused, speaker === 'cora' ? amp : 0);
+        this.actors.naro.setSpeaking(speaker === 'naro' && !this.isPaused, speaker === 'naro' ? amp : 0);
+
+        const lookTargets = {
+          camera: this.camera.position,
+          cora: this.actors.cora.group.position,
+          naro: this.actors.naro.group.position,
+          prop: this.scenario?.propAnchorPos || new THREE.Vector3(0, 1.35, 0.25)
+        };
+        this.actors.cora.update(dt, this.elapsed, lookTargets);
+        this.actors.naro.update(dt, this.elapsed, lookTargets);
+      }
+
+      if (this.prop) {
+        this.prop.update(dt, this.elapsed);
+      }
+
+      this.renderer.render(this.scene, this.camera);
+      this._positionComicFx();
+      this._projectLabelChips();
+    } else {
+      if (this.templateV1) {
+        this.templateV1.update(dt, this.elapsed);
+      }
+      this.renderer.render(this.scene, this.camera);
+      this._projectLabelChips();
     }
-    this.renderer.render(this.scene, this.camera);
-    this._projectLabelChips();
+
+    this.onFrame(dt, this.elapsed);
   }
 
   _loop(now) {
@@ -719,6 +942,7 @@ export class StoryEngine {
 
     if (!this.isPaused) {
       this.elapsed += dt;
+      this.shotElapsed += dt;
     }
 
     try {
@@ -757,15 +981,39 @@ export class StoryEngine {
       dom.removeEventListener('webglcontextlost', this._onContextLost);
     }
 
-    if (this.template) {
+    if (this.actors) {
       try {
-        this.template.dispose();
+        this.actors.cora.dispose();
+        this.actors.naro.dispose();
       } catch {
-        // Ignore disposal errors
+        // Ignore
       }
-      this.template = null;
+      this.actors = null;
     }
-
+    if (this.prop) {
+      try {
+        this.prop.dispose();
+      } catch {
+        // Ignore
+      }
+      this.prop = null;
+    }
+    if (this.scenario) {
+      try {
+        this.scenario.dispose();
+      } catch {
+        // Ignore
+      }
+      this.scenario = null;
+    }
+    if (this.templateV1) {
+      try {
+        this.templateV1.dispose();
+      } catch {
+        // Ignore
+      }
+      this.templateV1 = null;
+    }
     if (this.dustGeo) {
       this.dustGeo.dispose();
       this.dustGeo = null;
@@ -779,7 +1027,7 @@ export class StoryEngine {
       try {
         this.renderer.dispose();
       } catch {
-        // Ignore renderer dispose errors
+        // Ignore
       }
       this.renderer = null;
     }
@@ -792,11 +1040,11 @@ export class StoryEngine {
     this.scene = null;
     this.camera = null;
     this.labelsLayer = null;
+    this.comicFxEl = null;
     this.detailPill = null;
-    this.hintEl = null;
     this.container = null;
     this.story = null;
-    this.currentBeat = null;
+    this.currentShot = null;
     this.selectedId = '';
     this.firstFrameDrawn = false;
   }

@@ -303,8 +303,10 @@ function updateBadgesAndMeta() {
 }
 
 function updateVoiceUI() {
-  const supported = voiceEngine.isSupported();
-  const enabled = voiceEngine.isEnabled();
+  const onActed = Boolean(videoPlayer && videoPlayer.isActedStoryActive());
+  const actedStatus = onActed ? videoPlayer.getActedAudioStatus() : null;
+  const supported = onActed ? true : voiceEngine.isSupported();
+  const enabled = onActed ? !actedStatus.muted : voiceEngine.isEnabled();
 
   if (dom.btnFeedVoice) {
     dom.btnFeedVoice.hidden = !supported;
@@ -312,7 +314,7 @@ function updateVoiceUI() {
     dom.btnFeedVoice.setAttribute('aria-pressed', String(enabled));
     dom.btnFeedVoice.setAttribute(
       'aria-label',
-      enabled ? 'Silenciar voz en off (M)' : 'Activar voz en off en español (M)'
+      enabled ? 'Silenciar voz (M)' : 'Activar voz en español (M)'
     );
     const svg = dom.btnFeedVoice.querySelector('svg');
     if (svg) {
@@ -334,11 +336,12 @@ function updateVoiceUI() {
   }
 
   document.querySelectorAll('[data-action="voice"]').forEach((btn) => {
+    if (btn.classList.contains('acted-sound-pill')) return;
     btn.classList.toggle('is-voice-on', enabled);
     btn.setAttribute('aria-pressed', String(enabled));
     btn.setAttribute(
       'aria-label',
-      enabled ? 'Silenciar voz en off (M)' : 'Activar voz en off en español (M)'
+      enabled ? 'Silenciar voz (M)' : 'Activar voz en español (M)'
     );
     btn.innerHTML = enabled ? ICONS.volumeOn : ICONS.volumeOff;
   });
@@ -452,18 +455,27 @@ function buildSwipeCard(item, index) {
   const interaction = state.interactions[item.id] || {};
   const validSourceUrl = safeUrl(item.source_url) || '#';
   const hasStory = Boolean(item.story);
+  const isActedStory = Boolean(
+    item.story && item.story.version === 2 && item.story.format === 'acted-3d'
+  );
   const totalSegments = hasStory
-    ? item.story.beats.length
+    ? isActedStory
+      ? (item.summary_beats?.length || 1) + 1
+      : item.story.beats.length
     : (item.summary_beats?.length || 1) + 1;
 
   const article = document.createElement('article');
-  article.className = `swipe-card cat-${item.category}${hasStory ? ' has-story-3d' : ''}`;
+  article.className = `swipe-card cat-${item.category}${hasStory ? ' has-story-3d' : ''}${isActedStory ? ' has-acted-3d' : ''}`;
   article.dataset.category = item.category;
   article.dataset.kind = item.kind || 'news';
   article.dataset.itemId = item.id;
   article.dataset.index = String(index);
   if (hasStory) {
-    article.dataset.storyTemplate = item.story.template;
+    article.dataset.storyTemplate = item.story.template || 'globo';
+    if (isActedStory) {
+      article.dataset.storyVersion = '2';
+      article.dataset.storyScene = item.story.scene || 'oficina-tech';
+    }
   }
 
   // 1. Warm fallback animated backdrop (shows if image fails or is loading)
@@ -491,6 +503,7 @@ function buildSwipeCard(item, index) {
   let storyStage = null;
   let edgePrev = null;
   let edgeNext = null;
+  let actedSoundPill = null;
   if (hasStory) {
     storyStage = document.createElement('div');
     storyStage.className = 'story-3d-stage';
@@ -500,13 +513,22 @@ function buildSwipeCard(item, index) {
     edgePrev.type = 'button';
     edgePrev.className = 'story-edge-nav story-edge-nav--prev';
     edgePrev.dataset.beatNav = 'prev';
-    edgePrev.setAttribute('aria-label', 'Escena anterior');
+    edgePrev.setAttribute('aria-label', isActedStory ? 'Plano anterior' : 'Escena anterior');
 
     edgeNext = document.createElement('button');
     edgeNext.type = 'button';
     edgeNext.className = 'story-edge-nav story-edge-nav--next';
     edgeNext.dataset.beatNav = 'next';
-    edgeNext.setAttribute('aria-label', 'Siguiente escena');
+    edgeNext.setAttribute('aria-label', isActedStory ? 'Siguiente plano' : 'Siguiente escena');
+
+    if (isActedStory) {
+      actedSoundPill = document.createElement('button');
+      actedSoundPill.type = 'button';
+      actedSoundPill.className = 'acted-sound-pill';
+      actedSoundPill.dataset.action = 'voice';
+      actedSoundPill.hidden = true;
+      actedSoundPill.textContent = 'Toca para activar voz natural';
+    }
   }
 
   // 3. Reels contrast scrims (top & bottom)
@@ -582,7 +604,7 @@ function buildSwipeCard(item, index) {
 
   const beatCounter = document.createElement('span');
   beatCounter.className = 'card-beat-counter';
-  beatCounter.textContent = hasStory
+  beatCounter.textContent = hasStory && !isActedStory
     ? `Inicio · 1/${totalSegments}`
     : `Dato 1 de ${totalSegments - 1}`;
 
@@ -604,7 +626,7 @@ function buildSwipeCard(item, index) {
   storyReplayInline.type = 'button';
   storyReplayInline.className = 'card-story-replay-inline';
   storyReplayInline.dataset.action = 'replay';
-  storyReplayInline.hidden = !hasStory;
+  storyReplayInline.hidden = !(hasStory && !isActedStory);
   storyReplayInline.setAttribute('aria-label', 'Repetir historia 3D desde el inicio');
   const srIcon = document.createElement('span');
   srIcon.innerHTML = ICONS.replay;
@@ -620,8 +642,8 @@ function buildSwipeCard(item, index) {
 
   const beatText = document.createElement('p');
   beatText.className = 'card-beat-text';
-  beatText.textContent = hasStory
-    ? item.story.beats[0]?.subtitle || item.summary_beats[0] || ''
+  beatText.textContent = hasStory && !isActedStory
+    ? item.story.beats?.[0]?.subtitle || item.summary_beats[0] || ''
     : item.summary_beats[0] || '';
   beatStage.appendChild(beatText);
 
@@ -657,12 +679,39 @@ function buildSwipeCard(item, index) {
     stageMiddle.appendChild(revealEl);
   }
 
-  // Footer: source chip + discreet "Por qué te sale"
+  // Clean word-by-word coral subtitle element for Acted 3D stories (NO box behind!)
+  let actedSubtitleEl = null;
+  if (isActedStory) {
+    actedSubtitleEl = document.createElement('p');
+    actedSubtitleEl.className = 'acted-subtitle-line';
+    actedSubtitleEl.setAttribute('aria-live', 'polite');
+    actedSubtitleEl.textContent = item.story.shots?.[0]?.dialogue || '';
+  }
+
+  // Footer: discreet speaker pill (acted 3D) + source chip + discreet "Por qué te sale"
   const footer = document.createElement('footer');
   footer.className = 'card-footer';
 
   const sourceRow = document.createElement('div');
   sourceRow.className = 'card-source-row';
+
+  if (isActedStory) {
+    const spPill = document.createElement('span');
+    spPill.className = 'acted-speaker-pill';
+    const spDot = document.createElement('span');
+    spDot.className = 'acted-speaker-pill__dot';
+    const firstSpeakerKey = item.story.shots?.[0]?.speaker || 'cora';
+    const firstSpeaker = item.story.speakers?.[firstSpeakerKey] || {
+      name: firstSpeakerKey === 'naro' ? 'Naro' : 'Cora',
+      color: firstSpeakerKey === 'naro' ? '#F58529' : '#EF5A6F'
+    };
+    spDot.style.background = firstSpeaker.color;
+    const spName = document.createElement('span');
+    spName.className = 'acted-speaker-pill__name';
+    spName.textContent = firstSpeaker.name;
+    spPill.append(spDot, spName);
+    sourceRow.appendChild(spPill);
+  }
 
   const sourceLink = document.createElement('a');
   sourceLink.className = 'source-chip';
@@ -698,7 +747,9 @@ function buildSwipeCard(item, index) {
   whyEl.append(whyIcon, whyText);
 
   footer.append(sourceRow, whyEl);
-  content.append(header, stageMiddle, footer);
+  content.append(header);
+  if (actedSubtitleEl) content.append(actedSubtitleEl);
+  content.append(stageMiddle, footer);
 
   // 5. Fine Instagram-Style Right Action Rail (6 actions: Me gusta, No interesa, Guardar, Compartir, Voz, Ampliar)
   const rail = document.createElement('div');
@@ -776,11 +827,23 @@ function buildSwipeCard(item, index) {
     progressBar.appendChild(segBtn);
   }
 
+  // Single continuous 3px progress line for Acted 3D stories
+  let actedProgressBar = null;
+  if (isActedStory) {
+    actedProgressBar = document.createElement('div');
+    actedProgressBar.className = 'acted-progress-bar';
+    actedProgressBar.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('div');
+    fill.className = 'acted-progress-bar__fill';
+    actedProgressBar.appendChild(fill);
+  }
+
   article.append(backdrop);
   if (mediaEl) article.append(mediaEl);
   if (storyStage) article.append(storyStage);
   article.append(scrimTop, scrimBottom);
   if (edgePrev && edgeNext) article.append(edgePrev, edgeNext);
+  if (actedSoundPill) article.append(actedSoundPill);
   article.append(
     pausedBadge,
     tapFeedback,
@@ -788,6 +851,7 @@ function buildSwipeCard(item, index) {
     rail,
     progressBar
   );
+  if (actedProgressBar) article.append(actedProgressBar);
 
   return article;
 }
@@ -1426,6 +1490,13 @@ async function handleShare(item) {
 }
 
 function handleVoiceToggle(fromTopHeader = false) {
+  if (videoPlayer && videoPlayer.isActedStoryActive()) {
+    const nowMuted = videoPlayer.toggleActedAudio();
+    showToast(nowMuted ? 'Sonido silenciado' : 'Voz natural activada');
+    updateVoiceUI();
+    return;
+  }
+
   if (!voiceEngine.isSupported()) {
     showToast('Tu navegador no soporta voz en off automática');
     return;
@@ -2851,6 +2922,10 @@ async function init() {
       if (dom.shortcutPauseLabel) {
         dom.shortcutPauseLabel.textContent = paused ? 'Reanudar' : 'Pausar';
       }
+      updateVoiceUI();
+    },
+    onAudioStateChange: () => {
+      updateVoiceUI();
     }
   });
 

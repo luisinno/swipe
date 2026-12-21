@@ -3,59 +3,81 @@
   "count": 10,
   "items": [
     {
-      "id": "psicologia-ciencia-vida-con-sentido-2026",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "title_hash": "4177426864134d23970c46b0df64c989",
+      "id": "google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "title_hash": "ae38798fe0d77d70812e50ad03930cd5",
       "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google presenta EmbeddingGemma para Biomedicine",
       "summary_beats": [
-        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
-        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
-        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
-        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
+        "Google ha anunciado el lanzamiento de EmbeddingGemma for Biomedicine.",
+        "La iniciativa busca impulsar soluciones tecnológicas en el ámbito de la salud.",
+        "Forma parte de los avances recientes compartidos en el blog oficial de IA."
       ],
-      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
+      "takeaway": "Quédate con esto: EmbeddingGemma for Biomedicine es la nueva apuesta de Google centrada en el sector biomédico.",
+      "voice_script": "Google ha presentado EmbeddingGemma for Biomedicine, una nueva herramienta enfocada en el sector biomédico anunciada en su blog oficial de inteligencia artificial. Esta tecnología busca aportar soluciones innovadoras al ámbito de la salud y la tecnología.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
       "published_at": "2026-12-17",
       "tags": [
-        "bienestar",
-        "vinculos",
-        "psicologia-positiva",
-        "psicologia"
+        "google",
+        "biomedicina",
+        "ia",
+        "tecnologia"
       ],
-      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
+      "image_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
       "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Google Blog",
+          "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Biomedicina",
+          "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+        }
+      ],
       "compare": null,
       "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
-        "options": [
-          "Ampliar la perspectiva temporal del problema",
-          "Suprimir cualquier emoción negativa al instante"
-        ],
+        "type": "fact",
+        "prompt": "¿Cuál es el enfoque principal de este nuevo lanzamiento?",
+        "options": [],
         "correct_index": 0,
-        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
+        "answer": "Está centrado en la biomedicina y la tecnología de Google."
       },
       "story": null,
       "image": {
-        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
+        "url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "thumb_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Google Blog",
+            "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Biomedicina",
+            "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+          }
+        ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T15:49:30Z"
     },
     {
       "id": "sep-existencialismo-revision-invierno-2026",
@@ -110,7 +132,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "cal-newport-internet-muriendo-atencion",
@@ -165,7 +187,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "deporte-creatina-fuerza-adultos-45-65",
@@ -230,7 +252,7 @@
           "after_note": "Aumento medible de tejido magro y fuerza con creatina"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "quanta-avalancha-ia-demostraciones-matematicas",
@@ -292,7 +314,7 @@
           "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "nasa-bennu-trifosfato-bloques-vida",
@@ -385,7 +407,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "nasa-chandra-par-agujeros-negros-primitivos",
@@ -437,7 +459,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "economia-reserva-federal-subida-tipos-dic-2026",
@@ -502,7 +524,7 @@
           "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "rolling-stone-mejores-albumes-2026",
@@ -557,7 +579,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "salud-melatonina-uso-prolongado-corazon",
@@ -612,7 +634,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     }
   ]
 }

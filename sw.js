@@ -6,10 +6,11 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v6';
-const DATA_CACHE = 'swipe-data-v6';
+const SHELL_CACHE = 'swipe-shell-v7';
+const DATA_CACHE = 'swipe-data-v7';
+const AUDIO_CACHE = 'swipe-audio-v7';
 const IMAGE_CACHE = 'swipe-images-v4';
-const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, IMAGE_CACHE]);
+const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
 const SHELL_ASSETS = [
   './',
@@ -22,6 +23,10 @@ const SHELL_ASSETS = [
   './js/algorithm.js',
   './js/voice.js',
   './js/story/storySchema.js',
+  './js/story/audioEngine.js',
+  './js/story/actors/characterRig.js',
+  './js/story/scenes/scenarios.js',
+  './js/story/scenes/props.js',
   './js/story/templates/globo.js',
   './js/story/templates/grafica.js',
   './js/story/templates/red.js',
@@ -96,6 +101,23 @@ async function cacheFirstImage(request) {
   }
 }
 
+async function cacheFirstAudio(request) {
+  const cache = await caches.open(AUDIO_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  try {
+    const response = await fetch(request);
+    const ct = response?.headers?.get('content-type') || '';
+    if (response && response.status === 200 && ct.startsWith('audio/')) {
+      cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch {
+    return new Response(null, { status: 503, statusText: 'Audio Unavailable Offline' });
+  }
+}
+
 async function networkFirst(request, cacheName) {
   const cache = await caches.open(cacheName);
   try {
@@ -146,6 +168,11 @@ self.addEventListener('fetch', (event) => {
 
   if (pathname.startsWith('/api/image/')) {
     event.respondWith(cacheFirstImage(request));
+    return;
+  }
+
+  if (pathname.startsWith('/api/audio/')) {
+    event.respondWith(cacheFirstAudio(request));
     return;
   }
 

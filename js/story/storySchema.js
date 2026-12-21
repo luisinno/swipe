@@ -1,13 +1,35 @@
 /* ==========================================================================
    Swipe 3D — Strict Client-Side Story JSON Validator (`storySchema.js`)
-   - Enforces 15..30s total duration, 3..5 valid beats, <= 12 words per subtitle
-   - Validates data-driven objects for `globo`, `grafica`, and `red`
-   - Rejects beats without real data; returns `null` if < 3 valid beats remain
-   - Guarantees warm non-blue palette (zero blue/cyan/indigo)
+   - Primary: `version: 2` (`format: "acted-3d"`) with Cora & Naro low-poly
+     actors, `laboratorio`/`oficina-tech` scenarios, camera cuts, real MP3
+     dialogue & interactive props (`globo`, `red`, `grafica`)
+   - Backwards compatible with `version: 1` (`globo`/`grafica`/`red` beats)
+   - Enforces warm non-blue palette (ZERO blue/cyan/indigo)
    ========================================================================== */
 
 export const SUPPORTED_TEMPLATES = new Set(['globo', 'grafica', 'red']);
+export const SUPPORTED_SCENES = new Set(['laboratorio', 'oficina-tech']);
+export const SUPPORTED_SPEAKERS = new Set(['cora', 'naro']);
+export const SUPPORTED_CAMERA_SHOTS = new Set(['general', 'medio', 'primer_plano']);
+export const SUPPORTED_EXPRESSIONS = new Set([
+  'normal',
+  'sorpresa',
+  'duda',
+  'alegria',
+  'enfado',
+  'guino'
+]);
+export const SUPPORTED_GESTURES = new Set([
+  'senalar',
+  'encoger_hombros',
+  'saludar',
+  'sujetar',
+  'teclear',
+  'celebrar'
+]);
+export const SUPPORTED_FACINGS = new Set(['camera', 'cora', 'naro', 'prop']);
 export const VALID_BEAT_ROLES = new Set(['hook', 'what', 'why', 'closing']);
+export const VALID_SHOT_ROLES = new Set(['hook', 'banter', 'demo', 'closing']);
 
 export const DEFAULT_WARM_PALETTE = Object.freeze({
   accent: '#EF5A6F',
@@ -63,7 +85,6 @@ export function sanitizeWarmHex(raw, fallback = DEFAULT_WARM_PALETTE.accent) {
   const g = parseInt(hex.slice(2, 4), 16);
   const b = parseInt(hex.slice(4, 6), 16);
 
-  // Neutral dark/light charcoal/ivory is allowed if channel spread <= 4
   if (Math.max(r, g, b) - Math.min(r, g, b) > 4) {
     const { h, s, v } = rgbToHsv(r, g, b);
     if (s > 0.08 && v > 0.05 && h >= 175 && h <= 265) {
@@ -84,23 +105,6 @@ export function trimSubtitleWords(raw, maxWords = 12) {
     : `${clipped}…`;
 }
 
-function normalizeCamera(rawCam, template) {
-  const defaults =
-    template === 'globo'
-      ? { azimuth: 0.3, elevation: 0.28, distance: 4.9, drift: 0.1 }
-      : template === 'grafica'
-        ? { azimuth: 0.36, elevation: 0.34, distance: 5.8, drift: 0.08 }
-        : { azimuth: 0.24, elevation: 0.22, distance: 6.1, drift: 0.1 };
-
-  if (!rawCam || typeof rawCam !== 'object') return defaults;
-  return {
-    azimuth: clampNum(rawCam.azimuth, -Math.PI * 2, Math.PI * 2, defaults.azimuth),
-    elevation: clampNum(rawCam.elevation, -0.8, 1.15, defaults.elevation),
-    distance: clampNum(rawCam.distance, 3.0, 9.5, defaults.distance),
-    drift: clampNum(rawCam.drift, 0, 0.35, defaults.drift)
-  };
-}
-
 function validateGloboObjects(rawObjects, palette) {
   if (!Array.isArray(rawObjects)) return [];
   const valid = [];
@@ -108,7 +112,7 @@ function validateGloboObjects(rawObjects, palette) {
 
   rawObjects.forEach((obj, idx) => {
     if (!obj || typeof obj !== 'object') return;
-    const kind = String(obj.kind || '').trim().toLowerCase();
+    const kind = String(obj.kind || 'marker').trim().toLowerCase();
     const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : `g-${idx}`;
     if (seenIds.has(id)) return;
 
@@ -148,8 +152,7 @@ function validateGloboObjects(rawObjects, palette) {
     }
   });
 
-  const hasMarker = valid.some((o) => o.kind === 'marker');
-  return hasMarker ? valid : [];
+  return valid.some((o) => o.kind === 'marker') ? valid : [];
 }
 
 function validateGraficaObjects(rawObjects, palette) {
@@ -159,7 +162,7 @@ function validateGraficaObjects(rawObjects, palette) {
 
   rawObjects.forEach((obj, idx) => {
     if (!obj || typeof obj !== 'object') return;
-    const kind = String(obj.kind || '').trim().toLowerCase();
+    const kind = String(obj.kind || 'bar').trim().toLowerCase();
     const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : `b-${idx}`;
     if (seenIds.has(id)) return;
 
@@ -204,14 +207,14 @@ function validateRedObjects(rawObjects, palette) {
 
   rawObjects.forEach((obj, idx) => {
     if (!obj || typeof obj !== 'object') return;
-    const kind = String(obj.kind || '').trim().toLowerCase();
+    const kind = String(obj.kind || 'node').trim().toLowerCase();
     const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : `n-${idx}`;
     if (seenIds.has(id)) return;
 
     if (kind === 'node') {
       const label = typeof obj.label === 'string' ? obj.label.trim() : '';
-      const rawPos = Array.isArray(obj.pos) ? obj.pos : null;
-      if (!label || !rawPos || rawPos.length < 3) return;
+      const rawPos = Array.isArray(obj.pos) ? obj.pos : [0, 0, 0];
+      if (!label || rawPos.length < 3) return;
       const x = Number(rawPos[0]);
       const y = Number(rawPos[1]);
       const z = Number(rawPos[2]);
@@ -251,20 +254,187 @@ function validateRedObjects(rawObjects, palette) {
     }
   });
 
-  const hasNode = valid.some((o) => o.kind === 'node');
-  return hasNode ? valid : [];
+  return valid.some((o) => o.kind === 'node') ? valid : [];
 }
 
-/**
- * Validates and normalizes an `item.story` payload.
- * Returns a clean normalized story object or `null` if invalid (triggering AI image fallback).
- */
-export function validateStory(rawStory) {
-  if (!rawStory || typeof rawStory !== 'object') return null;
+function validatePropData(type, rawData, palette) {
+  if (type === 'globo') return validateGloboObjects(rawData, palette);
+  if (type === 'grafica') return validateGraficaObjects(rawData, palette);
+  if (type === 'red') return validateRedObjects(rawData, palette);
+  return [];
+}
 
-  const version = Number(rawStory.version ?? 1);
-  if (version !== 1) return null;
+function normalizeCharacterPose(rawPose, defaultPos, defaultFacing) {
+  const pose = rawPose && typeof rawPose === 'object' ? rawPose : {};
+  const rawPos = Array.isArray(pose.pos) && pose.pos.length >= 3 ? pose.pos : defaultPos;
+  const facingRaw = String(pose.facing || defaultFacing).trim().toLowerCase();
+  const exprRaw = String(pose.expression || 'normal').trim().toLowerCase();
+  const gestRaw = String(pose.gesture || 'saludar').trim().toLowerCase();
 
+  return {
+    pos: [
+      clampNum(rawPos[0], -2.6, 2.6, defaultPos[0]),
+      clampNum(rawPos[1], -0.4, 1.0, defaultPos[1]),
+      clampNum(rawPos[2], -1.8, 1.8, defaultPos[2])
+    ],
+    facing: SUPPORTED_FACINGS.has(facingRaw) ? facingRaw : defaultFacing,
+    expression: SUPPORTED_EXPRESSIONS.has(exprRaw) ? exprRaw : 'normal',
+    gesture: SUPPORTED_GESTURES.has(gestRaw) ? gestRaw : 'senalar'
+  };
+}
+
+function validateActedStoryV2(rawStory) {
+  const format = String(rawStory.format || 'acted-3d').trim().toLowerCase();
+  if (format !== 'acted-3d') return null;
+
+  const sceneRaw = String(rawStory.scene || 'oficina-tech').trim().toLowerCase();
+  const rootScene = SUPPORTED_SCENES.has(sceneRaw) ? sceneRaw : 'oficina-tech';
+
+  const rawSpeakers = rawStory.speakers && typeof rawStory.speakers === 'object' ? rawStory.speakers : {};
+  const speakers = {
+    cora: {
+      name:
+        typeof rawSpeakers.cora?.name === 'string' && rawSpeakers.cora.name.trim()
+          ? rawSpeakers.cora.name.trim()
+          : 'Cora',
+      voice: typeof rawSpeakers.cora?.voice === 'string' ? rawSpeakers.cora.voice.trim() : 'diana',
+      color: sanitizeWarmHex(rawSpeakers.cora?.color, '#EF5A6F')
+    },
+    naro: {
+      name:
+        typeof rawSpeakers.naro?.name === 'string' && rawSpeakers.naro.name.trim()
+          ? rawSpeakers.naro.name.trim()
+          : 'Naro',
+      voice: typeof rawSpeakers.naro?.voice === 'string' ? rawSpeakers.naro.voice.trim() : 'alvaro',
+      color: sanitizeWarmHex(rawSpeakers.naro?.color, '#F58529')
+    }
+  };
+
+  const palette = {
+    accent: speakers.cora.color,
+    secondary: speakers.naro.color,
+    highlight: DEFAULT_WARM_PALETTE.highlight
+  };
+
+  if (!Array.isArray(rawStory.shots) || rawStory.shots.length < 3) return null;
+
+  const validShots = [];
+  for (let i = 0; i < rawStory.shots.length && validShots.length < 12; i += 1) {
+    const rawShot = rawStory.shots[i];
+    if (!rawShot || typeof rawShot !== 'object') continue;
+
+    const dialogue = typeof rawShot.dialogue === 'string' ? rawShot.dialogue.trim() : '';
+    if (!dialogue) continue;
+
+    const speakerRaw = String(rawShot.speaker || 'cora').trim().toLowerCase();
+    const speaker = SUPPORTED_SPEAKERS.has(speakerRaw) ? speakerRaw : 'cora';
+
+    const shotSceneRaw = String(rawShot.scene || rootScene).trim().toLowerCase();
+    const scene = SUPPORTED_SCENES.has(shotSceneRaw) ? shotSceneRaw : rootScene;
+
+    const camRaw = String(rawShot.camera_shot || 'general').trim().toLowerCase();
+    const cameraShot = SUPPORTED_CAMERA_SHOTS.has(camRaw) ? camRaw : 'general';
+
+    const roleRaw = String(rawShot.role || 'demo').trim().toLowerCase();
+    const role = VALID_SHOT_ROLES.has(roleRaw) ? roleRaw : 'demo';
+
+    const duration = clampNum(rawShot.duration, 2.2, 12.0, 5.2);
+
+    const charsRaw =
+      rawShot.characters && typeof rawShot.characters === 'object' ? rawShot.characters : {};
+    const characters = {
+      cora: normalizeCharacterPose(charsRaw.cora, [-0.95, 0, 0.18], 'naro'),
+      naro: normalizeCharacterPose(charsRaw.naro, [0.95, 0, 0.18], 'cora')
+    };
+
+    let prop = null;
+    if (rawShot.prop && typeof rawShot.prop === 'object') {
+      const propType = String(rawShot.prop.type || '').trim().toLowerCase();
+      if (SUPPORTED_TEMPLATES.has(propType)) {
+        const dataList = validatePropData(propType, rawShot.prop.data, palette);
+        if (dataList.length > 0) {
+          prop = {
+            type: propType,
+            focus_id:
+              typeof rawShot.prop.focus_id === 'string' ? rawShot.prop.focus_id.trim() : '',
+            data: dataList
+          };
+        }
+      }
+    }
+
+    let comicFx = null;
+    if (rawShot.comic_fx && typeof rawShot.comic_fx === 'object') {
+      const fxText = typeof rawShot.comic_fx.text === 'string' ? rawShot.comic_fx.text.trim() : '';
+      const fxTarget = String(rawShot.comic_fx.target || speaker).trim().toLowerCase();
+      if (fxText) {
+        comicFx = {
+          text: fxText.slice(0, 16),
+          target: SUPPORTED_SPEAKERS.has(fxTarget) ? fxTarget : speaker,
+          color: sanitizeWarmHex(
+            rawShot.comic_fx.color,
+            fxTarget === 'naro' ? speakers.naro.color : speakers.cora.color
+          )
+        };
+      }
+    }
+
+    validShots.push({
+      id:
+        typeof rawShot.id === 'string' && rawShot.id.trim()
+          ? rawShot.id.trim()
+          : `s${validShots.length + 1}`,
+      role,
+      duration,
+      scene,
+      speaker,
+      dialogue,
+      camera_shot: cameraShot,
+      characters,
+      prop,
+      comic_fx: comicFx
+    });
+  }
+
+  if (validShots.length < 3) return null;
+
+  const computedTotal = validShots.reduce((sum, s) => sum + s.duration, 0);
+  const declaredTotal = Number(rawStory.total_duration);
+  const totalDuration = Number.isFinite(declaredTotal) ? declaredTotal : computedTotal;
+  if (totalDuration < 15 || totalDuration > 70) return null;
+
+  const primaryPropType = validShots.find((s) => s.prop?.type)?.prop?.type || 'globo';
+
+  return {
+    version: 2,
+    format: 'acted-3d',
+    template: primaryPropType,
+    scene: rootScene,
+    total_duration: Math.round(totalDuration * 10) / 10,
+    palette,
+    speakers,
+    shots: validShots
+  };
+}
+
+function normalizeCameraV1(rawCam, template) {
+  const defaults =
+    template === 'globo'
+      ? { azimuth: 0.3, elevation: 0.28, distance: 4.9, drift: 0.1 }
+      : template === 'grafica'
+        ? { azimuth: 0.36, elevation: 0.34, distance: 5.8, drift: 0.08 }
+        : { azimuth: 0.24, elevation: 0.22, distance: 6.1, drift: 0.1 };
+
+  if (!rawCam || typeof rawCam !== 'object') return defaults;
+  return {
+    azimuth: clampNum(rawCam.azimuth, -Math.PI * 2, Math.PI * 2, defaults.azimuth),
+    elevation: clampNum(rawCam.elevation, -0.8, 1.15, defaults.elevation),
+    distance: clampNum(rawCam.distance, 3.0, 9.5, defaults.distance),
+    drift: clampNum(rawCam.drift, 0, 0.35, defaults.drift)
+  };
+}
+
+function validateStoryV1(rawStory) {
   const template = String(rawStory.template || '').trim().toLowerCase();
   if (!SUPPORTED_TEMPLATES.has(template)) return null;
 
@@ -291,16 +461,7 @@ export function validateStory(rawStory) {
     const sceneType = SUPPORTED_TEMPLATES.has(sceneTypeRaw) ? sceneTypeRaw : template;
     if (sceneType !== template) continue;
 
-    let objects = [];
-    if (template === 'globo') {
-      objects = validateGloboObjects(rawBeat.objects, palette);
-    } else if (template === 'grafica') {
-      objects = validateGraficaObjects(rawBeat.objects, palette);
-    } else if (template === 'red') {
-      objects = validateRedObjects(rawBeat.objects, palette);
-    }
-
-    // Discard beats without real validated data objects
+    const objects = validatePropData(template, rawBeat.objects, palette);
     if (objects.length === 0) continue;
 
     const rawRole = String(rawBeat.role || '').trim().toLowerCase();
@@ -329,7 +490,7 @@ export function validateStory(rawStory) {
       subtitle,
       voice,
       scene_type: sceneType,
-      camera: normalizeCamera(rawBeat.camera, template),
+      camera: normalizeCameraV1(rawBeat.camera, template),
       objects,
       interactive: {
         focus_id:
@@ -342,20 +503,31 @@ export function validateStory(rawStory) {
     });
   }
 
-  // Must retain 3..5 valid data-backed beats
   if (validBeats.length < 3 || validBeats.length > 5) return null;
 
   const computedDuration = validBeats.reduce((sum, b) => sum + b.duration, 0);
   const declaredDuration = Number(rawStory.total_duration);
   const totalDuration = Number.isFinite(declaredDuration) ? declaredDuration : computedDuration;
-
   if (totalDuration < 15 || totalDuration > 30) return null;
 
   return {
     version: 1,
+    format: 'diagram-3d',
     template,
     total_duration: Math.round(totalDuration * 10) / 10,
     palette,
     beats: validBeats
   };
+}
+
+/**
+ * Validates and normalizes `item.story` (v2 acted-3d or v1 diagram-3d).
+ * Returns `null` if invalid so the card cleanly falls back to the AI illustration.
+ */
+export function validateStory(rawStory) {
+  if (!rawStory || typeof rawStory !== 'object') return null;
+  const version = Number(rawStory.version ?? 1);
+  if (version === 2) return validateActedStoryV2(rawStory);
+  if (version === 1) return validateStoryV1(rawStory);
+  return null;
 }

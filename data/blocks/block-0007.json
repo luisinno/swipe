@@ -93,7 +93,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "ness-labs-efecto-generacion-memoria-activa",
@@ -145,7 +145,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "smithsonian-stradivarius-pruebas-ciegas",
@@ -197,7 +197,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "learning-scientists-seis-estrategias-evidencia",
@@ -249,7 +249,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "learning-scientists-intercalado-estudio-activo",
@@ -342,7 +342,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "sciencedaily-dopamina-escalofrios-musica",
@@ -435,7 +435,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-21T22:44:10Z"
     }
   ]
 }

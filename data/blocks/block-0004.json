@@ -93,7 +93,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "geografia-cinturon-de-fuego-pacifico",
@@ -183,7 +183,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "salud-ritmo-circadiano-reloj-biologico",
@@ -264,7 +264,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "ciencia-telescopio-james-webb-infrarrojo",
@@ -329,7 +329,7 @@
           "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "guardian-multilinguismo-rejuvenece-cerebro",
@@ -391,7 +391,7 @@
           "after_note": "Efecto acumulativo: cerebros estimados hasta 13 años más jóvenes en pruebas de MEG e IA."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "historia-imprenta-gutenberg-conocimiento",
@@ -453,7 +453,7 @@
           "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "deporte-tour-de-francia-resistencia-extrema",
@@ -505,7 +505,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "geografia-corriente-del-golfo-clima",
@@ -560,7 +560,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "ia-inteligencia-artificial-historia-fundamentos",
@@ -638,7 +638,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "psicologia-sesgo-de-confirmacion-decisiones",
@@ -731,7 +731,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     }
   ]
 }

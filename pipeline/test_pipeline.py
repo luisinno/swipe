@@ -522,6 +522,7 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             for expected in (
                 "articles",
                 "article_images",
+                "story_audio",
                 "pipeline_runs",
                 "user_profiles",
                 "user_preferences",
@@ -533,6 +534,12 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
                 for row in conn.execute("PRAGMA table_info(articles)").fetchall()
             }
             self.assertIn("story_data", cols)
+            audio_cols = {
+                row[1]
+                for row in conn.execute("PRAGMA table_info(story_audio)").fetchall()
+            }
+            for col in ("cache_key", "article_id", "shot_id", "speaker", "content_type", "data", "created_at"):
+                self.assertIn(col, audio_cols)
         finally:
             conn.close()
 
@@ -563,10 +570,13 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
         for needle in (
             "/api/feed",
             "/api/image/",
+            "/api/audio/",
             "/api/status",
             "/api/cron/run",
             "@cf/black-forest-labs/flux-1-schnell",
             "@cf/meta/llama-3.1-8b-instruct-fast",
+            "@cf/deepgram/aura-2-es",
+            "story_audio",
             "steps: 4",
             "Europe/Madrid",
             "export default",
@@ -597,7 +607,7 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
 
 
 class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
-    def _sample_valid_story(self) -> dict:
+    def _sample_valid_story_v2(self) -> dict:
         bar = {
             "kind": "bar",
             "id": "a",
@@ -609,65 +619,74 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
             "color": "#EF5A6F",
             "max_value": 100,
         }
+        roles = ("hook", "banter", "demo", "demo", "banter", "demo", "closing")
         return {
-            "version": 1,
-            "template": "grafica",
-            "total_duration": 20,
-            "palette": {"accent": "#EF5A6F", "secondary": "#F58529", "highlight": "#E59A3C"},
-            "beats": [
+            "version": 2,
+            "format": "acted-3d",
+            "scene": "oficina-tech",
+            "total_duration": 38.5,
+            "speakers": {
+                "cora": {"name": "Cora", "voice": "diana", "color": "#EF5A6F"},
+                "naro": {"name": "Naro", "voice": "alvaro", "color": "#F58529"},
+            },
+            "shots": [
                 {
-                    "id": f"b{i}",
+                    "id": f"s{i}",
                     "role": role,
-                    "duration": 5.0,
-                    "subtitle": "Subtítulo breve y claro con menos de doce palabras.",
-                    "voice": "Locución natural en español para este beat.",
-                    "scene_type": "grafica",
-                    "camera": {"azimuth": 0.2, "elevation": 0.25, "distance": 5.0, "drift": 0.1},
-                    "objects": [bar],
-                    "interactive": {"focus_id": "a", "hint": "Toca la barra para ver el dato"},
+                    "duration": 5.5,
+                    "scene": "oficina-tech",
+                    "speaker": "cora" if i % 2 == 0 else "naro",
+                    "dialogue": "Frase natural y directa en español con datos reales verificados de prueba.",
+                    "camera_shot": "medio" if i % 2 == 0 else "primer_plano",
+                    "characters": {
+                        "cora": {"pos": [-0.9, 0, 0.2], "facing": "prop", "expression": "alegria", "gesture": "senalar"},
+                        "naro": {"pos": [0.9, 0, 0.2], "facing": "cora", "expression": "sorpresa", "gesture": "saludar"},
+                    },
+                    "prop": {"type": "grafica", "focus_id": "a", "data": [bar]},
+                    "comic_fx": {"text": "¡BOOM!", "target": "naro", "color": "#EF5A6F"} if i == 1 else None,
                 }
-                for i, role in enumerate(("hook", "what", "why", "closing"), start=1)
+                for i, role in enumerate(roles, start=1)
             ],
         }
 
-    def test_validate_story_accepts_valid_and_rejects_bad_duration_beats_words_and_empty_objects(self) -> None:
-        valid = self._sample_valid_story()
+    def test_validate_story_v2_accepts_valid_and_rejects_bad_duration_shots_blue_or_empty_prop(self) -> None:
+        valid = self._sample_valid_story_v2()
         ok, errs = fp.validate_story(valid)
         self.assertTrue(ok, msg=f"Errores inesperados: {errs}")
 
-        # Duración fuera de 15..30 s
+        # Duración fuera de 30..60 s
         bad_dur = json.loads(json.dumps(valid))
-        bad_dur["total_duration"] = 10
+        bad_dur["total_duration"] = 20
         self.assertFalse(fp.validate_story(bad_dur)[0])
 
-        # Menos de 3 beats
+        # Menos de 5 planos
         too_few = json.loads(json.dumps(valid))
-        too_few["beats"] = too_few["beats"][:2]
+        too_few["shots"] = too_few["shots"][:3]
         self.assertFalse(fp.validate_story(too_few)[0])
 
-        # Subtítulo > 12 palabras
-        long_sub = json.loads(json.dumps(valid))
-        long_sub["beats"][0]["subtitle"] = "uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece"
-        ok_sub, errs_sub = fp.validate_story(long_sub)
-        self.assertFalse(ok_sub)
-        self.assertTrue(any("12 palabras" in e for e in errs_sub))
+        # Color azul/cian prohibido
+        blue_fx = json.loads(json.dumps(valid))
+        blue_fx["shots"][0]["comic_fx"]["color"] = "#00B4D8"
+        ok_blue, errs_blue = fp.validate_story(blue_fx)
+        self.assertFalse(ok_blue)
+        self.assertTrue(any("azul" in e.lower() or "cálido" in e.lower() for e in errs_blue))
 
-        # Beat sin objetos con datos reales
-        empty_objs = json.loads(json.dumps(valid))
-        empty_objs["beats"][1]["objects"] = []
-        ok_obj, errs_obj = fp.validate_story(empty_objs)
-        self.assertFalse(ok_obj)
-        self.assertTrue(any("objects" in e for e in errs_obj))
+        # Prop sin datos reales
+        empty_prop = json.loads(json.dumps(valid))
+        empty_prop["shots"][1]["prop"]["data"] = []
+        ok_prop, errs_prop = fp.validate_story(empty_prop)
+        self.assertFalse(ok_prop)
+        self.assertTrue(any("prop.data" in e for e in errs_prop))
 
-    def test_phase1_three_stories_live_in_block_0001_and_pass_validation_100_percent(self) -> None:
+    def test_phase1_three_acted_v2_stories_live_in_block_0001_and_preserve_all_66_articles(self) -> None:
         block1 = json.loads((REPO_ROOT / "data" / "blocks" / "block-0001.json").read_text(encoding="utf-8"))
         index_json = json.loads((REPO_ROOT / "data" / "index.json").read_text(encoding="utf-8"))
-        self.assertGreaterEqual(index_json["total_items"], 64)
+        self.assertGreaterEqual(index_json["total_items"], 66)
 
         expected = {
-            "ciencia-erupciones-volcanicas-enfriamiento-holoceno": "globo",
-            "ia-gemini-helium-antigravity": "red",
-            "dunesday-avengers-doomsday-dune-3-taquilla": "grafica",
+            "ciencia-erupciones-volcanicas-enfriamiento-holoceno": ("laboratorio", "globo"),
+            "ia-gemini-helium-antigravity": ("oficina-tech", "red"),
+            "dunesday-avengers-doomsday-dune-3-taquilla": ("oficina-tech", "grafica"),
         }
         found: dict[str, dict] = {}
         for item in block1["items"]:
@@ -675,14 +694,17 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
                 found[item["id"]] = item
 
         self.assertEqual(set(found.keys()), set(expected.keys()))
-        for item_id, template in expected.items():
+        for item_id, (expected_scene, expected_prop) in expected.items():
             story = found[item_id].get("story")
-            self.assertIsInstance(story, dict, msg=f"Falta story en {item_id}")
+            self.assertIsInstance(story, dict, msg=f"Falta story v2 en {item_id}")
             ok, errs = fp.validate_story(story)
-            self.assertTrue(ok, msg=f"Story inválida en {item_id}: {errs}")
-            self.assertEqual(story["template"], template)
-            for beat in story["beats"]:
-                self.assertLessEqual(len(beat["subtitle"].split()), 12)
+            self.assertTrue(ok, msg=f"Story v2 inválida en {item_id}: {errs}")
+            self.assertEqual(story["version"], 2)
+            self.assertEqual(story["format"], "acted-3d")
+            self.assertEqual(story["scene"], expected_scene)
+            self.assertEqual(len(story["shots"]), 7)
+            for shot in story["shots"]:
+                self.assertEqual(shot["prop"]["type"], expected_prop)
 
 
 if __name__ == "__main__":

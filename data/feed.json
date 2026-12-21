@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T21:52:49Z",
+  "updated_at": "2026-12-21T22:44:10Z",
   "item_count": 30,
   "items": [
     {
@@ -65,7 +65,7 @@
           "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "ciencia-erupciones-volcanicas-enfriamiento-holoceno",
@@ -129,285 +129,605 @@
         "answer": "El enfriamiento inicial desencadena retroalimentaciones de hielo y corrientes oceánicas que duran siglos."
       },
       "story": {
-        "version": 1,
-        "template": "globo",
-        "total_duration": 22,
-        "palette": {
-          "accent": "#EF5A6F",
-          "secondary": "#F58529",
-          "highlight": "#E59A3C"
+        "version": 2,
+        "format": "acted-3d",
+        "scene": "laboratorio",
+        "total_duration": 38.5,
+        "speakers": {
+          "cora": {
+            "name": "Cora",
+            "voice": "diana",
+            "color": "#EF5A6F"
+          },
+          "naro": {
+            "name": "Naro",
+            "voice": "alvaro",
+            "color": "#F58529"
+          }
         },
-        "beats": [
+        "shots": [
           {
-            "id": "b1",
+            "id": "s1",
             "role": "hook",
-            "duration": 5.5,
-            "subtitle": "Una sola erupción volcánica puede enfriar el planeta durante siglos.",
-            "voice": "Una sola erupción volcánica puede desencadenar un enfriamiento planetario que dure siglos.",
-            "scene_type": "globo",
-            "camera": {
-              "azimuth": 2.05,
-              "elevation": -0.1,
-              "distance": 4.9,
-              "drift": 0.12
-            },
-            "objects": [
-              {
-                "kind": "marker",
-                "id": "volcan",
-                "label": "Cinturón volcánico",
-                "lat": -8,
-                "lon": 118,
-                "value": "Chispa inicial",
-                "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                "color": "#EF5A6F"
+            "duration": 5.0,
+            "scene": "laboratorio",
+            "speaker": "naro",
+            "dialogue": "Espera, Cora: ¿me dices que una sola erupción volcánica puede enfriar el planeta siglos?",
+            "camera_shot": "primer_plano",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "guino",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "cora",
+                "expression": "duda",
+                "gesture": "encoger_hombros"
               }
-            ],
-            "interactive": {
+            },
+            "prop": {
+              "type": "globo",
               "focus_id": "volcan",
-              "hint": "Toca el marcador para ver la chispa inicial"
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¿SIGLOS?",
+              "target": "naro",
+              "color": "#F58529"
             }
           },
           {
-            "id": "b2",
-            "role": "what",
+            "id": "s2",
+            "role": "banter",
             "duration": 5.5,
-            "subtitle": "El enfriamiento inicial expande el hielo ártico y altera corrientes.",
-            "voice": "Según Nature Communications, la chispa volcánica expande el hielo ártico y altera corrientes del Atlántico Norte.",
-            "scene_type": "globo",
-            "camera": {
-              "azimuth": -0.35,
-              "elevation": 0.62,
-              "distance": 4.7,
-              "drift": 0.1
-            },
-            "objects": [
-              {
-                "kind": "marker",
-                "id": "volcan",
-                "label": "Cinturón volcánico",
-                "lat": -8,
-                "lon": 118,
-                "value": "Chispa inicial",
-                "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                "color": "#EF5A6F"
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Tal cual, Naro: un estudio de Nature Communications analizó unos veintidós enfriamientos abruptos del Holoceno.",
+            "camera_shot": "general",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.9,
+                  0,
+                  0.15
+                ],
+                "facing": "prop",
+                "expression": "normal",
+                "gesture": "senalar"
               },
-              {
-                "kind": "marker",
-                "id": "artico",
-                "label": "Ártico",
-                "lat": 78,
-                "lon": -15,
-                "value": "Hielo marino",
-                "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                "color": "#F7F3EE"
-              },
-              {
-                "kind": "marker",
-                "id": "atlantico",
-                "label": "Atlántico Norte",
-                "lat": 58,
-                "lon": -32,
-                "value": "Corrientes",
-                "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante décadas o siglos.",
-                "color": "#F58529"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-volcan-artico",
-                "from_id": "volcan",
-                "to_id": "artico",
-                "label": "Enfriamiento inicial",
-                "detail": "Los aerosoles volcánicos reducen la radiación solar y favorecen la expansión del hielo ártico.",
-                "color": "#EF5A6F"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-artico-atlantico",
-                "from_id": "artico",
-                "to_id": "atlantico",
-                "label": "Alteración oceánica",
-                "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                "color": "#F58529"
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "sujetar"
               }
-            ],
-            "interactive": {
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "volcan",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo marino",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                }
+              ]
+            },
+            "comic_fx": null
+          },
+          {
+            "id": "s3",
+            "role": "demo",
+            "duration": 5.5,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Una gran erupción lanza aerosoles que actúan como chispa inicial y expanden el hielo ártico.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.85,
+                  0,
+                  0.1
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.25
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "globo",
               "focus_id": "artico",
-              "hint": "Toca un marcador para explorar la cadena"
-            }
-          },
-          {
-            "id": "b3",
-            "role": "why",
-            "duration": 5.5,
-            "subtitle": "El efecto dominó desplaza lluvias tropicales y hace crecer glaciares.",
-            "voice": "Ese efecto dominó desplazó cinturones de lluvia tropicales en unos 22 enfriamientos abruptos del Holoceno.",
-            "scene_type": "globo",
-            "camera": {
-              "azimuth": -0.68,
-              "elevation": 0.25,
-              "distance": 5.1,
-              "drift": 0.12
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo marino",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                }
+              ]
             },
-            "objects": [
-              {
-                "kind": "marker",
-                "id": "volcan",
-                "label": "Cinturón volcánico",
-                "lat": -8,
-                "lon": 118,
-                "value": "Chispa inicial",
-                "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                "color": "#EF5A6F"
-              },
-              {
-                "kind": "marker",
-                "id": "artico",
-                "label": "Ártico",
-                "lat": 78,
-                "lon": -15,
-                "value": "Hielo marino",
-                "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                "color": "#F7F3EE"
-              },
-              {
-                "kind": "marker",
-                "id": "atlantico",
-                "label": "Atlántico Norte",
-                "lat": 58,
-                "lon": -32,
-                "value": "Corrientes",
-                "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante décadas o siglos.",
-                "color": "#F58529"
-              },
-              {
-                "kind": "marker",
-                "id": "tropicos",
-                "label": "Lluvias tropicales",
-                "lat": 8,
-                "lon": -40,
-                "value": "~22 eventos",
-                "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                "color": "#E59A3C"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-volcan-artico",
-                "from_id": "volcan",
-                "to_id": "artico",
-                "label": "Enfriamiento inicial",
-                "detail": "Los aerosoles volcánicos reducen la radiación solar y favorecen la expansión del hielo ártico.",
-                "color": "#EF5A6F"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-artico-atlantico",
-                "from_id": "artico",
-                "to_id": "atlantico",
-                "label": "Alteración oceánica",
-                "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                "color": "#F58529"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-atlantico-tropicos",
-                "from_id": "atlantico",
-                "to_id": "tropicos",
-                "label": "Cascada climática",
-                "detail": "El reajuste oceánico desplaza lluvias tropicales y hace crecer glaciares mucho tras disiparse la ceniza.",
-                "color": "#E59A3C"
-              }
-            ],
-            "interactive": {
-              "focus_id": "tropicos",
-              "hint": "Gira el globo y toca cada punto"
+            "comic_fx": {
+              "text": "¡CHISPA!",
+              "target": "cora",
+              "color": "#EF5A6F"
             }
           },
           {
-            "id": "b4",
+            "id": "s4",
+            "role": "banter",
+            "duration": 5.5,
+            "scene": "laboratorio",
+            "speaker": "naro",
+            "dialogue": "Pero la ceniza desaparece en pocos años, entonces ¿por qué continúa el frío tanto tiempo?",
+            "camera_shot": "primer_plano",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "normal",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.15
+                ],
+                "facing": "cora",
+                "expression": "duda",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "atlantico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo marino",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante décadas o siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "?",
+              "target": "naro",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s5",
+            "role": "demo",
+            "duration": 6.0,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Porque el hielo marino refleja más sol y altera las corrientes profundas del Atlántico Norte.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.85,
+                  0,
+                  0.1
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "atlantico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo marino",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante décadas o siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": null
+          },
+          {
+            "id": "s6",
+            "role": "demo",
+            "duration": 5.5,
+            "scene": "laboratorio",
+            "speaker": "naro",
+            "dialogue": "Ese efecto dominó desplaza lluvias tropicales y hace crecer glaciares mucho después de caer la ceniza.",
+            "camera_shot": "general",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "normal",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.85,
+                  0,
+                  0.1
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "senalar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "tropicos",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo marino",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante décadas o siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "marker",
+                  "id": "tropicos",
+                  "label": "Lluvias tropicales",
+                  "lat": 8,
+                  "lon": -40,
+                  "value": "~22 eventos",
+                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
+                  "color": "#E59A3C"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-atlantico-tropicos",
+                  "from_id": "atlantico",
+                  "to_id": "tropicos",
+                  "label": "Cascada climática",
+                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡DOMINÓ!",
+              "target": "naro",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s7",
             "role": "closing",
             "duration": 5.5,
-            "subtitle": "Un evento puntual activa cadenas oceánicas que afinan modelos climáticos.",
-            "voice": "Quédate con esto: en el clima, un evento puntual activa cadenas oceánicas que duran siglos. Prueba el quiz.",
-            "scene_type": "globo",
-            "camera": {
-              "azimuth": -0.45,
-              "elevation": 0.35,
-              "distance": 5.3,
-              "drift": 0.14
-            },
-            "objects": [
-              {
-                "kind": "marker",
-                "id": "volcan",
-                "label": "Cinturón volcánico",
-                "lat": -8,
-                "lon": 118,
-                "value": "Chispa inicial",
-                "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                "color": "#EF5A6F"
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Un evento puntual activa cadenas oceánicas centenarias: toca el globo o prueba el mini-quiz abajo.",
+            "camera_shot": "general",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.9,
+                  0,
+                  0.2
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "celebrar"
               },
-              {
-                "kind": "marker",
-                "id": "artico",
-                "label": "Ártico",
-                "lat": 78,
-                "lon": -15,
-                "value": "Hielo marino",
-                "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                "color": "#F7F3EE"
-              },
-              {
-                "kind": "marker",
-                "id": "atlantico",
-                "label": "Atlántico Norte",
-                "lat": 58,
-                "lon": -32,
-                "value": "Corrientes",
-                "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante décadas o siglos.",
-                "color": "#F58529"
-              },
-              {
-                "kind": "marker",
-                "id": "tropicos",
-                "label": "Lluvias tropicales",
-                "lat": 8,
-                "lon": -40,
-                "value": "~22 eventos",
-                "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                "color": "#E59A3C"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-volcan-artico",
-                "from_id": "volcan",
-                "to_id": "artico",
-                "label": "Enfriamiento inicial",
-                "detail": "Los aerosoles volcánicos reducen la radiación solar y favorecen la expansión del hielo ártico.",
-                "color": "#EF5A6F"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-artico-atlantico",
-                "from_id": "artico",
-                "to_id": "atlantico",
-                "label": "Alteración oceánica",
-                "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                "color": "#F58529"
-              },
-              {
-                "kind": "arc",
-                "id": "arc-atlantico-tropicos",
-                "from_id": "atlantico",
-                "to_id": "tropicos",
-                "label": "Cascada climática",
-                "detail": "El reajuste oceánico desplaza lluvias tropicales y hace crecer glaciares mucho tras disiparse la ceniza.",
-                "color": "#E59A3C"
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.2
+                ],
+                "facing": "camera",
+                "expression": "alegria",
+                "gesture": "saludar"
               }
-            ],
-            "interactive": {
+            },
+            "prop": {
+              "type": "globo",
               "focus_id": "atlantico",
-              "hint": "Toca el Atlántico Norte o responde al quiz"
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo marino",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante décadas o siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "marker",
+                  "id": "tropicos",
+                  "label": "Lluvias tropicales",
+                  "lat": 8,
+                  "lon": -40,
+                  "value": "~22 eventos",
+                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
+                  "color": "#E59A3C"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-atlantico-tropicos",
+                  "from_id": "atlantico",
+                  "to_id": "tropicos",
+                  "label": "Cascada climática",
+                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "★",
+              "target": "cora",
+              "color": "#E59A3C"
             }
           }
         ]
@@ -441,7 +761,1576 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
+      "canonical_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218",
+      "title_hash": "d9ddc04aeec97eeff4a0fafa7bc9fe9a",
+      "kind": "news",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "¿Por qué la naturaleza rima? Las mismas fórmulas en todo",
+      "summary_beats": [
+        "Un ensayo publicado por Natalie Wolchover en Quanta Magazine el 18 de diciembre de 2026 explora un misterio central: por qué fenómenos físicos sin relación comparten ecuaciones casi idénticas.",
+        "La difusión del calor, el movimiento errático de partículas microscópicas e incluso ciertos modelos financieros obedecen estructuras matemáticas gemelas.",
+        "Los físicos debaten si estas rimas revelan leyes profundas de simetría universal o si también reflejan el modo en que la mente humana simplifica sistemas complejos.",
+        "Cuando una ecuación reaparece en otro campo, los científicos pueden importar soluciones ya probadas y descubrir conexiones ocultas en la realidad."
+      ],
+      "takeaway": "Quédate con esto: las matemáticas actúan como un traductor universal porque patrones muy distintos del cosmos obedecen las mismas reglas de simetría.",
+      "voice_script": "¿Te has fijado en que la física parece repetir sus propias fórmulas? Un ensayo de Quanta Magazine del 18 de diciembre de 2026 examina por qué fenómenos tan distintos como el flujo del calor, las ondas cuánticas y el azar financiero obedecen ecuaciones casi calcadas. Los científicos debaten cuánto se debe a simetrías profundas del universo y cuánto a nuestra manera de modelarlo. Lo seguro es que dominar una buena ecuación abre puertas en diez ciencias a la vez.",
+      "source_name": "Quanta Magazine",
+      "source_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "matematicas",
+        "fisica",
+        "ecuaciones",
+        "simetria"
+      ],
+      "image_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+      "image_prompt": "Two symmetrical translucent glass spheres mirroring each other in dark void, one containing glowing ocean wave ripples and the other containing glowing starry orbital harmonics, connected by luminous cyan geometric resonance curves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué ayuda encontrar la misma ecuación en dos campos distintos?",
+        "options": [
+          "Permite trasladar soluciones ya demostradas",
+          "Significa que una de las dos teorías es falsa"
+        ],
+        "correct_index": 0,
+        "answer": "Las analogías matemáticas permiten reutilizar herramientas ya probadas en un área para resolver problemas abiertos en otra."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+        "thumb_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+        "alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ia-google-research-pruebas-matematicas",
+      "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
+      "title_hash": "44aa1f707cd135e117da19a56f878e6d",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google Research usa Gemini para descubrir demostraciones matemáticas",
+      "summary_beats": [
+        "El equipo Cogentic de Google Research mostró cómo Gemini ayuda a descubrir y construir demostraciones matemáticas formales.",
+        "En vez de limitarse a repetir teoremas conocidos, explora cadenas lógicas paso a paso en problemas teóricos abiertos.",
+        "La verificación estricta de cada deducción reduce errores y eleva la fiabilidad del razonamiento automatizado.",
+        "Este avance sienta bases para software más seguro, verificación formal de chips y apoyo real a investigadores."
+      ],
+      "takeaway": "Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
+      "voice_script": "Google Research usa Gemini para descubrir demostraciones matemáticas. El equipo Cogentic mostró cómo el modelo explora pasos lógicos formales para atacar problemas teóricos, reduciendo errores mediante verificación estricta. Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
+      "source_name": "Google Research Blog",
+      "source_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "gemini",
+        "google-research",
+        "razonamiento",
+        "ia"
+      ],
+      "image_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
+      "image_prompt": "Luminous geometric polyhedra and crystalline logical proof structures floating in symmetry above a dark reflective slate surface, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
+      "image_status": "ready",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir qué equipo lidera este avance",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El trabajo lo impulsa el Cogentic Team de Google Research combinando Gemini con búsqueda de pruebas matemáticas."
+      },
+      "story": null,
+      "image": {
+        "url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
+        "thumb_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
+        "alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ia-gemini-helium-antigravity",
+      "canonical_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
+      "title_hash": "de47b6063c61999f85acee224e163058",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
+      "summary_beats": [
+        "Google lanzó Gemini Helium en Antigravity, un modelo diseñado para alta velocidad y eficiencia en tareas repetitivas.",
+        "Iguala puntuaciones de inteligencia punteras usando más de un 40% menos de tokens de salida y ejecuta código hasta 2x más rápido.",
+        "Ofrece cuatro niveles ajustables de pensamiento y reduce un 54% las relecturas innecesarias de archivos al programar.",
+        "Funciona como ejecutor ágil en enjambres de subagentes mientras los modelos pesados se concentran en la estrategia."
+      ],
+      "takeaway": "Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
+      "voice_script": "Gemini Helium acelera hasta el doble los flujos con agentes en Antigravity. Google presentó este modelo de alta eficiencia que iguala puntuaciones punteras con más de un cuarenta por ciento menos de tokens de salida y reduce a la mitad las relecturas innecesarias de código. Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
+      "source_name": "Google Antigravity Blog",
+      "source_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
+      "published_at": "2026-12-18",
+      "tags": [
+        "gemini",
+        "antigravity",
+        "agentes",
+        "ia"
+      ],
+      "image_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
+      "image_prompt": "Futuristic translucent crystalline neural core pulsing with light streams routing parallel glowing agent nodes in sleek dark obsidian studio, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
+      "image_status": "ready",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Antes",
+        "after_label": "Gemini Helium",
+        "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
+        "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántos tokens de salida ahorra Gemini Helium frente a modelos mayores?",
+        "options": [
+          "Más de un 40% menos",
+          "Aproximadamente un 5% menos"
+        ],
+        "correct_index": 0,
+        "answer": "Gemini Helium iguala puntuaciones de referencia utilizando más de un 40% menos de tokens de salida."
+      },
+      "story": {
+        "version": 2,
+        "format": "acted-3d",
+        "scene": "oficina-tech",
+        "total_duration": 38.5,
+        "speakers": {
+          "cora": {
+            "name": "Cora",
+            "voice": "diana",
+            "color": "#EF5A6F"
+          },
+          "naro": {
+            "name": "Naro",
+            "voice": "alvaro",
+            "color": "#F58529"
+          }
+        },
+        "shots": [
+          {
+            "id": "s1",
+            "role": "hook",
+            "duration": 5.0,
+            "scene": "oficina-tech",
+            "speaker": "naro",
+            "dialogue": "Otra vez esperando a mis agentes de código: tardan demasiado y gastan muchísimos tokens.",
+            "camera_shot": "primer_plano",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "guino",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "enfado",
+                "gesture": "teclear"
+              }
+            },
+            "prop": {
+              "type": "red",
+              "focus_id": "planificador",
+              "data": [
+                {
+                  "kind": "node",
+                  "id": "planificador",
+                  "label": "Planificador",
+                  "value": "Estrategia",
+                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
+                  "pos": [
+                    -2.0,
+                    0.7,
+                    0.0
+                  ],
+                  "color": "#A64D79",
+                  "size": 0.42
+                },
+                {
+                  "kind": "node",
+                  "id": "helium",
+                  "label": "Gemini Helium",
+                  "value": "2x más rápido",
+                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
+                  "pos": [
+                    0.0,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "#EF5A6F",
+                  "size": 0.56
+                },
+                {
+                  "kind": "edge",
+                  "id": "e1",
+                  "from_id": "planificador",
+                  "to_id": "helium",
+                  "label": "Delegación",
+                  "active_from_beat": 0
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡LENTO!",
+              "target": "naro",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s2",
+            "role": "banter",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "cora",
+            "dialogue": "Mira esto, Naro: Google lanzó Gemini Helium en Antigravity para ejecutar hasta dos veces más rápido.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.85,
+                  0,
+                  0.15
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "red",
+              "focus_id": "helium",
+              "data": [
+                {
+                  "kind": "node",
+                  "id": "planificador",
+                  "label": "Planificador",
+                  "value": "Estrategia",
+                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
+                  "pos": [
+                    -2.0,
+                    0.7,
+                    0.0
+                  ],
+                  "color": "#A64D79",
+                  "size": 0.42
+                },
+                {
+                  "kind": "node",
+                  "id": "helium",
+                  "label": "Gemini Helium",
+                  "value": "2x más rápido",
+                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
+                  "pos": [
+                    0.0,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "#EF5A6F",
+                  "size": 0.56
+                },
+                {
+                  "kind": "edge",
+                  "id": "e1",
+                  "from_id": "planificador",
+                  "to_id": "helium",
+                  "label": "Delegación",
+                  "active_from_beat": 0
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡2X!",
+              "target": "cora",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s3",
+            "role": "banter",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "naro",
+            "dialogue": "¿El doble de velocidad sin bajar la calidad en tareas repetitivas de programación diaria?",
+            "camera_shot": "primer_plano",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "normal",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.15
+                ],
+                "facing": "cora",
+                "expression": "duda",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "red",
+              "focus_id": "pensamiento",
+              "data": [
+                {
+                  "kind": "node",
+                  "id": "planificador",
+                  "label": "Planificador",
+                  "value": "Estrategia",
+                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
+                  "pos": [
+                    -2.0,
+                    0.7,
+                    0.0
+                  ],
+                  "color": "#A64D79",
+                  "size": 0.42
+                },
+                {
+                  "kind": "node",
+                  "id": "helium",
+                  "label": "Gemini Helium",
+                  "value": "2x más rápido",
+                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
+                  "pos": [
+                    0.0,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "#EF5A6F",
+                  "size": 0.56
+                },
+                {
+                  "kind": "node",
+                  "id": "pensamiento",
+                  "label": "4 niveles",
+                  "value": "4 niveles",
+                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
+                  "pos": [
+                    0.1,
+                    -1.1,
+                    0.4
+                  ],
+                  "color": "#E59A3C",
+                  "size": 0.38
+                },
+                {
+                  "kind": "edge",
+                  "id": "e1",
+                  "from_id": "planificador",
+                  "to_id": "helium",
+                  "label": "Delegación",
+                  "active_from_beat": 0
+                },
+                {
+                  "kind": "edge",
+                  "id": "e2",
+                  "from_id": "helium",
+                  "to_id": "pensamiento",
+                  "label": "Razonamiento",
+                  "active_from_beat": 1
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¿QUÉ?",
+              "target": "naro",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s4",
+            "role": "demo",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "cora",
+            "dialogue": "Exacto: incluye cuatro niveles ajustables de pensamiento según la dificultad real de cada tarea.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.85,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "normal",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "teclear"
+              }
+            },
+            "prop": {
+              "type": "red",
+              "focus_id": "pensamiento",
+              "data": [
+                {
+                  "kind": "node",
+                  "id": "planificador",
+                  "label": "Planificador",
+                  "value": "Estrategia",
+                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
+                  "pos": [
+                    -2.0,
+                    0.7,
+                    0.0
+                  ],
+                  "color": "#A64D79",
+                  "size": 0.42
+                },
+                {
+                  "kind": "node",
+                  "id": "helium",
+                  "label": "Gemini Helium",
+                  "value": "2x más rápido",
+                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
+                  "pos": [
+                    0.0,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "#EF5A6F",
+                  "size": 0.56
+                },
+                {
+                  "kind": "node",
+                  "id": "pensamiento",
+                  "label": "4 niveles",
+                  "value": "4 niveles",
+                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
+                  "pos": [
+                    0.1,
+                    -1.1,
+                    0.4
+                  ],
+                  "color": "#E59A3C",
+                  "size": 0.38
+                },
+                {
+                  "kind": "edge",
+                  "id": "e1",
+                  "from_id": "planificador",
+                  "to_id": "helium",
+                  "label": "Delegación",
+                  "active_from_beat": 0
+                },
+                {
+                  "kind": "edge",
+                  "id": "e2",
+                  "from_id": "helium",
+                  "to_id": "pensamiento",
+                  "label": "Razonamiento",
+                  "active_from_beat": 1
+                }
+              ]
+            },
+            "comic_fx": null
+          },
+          {
+            "id": "s5",
+            "role": "demo",
+            "duration": 6.0,
+            "scene": "oficina-tech",
+            "speaker": "cora",
+            "dialogue": "Además, en enjambres de subagentes reduce un cincuenta y cuatro por ciento las relecturas innecesarias.",
+            "camera_shot": "general",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.88,
+                  0,
+                  0.15
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.92,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "red",
+              "focus_id": "subagentes",
+              "data": [
+                {
+                  "kind": "node",
+                  "id": "planificador",
+                  "label": "Planificador",
+                  "value": "Estrategia",
+                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
+                  "pos": [
+                    -2.0,
+                    0.7,
+                    0.0
+                  ],
+                  "color": "#A64D79",
+                  "size": 0.42
+                },
+                {
+                  "kind": "node",
+                  "id": "helium",
+                  "label": "Gemini Helium",
+                  "value": "2x más rápido",
+                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
+                  "pos": [
+                    0.0,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "#EF5A6F",
+                  "size": 0.56
+                },
+                {
+                  "kind": "node",
+                  "id": "pensamiento",
+                  "label": "4 niveles",
+                  "value": "4 niveles",
+                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
+                  "pos": [
+                    0.1,
+                    -1.1,
+                    0.4
+                  ],
+                  "color": "#E59A3C",
+                  "size": 0.38
+                },
+                {
+                  "kind": "node",
+                  "id": "subagentes",
+                  "label": "Subagentes",
+                  "value": "-54 % lecturas",
+                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
+                  "pos": [
+                    2.0,
+                    0.8,
+                    -0.2
+                  ],
+                  "color": "#F58529",
+                  "size": 0.44
+                },
+                {
+                  "kind": "edge",
+                  "id": "e1",
+                  "from_id": "planificador",
+                  "to_id": "helium",
+                  "label": "Delegación",
+                  "active_from_beat": 0
+                },
+                {
+                  "kind": "edge",
+                  "id": "e2",
+                  "from_id": "helium",
+                  "to_id": "pensamiento",
+                  "label": "Razonamiento",
+                  "active_from_beat": 1
+                },
+                {
+                  "kind": "edge",
+                  "id": "e3",
+                  "from_id": "helium",
+                  "to_id": "subagentes",
+                  "label": "Enjambre",
+                  "active_from_beat": 2
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "-54 %",
+              "target": "cora",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s6",
+            "role": "banter",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "naro",
+            "dialogue": "Y mantiene puntuaciones punteras usando más de un cuarenta por ciento menos tokens de salida.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.85,
+                  0,
+                  0.12
+                ],
+                "facing": "camera",
+                "expression": "alegria",
+                "gesture": "celebrar"
+              }
+            },
+            "prop": {
+              "type": "red",
+              "focus_id": "salida",
+              "data": [
+                {
+                  "kind": "node",
+                  "id": "planificador",
+                  "label": "Planificador",
+                  "value": "Estrategia",
+                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
+                  "pos": [
+                    -2.0,
+                    0.7,
+                    0.0
+                  ],
+                  "color": "#A64D79",
+                  "size": 0.42
+                },
+                {
+                  "kind": "node",
+                  "id": "helium",
+                  "label": "Gemini Helium",
+                  "value": "2x más rápido",
+                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
+                  "pos": [
+                    0.0,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "#EF5A6F",
+                  "size": 0.56
+                },
+                {
+                  "kind": "node",
+                  "id": "pensamiento",
+                  "label": "4 niveles",
+                  "value": "4 niveles",
+                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
+                  "pos": [
+                    0.1,
+                    -1.1,
+                    0.4
+                  ],
+                  "color": "#E59A3C",
+                  "size": 0.38
+                },
+                {
+                  "kind": "node",
+                  "id": "subagentes",
+                  "label": "Subagentes",
+                  "value": "-54 % lecturas",
+                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
+                  "pos": [
+                    2.0,
+                    0.8,
+                    -0.2
+                  ],
+                  "color": "#F58529",
+                  "size": 0.44
+                },
+                {
+                  "kind": "node",
+                  "id": "salida",
+                  "label": "Código final",
+                  "value": "-40 % tokens",
+                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
+                  "pos": [
+                    2.0,
+                    -0.7,
+                    0.1
+                  ],
+                  "color": "#4E9A74",
+                  "size": 0.42
+                },
+                {
+                  "kind": "edge",
+                  "id": "e1",
+                  "from_id": "planificador",
+                  "to_id": "helium",
+                  "label": "Delegación",
+                  "active_from_beat": 0
+                },
+                {
+                  "kind": "edge",
+                  "id": "e2",
+                  "from_id": "helium",
+                  "to_id": "pensamiento",
+                  "label": "Razonamiento",
+                  "active_from_beat": 1
+                },
+                {
+                  "kind": "edge",
+                  "id": "e3",
+                  "from_id": "helium",
+                  "to_id": "subagentes",
+                  "label": "Enjambre",
+                  "active_from_beat": 2
+                },
+                {
+                  "kind": "edge",
+                  "id": "e4",
+                  "from_id": "subagentes",
+                  "to_id": "salida",
+                  "label": "Entrega ágil",
+                  "active_from_beat": 3
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "-40 %",
+              "target": "naro",
+              "color": "#4E9A74"
+            }
+          },
+          {
+            "id": "s7",
+            "role": "closing",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "cora",
+            "dialogue": "Modelos pesados para planificar y Helium para ejecutar: toca un nodo o responde el quiz.",
+            "camera_shot": "general",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.9,
+                  0,
+                  0.2
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "celebrar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.2
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "red",
+              "focus_id": "helium",
+              "data": [
+                {
+                  "kind": "node",
+                  "id": "planificador",
+                  "label": "Planificador",
+                  "value": "Estrategia",
+                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
+                  "pos": [
+                    -2.0,
+                    0.7,
+                    0.0
+                  ],
+                  "color": "#A64D79",
+                  "size": 0.42
+                },
+                {
+                  "kind": "node",
+                  "id": "helium",
+                  "label": "Gemini Helium",
+                  "value": "2x más rápido",
+                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
+                  "pos": [
+                    0.0,
+                    0.2,
+                    0.3
+                  ],
+                  "color": "#EF5A6F",
+                  "size": 0.56
+                },
+                {
+                  "kind": "node",
+                  "id": "pensamiento",
+                  "label": "4 niveles",
+                  "value": "4 niveles",
+                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
+                  "pos": [
+                    0.1,
+                    -1.1,
+                    0.4
+                  ],
+                  "color": "#E59A3C",
+                  "size": 0.38
+                },
+                {
+                  "kind": "node",
+                  "id": "subagentes",
+                  "label": "Subagentes",
+                  "value": "-54 % lecturas",
+                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
+                  "pos": [
+                    2.0,
+                    0.8,
+                    -0.2
+                  ],
+                  "color": "#F58529",
+                  "size": 0.44
+                },
+                {
+                  "kind": "node",
+                  "id": "salida",
+                  "label": "Código final",
+                  "value": "-40 % tokens",
+                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
+                  "pos": [
+                    2.0,
+                    -0.7,
+                    0.1
+                  ],
+                  "color": "#4E9A74",
+                  "size": 0.42
+                },
+                {
+                  "kind": "edge",
+                  "id": "e1",
+                  "from_id": "planificador",
+                  "to_id": "helium",
+                  "label": "Delegación",
+                  "active_from_beat": 0
+                },
+                {
+                  "kind": "edge",
+                  "id": "e2",
+                  "from_id": "helium",
+                  "to_id": "pensamiento",
+                  "label": "Razonamiento",
+                  "active_from_beat": 1
+                },
+                {
+                  "kind": "edge",
+                  "id": "e3",
+                  "from_id": "helium",
+                  "to_id": "subagentes",
+                  "label": "Enjambre",
+                  "active_from_beat": 2
+                },
+                {
+                  "kind": "edge",
+                  "id": "e4",
+                  "from_id": "subagentes",
+                  "to_id": "salida",
+                  "label": "Entrega ágil",
+                  "active_from_beat": 3
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "★",
+              "target": "cora",
+              "color": "#F58529"
+            }
+          }
+        ]
+      },
+      "image": {
+        "url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
+        "thumb_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
+        "alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Antes",
+          "after_label": "Gemini Helium",
+          "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
+          "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "dunesday-avengers-doomsday-dune-3-taquilla",
+      "canonical_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings",
+      "title_hash": "e91bdfb08995c35c20d2edc6215912bf",
+      "kind": "news",
+      "category": "cine",
+      "category_label": "Cine",
+      "headline": "«Dunesday» sacude la taquilla: récord de 75 M$ en preestrenos",
+      "summary_beats": [
+        "El 18 de diciembre de 2026 chocaron en cines «Avengers: Doomsday» y «Dune: Parte Tres», en un duelo bautizado en redes como «Dunesday».",
+        "La superproducción de Marvel recaudó 75 millones de dólares solo en pases previos del jueves en EE. UU., la mayor cifra de la historia en ese formato.",
+        "La épica de Denis Villeneuve sumó 20 millones en preestrenos y retuvo tres semanas de exclusividad en salas IMAX, forzando a Disney a usar formatos alternativos.",
+        "El evento disparó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando que el cine-evento sigue llenando salas pese a críticas dispares."
+      ],
+      "takeaway": "Quédate con esto: cuando dos grandes estrenos convierten ir al cine en fenómeno cultural compartido, las salas baten récords incluso en plena era del streaming.",
+      "voice_script": "El 18 de diciembre de 2026 pasará a la historia de la taquilla como Dunesday. Ese día chocaron Avengers: Doomsday y Dune: Parte Tres. Marvel rompió el récord absoluto de preestrenos en Estados Unidos con 75 millones de dólares en una sola noche, mientras Dune sumó 20 millones y blindó las pantallas IMAX durante tres semanas. Cadenas como AMC batieron su mejor jornada histórica, confirmando que el cine como evento colectivo sigue más vivo que nunca.",
+      "source_name": "Forbes",
+      "source_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "cine",
+        "taquilla",
+        "imax",
+        "dunesday"
+      ],
+      "image_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+      "image_prompt": "A monumental grand cinema auditorium screen split by two dramatic beams of projector light, metallic crimson mask silhouette on one side and glowing desert planet eclipse on the other, velvet seats in shadow, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
+      "image_status": "ready",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 44,
+          "label": "75 M$ en jueves",
+          "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
+        },
+        {
+          "x": 72,
+          "y": 46,
+          "label": "Exclusiva IMAX",
+          "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
+        },
+        {
+          "x": 50,
+          "y": 76,
+          "label": "Efecto evento",
+          "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir la jugada de Disney sin salas IMAX",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Al quedar fuera de IMAX por contrato de Dune, Disney impulsó su propio sello «Infinity Vision» para pantallas gigantes alternativas."
+      },
+      "story": {
+        "version": 2,
+        "format": "acted-3d",
+        "scene": "oficina-tech",
+        "total_duration": 38.5,
+        "speakers": {
+          "cora": {
+            "name": "Cora",
+            "voice": "diana",
+            "color": "#EF5A6F"
+          },
+          "naro": {
+            "name": "Naro",
+            "voice": "alvaro",
+            "color": "#F58529"
+          }
+        },
+        "shots": [
+          {
+            "id": "s1",
+            "role": "hook",
+            "duration": 5.0,
+            "scene": "oficina-tech",
+            "speaker": "naro",
+            "dialogue": "¡Mira la taquilla, Cora! Avengers Doomsday y Dune Parte Tres chocaron en el llamado Dunesday.",
+            "camera_shot": "primer_plano",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.15
+                ],
+                "facing": "cora",
+                "expression": "sorpresa",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers: Doomsday",
+                  "value": 75,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
+                  "color": "#EF5A6F",
+                  "max_value": 100
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡BOOM!",
+              "target": "naro",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s2",
+            "role": "demo",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "cora",
+            "dialogue": "Marvel rompió el récord histórico en Estados Unidos con setenta y cinco millones solo el jueves.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.85,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers: Doomsday",
+                  "value": 75,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
+                  "color": "#EF5A6F",
+                  "max_value": 100
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "75 M$",
+              "target": "cora",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s3",
+            "role": "banter",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "naro",
+            "dialogue": "Setenta y cinco millones en una noche es brutal, pero ¿cómo aguantó Dune ese golpe?",
+            "camera_shot": "primer_plano",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "guino",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.15
+                ],
+                "facing": "cora",
+                "expression": "duda",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "dune",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers: Doomsday",
+                  "value": 75,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
+                  "color": "#EF5A6F",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune: Parte Tres",
+                  "value": 20,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
+                  "color": "#E59A3C",
+                  "max_value": 100
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¿Y DUNE?",
+              "target": "naro",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s4",
+            "role": "demo",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "cora",
+            "dialogue": "Sumó veinte millones en preestrenos y blindó tres semanas exclusivas en todas las salas IMAX.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.85,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "normal",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "teclear"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "dune",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers: Doomsday",
+                  "value": 75,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
+                  "color": "#EF5A6F",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune: Parte Tres",
+                  "value": 20,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
+                  "color": "#E59A3C",
+                  "max_value": 100
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "IMAX",
+              "target": "cora",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s5",
+            "role": "demo",
+            "duration": 6.0,
+            "scene": "oficina-tech",
+            "speaker": "naro",
+            "dialogue": "Entre las dos juntaron noventa y cinco millones en preestrenos, llevando a AMC a récords diarios.",
+            "camera_shot": "general",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.9,
+                  0,
+                  0.18
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.85,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "celebrar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "total",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers: Doomsday",
+                  "value": 75,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
+                  "color": "#EF5A6F",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune: Parte Tres",
+                  "value": 20,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
+                  "color": "#E59A3C",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "total",
+                  "label": "Total Dunesday",
+                  "value": 95,
+                  "unit": "M$",
+                  "display_value": "95 M$",
+                  "detail": "Suma verificada de 75 y 20 M$ que llevó a cadenas como AMC a máximos históricos.",
+                  "color": "#F58529",
+                  "max_value": 100
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "95 M$",
+              "target": "naro",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s6",
+            "role": "banter",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "cora",
+            "dialogue": "Incluso con streaming en casa, convertir el estreno en fenómeno compartido sigue llenando las salas.",
+            "camera_shot": "medio",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.88,
+                  0,
+                  0.15
+                ],
+                "facing": "camera",
+                "expression": "alegria",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.92,
+                  0,
+                  0.2
+                ],
+                "facing": "cora",
+                "expression": "guino",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "total",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers: Doomsday",
+                  "value": 75,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
+                  "color": "#EF5A6F",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune: Parte Tres",
+                  "value": 20,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
+                  "color": "#E59A3C",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "total",
+                  "label": "Total Dunesday",
+                  "value": 95,
+                  "unit": "M$",
+                  "display_value": "95 M$",
+                  "detail": "Suma verificada de 75 y 20 M$ que llevó a cadenas como AMC a máximos históricos.",
+                  "color": "#F58529",
+                  "max_value": 100
+                }
+              ]
+            },
+            "comic_fx": null
+          },
+          {
+            "id": "s7",
+            "role": "closing",
+            "duration": 5.5,
+            "scene": "oficina-tech",
+            "speaker": "naro",
+            "dialogue": "Toca cada barra de la gráfica o descubre abajo la jugada de Disney sin IMAX.",
+            "camera_shot": "general",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.9,
+                  0,
+                  0.2
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.2
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "celebrar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "total",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers: Doomsday",
+                  "value": 75,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
+                  "color": "#EF5A6F",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune: Parte Tres",
+                  "value": 20,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
+                  "color": "#E59A3C",
+                  "max_value": 100
+                },
+                {
+                  "kind": "bar",
+                  "id": "total",
+                  "label": "Total Dunesday",
+                  "value": 95,
+                  "unit": "M$",
+                  "display_value": "95 M$",
+                  "detail": "Suma verificada de 75 y 20 M$ que llevó a cadenas como AMC a máximos históricos.",
+                  "color": "#F58529",
+                  "max_value": 100
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "★",
+              "target": "naro",
+              "color": "#E59A3C"
+            }
+          }
+        ]
+      },
+      "image": {
+        "url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+        "thumb_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+        "alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 44,
+            "label": "75 M$ en jueves",
+            "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
+          },
+          {
+            "x": 72,
+            "y": 46,
+            "label": "Exclusiva IMAX",
+            "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
+          },
+          {
+            "x": 50,
+            "y": 76,
+            "label": "Efecto evento",
+            "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ciencia-tardigrados-supervivencia-marte",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
+      "title_hash": "95f0fa12a6c19e7886b1ae2bfc6935d8",
+      "kind": "news",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "Los tardígrados podrían sobrevivir más de 1.000 años en Marte",
+      "summary_beats": [
+        "Un estudio liderado por Penn State en la revista Astrobiology evaluó cuánto resistirían los tardígrados en el entorno marciano.",
+        "Estos animales microscópicos podrían superar los 1.000 años en estado latente si quedan protegidos de la radiación ultravioleta.",
+        "Sin escudo frente a la luz UV y minerales reactivos del suelo marciano, su supervivencia cae drásticamente.",
+        "El hallazgo obliga a extremar la esterilización de sondas espaciales para no contaminar Marte con vida terrestre."
+      ],
+      "takeaway": "Quédate con esto: la protección planetaria es esencial porque organismos diminutos de la Tierra pueden resistir siglos en Marte.",
+      "voice_script": "Los tardígrados podrían sobrevivir más de mil años en Marte. Investigadores de Penn State publicaron en Astrobiology que estos seres microscópicos aguantarían en estado latente si están protegidos de la radiación ultravioleta, lo que refuerza las normas de esterilización espacial. Quédate con esto: la protección planetaria es esencial porque organismos diminutos pueden resistir siglos en Marte.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
+      "published_at": "2026-12-18",
+      "tags": [
+        "astrobiologia",
+        "marte",
+        "tardigrados",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+      "image_prompt": "Macro microscopic translucent tardigrade suspended gently above glowing reddish Martian regolith dust under subtle scientific rim light, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver cómo sobreviven sin agua ni comida",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Al deshidratarse entran en estado 'tun', reduciendo su metabolismo casi a cero para soportar condiciones extremas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+        "thumb_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+        "alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "google-repasa-sus-avances-de-investigacion-para--4f3661a5",
@@ -521,875 +2410,124 @@
       "created_at": "2026-12-21T15:48:59Z"
     },
     {
-      "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
-      "canonical_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218",
-      "title_hash": "d9ddc04aeec97eeff4a0fafa7bc9fe9a",
+      "id": "scott-young-aprender-rapido-se-siente-lento",
+      "canonical_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower",
+      "title_hash": "e8a2f31615e239c11de770e7a7df6819",
       "kind": "news",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
-      "headline": "¿Por qué la naturaleza rima? Las mismas fórmulas en todo",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "La paradoja del estudio: aprender más rápido se siente más lento",
       "summary_beats": [
-        "Un ensayo publicado por Natalie Wolchover en Quanta Magazine el 18 de diciembre de 2026 explora un misterio central: por qué fenómenos físicos sin relación comparten ecuaciones casi idénticas.",
-        "La difusión del calor, el movimiento errático de partículas microscópicas e incluso ciertos modelos financieros obedecen estructuras matemáticas gemelas.",
-        "Los físicos debaten si estas rimas revelan leyes profundas de simetría universal o si también reflejan el modo en que la mente humana simplifica sistemas complejos.",
-        "Cuando una ecuación reaparece en otro campo, los científicos pueden importar soluciones ya probadas y descubrir conexiones ocultas en la realidad."
+        "En su ensayo del 17 de diciembre de 2026, Scott H. Young analiza por qué nuestra intuición casi siempre nos engaña al elegir cómo estudiar.",
+        "Releer apuntes o hacer sesiones intensivas de atracón produce una fluidez engañosa: sientes que avanzas deprisa porque todo resulta familiar al instante.",
+        "En cambio, las «dificultades deseables» como espaciar repasos o examinarte sin mirar se sienten lentas, torpes y frustrantes mientras las practicas.",
+        "Sin embargo, esa fricción cognitiva es precisamente lo que consolida la memoria a largo plazo: lo cómodo se olvida en días y lo incómodo permanece meses."
       ],
-      "takeaway": "Quédate con esto: las matemáticas actúan como un traductor universal porque patrones muy distintos del cosmos obedecen las mismas reglas de simetría.",
-      "voice_script": "¿Te has fijado en que la física parece repetir sus propias fórmulas? Un ensayo de Quanta Magazine del 18 de diciembre de 2026 examina por qué fenómenos tan distintos como el flujo del calor, las ondas cuánticas y el azar financiero obedecen ecuaciones casi calcadas. Los científicos debaten cuánto se debe a simetrías profundas del universo y cuánto a nuestra manera de modelarlo. Lo seguro es que dominar una buena ecuación abre puertas en diez ciencias a la vez.",
-      "source_name": "Quanta Magazine",
-      "source_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/",
-      "published_at": "2026-12-18",
+      "takeaway": "Quédate con esto: si estudiar te resulta demasiado fluido y sin esfuerzo, probablemente estás reconociendo texto en vez de aprenderlo de verdad.",
+      "voice_script": "El 17 de diciembre de 2026 Scott Young recordó una paradoja clave de la ciencia del aprendizaje: los métodos que te hacen aprender más rápido se sienten mucho más lentos. Releer y subrayar resulta cómodo y te hace creer que dominas el tema, pero esa memoria se evapora en días. En cambio, cerrar el libro, espaciar sesiones y esforzarte por recordar incomoda y frustra. Justo esa dificultad deseable es la señal de que tu cerebro está construyendo recuerdos duraderos.",
+      "source_name": "Scott H. Young",
+      "source_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower/",
+      "published_at": "2026-12-17",
       "tags": [
-        "matematicas",
-        "fisica",
-        "ecuaciones",
-        "simetria"
+        "estudios",
+        "aprendizaje",
+        "memoria",
+        "scott-young"
       ],
-      "image_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-      "image_prompt": "Two symmetrical translucent glass spheres mirroring each other in dark void, one containing glowing ocean wave ripples and the other containing glowing starry orbital harmonics, connected by luminous cyan geometric resonance curves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+      "image_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
+      "image_prompt": "Two sleek illuminated mountain trails ascending through dark obsidian terrain, one flat smooth dim path fading early into fog and the other a rugged stepped glowing saffron gold and lime ridge climbing high into a bright horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
       "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué ayuda encontrar la misma ecuación en dos campos distintos?",
-        "options": [
-          "Permite trasladar soluciones ya demostradas",
-          "Significa que una de las dos teorías es falsa"
-        ],
-        "correct_index": 0,
-        "answer": "Las analogías matemáticas permiten reutilizar herramientas ya probadas en un área para resolver problemas abiertos en otra."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-        "thumb_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-        "alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "ia-google-research-pruebas-matematicas",
-      "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
-      "title_hash": "44aa1f707cd135e117da19a56f878e6d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google Research usa Gemini para descubrir demostraciones matemáticas",
-      "summary_beats": [
-        "El equipo Cogentic de Google Research mostró cómo Gemini ayuda a descubrir y construir demostraciones matemáticas formales.",
-        "En vez de limitarse a repetir teoremas conocidos, explora cadenas lógicas paso a paso en problemas teóricos abiertos.",
-        "La verificación estricta de cada deducción reduce errores y eleva la fiabilidad del razonamiento automatizado.",
-        "Este avance sienta bases para software más seguro, verificación formal de chips y apoyo real a investigadores."
-      ],
-      "takeaway": "Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "voice_script": "Google Research usa Gemini para descubrir demostraciones matemáticas. El equipo Cogentic mostró cómo el modelo explora pasos lógicos formales para atacar problemas teóricos, reduciendo errores mediante verificación estricta. Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
-      "published_at": "2026-12-18",
-      "tags": [
-        "gemini",
-        "google-research",
-        "razonamiento",
-        "ia"
-      ],
-      "image_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-      "image_prompt": "Luminous geometric polyhedra and crystalline logical proof structures floating in symmetry above a dark reflective slate surface, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
-      "image_status": "ready",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para descubrir qué equipo lidera este avance",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El trabajo lo impulsa el Cogentic Team de Google Research combinando Gemini con búsqueda de pruebas matemáticas."
-      },
-      "story": null,
-      "image": {
-        "url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "thumb_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "ia-gemini-helium-antigravity",
-      "canonical_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
-      "title_hash": "de47b6063c61999f85acee224e163058",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
-      "summary_beats": [
-        "Google lanzó Gemini Helium en Antigravity, un modelo diseñado para alta velocidad y eficiencia en tareas repetitivas.",
-        "Iguala puntuaciones de inteligencia punteras usando más de un 40% menos de tokens de salida y ejecuta código hasta 2x más rápido.",
-        "Ofrece cuatro niveles ajustables de pensamiento y reduce un 54% las relecturas innecesarias de archivos al programar.",
-        "Funciona como ejecutor ágil en enjambres de subagentes mientras los modelos pesados se concentran en la estrategia."
-      ],
-      "takeaway": "Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
-      "voice_script": "Gemini Helium acelera hasta el doble los flujos con agentes en Antigravity. Google presentó este modelo de alta eficiencia que iguala puntuaciones punteras con más de un cuarenta por ciento menos de tokens de salida y reduce a la mitad las relecturas innecesarias de código. Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
-      "published_at": "2026-12-18",
-      "tags": [
-        "gemini",
-        "antigravity",
-        "agentes",
-        "ia"
-      ],
-      "image_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-      "image_prompt": "Futuristic translucent crystalline neural core pulsing with light streams routing parallel glowing agent nodes in sleek dark obsidian studio, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
-      "image_status": "ready",
       "interaction_type": "compare",
       "hotspots": [],
       "compare": {
-        "before_label": "Antes",
-        "after_label": "Gemini Helium",
-        "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
-        "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
+        "before_label": "Estudio cómodo",
+        "after_label": "Dificultad deseable",
+        "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
+        "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
       },
       "reveal": {
         "type": "quiz",
-        "prompt": "¿Cuántos tokens de salida ahorra Gemini Helium frente a modelos mayores?",
+        "prompt": "¿Por qué los científicos llaman «dificultades deseables» al espaciado y la autoevaluación?",
         "options": [
-          "Más de un 40% menos",
-          "Aproximadamente un 5% menos"
+          "Porque el esfuerzo de recuperar fortalece la memoria",
+          "Porque obligan a estudiar el doble de horas"
         ],
         "correct_index": 0,
-        "answer": "Gemini Helium iguala puntuaciones de referencia utilizando más de un 40% menos de tokens de salida."
+        "answer": "Superar la fricción de rescatar un recuerdo parcialmente olvidado refuerza mucho más la huella neuronal que releerlo."
       },
-      "story": {
-        "version": 1,
-        "template": "red",
-        "total_duration": 22,
-        "palette": {
-          "accent": "#EF5A6F",
-          "secondary": "#F58529",
-          "highlight": "#A64D79"
-        },
-        "beats": [
-          {
-            "id": "b1",
-            "role": "hook",
-            "duration": 5.5,
-            "subtitle": "Gemini Helium acelera hasta 2x los flujos de agentes.",
-            "voice": "Google lanzó Gemini Helium en Antigravity para acelerar hasta el doble los flujos de trabajo con agentes.",
-            "scene_type": "red",
-            "camera": {
-              "azimuth": -0.22,
-              "elevation": 0.18,
-              "distance": 5.4,
-              "drift": 0.12
-            },
-            "objects": [
-              {
-                "kind": "node",
-                "id": "planificador",
-                "label": "Planificador",
-                "value": "Estrategia",
-                "detail": "Los modelos pesados se concentran en la estrategia mientras delegan la ejecución frecuente.",
-                "pos": [
-                  -2.0,
-                  0.7,
-                  0.0
-                ],
-                "color": "#A64D79",
-                "size": 0.42
-              },
-              {
-                "kind": "node",
-                "id": "helium",
-                "label": "Gemini Helium",
-                "value": "2x más rápido",
-                "detail": "Modelo ejecutor ágil de Google en Antigravity que ejecuta código hasta el doble de rápido.",
-                "pos": [
-                  0.0,
-                  0.2,
-                  0.3
-                ],
-                "color": "#EF5A6F",
-                "size": 0.56
-              },
-              {
-                "kind": "edge",
-                "id": "e1",
-                "from_id": "planificador",
-                "to_id": "helium",
-                "label": "Delegación",
-                "active_from_beat": 0
-              }
-            ],
-            "interactive": {
-              "focus_id": "helium",
-              "hint": "Toca un nodo para ver su función"
-            }
-          },
-          {
-            "id": "b2",
-            "role": "what",
-            "duration": 5.5,
-            "subtitle": "Ofrece 4 niveles de pensamiento y ejecuta código más rápido.",
-            "voice": "Ofrece cuatro niveles ajustables de pensamiento y ejecuta código hasta dos veces más rápido en tareas repetitivas.",
-            "scene_type": "red",
-            "camera": {
-              "azimuth": 0.1,
-              "elevation": 0.12,
-              "distance": 5.2,
-              "drift": 0.1
-            },
-            "objects": [
-              {
-                "kind": "node",
-                "id": "planificador",
-                "label": "Planificador",
-                "value": "Estrategia",
-                "detail": "Los modelos pesados se concentran en la estrategia mientras delegan la ejecución frecuente.",
-                "pos": [
-                  -2.0,
-                  0.7,
-                  0.0
-                ],
-                "color": "#A64D79",
-                "size": 0.42
-              },
-              {
-                "kind": "node",
-                "id": "helium",
-                "label": "Gemini Helium",
-                "value": "2x más rápido",
-                "detail": "Modelo ejecutor ágil de Google en Antigravity que ejecuta código hasta el doble de rápido.",
-                "pos": [
-                  0.0,
-                  0.2,
-                  0.3
-                ],
-                "color": "#EF5A6F",
-                "size": 0.56
-              },
-              {
-                "kind": "node",
-                "id": "pensamiento",
-                "label": "4 niveles",
-                "value": "4 niveles",
-                "detail": "Ofrece cuatro niveles ajustables de pensamiento según la dificultad de cada tarea.",
-                "pos": [
-                  0.1,
-                  -1.1,
-                  0.4
-                ],
-                "color": "#E59A3C",
-                "size": 0.38
-              },
-              {
-                "kind": "edge",
-                "id": "e1",
-                "from_id": "planificador",
-                "to_id": "helium",
-                "label": "Delegación",
-                "active_from_beat": 0
-              },
-              {
-                "kind": "edge",
-                "id": "e2",
-                "from_id": "helium",
-                "to_id": "pensamiento",
-                "label": "Razonamiento",
-                "active_from_beat": 1
-              }
-            ],
-            "interactive": {
-              "focus_id": "pensamiento",
-              "hint": "Toca un nodo para ver sus datos"
-            }
-          },
-          {
-            "id": "b3",
-            "role": "why",
-            "duration": 5.5,
-            "subtitle": "Reduce un 54 % las relecturas innecesarias en subagentes paralelos.",
-            "voice": "Al coordinar enjambres de subagentes reduce un cincuenta y cuatro por ciento las relecturas innecesarias de archivos.",
-            "scene_type": "red",
-            "camera": {
-              "azimuth": 0.3,
-              "elevation": 0.22,
-              "distance": 5.5,
-              "drift": 0.12
-            },
-            "objects": [
-              {
-                "kind": "node",
-                "id": "planificador",
-                "label": "Planificador",
-                "value": "Estrategia",
-                "detail": "Los modelos pesados se concentran en la estrategia mientras delegan la ejecución frecuente.",
-                "pos": [
-                  -2.0,
-                  0.7,
-                  0.0
-                ],
-                "color": "#A64D79",
-                "size": 0.42
-              },
-              {
-                "kind": "node",
-                "id": "helium",
-                "label": "Gemini Helium",
-                "value": "2x más rápido",
-                "detail": "Modelo ejecutor ágil de Google en Antigravity que ejecuta código hasta el doble de rápido.",
-                "pos": [
-                  0.0,
-                  0.2,
-                  0.3
-                ],
-                "color": "#EF5A6F",
-                "size": 0.56
-              },
-              {
-                "kind": "node",
-                "id": "pensamiento",
-                "label": "4 niveles",
-                "value": "4 niveles",
-                "detail": "Ofrece cuatro niveles ajustables de pensamiento según la dificultad de cada tarea.",
-                "pos": [
-                  0.1,
-                  -1.1,
-                  0.4
-                ],
-                "color": "#E59A3C",
-                "size": 0.38
-              },
-              {
-                "kind": "node",
-                "id": "subagentes",
-                "label": "Subagentes",
-                "value": "-54 % lecturas",
-                "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                "pos": [
-                  2.0,
-                  0.8,
-                  -0.2
-                ],
-                "color": "#F58529",
-                "size": 0.44
-              },
-              {
-                "kind": "edge",
-                "id": "e1",
-                "from_id": "planificador",
-                "to_id": "helium",
-                "label": "Delegación",
-                "active_from_beat": 0
-              },
-              {
-                "kind": "edge",
-                "id": "e2",
-                "from_id": "helium",
-                "to_id": "pensamiento",
-                "label": "Razonamiento",
-                "active_from_beat": 1
-              },
-              {
-                "kind": "edge",
-                "id": "e3",
-                "from_id": "helium",
-                "to_id": "subagentes",
-                "label": "Enjambre",
-                "active_from_beat": 2
-              }
-            ],
-            "interactive": {
-              "focus_id": "subagentes",
-              "hint": "Toca Subagentes para ver el ahorro"
-            }
-          },
-          {
-            "id": "b4",
-            "role": "closing",
-            "duration": 5.5,
-            "subtitle": "Misma inteligencia con más de 40 % menos tokens de salida.",
-            "voice": "Quédate con esto: iguala puntuaciones punteras con más de un cuarenta por ciento menos tokens de salida. Prueba el quiz.",
-            "scene_type": "red",
-            "camera": {
-              "azimuth": 0.15,
-              "elevation": 0.16,
-              "distance": 5.7,
-              "drift": 0.14
-            },
-            "objects": [
-              {
-                "kind": "node",
-                "id": "planificador",
-                "label": "Planificador",
-                "value": "Estrategia",
-                "detail": "Los modelos pesados se concentran en la estrategia mientras delegan la ejecución frecuente.",
-                "pos": [
-                  -2.0,
-                  0.7,
-                  0.0
-                ],
-                "color": "#A64D79",
-                "size": 0.42
-              },
-              {
-                "kind": "node",
-                "id": "helium",
-                "label": "Gemini Helium",
-                "value": "2x más rápido",
-                "detail": "Modelo ejecutor ágil de Google en Antigravity que ejecuta código hasta el doble de rápido.",
-                "pos": [
-                  0.0,
-                  0.2,
-                  0.3
-                ],
-                "color": "#EF5A6F",
-                "size": 0.56
-              },
-              {
-                "kind": "node",
-                "id": "pensamiento",
-                "label": "4 niveles",
-                "value": "4 niveles",
-                "detail": "Ofrece cuatro niveles ajustables de pensamiento según la dificultad de cada tarea.",
-                "pos": [
-                  0.1,
-                  -1.1,
-                  0.4
-                ],
-                "color": "#E59A3C",
-                "size": 0.38
-              },
-              {
-                "kind": "node",
-                "id": "subagentes",
-                "label": "Subagentes",
-                "value": "-54 % lecturas",
-                "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                "pos": [
-                  2.0,
-                  0.8,
-                  -0.2
-                ],
-                "color": "#F58529",
-                "size": 0.44
-              },
-              {
-                "kind": "node",
-                "id": "salida",
-                "label": "Código final",
-                "value": "-40 % tokens",
-                "detail": "Iguala puntuaciones punteras de inteligencia usando más de un 40 % menos de tokens de salida.",
-                "pos": [
-                  2.0,
-                  -0.7,
-                  0.1
-                ],
-                "color": "#4E9A74",
-                "size": 0.42
-              },
-              {
-                "kind": "edge",
-                "id": "e1",
-                "from_id": "planificador",
-                "to_id": "helium",
-                "label": "Delegación",
-                "active_from_beat": 0
-              },
-              {
-                "kind": "edge",
-                "id": "e2",
-                "from_id": "helium",
-                "to_id": "pensamiento",
-                "label": "Razonamiento",
-                "active_from_beat": 1
-              },
-              {
-                "kind": "edge",
-                "id": "e3",
-                "from_id": "helium",
-                "to_id": "subagentes",
-                "label": "Enjambre",
-                "active_from_beat": 2
-              },
-              {
-                "kind": "edge",
-                "id": "e4",
-                "from_id": "subagentes",
-                "to_id": "salida",
-                "label": "Entrega ágil",
-                "active_from_beat": 3
-              }
-            ],
-            "interactive": {
-              "focus_id": "salida",
-              "hint": "Toca Código final o responde al quiz"
-            }
-          }
-        ]
-      },
+      "story": null,
       "image": {
-        "url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-        "thumb_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-        "alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
+        "url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
+        "thumb_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
+        "alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
         "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
+        "status": "pending",
         "interaction_type": "compare",
         "hotspots": [],
         "compare": {
-          "before_label": "Antes",
-          "after_label": "Gemini Helium",
-          "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
-          "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
+          "before_label": "Estudio cómodo",
+          "after_label": "Dificultad deseable",
+          "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
+          "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
-      "id": "dunesday-avengers-doomsday-dune-3-taquilla",
-      "canonical_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings",
-      "title_hash": "e91bdfb08995c35c20d2edc6215912bf",
+      "id": "psicologia-ciencia-vida-con-sentido-2026",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
+      "title_hash": "4177426864134d23970c46b0df64c989",
       "kind": "news",
-      "category": "cine",
-      "category_label": "Cine",
-      "headline": "«Dunesday» sacude la taquilla: récord de 75 M$ en preestrenos",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
       "summary_beats": [
-        "El 18 de diciembre de 2026 chocaron en cines «Avengers: Doomsday» y «Dune: Parte Tres», en un duelo bautizado en redes como «Dunesday».",
-        "La superproducción de Marvel recaudó 75 millones de dólares solo en pases previos del jueves en EE. UU., la mayor cifra de la historia en ese formato.",
-        "La épica de Denis Villeneuve sumó 20 millones en preestrenos y retuvo tres semanas de exclusividad en salas IMAX, forzando a Disney a usar formatos alternativos.",
-        "El evento disparó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando que el cine-evento sigue llenando salas pese a críticas dispares."
+        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
+        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
+        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
+        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
       ],
-      "takeaway": "Quédate con esto: cuando dos grandes estrenos convierten ir al cine en fenómeno cultural compartido, las salas baten récords incluso en plena era del streaming.",
-      "voice_script": "El 18 de diciembre de 2026 pasará a la historia de la taquilla como Dunesday. Ese día chocaron Avengers: Doomsday y Dune: Parte Tres. Marvel rompió el récord absoluto de preestrenos en Estados Unidos con 75 millones de dólares en una sola noche, mientras Dune sumó 20 millones y blindó las pantallas IMAX durante tres semanas. Cadenas como AMC batieron su mejor jornada histórica, confirmando que el cine como evento colectivo sigue más vivo que nunca.",
-      "source_name": "Forbes",
-      "source_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings/",
-      "published_at": "2026-12-18",
+      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
+      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
+      "published_at": "2026-12-17",
       "tags": [
-        "cine",
-        "taquilla",
-        "imax",
-        "dunesday"
+        "bienestar",
+        "vinculos",
+        "psicologia-positiva",
+        "psicologia"
       ],
-      "image_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
-      "image_prompt": "A monumental grand cinema auditorium screen split by two dramatic beams of projector light, metallic crimson mask silhouette on one side and glowing desert planet eclipse on the other, velvet seats in shadow, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
-      "image_status": "ready",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 44,
-          "label": "75 M$ en jueves",
-          "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
-        },
-        {
-          "x": 72,
-          "y": 46,
-          "label": "Exclusiva IMAX",
-          "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
-        },
-        {
-          "x": 50,
-          "y": 76,
-          "label": "Efecto evento",
-          "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para descubrir la jugada de Disney sin salas IMAX",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Al quedar fuera de IMAX por contrato de Dune, Disney impulsó su propio sello «Infinity Vision» para pantallas gigantes alternativas."
-      },
-      "story": {
-        "version": 1,
-        "template": "grafica",
-        "total_duration": 22,
-        "palette": {
-          "accent": "#EF5A6F",
-          "secondary": "#F58529",
-          "highlight": "#E59A3C"
-        },
-        "beats": [
-          {
-            "id": "b1",
-            "role": "hook",
-            "duration": 5.5,
-            "subtitle": "«Avengers: Doomsday» rompe el récord de jueves con 75 M$.",
-            "voice": "El 18 de diciembre de 2026 Avengers: Doomsday rompió el récord histórico de pases previos en Estados Unidos con 75 millones.",
-            "scene_type": "grafica",
-            "camera": {
-              "azimuth": -0.32,
-              "elevation": 0.28,
-              "distance": 5.1,
-              "drift": 0.1
-            },
-            "objects": [
-              {
-                "kind": "bar",
-                "id": "avengers",
-                "label": "Avengers: Doomsday",
-                "value": 75,
-                "unit": "M$",
-                "display_value": "75 M$",
-                "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
-                "color": "#EF5A6F",
-                "max_value": 100
-              }
-            ],
-            "interactive": {
-              "focus_id": "avengers",
-              "hint": "Toca la barra para ver el récord"
-            }
-          },
-          {
-            "id": "b2",
-            "role": "what",
-            "duration": 5.5,
-            "subtitle": "«Dune: Parte Tres» suma 20 M$ y blinda salas IMAX.",
-            "voice": "Ese mismo día Dune: Parte Tres sumó 20 millones en preestrenos y blindó tres semanas exclusivas en salas IMAX.",
-            "scene_type": "grafica",
-            "camera": {
-              "azimuth": 0.08,
-              "elevation": 0.26,
-              "distance": 5.3,
-              "drift": 0.12
-            },
-            "objects": [
-              {
-                "kind": "bar",
-                "id": "avengers",
-                "label": "Avengers: Doomsday",
-                "value": 75,
-                "unit": "M$",
-                "display_value": "75 M$",
-                "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
-                "color": "#EF5A6F",
-                "max_value": 100
-              },
-              {
-                "kind": "bar",
-                "id": "dune",
-                "label": "Dune: Parte Tres",
-                "value": 20,
-                "unit": "M$",
-                "display_value": "20 M$",
-                "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
-                "color": "#E59A3C",
-                "max_value": 100
-              }
-            ],
-            "interactive": {
-              "focus_id": "dune",
-              "hint": "Toca cada barra para comparar cifras"
-            }
-          },
-          {
-            "id": "b3",
-            "role": "why",
-            "duration": 5.5,
-            "subtitle": "El choque «Dunesday» suma 95 M$ y dispara a AMC.",
-            "voice": "La suma verificada de 95 millones en una noche disparó los ingresos diarios de cadenas como AMC a máximos históricos.",
-            "scene_type": "grafica",
-            "camera": {
-              "azimuth": 0.3,
-              "elevation": 0.3,
-              "distance": 5.6,
-              "drift": 0.12
-            },
-            "objects": [
-              {
-                "kind": "bar",
-                "id": "avengers",
-                "label": "Avengers: Doomsday",
-                "value": 75,
-                "unit": "M$",
-                "display_value": "75 M$",
-                "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
-                "color": "#EF5A6F",
-                "max_value": 100
-              },
-              {
-                "kind": "bar",
-                "id": "dune",
-                "label": "Dune: Parte Tres",
-                "value": 20,
-                "unit": "M$",
-                "display_value": "20 M$",
-                "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
-                "color": "#E59A3C",
-                "max_value": 100
-              },
-              {
-                "kind": "bar",
-                "id": "total",
-                "label": "Total Dunesday",
-                "value": 95,
-                "unit": "M$",
-                "display_value": "95 M$",
-                "detail": "Suma verificada de 75 y 20 M$ que llevó a cadenas como AMC a máximos históricos.",
-                "color": "#F58529",
-                "max_value": 100
-              }
-            ],
-            "interactive": {
-              "focus_id": "total",
-              "hint": "Toca Total Dunesday para ver el impacto"
-            }
-          },
-          {
-            "id": "b4",
-            "role": "closing",
-            "duration": 5.5,
-            "subtitle": "El cine-evento colectivo sigue batiendo récords en plena era streaming.",
-            "voice": "Quédate con esto: cuando dos grandes estrenos se vuelven fenómeno compartido, las salas baten récords incluso en la era del streaming.",
-            "scene_type": "grafica",
-            "camera": {
-              "azimuth": 0.0,
-              "elevation": 0.24,
-              "distance": 5.5,
-              "drift": 0.14
-            },
-            "objects": [
-              {
-                "kind": "bar",
-                "id": "avengers",
-                "label": "Avengers: Doomsday",
-                "value": 75,
-                "unit": "M$",
-                "display_value": "75 M$",
-                "detail": "Récord histórico de recaudación en pases previos de jueves en Estados Unidos.",
-                "color": "#EF5A6F",
-                "max_value": 100
-              },
-              {
-                "kind": "bar",
-                "id": "dune",
-                "label": "Dune: Parte Tres",
-                "value": 20,
-                "unit": "M$",
-                "display_value": "20 M$",
-                "detail": "Sumó 20 M$ en preestrenos y retuvo tres semanas exclusivas en salas IMAX.",
-                "color": "#E59A3C",
-                "max_value": 100
-              },
-              {
-                "kind": "bar",
-                "id": "total",
-                "label": "Total Dunesday",
-                "value": 95,
-                "unit": "M$",
-                "display_value": "95 M$",
-                "detail": "Suma verificada de 75 y 20 M$ que llevó a cadenas como AMC a máximos históricos.",
-                "color": "#F58529",
-                "max_value": 100
-              }
-            ],
-            "interactive": {
-              "focus_id": "total",
-              "hint": "Toca una barra o descubre el dato oculto"
-            }
-          }
-        ]
-      },
-      "image": {
-        "url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
-        "thumb_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
-        "alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 44,
-            "label": "75 M$ en jueves",
-            "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
-          },
-          {
-            "x": 72,
-            "y": 46,
-            "label": "Exclusiva IMAX",
-            "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
-          },
-          {
-            "x": 50,
-            "y": 76,
-            "label": "Efecto evento",
-            "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "ciencia-tardigrados-supervivencia-marte",
-      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
-      "title_hash": "95f0fa12a6c19e7886b1ae2bfc6935d8",
-      "kind": "news",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "headline": "Los tardígrados podrían sobrevivir más de 1.000 años en Marte",
-      "summary_beats": [
-        "Un estudio liderado por Penn State en la revista Astrobiology evaluó cuánto resistirían los tardígrados en el entorno marciano.",
-        "Estos animales microscópicos podrían superar los 1.000 años en estado latente si quedan protegidos de la radiación ultravioleta.",
-        "Sin escudo frente a la luz UV y minerales reactivos del suelo marciano, su supervivencia cae drásticamente.",
-        "El hallazgo obliga a extremar la esterilización de sondas espaciales para no contaminar Marte con vida terrestre."
-      ],
-      "takeaway": "Quédate con esto: la protección planetaria es esencial porque organismos diminutos de la Tierra pueden resistir siglos en Marte.",
-      "voice_script": "Los tardígrados podrían sobrevivir más de mil años en Marte. Investigadores de Penn State publicaron en Astrobiology que estos seres microscópicos aguantarían en estado latente si están protegidos de la radiación ultravioleta, lo que refuerza las normas de esterilización espacial. Quédate con esto: la protección planetaria es esencial porque organismos diminutos pueden resistir siglos en Marte.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
-      "published_at": "2026-12-18",
-      "tags": [
-        "astrobiologia",
-        "marte",
-        "tardigrados",
-        "ciencia"
-      ],
-      "image_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
-      "image_prompt": "Macro microscopic translucent tardigrade suspended gently above glowing reddish Martian regolith dust under subtle scientific rim light, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
       "image_status": "pending",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
       "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver cómo sobreviven sin agua ni comida",
-        "options": [],
+        "type": "quiz",
+        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
+        "options": [
+          "Ampliar la perspectiva temporal del problema",
+          "Suprimir cualquier emoción negativa al instante"
+        ],
         "correct_index": 0,
-        "answer": "Al deshidratarse entran en estado 'tun', reduciendo su metabolismo casi a cero para soportar condiciones extremas."
+        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
       },
       "story": null,
       "image": {
-        "url": "/api/image/ciencia-tardigrados-supervivencia-marte",
-        "thumb_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
-        "alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
@@ -1469,126 +2607,6 @@
       "created_at": "2026-12-21T15:49:30Z"
     },
     {
-      "id": "scott-young-aprender-rapido-se-siente-lento",
-      "canonical_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower",
-      "title_hash": "e8a2f31615e239c11de770e7a7df6819",
-      "kind": "news",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "La paradoja del estudio: aprender más rápido se siente más lento",
-      "summary_beats": [
-        "En su ensayo del 17 de diciembre de 2026, Scott H. Young analiza por qué nuestra intuición casi siempre nos engaña al elegir cómo estudiar.",
-        "Releer apuntes o hacer sesiones intensivas de atracón produce una fluidez engañosa: sientes que avanzas deprisa porque todo resulta familiar al instante.",
-        "En cambio, las «dificultades deseables» como espaciar repasos o examinarte sin mirar se sienten lentas, torpes y frustrantes mientras las practicas.",
-        "Sin embargo, esa fricción cognitiva es precisamente lo que consolida la memoria a largo plazo: lo cómodo se olvida en días y lo incómodo permanece meses."
-      ],
-      "takeaway": "Quédate con esto: si estudiar te resulta demasiado fluido y sin esfuerzo, probablemente estás reconociendo texto en vez de aprenderlo de verdad.",
-      "voice_script": "El 17 de diciembre de 2026 Scott Young recordó una paradoja clave de la ciencia del aprendizaje: los métodos que te hacen aprender más rápido se sienten mucho más lentos. Releer y subrayar resulta cómodo y te hace creer que dominas el tema, pero esa memoria se evapora en días. En cambio, cerrar el libro, espaciar sesiones y esforzarte por recordar incomoda y frustra. Justo esa dificultad deseable es la señal de que tu cerebro está construyendo recuerdos duraderos.",
-      "source_name": "Scott H. Young",
-      "source_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower/",
-      "published_at": "2026-12-17",
-      "tags": [
-        "estudios",
-        "aprendizaje",
-        "memoria",
-        "scott-young"
-      ],
-      "image_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
-      "image_prompt": "Two sleek illuminated mountain trails ascending through dark obsidian terrain, one flat smooth dim path fading early into fog and the other a rugged stepped glowing saffron gold and lime ridge climbing high into a bright horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Estudio cómodo",
-        "after_label": "Dificultad deseable",
-        "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
-        "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué los científicos llaman «dificultades deseables» al espaciado y la autoevaluación?",
-        "options": [
-          "Porque el esfuerzo de recuperar fortalece la memoria",
-          "Porque obligan a estudiar el doble de horas"
-        ],
-        "correct_index": 0,
-        "answer": "Superar la fricción de rescatar un recuerdo parcialmente olvidado refuerza mucho más la huella neuronal que releerlo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
-        "thumb_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
-        "alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Estudio cómodo",
-          "after_label": "Dificultad deseable",
-          "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
-          "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
-        }
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
-      "id": "psicologia-ciencia-vida-con-sentido-2026",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "title_hash": "4177426864134d23970c46b0df64c989",
-      "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
-      "summary_beats": [
-        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
-        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
-        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
-        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
-      ],
-      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "published_at": "2026-12-17",
-      "tags": [
-        "bienestar",
-        "vinculos",
-        "psicologia-positiva",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
-        "options": [
-          "Ampliar la perspectiva temporal del problema",
-          "Suprimir cualquier emoción negativa al instante"
-        ],
-        "correct_index": 0,
-        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-20T13:15:51Z"
-    },
-    {
       "id": "sep-existencialismo-revision-invierno-2026",
       "canonical_url": "https://plato.stanford.edu/entries/existentialism",
       "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
@@ -1641,7 +2659,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "cal-newport-internet-muriendo-atencion",
@@ -1696,7 +2714,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "deporte-creatina-fuerza-adultos-45-65",
@@ -1761,7 +2779,7 @@
           "after_note": "Aumento medible de tejido magro y fuerza con creatina"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "quanta-avalancha-ia-demostraciones-matematicas",
@@ -1823,7 +2841,7 @@
           "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "nasa-bennu-trifosfato-bloques-vida",
@@ -1916,7 +2934,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "nasa-chandra-par-agujeros-negros-primitivos",
@@ -1968,7 +2986,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "economia-reserva-federal-subida-tipos-dic-2026",
@@ -2033,7 +3051,7 @@
           "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "rolling-stone-mejores-albumes-2026",
@@ -2088,7 +3106,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "salud-melatonina-uso-prolongado-corazon",
@@ -2143,7 +3161,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "sep-arte-y-valor-etico-invierno-2026",
@@ -2195,7 +3213,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "psicologia-resiliencia-red-de-apoyo",
@@ -2273,7 +3291,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "ia-medgemma-2-salud-abierta",
@@ -2366,7 +3384,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "spotify-wrapped-2026-identidad-sonora",
@@ -2428,7 +3446,7 @@
           "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "mit-codigo-neuronal-comun-21-idiomas",
@@ -2521,7 +3539,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "deporte-ejercicio-alta-intensidad-huesos",
@@ -2599,7 +3617,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "salud-nih-depresion-hipocampo-memoria",
@@ -2689,7 +3707,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "economia-fmi-perspectivas-globales-2026",
@@ -2741,7 +3759,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "geografia-fosa-marianas-abismo-challenger",
@@ -2806,7 +3824,7 @@
           "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
         }
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     },
     {
       "id": "deporte-maraton-fisiologia-42-kilometros",
@@ -2861,7 +3879,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-20T13:15:51Z"
+      "created_at": "2026-12-21T22:44:10Z"
     }
   ]
 }

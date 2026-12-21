@@ -5,14 +5,20 @@
  * sin `env.DB` (leyendo `data/index.json` + `data/blocks/*.json` desde `env.ASSETS`).
  *
  * Endpoints:
- *   GET  /api/feed        — Paginación real por cursor con algoritmo de 16 temas
- *   GET  /api/image/:id   — Imagen editorial IA única (Edge cache -> D1 -> Assets -> Flux)
- *   GET  /api/status      — Auditoría real (D1, Workers AI, imágenes, historial de crons)
- *   POST /api/cron/run    — Disparo manual seguro (opcional `Authorization: Bearer CRON_SECRET`)
- *   *                     — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
+ *   GET  /api/feed                    — Paginación real por cursor con algoritmo de 16 temas
+ *   GET  /api/image/:id               — Imagen editorial IA única (Edge cache -> D1 -> Assets -> Flux)
+ *   GET  /api/audio/:articleId/:shotId — Audio TTS natural MP3 (Deepgram Aura-2 ES + D1 + Edge cache)
+ *   GET  /api/status                  — Auditoría real (D1, Workers AI, imágenes, historial de crons)
+ *   POST /api/cron/run                — Disparo manual seguro (opcional `Authorization: Bearer CRON_SECRET`)
+ *   *                                 — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
  */
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const TTS_MODEL = "@cf/deepgram/aura-2-es";
+const SPEAKER_VOICES = {
+  cora: "diana",
+  naro: "alvaro",
+};
 const WORKERS_AI_TEXT_MODELS = [
   "@cf/meta/llama-3.1-8b-instruct-fast",
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -116,6 +122,16 @@ const D1_INIT_STATEMENTS = [
     model TEXT NOT NULL,
     created_at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS story_audio (
+    cache_key TEXT PRIMARY KEY,
+    article_id TEXT NOT NULL,
+    shot_id TEXT NOT NULL,
+    speaker TEXT NOT NULL,
+    content_type TEXT NOT NULL,
+    data BLOB NOT NULL,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_story_audio_article ON story_audio (article_id)`,
   `CREATE TABLE IF NOT EXISTS pipeline_runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     trigger_source TEXT NOT NULL,
@@ -607,17 +623,27 @@ async function ensureDbInitialized(env, origin) {
     }
 
     // Backfill no destructivo de historias 3D desde data/blocks/block-0001.json
+    // Actualiza si story_data es NULL/vacío o tiene versión anterior (version: 1 -> version: 2)
     if (env.ASSETS) {
       const block1 = await fetchAssetJson(env, origin, "/data/blocks/block-0001.json");
       const blockItems = Array.isArray(block1?.items) ? block1.items : [];
       for (const item of blockItems) {
         if (item?.id && item?.story && typeof item.story === "object") {
           try {
-            await env.DB.prepare(
-              "UPDATE articles SET story_data = ? WHERE id = ? AND (story_data IS NULL OR story_data = '')"
+            const existingRow = await env.DB.prepare(
+              "SELECT story_data FROM articles WHERE id = ?"
             )
-              .bind(JSON.stringify(item.story), item.id)
-              .run();
+              .bind(item.id)
+              .first();
+            if (!existingRow) continue;
+            const existingStory = safeJsonParse(existingRow.story_data, null);
+            const incomingVersion = Number(item.story.version || 1);
+            const existingVersion = Number(existingStory?.version || 0);
+            if (!existingStory || (incomingVersion === 2 && existingVersion < 2)) {
+              await env.DB.prepare("UPDATE articles SET story_data = ? WHERE id = ?")
+                .bind(JSON.stringify(item.story), item.id)
+                .run();
+            }
           } catch {
             // No interrumpir el arranque si una fila falla
           }
@@ -1577,6 +1603,153 @@ async function handleManualCronRun(request, env) {
 }
 
 // ---------------------------------------------------------------------------
+// Audio TTS natural MP3 (`GET /api/audio/:articleId/:shotId` vía Deepgram Aura-2 ES)
+// ---------------------------------------------------------------------------
+
+async function aiBinaryToUint8Array(result) {
+  if (!result) return null;
+  if (result instanceof Uint8Array) return result;
+  if (result instanceof ArrayBuffer) return new Uint8Array(result);
+  if (typeof result.arrayBuffer === "function") {
+    return new Uint8Array(await result.arrayBuffer());
+  }
+  if (typeof result.getReader === "function") {
+    return new Uint8Array(await new Response(result).arrayBuffer());
+  }
+  if (typeof result === "object" && typeof result.audio === "string") {
+    return decodeBase64ToBytes(result.audio);
+  }
+  return null;
+}
+
+async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
+  const articleId = decodeURIComponent(rawArticleId || "").trim();
+  const shotId = decodeURIComponent(rawShotId || "").trim();
+  if (
+    !articleId ||
+    articleId.length > 120 ||
+    !/^[a-zA-Z0-9._-]+$/.test(articleId) ||
+    !shotId ||
+    shotId.length > 40 ||
+    !/^[a-zA-Z0-9._-]+$/.test(shotId)
+  ) {
+    return jsonResponse({ error: "invalid_audio_id" }, 400);
+  }
+
+  const url = new URL(request.url);
+  const cache = caches.default;
+  const cacheReq = new Request(
+    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}`,
+    { method: "GET" }
+  );
+
+  // 1) Edge CDN Cache
+  const cached = await cache.match(cacheReq);
+  if (cached) return cached;
+
+  const cacheKey = `${articleId}:${shotId}`;
+  const makeAudioResponse = (bytes, contentType, sourceTag) =>
+    new Response(bytes, {
+      status: 200,
+      headers: {
+        "Content-Type": contentType || "audio/mpeg",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "Accept-Ranges": "bytes",
+        "X-Content-Type-Options": "nosniff",
+        "X-Swipe-Audio-Source": sourceTag,
+      },
+    });
+
+  // 2) Cloudflare D1 (`story_audio`)
+  if (env.DB) {
+    try {
+      await ensureDbInitialized(env, url.origin);
+      const audioRow = await env.DB.prepare(
+        "SELECT content_type, data FROM story_audio WHERE cache_key = ?"
+      )
+        .bind(cacheKey)
+        .first();
+      if (audioRow?.data) {
+        const bytes =
+          audioRow.data instanceof Uint8Array
+            ? audioRow.data
+            : new Uint8Array(Array.isArray(audioRow.data) ? audioRow.data : audioRow.data);
+        const resp = makeAudioResponse(bytes, audioRow.content_type || "audio/mpeg", "d1");
+        ctx.waitUntil(cache.put(cacheReq, resp.clone()));
+        return resp;
+      }
+    } catch {
+      // Continuar hacia generación con Workers AI
+    }
+  }
+
+  // 3) Localizar el plano `shotId` en `story.shots` (D1 o bloque estático `block-0001.json`)
+  let storyObj = null;
+  if (env.DB) {
+    try {
+      const row = await env.DB.prepare("SELECT story_data FROM articles WHERE id = ?")
+        .bind(articleId)
+        .first();
+      storyObj = safeJsonParse(row?.story_data, null);
+    } catch {
+      storyObj = null;
+    }
+  }
+  if (!storyObj && env.ASSETS) {
+    const block1 = await fetchAssetJson(env, url.origin, "/data/blocks/block-0001.json");
+    const hit = (block1?.items || []).find((it) => it?.id === articleId);
+    if (hit?.story) {
+      storyObj = hit.story;
+    } else {
+      const archive = await loadArchiveFromAssets(env, url.origin);
+      const found = archive.items.find((it) => it.id === articleId);
+      if (found?.story) storyObj = found.story;
+    }
+  }
+
+  const shots = Array.isArray(storyObj?.shots) ? storyObj.shots : [];
+  const shot = shots.find((s) => s && s.id === shotId);
+  const dialogue = String(shot?.dialogue || "").trim();
+  if (!shot || !dialogue || !env.AI) {
+    return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, retry: true }, 503);
+  }
+
+  const speakerKey = String(shot.speaker || "cora").trim().toLowerCase();
+  const voiceName = SPEAKER_VOICES[speakerKey] || "diana";
+
+  try {
+    const aiResult = await env.AI.run(TTS_MODEL, {
+      text: dialogue,
+      speaker: voiceName,
+      encoding: "mp3",
+    });
+    const bytes = await aiBinaryToUint8Array(aiResult);
+    if (!bytes || bytes.length < 128) {
+      return jsonResponse({ error: "audio_generation_empty", retry: true }, 503);
+    }
+
+    if (env.DB) {
+      const nowIso = new Date().toISOString();
+      ctx.waitUntil(
+        env.DB.prepare(
+          `INSERT OR REPLACE INTO story_audio (
+            cache_key, article_id, shot_id, speaker, content_type, data, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(cacheKey, articleId, shotId, speakerKey, "audio/mpeg", bytes, nowIso)
+          .run()
+      );
+    }
+
+    const resp = makeAudioResponse(bytes, "audio/mpeg", "workers-ai");
+    ctx.waitUntil(cache.put(cacheReq, resp.clone()));
+    return resp;
+  } catch {
+    return jsonResponse({ error: "audio_generation_failed", retry: true }, 503);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Cabeceras de seguridad y caché PWA para activos estáticos (`env.ASSETS`)
 // ---------------------------------------------------------------------------
 
@@ -1625,6 +1798,14 @@ export default {
       if (pathname.startsWith("/api/image/") && request.method === "GET") {
         const rawId = pathname.slice("/api/image/".length);
         return await handleGetImage(request, env, ctx, rawId);
+      }
+
+      if (pathname.startsWith("/api/audio/") && request.method === "GET") {
+        const segments = pathname.slice("/api/audio/".length).split("/").filter(Boolean);
+        if (segments.length === 2) {
+          return await handleGetStoryAudio(request, env, ctx, segments[0], segments[1]);
+        }
+        return jsonResponse({ error: "invalid_audio_path" }, 400);
       }
 
       if (pathname === "/api/status" && request.method === "GET") {
