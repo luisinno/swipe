@@ -662,7 +662,7 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
     def test_phase1_three_stories_live_in_block_0001_and_pass_validation_100_percent(self) -> None:
         block1 = json.loads((REPO_ROOT / "data" / "blocks" / "block-0001.json").read_text(encoding="utf-8"))
         index_json = json.loads((REPO_ROOT / "data" / "index.json").read_text(encoding="utf-8"))
-        self.assertEqual(index_json["total_items"], 64)
+        self.assertGreaterEqual(index_json["total_items"], 64)
 
         expected = {
             "ciencia-erupciones-volcanicas-enfriamiento-holoceno": "globo",

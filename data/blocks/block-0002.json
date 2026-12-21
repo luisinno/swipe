@@ -3,6 +3,116 @@
   "count": 10,
   "items": [
     {
+      "id": "psicologia-ciencia-vida-con-sentido-2026",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
+      "title_hash": "4177426864134d23970c46b0df64c989",
+      "kind": "news",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
+      "summary_beats": [
+        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
+        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
+        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
+        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
+      ],
+      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
+      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
+      "published_at": "2026-12-17",
+      "tags": [
+        "bienestar",
+        "vinculos",
+        "psicologia-positiva",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
+        "options": [
+          "Ampliar la perspectiva temporal del problema",
+          "Suprimir cualquier emoción negativa al instante"
+        ],
+        "correct_index": 0,
+        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
+        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "sep-existencialismo-revision-invierno-2026",
+      "canonical_url": "https://plato.stanford.edu/entries/existentialism",
+      "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "Existencialismo revisado en 2026: elegir sin guion previo",
+      "summary_beats": [
+        "La Enciclopedia de Filosofía de Stanford publicó el 15 de diciembre de 2026 su edición revisada sobre el existencialismo, renovando un debate más vigente que nunca.",
+        "Frente a la idea de una esencia fija que dicta quién eres, pensadores como Kierkegaard, Sartre y Beauvoir sostienen que primero existimos y luego nos definimos actuando.",
+        "La célebre angustia existencial no es mero pesimismo, sino el vértigo lúcido de descubrir que ninguna etiqueta, costumbre o algoritmo decide por nosotros.",
+        "Vivir con autenticidad exige asumir la responsabilidad de nuestras elecciones sin refugiarnos en la excusa cómoda de «yo soy así»."
+      ],
+      "takeaway": "Quédate con esto: según el existencialismo, tu identidad no es un molde heredado sino el resultado continuo de las decisiones que tomas cada día.",
+      "voice_script": "El 15 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford actualizó su entrada sobre el existencialismo, y sus ideas suenan más actuales que nunca. Para Sartre, Beauvoir o Kierkegaard, la existencia precede a la esencia: primero llegamos al mundo y luego nos definimos eligiendo. Esa libertad da vértigo, pero quita excusas. En una era llena de perfiles y algoritmos, la autenticidad sigue consistiendo en decidir tu propio guion.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/existentialism/",
+      "published_at": "2026-12-15",
+      "tags": [
+        "filosofia",
+        "existencialismo",
+        "libertad",
+        "stanford"
+      ],
+      "image_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+      "image_prompt": "A lone minimalist marble human silhouette standing at the edge of a floating dark obsidian crossroads suspended in starry mist, holding a glowing antique gold compass lantern illuminating multiple diverging stone paths, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué resume el lema existencialista «la existencia precede a la esencia»?",
+        "options": [
+          "Nos definimos mediante nuestras elecciones",
+          "Nacemos con un destino cerrado de antemano"
+        ],
+        "correct_index": 0,
+        "answer": "A diferencia de una herramienta diseñada para un fin previo, el ser humano se construye a través de sus actos libres."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "thumb_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
       "id": "cal-newport-internet-muriendo-atencion",
       "canonical_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay",
       "title_hash": "d0dd8bfac0c80447129cacfc36ab5c18",
@@ -55,7 +165,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
       "id": "deporte-creatina-fuerza-adultos-45-65",
@@ -120,7 +230,7 @@
           "after_note": "Aumento medible de tejido magro y fuerza con creatina"
         }
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
       "id": "quanta-avalancha-ia-demostraciones-matematicas",
@@ -182,7 +292,7 @@
           "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
         }
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
       "id": "nasa-bennu-trifosfato-bloques-vida",
@@ -275,7 +385,7 @@
         ],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
       "id": "nasa-chandra-par-agujeros-negros-primitivos",
@@ -327,7 +437,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
       "id": "economia-reserva-federal-subida-tipos-dic-2026",
@@ -392,7 +502,7 @@
           "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
         }
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
       "id": "rolling-stone-mejores-albumes-2026",
@@ -447,7 +557,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     },
     {
       "id": "salud-melatonina-uso-prolongado-corazon",
@@ -502,137 +612,7 @@
         "hotspots": [],
         "compare": null
       },
-      "created_at": "2026-12-21T21:32:10Z"
-    },
-    {
-      "id": "sep-arte-y-valor-etico-invierno-2026",
-      "canonical_url": "https://plato.stanford.edu/entries/art-ethical-value",
-      "title_hash": "df98783ae268150c215aa8f0e577e255",
-      "kind": "news",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "¿Puede ser gran arte una obra moralmente cuestionable?",
-      "summary_beats": [
-        "El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó «Art and Ethical Value», un mapa riguroso sobre el choque entre estética y moral.",
-        "El autonomismo defiende que el mérito artístico y el juicio ético son esferas independientes: una obra cruel o inmoral podría seguir siendo estéticamente brillante.",
-        "En el extremo opuesto, el eticismo sostiene que si una película o novela te invita a aprobar actitudes crueles, falla en su objetivo emocional y pierde valor artístico.",
-        "Entre ambos surge el inmoralismo moderado: a veces explorar perspectivas oscuras enriquece la obra justamente porque incomoda y expande nuestra comprensión."
-      ],
-      "takeaway": "Quédate con esto: distinguir si juzgas el valor estético, el impacto moral o la intención de una obra aclara uno de los debates culturales más intensos de hoy.",
-      "voice_script": "¿Una obra moralmente reprobable puede seguir siendo una obra maestra? El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó una entrada dedicada a este dilema: Arte y valor ético. Los autonomistas separan belleza y moral por completo; los eticistas responden que si una obra te pide celebrar la crueldad, también fracasa artísticamente. Y una tercera postura recuerda que a veces el arte nos sacude precisamente porque se atreve a mirar zonas incómodas.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/art-ethical-value/",
-      "published_at": "2026-12-05",
-      "tags": [
-        "filosofia",
-        "estetica",
-        "etica",
-        "arte"
-      ],
-      "image_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-      "image_prompt": "An ornate antique brass balance scale resting on dark slate, weighing a glowing classical marble mask on one pan against a luminous faceted amethyst prism on the other, subtle chiaroscuro beams cutting through velvet darkness, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm gold amethyst rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué problema bautizó Hume en este debate",
-        "options": [],
-        "correct_index": 0,
-        "answer": "David Hume señaló la «resistencia imaginativa»: aceptamos mundos con dragones sin esfuerzo, pero nuestra mente se rebela cuando una ficción pide aprobar algo inmoral."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-        "thumb_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-        "alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T21:32:10Z"
-    },
-    {
-      "id": "psicologia-resiliencia-red-de-apoyo",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "title_hash": "289cbc43fed98fe7784e2ff520055436",
-      "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
-      "summary_beats": [
-        "Investigadores citados por Greater Good desmontan el mito de que la resiliencia depende únicamente de aguantar en silencio.",
-        "Al estudiar a personas mayores de 50 años ante problemas de salud prolongados, el entorno resultó decisivo para recuperarse.",
-        "Estabilidad económica, acceso a cuidados y amistades que escuchan pesan más que la pura fuerza de voluntad individual.",
-        "Entenderlo reduce la autoculpa en etapas difíciles y nos invita a construir lazos antes de que llegue la tormenta."
-      ],
-      "takeaway": "Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
-      "voice_script": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo. Investigaciones recogidas por Greater Good muestran que la estabilidad, el acceso a cuidados y las relaciones cercanas pesan mucho más que el aguante individual aislado. Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "published_at": "2026-12-04",
-      "tags": [
-        "resiliencia",
-        "apoyo-social",
-        "emociones",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-      "image_prompt": "Interlocking illuminated geometric bridges supporting a glowing glass sphere across a misty dark canyon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and indigo rose rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 46,
-          "label": "Vínculos cercanos",
-          "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
-        },
-        {
-          "x": 70,
-          "y": 54,
-          "label": "Soporte material",
-          "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué grupo analizó la investigación",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El estudio siguió a adultos mayores de 50 años afrontando procesos prolongados como el COVID persistente."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-        "thumb_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-        "alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 46,
-            "label": "Vínculos cercanos",
-            "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
-          },
-          {
-            "x": 70,
-            "y": 54,
-            "label": "Soporte material",
-            "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T21:32:10Z"
+      "created_at": "2026-12-20T13:15:51Z"
     }
   ]
 }

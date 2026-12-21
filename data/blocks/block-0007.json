@@ -1,7 +1,152 @@
 {
   "block_id": "block-0007",
-  "count": 4,
+  "count": 6,
   "items": [
+    {
+      "id": "quanta-teorema-incompletitud-godel",
+      "canonical_url": "https://www.quantamagazine.org/how-godels-proof-works-20200714",
+      "title_hash": "b0ed765a94111922d21b343a57296539",
+      "kind": "evergreen",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "El teorema de Gödel: siempre habrá verdades imposibles de probar",
+      "summary_beats": [
+        "En 1931, el lógico austriaco Kurt Gödel derribó el sueño de crear un sistema matemático cerrado capaz de demostrar cualquier afirmación verdadera.",
+        "Su truco genial fue asignar un número único a cada símbolo y regla lógica, permitiendo que las matemáticas hablaran sobre sí mismas mediante aritmética.",
+        "Así construyó una frase matemática equivalente a «esta afirmación no puede demostrarse»: si fuera falsa sería demostrable, creando contradicción; luego debe ser verdadera e indemostrable.",
+        "Sus teoremas de incompletitud fijaron un límite permanente tanto para la lógica pura como para lo que cualquier algoritmo podrá probar por sí solo."
+      ],
+      "takeaway": "Quédate con esto: en matemáticas, la verdad siempre es más grande que lo demostrable; ningún sistema formal consistente logra abarcarlo todo.",
+      "voice_script": "En 1931, un joven lógico de veinticinco años dinamitó el sueño de unas matemáticas perfectas y cerradas. Kurt Gödel tradujo las reglas de la lógica a números y construyó una ecuación que dice: «Esta afirmación no puede demostrarse». Si el sistema lograra demostrarla, se contradiría; así que la afirmación es verdadera, pero imposible de probar dentro de sus propias reglas. Gödel demostró para siempre que la verdad matemática siempre desborda a cualquier conjunto de axiomas.",
+      "source_name": "Quanta Magazine",
+      "source_url": "https://www.quantamagazine.org/how-godels-proof-works-20200714/",
+      "published_at": "2020-07-14",
+      "tags": [
+        "matematicas",
+        "logica",
+        "godel",
+        "teoremas"
+      ],
+      "image_url": "/api/image/quanta-teorema-incompletitud-godel",
+      "image_prompt": "An impossible Escher-like translucent glass Penrose staircase folding endlessly into itself in dark space, illuminated by sharp cobalt and electric cyan laser edges, subtle glowing geometric mirror loop at center, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escalera geométrica imposible de cristal translúcido en bucle infinito con luz cian",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 38,
+          "label": "Numeración de Gödel",
+          "detail": "Cada fórmula lógica se codifica como un entero único para analizar pruebas con aritmética."
+        },
+        {
+          "x": 66,
+          "y": 46,
+          "label": "Autorreferencia",
+          "detail": "El sistema genera una frase que afirma su propia indemostrabilidad sin caer en trucos verbales."
+        },
+        {
+          "x": 50,
+          "y": 74,
+          "label": "Segundo teorema",
+          "detail": "Ningún sistema consistente lo bastante rico puede demostrar su propia consistencia."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué demostró Kurt Gödel en 1931 sobre la aritmética formal?",
+        "options": [
+          "Que toda verdad es demostrable",
+          "Que existen verdades indemostrables en el sistema"
+        ],
+        "correct_index": 1,
+        "answer": "Su primer teorema de incompletitud probó que todo sistema consistente capaz de hacer aritmética deja verdades fuera de alcance."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/quanta-teorema-incompletitud-godel",
+        "thumb_url": "/api/image/quanta-teorema-incompletitud-godel",
+        "alt": "Escalera geométrica imposible de cristal translúcido en bucle infinito con luz cian",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 38,
+            "label": "Numeración de Gödel",
+            "detail": "Cada fórmula lógica se codifica como un entero único para analizar pruebas con aritmética."
+          },
+          {
+            "x": 66,
+            "y": 46,
+            "label": "Autorreferencia",
+            "detail": "El sistema genera una frase que afirma su propia indemostrabilidad sin caer en trucos verbales."
+          },
+          {
+            "x": 50,
+            "y": 74,
+            "label": "Segundo teorema",
+            "detail": "Ningún sistema consistente lo bastante rico puede demostrar su propia consistencia."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
+    {
+      "id": "ness-labs-efecto-generacion-memoria-activa",
+      "canonical_url": "https://nesslabs.com/generation-effect-3",
+      "title_hash": "7a20451e25de3bcbc72c8fe474179398",
+      "kind": "evergreen",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "El efecto generación: explicar un tema fija más memoria que leer",
+      "summary_beats": [
+        "Documentado desde 1978 y divulgado por Ness Labs, el efecto generación demuestra que recordamos mucho mejor aquello que producimos activamente que lo que solo leemos.",
+        "Cuando subrayas o copias literal, el cerebro opera en piloto automático; cuando reformulas una idea con tus palabras, debe enlazarla con lo que ya sabes.",
+        "Pasar de «tomar apuntes» a «crear apuntes» —escribir resúmenes de memoria, inventar ejemplos o explicar un concepto en voz alta— multiplica la comprensión.",
+        "Además, intentar explicar algo sin mirar delata al instante los huecos reales que una lectura pasiva ocultaba."
+      ],
+      "takeaway": "Quédate con esto: cierra la página y reconstruye la idea con tus propias palabras; producir conocimiento siempre vence a consumirlo en pasivo.",
+      "voice_script": "Si quieres recordar de verdad lo que lees, suelta el subrayador. Desde 1978 la psicología cognitiva conoce el efecto generación: el cerebro retiene muchísimo más cuando genera una versión propia de la información que cuando la lee de forma pasiva. Como resume Ness Labs, la clave está en pasar de copiar apuntes a construirlos. Cerrar el libro y resumir tres ideas con tus palabras o explicarlas en voz alta destapa tus lagunas y fija el recuerdo.",
+      "source_name": "Ness Labs",
+      "source_url": "https://nesslabs.com/generation-effect-3",
+      "published_at": "2019-08-09",
+      "tags": [
+        "estudios",
+        "memoria",
+        "apuntes",
+        "generacion"
+      ],
+      "image_url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
+      "image_prompt": "A glowing minimalist glass fountain pen drawing radiant saffron gold and electric cyan constellations directly into mid-air above an open dark slate notebook, abstract luminous nodes connecting into structured mental maps, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Pluma luminosa trazando mapas mentales de luz dorada sobre un cuaderno abierto",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer el experimento original de 1978",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Slamecka y Graf comprobaron que las personas recordaban significativamente más palabras cuando debían completar una pista (p. ej. rápido - l_nt_) que cuando las leían ya escritas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
+        "thumb_url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
+        "alt": "Pluma luminosa trazando mapas mentales de luz dorada sobre un cuaderno abierto",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-20T13:15:51Z"
+    },
     {
       "id": "smithsonian-stradivarius-pruebas-ciegas",
       "canonical_url": "https://www.smithsonianmag.com/smart-news/stradivarius-violins-dont-sound-better-newer-models-study-says-180963222",
