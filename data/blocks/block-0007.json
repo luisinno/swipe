@@ -1,7 +1,245 @@
 {
   "block_id": "block-0007",
-  "count": 6,
+  "count": 9,
   "items": [
+    {
+      "id": "smithsonian-idiomas-silbados-silbo-gomero",
+      "canonical_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484",
+      "title_hash": "3eb131d7438a396cbab4b944bab39d84",
+      "kind": "evergreen",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "headline": "Silbo Gomero: cómo un silbido traduce el español a 5 km",
+      "summary_beats": [
+        "Más de 80 culturas en montañas y bosques del planeta desarrollaron lenguas silbadas para conversar donde la voz hablada se apaga.",
+        "El caso más célebre es el Silbo Gomero de La Gomera, en Canarias, que no inventa un vocabulario nuevo sino que traduce el español hablado a tonos silbados.",
+        "Reduce las cinco vocales a dos silbidos y agrupa las consonantes en cuatro variaciones de altura y corte, logrando claridad a 3 o 5 kilómetros entre barrancos.",
+        "Declarado Patrimonio Inmaterial por la UNESCO y enseñado en las escuelas de la isla desde 1999, demuestra hasta dónde se adapta la lengua a la geografía."
+      ],
+      "takeaway": "Quédate con esto: las lenguas silbadas como el Silbo Gomero son auténtica ingeniería acústica humana diseñada para vencer montañas y distancias.",
+      "voice_script": "En más de ochenta culturas de montaña del mundo la gente conversa silbando, y el ejemplo más famoso está en Canarias: el Silbo Gomero. No es un código secreto de señales sueltas, sino el propio español comprimido en dos vocales y cuatro consonantes silbadas. Mientras la voz normal se pierde en el viento, un silbido viaja entre tres y cinco kilómetros a través de los barrancos de La Gomera. Desde 1999 se enseña en sus escuelas y sigue vivo como patrimonio mundial.",
+      "source_name": "Smithsonian Magazine",
+      "source_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484/",
+      "published_at": "2021-08-25",
+      "tags": [
+        "idiomas",
+        "silbo-gomero",
+        "acustica",
+        "canarias"
+      ],
+      "image_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
+      "image_prompt": "Dramatic volcanic mountain ravines at twilight with luminous turquoise acoustic wave arcs leaping cleanly from one dark rocky peak to another across mist-filled canyons, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 24,
+          "y": 46,
+          "label": "2 vocales y 4 consonantes",
+          "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
+        },
+        {
+          "x": 54,
+          "y": 34,
+          "label": "Hasta 5 km de alcance",
+          "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
+        },
+        {
+          "x": 76,
+          "y": 62,
+          "label": "Vivo en las aulas",
+          "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántas culturas conservan aún formas de lenguaje silbado?",
+        "options": [
+          "Menos de 10",
+          "Más de 80"
+        ],
+        "correct_index": 1,
+        "answer": "Los lingüistas han documentado más de 80 comunidades con hablas silbadas, desde Canarias y Turquía hasta Oaxaca y los Pirineos."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
+        "thumb_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
+        "alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 24,
+            "y": 46,
+            "label": "2 vocales y 4 consonantes",
+            "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
+          },
+          {
+            "x": 54,
+            "y": 34,
+            "label": "Hasta 5 km de alcance",
+            "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
+          },
+          {
+            "x": 76,
+            "y": 62,
+            "label": "Vivo en las aulas",
+            "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ness-labs-mito-sistema-productividad-perfecto",
+      "canonical_url": "https://nesslabs.com/perfect-productivity-system",
+      "title_hash": "0fe238b2ddaf343215036c8fe3461a3a",
+      "kind": "evergreen",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "headline": "El mito del sistema perfecto: cambiar de app sabotea tu foco",
+      "summary_beats": [
+        "Saltar cada mes a una nueva aplicación de notas o plantilla milagrosa suele esconder una trampa que Ness Labs llama procrastinación productiva.",
+        "Configurar etiquetas, colores y tableros ofrece una recompensa inmediata que imita la sensación de avanzar sin tocar el trabajo que realmente importa.",
+        "La investigación en metacognición apunta a que ningún método único sirve para todas las etapas: lo que funciona en un proyecto creativo estorba en una semana operativa.",
+        "Un sistema útil se mide por su fricción mínima: si pasas más tiempo manteniéndolo que creando, sobra complejidad."
+      ],
+      "takeaway": "Quédate con esto: el mejor sistema de productividad no es el más sofisticado, sino el más sencillo que sigues usando en tus semanas difíciles.",
+      "voice_script": "Si cada mes mudas tus tareas a una nueva app prometedora, cuidado: Ness Labs recuerda que buscar el sistema de productividad perfecto suele ser procrastinación bien vestida. Ordenar etiquetas y plantillas da la ilusión de progreso sin enfrentarte a la tarea difícil. Ningún método vale para todo ni para siempre. La regla de oro es simple: quédate con el flujo más ligero posible y mide tu sistema por lo que terminas, no por lo bonito que queda.",
+      "source_name": "Ness Labs",
+      "source_url": "https://nesslabs.com/perfect-productivity-system",
+      "published_at": "2021-07-15",
+      "tags": [
+        "productividad",
+        "sistemas",
+        "habitos",
+        "ness-labs"
+      ],
+      "image_url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
+      "image_prompt": "A tangled maze of complex floating dark clockwork gears dissolving into one sleek glowing minimalist amber compass dial resting smoothly on dark slate, calm uncluttered space around it, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Engranajes complejos disolviéndose en una única brújula minimalista iluminada en ámbar",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver la pregunta que desenmascara un sistema sobrecargado",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Pregúntate si tu sistema aguanta una semana caótica sin mantenimiento: si colapsa cuando más ocupado estás, es demasiado complejo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
+        "thumb_url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
+        "alt": "Engranajes complejos disolviéndose en una única brújula minimalista iluminada en ámbar",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "smithsonian-mecanismo-anticitera-ordenador-griego",
+      "canonical_url": "https://www.smithsonianmag.com/smart-news/new-research-illuminates-how-antikythera-mechanism-first-computer-may-have-functioned-180977257",
+      "title_hash": "d8558484ef33250a7cd92e1118ecd890",
+      "kind": "evergreen",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "headline": "El mecanismo de Anticitera: un ordenador de bronce del siglo II a. C.",
+      "summary_beats": [
+        "Rescatado en 1901 de un naufragio romano frente a la isla griega de Anticitera, este bloque corroído resultó ser el artefacto mecánico más avanzado de la Antigüedad.",
+        "Datado en el siglo II a. C., ocultaba decenas de engranajes de bronce tallados a mano que funcionaban como una calculadora astronómica portátil.",
+        "Al girar una manivela predecía eclipses solares y lunares, fases de la Luna, posiciones planetarias y el ciclo de cuatro años de los Juegos Olímpicos.",
+        "No volvería a existir una relojería de precisión comparable en Europa hasta más de mil años después, demostrando cuánto ingenio antiguo se perdió en el tiempo."
+      ],
+      "takeaway": "Quédate con esto: la ingeniería astronómica griega ya diseñaba computadoras analógicas de bolsillo hace más de dos mil años.",
+      "voice_script": "En 1901 unos buceadores hallaron un trozo oxidado de bronce en un barco hundido en Grecia. Décadas después, las radiografías revelaron algo asombroso: el mecanismo de Anticitera, un ordenador analógico del siglo segundo antes de Cristo. Con decenas de engranajes diminutos y una manivela, predecía eclipses, fases lunares, movimientos planetarios e incluso la fecha de los Juegos Olímpicos. Europa tardó más de mil años en volver a fabricar algo tan preciso.",
+      "source_name": "Smithsonian Magazine",
+      "source_url": "https://www.smithsonianmag.com/smart-news/new-research-illuminates-how-antikythera-mechanism-first-computer-may-have-functioned-180977257/",
+      "published_at": "2021-03-17",
+      "tags": [
+        "curiosidades",
+        "arqueologia",
+        "anticitera",
+        "ingenieria"
+      ],
+      "image_url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
+      "image_prompt": "An intricate ancient oxidized bronze astronomical gear mechanism suspended in dark museum void, exposing precision concentric interlocking cogwheels with subtle glowing electric cyan and orchid fuchsia celestial orbit holograms projected above the dials, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Engranajes antiguos de bronce del mecanismo de Anticitera proyectando órbitas luminosas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 52,
+          "label": "Engranajes de bronce",
+          "detail": "Al menos 30 ruedas dentadas con dientes triangulares calculaban ciclos astronómicos complejos."
+        },
+        {
+          "x": 28,
+          "y": 38,
+          "label": "Predictor de eclipses",
+          "detail": "Su dial trasero seguía el ciclo Saros de 18 años para anticipar eclipses solares y lunares."
+        },
+        {
+          "x": 74,
+          "y": 64,
+          "label": "Calendario olímpico",
+          "detail": "Un pequeño dial marcaba el ciclo de cuatro años de los grandes juegos panhelénicos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuándo volvió a aparecer en Europa una relojería mecánica de complejidad similar?",
+        "options": [
+          "Unos 100 años después",
+          "Más de 1.000 años después"
+        ],
+        "correct_index": 1,
+        "answer": "Tuvieron que pasar más de mil años, hasta los relojes astronómicos medievales, para igualar la complejidad de sus engranajes."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
+        "thumb_url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
+        "alt": "Engranajes antiguos de bronce del mecanismo de Anticitera proyectando órbitas luminosas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 52,
+            "label": "Engranajes de bronce",
+            "detail": "Al menos 30 ruedas dentadas con dientes triangulares calculaban ciclos astronómicos complejos."
+          },
+          {
+            "x": 28,
+            "y": 38,
+            "label": "Predictor de eclipses",
+            "detail": "Su dial trasero seguía el ciclo Saros de 18 años para anticipar eclipses solares y lunares."
+          },
+          {
+            "x": 74,
+            "y": 64,
+            "label": "Calendario olímpico",
+            "detail": "Un pequeño dial marcaba el ciclo de cuatro años de los grandes juegos panhelénicos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
     {
       "id": "quanta-teorema-incompletitud-godel",
       "canonical_url": "https://www.quantamagazine.org/how-godels-proof-works-20200714",

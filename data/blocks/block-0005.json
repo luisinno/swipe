@@ -3,6 +3,232 @@
   "count": 10,
   "items": [
     {
+      "id": "geografia-corriente-del-golfo-clima",
+      "canonical_url": "https://www.britannica.com/place/Gulf-Stream",
+      "title_hash": "273bbe130e514d92dcb7a443214c997f",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "La Corriente del Golfo funciona como la calefacción oceánica de Europa",
+      "summary_beats": [
+        "La Corriente del Golfo es un potente río de agua cálida que nace en el Caribe y cruza el estrecho de Florida.",
+        "Asciende velozmente junto a la costa este estadounidense antes de cruzar el Atlántico rumbo al noroeste europeo.",
+        "Al transportar enormes cantidades de calor tropical, suaviza los inviernos de Europa occidental frente a latitudes similares de Canadá.",
+        "Por eso los climatólogos vigilan la circulación atlántica como pieza vital de la estabilidad climática regional."
+      ],
+      "takeaway": "Quédate con esto: las corrientes oceánicas redistribuyen tanto calor que dos ciudades en la misma latitud pueden tener climas opuestos.",
+      "voice_script": "La Corriente del Golfo funciona como la calefacción oceánica de Europa. Este potente flujo de agua cálida viaja desde el Caribe hasta cruzar el Atlántico norte, suavizando los inviernos europeos frente a latitudes equivalentes de Norteamérica. Quédate con esto: las corrientes marinas explican por qué lugares en la misma latitud tienen climas opuestos.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/place/Gulf-Stream",
+      "published_at": "2026-06-28",
+      "tags": [
+        "oceanos",
+        "clima",
+        "atlantico",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-corriente-del-golfo-clima",
+      "image_prompt": "Aerial stylized satellite illustration of the North Atlantic Ocean showing a luminous warm flowing current stream curving from the Caribbean toward Europe, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and seafoam turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué estrecho sale la Corriente del Golfo hacia el Atlántico Norte?",
+        "options": [
+          "El estrecho de Florida",
+          "El estrecho de Bering"
+        ],
+        "correct_index": 0,
+        "answer": "La corriente nace en el Caribe, pasa por el estrecho de Florida y sube por la costa este hacia Europa."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/geografia-corriente-del-golfo-clima",
+        "thumb_url": "/api/image/geografia-corriente-del-golfo-clima",
+        "alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ia-inteligencia-artificial-historia-fundamentos",
+      "canonical_url": "https://www.britannica.com/technology/artificial-intelligence",
+      "title_hash": "864589b3137cde519194015cd35749b0",
+      "kind": "evergreen",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "De Alan Turing a las redes neuronales: dos caminos que crearon la IA actual",
+      "summary_beats": [
+        "La inteligencia artificial estudia cómo lograr que los ordenadores razonen, aprendan, perciban y procesen lenguaje.",
+        "Tras las bases teóricas de pioneros como Alan Turing, el campo se dividió históricamente en dos grandes enfoques.",
+        "La IA simbólica programaba reglas lógicas explícitas, mientras el enfoque conexionista entrena redes neuronales con datos.",
+        "Hoy el impulso viene de combinar redes profundas capaces de aprender patrones con herramientas de lógica y verificación."
+      ],
+      "takeaway": "Quédate con esto: la IA moderna no surgió de la nada; es la fusión de 70 años de lógica simbólica y aprendizaje estadístico.",
+      "voice_script": "De Alan Turing a las redes neuronales: los dos caminos que crearon la inteligencia artificial actual. Durante décadas convivieron la IA simbólica basada en reglas lógicas y las redes neuronales que aprenden de datos, cuya combinación impulsa las herramientas de hoy. Quédate con esto: la IA moderna es fruto de setenta años de lógica y aprendizaje estadístico.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/technology/artificial-intelligence",
+      "published_at": "2026-06-15",
+      "tags": [
+        "historia-ia",
+        "redes-neuronales",
+        "turing",
+        "ia"
+      ],
+      "image_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
+      "image_prompt": "Artistic duality sculpture merging clean geometric crystalline logic blocks on one side with an organic glowing neural web on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 46,
+          "label": "IA simbólica",
+          "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
+        },
+        {
+          "x": 70,
+          "y": 50,
+          "label": "Redes neuronales",
+          "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para recordar quién propuso la célebre prueba de imitación",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Alan Turing sentó las bases teóricas tempranas de la computación inteligente y la evaluación de máquinas pensantes."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
+        "thumb_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
+        "alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 46,
+            "label": "IA simbólica",
+            "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
+          },
+          {
+            "x": 70,
+            "y": 50,
+            "label": "Redes neuronales",
+            "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "psicologia-sesgo-de-confirmacion-decisiones",
+      "canonical_url": "https://www.britannica.com/science/confirmation-bias",
+      "title_hash": "9e7b75db2eea61040af6a9ff5189ebd7",
+      "kind": "evergreen",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor",
+      "summary_beats": [
+        "El sesgo de confirmación es la tendencia automática a buscar, interpretar y recordar datos que respaldan lo que ya crees.",
+        "Opera casi siempre sin darte cuenta, haciéndote descartar evidencia incómoda y exagerar cualquier señal que te da la razón.",
+        "Amplificado por algoritmos y grupos homogéneos, genera cámaras de eco, polarización y errores costosos al decidir.",
+        "Una vacuna sencilla consiste en buscar activamente un buen argumento en contra antes de cerrar una decisión importante."
+      ],
+      "takeaway": "Quédate con esto: antes de dar por buena una idea importante, pregúntate qué dato concreto te haría cambiar de opinión.",
+      "voice_script": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor de lo que ya crees. Funciona de forma inconsciente, descarta evidencia incómoda y alimenta cámaras de eco y errores de juicio. Quédate con esto: antes de cerrar una decisión importante, pregúntate qué dato concreto te haría cambiar de opinión.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/confirmation-bias",
+      "published_at": "2026-06-02",
+      "tags": [
+        "sesgos",
+        "pensamiento-critico",
+        "decisiones",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+      "image_prompt": "Sculptural optical prism lens filtering scattered light beams so only a single narrow glowing indigo ray passes through into a mirror chamber, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 46,
+          "label": "Búsqueda selectiva",
+          "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Filtro de interpretación",
+          "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
+        },
+        {
+          "x": 76,
+          "y": 40,
+          "label": "Cámara de eco",
+          "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuál es la mejor defensa práctica contra el sesgo de confirmación?",
+        "options": [
+          "Buscar activamente evidencia que pueda refutar tu idea",
+          "Confiar en tu primera intuición sin leer más"
+        ],
+        "correct_index": 0,
+        "answer": "Intentar falsar tu propia hipótesis obliga al cerebro a valorar datos que normalmente pasaría por alto."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+        "thumb_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+        "alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 46,
+            "label": "Búsqueda selectiva",
+            "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Filtro de interpretación",
+            "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
+          },
+          {
+            "x": 76,
+            "y": 40,
+            "label": "Cámara de eco",
+            "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "ciencia-crispr-edicion-genetica-precision",
       "canonical_url": "https://www.britannica.com/science/CRISPR",
       "title_hash": "9b81a28a99ca4a0a7372683127e29701",
@@ -452,251 +678,6 @@
             "y": 72,
             "label": "Poder adquisitivo",
             "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "cal-newport-crisis-atencion-original-steno",
-      "canonical_url": "https://calnewport.com/the-original-attention-crisis",
-      "title_hash": "6ea110db952bcba42e9fbd3641437633",
-      "kind": "evergreen",
-      "category": "productividad",
-      "category_label": "Productividad",
-      "headline": "La primera crisis de atención nació en el siglo XVII con la imprenta",
-      "summary_beats": [
-        "Creemos que la sobrecarga informativa empezó con el móvil, pero Cal Newport rescata el diario del anatomista y geólogo del siglo XVII Nicolás Steno.",
-        "Abandonado a un torrente inédito de libros impresos y cartas científicas, Steno se sentía desbordado y temía dispersarse sin terminar ninguna investigación.",
-        "Sus reglas personales de 1659 parecen un manual moderno de productividad: fijar horas concretas para las tareas difíciles, evitar las prisas dañinas y centrarse en un tema cada vez.",
-        "La lección cruza cuatro siglos: cada revolución informativa exige inventar barreras deliberadas para proteger el pensamiento profundo."
-      ],
-      "takeaway": "Quédate con esto: la distracción no es solo un fallo de fuerza de voluntad; desde la imprenta requiere reglas claras de tiempo y prioridad.",
-      "voice_script": "Pensamos que la sobrecarga de información es cosa de notificaciones, pero Cal Newport recuerda que en el siglo XVII el científico Nicolás Steno sufrió la misma angustia por culpa de la imprenta. Entre tantos libros nuevos temía no profundizar en nada. Su receta en 1659 fue sorprendentemente actual: reservar horas fijas para el trabajo difícil, huir de la prisa frenética y atacar un solo tema a la vez. Cuatro siglos después, el antídoto contra el ruido sigue siendo el mismo.",
-      "source_name": "Cal Newport",
-      "source_url": "https://calnewport.com/the-original-attention-crisis/",
-      "published_at": "2026-03-09",
-      "tags": [
-        "productividad",
-        "historia",
-        "time-blocking",
-        "foco"
-      ],
-      "image_url": "/api/image/cal-newport-crisis-atencion-original-steno",
-      "image_prompt": "An antique 17th-century brass sundial and leather-bound scientist journal surrounded by floating translucent parchment pages in dark space, organized into crisp glowing amber geometric time blocks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 40,
-          "label": "Bloques fijos",
-          "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Sin prisa dañina",
-          "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
-        },
-        {
-          "x": 74,
-          "y": 66,
-          "label": "Un solo tema",
-          "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber por qué Nicolás Steno es famoso en la ciencia",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Gracias a su disciplina de estudio, Steno sentó las bases de la estratigrafía moderna al explicar cómo se forman y superponen las capas geológicas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/cal-newport-crisis-atencion-original-steno",
-        "thumb_url": "/api/image/cal-newport-crisis-atencion-original-steno",
-        "alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 40,
-            "label": "Bloques fijos",
-            "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Sin prisa dañina",
-            "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
-          },
-          {
-            "x": 74,
-            "y": 66,
-            "label": "Un solo tema",
-            "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "salud-caminar-3000-5000-pasos-alzheimer",
-      "canonical_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers",
-      "title_hash": "0b208e48286ddaded91ec3f33384fd77",
-      "kind": "evergreen",
-      "category": "salud",
-      "category_label": "Salud y hábitos",
-      "headline": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
-      "summary_beats": [
-        "Un estudio de Harvard y Mass General Brigham publicado en Nature Medicine siguió a 296 adultos mayores durante casi nueve años.",
-        "Caminar entre 3.000 y 5.000 pasos diarios se asoció con retrasar el deterioro cognitivo una media de tres años.",
-        "Llegar a entre 5.000 y 7.500 pasos elevó ese retraso hasta siete años y frenó la acumulación de proteína tau.",
-        "La conclusión libera de la obsesión por los 10.000 pasos: incluso aumentos pequeños y constantes protegen tu cerebro."
-      ],
-      "takeaway": "Quédate con esto: una caminata diaria de 20 a 30 minutos ya construye una defensa medible para tu memoria futura.",
-      "voice_script": "Caminar solo tres mil a cinco mil pasos al día puede retrasar el alzhéimer. Un estudio de Harvard publicado en Nature Medicine observó que ese hábito modesto retrasó tres años el deterioro cognitivo y hasta siete años al llegar a siete mil quinientos pasos. Quédate con esto: una caminata diaria de veinte o treinta minutos ya protege tu cerebro.",
-      "source_name": "Harvard Gazette",
-      "source_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers/",
-      "published_at": "2025-11-03",
-      "tags": [
-        "caminar",
-        "alzheimer",
-        "longevidad",
-        "salud"
-      ],
-      "image_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
-      "image_prompt": "Serene twilight forest walking path lined with soft bioluminescent emerald stepping stones leading toward a glowing horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and vital emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Sedentario",
-        "after_label": "3.000–7.500 pasos",
-        "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
-        "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer cuántos años duró el seguimiento del estudio",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El Harvard Aging Brain Study siguió a 296 adultos mayores durante una mediana cercana a los nueve años."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
-        "thumb_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
-        "alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Sedentario",
-          "after_label": "3.000–7.500 pasos",
-          "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
-          "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-efecto-kuleshov-montaje-cine",
-      "canonical_url": "https://www.britannica.com/topic/Kuleshov-effect",
-      "title_hash": "0082b70423654cde0fec96b6bef9aa5b",
-      "kind": "evergreen",
-      "category": "cine",
-      "category_label": "Cine",
-      "headline": "El efecto Kuleshov: por qué el montaje inventa emociones",
-      "summary_beats": [
-        "En los años veinte, el cineasta soviético Lev Kuleshov demostró que el significado en el cine nace del choque entre dos planos consecutivos, no de uno solo.",
-        "Intercaló exactamente la misma toma neutra del actor Iván Mozzhujin con un plato de sopa, una niña en un ataúd y una mujer recostada en un diván.",
-        "El público elogió la supuesta sutileza interpretativa del actor, jurando haber visto hambre, tristeza profunda y deseo en un rostro que nunca cambió.",
-        "El experimento fundó la gramática moderna del montaje: el espectador completa en su cerebro la emoción que la edición le sugiere."
-      ],
-      "takeaway": "Quédate con esto: en el lenguaje audiovisual, el contexto que rodea una imagen transforma por completo lo que creemos ver en ella.",
-      "voice_script": "En los años veinte, el director ruso Lev Kuleshov hizo un truco que cambió el cine para siempre. Tomó el mismo primer plano inexpresivo de un actor y lo montó junto a tres imágenes distintas: un plato de sopa, un ataúd y una mujer en un sofá. El público salió maravillado por cómo el actor expresaba hambre, duelo y deseo, aunque su rostro jamás se movió un milímetro. Así nació el efecto Kuleshov: en el cine, la emoción no está en el plano, sino en el corte.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Kuleshov-effect",
-      "published_at": "2024-06-15",
-      "tags": [
-        "cine",
-        "montaje",
-        "kuleshov",
-        "narrativa"
-      ],
-      "image_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-      "image_prompt": "A classic sculpted neutral theatrical face illuminated in a dark editing suite, flanked by three floating translucent 35mm film frames depicting a steaming bowl, a quiet rose, and a warm lamp, vintage film splicer below, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 45,
-          "label": "Plano neutro",
-          "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
-        },
-        {
-          "x": 24,
-          "y": 38,
-          "label": "Plano de contexto",
-          "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
-        },
-        {
-          "x": 76,
-          "y": 64,
-          "label": "Regla del corte",
-          "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántas expresiones distintas grabó el actor en el experimento?",
-        "options": [
-          "Tres expresiones sutiles",
-          "Solo una expresión neutra"
-        ],
-        "correct_index": 1,
-        "answer": "Solo una: Kuleshov reutilizó exactamente el mismo metraje neutro y dejó que la mente del espectador inventara el resto."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-        "thumb_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-        "alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 45,
-            "label": "Plano neutro",
-            "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
-          },
-          {
-            "x": 24,
-            "y": 38,
-            "label": "Plano de contexto",
-            "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
-          },
-          {
-            "x": 76,
-            "y": 64,
-            "label": "Regla del corte",
-            "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
           }
         ],
         "compare": null

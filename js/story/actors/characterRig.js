@@ -294,7 +294,8 @@ export function createCharacterRig({ THREE, id = 'cora', reducedMotion = false }
     isSpeaking: false,
     mouthOpen: 0,
     blinkTimer: 2.0 + (id === 'cora' ? 0.5 : 1.4),
-    blinkPhase: 0
+    blinkPhase: 0,
+    emphasisTimer: 0
   };
   root.position.copy(state.targetPos);
 
@@ -311,6 +312,12 @@ export function createCharacterRig({ THREE, id = 'cora', reducedMotion = false }
   function setSpeaking(isSpeaking, amplitude = 0) {
     state.isSpeaking = Boolean(isSpeaking);
     state.mouthOpen = Math.max(0, Math.min(1, amplitude));
+  }
+
+  function triggerEmphasis() {
+    if (!reducedMotion) {
+      state.emphasisTimer = 0.45;
+    }
   }
 
   function applyExpression(dt) {
@@ -481,47 +488,75 @@ export function createCharacterRig({ THREE, id = 'cora', reducedMotion = false }
   }
 
   function update(dt, elapsed, lookTargets = {}) {
-    const posEase = reducedMotion ? 1 : Math.min(1, dt * 5.0);
+    const posEase = reducedMotion ? 1 : Math.min(1, dt * 6.0);
     root.position.lerp(state.targetPos, posEase);
+    if (state.emphasisTimer > 0) state.emphasisTimer = Math.max(0, state.emphasisTimer - dt);
 
-    // Subtle breathing & speaking energy
-    const breath = reducedMotion ? 0 : Math.sin(elapsed * 2.4 + (id === 'cora' ? 0 : 1.7)) * 0.016;
-    const bounce =
-      state.gesture === 'celebrar' && !reducedMotion
-        ? Math.abs(Math.sin(elapsed * 6.0)) * 0.06
+    const emphasisKick = state.emphasisTimer > 0 ? Math.sin((state.emphasisTimer / 0.45) * Math.PI) : 0;
+
+    // Lively breathing + energetic talking bounce + subtle listener life (NEVER frozen!)
+    const phaseOff = id === 'cora' ? 0 : 1.9;
+    const breath = reducedMotion ? 0 : Math.sin(elapsed * 2.8 + phaseOff) * 0.018;
+    const speakBounce =
+      state.isSpeaking && !reducedMotion
+        ? Math.abs(Math.sin(elapsed * 7.2 + phaseOff)) * (0.02 + state.mouthOpen * 0.032)
         : 0;
-    bodyPivot.position.y = 0.66 + breath + bounce;
+    const celebrateBounce =
+      state.gesture === 'celebrar' && !reducedMotion
+        ? Math.abs(Math.sin(elapsed * 6.8)) * 0.065
+        : 0;
+    const listenSway =
+      !state.isSpeaking && !reducedMotion
+        ? Math.sin(elapsed * 2.1 + phaseOff) * 0.012
+        : 0;
 
-    // Facing orientation (body turns gently, head turns briskly)
-    const targetPoint = lookTargets[state.facing] || lookTargets.camera;
-    if (targetPoint) {
-      const dx = targetPoint.x - root.position.x;
-      const dz = targetPoint.z - root.position.z;
+    bodyPivot.position.y = 0.66 + breath + speakBounce + celebrateBounce + emphasisKick * 0.045;
+    bodyPivot.rotation.z = reducedMotion
+      ? 0
+      : state.isSpeaking
+        ? Math.sin(elapsed * 3.8 + phaseOff) * 0.038
+        : listenSway * 1.4;
+    bodyPivot.rotation.x = reducedMotion ? 0 : (state.isSpeaking ? 0.045 : 0.015) + emphasisKick * 0.07;
+
+    // Facing orientation: speaker faces target crisply; listener occasionally glances at prop & speaker!
+    let activeTarget = lookTargets[state.facing] || lookTargets.camera;
+    if (!state.isSpeaking && !reducedMotion && lookTargets.prop && Math.sin(elapsed * 1.3 + phaseOff) > 0.65) {
+      activeTarget = lookTargets.prop;
+    }
+    if (activeTarget) {
+      const dx = activeTarget.x - root.position.x;
+      const dz = activeTarget.z - root.position.z;
       const desiredYaw = Math.atan2(dx, dz);
-      // Keep body mostly open to camera (blend 55%) and let head complete the look!
-      const bodyYaw = desiredYaw * 0.55;
-      root.rotation.y = lerpAngle(root.rotation.y, bodyYaw, Math.min(1, dt * 5.2));
-      const headRelYaw = Math.max(-0.72, Math.min(0.72, desiredYaw - root.rotation.y));
-      headPivot.rotation.y = lerp(headPivot.rotation.y, headRelYaw, Math.min(1, dt * 9.0));
+      const bodyYaw = desiredYaw * 0.56;
+      root.rotation.y = lerpAngle(root.rotation.y, bodyYaw, Math.min(1, dt * 6.2));
+      const headRelYaw = Math.max(-0.74, Math.min(0.74, desiredYaw - root.rotation.y));
+      headPivot.rotation.y = lerp(headPivot.rotation.y, headRelYaw, Math.min(1, dt * 10.5));
     }
 
-    // Expressive head nod / tilt
-    const targetPitch =
-      state.isSpeaking && !reducedMotion
-        ? Math.sin(elapsed * 5.5) * 0.06
+    // Expressive head nod / tilt (lively for speaker AND responsive listening nods!)
+    const targetPitch = reducedMotion
+      ? 0
+      : state.isSpeaking
+        ? Math.sin(elapsed * 6.4 + phaseOff) * (0.065 + state.mouthOpen * 0.04) + emphasisKick * 0.14
         : state.expression === 'enfado'
-          ? 0.08
-          : 0;
+          ? 0.09
+          : Math.sin(elapsed * 2.6 + phaseOff) > 0.55
+            ? 0.06
+            : -0.01;
     const targetRoll =
       state.expression === 'duda'
-        ? 0.14
+        ? 0.16
         : state.expression === 'guino'
-          ? -0.1
-          : state.isSpeaking && !reducedMotion
-            ? Math.sin(elapsed * 2.8) * 0.04
-            : 0;
-    headPivot.rotation.x = lerp(headPivot.rotation.x, targetPitch, Math.min(1, dt * 8));
-    headPivot.rotation.z = lerp(headPivot.rotation.z, targetRoll, Math.min(1, dt * 8));
+          ? -0.11
+          : state.expression === 'sorpresa'
+            ? -0.06
+            : state.isSpeaking && !reducedMotion
+              ? Math.sin(elapsed * 3.6 + phaseOff) * 0.055
+              : !reducedMotion
+                ? Math.sin(elapsed * 1.6 + phaseOff) * 0.035
+                : 0;
+    headPivot.rotation.x = lerp(headPivot.rotation.x, targetPitch, Math.min(1, dt * 9.5));
+    headPivot.rotation.z = lerp(headPivot.rotation.z, targetRoll, Math.min(1, dt * 9.5));
 
     applyExpression(dt);
     applyGesture(dt, elapsed);
@@ -544,6 +579,7 @@ export function createCharacterRig({ THREE, id = 'cora', reducedMotion = false }
     group: root,
     setState,
     setSpeaking,
+    triggerEmphasis,
     update,
     getHeadWorldPos,
     dispose

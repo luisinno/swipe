@@ -15,10 +15,62 @@
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
+const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
+const GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const SPEAKER_VOICES = {
-  cora: "diana",
-  naro: "alvaro",
+  cora: "celeste",
+  naro: "nestor",
 };
+const SPEAKER_VOICE_FALLBACKS = {
+  cora: ["celeste", "estrella", "diana"],
+  naro: ["nestor", "javier", "alvaro"],
+};
+const GEMINI_SPEAKER_VOICES = {
+  cora: "Kore",
+  naro: "Puck",
+};
+const STORY_CATEGORY_SCENE = {
+  ia: "oficina-tech",
+  productividad: "oficina-tech",
+  economia: "ciudad",
+  cine: "ciudad",
+  musica: "ciudad",
+  deporte: "ciudad",
+  ciencia: "laboratorio",
+  salud: "laboratorio",
+  psicologia: "aula",
+  estudios: "aula",
+  idiomas: "aula",
+  matematicas: "aula",
+  filosofia: "aula",
+  historia: "neutro",
+  curiosidades: "neutro",
+  geografia: "naturaleza",
+};
+const VALID_STORY_SCENES = new Set([
+  "laboratorio",
+  "oficina-tech",
+  "espacio",
+  "ciudad",
+  "naturaleza",
+  "aula",
+  "neutro",
+]);
+const VALID_STORY_PROPS = new Set([
+  "globo",
+  "grafica",
+  "red",
+  "comparativa",
+  "linea-tiempo",
+  "orbita",
+  "objeto",
+]);
+const VALID_STORY_CAMERAS = new Set(["general", "medio", "primer_plano"]);
+const VALID_STORY_ROLES = new Set(["hook", "banter", "demo", "closing"]);
+const VALID_STORY_EXPRESSIONS = new Set(["normal", "sorpresa", "duda", "alegria", "enfado", "guino"]);
+const VALID_STORY_GESTURES = new Set(["senalar", "encoger_hombros", "saludar", "sujetar", "teclear", "celebrar"]);
+const VALID_STORY_FACINGS = new Set(["camera", "cora", "naro", "prop"]);
+const VALID_STORY_SFX = new Set(["", "pop", "whoosh", "ding", "boing"]);
 const WORKERS_AI_TEXT_MODELS = [
   "@cf/meta/llama-3.1-8b-instruct-fast",
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -622,30 +674,38 @@ async function ensureDbInitialized(env, origin) {
       }
     }
 
-    // Backfill no destructivo de historias 3D desde data/blocks/block-0001.json
-    // Actualiza si story_data es NULL/vacío o tiene versión anterior (version: 1 -> version: 2)
+    // Backfill no destructivo de historias 3D desde los primeros bloques estáticos
+    // Actualiza si story_data es NULL/vacío, sube de versión (1 -> 2) o sube de revisión (1 -> 3)
     if (env.ASSETS) {
-      const block1 = await fetchAssetJson(env, origin, "/data/blocks/block-0001.json");
-      const blockItems = Array.isArray(block1?.items) ? block1.items : [];
-      for (const item of blockItems) {
-        if (item?.id && item?.story && typeof item.story === "object") {
-          try {
-            const existingRow = await env.DB.prepare(
-              "SELECT story_data FROM articles WHERE id = ?"
-            )
-              .bind(item.id)
-              .first();
-            if (!existingRow) continue;
-            const existingStory = safeJsonParse(existingRow.story_data, null);
-            const incomingVersion = Number(item.story.version || 1);
-            const existingVersion = Number(existingStory?.version || 0);
-            if (!existingStory || (incomingVersion === 2 && existingVersion < 2)) {
-              await env.DB.prepare("UPDATE articles SET story_data = ? WHERE id = ?")
-                .bind(JSON.stringify(item.story), item.id)
-                .run();
+      for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
+        const blockJson = await fetchAssetJson(env, origin, blkPath);
+        const blockItems = Array.isArray(blockJson?.items) ? blockJson.items : [];
+        for (const item of blockItems) {
+          if (item?.id && item?.story && typeof item.story === "object") {
+            try {
+              const existingRow = await env.DB.prepare(
+                "SELECT story_data FROM articles WHERE id = ?"
+              )
+                .bind(item.id)
+                .first();
+              if (!existingRow) continue;
+              const existingStory = safeJsonParse(existingRow.story_data, null);
+              const incomingVersion = Number(item.story.version || 1);
+              const existingVersion = Number(existingStory?.version || 0);
+              const incomingRevision = Number(item.story.revision || 1);
+              const existingRevision = Number(existingStory?.revision || 0);
+              const shouldUpgrade =
+                !existingStory ||
+                incomingVersion > existingVersion ||
+                (incomingVersion === existingVersion && incomingRevision > existingRevision);
+              if (shouldUpgrade) {
+                await env.DB.prepare("UPDATE articles SET story_data = ? WHERE id = ?")
+                  .bind(JSON.stringify(item.story), item.id)
+                  .run();
+              }
+            } catch {
+              // No interrumpir el arranque si una fila falla
             }
-          } catch {
-            // No interrumpir el arranque si una fila falla
           }
         }
       }
@@ -994,11 +1054,15 @@ async function handleGetStatus(request, env) {
   const baseStatus = {
     db_connected: Boolean(env.DB),
     ai_connected: Boolean(env.AI),
+    gemini_tts_enabled: Boolean(env.GEMINI_API_KEY),
+    tts_voices: { ...SPEAKER_VOICES },
     storage_mode: env.DB ? "d1" : "assets",
     total_articles: 0,
     latest_article_date: "",
     ready_images: 0,
     pending_images: 0,
+    stories_ready: 0,
+    stories_pending: 0,
     spain_now: formatSpainTime(now),
     next_scheduled_spain: getNextScheduledSpainLabel(now),
     recent_runs: [],
@@ -1012,7 +1076,9 @@ async function handleGetStatus(request, env) {
            COUNT(*) AS total_articles,
            MAX(published_at) AS latest_article_date,
            SUM(CASE WHEN image_status = 'ready' THEN 1 ELSE 0 END) AS ready_images,
-           SUM(CASE WHEN image_status != 'ready' THEN 1 ELSE 0 END) AS pending_images
+           SUM(CASE WHEN image_status != 'ready' THEN 1 ELSE 0 END) AS pending_images,
+           SUM(CASE WHEN story_data IS NOT NULL AND length(story_data) > 20 THEN 1 ELSE 0 END) AS stories_ready,
+           SUM(CASE WHEN story_data IS NULL OR length(story_data) <= 20 THEN 1 ELSE 0 END) AS stories_pending
          FROM articles`
       ).first(),
       env.DB.prepare(
@@ -1026,6 +1092,8 @@ async function handleGetStatus(request, env) {
     baseStatus.latest_article_date = String(totals?.latest_article_date || "");
     baseStatus.ready_images = Number(totals?.ready_images || 0);
     baseStatus.pending_images = Number(totals?.pending_images || 0);
+    baseStatus.stories_ready = Number(totals?.stories_ready || 0);
+    baseStatus.stories_pending = Number(totals?.stories_pending || 0);
     baseStatus.recent_runs = runs.results || [];
   } else {
     const archive = await loadArchiveFromAssets(env, url.origin);
@@ -1034,6 +1102,8 @@ async function handleGetStatus(request, env) {
     baseStatus.latest_article_date = archive.latestDate;
     baseStatus.ready_images = archive.items.filter((i) => i.image_status === "ready").length;
     baseStatus.pending_images = archive.items.length - baseStatus.ready_images;
+    baseStatus.stories_ready = archive.items.filter((i) => i.story && i.story.version === 2).length;
+    baseStatus.stories_pending = archive.items.length - baseStatus.stories_ready;
     baseStatus.recent_runs = statusFile ? [statusFile] : [];
   }
 
@@ -1356,6 +1426,541 @@ async function assembleWorkerArticle(entry, summaryObj, diag = null) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Generación automática y validación de historias actuadas 3D v2 (Cora & Naro)
+// ---------------------------------------------------------------------------
+
+function isWarmSafeHex(raw) {
+  const s = String(raw || "").trim();
+  if (!/^#[0-9a-fA-F]{6}$/.test(s)) return false;
+  const r = parseInt(s.slice(1, 3), 16) / 255;
+  const g = parseInt(s.slice(3, 5), 16) / 255;
+  const b = parseInt(s.slice(5, 7), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  if (d <= 0.02) return true;
+  let h = 0;
+  if (max === r) h = ((g - b) / d) % 6;
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  h *= 60;
+  if (h < 0) h += 360;
+  const sat = max === 0 ? 0 : d / max;
+  return !(sat > 0.12 && h >= 175 && h <= 265);
+}
+
+function sanitizeWarmHexWorker(raw, fallback = "#EF5A6F") {
+  return isWarmSafeHex(raw) ? String(raw).trim().toUpperCase() : fallback;
+}
+
+function pickScenarioForArticle(article) {
+  const text = normalizeText(`${article.headline} ${(article.tags || []).join(" ")} ${article.takeaway}`);
+  if (/\b(marte|luna|nasa|espacio|orbita|cohete|planeta|astro|galaxia|satelite|telescopio)\b/.test(text)) {
+    return "espacio";
+  }
+  if (/\b(bosque|mar|oceano|volcan|glaciar|clima|selva|rio|fauna|tierra|ecosistema)\b/.test(text)) {
+    return article.category === "ciencia" ? "laboratorio" : "naturaleza";
+  }
+  return STORY_CATEGORY_SCENE[normalizeCategory(article.category)] || "neutro";
+}
+
+function pickPropTypeForArticle(article) {
+  const text = normalizeText(
+    `${article.headline} ${(article.summary_beats || []).join(" ")} ${article.takeaway}`
+  );
+  if (/\b(orbita|marte|planeta|atomo|molecula|espacio|sistema solar|luna)\b/.test(text)) return "orbita";
+  if (/\b(antes|despues|frente a|versus|compar|diferencia)\b/.test(text) || article.compare) return "comparativa";
+  if (/\b(siglo|ano|decada|historia|evolucion|cronolog|19\d\d|20\d\d)\b/.test(text) && article.category === "historia") {
+    return "linea-tiempo";
+  }
+  if (/\b(pais|ciudad|oceano|artico|europa|ee uu|japon|china|mundo|global|volcan|frontera)\b/.test(text) && (article.category === "geografia" || article.category === "ciencia")) {
+    return "globo";
+  }
+  if (/\b(agente|red|cadena|conexion|ecosistema|modelo|ia|algoritmo|chip|neurona)\b/.test(text)) return "red";
+  return "objeto";
+}
+
+function buildVerifiedPropData(article, propType) {
+  const warmCols = ["#EF5A6F", "#F58529", "#E59A3C", "#4E9A74", "#A64D79"];
+  const beats = Array.isArray(article.summary_beats) ? article.summary_beats : [];
+  const hotspots = Array.isArray(article.hotspots) ? article.hotspots : [];
+
+  if (propType === "comparativa" && article.compare?.before_note && article.compare?.after_note) {
+    return [
+      {
+        kind: "item",
+        id: "antes",
+        label: String(article.compare.before_label || "Antes").slice(0, 26),
+        value: "Antes",
+        display_value: "Antes",
+        detail: String(article.compare.before_note).slice(0, 140),
+        color: "#8E837B",
+      },
+      {
+        kind: "item",
+        id: "ahora",
+        label: String(article.compare.after_label || "Ahora").slice(0, 26),
+        value: "Ahora",
+        display_value: "Ahora",
+        detail: String(article.compare.after_note).slice(0, 140),
+        color: "#EF5A6F",
+      },
+    ];
+  }
+
+  if (propType === "red") {
+    const rawItems =
+      hotspots.length >= 2
+        ? hotspots.slice(0, 3).map((h, i) => ({
+            id: `n${i + 1}`,
+            label: String(h.label || `Clave ${i + 1}`).slice(0, 24),
+            value: String(h.label || `Paso ${i + 1}`).slice(0, 20),
+            detail: String(h.detail || beats[i] || article.takeaway).slice(0, 140),
+          }))
+        : beats.slice(0, 3).map((b, i) => ({
+            id: `n${i + 1}`,
+            label: i === 0 ? "Origen" : i === 1 ? "Mecanismo" : "Impacto",
+            value: i === 0 ? "Paso 1" : i === 1 ? "Paso 2" : "Resultado",
+            detail: String(b).slice(0, 140),
+          }));
+
+    const positions = [
+      [-1.8, 0.55, 0.1],
+      [0.0, 0.15, 0.3],
+      [1.8, 0.55, -0.1],
+    ];
+    const nodes = rawItems.map((it, idx) => ({
+      kind: "node",
+      id: it.id,
+      label: it.label,
+      value: it.value,
+      detail: it.detail,
+      pos: positions[idx] || [0, 0, 0],
+      color: warmCols[idx % warmCols.length],
+      size: idx === 1 ? 0.5 : 0.4,
+    }));
+    const edges = [];
+    for (let i = 0; i < nodes.length - 1; i += 1) {
+      edges.push({
+        kind: "edge",
+        id: `e${i + 1}`,
+        from_id: nodes[i].id,
+        to_id: nodes[i + 1].id,
+        label: "Conecta",
+        active_from_beat: i,
+      });
+    }
+    return [...nodes, ...edges];
+  }
+
+  if (propType === "globo") {
+    const detail1 = String(beats[0] || article.headline).slice(0, 140);
+    const detail2 = String(beats[1] || article.takeaway).slice(0, 140);
+    return [
+      {
+        kind: "marker",
+        id: "foco-1",
+        label: String(article.category_label || "Foco").slice(0, 24),
+        lat: 40,
+        lon: -3,
+        value: "Foco clave",
+        detail: detail1,
+        color: "#EF5A6F",
+      },
+      {
+        kind: "marker",
+        id: "foco-2",
+        label: "Impacto global",
+        lat: 38,
+        lon: -95,
+        value: "Alcance",
+        detail: detail2,
+        color: "#F58529",
+      },
+      {
+        kind: "arc",
+        id: "arc-1",
+        from_id: "foco-1",
+        to_id: "foco-2",
+        label: "Conexión",
+        detail: detail2,
+        color: "#E59A3C",
+      },
+    ];
+  }
+
+  // Generic verified prop items for `objeto`, `orbita`, `linea-tiempo`, `comparativa`
+  const sourceBlocks =
+    hotspots.length >= 2
+      ? hotspots.slice(0, 3).map((h, i) => ({
+          id: `p${i + 1}`,
+          label: String(h.label || `Dato ${i + 1}`).slice(0, 24),
+          detail: String(h.detail || beats[i] || article.takeaway).slice(0, 140),
+        }))
+      : beats.slice(0, 3).map((b, i) => ({
+          id: `p${i + 1}`,
+          label:
+            propType === "linea-tiempo"
+              ? ["Inicio", "Giro", "Hoy"][i] || `Hito ${i + 1}`
+              : propType === "comparativa"
+                ? ["Antes", "Ahora", "Clave"][i] || `Punto ${i + 1}`
+                : ["Clave 1", "Clave 2", "Conclusión"][i] || `Dato ${i + 1}`,
+          detail: String(b).slice(0, 140),
+        }));
+
+  if (sourceBlocks.length === 0) {
+    sourceBlocks.push({
+      id: "p1",
+      label: String(article.category_label || "Clave").slice(0, 24),
+      detail: String(article.takeaway || article.headline).slice(0, 140),
+    });
+  }
+
+  return sourceBlocks.map((b, idx) => ({
+    kind: "item",
+    id: b.id,
+    label: b.label,
+    value: b.label,
+    display_value: b.label,
+    detail: b.detail,
+    color: warmCols[idx % warmCols.length],
+  }));
+}
+
+function buildActedStoryPrompt(article, scene, propType, propData) {
+  const focusIds = propData
+    .filter((o) => o.kind !== "edge" && o.kind !== "arc")
+    .map((o) => `${o.id} (${o.label})`)
+    .join(", ");
+
+  return (
+    "Eres guionista estrella de vídeos cortos verticales de Swipe (30 segundos, ritmo rápido estilo Reels).\n" +
+    "Crea un diálogo vivo y entretenido en español entre dos colegas: Cora (coral, explica con chispa) y Naro (naranja, curioso, pregunta, duda y suelta humor ligero).\n" +
+    "REGLAS ESTRICTAS:\n" +
+    "1. Cero tono de telediario ni nota de prensa. Hablan como amigos listos: frases cortas (6-16 palabras), interrupciones («¡Espera!», «¿En serio?», «¿Cómo?»), analogías cotidianas.\n" +
+    "2. El plano s1 (primeros 3 segundos) crea curiosidad con pregunta, choque o problema — NUNCA leas el titular literal.\n" +
+    "3. Usa SOLO hechos verificados de la noticia. JAMÁS inventes cifras ni fechas.\n" +
+    "4. Exactamente 8 planos de 2.4 a 3.8 segundos cada uno (total entre 24 y 34 segundos), alternando cora y naro.\n" +
+    "5. Usa camera_shot: 'primer_plano' en reacciones y preguntas cortas, 'medio' en explicaciones, 'general' al abrir/cerrar.\n\n" +
+    `NOTICIA VERIFICADA:\n` +
+    `- Categoría: ${article.category_label}\n` +
+    `- Titular: ${article.headline}\n` +
+    `- Puntos reales: ${(article.summary_beats || []).join(" | ")}\n` +
+    `- Quédate con esto: ${article.takeaway}\n` +
+    `- Escenario fijo: ${scene}\n` +
+    `- Objeto 3D: ${propType} con focus_id disponibles: ${focusIds}\n\n` +
+    "Devuelve EXCLUSIVAMENTE un JSON válido:\n" +
+    '{"shots":[{"id":"s1","role":"hook"|"banter"|"demo"|"closing","duration":2.8,"speaker":"naro"|"cora",' +
+    '"dialogue":"frase corta natural con signos ¡! ¿? o ...","camera_shot":"primer_plano"|"medio"|"general",' +
+    '"expression":"normal"|"sorpresa"|"duda"|"alegria"|"enfado"|"guino",' +
+    '"gesture":"senalar"|"encoger_hombros"|"saludar"|"sujetar"|"teclear"|"celebrar",' +
+    '"focus_id":"uno de los focus_id disponibles","trigger_word":"una palabra clave exacta que aparezca en dialogue",' +
+    '"sfx":"pop"|"ding"|"boing"|"","comic_text":"texto corto 1-2 palabras opcional o vacío","voice_style":"short English tone cue"}]}'
+  );
+}
+
+function validateActedStoryV2Worker(rawGenerated, article, scene, propType, propData) {
+  const rawShots = Array.isArray(rawGenerated?.shots) ? rawGenerated.shots : null;
+  if (!rawShots || rawShots.length < 5) return null;
+
+  const validFocusIds = new Set(
+    propData.filter((o) => o.kind !== "edge" && o.kind !== "arc").map((o) => o.id)
+  );
+  const firstFocusId = Array.from(validFocusIds)[0] || "p1";
+  const finalScene = VALID_STORY_SCENES.has(scene) ? scene : "neutro";
+  const finalPropType = VALID_STORY_PROPS.has(propType) ? propType : "objeto";
+
+  const shots = [];
+  let sumDur = 0;
+
+  for (let i = 0; i < rawShots.length && shots.length < 12; i += 1) {
+    const rs = rawShots[i];
+    if (!rs || typeof rs !== "object") continue;
+    const dialogue = String(rs.dialogue || "").replace(/\s+/g, " ").trim();
+    const words = dialogue.split(/\s+/).filter(Boolean);
+    if (words.length < 3 || words.length > 22) continue;
+
+    const speakerRaw = String(rs.speaker || (i % 2 === 0 ? "naro" : "cora")).trim().toLowerCase();
+    const speaker = speakerRaw === "naro" ? "naro" : "cora";
+    const listener = speaker === "cora" ? "naro" : "cora";
+
+    const roleRaw = String(rs.role || (i === 0 ? "hook" : i === rawShots.length - 1 ? "closing" : "demo")).trim().toLowerCase();
+    const role = VALID_STORY_ROLES.has(roleRaw) ? roleRaw : "demo";
+
+    const camRaw = String(rs.camera_shot || (role === "hook" || role === "banter" ? "primer_plano" : "medio")).trim().toLowerCase();
+    const cameraShot = VALID_STORY_CAMERAS.has(camRaw) ? camRaw : "medio";
+
+    const durRaw = Number(rs.duration);
+    const estDur = Math.max(2.2, Math.min(4.2, Math.round((words.length * 0.27 + 0.6) * 10) / 10));
+    const duration = Number.isFinite(durRaw) ? Math.max(2.0, Math.min(4.8, Math.round(durRaw * 10) / 10)) : estDur;
+
+    const exprRaw = String(rs.expression || "alegria").trim().toLowerCase();
+    const expr = VALID_STORY_EXPRESSIONS.has(exprRaw) ? exprRaw : "alegria";
+    const gestRaw = String(rs.gesture || "senalar").trim().toLowerCase();
+    const gest = VALID_STORY_GESTURES.has(gestRaw) ? gestRaw : "senalar";
+
+    const listenerExpr = expr === "sorpresa" ? "alegria" : role === "hook" ? "guino" : "sorpresa";
+    const listenerGest = role === "closing" ? "saludar" : "sujetar";
+
+    const focusRaw = String(rs.focus_id || "").trim();
+    const focusId = validFocusIds.has(focusRaw) ? focusRaw : firstFocusId;
+
+    const triggerWordRaw = String(rs.trigger_word || "").trim().slice(0, 36);
+    const fallbackWord = words.find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 4) || words[0];
+    const triggerWord = triggerWordRaw || fallbackWord.replace(/[^a-záéíóúüñ0-9]/gi, "");
+
+    const sfxRaw = String(rs.sfx || (role === "demo" ? "ding" : "pop")).trim().toLowerCase();
+    const sfx = VALID_STORY_SFX.has(sfxRaw) ? sfxRaw : "pop";
+
+    const comicText = String(rs.comic_text || rs.comic_fx?.text || "").trim().slice(0, 14);
+    const comicFx = comicText
+      ? {
+          text: comicText,
+          target: speaker,
+          color: speaker === "naro" ? "#F58529" : "#EF5A6F",
+        }
+      : null;
+
+    const voiceStyle = String(rs.voice_style || "energetic conversational Spanish friend").trim().slice(0, 80);
+
+    const coraPose =
+      speaker === "cora"
+        ? { pos: [-0.85, 0, 0.14], facing: cameraShot === "general" ? "camera" : "prop", expression: expr, gesture: gest }
+        : { pos: [-0.94, 0, 0.2], facing: "naro", expression: listenerExpr, gesture: listenerGest };
+    const naroPose =
+      speaker === "naro"
+        ? { pos: [0.85, 0, 0.14], facing: cameraShot === "primer_plano" ? "cora" : "prop", expression: expr, gesture: gest }
+        : { pos: [0.94, 0, 0.2], facing: "cora", expression: listenerExpr, gesture: listenerGest };
+
+    sumDur += duration;
+    shots.push({
+      id: `s${shots.length + 1}`,
+      role,
+      duration,
+      scene: finalScene,
+      speaker,
+      dialogue,
+      camera_shot: cameraShot,
+      trigger_word: triggerWord,
+      sfx,
+      voice_style: voiceStyle,
+      characters: { cora: coraPose, naro: naroPose },
+      prop: {
+        type: finalPropType,
+        focus_id: focusId,
+        data: propData,
+      },
+      comic_fx: comicFx,
+    });
+  }
+
+  if (shots.length < 5) return null;
+  const totalDuration = Math.round(sumDur * 10) / 10;
+  if (totalDuration < 15 || totalDuration > 62) return null;
+
+  return {
+    version: 2,
+    revision: 3,
+    format: "acted-3d",
+    scene: finalScene,
+    total_duration: totalDuration,
+    speakers: {
+      cora: { name: "Cora", voice: SPEAKER_VOICES.cora, color: "#EF5A6F" },
+      naro: { name: "Naro", voice: SPEAKER_VOICES.naro, color: "#F58529" },
+    },
+    shots,
+  };
+}
+
+async function generateActedStoryForArticle(article, env, diag = null) {
+  if (!article || (!env.GEMINI_API_KEY && !env.AI)) return null;
+  const scene = pickScenarioForArticle(article);
+  const propType = pickPropTypeForArticle(article);
+  const propData = buildVerifiedPropData(article, propType);
+  if (!propData.length) return null;
+
+  const prompt = buildActedStoryPrompt(article, scene, propType, propData);
+  let parsed = null;
+
+  // 1) Gemini (gratis con GEMINI_API_KEY)
+  if (env.GEMINI_API_KEY) {
+    const model = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
+    try {
+      const res = await fetch(`${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "x-goog-api-key": env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.65, responseMimeType: "application/json" },
+        }),
+      });
+      if (res.ok) {
+        const body = await res.json();
+        const text = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+        parsed = extractJsonObjectFromText(text);
+      }
+    } catch {
+      parsed = null;
+    }
+  }
+
+  // 2) Respaldo gratuito Cloudflare Workers AI (Llama 3.1 8B Fast / 3.3 70B Fast)
+  if (!parsed && env.AI) {
+    const messages = [
+      {
+        role: "system",
+        content:
+          "Eres guionista creativo de vídeos cortos de Swipe en español. Responde EXCLUSIVAMENTE con JSON válido sin markdown.",
+      },
+      { role: "user", content: prompt },
+    ];
+    for (const model of WORKERS_AI_TEXT_MODELS) {
+      try {
+        const response = await env.AI.run(model, {
+          messages,
+          max_tokens: 1600,
+          temperature: 0.6,
+          response_format: { type: "json_object" },
+        });
+        const rawCandidate =
+          response && typeof response === "object" && "response" in response
+            ? response.response
+            : response?.choices?.[0]?.message?.content ?? response;
+        parsed = extractJsonObjectFromText(rawCandidate);
+        if (parsed) break;
+      } catch (err) {
+        if (diag?.storyErrors) {
+          diag.storyErrors.push(`${model.split("/").pop()}: ${String(err?.message || err).slice(0, 70)}`);
+        }
+      }
+    }
+  }
+
+  if (!parsed) return null;
+  return validateActedStoryV2Worker(parsed, article, scene, propType, propData);
+}
+
+async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle) {
+  if (!apiKey || !dialogue) return null;
+  const voiceName = GEMINI_SPEAKER_VOICES[speakerKey] || "Kore";
+  const styleCue =
+    voiceStyle ||
+    (speakerKey === "cora"
+      ? "energetic, witty, warm conversational Spanish host"
+      : "curious, playful, fast-paced conversational Spanish friend");
+
+  try {
+    const res = await fetch(GEMINI_INTERACTIONS_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        model: GEMINI_TTS_MODEL,
+        input: [
+          {
+            type: "text",
+            text: dialogue,
+            annotations: [
+              {
+                start_index: 0,
+                end_index: dialogue.length,
+                speech_metadata: { style: styleCue },
+              },
+            ],
+          },
+        ],
+        response_modalities: ["audio"],
+        generation_config: {
+          speech_config: [{ language: "es-ES", voice: voiceName }],
+        },
+      }),
+    });
+    if (!res.ok) return null;
+    const body = await res.json();
+    const audioOut = (body?.outputs || []).find((o) => o?.type === "audio" && o?.data);
+    if (!audioOut?.data) return null;
+    const bytes = decodeBase64ToBytes(audioOut.data);
+    if (!bytes || bytes.length < 128) return null;
+    return {
+      bytes,
+      contentType: audioOut.mime_type || "audio/wav",
+      sourceTag: "gemini-tts",
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function synthesizeWithWorkersAiTts(env, dialogue, speakerKey) {
+  if (!env.AI || !dialogue) return null;
+  const candidates = SPEAKER_VOICE_FALLBACKS[speakerKey] || [SPEAKER_VOICES[speakerKey] || "celeste", "diana"];
+  for (const voiceName of candidates) {
+    try {
+      const aiResult = await env.AI.run(TTS_MODEL, {
+        text: dialogue,
+        speaker: voiceName,
+        encoding: "mp3",
+      });
+      const bytes = await aiBinaryToUint8Array(aiResult);
+      if (bytes && bytes.length >= 128) {
+        return { bytes, contentType: "audio/mpeg", sourceTag: `aura2-${voiceName}` };
+      }
+    } catch {
+      // Probar siguiente voz de respaldo en español
+    }
+  }
+  return null;
+}
+
+async function synthesizeShotAudio(env, shot, speakerKey) {
+  const dialogue = String(shot?.dialogue || "").trim();
+  if (!dialogue) return null;
+
+  // Prioridad 1 (si GEMINI_API_KEY está configurado en Cloudflare): Gemini 3.8 Flash-Lite TTS expresivo (0 € capa gratuita)
+  if (env.GEMINI_API_KEY) {
+    const geminiAudio = await synthesizeWithGeminiTts(
+      env.GEMINI_API_KEY,
+      dialogue,
+      speakerKey,
+      shot?.voice_style
+    );
+    if (geminiAudio) return geminiAudio;
+  }
+
+  // Prioridad 2 (0 € sin tarjeta ni claves extra): Deepgram Aura-2 ES (`celeste` / `nestor`)
+  return synthesizeWithWorkersAiTts(env, dialogue, speakerKey);
+}
+
+async function precacheInitialStoryAudio(env, articleId, story, maxShots = 2) {
+  if (!env.DB || !story?.shots?.length) return 0;
+  let cached = 0;
+  const nowIso = new Date().toISOString();
+  for (const shot of story.shots.slice(0, maxShots)) {
+    const speakerKey = String(shot.speaker || "cora").trim().toLowerCase();
+    const audio = await synthesizeShotAudio(env, shot, speakerKey);
+    if (!audio) continue;
+    try {
+      await env.DB.prepare(
+        `INSERT OR REPLACE INTO story_audio (
+          cache_key, article_id, shot_id, speaker, content_type, data, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(`${articleId}:${shot.id}:v3`, articleId, shot.id, speakerKey, audio.contentType, audio.bytes, nowIso)
+        .run();
+      cached += 1;
+    } catch {
+      // No interrumpir el cron si falla el caché de un plano
+    }
+  }
+  return cached;
+}
+
 async function executeScheduledPipeline(env, { triggerSource, scheduledCron, origin }) {
   const startedMs = Date.now();
   const startedAt = new Date(startedMs).toISOString();
@@ -1383,22 +1988,26 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   let addedCount = 0;
   let duplicateIgnored = 0;
   let imagesGenerated = 0;
+  let storiesGenerated = 0;
+  let storiesBackfilled = 0;
+  let audioPrecached = 0;
   let failedSources = 0;
   const diag = {
     aiModelUsed: "",
     aiErrors: [],
     fluxErrors: [],
+    storyErrors: [],
     parseRejects: [],
     insertErrors: [],
   };
   const notes = [gate.reason];
 
-  // 1) Reintentar hasta 3 imágenes pendientes existentes con Flux (`steps: 4`)
+  // 1) Reintentar hasta 2 imágenes pendientes existentes con Flux (`steps: 4`)
   if (env.AI) {
     const pendingRows = await env.DB.prepare(
       `SELECT id, image_prompt, headline, category FROM articles
        WHERE image_status != 'ready'
-       ORDER BY published_at DESC, created_at DESC LIMIT 3`
+       ORDER BY published_at DESC, created_at DESC LIMIT 2`
     ).all();
 
     for (const row of pendingRows.results || []) {
@@ -1467,18 +2076,26 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     }
   }
 
-  // 3) Resumir hasta 6 candidatas nuevas (Gemini -> respaldo gratuito Workers AI Llama fast)
+  // 3) Resumir hasta 4 candidatas nuevas + generar su historia actuada 3D + pre-cachear 2 planos MP3
+  //    (Si falla la historia 3D, la pieza se publica con su imagen IA y se reintenta sola en la siguiente tanda)
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
   const preferredModel = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
   let newImagesBudget = Math.max(0, 4 - imagesGenerated);
 
-  for (const entry of candidates.slice(0, 6)) {
+  for (const entry of candidates.slice(0, 4)) {
     let summaryObj = await summarizeWithGeminiWorker(entry, env.GEMINI_API_KEY, preferredModel, fatalTracker);
     if (!summaryObj && env.AI) {
       summaryObj = await summarizeWithWorkersAiLlama(entry, env, diag);
     }
     const article = await assembleWorkerArticle(entry, summaryObj, diag);
     if (!article) continue;
+
+    // Generar y validar historia actuada 3D antes de publicar
+    const actedStory = await generateActedStoryForArticle(article, env, diag);
+    if (actedStory) {
+      article.story = actedStory;
+      storiesGenerated += 1;
+    }
 
     try {
       const insertRes = await insertArticleIntoD1(env.DB, article);
@@ -1492,6 +2109,10 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     } catch (err) {
       diag.insertErrors.push(`D1 insert: ${String(err?.message || err).slice(0, 90)}`);
       continue;
+    }
+
+    if (actedStory) {
+      audioPrecached += await precacheInitialStoryAudio(env, article.id, actedStory, 2);
     }
 
     if (env.AI && newImagesBudget > 0) {
@@ -1508,20 +2129,55 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     }
   }
 
+  // 4) Conversión progresiva en segundo plano de piezas antiguas SIN borrar ninguna (hasta 3 por tanda)
+  if (env.AI || env.GEMINI_API_KEY) {
+    const legacyRows = await env.DB.prepare(
+      `SELECT * FROM articles
+       WHERE story_data IS NULL OR length(story_data) <= 20
+       ORDER BY published_at DESC, created_at DESC LIMIT 3`
+    ).all();
+
+    for (const rawRow of legacyRows.results || []) {
+      const legacyArticle = normalizeArticleRecord(rawRow);
+      if (!legacyArticle) continue;
+      const legacyStory = await generateActedStoryForArticle(legacyArticle, env, diag);
+      if (!legacyStory) continue;
+      try {
+        await env.DB.prepare("UPDATE articles SET story_data = ? WHERE id = ?")
+          .bind(JSON.stringify(legacyStory), legacyArticle.id)
+          .run();
+        storiesBackfilled += 1;
+        audioPrecached += await precacheInitialStoryAudio(env, legacyArticle.id, legacyStory, 1);
+      } catch (err) {
+        diag.insertErrors.push(`D1 story backfill: ${String(err?.message || err).slice(0, 80)}`);
+      }
+    }
+  }
+
   const uniqueSample = (arr) => [...new Set(arr)].slice(0, 2).join("; ");
   if (diag.aiModelUsed) notes.push(`IA=${diag.aiModelUsed.split("/").pop()}`);
+  if (storiesGenerated > 0 || storiesBackfilled > 0) {
+    notes.push(`3D nuevas=${storiesGenerated} convertidas=${storiesBackfilled} audios=${audioPrecached}`);
+  }
   if (fatalTracker.lastError) notes.push(`Gemini: ${fatalTracker.lastError}`);
   if (diag.aiErrors.length > 0 && addedCount === 0) notes.push(`Workers AI: ${uniqueSample(diag.aiErrors)}`);
+  if (diag.storyErrors.length > 0 && storiesGenerated === 0 && storiesBackfilled === 0) {
+    notes.push(`Historias 3D: ${uniqueSample(diag.storyErrors)}`);
+  }
   if (diag.parseRejects.length > 0 && addedCount === 0) notes.push(`Formato rechazado: ${uniqueSample(diag.parseRejects)}`);
   if (diag.insertErrors.length > 0) notes.push(`D1: ${uniqueSample(diag.insertErrors)}`);
   if (diag.fluxErrors.length > 0 && imagesGenerated === 0) notes.push(`Imágenes: ${uniqueSample(diag.fluxErrors)}`);
   if (duplicateIgnored > 0) notes.push(`duplicadas_D1=${duplicateIgnored}`);
   if (failedSources > 0) notes.push(`fuentes_caidas=${failedSources}/${selectedSources.length}`);
 
-  const pendingAfterRow = await env.DB.prepare(
-    `SELECT COUNT(*) AS cnt FROM articles WHERE image_status != 'ready'`
-  ).first();
-  const imagesPending = Number(pendingAfterRow?.cnt || 0);
+  const [pendingImgRow, pendingStoryRow] = await Promise.all([
+    env.DB.prepare(`SELECT COUNT(*) AS cnt FROM articles WHERE image_status != 'ready'`).first(),
+    env.DB.prepare(
+      `SELECT COUNT(*) AS cnt FROM articles WHERE story_data IS NULL OR length(story_data) <= 20`
+    ).first(),
+  ]);
+  const imagesPending = Number(pendingImgRow?.cnt || 0);
+  const storiesPending = Number(pendingStoryRow?.cnt || 0);
   const finishedMs = Date.now();
   const finishedAt = new Date(finishedMs).toISOString();
   const durationSec = ((finishedMs - startedMs) / 1000).toFixed(1);
@@ -1542,15 +2198,15 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   } else if (failedSources > 0 && failedSources === selectedSources.length) {
     runStatus = "error";
     notes.push("Todas las fuentes RSS de esta tanda fallaron");
-  } else if (imagesGenerated > 0) {
+  } else if (imagesGenerated > 0 || storiesBackfilled > 0) {
     runStatus = "ok";
-    notes.push("Sin artículos nuevos en estas 5 fuentes; se generaron imágenes pendientes");
+    notes.push("Sin artículos nuevos en estas 5 fuentes; se convirtieron historias 3D/imágenes pendientes");
   } else {
     runStatus = "no_new";
     notes.push("Sin artículos nuevos en las 5 fuentes de esta tanda (ya estaban en D1)");
   }
 
-  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length}`;
+  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length} · pendientes_3d=${storiesPending}`;
 
   await env.DB.prepare(
     `INSERT INTO pipeline_runs (
@@ -1580,6 +2236,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     added_count: addedCount,
     images_generated: imagesGenerated,
     images_pending: imagesPending,
+    stories_generated: storiesGenerated,
+    stories_backfilled: storiesBackfilled,
+    stories_pending: storiesPending,
     details,
   };
 }
@@ -1637,9 +2296,11 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   }
 
   const url = new URL(request.url);
+  const rawVer = (url.searchParams.get("v") || "v3").trim();
+  const audioVersion = /^[a-zA-Z0-9._-]{1,12}$/.test(rawVer) ? rawVer : "v3";
   const cache = caches.default;
   const cacheReq = new Request(
-    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}`,
+    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${encodeURIComponent(audioVersion)}`,
     { method: "GET" }
   );
 
@@ -1647,7 +2308,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   const cached = await cache.match(cacheReq);
   if (cached) return cached;
 
-  const cacheKey = `${articleId}:${shotId}`;
+  const cacheKey = `${articleId}:${shotId}:${audioVersion}`;
   const makeAudioResponse = (bytes, contentType, sourceTag) =>
     new Response(bytes, {
       status: 200,
@@ -1679,11 +2340,11 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         return resp;
       }
     } catch {
-      // Continuar hacia generación con Workers AI
+      // Continuar hacia generación con TTS expresivo
     }
   }
 
-  // 3) Localizar el plano `shotId` en `story.shots` (D1 o bloque estático `block-0001.json`)
+  // 3) Localizar el plano `shotId` en `story.shots` (D1 o bloques estáticos)
   let storyObj = null;
   if (env.DB) {
     try {
@@ -1696,11 +2357,15 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     }
   }
   if (!storyObj && env.ASSETS) {
-    const block1 = await fetchAssetJson(env, url.origin, "/data/blocks/block-0001.json");
-    const hit = (block1?.items || []).find((it) => it?.id === articleId);
-    if (hit?.story) {
-      storyObj = hit.story;
-    } else {
+    for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
+      const blk = await fetchAssetJson(env, url.origin, blkPath);
+      const hit = (blk?.items || []).find((it) => it?.id === articleId);
+      if (hit?.story) {
+        storyObj = hit.story;
+        break;
+      }
+    }
+    if (!storyObj) {
       const archive = await loadArchiveFromAssets(env, url.origin);
       const found = archive.items.find((it) => it.id === articleId);
       if (found?.story) storyObj = found.story;
@@ -1710,21 +2375,15 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   const shots = Array.isArray(storyObj?.shots) ? storyObj.shots : [];
   const shot = shots.find((s) => s && s.id === shotId);
   const dialogue = String(shot?.dialogue || "").trim();
-  if (!shot || !dialogue || !env.AI) {
+  if (!shot || !dialogue || (!env.AI && !env.GEMINI_API_KEY)) {
     return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, retry: true }, 503);
   }
 
   const speakerKey = String(shot.speaker || "cora").trim().toLowerCase();
-  const voiceName = SPEAKER_VOICES[speakerKey] || "diana";
 
   try {
-    const aiResult = await env.AI.run(TTS_MODEL, {
-      text: dialogue,
-      speaker: voiceName,
-      encoding: "mp3",
-    });
-    const bytes = await aiBinaryToUint8Array(aiResult);
-    if (!bytes || bytes.length < 128) {
+    const generated = await synthesizeShotAudio(env, shot, speakerKey);
+    if (!generated || !generated.bytes || generated.bytes.length < 128) {
       return jsonResponse({ error: "audio_generation_empty", retry: true }, 503);
     }
 
@@ -1736,12 +2395,12 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
             cache_key, article_id, shot_id, speaker, content_type, data, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?)`
         )
-          .bind(cacheKey, articleId, shotId, speakerKey, "audio/mpeg", bytes, nowIso)
+          .bind(cacheKey, articleId, shotId, speakerKey, generated.contentType, generated.bytes, nowIso)
           .run()
       );
     }
 
-    const resp = makeAudioResponse(bytes, "audio/mpeg", "workers-ai");
+    const resp = makeAudioResponse(generated.bytes, generated.contentType, generated.sourceTag);
     ctx.waitUntil(cache.put(cacheReq, resp.clone()));
     return resp;
   } catch {

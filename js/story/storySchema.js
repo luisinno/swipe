@@ -7,8 +7,25 @@
    - Enforces warm non-blue palette (ZERO blue/cyan/indigo)
    ========================================================================== */
 
-export const SUPPORTED_TEMPLATES = new Set(['globo', 'grafica', 'red']);
-export const SUPPORTED_SCENES = new Set(['laboratorio', 'oficina-tech']);
+export const SUPPORTED_TEMPLATES = new Set([
+  'globo',
+  'grafica',
+  'red',
+  'comparativa',
+  'linea-tiempo',
+  'orbita',
+  'objeto'
+]);
+export const SUPPORTED_SCENES = new Set([
+  'laboratorio',
+  'oficina-tech',
+  'espacio',
+  'ciudad',
+  'naturaleza',
+  'aula',
+  'neutro'
+]);
+export const SUPPORTED_SFX = new Set(['pop', 'whoosh', 'ding', 'boing']);
 export const SUPPORTED_SPEAKERS = new Set(['cora', 'naro']);
 export const SUPPORTED_CAMERA_SHOTS = new Set(['general', 'medio', 'primer_plano']);
 export const SUPPORTED_EXPRESSIONS = new Set([
@@ -257,10 +274,48 @@ function validateRedObjects(rawObjects, palette) {
   return valid.some((o) => o.kind === 'node') ? valid : [];
 }
 
+function validateGenericPropObjects(rawObjects, palette) {
+  if (!Array.isArray(rawObjects)) return [];
+  const valid = [];
+  const seenIds = new Set();
+  const warmCycle = [
+    palette.accent || DEFAULT_WARM_PALETTE.accent,
+    palette.secondary || DEFAULT_WARM_PALETTE.secondary,
+    palette.highlight || DEFAULT_WARM_PALETTE.highlight,
+    DEFAULT_WARM_PALETTE.sage,
+    DEFAULT_WARM_PALETTE.plum
+  ];
+
+  rawObjects.forEach((obj, idx) => {
+    if (!obj || typeof obj !== 'object') return;
+    const label = typeof obj.label === 'string' ? obj.label.trim() : '';
+    if (!label) return;
+    const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim() : `o-${idx}`;
+    if (seenIds.has(id)) return;
+    seenIds.add(id);
+
+    const rawVal = obj.display_value ?? obj.value ?? '';
+    const displayValue = typeof rawVal === 'string' ? rawVal.trim() : String(rawVal);
+
+    valid.push({
+      kind: String(obj.kind || 'item').trim().toLowerCase(),
+      id,
+      label,
+      value: displayValue,
+      display_value: displayValue,
+      detail: typeof obj.detail === 'string' ? obj.detail.trim() : '',
+      color: sanitizeWarmHex(obj.color, warmCycle[idx % warmCycle.length])
+    });
+  });
+
+  return valid;
+}
+
 function validatePropData(type, rawData, palette) {
   if (type === 'globo') return validateGloboObjects(rawData, palette);
   if (type === 'grafica') return validateGraficaObjects(rawData, palette);
   if (type === 'red') return validateRedObjects(rawData, palette);
+  if (SUPPORTED_TEMPLATES.has(type)) return validateGenericPropObjects(rawData, palette);
   return [];
 }
 
@@ -297,7 +352,7 @@ function validateActedStoryV2(rawStory) {
         typeof rawSpeakers.cora?.name === 'string' && rawSpeakers.cora.name.trim()
           ? rawSpeakers.cora.name.trim()
           : 'Cora',
-      voice: typeof rawSpeakers.cora?.voice === 'string' ? rawSpeakers.cora.voice.trim() : 'diana',
+      voice: typeof rawSpeakers.cora?.voice === 'string' ? rawSpeakers.cora.voice.trim() : 'celeste',
       color: sanitizeWarmHex(rawSpeakers.cora?.color, '#EF5A6F')
     },
     naro: {
@@ -305,7 +360,7 @@ function validateActedStoryV2(rawStory) {
         typeof rawSpeakers.naro?.name === 'string' && rawSpeakers.naro.name.trim()
           ? rawSpeakers.naro.name.trim()
           : 'Naro',
-      voice: typeof rawSpeakers.naro?.voice === 'string' ? rawSpeakers.naro.voice.trim() : 'alvaro',
+      voice: typeof rawSpeakers.naro?.voice === 'string' ? rawSpeakers.naro.voice.trim() : 'nestor',
       color: sanitizeWarmHex(rawSpeakers.naro?.color, '#F58529')
     }
   };
@@ -319,7 +374,7 @@ function validateActedStoryV2(rawStory) {
   if (!Array.isArray(rawStory.shots) || rawStory.shots.length < 3) return null;
 
   const validShots = [];
-  for (let i = 0; i < rawStory.shots.length && validShots.length < 12; i += 1) {
+  for (let i = 0; i < rawStory.shots.length && validShots.length < 14; i += 1) {
     const rawShot = rawStory.shots[i];
     if (!rawShot || typeof rawShot !== 'object') continue;
 
@@ -338,7 +393,14 @@ function validateActedStoryV2(rawStory) {
     const roleRaw = String(rawShot.role || 'demo').trim().toLowerCase();
     const role = VALID_SHOT_ROLES.has(roleRaw) ? roleRaw : 'demo';
 
-    const duration = clampNum(rawShot.duration, 2.2, 12.0, 5.2);
+    const duration = clampNum(rawShot.duration, 1.8, 10.0, 3.2);
+
+    const triggerWord =
+      typeof rawShot.trigger_word === 'string' ? rawShot.trigger_word.trim().slice(0, 40) : '';
+    const sfxRaw = typeof rawShot.sfx === 'string' ? rawShot.sfx.trim().toLowerCase() : '';
+    const sfx = SUPPORTED_SFX.has(sfxRaw) ? sfxRaw : '';
+    const voiceStyle =
+      typeof rawShot.voice_style === 'string' ? rawShot.voice_style.trim().slice(0, 90) : '';
 
     const charsRaw =
       rawShot.characters && typeof rawShot.characters === 'object' ? rawShot.characters : {};
@@ -392,7 +454,10 @@ function validateActedStoryV2(rawStory) {
       camera_shot: cameraShot,
       characters,
       prop,
-      comic_fx: comicFx
+      comic_fx: comicFx,
+      trigger_word: triggerWord,
+      sfx,
+      voice_style: voiceStyle
     });
   }
 
@@ -403,10 +468,11 @@ function validateActedStoryV2(rawStory) {
   const totalDuration = Number.isFinite(declaredTotal) ? declaredTotal : computedTotal;
   if (totalDuration < 15 || totalDuration > 70) return null;
 
-  const primaryPropType = validShots.find((s) => s.prop?.type)?.prop?.type || 'globo';
+  const primaryPropType = validShots.find((s) => s.prop?.type)?.prop?.type || 'objeto';
 
   return {
     version: 2,
+    revision: Number.isFinite(Number(rawStory.revision)) ? Math.max(1, Math.floor(Number(rawStory.revision))) : 1,
     format: 'acted-3d',
     template: primaryPropType,
     scene: rootScene,

@@ -2341,9 +2341,12 @@ function renderRobotStatusCard() {
   const totalArticles = status?.total_articles ?? getTotalArchiveCount();
   const readyImgs = Number(status?.ready_images || 0);
   const pendingImgs = Number(status?.pending_images || 0);
-  const aiLabel = status?.ai_connected
-    ? `${readyImgs} listas · ${pendingImgs} auto`
-    : `${totalArticles} con reserva`;
+  const storiesReady = Number(status?.stories_ready || 0);
+  const storiesPending = Number(status?.stories_pending || 0);
+  const storiesLabel =
+    status && typeof status.stories_ready === 'number'
+      ? `${storiesReady} listas · ${storiesPending} cola`
+      : `${readyImgs} listas · ${pendingImgs} auto`;
 
   const statItems = [
     { val: String(totalArticles), label: 'Piezas totales' },
@@ -2351,7 +2354,7 @@ function renderRobotStatusCard() {
       val: status?.latest_article_date ? formatShortDate(status.latest_article_date) : 'Hoy',
       label: 'Última fecha'
     },
-    { val: aiLabel, label: 'Ilustraciones' }
+    { val: storiesLabel, label: 'Historias 3D' }
   ];
 
   statItems.forEach((st) => {

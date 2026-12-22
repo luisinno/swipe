@@ -576,6 +576,15 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "@cf/black-forest-labs/flux-1-schnell",
             "@cf/meta/llama-3.1-8b-instruct-fast",
             "@cf/deepgram/aura-2-es",
+            "gemini-3.8-flash-lite-tts",
+            "celeste",
+            "nestor",
+            "generateActedStoryForArticle",
+            "validateActedStoryV2Worker",
+            "synthesizeShotAudio",
+            "precacheInitialStoryAudio",
+            "stories_ready",
+            "stories_pending",
             "story_audio",
             "steps: 4",
             "Europe/Madrid",
@@ -654,9 +663,9 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
         ok, errs = fp.validate_story(valid)
         self.assertTrue(ok, msg=f"Errores inesperados: {errs}")
 
-        # Duración fuera de 30..60 s
+        # Duración fuera de 18..65 s
         bad_dur = json.loads(json.dumps(valid))
-        bad_dur["total_duration"] = 20
+        bad_dur["total_duration"] = 12
         self.assertFalse(fp.validate_story(bad_dur)[0])
 
         # Menos de 5 planos
@@ -678,20 +687,21 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
         self.assertFalse(ok_prop)
         self.assertTrue(any("prop.data" in e for e in errs_prop))
 
-    def test_phase1_three_acted_v2_stories_live_in_block_0001_and_preserve_all_66_articles(self) -> None:
-        block1 = json.loads((REPO_ROOT / "data" / "blocks" / "block-0001.json").read_text(encoding="utf-8"))
+    def test_phase1_three_acted_v2_stories_live_in_archive_and_preserve_all_articles(self) -> None:
         index_json = json.loads((REPO_ROOT / "data" / "index.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(index_json["total_items"], 66)
 
         expected = {
             "ciencia-erupciones-volcanicas-enfriamiento-holoceno": ("laboratorio", "globo"),
             "ia-gemini-helium-antigravity": ("oficina-tech", "red"),
-            "dunesday-avengers-doomsday-dune-3-taquilla": ("oficina-tech", "grafica"),
+            "dunesday-avengers-doomsday-dune-3-taquilla": ("ciudad", "grafica"),
         }
         found: dict[str, dict] = {}
-        for item in block1["items"]:
-            if item["id"] in expected:
-                found[item["id"]] = item
+        for blk_path in sorted((REPO_ROOT / "data" / "blocks").glob("block-*.json")):
+            blk = json.loads(blk_path.read_text(encoding="utf-8"))
+            for item in blk.get("items", []):
+                if item.get("id") in expected:
+                    found[item["id"]] = item
 
         self.assertEqual(set(found.keys()), set(expected.keys()))
         for item_id, (expected_scene, expected_prop) in expected.items():
@@ -700,11 +710,17 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
             ok, errs = fp.validate_story(story)
             self.assertTrue(ok, msg=f"Story v2 inválida en {item_id}: {errs}")
             self.assertEqual(story["version"], 2)
+            self.assertGreaterEqual(story.get("revision", 1), 3)
             self.assertEqual(story["format"], "acted-3d")
             self.assertEqual(story["scene"], expected_scene)
-            self.assertEqual(len(story["shots"]), 7)
+            self.assertEqual(story["speakers"]["cora"]["voice"], "celeste")
+            self.assertEqual(story["speakers"]["naro"]["voice"], "nestor")
+            self.assertEqual(len(story["shots"]), 10)
             for shot in story["shots"]:
                 self.assertEqual(shot["prop"]["type"], expected_prop)
+                self.assertLessEqual(shot["duration"], 4.0)
+                self.assertTrue(shot.get("trigger_word"))
+                self.assertTrue(shot.get("voice_style"))
 
 
 if __name__ == "__main__":

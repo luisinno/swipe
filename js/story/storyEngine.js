@@ -76,6 +76,7 @@ export class StoryEngine {
 
     // Acted-3D v2 entities
     this.scenario = null;
+    this.activeSceneType = '';
     this.actors = null;
     this.prop = null;
     this.currentShot = null;
@@ -315,9 +316,10 @@ export class StoryEngine {
   }
 
   _mountActedScene(scene, story) {
+    this.activeSceneType = story.scene || 'oficina-tech';
     this.scenario = createScenario({
       THREE,
-      type: story.scene || 'oficina-tech'
+      type: this.activeSceneType
     });
     scene.add(this.scenario.group);
 
@@ -409,6 +411,20 @@ export class StoryEngine {
     this.currentShotIndex = shotIndex;
     this.shotElapsed = 0;
 
+    if (shot.scene && shot.scene !== this.activeSceneType && this.scene) {
+      if (this.scenario) {
+        this.scene.remove(this.scenario.group);
+        try {
+          this.scenario.dispose();
+        } catch {
+          // Ignore
+        }
+      }
+      this.activeSceneType = shot.scene;
+      this.scenario = createScenario({ THREE, type: shot.scene });
+      this.scene.add(this.scenario.group);
+    }
+
     if (this.actors) {
       this.actors.cora.setState(shot.characters.cora, immediatePose);
       this.actors.naro.setState(shot.characters.naro, immediatePose);
@@ -427,6 +443,20 @@ export class StoryEngine {
     // Render cut frame immediately so camera, chips & comic FX never flash 1 frame stale
     if (this.firstFrameDrawn) {
       this._renderSingleFrame(0.016);
+    }
+  }
+
+  /**
+   * Fires exact keyword-synced visual reaction on the active actor & 3D prop.
+   */
+  triggerKeywordCue(objectId = null, speakerId = null) {
+    if (!this.mounted || !this.isActedMode) return;
+    if (this.prop && typeof this.prop.triggerPulse === 'function') {
+      this.prop.triggerPulse(objectId);
+    }
+    const actor = speakerId && this.actors ? this.actors[speakerId] : null;
+    if (actor && typeof actor.triggerEmphasis === 'function') {
+      actor.triggerEmphasis();
     }
   }
 
@@ -738,10 +768,10 @@ export class StoryEngine {
 
   _updateCamera(dt) {
     if (this.isActedMode) {
-      // Gentle progressive push-in zoom during the shot (respects reducedMotion & pause)
-      const shotDur = Math.max(2.5, this.currentShot?.duration || 5.0);
+      // Snappy progressive push-in zoom during fast 2-4s shots (respects reducedMotion & pause)
+      const shotDur = Math.max(1.8, this.currentShot?.duration || 3.2);
       const t = this.reducedMotion ? 0 : Math.min(1, this.shotElapsed / shotDur);
-      const zoomOffset = t * this.shotZoomAmount;
+      const zoomOffset = t * (this.shotZoomAmount + 0.04);
       this.camera.position
         .copy(this.shotCamBasePos)
         .addScaledVector(this.shotCamZoomDir, zoomOffset);

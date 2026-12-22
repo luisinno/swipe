@@ -9,6 +9,8 @@
    ========================================================================== */
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
+export const AUDIO_CACHE_VERSION = 'v3';
+const SPEECH_PLAYBACK_RATE = 1.07;
 
 export class StoryAudioEngine {
   constructor({ onStateChange } = {}) {
@@ -19,6 +21,14 @@ export class StoryAudioEngine {
     this.analyser = null;
     this.sourceNode = null;
     this.timeData = null;
+
+    // Warm procedural background music bed (0 € / royalty-free / auto-ducked)
+    this.bgMasterGain = null;
+    this.bgFilter = null;
+    this.bgTimerId = null;
+    this.bgStep = 0;
+    this.bgRunning = false;
+    this.bgDucked = false;
 
     this.unlocked = false;
     this.muted = false;
@@ -53,6 +63,10 @@ export class StoryAudioEngine {
     el.setAttribute('webkit-playsinline', '');
     el.preload = 'auto';
     el.crossOrigin = 'anonymous';
+    el.playbackRate = SPEECH_PLAYBACK_RATE;
+    if ('preservesPitch' in el) el.preservesPitch = true;
+    if ('mozPreservesPitch' in el) el.mozPreservesPitch = true;
+    if ('webkitPreservesPitch' in el) el.webkitPreservesPitch = true;
     el.addEventListener('ended', () => {
       if (!this.isPlaying || this.isPaused) return;
       this.usingRealAudio = false;
@@ -111,6 +125,9 @@ export class StoryAudioEngine {
     // seamlessly kick off real MP3 playback if not muted!
     if (!wasUnlocked) {
       this.onStateChange(this.getStatus());
+      if (!this.muted && this.bgRunning) {
+        this._ensureBgNodes();
+      }
       if (this.isPlaying && !this.isPaused && !this.muted && !this.usingRealAudio && this.currentArticleId && this.currentShotId) {
         this._tryPlayMp3(this.currentArticleId, this.currentShotId, this.currentRequestId);
       }
@@ -136,6 +153,7 @@ export class StoryAudioEngine {
     if (this.audioEl) {
       this.audioEl.muted = this.muted;
       if (this.muted) {
+        this._muteBgImmediate();
         try {
           this.audioEl.pause();
         } catch {
@@ -147,6 +165,7 @@ export class StoryAudioEngine {
         }
       } else {
         this.unlock();
+        if (this.bgRunning) this._ensureBgNodes();
         if (this.isPlaying && !this.isPaused && this.currentArticleId && this.currentShotId) {
           this._tryPlayMp3(this.currentArticleId, this.currentShotId, this.currentRequestId);
         }
@@ -206,13 +225,194 @@ export class StoryAudioEngine {
 
   preloadShot(articleId, shotId) {
     if (!articleId || !shotId || typeof fetch !== 'function') return;
-    const key = `${articleId}:${shotId}`;
+    const key = `${articleId}:${shotId}:${AUDIO_CACHE_VERSION}`;
     if (this.preloadedKeys.has(key)) return;
     this.preloadedKeys.add(key);
-    const url = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}`;
+    const url = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}`;
     fetch(url, { method: 'GET', cache: 'force-cache' }).catch(() => {
       this.preloadedKeys.delete(key);
     });
+  }
+
+  /**
+   * Short Web Audio synthesized SFX (`pop`, `whoosh`, `ding`, `boing`)
+   * 0 KB asset overhead, 0 €/mes, strictly respectful of mute & unlock state.
+   */
+  playSfx(kind = 'pop') {
+    if (this.muted || !this.unlocked) return;
+    this._ensureAudioContext();
+    const ctx = this.audioCtx;
+    if (!ctx || ctx.state !== 'running') return;
+
+    try {
+      const now = ctx.currentTime;
+      if (kind === 'whoosh') {
+        const bufSize = Math.floor(ctx.sampleRate * 0.14);
+        const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i += 1) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufSize) * Math.PI);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(520, now);
+        filter.frequency.exponentialRampToValueAtTime(1650, now + 0.13);
+        filter.Q.value = 1.6;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.085, now + 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+        src.stop(now + 0.15);
+      } else if (kind === 'ding') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(784, now);
+        osc.frequency.setValueAtTime(1046.5, now + 0.055);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (kind === 'boing') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.22);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.12, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else {
+        // Default crisp comic `pop`
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.075);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.13, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+    } catch {
+      // Non-fatal audio synthesis error
+    }
+  }
+
+  _ensureBgNodes() {
+    if (this.muted || !this.unlocked) return;
+    this._ensureAudioContext();
+    const ctx = this.audioCtx;
+    if (!ctx) return;
+
+    if (!this.bgMasterGain) {
+      this.bgFilter = ctx.createBiquadFilter();
+      this.bgFilter.type = 'lowpass';
+      this.bgFilter.frequency.value = 680;
+
+      this.bgMasterGain = ctx.createGain();
+      this.bgMasterGain.gain.value = 0.001;
+
+      this.bgFilter.connect(this.bgMasterGain);
+      this.bgMasterGain.connect(ctx.destination);
+    }
+
+    const targetGain = this.bgDucked ? 0.012 : 0.022;
+    try {
+      this.bgMasterGain.gain.cancelScheduledValues(ctx.currentTime);
+      this.bgMasterGain.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.18);
+    } catch {
+      // Ignore
+    }
+
+    if (!this.bgTimerId) {
+      const chords = [
+        [220.0, 277.18, 329.63], // A maj warm
+        [196.0, 246.94, 293.66], // G maj warm
+        [146.83, 220.0, 277.18], // D maj7 warm
+        [164.81, 246.94, 329.63] // E sus warm
+      ];
+      const playChord = () => {
+        if (!this.bgRunning || this.muted || !this.unlocked || !this.audioCtx || !this.bgFilter) return;
+        if (this.audioCtx.state !== 'running') return;
+        const c = this.audioCtx;
+        const now = c.currentTime;
+        const notes = chords[this.bgStep % chords.length];
+        this.bgStep += 1;
+
+        notes.forEach((freq, idx) => {
+          const osc = c.createOscillator();
+          const noteGain = c.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          noteGain.gain.setValueAtTime(0.0001, now);
+          noteGain.gain.linearRampToValueAtTime(idx === 0 ? 0.42 : 0.26, now + 0.16);
+          noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.05);
+          osc.connect(noteGain);
+          noteGain.connect(this.bgFilter);
+          osc.start(now);
+          osc.stop(now + 2.1);
+        });
+      };
+      playChord();
+      this.bgTimerId = setInterval(playChord, 2000);
+    }
+  }
+
+  _muteBgImmediate() {
+    if (this.bgTimerId) {
+      clearInterval(this.bgTimerId);
+      this.bgTimerId = null;
+    }
+    if (this.bgMasterGain && this.audioCtx) {
+      try {
+        this.bgMasterGain.gain.cancelScheduledValues(this.audioCtx.currentTime);
+        this.bgMasterGain.gain.setTargetAtTime(0.0001, this.audioCtx.currentTime, 0.06);
+      } catch {
+        // Ignore
+      }
+    }
+  }
+
+  startBgBed() {
+    this.bgRunning = true;
+    if (!this.muted && this.unlocked) {
+      this._ensureBgNodes();
+    }
+  }
+
+  stopBgBed() {
+    this.bgRunning = false;
+    this._muteBgImmediate();
+  }
+
+  setBgDucked(isSpeaking) {
+    this.bgDucked = Boolean(isSpeaking);
+    if (this.bgRunning && !this.muted && this.bgMasterGain && this.audioCtx) {
+      const target = this.bgDucked ? 0.012 : 0.022;
+      try {
+        this.bgMasterGain.gain.setTargetAtTime(target, this.audioCtx.currentTime, 0.15);
+      } catch {
+        // Ignore
+      }
+    }
   }
 
   async _tryPlayMp3(articleId, shotId, reqId) {
@@ -220,7 +420,7 @@ export class StoryAudioEngine {
       this._enterFallbackTiming();
       return;
     }
-    const url = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}`;
+    const url = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}`;
 
     try {
       this._ensureAudioContext();
@@ -231,6 +431,10 @@ export class StoryAudioEngine {
       } else {
         this.audioEl.currentTime = 0;
       }
+      this.audioEl.playbackRate = SPEECH_PLAYBACK_RATE;
+      if ('preservesPitch' in this.audioEl) this.audioEl.preservesPitch = true;
+      if ('mozPreservesPitch' in this.audioEl) this.audioEl.mozPreservesPitch = true;
+      if ('webkitPreservesPitch' in this.audioEl) this.audioEl.webkitPreservesPitch = true;
 
       const playPromise = this.audioEl.play();
       if (playPromise && typeof playPromise.then === 'function') {
@@ -268,7 +472,7 @@ export class StoryAudioEngine {
     const reqId = this.currentRequestId;
     this.currentArticleId = articleId || '';
     this.currentShotId = shotId || '';
-    this.shotDurationMs = Math.max(1800, Math.round(Number(durationSec || 5) * 1000));
+    this.shotDurationMs = Math.max(1400, Math.round(Number(durationSec || 3.2) * 1000));
     this.elapsedMs = 0;
     this.lastTickAt = performance.now();
     this.isPlaying = true;

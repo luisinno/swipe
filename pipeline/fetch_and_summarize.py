@@ -107,15 +107,32 @@ LEGACY_CATEGORY_MAP: dict[str, str] = {
 VALID_KINDS = frozenset({"news", "evergreen"})
 VALID_INTERACTION_TYPES = frozenset({"hotspots", "compare", "parallax"})
 VALID_IMAGE_STATUSES = frozenset({"pending", "ready", "failed"})
-VALID_STORY_TEMPLATES = frozenset({"globo", "grafica", "red"})
+VALID_STORY_TEMPLATES = frozenset({
+    "globo",
+    "grafica",
+    "red",
+    "comparativa",
+    "linea-tiempo",
+    "orbita",
+    "objeto",
+})
 VALID_STORY_ROLES = frozenset({"hook", "what", "why", "closing"})
-VALID_STORY_V2_SCENES = frozenset({"laboratorio", "oficina-tech"})
+VALID_STORY_V2_SCENES = frozenset({
+    "laboratorio",
+    "oficina-tech",
+    "espacio",
+    "ciudad",
+    "naturaleza",
+    "aula",
+    "neutro",
+})
 VALID_STORY_V2_ROLES = frozenset({"hook", "banter", "demo", "closing"})
 VALID_STORY_V2_SPEAKERS = frozenset({"cora", "naro"})
 VALID_STORY_V2_CAMERAS = frozenset({"general", "medio", "primer_plano"})
 VALID_STORY_V2_FACINGS = frozenset({"cora", "naro", "camera", "prop"})
 VALID_STORY_V2_EXPRESSIONS = frozenset({"normal", "sorpresa", "duda", "alegria", "enfado", "guino"})
 VALID_STORY_V2_GESTURES = frozenset({"senalar", "encoger_hombros", "saludar", "sujetar", "teclear", "celebrar"})
+VALID_STORY_V2_SFX = frozenset({"", "pop", "whoosh", "ding", "boing"})
 STORY_MAX_SUBTITLE_WORDS = 12
 STORY_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -686,6 +703,11 @@ def _validate_story_object(obj: Any, template: str) -> tuple[bool, str]:
             return True, ""
         return False, f"kind '{kind}' inválido para plantilla red"
 
+    if template in ("comparativa", "linea-tiempo", "orbita", "objeto"):
+        if not str(obj.get("detail") or "").strip():
+            return False, f"objeto '{obj_id}' sin detail"
+        return True, ""
+
     return False, f"plantilla no soportada: {template}"
 
 
@@ -718,8 +740,8 @@ def validate_story(story: Any) -> tuple[bool, list[str]]:
         errors.append(f"story.scene inválido: {story.get('scene')}")
 
     total_duration = story.get("total_duration")
-    if not (_is_number(total_duration) and 30 <= total_duration <= 60):
-        errors.append(f"story.total_duration debe estar entre 30 y 60 s: {total_duration}")
+    if not (_is_number(total_duration) and 18 <= total_duration <= 65):
+        errors.append(f"story.total_duration debe estar entre 18 y 65 s: {total_duration}")
 
     speakers = story.get("speakers")
     if not isinstance(speakers, dict):
@@ -737,11 +759,19 @@ def validate_story(story: Any) -> tuple[bool, list[str]]:
                 errors.append(f"story.speakers.{sp_key}.color debe ser hex cálido válido (sin azules): {col}")
 
     shots = story.get("shots")
-    if not isinstance(shots, list) or not (5 <= len(shots) <= 10):
-        errors.append("story.shots debe tener entre 5 y 10 planos")
+    if not isinstance(shots, list) or not (5 <= len(shots) <= 14):
+        errors.append("story.shots debe tener entre 5 y 14 planos")
         return False, errors
 
-    primary_kinds = {"globo": "marker", "grafica": "bar", "red": "node"}
+    primary_kinds = {
+        "globo": "marker",
+        "grafica": "bar",
+        "red": "node",
+        "comparativa": "item",
+        "linea-tiempo": "item",
+        "orbita": "item",
+        "objeto": "item",
+    }
     seen_shot_ids: set[str] = set()
     sum_duration = 0.0
 
@@ -761,8 +791,8 @@ def validate_story(story: Any) -> tuple[bool, list[str]]:
             errors.append(f"{prefix}.role inválido: {shot.get('role')}")
 
         dur = shot.get("duration")
-        if not (_is_number(dur) and 3.0 <= dur <= 12.0):
-            errors.append(f"{prefix}.duration debe estar entre 3 y 12 s: {dur}")
+        if not (_is_number(dur) and 1.8 <= dur <= 10.0):
+            errors.append(f"{prefix}.duration debe estar entre 1.8 y 10 s: {dur}")
         else:
             sum_duration += float(dur)
 
@@ -774,8 +804,12 @@ def validate_story(story: Any) -> tuple[bool, list[str]]:
 
         dialogue = str(shot.get("dialogue") or "").strip()
         words = dialogue.split()
-        if not dialogue or not (6 <= len(words) <= 24):
-            errors.append(f"{prefix}.dialogue debe tener entre 6 y 24 palabras (tiene {len(words)})")
+        if not dialogue or not (3 <= len(words) <= 22):
+            errors.append(f"{prefix}.dialogue debe tener entre 3 y 22 palabras (tiene {len(words)})")
+
+        sfx_val = str(shot.get("sfx") or "").strip().lower()
+        if sfx_val not in VALID_STORY_V2_SFX:
+            errors.append(f"{prefix}.sfx inválido: {sfx_val}")
 
         if str(shot.get("camera_shot") or "").strip().lower() not in VALID_STORY_V2_CAMERAS:
             errors.append(f"{prefix}.camera_shot inválido: {shot.get('camera_shot')}")
@@ -817,7 +851,10 @@ def validate_story(story: Any) -> tuple[bool, list[str]]:
                     ok_obj, obj_err = _validate_story_object(obj, prop_type)
                     if not ok_obj:
                         errors.append(f"{prefix}.prop: {obj_err}")
-                    elif obj.get("kind") in (primary_kinds.get(prop_type), "point"):
+                    elif (
+                        obj.get("kind") in (primary_kinds.get(prop_type), "point")
+                        or prop_type in ("comparativa", "linea-tiempo", "orbita", "objeto")
+                    ):
                         primary_count += 1
                     col = str(obj.get("color") or "").strip()
                     if col and _is_blue_or_cyan_hex(col):
@@ -838,8 +875,8 @@ def validate_story(story: Any) -> tuple[bool, list[str]]:
                 if not STORY_HEX_COLOR_RE.match(fx_col) or _is_blue_or_cyan_hex(fx_col):
                     errors.append(f"{prefix}.comic_fx.color debe ser hex cálido válido: {fx_col}")
 
-    if not (30.0 <= sum_duration <= 60.0):
-        errors.append(f"La suma de duraciones de planos ({sum_duration:.1f}s) debe estar entre 30 y 60 s")
+    if not (18.0 <= sum_duration <= 65.0):
+        errors.append(f"La suma de duraciones de planos ({sum_duration:.1f}s) debe estar entre 18 y 65 s")
 
     # Comprobación global anti-azules en cualquier hex de story
     for hx in set(re.findall(r"#[0-9a-fA-F]{6}", json.dumps(story))):

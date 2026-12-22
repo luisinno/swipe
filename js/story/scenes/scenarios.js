@@ -167,6 +167,111 @@ export function createScenario({ THREE, type = 'oficina-tech' }) {
     root.add(sampleJar);
 
     propAnchorPos = new THREE.Vector3(0, 1.46, 0.46);
+  } else if (type === 'espacio') {
+    // Warm cosmic observation deck (deep warm obsidian + amber/coral nebula rings, ZERO blue)
+    backWallMat.color.set('#141110');
+    floorMat.color.set('#1C1716');
+    const deckPedestal = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.58, 0.68, 0.78, 12)), stoneMat);
+    deckPedestal.position.set(0, 0.39, 0.48);
+    root.add(deckPedestal);
+    const deckRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.56, 0.025, 8, 24)), orangeMat);
+    deckRing.rotation.x = Math.PI / 2;
+    deckRing.position.set(0, 0.8, 0.48);
+    root.add(deckRing);
+    // Warm golden stars on backdrop
+    const starGeo = trackGeo(new THREE.OctahedronGeometry(0.035, 0));
+    [
+      [-2.1, 2.7, -1.45], [-1.3, 3.1, -1.45], [-0.4, 2.85, -1.45], [0.7, 3.2, -1.45],
+      [1.8, 2.9, -1.45], [2.4, 2.3, -1.45], [-1.7, 1.9, -1.45], [1.4, 1.8, -1.45]
+    ].forEach(([sx, sy, sz], idx) => {
+      const s = new THREE.Mesh(starGeo, idx % 2 === 0 ? lampGlowMat : coralMat);
+      s.position.set(sx, sy, sz);
+      s.scale.setScalar(0.65 + (idx % 3) * 0.25);
+      root.add(s);
+    });
+    const nebulaRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.55, 0.03, 8, 32)), plumMat);
+    nebulaRing.position.set(0.2, 2.15, -1.35);
+    nebulaRing.rotation.set(0.35, 0.2, -0.25);
+    root.add(nebulaRing);
+    propAnchorPos = new THREE.Vector3(0, 1.46, 0.46);
+  } else if (type === 'ciudad') {
+    // Warm terracotta/sand stylized low-poly city terrace (sunset skyline, ZERO blue)
+    backWallMat.color.set('#271E1B');
+    const ledge = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.16, 0.1, 0.56)), stoneMat);
+    ledge.position.set(0, 0.84, 0.48);
+    root.add(ledge);
+    const pillar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.65, 0.78, 0.42)), darkWoodMat);
+    pillar.position.set(0, 0.39, 0.48);
+    root.add(pillar);
+    // Low-poly skyline towers behind terrace
+    const towers = [
+      [-2.2, 1.65, 0.58, 1.4, '#3B2F2A'],
+      [-1.5, 1.95, 0.52, 2.0, '#4A3830'],
+      [-0.8, 1.55, 0.46, 1.2, '#352B27'],
+      [0.9, 1.85, 0.54, 1.8, '#46352E'],
+      [1.65, 2.1, 0.58, 2.3, '#3D2F2A'],
+      [2.3, 1.6, 0.5, 1.3, '#4B3A32']
+    ];
+    towers.forEach(([tx, ty, tw, th, hex]) => {
+      const bldg = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(tw, th, 0.32)), makeMat(hex, 0.82, 0.05));
+      bldg.position.set(tx, ty, -1.35);
+      root.add(bldg);
+      const win = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(tw * 0.42, 0.08)), lampGlowMat);
+      win.position.set(tx, ty + th * 0.22, -1.18);
+      root.add(win);
+    });
+    propAnchorPos = new THREE.Vector3(0, 1.45, 0.46);
+  } else if (type === 'naturaleza') {
+    // Warm sunset ridge & sage low-poly trees (ZERO blue)
+    floorMat.color.set('#28211B');
+    backWallMat.color.set('#2A1F1A');
+    const stump = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.42, 0.48, 0.82, 10)), oakMat);
+    stump.position.set(0, 0.41, 0.48);
+    root.add(stump);
+    const treePositions = [[-1.95, -1.15, 1.0], [-1.35, -1.32, 0.78], [1.55, -1.25, 0.92], [2.15, -1.1, 1.12]];
+    treePositions.forEach(([tx, tz, sc]) => {
+      const trunk = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.06 * sc, 0.09 * sc, 0.85 * sc, 6)), darkWoodMat);
+      trunk.position.set(tx, 0.42 * sc, tz);
+      const crown1 = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.38 * sc, 0.78 * sc, 7)), sageMat);
+      crown1.position.set(tx, 1.05 * sc, tz);
+      const crown2 = new THREE.Mesh(trackGeo(new THREE.ConeGeometry(0.28 * sc, 0.62 * sc, 7)), makeMat('#669E75', 0.7, 0.03));
+      crown2.position.set(tx, 1.48 * sc, tz);
+      root.add(trunk, crown1, crown2);
+    });
+    const sunDisc = new THREE.Mesh(trackGeo(new THREE.CircleGeometry(0.58, 20)), orangeMat);
+    sunDisc.position.set(0, 2.35, -1.52);
+    root.add(sunDisc);
+    propAnchorPos = new THREE.Vector3(0, 1.44, 0.46);
+  } else if (type === 'aula') {
+    // Warm editorial classroom (dark warm chalkboard + oak lectern + stacked books)
+    const boardFrame = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.85, 1.45, 0.08)), oakMat);
+    boardFrame.position.set(0, 1.92, -1.44);
+    const boardInner = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.65, 1.25, 0.09)), makeMat('#242823', 0.86, 0.02));
+    boardInner.position.set(0, 1.92, -1.42);
+    root.add(boardFrame, boardInner);
+    const deskTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.16, 0.08, 0.56)), oakMat);
+    deskTop.position.set(0, 0.84, 0.48);
+    const deskBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.92, 0.78, 0.42)), darkWoodMat);
+    deskBody.position.set(0, 0.41, 0.48);
+    root.add(deskTop, deskBody);
+    const book1 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.24, 0.06, 0.18)), coralMat);
+    book1.position.set(-0.42, 0.91, 0.6);
+    const book2 = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(0.22, 0.05, 0.16)), orangeMat);
+    book2.position.set(-0.41, 0.965, 0.6);
+    book2.rotation.y = 0.2;
+    root.add(book1, book2);
+    addDeskLamp(1.52, 1.09, -1.24, 0.4);
+    propAnchorPos = new THREE.Vector3(0, 1.44, 0.46);
+  } else if (type === 'neutro') {
+    // Sleek minimalist warm podcast/editorial studio (spotlight ring + round table)
+    const tableTop = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.56, 0.56, 0.08, 18)), oakMat);
+    tableTop.position.set(0, 0.84, 0.48);
+    const tableStem = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.08, 0.12, 0.8, 10)), stoneMat);
+    tableStem.position.set(0, 0.42, 0.48);
+    const ringBg = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.38, 0.032, 8, 36)), coralMat);
+    ringBg.position.set(0, 1.85, -1.42);
+    root.add(tableTop, tableStem, ringBg);
+    propAnchorPos = new THREE.Vector3(0, 1.44, 0.46);
   } else {
     // `oficina-tech` sleek central presenter desk cleanly between Cora (-0.95) & Naro (+0.95)
     const deskTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.18, 0.08, 0.56)), oakMat);

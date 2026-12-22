@@ -10,6 +10,14 @@
 import { StoryEngine, isWebGLAvailable } from './storyEngine.js';
 import { StoryAudioEngine } from './audioEngine.js';
 
+function normalizeWordForMatch(word) {
+  return String(word || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
+
 function buildWordTimeline(dialogue) {
   const words = String(dialogue || '')
     .trim()
@@ -61,6 +69,7 @@ export class StoryPlayer {
     this.wordTimeline = [];
     this.wordSpans = [];
     this.lastActiveWordIdx = -1;
+    this.keywordTriggered = false;
     this.onShotFinishedAll = null;
   }
 
@@ -163,6 +172,7 @@ export class StoryPlayer {
     if (this.isActedMode) {
       cardEl.classList.add('is-acted-3d');
       this._updateAudioHintUI(this.audio.getStatus());
+      this.audio.startBgBed();
       this.goToShot(0);
     }
     return true;
@@ -195,10 +205,23 @@ export class StoryPlayer {
 
     const shot = this.shots[bounded];
     const nextShot = this.shots[bounded + 1] || null;
+    this.keywordTriggered = false;
 
     this.engine.setPaused(false);
     this.engine.setShot(shot, bounded);
     this._renderActedShotUI(shot);
+
+    if (bounded > 0) {
+      this.audio.playSfx('whoosh');
+    }
+    if (shot.comic_fx?.text) {
+      setTimeout(() => {
+        if (this.isActive && !this.isPaused && this.currentShotIndex === bounded) {
+          this.audio.playSfx(shot.sfx === 'boing' ? 'boing' : 'pop');
+        }
+      }, 140);
+    }
+    this.audio.setBgDucked(true);
 
     this.audio.playShot({
       articleId: this.activeItem?.id,
@@ -310,6 +333,30 @@ export class StoryPlayer {
         span.classList.toggle('is-active-word', idx === activeIdx);
         span.classList.toggle('is-spoken-word', idx < activeIdx);
       });
+
+      // Exact word-locked reaction on the 3D prop & speaker!
+      const shot = this.shots[this.currentShotIndex];
+      if (shot && !this.keywordTriggered && shot.trigger_word) {
+        const spokenClean = normalizeWordForMatch(this.wordTimeline[activeIdx]?.text);
+        const targetClean = normalizeWordForMatch(shot.trigger_word);
+        if (
+          targetClean &&
+          spokenClean &&
+          (spokenClean.includes(targetClean) || targetClean.includes(spokenClean))
+        ) {
+          this.keywordTriggered = true;
+          this.engine.triggerKeywordCue(shot.prop?.focus_id || null, shot.speaker);
+          this.audio.playSfx(shot.sfx || 'ding');
+        }
+      }
+    }
+
+    // Fallback keyword cue if shot has trigger_word and crossed 58% without exact token match
+    const curShot = this.shots[this.currentShotIndex];
+    if (curShot && !this.keywordTriggered && curShot.trigger_word && shotProg >= 0.58) {
+      this.keywordTriggered = true;
+      this.engine.triggerKeywordCue(curShot.prop?.focus_id || null, curShot.speaker);
+      if (curShot.sfx) this.audio.playSfx(curShot.sfx);
     }
   }
 
@@ -324,8 +371,13 @@ export class StoryPlayer {
     this.isPaused = Boolean(paused);
     this.engine.setPaused(this.isPaused);
     if (this.isActedMode) {
-      if (this.isPaused) this.audio.pause();
-      else this.audio.resume();
+      if (this.isPaused) {
+        this.audio.pause();
+        this.audio.stopBgBed();
+      } else {
+        this.audio.resume();
+        this.audio.startBgBed();
+      }
     }
   }
 
@@ -334,6 +386,7 @@ export class StoryPlayer {
   }
 
   unmount() {
+    this.audio.stopBgBed();
     this.audio.stop();
     this.engine.unmount();
     if (this.activeCard) {
