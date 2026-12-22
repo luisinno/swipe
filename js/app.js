@@ -2446,6 +2446,56 @@ function renderRobotStatusCard() {
   });
   actions.appendChild(refreshBtn);
 
+  if (isD1 && storiesPending > 0) {
+    const backfillBtn = document.createElement('button');
+    backfillBtn.type = 'button';
+    backfillBtn.className = 'btn btn-primary btn-sm';
+    backfillBtn.textContent = `Convertir ${storiesPending} a 3D ahora`;
+    backfillBtn.addEventListener('click', async () => {
+      backfillBtn.disabled = true;
+      refreshBtn.disabled = true;
+      const failedIds = [];
+      let totalConverted = 0;
+      let pendingNow = storiesPending;
+      try {
+        for (let round = 0; round < 15 && pendingNow > 0; round += 1) {
+          backfillBtn.textContent = `Convirtiendo... (${pendingNow} en cola)`;
+          const qs = new URLSearchParams({ limit: '8' });
+          if (failedIds.length > 0) qs.set('exclude', failedIds.join(','));
+          const resp = await fetch(`/api/stories/backfill?${qs.toString()}`, { method: 'POST' });
+          if (!resp.ok) {
+            showToast(`No se pudo completar el lote (HTTP ${resp.status})`);
+            break;
+          }
+          const data = await resp.json();
+          totalConverted += Number(data.converted || 0);
+          pendingNow = Number(data.stories_pending || 0);
+          if (Array.isArray(data.failed_ids)) {
+            data.failed_ids.forEach((fid) => {
+              if (fid && !failedIds.includes(fid)) failedIds.push(fid);
+            });
+          }
+          if (state.robotStatus) {
+            state.robotStatus.stories_ready = Number(data.stories_ready ?? state.robotStatus.stories_ready);
+            state.robotStatus.stories_pending = pendingNow;
+            state.robotStatus.total_articles = Number(data.total_articles ?? state.robotStatus.total_articles);
+          }
+          if (Number(data.converted || 0) === 0) break;
+        }
+        await refreshRobotStatus();
+        showToast(
+          pendingNow === 0
+            ? `¡Listo! 100 % del feed convertido a historias 3D (+${totalConverted})`
+            : `Convertidas +${totalConverted} historias 3D (${pendingNow} en cola)`
+        );
+      } catch {
+        showToast('Error de conexión durante la conversión por lotes');
+        await refreshRobotStatus();
+      }
+    });
+    actions.appendChild(backfillBtn);
+  }
+
   dom.accountRobotCard.append(head, metrics, runBox, actions);
 }
 

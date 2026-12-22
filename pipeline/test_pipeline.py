@@ -573,6 +573,8 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "/api/audio/",
             "/api/status",
             "/api/cron/run",
+            "/api/stories/backfill",
+            "handleStoriesBackfill",
             "@cf/black-forest-labs/flux-1-schnell",
             "@cf/meta/llama-3.1-8b-instruct-fast",
             "@cf/deepgram/aura-2-es",

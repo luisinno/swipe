@@ -1679,8 +1679,10 @@ function validateActedStoryV2Worker(rawGenerated, article, scene, propType, prop
     const rs = rawShots[i];
     if (!rs || typeof rs !== "object") continue;
     const dialogue = String(rs.dialogue || "").replace(/\s+/g, " ").trim();
-    const words = dialogue.split(/\s+/).filter(Boolean);
-    if (words.length < 3 || words.length > 22) continue;
+    const rawWords = dialogue.split(/\s+/).filter(Boolean);
+    if (rawWords.length < 3) continue;
+    const words = rawWords.length > 24 ? rawWords.slice(0, 24) : rawWords;
+    const cleanDialogue = words.join(" ");
 
     const speakerRaw = String(rs.speaker || (i % 2 === 0 ? "naro" : "cora")).trim().toLowerCase();
     const speaker = speakerRaw === "naro" ? "naro" : "cora";
@@ -1741,7 +1743,7 @@ function validateActedStoryV2Worker(rawGenerated, article, scene, propType, prop
       duration,
       scene: finalScene,
       speaker,
-      dialogue,
+      dialogue: cleanDialogue,
       camera_shot: cameraShot,
       trigger_word: triggerWord,
       sfx,
@@ -1756,9 +1758,9 @@ function validateActedStoryV2Worker(rawGenerated, article, scene, propType, prop
     });
   }
 
-  if (shots.length < 5) return null;
+  if (shots.length < 4) return null;
   const totalDuration = Math.round(sumDur * 10) / 10;
-  if (totalDuration < 15 || totalDuration > 62) return null;
+  if (totalDuration < 12 || totalDuration > 65) return null;
 
   return {
     version: 2,
@@ -1782,7 +1784,6 @@ async function generateActedStoryForArticle(article, env, diag = null) {
   if (!propData.length) return null;
 
   const prompt = buildActedStoryPrompt(article, scene, propType, propData);
-  let parsed = null;
 
   // 1) Gemini (gratis con GEMINI_API_KEY)
   if (env.GEMINI_API_KEY) {
@@ -1802,15 +1803,17 @@ async function generateActedStoryForArticle(article, env, diag = null) {
       if (res.ok) {
         const body = await res.json();
         const text = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
-        parsed = extractJsonObjectFromText(text);
+        const parsed = extractJsonObjectFromText(text);
+        const validated = parsed ? validateActedStoryV2Worker(parsed, article, scene, propType, propData) : null;
+        if (validated) return validated;
       }
     } catch {
-      parsed = null;
+      // Continuar con Workers AI
     }
   }
 
-  // 2) Respaldo gratuito Cloudflare Workers AI (Llama 3.1 8B Fast / 3.3 70B Fast)
-  if (!parsed && env.AI) {
+  // 2) Respaldo gratuito Cloudflare Workers AI (Llama 3.1 8B Fast / 3.3 70B Fast / 3.2 3B)
+  if (env.AI) {
     const messages = [
       {
         role: "system",
@@ -1831,8 +1834,12 @@ async function generateActedStoryForArticle(article, env, diag = null) {
             response && typeof response === "object" && "response" in response
               ? response.response
               : response?.choices?.[0]?.message?.content ?? response;
-          parsed = extractJsonObjectFromText(rawCandidate);
-          if (parsed) break;
+          const parsed = extractJsonObjectFromText(rawCandidate);
+          const validated = parsed ? validateActedStoryV2Worker(parsed, article, scene, propType, propData) : null;
+          if (validated) return validated;
+          if (diag?.storyErrors) {
+            diag.storyErrors.push(`${model.split("/").pop()}: guion descartado por validación`);
+          }
           break;
         } catch (err) {
           const msg = String(err?.message || err).slice(0, 70);
@@ -1845,12 +1852,10 @@ async function generateActedStoryForArticle(article, env, diag = null) {
           break;
         }
       }
-      if (parsed) break;
     }
   }
 
-  if (!parsed) return null;
-  return validateActedStoryV2Worker(parsed, article, scene, propType, propData);
+  return null;
 }
 
 async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle) {
@@ -2273,6 +2278,103 @@ async function handleManualCronRun(request, env) {
   return jsonResponse(result, 200);
 }
 
+async function handleStoriesBackfill(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    const expected = `Bearer ${env.CRON_SECRET}`;
+    if (!constantTimeEqual(authHeader, expected)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+
+  if (!env.DB) {
+    return jsonResponse({ error: "db_not_connected", stories_ready: 0, stories_pending: 0 }, 503);
+  }
+  if (!env.AI && !env.GEMINI_API_KEY) {
+    return jsonResponse({ error: "ai_not_connected", stories_ready: 0, stories_pending: 0 }, 503);
+  }
+
+  const startedMs = Date.now();
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "8", 10);
+  const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(10, rawLimit)) : 8;
+  const excludeSet = new Set(parseListParam(url.searchParams.get("exclude")));
+
+  // Traer un margen pequeño extra para saltar IDs excluidos si alguno falló en un lote previo
+  const fetchLimit = Math.min(30, batchLimit + excludeSet.size);
+  const rowsRes = await env.DB.prepare(
+    `SELECT * FROM articles
+     WHERE story_data IS NULL OR length(story_data) <= 20
+     ORDER BY published_at DESC, created_at DESC LIMIT ?`
+  )
+    .bind(fetchLimit)
+    .all();
+
+  const targets = (rowsRes.results || [])
+    .filter((r) => r?.id && !excludeSet.has(r.id))
+    .slice(0, batchLimit);
+
+  let converted = 0;
+  let failed = 0;
+  const failedIds = [];
+  const diag = { storyErrors: [] };
+
+  // Procesar de 2 en 2 en paralelo para terminar 8 historias en ~6-10s respetando límites Free
+  for (let i = 0; i < targets.length; i += 2) {
+    const chunk = targets.slice(i, i + 2);
+    await Promise.all(
+      chunk.map(async (rawRow) => {
+        const article = normalizeArticleRecord(rawRow);
+        if (!article) {
+          failed += 1;
+          failedIds.push(rawRow.id);
+          return;
+        }
+        const story = await generateActedStoryForArticle(article, env, diag);
+        if (!story) {
+          failed += 1;
+          failedIds.push(article.id);
+          return;
+        }
+        try {
+          await env.DB.prepare("UPDATE articles SET story_data = ? WHERE id = ?")
+            .bind(JSON.stringify(story), article.id)
+            .run();
+          converted += 1;
+        } catch (err) {
+          failed += 1;
+          failedIds.push(article.id);
+          diag.storyErrors.push(`D1 update: ${String(err?.message || err).slice(0, 70)}`);
+        }
+      })
+    );
+  }
+
+  const totals = await env.DB.prepare(
+    `SELECT
+       COUNT(*) AS total_articles,
+       SUM(CASE WHEN story_data IS NOT NULL AND length(story_data) > 20 THEN 1 ELSE 0 END) AS stories_ready,
+       SUM(CASE WHEN story_data IS NULL OR length(story_data) <= 20 THEN 1 ELSE 0 END) AS stories_pending
+     FROM articles`
+  ).first();
+
+  const durationSec = Math.round(((Date.now() - startedMs) / 1000) * 10) / 10;
+
+  return jsonResponse({
+    ok: true,
+    converted,
+    failed,
+    failed_ids: failedIds,
+    total_articles: Number(totals?.total_articles || 0),
+    stories_ready: Number(totals?.stories_ready || 0),
+    stories_pending: Number(totals?.stories_pending || 0),
+    duration_sec: durationSec,
+    errors: [...new Set(diag.storyErrors)].slice(0, 3),
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Audio TTS natural MP3 (`GET /api/audio/:articleId/:shotId` vía Deepgram Aura-2 ES)
 // ---------------------------------------------------------------------------
@@ -2485,6 +2587,10 @@ export default {
 
       if (pathname === "/api/cron/run" && request.method === "POST") {
         return await handleManualCronRun(request, env);
+      }
+
+      if (pathname === "/api/stories/backfill" && request.method === "POST") {
+        return await handleStoriesBackfill(request, env);
       }
 
       if (pathname.startsWith("/api/")) {
