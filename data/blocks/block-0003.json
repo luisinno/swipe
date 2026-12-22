@@ -3,6 +3,181 @@
   "count": 10,
   "items": [
     {
+      "id": "economia-reserva-federal-subida-tipos-dic-2026",
+      "canonical_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "title_hash": "0399b028e3591863b644de5d510177cc",
+      "kind": "news",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "La Reserva Federal sube tipos al rango 4%–4,25% por inflación persistente",
+      "summary_beats": [
+        "El comité monetario de la Reserva Federal votó por unanimidad (12-0) elevar los tipos de interés en 25 puntos básicos.",
+        "El rango oficial pasa a situarse entre el 4% y el 4,25% ante una actividad resistente y presiones inflacionarias persistentes.",
+        "Las proyecciones actualizadas apuntan a tipos más altos durante más tiempo, con una mediana prevista del 4,6% para 2027.",
+        "El movimiento encarece préstamos variables y tarjetas, pero también eleva la remuneración del ahorro en renta fija segura."
+      ],
+      "takeaway": "Quédate con esto: en ciclos de tipos altos conviene evitar deuda variable cara y revisar cuánto rinde tu ahorro líquido.",
+      "voice_script": "La Reserva Federal sube los tipos de interés al rango del cuatro al cuatro coma veinticinco por ciento. El comité votó por unanimidad elevar un cuarto de punto ante la inflación persistente y señaló un escenario de tipos altos hacia dos mil veintisiete. Quédate con esto: en ciclos de tipos altos conviene evitar deuda variable cara y revisar cuánto rinde tu ahorro.",
+      "source_name": "Federal Reserve Board",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "published_at": "2026-12-09",
+      "tags": [
+        "tipos-de-interes",
+        "reserva-federal",
+        "inflacion",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+      "image_prompt": "Minimalist neoclassical stone central bank pillars illuminated by rising luminous emerald and gold interest rate chart beams, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint green rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Columnas clásicas de banco central iluminadas por haces ascendentes de gráficos financieros",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Decisión previa",
+        "after_label": "Dic 2026",
+        "before_note": "Rango anterior un cuarto de punto más bajo antes del ajuste",
+        "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cómo votó el comité de la Reserva Federal esta subida de 25 puntos básicos?",
+        "options": [
+          "Por unanimidad (12 a 0)",
+          "Por mayoría ajustada de un voto"
+        ],
+        "correct_index": 0,
+        "answer": "Los 12 miembros votantes del FOMC aprobaron de forma unánime la subida del 9 de diciembre de 2026."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+        "thumb_url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+        "alt": "Columnas clásicas de banco central iluminadas por haces ascendentes de gráficos financieros",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Decisión previa",
+          "after_label": "Dic 2026",
+          "before_note": "Rango anterior un cuarto de punto más bajo antes del ajuste",
+          "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "rolling-stone-mejores-albumes-2026",
+      "canonical_url": "https://ca.rollingstone.com/music/music-features/best-albums-of-2026",
+      "title_hash": "83d40c07baacaf94b5ac44d31952e285",
+      "kind": "news",
+      "category": "musica",
+      "category_label": "Música",
+      "headline": "Lo mejor de la música en 2026: el regreso del álbum completo",
+      "summary_beats": [
+        "La lista de los 100 mejores discos de 2026 publicada por Rolling Stone en diciembre confirma un giro: el álbum conceptual vuelve a mandar frente al sencillo aislado.",
+        "Obras como «Popstar» de Tinashe, «The Great Divide» de Noah Kahan y «Dopamine Chamber» de Fontaines D.C. lideran el pulso crítico del año.",
+        "El repaso de 2026 refleja una mezcla sin fronteras donde el R&B futurista, el folk confesional y el post-punk conviven en las listas principales.",
+        "Frente al consumo fragmentado en clips de quince segundos, los discos más celebrados del año apuestan por secuencias pensadas para escucharse de principio a fin."
+      ],
+      "takeaway": "Quédate con esto: incluso en la era de los fragmentos virales, los discos con narrativa propia siguen marcando la memoria cultural de cada año.",
+      "voice_script": "La lista de los cien mejores álbumes de 2026 de Rolling Stone deja una tendencia muy clara: el disco pensado de principio a fin ha vuelto a conquistar a la crítica. Títulos como Popstar de Tinashe, The Great Divide de Noah Kahan o Dopamine Chamber de Fontaines D.C. cruzan pop electrónico, folk y post-punk sin pedir permiso. En un mundo dominado por fragmentos de quince segundos, la música que más ha dejado huella este año pide sentarse y escuchar la obra entera.",
+      "source_name": "Rolling Stone",
+      "source_url": "https://ca.rollingstone.com/music/music-features/best-albums-of-2026/",
+      "published_at": "2026-12-07",
+      "tags": [
+        "musica",
+        "albumes-2026",
+        "critica",
+        "rolling-stone"
+      ],
+      "image_url": "/api/image/rolling-stone-mejores-albumes-2026",
+      "image_prompt": "A floating obsidian vinyl record spinning above a minimalist glowing turntable with luminous magenta and violet soundwave ribbons radiating into dark velvet space, analog equalizer needles softly lit, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and magenta violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Disco de vinilo negro flotando sobre un tocadiscos con ondas luminosas magenta y violeta",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué disco de Tinashe brilló en los rankings críticos de 2026?",
+        "options": [
+          "Popstar",
+          "Lost Weekend"
+        ],
+        "correct_index": 0,
+        "answer": "«Popstar» de Tinashe destacó tanto en Rolling Stone como en Pitchfork por fusionar pop, R&B y texturas electrónicas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/rolling-stone-mejores-albumes-2026",
+        "thumb_url": "/api/image/rolling-stone-mejores-albumes-2026",
+        "alt": "Disco de vinilo negro flotando sobre un tocadiscos con ondas luminosas magenta y violeta",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "salud-melatonina-uso-prolongado-corazon",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "title_hash": "cd06073f62a7060f7ef10ff188917f8b",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "Un estudio vincula el uso prolongado de melatonina a más riesgo cardíaco",
+      "summary_beats": [
+        "Un análisis preliminar con más de 130.000 adultos con insomnio crónico estudió el consumo continuado de melatonina.",
+        "Tomarla durante un año o más se asoció con un riesgo estimado hasta un 90% mayor de insuficiencia cardíaca y hospitalización.",
+        "Al ser un estudio observacional preliminar, no demuestra causalidad directa, pero desmonta la idea de que es inocua sin límite.",
+        "Los médicos aconsejan reservarla para usos breves y abordar el insomnio crónico con higiene del sueño y terapia cognitiva."
+      ],
+      "takeaway": "Quédate con esto: que un suplemento no requiera receta no implica que deba tomarse cada noche durante años sin control médico.",
+      "voice_script": "Un estudio vincula el uso prolongado de melatonina con mayor riesgo cardíaco. Un análisis de más de ciento treinta mil adultos con insomnio observó más hospitalizaciones cardíacas tras un año o más de consumo continuo, recordando que no es inocua a largo plazo. Quédate con esto: consulta a un médico antes de tomar suplementos cada noche durante años.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "published_at": "2026-12-06",
+      "tags": [
+        "sueno",
+        "melatonina",
+        "corazon",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+      "image_prompt": "Translucent glass sleeping moon crescent beside a softly glowing anatomical heart pulse waveform in tranquil dark space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and vital emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Luna creciente de cristal junto a una onda luminosa de pulso cardíaco",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Prueba este estudio observacional que la melatonina cause daño directo?",
+        "options": [
+          "No, muestra asociación preliminar que requiere cautela",
+          "Sí, demuestra causalidad definitiva en todos los casos"
+        ],
+        "correct_index": 0,
+        "answer": "Al ser un estudio observacional preliminar, alerta sobre un posible riesgo y pide evitar uso crónico sin supervisión."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+        "thumb_url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+        "alt": "Luna creciente de cristal junto a una onda luminosa de pulso cardíaco",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "sep-arte-y-valor-etico-invierno-2026",
       "canonical_url": "https://plato.stanford.edu/entries/art-ethical-value",
       "title_hash": "df98783ae268150c215aa8f0e577e255",
@@ -544,178 +719,6 @@
             "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
           }
         ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "economia-fmi-perspectivas-globales-2026",
-      "canonical_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
-      "title_hash": "83dad7271a3c7a5174f87eb2ef9f178d",
-      "kind": "news",
-      "category": "economia",
-      "category_label": "Economía y dinero",
-      "headline": "El FMI prevé crecimiento global del 3,1% en 2026 bajo presión energética",
-      "summary_beats": [
-        "El informe de Perspectivas de la Economía Mundial del FMI estima que el crecimiento global se modera al 3,1% en 2026.",
-        "La economía aguanta mejor de lo temido, pero afronta fricciones geopolíticas y repuntes en los precios de la energía.",
-        "Con una inflación global prevista en el 4,7%, el organismo pide a los bancos centrales prudencia basada en datos.",
-        "Para familias y empresas, el mensaje apunta a mantener margen de liquidez y evitar sobreendeudamiento ante volatilidad."
-      ],
-      "takeaway": "Quédate con esto: en un entorno global de crecimiento moderado e inflación viva, un fondo de emergencia da tranquilidad real.",
-      "voice_script": "El Fondo Monetario Internacional prevé un crecimiento mundial del tres coma uno por ciento en dos mil veintiséis bajo presión energética. Con inflación global estimada en el cuatro coma siete por ciento, recomienda cautela monetaria y disciplina financiera. Quédate con esto: en entornos volátiles, mantener un fondo de emergencia aporta tranquilidad real.",
-      "source_name": "International Monetary Fund (IMF)",
-      "source_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
-      "published_at": "2026-10-13",
-      "tags": [
-        "fmi",
-        "macroeconomia",
-        "crecimiento",
-        "economia"
-      ],
-      "image_url": "/api/image/economia-fmi-perspectivas-globales-2026",
-      "image_prompt": "Glowing translucent dark glass Earth globe wrapped in delicate golden and mint-green economic trade arcs and orbital data rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver la inflación global estimada por el FMI",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El informe de Perspectivas del FMI situó la inflación global de referencia en el 4,7% antes de moderarse."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/economia-fmi-perspectivas-globales-2026",
-        "thumb_url": "/api/image/economia-fmi-perspectivas-globales-2026",
-        "alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "geografia-fosa-marianas-abismo-challenger",
-      "canonical_url": "https://www.britannica.com/place/Mariana-Trench",
-      "title_hash": "22ce63f059d310448dba0705218ddd14",
-      "kind": "evergreen",
-      "category": "geografia",
-      "category_label": "Geografía",
-      "headline": "La Fosa de las Marianas supera en más de 2 km la altura del Everest",
-      "summary_beats": [
-        "Situada en el Pacífico occidental, la Fosa de las Marianas es la trinchera oceánica más profunda conocida en la Tierra.",
-        "Se extiende a lo largo de más de 2.500 kilómetros y alberga el Abismo Challenger, a unos 10.935 metros bajo el mar.",
-        "Se formó por subducción, donde la placa del Pacífico se hunde lentamente bajo la placa de las Marianas.",
-        "Pese a la oscuridad total y presiones aplastantes, alberga microorganismos y fauna extrema adaptada al abismo."
-      ],
-      "takeaway": "Quédate con esto: el relieve oculto bajo el océano es todavía más extremo que las cordilleras más altas en tierra firme.",
-      "voice_script": "La Fosa de las Marianas supera en más de dos kilómetros la altura del Everest. Con casi once mil metros de profundidad en el Abismo Challenger, nace del choque entre placas tectónicas en el Pacífico y alberga vida adaptada a una presión extrema. Quédate con esto: el relieve oculto bajo el océano es aún más extremo que las grandes montañas.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/place/Mariana-Trench",
-      "published_at": "2026-09-10",
-      "tags": [
-        "oceanos",
-        "pacifico",
-        "tectonica",
-        "geografia"
-      ],
-      "image_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
-      "image_prompt": "Cross-section artistic view of a deep glowing abyssal ocean trench plunging far into dark sapphire waters with subtle bioluminescent specks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and ocean turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Monte Everest",
-        "after_label": "Abismo Challenger",
-        "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
-        "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cómo se llama el punto más profundo de la Fosa de las Marianas?",
-        "options": [
-          "Abismo Challenger",
-          "Dorsal Mesoatlántica"
-        ],
-        "correct_index": 0,
-        "answer": "El Abismo Challenger alcanza cerca de 10.935 metros de profundidad en el Pacífico occidental."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/geografia-fosa-marianas-abismo-challenger",
-        "thumb_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
-        "alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Monte Everest",
-          "after_label": "Abismo Challenger",
-          "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
-          "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "deporte-maraton-fisiologia-42-kilometros",
-      "canonical_url": "https://www.britannica.com/sports/marathon",
-      "title_hash": "11eb1f3b2af712a74bd43fda0eb1e565",
-      "kind": "evergreen",
-      "category": "deporte",
-      "category_label": "Deporte",
-      "headline": "Por qué el maratón mide exactamente 42,195 km y pone al límite tu energía",
-      "summary_beats": [
-        "El maratón moderno nació en los Juegos Olímpicos de Atenas 1896 inspirado en el mensajero griego de la batalla de Maratón.",
-        "Su distancia oficial de 42.195 metros se estandarizó décadas después y hoy reúne millones de corredores en seis grandes capitales.",
-        "Fisiológicamente exige un delicado equilibrio entre metabolismo aeróbico y las reservas limitadas de glucógeno muscular.",
-        "Cuando el glucógeno se agota cerca del kilómetro 30 aparece el famoso 'muro', evitable con ritmo sensato e hidratación."
-      ],
-      "takeaway": "Quédate con esto: en resistencia larga gana quien gestiona su energía y ritmo desde el primer kilómetro, no quien sale más rápido.",
-      "voice_script": "Por qué el maratón mide exactamente cuarenta y dos kilómetros con ciento noventa y cinco metros y lleva al límite tu energía. Nacido en los Juegos de mil ochocientos noventa y seis, exige dosificar el glucógeno muscular para no chocar contra el muro del kilómetro treinta. Quédate con esto: en resistencia gana quien gestiona mejor su ritmo desde el inicio.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/sports/marathon",
-      "published_at": "2026-08-25",
-      "tags": [
-        "maraton",
-        "resistencia",
-        "fisiologia",
-        "deporte"
-      ],
-      "image_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
-      "image_prompt": "Dynamic minimalist marathon runner silhouette glowing with rhythmic orange and cyan stride trails along a sleek night city avenue, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿En qué año se disputó el primer maratón de los Juegos Olímpicos modernos?",
-        "options": [
-          "1896 en Atenas",
-          "1924 en París"
-        ],
-        "correct_index": 0,
-        "answer": "El maratón se incorporó en el renacimiento de los Juegos Olímpicos modernos en Atenas 1896."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
-        "thumb_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
-        "alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"

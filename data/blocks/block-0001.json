@@ -3,6 +3,239 @@
   "count": 10,
   "items": [
     {
+      "id": "supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+      "canonical_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "title_hash": "b68d3d982e7c08547d9d66a5f344e1fc",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Supervisión de seguridad en tiempo real para agentes de IA",
+      "summary_beats": [
+        "Google DeepMind presenta una evaluación inicial de su agente de seguridad integrado.",
+        "El objetivo es ofrecer una supervisión de seguridad en tiempo real para agentes de inteligencia artificial.",
+        "Esta herramienta busca mejorar el control y la fiabilidad en el ecosistema de agentes de IA."
+      ],
+      "takeaway": "Quédate con esto: Google DeepMind evalúa un agente integrado para vigilar la seguridad de las IA en tiempo real.",
+      "voice_script": "Google DeepMind ha presentado una evaluación inicial de su nuevo agente de seguridad integrado. Su función principal es aportar supervisión en tiempo real a los agentes de inteligencia artificial, mejorando así su control y seguridad.",
+      "source_name": "Google DeepMind Blog",
+      "source_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "published_at": "2026-12-22",
+      "tags": [
+        "inteligencia-artificial",
+        "seguridad",
+        "google-deepmind",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, security oversight agent interface concept",
+      "image_alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Supervisión",
+          "detail": "Control activo de las acciones del agente de IA."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Tiempo real",
+          "detail": "Evaluación continua y temprana de la seguridad."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué organización desarrolló este agente de seguridad integrado?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Google DeepMind es el creador de esta evaluación inicial de seguridad."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+        "thumb_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+        "alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Supervisión",
+            "detail": "Control activo de las acciones del agente de IA."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Tiempo real",
+            "detail": "Evaluación continua y temprana de la seguridad."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-22T14:24:11Z"
+    },
+    {
+      "id": "openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+      "canonical_url": "https://openai.com/index/voyager",
+      "title_hash": "6c6fcabc38b2c02181718336ecf9ba29",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "OpenAI Voyager: el nuevo programa de IA para empresas",
+      "summary_beats": [
+        "OpenAI presenta el programa Voyager para empresas y investigadores.",
+        "Brinda acceso a los nuevos avances clave en capacidades de inteligencia artificial.",
+        "Busca resolver problemas prolongados y alcanzar resultados antes imposibles."
+      ],
+      "takeaway": "Quédate con esto: OpenAI Voyager permite a las organizaciones aprovechar la vanguardia en IA para resolver problemas complejos.",
+      "voice_script": "OpenAI ha presentado Voyager, un nuevo programa diseñado para dar a empresas y investigadores acceso directo a los mayores avances en inteligencia artificial. Su objetivo es ayudar a resolver problemas de larga trayectoria y lograr resultados que antes eran completamente imposibles. Esta herramienta marca un nuevo paso clave en la evolución de la tecnología aplicada al sector profesional.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/voyager",
+      "published_at": "2026-12-21",
+      "tags": [
+        "openai",
+        "voyager",
+        "ia",
+        "tecnologia",
+        "empresas"
+      ],
+      "image_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Acceso exclusivo",
+          "detail": "Programa dirigido a empresas e investigadores."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Nuevos saltos de IA",
+          "detail": "Acceso a las capacidades más avanzadas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿A quién va dirigido principalmente OpenAI Voyager?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El programa está destinado a empresas y investigadores para solucionar problemas complejos."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+        "thumb_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+        "alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Acceso exclusivo",
+            "detail": "Programa dirigido a empresas e investigadores."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Nuevos saltos de IA",
+            "detail": "Acceso a las capacidades más avanzadas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-22T14:27:22Z"
+    },
+    {
+      "id": "los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
+      "title_hash": "d74aaf1e563f4f7e99a54cbe09e33964",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Los 70 mejores consejos y prompts de Gemini para 2026",
+      "summary_beats": [
+        "Google publica un recopilatorio con 70 consejos y prompts muy útiles.",
+        "El contenido se organiza a lo largo de nueve temas diferentes.",
+        "Incluye elementos visuales y objetos cotidianos en 3D."
+      ],
+      "takeaway": "Quédate con esto: Explora la lista de consejos y prompts para aprovechar al máximo las capacidades de Gemini.",
+      "voice_script": "Google ha publicado su recopilatorio anual con setenta de los consejos y prompts más útiles para este año dos mil veintiséis. La guía abarca nueve temas diferentes acompañados de objetos cotidianos en formato tridimensional. Descubre cómo exprimir al máximo tu experiencia con la inteligencia artificial.",
+      "source_name": "Google Blog — Gemini",
+      "source_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
+      "published_at": "2026-12-21",
+      "tags": [
+        "gemini",
+        "google",
+        "ia",
+        "tecnologia",
+        "consejos"
+      ],
+      "image_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Consejos",
+          "detail": "Setenta tips destacados por Google."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Temas",
+          "detail": "Contenido dividido en nueve categorías."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuántos consejos y prompts incluye el recopilatorio de Gemini?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El recopilatorio oficial cuenta exactamente con 70 consejos y prompts útiles."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+        "thumb_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+        "alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Consejos",
+            "detail": "Setenta tips destacados por Google."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Temas",
+            "detail": "Contenido dividido en nueve categorías."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-22T14:22:54Z"
+    },
+    {
       "id": "villeneuve-dune-3-sin-ia-generativa",
       "canonical_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858",
       "title_hash": "e2e7da20794c0e728ee05cc5c67f9a5d",
@@ -2324,203 +2557,6 @@
         "url": "/api/image/ciencia-tardigrados-supervivencia-marte",
         "thumb_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
         "alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "google-repasa-sus-avances-de-investigacion-para--4f3661a5",
-      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
-      "title_hash": "5e7f080080fe638ce81ebd57ee5b779e",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google repasa sus avances de investigación para la era agéntica",
-      "summary_beats": [
-        "Google publica su repaso de investigación correspondiente al año 2026.",
-        "El informe destaca avances tecnológicos enfocados en la denominada era agéntica.",
-        "Se incluyen visuales de proyectos como robots en cocinas y los modelos Gemini Neon y Gemma 4."
-      ],
-      "takeaway": "Quédate con esto: Google afianza su liderazgo en la era agéntica con nuevos avances de investigación y modelos tecnológicos.",
-      "voice_script": "Google ha publicado su repaso de investigación para la era agéntica en 2026. El informe destaca importantes avances tecnológicos, incluyendo innovaciones en robótica y los modelos Gemini Neon y Gemma 4.",
-      "source_name": "Google Blog — AI",
-      "source_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
-      "published_at": "2026-12-18",
-      "tags": [
-        "google",
-        "ia",
-        "tecnologia",
-        "investigacion"
-      ],
-      "image_url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
-      "image_prompt": "Collage of research visuals including a robot in a kitchen and tech tiles, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Collage de investigación con un robot en la cocina y elementos tecnológicos.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Robótica",
-          "detail": "Visual de un robot en entornos cotidianos como la cocina."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Gemini Neon y Gemma 4",
-          "detail": "Nuevos elementos visuales para los modelos de la compañía."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué era define el enfoque de investigación de Google para 2026?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La investigación se centra en la llamada era agéntica."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
-        "thumb_url": "/api/image/google-repasa-sus-avances-de-investigacion-para--4f3661a5",
-        "alt": "Collage de investigación con un robot en la cocina y elementos tecnológicos.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Robótica",
-            "detail": "Visual de un robot en entornos cotidianos como la cocina."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Gemini Neon y Gemma 4",
-            "detail": "Nuevos elementos visuales para los modelos de la compañía."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T15:48:59Z"
-    },
-    {
-      "id": "scott-young-aprender-rapido-se-siente-lento",
-      "canonical_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower",
-      "title_hash": "e8a2f31615e239c11de770e7a7df6819",
-      "kind": "news",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "La paradoja del estudio: aprender más rápido se siente más lento",
-      "summary_beats": [
-        "En su ensayo del 17 de diciembre de 2026, Scott H. Young analiza por qué nuestra intuición casi siempre nos engaña al elegir cómo estudiar.",
-        "Releer apuntes o hacer sesiones intensivas de atracón produce una fluidez engañosa: sientes que avanzas deprisa porque todo resulta familiar al instante.",
-        "En cambio, las «dificultades deseables» como espaciar repasos o examinarte sin mirar se sienten lentas, torpes y frustrantes mientras las practicas.",
-        "Sin embargo, esa fricción cognitiva es precisamente lo que consolida la memoria a largo plazo: lo cómodo se olvida en días y lo incómodo permanece meses."
-      ],
-      "takeaway": "Quédate con esto: si estudiar te resulta demasiado fluido y sin esfuerzo, probablemente estás reconociendo texto en vez de aprenderlo de verdad.",
-      "voice_script": "El 17 de diciembre de 2026 Scott Young recordó una paradoja clave de la ciencia del aprendizaje: los métodos que te hacen aprender más rápido se sienten mucho más lentos. Releer y subrayar resulta cómodo y te hace creer que dominas el tema, pero esa memoria se evapora en días. En cambio, cerrar el libro, espaciar sesiones y esforzarte por recordar incomoda y frustra. Justo esa dificultad deseable es la señal de que tu cerebro está construyendo recuerdos duraderos.",
-      "source_name": "Scott H. Young",
-      "source_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower/",
-      "published_at": "2026-12-17",
-      "tags": [
-        "estudios",
-        "aprendizaje",
-        "memoria",
-        "scott-young"
-      ],
-      "image_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
-      "image_prompt": "Two sleek illuminated mountain trails ascending through dark obsidian terrain, one flat smooth dim path fading early into fog and the other a rugged stepped glowing saffron gold and lime ridge climbing high into a bright horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Estudio cómodo",
-        "after_label": "Dificultad deseable",
-        "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
-        "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué los científicos llaman «dificultades deseables» al espaciado y la autoevaluación?",
-        "options": [
-          "Porque el esfuerzo de recuperar fortalece la memoria",
-          "Porque obligan a estudiar el doble de horas"
-        ],
-        "correct_index": 0,
-        "answer": "Superar la fricción de rescatar un recuerdo parcialmente olvidado refuerza mucho más la huella neuronal que releerlo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
-        "thumb_url": "/api/image/scott-young-aprender-rapido-se-siente-lento",
-        "alt": "Dos senderos luminosos: uno llano que se desvanece y otro empinado que llega a la cima",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Estudio cómodo",
-          "after_label": "Dificultad deseable",
-          "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
-          "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "psicologia-ciencia-vida-con-sentido-2026",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "title_hash": "4177426864134d23970c46b0df64c989",
-      "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
-      "summary_beats": [
-        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
-        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
-        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
-        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
-      ],
-      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "published_at": "2026-12-17",
-      "tags": [
-        "bienestar",
-        "vinculos",
-        "psicologia-positiva",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
-        "options": [
-          "Ampliar la perspectiva temporal del problema",
-          "Suprimir cualquier emoción negativa al instante"
-        ],
-        "correct_index": 0,
-        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "parallax",

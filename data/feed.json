@@ -1,7 +1,240 @@
 {
-  "updated_at": "2026-12-21T22:44:10Z",
+  "updated_at": "2026-12-22T14:30:46Z",
   "item_count": 30,
   "items": [
+    {
+      "id": "supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+      "canonical_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "title_hash": "b68d3d982e7c08547d9d66a5f344e1fc",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Supervisión de seguridad en tiempo real para agentes de IA",
+      "summary_beats": [
+        "Google DeepMind presenta una evaluación inicial de su agente de seguridad integrado.",
+        "El objetivo es ofrecer una supervisión de seguridad en tiempo real para agentes de inteligencia artificial.",
+        "Esta herramienta busca mejorar el control y la fiabilidad en el ecosistema de agentes de IA."
+      ],
+      "takeaway": "Quédate con esto: Google DeepMind evalúa un agente integrado para vigilar la seguridad de las IA en tiempo real.",
+      "voice_script": "Google DeepMind ha presentado una evaluación inicial de su nuevo agente de seguridad integrado. Su función principal es aportar supervisión en tiempo real a los agentes de inteligencia artificial, mejorando así su control y seguridad.",
+      "source_name": "Google DeepMind Blog",
+      "source_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "published_at": "2026-12-22",
+      "tags": [
+        "inteligencia-artificial",
+        "seguridad",
+        "google-deepmind",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, security oversight agent interface concept",
+      "image_alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Supervisión",
+          "detail": "Control activo de las acciones del agente de IA."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Tiempo real",
+          "detail": "Evaluación continua y temprana de la seguridad."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué organización desarrolló este agente de seguridad integrado?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Google DeepMind es el creador de esta evaluación inicial de seguridad."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+        "thumb_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+        "alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Supervisión",
+            "detail": "Control activo de las acciones del agente de IA."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Tiempo real",
+            "detail": "Evaluación continua y temprana de la seguridad."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-22T14:24:11Z"
+    },
+    {
+      "id": "openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+      "canonical_url": "https://openai.com/index/voyager",
+      "title_hash": "6c6fcabc38b2c02181718336ecf9ba29",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "OpenAI Voyager: el nuevo programa de IA para empresas",
+      "summary_beats": [
+        "OpenAI presenta el programa Voyager para empresas y investigadores.",
+        "Brinda acceso a los nuevos avances clave en capacidades de inteligencia artificial.",
+        "Busca resolver problemas prolongados y alcanzar resultados antes imposibles."
+      ],
+      "takeaway": "Quédate con esto: OpenAI Voyager permite a las organizaciones aprovechar la vanguardia en IA para resolver problemas complejos.",
+      "voice_script": "OpenAI ha presentado Voyager, un nuevo programa diseñado para dar a empresas y investigadores acceso directo a los mayores avances en inteligencia artificial. Su objetivo es ayudar a resolver problemas de larga trayectoria y lograr resultados que antes eran completamente imposibles. Esta herramienta marca un nuevo paso clave en la evolución de la tecnología aplicada al sector profesional.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/voyager",
+      "published_at": "2026-12-21",
+      "tags": [
+        "openai",
+        "voyager",
+        "ia",
+        "tecnologia",
+        "empresas"
+      ],
+      "image_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Acceso exclusivo",
+          "detail": "Programa dirigido a empresas e investigadores."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Nuevos saltos de IA",
+          "detail": "Acceso a las capacidades más avanzadas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿A quién va dirigido principalmente OpenAI Voyager?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El programa está destinado a empresas y investigadores para solucionar problemas complejos."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+        "thumb_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
+        "alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Acceso exclusivo",
+            "detail": "Programa dirigido a empresas e investigadores."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Nuevos saltos de IA",
+            "detail": "Acceso a las capacidades más avanzadas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-22T14:27:22Z"
+    },
+    {
+      "id": "los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
+      "title_hash": "d74aaf1e563f4f7e99a54cbe09e33964",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Los 70 mejores consejos y prompts de Gemini para 2026",
+      "summary_beats": [
+        "Google publica un recopilatorio con 70 consejos y prompts muy útiles.",
+        "El contenido se organiza a lo largo de nueve temas diferentes.",
+        "Incluye elementos visuales y objetos cotidianos en 3D."
+      ],
+      "takeaway": "Quédate con esto: Explora la lista de consejos y prompts para aprovechar al máximo las capacidades de Gemini.",
+      "voice_script": "Google ha publicado su recopilatorio anual con setenta de los consejos y prompts más útiles para este año dos mil veintiséis. La guía abarca nueve temas diferentes acompañados de objetos cotidianos en formato tridimensional. Descubre cómo exprimir al máximo tu experiencia con la inteligencia artificial.",
+      "source_name": "Google Blog — Gemini",
+      "source_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
+      "published_at": "2026-12-21",
+      "tags": [
+        "gemini",
+        "google",
+        "ia",
+        "tecnologia",
+        "consejos"
+      ],
+      "image_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Consejos",
+          "detail": "Setenta tips destacados por Google."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Temas",
+          "detail": "Contenido dividido en nueve categorías."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuántos consejos y prompts incluye el recopilatorio de Gemini?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El recopilatorio oficial cuenta exactamente con 70 consejos y prompts útiles."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+        "thumb_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+        "alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Consejos",
+            "detail": "Setenta tips destacados por Google."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Temas",
+            "detail": "Contenido dividido en nueve categorías."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-22T14:22:54Z"
+    },
     {
       "id": "villeneuve-dune-3-sin-ia-generativa",
       "canonical_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858",
@@ -3705,178 +3938,6 @@
             "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
           }
         ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "economia-fmi-perspectivas-globales-2026",
-      "canonical_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
-      "title_hash": "83dad7271a3c7a5174f87eb2ef9f178d",
-      "kind": "news",
-      "category": "economia",
-      "category_label": "Economía y dinero",
-      "headline": "El FMI prevé crecimiento global del 3,1% en 2026 bajo presión energética",
-      "summary_beats": [
-        "El informe de Perspectivas de la Economía Mundial del FMI estima que el crecimiento global se modera al 3,1% en 2026.",
-        "La economía aguanta mejor de lo temido, pero afronta fricciones geopolíticas y repuntes en los precios de la energía.",
-        "Con una inflación global prevista en el 4,7%, el organismo pide a los bancos centrales prudencia basada en datos.",
-        "Para familias y empresas, el mensaje apunta a mantener margen de liquidez y evitar sobreendeudamiento ante volatilidad."
-      ],
-      "takeaway": "Quédate con esto: en un entorno global de crecimiento moderado e inflación viva, un fondo de emergencia da tranquilidad real.",
-      "voice_script": "El Fondo Monetario Internacional prevé un crecimiento mundial del tres coma uno por ciento en dos mil veintiséis bajo presión energética. Con inflación global estimada en el cuatro coma siete por ciento, recomienda cautela monetaria y disciplina financiera. Quédate con esto: en entornos volátiles, mantener un fondo de emergencia aporta tranquilidad real.",
-      "source_name": "International Monetary Fund (IMF)",
-      "source_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
-      "published_at": "2026-10-13",
-      "tags": [
-        "fmi",
-        "macroeconomia",
-        "crecimiento",
-        "economia"
-      ],
-      "image_url": "/api/image/economia-fmi-perspectivas-globales-2026",
-      "image_prompt": "Glowing translucent dark glass Earth globe wrapped in delicate golden and mint-green economic trade arcs and orbital data rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver la inflación global estimada por el FMI",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El informe de Perspectivas del FMI situó la inflación global de referencia en el 4,7% antes de moderarse."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/economia-fmi-perspectivas-globales-2026",
-        "thumb_url": "/api/image/economia-fmi-perspectivas-globales-2026",
-        "alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "geografia-fosa-marianas-abismo-challenger",
-      "canonical_url": "https://www.britannica.com/place/Mariana-Trench",
-      "title_hash": "22ce63f059d310448dba0705218ddd14",
-      "kind": "evergreen",
-      "category": "geografia",
-      "category_label": "Geografía",
-      "headline": "La Fosa de las Marianas supera en más de 2 km la altura del Everest",
-      "summary_beats": [
-        "Situada en el Pacífico occidental, la Fosa de las Marianas es la trinchera oceánica más profunda conocida en la Tierra.",
-        "Se extiende a lo largo de más de 2.500 kilómetros y alberga el Abismo Challenger, a unos 10.935 metros bajo el mar.",
-        "Se formó por subducción, donde la placa del Pacífico se hunde lentamente bajo la placa de las Marianas.",
-        "Pese a la oscuridad total y presiones aplastantes, alberga microorganismos y fauna extrema adaptada al abismo."
-      ],
-      "takeaway": "Quédate con esto: el relieve oculto bajo el océano es todavía más extremo que las cordilleras más altas en tierra firme.",
-      "voice_script": "La Fosa de las Marianas supera en más de dos kilómetros la altura del Everest. Con casi once mil metros de profundidad en el Abismo Challenger, nace del choque entre placas tectónicas en el Pacífico y alberga vida adaptada a una presión extrema. Quédate con esto: el relieve oculto bajo el océano es aún más extremo que las grandes montañas.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/place/Mariana-Trench",
-      "published_at": "2026-09-10",
-      "tags": [
-        "oceanos",
-        "pacifico",
-        "tectonica",
-        "geografia"
-      ],
-      "image_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
-      "image_prompt": "Cross-section artistic view of a deep glowing abyssal ocean trench plunging far into dark sapphire waters with subtle bioluminescent specks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and ocean turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Monte Everest",
-        "after_label": "Abismo Challenger",
-        "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
-        "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cómo se llama el punto más profundo de la Fosa de las Marianas?",
-        "options": [
-          "Abismo Challenger",
-          "Dorsal Mesoatlántica"
-        ],
-        "correct_index": 0,
-        "answer": "El Abismo Challenger alcanza cerca de 10.935 metros de profundidad en el Pacífico occidental."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/geografia-fosa-marianas-abismo-challenger",
-        "thumb_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
-        "alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Monte Everest",
-          "after_label": "Abismo Challenger",
-          "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
-          "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "deporte-maraton-fisiologia-42-kilometros",
-      "canonical_url": "https://www.britannica.com/sports/marathon",
-      "title_hash": "11eb1f3b2af712a74bd43fda0eb1e565",
-      "kind": "evergreen",
-      "category": "deporte",
-      "category_label": "Deporte",
-      "headline": "Por qué el maratón mide exactamente 42,195 km y pone al límite tu energía",
-      "summary_beats": [
-        "El maratón moderno nació en los Juegos Olímpicos de Atenas 1896 inspirado en el mensajero griego de la batalla de Maratón.",
-        "Su distancia oficial de 42.195 metros se estandarizó décadas después y hoy reúne millones de corredores en seis grandes capitales.",
-        "Fisiológicamente exige un delicado equilibrio entre metabolismo aeróbico y las reservas limitadas de glucógeno muscular.",
-        "Cuando el glucógeno se agota cerca del kilómetro 30 aparece el famoso 'muro', evitable con ritmo sensato e hidratación."
-      ],
-      "takeaway": "Quédate con esto: en resistencia larga gana quien gestiona su energía y ritmo desde el primer kilómetro, no quien sale más rápido.",
-      "voice_script": "Por qué el maratón mide exactamente cuarenta y dos kilómetros con ciento noventa y cinco metros y lleva al límite tu energía. Nacido en los Juegos de mil ochocientos noventa y seis, exige dosificar el glucógeno muscular para no chocar contra el muro del kilómetro treinta. Quédate con esto: en resistencia gana quien gestiona mejor su ritmo desde el inicio.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/sports/marathon",
-      "published_at": "2026-08-25",
-      "tags": [
-        "maraton",
-        "resistencia",
-        "fisiologia",
-        "deporte"
-      ],
-      "image_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
-      "image_prompt": "Dynamic minimalist marathon runner silhouette glowing with rhythmic orange and cyan stride trails along a sleek night city avenue, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿En qué año se disputó el primer maratón de los Juegos Olímpicos modernos?",
-        "options": [
-          "1896 en Atenas",
-          "1924 en París"
-        ],
-        "correct_index": 0,
-        "answer": "El maratón se incorporó en el renacimiento de los Juegos Olímpicos modernos en Atenas 1896."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
-        "thumb_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
-        "alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"

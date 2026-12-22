@@ -3,6 +3,178 @@
   "count": 10,
   "items": [
     {
+      "id": "economia-fmi-perspectivas-globales-2026",
+      "canonical_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
+      "title_hash": "83dad7271a3c7a5174f87eb2ef9f178d",
+      "kind": "news",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "El FMI prevé crecimiento global del 3,1% en 2026 bajo presión energética",
+      "summary_beats": [
+        "El informe de Perspectivas de la Economía Mundial del FMI estima que el crecimiento global se modera al 3,1% en 2026.",
+        "La economía aguanta mejor de lo temido, pero afronta fricciones geopolíticas y repuntes en los precios de la energía.",
+        "Con una inflación global prevista en el 4,7%, el organismo pide a los bancos centrales prudencia basada en datos.",
+        "Para familias y empresas, el mensaje apunta a mantener margen de liquidez y evitar sobreendeudamiento ante volatilidad."
+      ],
+      "takeaway": "Quédate con esto: en un entorno global de crecimiento moderado e inflación viva, un fondo de emergencia da tranquilidad real.",
+      "voice_script": "El Fondo Monetario Internacional prevé un crecimiento mundial del tres coma uno por ciento en dos mil veintiséis bajo presión energética. Con inflación global estimada en el cuatro coma siete por ciento, recomienda cautela monetaria y disciplina financiera. Quédate con esto: en entornos volátiles, mantener un fondo de emergencia aporta tranquilidad real.",
+      "source_name": "International Monetary Fund (IMF)",
+      "source_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
+      "published_at": "2026-10-13",
+      "tags": [
+        "fmi",
+        "macroeconomia",
+        "crecimiento",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-fmi-perspectivas-globales-2026",
+      "image_prompt": "Glowing translucent dark glass Earth globe wrapped in delicate golden and mint-green economic trade arcs and orbital data rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver la inflación global estimada por el FMI",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El informe de Perspectivas del FMI situó la inflación global de referencia en el 4,7% antes de moderarse."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/economia-fmi-perspectivas-globales-2026",
+        "thumb_url": "/api/image/economia-fmi-perspectivas-globales-2026",
+        "alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "geografia-fosa-marianas-abismo-challenger",
+      "canonical_url": "https://www.britannica.com/place/Mariana-Trench",
+      "title_hash": "22ce63f059d310448dba0705218ddd14",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "La Fosa de las Marianas supera en más de 2 km la altura del Everest",
+      "summary_beats": [
+        "Situada en el Pacífico occidental, la Fosa de las Marianas es la trinchera oceánica más profunda conocida en la Tierra.",
+        "Se extiende a lo largo de más de 2.500 kilómetros y alberga el Abismo Challenger, a unos 10.935 metros bajo el mar.",
+        "Se formó por subducción, donde la placa del Pacífico se hunde lentamente bajo la placa de las Marianas.",
+        "Pese a la oscuridad total y presiones aplastantes, alberga microorganismos y fauna extrema adaptada al abismo."
+      ],
+      "takeaway": "Quédate con esto: el relieve oculto bajo el océano es todavía más extremo que las cordilleras más altas en tierra firme.",
+      "voice_script": "La Fosa de las Marianas supera en más de dos kilómetros la altura del Everest. Con casi once mil metros de profundidad en el Abismo Challenger, nace del choque entre placas tectónicas en el Pacífico y alberga vida adaptada a una presión extrema. Quédate con esto: el relieve oculto bajo el océano es aún más extremo que las grandes montañas.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/place/Mariana-Trench",
+      "published_at": "2026-09-10",
+      "tags": [
+        "oceanos",
+        "pacifico",
+        "tectonica",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+      "image_prompt": "Cross-section artistic view of a deep glowing abyssal ocean trench plunging far into dark sapphire waters with subtle bioluminescent specks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and ocean turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Monte Everest",
+        "after_label": "Abismo Challenger",
+        "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
+        "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cómo se llama el punto más profundo de la Fosa de las Marianas?",
+        "options": [
+          "Abismo Challenger",
+          "Dorsal Mesoatlántica"
+        ],
+        "correct_index": 0,
+        "answer": "El Abismo Challenger alcanza cerca de 10.935 metros de profundidad en el Pacífico occidental."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+        "thumb_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+        "alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Monte Everest",
+          "after_label": "Abismo Challenger",
+          "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
+          "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "deporte-maraton-fisiologia-42-kilometros",
+      "canonical_url": "https://www.britannica.com/sports/marathon",
+      "title_hash": "11eb1f3b2af712a74bd43fda0eb1e565",
+      "kind": "evergreen",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "Por qué el maratón mide exactamente 42,195 km y pone al límite tu energía",
+      "summary_beats": [
+        "El maratón moderno nació en los Juegos Olímpicos de Atenas 1896 inspirado en el mensajero griego de la batalla de Maratón.",
+        "Su distancia oficial de 42.195 metros se estandarizó décadas después y hoy reúne millones de corredores en seis grandes capitales.",
+        "Fisiológicamente exige un delicado equilibrio entre metabolismo aeróbico y las reservas limitadas de glucógeno muscular.",
+        "Cuando el glucógeno se agota cerca del kilómetro 30 aparece el famoso 'muro', evitable con ritmo sensato e hidratación."
+      ],
+      "takeaway": "Quédate con esto: en resistencia larga gana quien gestiona su energía y ritmo desde el primer kilómetro, no quien sale más rápido.",
+      "voice_script": "Por qué el maratón mide exactamente cuarenta y dos kilómetros con ciento noventa y cinco metros y lleva al límite tu energía. Nacido en los Juegos de mil ochocientos noventa y seis, exige dosificar el glucógeno muscular para no chocar contra el muro del kilómetro treinta. Quédate con esto: en resistencia gana quien gestiona mejor su ritmo desde el inicio.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/sports/marathon",
+      "published_at": "2026-08-25",
+      "tags": [
+        "maraton",
+        "resistencia",
+        "fisiologia",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+      "image_prompt": "Dynamic minimalist marathon runner silhouette glowing with rhythmic orange and cyan stride trails along a sleek night city avenue, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué año se disputó el primer maratón de los Juegos Olímpicos modernos?",
+        "options": [
+          "1896 en Atenas",
+          "1924 en París"
+        ],
+        "correct_index": 0,
+        "answer": "El maratón se incorporó en el renacimiento de los Juegos Olímpicos modernos en Atenas 1896."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+        "thumb_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+        "alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "historia-piedra-rosetta-jeroglificos",
       "canonical_url": "https://www.britannica.com/topic/Rosetta-Stone",
       "title_hash": "efd24daa80d416091d9a409b949db26d",
@@ -503,232 +675,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "geografia-corriente-del-golfo-clima",
-      "canonical_url": "https://www.britannica.com/place/Gulf-Stream",
-      "title_hash": "273bbe130e514d92dcb7a443214c997f",
-      "kind": "evergreen",
-      "category": "geografia",
-      "category_label": "Geografía",
-      "headline": "La Corriente del Golfo funciona como la calefacción oceánica de Europa",
-      "summary_beats": [
-        "La Corriente del Golfo es un potente río de agua cálida que nace en el Caribe y cruza el estrecho de Florida.",
-        "Asciende velozmente junto a la costa este estadounidense antes de cruzar el Atlántico rumbo al noroeste europeo.",
-        "Al transportar enormes cantidades de calor tropical, suaviza los inviernos de Europa occidental frente a latitudes similares de Canadá.",
-        "Por eso los climatólogos vigilan la circulación atlántica como pieza vital de la estabilidad climática regional."
-      ],
-      "takeaway": "Quédate con esto: las corrientes oceánicas redistribuyen tanto calor que dos ciudades en la misma latitud pueden tener climas opuestos.",
-      "voice_script": "La Corriente del Golfo funciona como la calefacción oceánica de Europa. Este potente flujo de agua cálida viaja desde el Caribe hasta cruzar el Atlántico norte, suavizando los inviernos europeos frente a latitudes equivalentes de Norteamérica. Quédate con esto: las corrientes marinas explican por qué lugares en la misma latitud tienen climas opuestos.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/place/Gulf-Stream",
-      "published_at": "2026-06-28",
-      "tags": [
-        "oceanos",
-        "clima",
-        "atlantico",
-        "geografia"
-      ],
-      "image_url": "/api/image/geografia-corriente-del-golfo-clima",
-      "image_prompt": "Aerial stylized satellite illustration of the North Atlantic Ocean showing a luminous warm flowing current stream curving from the Caribbean toward Europe, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and seafoam turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué estrecho sale la Corriente del Golfo hacia el Atlántico Norte?",
-        "options": [
-          "El estrecho de Florida",
-          "El estrecho de Bering"
-        ],
-        "correct_index": 0,
-        "answer": "La corriente nace en el Caribe, pasa por el estrecho de Florida y sube por la costa este hacia Europa."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/geografia-corriente-del-golfo-clima",
-        "thumb_url": "/api/image/geografia-corriente-del-golfo-clima",
-        "alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-inteligencia-artificial-historia-fundamentos",
-      "canonical_url": "https://www.britannica.com/technology/artificial-intelligence",
-      "title_hash": "864589b3137cde519194015cd35749b0",
-      "kind": "evergreen",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "De Alan Turing a las redes neuronales: dos caminos que crearon la IA actual",
-      "summary_beats": [
-        "La inteligencia artificial estudia cómo lograr que los ordenadores razonen, aprendan, perciban y procesen lenguaje.",
-        "Tras las bases teóricas de pioneros como Alan Turing, el campo se dividió históricamente en dos grandes enfoques.",
-        "La IA simbólica programaba reglas lógicas explícitas, mientras el enfoque conexionista entrena redes neuronales con datos.",
-        "Hoy el impulso viene de combinar redes profundas capaces de aprender patrones con herramientas de lógica y verificación."
-      ],
-      "takeaway": "Quédate con esto: la IA moderna no surgió de la nada; es la fusión de 70 años de lógica simbólica y aprendizaje estadístico.",
-      "voice_script": "De Alan Turing a las redes neuronales: los dos caminos que crearon la inteligencia artificial actual. Durante décadas convivieron la IA simbólica basada en reglas lógicas y las redes neuronales que aprenden de datos, cuya combinación impulsa las herramientas de hoy. Quédate con esto: la IA moderna es fruto de setenta años de lógica y aprendizaje estadístico.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/technology/artificial-intelligence",
-      "published_at": "2026-06-15",
-      "tags": [
-        "historia-ia",
-        "redes-neuronales",
-        "turing",
-        "ia"
-      ],
-      "image_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
-      "image_prompt": "Artistic duality sculpture merging clean geometric crystalline logic blocks on one side with an organic glowing neural web on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 46,
-          "label": "IA simbólica",
-          "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
-        },
-        {
-          "x": 70,
-          "y": 50,
-          "label": "Redes neuronales",
-          "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para recordar quién propuso la célebre prueba de imitación",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Alan Turing sentó las bases teóricas tempranas de la computación inteligente y la evaluación de máquinas pensantes."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
-        "thumb_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
-        "alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 46,
-            "label": "IA simbólica",
-            "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
-          },
-          {
-            "x": 70,
-            "y": 50,
-            "label": "Redes neuronales",
-            "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "psicologia-sesgo-de-confirmacion-decisiones",
-      "canonical_url": "https://www.britannica.com/science/confirmation-bias",
-      "title_hash": "9e7b75db2eea61040af6a9ff5189ebd7",
-      "kind": "evergreen",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor",
-      "summary_beats": [
-        "El sesgo de confirmación es la tendencia automática a buscar, interpretar y recordar datos que respaldan lo que ya crees.",
-        "Opera casi siempre sin darte cuenta, haciéndote descartar evidencia incómoda y exagerar cualquier señal que te da la razón.",
-        "Amplificado por algoritmos y grupos homogéneos, genera cámaras de eco, polarización y errores costosos al decidir.",
-        "Una vacuna sencilla consiste en buscar activamente un buen argumento en contra antes de cerrar una decisión importante."
-      ],
-      "takeaway": "Quédate con esto: antes de dar por buena una idea importante, pregúntate qué dato concreto te haría cambiar de opinión.",
-      "voice_script": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor de lo que ya crees. Funciona de forma inconsciente, descarta evidencia incómoda y alimenta cámaras de eco y errores de juicio. Quédate con esto: antes de cerrar una decisión importante, pregúntate qué dato concreto te haría cambiar de opinión.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/confirmation-bias",
-      "published_at": "2026-06-02",
-      "tags": [
-        "sesgos",
-        "pensamiento-critico",
-        "decisiones",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-      "image_prompt": "Sculptural optical prism lens filtering scattered light beams so only a single narrow glowing indigo ray passes through into a mirror chamber, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 46,
-          "label": "Búsqueda selectiva",
-          "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Filtro de interpretación",
-          "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
-        },
-        {
-          "x": 76,
-          "y": 40,
-          "label": "Cámara de eco",
-          "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuál es la mejor defensa práctica contra el sesgo de confirmación?",
-        "options": [
-          "Buscar activamente evidencia que pueda refutar tu idea",
-          "Confiar en tu primera intuición sin leer más"
-        ],
-        "correct_index": 0,
-        "answer": "Intentar falsar tu propia hipótesis obliga al cerebro a valorar datos que normalmente pasaría por alto."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-        "thumb_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-        "alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 46,
-            "label": "Búsqueda selectiva",
-            "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Filtro de interpretación",
-            "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
-          },
-          {
-            "x": 76,
-            "y": 40,
-            "label": "Cámara de eco",
-            "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
