@@ -17,6 +17,7 @@ const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
 const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
 const GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const LEGACY_STORY_BACKFILL_PER_RUN = 10;
 const SPEAKER_VOICES = {
   cora: "celeste",
   naro: "nestor",
@@ -1819,24 +1820,32 @@ async function generateActedStoryForArticle(article, env, diag = null) {
       { role: "user", content: prompt },
     ];
     for (const model of WORKERS_AI_TEXT_MODELS) {
-      try {
-        const response = await env.AI.run(model, {
-          messages,
-          max_tokens: 1600,
-          temperature: 0.6,
-          response_format: { type: "json_object" },
-        });
-        const rawCandidate =
-          response && typeof response === "object" && "response" in response
-            ? response.response
-            : response?.choices?.[0]?.message?.content ?? response;
-        parsed = extractJsonObjectFromText(rawCandidate);
-        if (parsed) break;
-      } catch (err) {
-        if (diag?.storyErrors) {
-          diag.storyErrors.push(`${model.split("/").pop()}: ${String(err?.message || err).slice(0, 70)}`);
+      const attempts = [
+        { messages, max_tokens: 1500, temperature: 0.6, response_format: { type: "json_object" } },
+        { messages, max_tokens: 1500, temperature: 0.6 },
+      ];
+      for (let attemptIdx = 0; attemptIdx < attempts.length; attemptIdx += 1) {
+        try {
+          const response = await env.AI.run(model, attempts[attemptIdx]);
+          const rawCandidate =
+            response && typeof response === "object" && "response" in response
+              ? response.response
+              : response?.choices?.[0]?.message?.content ?? response;
+          parsed = extractJsonObjectFromText(rawCandidate);
+          if (parsed) break;
+          break;
+        } catch (err) {
+          const msg = String(err?.message || err).slice(0, 70);
+          if (attemptIdx === 0 && /response_format|schema|json_object|400|invalid/i.test(msg)) {
+            continue;
+          }
+          if (diag?.storyErrors) {
+            diag.storyErrors.push(`${model.split("/").pop()}: ${msg}`);
+          }
+          break;
         }
       }
+      if (parsed) break;
     }
   }
 
@@ -2129,13 +2138,17 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     }
   }
 
-  // 4) Conversión progresiva en segundo plano de piezas antiguas SIN borrar ninguna (hasta 3 por tanda)
+  // 4) Conversión acelerada en segundo plano de piezas antiguas SIN borrar ninguna (hasta 10 por tanda)
+  //    Los MP3 de las antiguas se generan y cachean automáticamente en D1 + CDN al primer visionado
+  //    para mantenernos holgadamente dentro de los 10.000 Neurons/día gratis y <50 subrequests.
   if (env.AI || env.GEMINI_API_KEY) {
     const legacyRows = await env.DB.prepare(
       `SELECT * FROM articles
        WHERE story_data IS NULL OR length(story_data) <= 20
-       ORDER BY published_at DESC, created_at DESC LIMIT 3`
-    ).all();
+       ORDER BY published_at DESC, created_at DESC LIMIT ?`
+    )
+      .bind(LEGACY_STORY_BACKFILL_PER_RUN)
+      .all();
 
     for (const rawRow of legacyRows.results || []) {
       const legacyArticle = normalizeArticleRecord(rawRow);
@@ -2147,7 +2160,6 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
           .bind(JSON.stringify(legacyStory), legacyArticle.id)
           .run();
         storiesBackfilled += 1;
-        audioPrecached += await precacheInitialStoryAudio(env, legacyArticle.id, legacyStory, 1);
       } catch (err) {
         diag.insertErrors.push(`D1 story backfill: ${String(err?.message || err).slice(0, 80)}`);
       }

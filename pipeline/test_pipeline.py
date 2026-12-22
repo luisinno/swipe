@@ -583,6 +583,7 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "validateActedStoryV2Worker",
             "synthesizeShotAudio",
             "precacheInitialStoryAudio",
+            "LEGACY_STORY_BACKFILL_PER_RUN = 10",
             "stories_ready",
             "stories_pending",
             "story_audio",
