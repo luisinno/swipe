@@ -977,7 +977,9 @@ async function handleGetFeed(request, env) {
     const rowsRes = await env.DB.prepare(
       `SELECT * FROM articles ORDER BY published_at DESC, created_at DESC LIMIT 2000`
     ).all();
-    allItems = (rowsRes.results || []).map(normalizeArticleRecord).filter(Boolean);
+    allItems = (rowsRes.results || [])
+      .map(normalizeArticleRecord)
+      .filter((it) => it && Array.isArray(it.explainer?.scenes) && it.explainer.scenes.length >= 3);
     lastRun = await env.DB.prepare(
       `SELECT id, trigger_source, scheduled_cron, started_at, finished_at, status, added_count, images_generated, images_pending
        FROM pipeline_runs ORDER BY id DESC LIMIT 1`
@@ -1352,7 +1354,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-gemini-helium-antigravity": {
     explainer: {
       version: 3,
-      revision: 6,
+      revision: 7,
       format: "diagram-2d",
       level: "normal",
       total_duration: 14.2,
@@ -1606,7 +1608,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f": {
     explainer: {
       version: 3,
-      revision: 6,
+      revision: 7,
       format: "diagram-2d",
       level: "normal",
       total_duration: 11.1,
@@ -1820,7 +1822,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "dunesday-avengers-doomsday-dune-3-taquilla": {
     explainer: {
       version: 3,
-      revision: 6,
+      revision: 7,
       format: "diagram-2d",
       level: "normal",
       total_duration: 10.6,
@@ -1992,7 +1994,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-en-juegos-de-guerra-modelos-de-lenguaje-como--079ee172": {
     explainer: {
       version: 3,
-      revision: 6,
+      revision: 7,
       format: "diagram-2d",
       level: "normal",
       total_duration: 10.6,
@@ -3477,7 +3479,7 @@ function validateDualModeWorker(parsed, article, level = "normal") {
 
   const steps = scenes.map((sc, idx) => ({
     scene_id: sc.id,
-    title: sc.title || `Paso ${idx + 1}`,
+    title: sc.title || shortenIdea(sc.voice_text || article.headline, 44) || `Clave ${idx + 1}`,
     body: sc.voice_text,
     diagram_type: sc.diagram_type,
     is_qualitative: sc.is_qualitative,
@@ -3716,6 +3718,7 @@ function buildDeterministicDualMode(article, level = "normal") {
 
   const explainer = {
     version: 3,
+    revision: 6,
     format: "diagram-2d",
     level,
     total_duration: Math.round(scenes.reduce((s, x) => s + x.duration, 0) * 10) / 10,
@@ -4388,22 +4391,37 @@ async function handleExplainerBackfill(request, env) {
   await ensureDbInitialized(env, url.origin);
 
   const rawLimit = Number.parseInt(url.searchParams.get("limit") || "12", 10);
-  const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(25, rawLimit)) : 12;
   const modeParam = String(url.searchParams.get("mode") || "auto").trim().toLowerCase();
+  const maxBatch = modeParam === "upgrade-legacy" ? 40 : 25;
+  const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(maxBatch, rawLimit)) : 12;
   const excludeSet = new Set(parseListParam(url.searchParams.get("exclude")));
+  const showcaseIds = new Set(Object.keys(CURATED_SHOWCASE_DUAL_MODE));
 
-  const fetchLimit = Math.min(40, batchLimit + excludeSet.size);
+  const fetchLimit = Math.min(60, batchLimit + excludeSet.size + showcaseIds.size);
+  const legacyWhere =
+    modeParam === "upgrade-legacy"
+      ? `(explainer_data IS NULL OR length(explainer_data) <= 20
+          OR study_data IS NULL OR length(study_data) <= 20
+          OR lower(explainer_data) LIKE '%punto de partida%'
+          OR lower(explainer_data) LIKE '%contraste clave%'
+          OR lower(explainer_data) LIKE '%encajan las piezas%'
+          OR lower(explainer_data) LIKE '%lupa al detalle clave%'
+          OR lower(explainer_data) LIKE '%cómo se conecta el sistema%'
+          OR lower(study_data) LIKE '%punto de partida%'
+          OR lower(study_data) LIKE '%contraste clave%'
+          OR lower(study_data) LIKE '%encajan las piezas%'
+          OR lower(study_data) LIKE '%lupa al detalle clave%')`
+      : `(explainer_data IS NULL OR length(explainer_data) <= 20
+          OR study_data IS NULL OR length(study_data) <= 20)`;
+
   const rowsRes = await env.DB.prepare(
-    `SELECT * FROM articles
-     WHERE explainer_data IS NULL OR length(explainer_data) <= 20
-        OR study_data IS NULL OR length(study_data) <= 20
-     ORDER BY published_at DESC, created_at DESC LIMIT ?`
+    `SELECT * FROM articles WHERE ${legacyWhere} ORDER BY published_at DESC, created_at DESC LIMIT ?`
   )
     .bind(fetchLimit)
     .all();
 
   const targets = (rowsRes.results || [])
-    .filter((r) => r?.id && !excludeSet.has(r.id))
+    .filter((r) => r?.id && !excludeSet.has(r.id) && !(modeParam === "upgrade-legacy" && showcaseIds.has(r.id)))
     .slice(0, batchLimit);
 
   let converted = 0;
@@ -4424,7 +4442,7 @@ async function handleExplainerBackfill(request, env) {
           return;
         }
         let dual = null;
-        if (modeParam === "transform" || diag.quotaExhausted) {
+        if (modeParam === "transform" || modeParam === "upgrade-legacy" || diag.quotaExhausted) {
           dual = buildDeterministicDualMode(article);
           if (dual) convertedByTransform += 1;
         } else {

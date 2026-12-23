@@ -247,9 +247,14 @@ export function validateStudy(raw) {
           const diagramType = SUPPORTED_DIAGRAM_TYPES.has(dtype) ? dtype : 'flujo';
           const elements = validateElements(st.elements, diagramType);
           const validIds = new Set(elements.map((e) => e.id));
+          const rawStepTitle = cleanStr(st.title || '', 56);
+          const safeTitle =
+            !rawStepTitle || BANNED_GENERIC_TITLES.test(rawStepTitle)
+              ? cleanStr(body.split(/[.!?]/)[0] || body, 48)
+              : rawStepTitle;
           return {
             scene_id: cleanStr(st.scene_id || `sc${idx + 1}`, 20),
-            title: cleanStr(st.title || `Paso ${idx + 1}`, 56),
+            title: safeTitle,
             body,
             diagram_type: diagramType,
             is_qualitative: Boolean(st.is_qualitative ?? !elements.some((e) => e.num !== null)),

@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=7.8';
+} from './utils.js?v=7.9';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=7.8';
-import { VoiceEngine } from './voice.js?v=7.8';
-import { CardVideoPlayer } from './videoPlayer.js?v=7.8';
+} from './algorithm.js?v=7.9';
+import { VoiceEngine } from './voice.js?v=7.9';
+import { CardVideoPlayer } from './videoPlayer.js?v=7.9';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=7.8';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=7.8';
-import { createAuthService } from './services/authService.js?v=7.8';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=7.8';
-import { createFlashcardStore } from './study/flashcardStore.js?v=7.8';
-import { buildStudySurface } from './study/studyView.js?v=7.8';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=7.8';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=7.8';
-import { ChatService } from './chat/chatService.js?v=7.8';
-import { ChatView } from './chat/chatView.js?v=7.8';
+} from './interactiveMedia.js?v=7.9';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=7.9';
+import { createAuthService } from './services/authService.js?v=7.9';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=7.9';
+import { createFlashcardStore } from './study/flashcardStore.js?v=7.9';
+import { buildStudySurface } from './study/studyView.js?v=7.9';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=7.9';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=7.9';
+import { ChatService } from './chat/chatService.js?v=7.9';
+import { ChatView } from './chat/chatView.js?v=7.9';
 
 let chatService = null;
 let chatView = null;
@@ -451,6 +451,14 @@ function updateDesktopStageControls() {
 function resetViewportPosition() {
   if (typeof window === 'undefined') return;
   try {
+    const activeEl = document.activeElement;
+    const isTyping = activeEl && ['INPUT', 'TEXTAREA'].includes(activeEl.tagName);
+    const vvH = window.visualViewport ? Math.round(window.visualViewport.height) : 0;
+    const winH = Math.round(window.innerHeight || 0);
+    const targetH = isTyping ? (vvH || winH) : Math.max(winH, vvH);
+    if (targetH >= 320) {
+      document.documentElement.style.setProperty('--app-vh', `${targetH}px`);
+    }
     window.scrollTo(0, 0);
   } catch {
     // ignore
@@ -3044,8 +3052,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v17') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v17');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v18') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v18');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3053,11 +3061,26 @@ function registerServiceWorker() {
     window.location.reload();
   });
 
+  let lastUpdateCheck = 0;
+  const checkUpdate = (reg) => {
+    if (!reg) return;
+    if (reg.waiting) {
+      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+    }
+    const now = Date.now();
+    if (now - lastUpdateCheck < 30000) return;
+    lastUpdateCheck = now;
+    reg.update().catch(() => {});
+  };
+
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => {
-        reg.update().catch(() => {});
+        checkUpdate(reg);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') checkUpdate(reg);
+        });
       })
       .catch(() => {
         // Non-fatal
@@ -3313,7 +3336,7 @@ function getVisibleCardIndex() {
 
 function preloadAdjacentCardPreviews(activeIdx) {
   const cards = dom.feedViewport ? dom.feedViewport.querySelectorAll('.swipe-card') : [];
-  [activeIdx - 1, activeIdx + 1].forEach((neighborIdx) => {
+  [activeIdx - 1, activeIdx + 1, activeIdx + 2].forEach((neighborIdx) => {
     const neighborCard = cards[neighborIdx];
     const neighborItem = state.rankedItems[neighborIdx];
     if (!neighborCard || !neighborItem?.explainer?.scenes?.[0]) return;
@@ -3321,6 +3344,14 @@ function preloadAdjacentCardPreviews(activeIdx) {
     if (stage && stage.children.length === 0) {
       stage.hidden = false;
       renderPreviewDiagram(neighborItem.explainer.scenes[0], stage);
+    }
+    // Warm up next 2 cards' first audio clip so rapid swiping feels instant
+    if (neighborIdx > activeIdx && neighborItem.explainer.scenes[0]?.id && videoPlayer?.diagramPlayer?.audio) {
+      videoPlayer.diagramPlayer.audio.preloadShot(
+        neighborItem.id,
+        neighborItem.explainer.scenes[0].id,
+        getActiveVoiceOverride() || neighborItem.voice_name || ''
+      );
     }
   });
 }

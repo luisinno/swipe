@@ -10,7 +10,7 @@
    - Profile privacy (`allow_strangers`) & avatar upload (<= 120 KB)
    ========================================================================== */
 
-import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=7.8';
+import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=7.9';
 
 function esc(str) {
   return String(str ?? '')
@@ -1159,18 +1159,70 @@ export class ChatView {
     this.aiBusy = true;
     this.aiError = '';
     const attached = this.pendingAiArticle;
+    const tempUserId = `tmp-u-${Date.now()}`;
+    const tempAsstId = `tmp-a-${Date.now()}`;
+    this.aiMessages.push({
+      id: tempUserId,
+      role: 'user',
+      body: text,
+      article_id: attached?.id || null,
+      shared_article: null,
+      sources: [],
+      created_at: new Date().toISOString(),
+    });
+    this.aiMessages.push({
+      id: tempAsstId,
+      role: 'assistant',
+      body: '',
+      article_id: attached?.id || null,
+      shared_article: attached || null,
+      sources: [],
+      created_at: new Date().toISOString(),
+    });
     this.render();
     this._scrollAiBottom();
+
+    let accText = '';
+    const liveBubbleTextEl = () => {
+      const scroll = this.root?.querySelector('#chat-ai-scroll');
+      const bubbles = scroll ? scroll.querySelectorAll('.chat-msg-row.is-theirs .chat-bubble__text') : [];
+      return bubbles.length ? bubbles[bubbles.length - 1] : null;
+    };
+
     try {
-      const res = await this.service.sendAiMessage({
+      const res = await this.service.sendAiMessageStream({
         message: text,
         article_id: attached?.id || null,
+        onMeta: (ev) => {
+          const typing = this.root?.querySelector('.chat-ai-typing');
+          if (typing) typing.remove();
+          const uIdx = this.aiMessages.findIndex((m) => m.id === tempUserId);
+          if (uIdx >= 0 && ev.user_message) this.aiMessages[uIdx] = ev.user_message;
+          const aIdx = this.aiMessages.findIndex((m) => m.id === tempAsstId);
+          if (aIdx >= 0) {
+            this.aiMessages[aIdx].shared_article = ev.shared_article || null;
+            this.aiMessages[aIdx].sources = ev.sources || [];
+          }
+        },
+        onDelta: (chunk) => {
+          accText += chunk;
+          const aIdx = this.aiMessages.findIndex((m) => m.id === tempAsstId);
+          if (aIdx >= 0) this.aiMessages[aIdx].body = accText;
+          const el = liveBubbleTextEl();
+          if (el) el.innerHTML = this._formatAiBody(accText);
+          this._scrollAiBottom();
+        },
+        onDone: (ev) => {
+          const aIdx = this.aiMessages.findIndex((m) => m.id === tempAsstId);
+          if (aIdx >= 0 && ev.assistant_message) this.aiMessages[aIdx] = ev.assistant_message;
+          if (ev.usage) this.aiUsage = ev.usage;
+        },
       });
-      if (res.user_message) this.aiMessages.push(res.user_message);
-      if (res.assistant_message) this.aiMessages.push(res.assistant_message);
-      if (res.usage) this.aiUsage = res.usage;
+      if (res?.usage) this.aiUsage = res.usage;
       this.pendingAiArticle = null;
     } catch (err) {
+      // Remove empty placeholder assistant bubble on failure
+      this.aiMessages = this.aiMessages.filter((m) => m.id !== tempAsstId && m.id !== tempUserId);
       this.aiError = err.message || 'No se pudo contactar al asistente ahora.';
       if (err.status === 429) {
         await this.loadAiMessages({ silent: true });

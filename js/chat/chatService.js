@@ -471,6 +471,66 @@ export class ChatService {
     return this._request('/api/chat/ai/messages', { method: 'DELETE', auth: Boolean(this.token) });
   }
 
+  async sendAiMessageStream({ message, article_id = null, onMeta, onDelta, onDone } = {}) {
+    const headers = {
+      Accept: 'text/event-stream, application/json',
+      'Content-Type': 'application/json',
+      'X-Swipe-Guest': readOrCreateGuestId(),
+    };
+    if (this.token) headers.Authorization = `Bearer ${this.token}`;
+
+    const res = await fetch('/api/chat/ai/messages?stream=1', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ message, article_id }),
+      cache: 'no-store',
+    });
+
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok || !ct.includes('text/event-stream') || !res.body) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.message || data.error || `Error ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      if (data.assistant_message && typeof onDone === 'function') onDone(data);
+      return data;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let finalPayload = null;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop() || '';
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        try {
+          const ev = JSON.parse(trimmed.slice(5).trim());
+          if (ev.type === 'meta' && typeof onMeta === 'function') onMeta(ev);
+          else if (ev.type === 'delta' && typeof onDelta === 'function') onDelta(ev.text || '');
+          else if (ev.type === 'done') {
+            finalPayload = ev;
+            if (typeof onDone === 'function') onDone(ev);
+          } else if (ev.type === 'error') {
+            throw new Error(ev.message || 'Error en la respuesta');
+          }
+        } catch (parseErr) {
+          if (parseErr?.message && parseErr.message !== 'Unexpected end of JSON input') {
+            throw parseErr;
+          }
+        }
+      }
+    }
+    return finalPayload;
+  }
+
   setPollingMode(mode, onTick = null) {
     this._pollMode = mode || 'off';
     if (onTick) this._pollHandler = onTick;

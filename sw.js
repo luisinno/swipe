@@ -1,14 +1,14 @@
 /* ==========================================================================
-   Swipe v7.8 — Service Worker (sw-v17)
+   Swipe v7.9 — Service Worker (sw-v18)
    - `swipe-shell-v4`: PWA shell, scripts, styles & flat coral-ring icons
    - `swipe-data-v4`: network-first for `/api/feed`, `/api/status`, `data/index.json`,
                       `data/blocks/*.json` & `data/status.json` (never caches errors)
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v17';
-const DATA_CACHE = 'swipe-data-v17';
-const AUDIO_CACHE = 'swipe-audio-v17';
+const SHELL_CACHE = 'swipe-shell-v18';
+const DATA_CACHE = 'swipe-data-v18';
+const AUDIO_CACHE = 'swipe-audio-v18';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -16,25 +16,25 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css?v=7.8',
-  './css/styles.css?v=7.8',
-  './js/utils.js?v=7.8',
-  './js/algorithm.js?v=7.8',
-  './js/voice.js?v=7.8',
-  './js/diagrams/diagramSchema.js?v=7.8',
-  './js/diagrams/diagramEngine.js?v=7.8',
-  './js/diagrams/diagramPlayer.js?v=7.8',
-  './js/study/flashcardStore.js?v=7.8',
-  './js/study/studyView.js?v=7.8',
-  './js/chat/chatService.js?v=7.8',
-  './js/chat/chatView.js?v=7.8',
-  './js/story/audioEngine.js?v=7.8',
-  './js/videoPlayer.js?v=7.8',
-  './js/interactiveMedia.js?v=7.8',
-  './js/services/plans.js?v=7.8',
-  './js/services/authService.js?v=7.8',
-  './js/services/storageAdapter.js?v=7.8',
-  './js/app.js?v=7.8',
+  './css/tokens.css?v=7.9',
+  './css/styles.css?v=7.9',
+  './js/utils.js?v=7.9',
+  './js/algorithm.js?v=7.9',
+  './js/voice.js?v=7.9',
+  './js/diagrams/diagramSchema.js?v=7.9',
+  './js/diagrams/diagramEngine.js?v=7.9',
+  './js/diagrams/diagramPlayer.js?v=7.9',
+  './js/study/flashcardStore.js?v=7.9',
+  './js/study/studyView.js?v=7.9',
+  './js/chat/chatService.js?v=7.9',
+  './js/chat/chatView.js?v=7.9',
+  './js/story/audioEngine.js?v=7.9',
+  './js/videoPlayer.js?v=7.9',
+  './js/interactiveMedia.js?v=7.9',
+  './js/services/plans.js?v=7.9',
+  './js/services/authService.js?v=7.9',
+  './js/services/storageAdapter.js?v=7.9',
+  './js/app.js?v=7.9',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',
@@ -48,6 +48,12 @@ const DATA_ASSETS = [
   './data/status.json',
   './config/public-config.json'
 ];
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

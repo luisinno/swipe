@@ -243,6 +243,7 @@ async function callGeminiAssistantText(env, systemInstruction, historyMsgs, user
             maxOutputTokens: 520,
           },
         }),
+        signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) {
         errors.push(`${model}:${res.status}`);
@@ -369,10 +370,11 @@ async function handleAiGetMessages(request, db, url) {
   });
 }
 
-async function handleAiSendMessage(request, env, db, url) {
+async function handleAiSendMessage(request, env, db, url, ctx) {
   const identity = await resolveAiIdentity(request, db, url);
   const dayUtc = getUtcDayKey();
   const resetLabel = getSpainResetLabel();
+  const wantStream = url.searchParams.get('stream') === '1';
 
   const body = await readJsonBody(request);
   if (!body) return chatJson({ error: 'json_invalido' }, 400);
@@ -449,6 +451,164 @@ async function handleAiSendMessage(request, env, db, url) {
     '- Si no sabes algo con seguridad, dilo honestamente.';
 
   const fullUserPrompt = `CONTEXTO VERIFICADO DE SWIPE:\n${contextBlock}\n\nPREGUNTA DEL USUARIO:\n${text}`;
+
+  // Fast SSE streaming path (shows tokens immediately inside chat bubble!)
+  if (wantStream && env.GEMINI_API_KEY) {
+    const contents = [];
+    for (const h of historyMsgs) {
+      contents.push({
+        role: h.role === 'assistant' ? 'model' : 'user',
+        parts: [{ text: String(h.body || '').slice(0, 1200) }],
+      });
+    }
+    contents.push({ role: 'user', parts: [{ text: fullUserPrompt }] });
+
+    let upstreamRes = null;
+    let streamModel = null;
+    for (const model of AI_GEMINI_TEXT_MODELS) {
+      try {
+        const res = await fetch(`${AI_GEMINI_API_BASE}/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'x-goog-api-key': env.GEMINI_API_KEY,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents,
+            generationConfig: { temperature: 0.45, maxOutputTokens: 520 },
+          }),
+          signal: AbortSignal.timeout(12000),
+        });
+        if (res.ok && res.body) {
+          upstreamRes = res;
+          streamModel = model;
+          break;
+        }
+      } catch {
+        // try next Flash-Lite model
+      }
+    }
+
+    if (upstreamRes) {
+      const nowIso = new Date().toISOString();
+      const assistantIso = new Date(Date.now() + 10).toISOString();
+      const userMsgId = randomId('aim');
+      const asstMsgId = randomId('aia');
+      const primaryArticleId = articleId || contextArticles[0]?.id || null;
+      const sourcesJson = sources.length ? JSON.stringify(sources) : null;
+      const sharedArt = primaryArticleId && contextArticles[0]
+        ? {
+            id: contextArticles[0].id,
+            headline: contextArticles[0].headline,
+            category: contextArticles[0].category,
+            category_label: contextArticles[0].category_label,
+            source_name: contextArticles[0].source_name,
+            takeaway: contextArticles[0].takeaway,
+          }
+        : null;
+
+      const { readable, writable } = new TransformStream();
+      const writer = writable.getWriter();
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
+      const sendSse = async (obj) => {
+        await writer.write(encoder.encode(`data: ${JSON.stringify(obj)}\n\n`));
+      };
+
+      const streamTask = (async () => {
+        let fullText = '';
+        let buf = '';
+        try {
+          await sendSse({
+            type: 'meta',
+            model_used: streamModel,
+            user_message: { id: userMsgId, role: 'user', body: text, article_id: articleId, shared_article: null, sources: [], created_at: nowIso },
+            assistant_id: asstMsgId,
+            shared_article: sharedArt,
+            sources,
+            created_at: assistantIso,
+          });
+          const reader = upstreamRes.body.getReader();
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            const lines = buf.split('\n');
+            buf = lines.pop() || '';
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith('data:')) continue;
+              const payloadStr = trimmed.slice(5).trim();
+              if (!payloadStr || payloadStr === '[DONE]') continue;
+              try {
+                const parsed = JSON.parse(payloadStr);
+                const chunk = (parsed?.candidates?.[0]?.content?.parts || [])
+                  .map((p) => p?.text || '')
+                  .join('');
+                if (chunk) {
+                  fullText += chunk;
+                  await sendSse({ type: 'delta', text: chunk });
+                }
+              } catch {
+                // ignore malformed SSE chunk
+              }
+            }
+          }
+          const finalReply = fullText.trim();
+          if (finalReply) {
+            await db.batch([
+              db
+                .prepare(
+                  `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
+                   VALUES (?, ?, 'user', ?, ?, NULL, ?)`
+                )
+                .bind(userMsgId, identity.ownerKey, text, articleId, nowIso),
+              db
+                .prepare(
+                  `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
+                   VALUES (?, ?, 'assistant', ?, ?, ?, ?)`
+                )
+                .bind(asstMsgId, identity.ownerKey, finalReply, primaryArticleId, sourcesJson, assistantIso),
+            ]);
+            await incrementUsageCount(db, identity.usageKey, dayUtc);
+            if (identity.isGuest && identity.ipUsageKey) {
+              await incrementUsageCount(db, identity.ipUsageKey, dayUtc);
+            }
+          }
+          const nextUsage = await buildUsagePayload(db, identity, dayUtc);
+          await sendSse({
+            type: 'done',
+            usage: nextUsage,
+            model_used: streamModel,
+            assistant_message: {
+              id: asstMsgId,
+              role: 'assistant',
+              body: finalReply,
+              article_id: primaryArticleId,
+              shared_article: sharedArt,
+              sources,
+              created_at: assistantIso,
+            },
+          });
+        } catch (err) {
+          await sendSse({ type: 'error', message: String(err?.message || 'Error en streaming').slice(0, 120) }).catch(() => {});
+        } finally {
+          await writer.close().catch(() => {});
+        }
+      })();
+      if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(streamTask);
+
+      return new Response(readable, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+  }
 
   let result = await callGeminiAssistantText(env, systemInstruction, historyMsgs, fullUserPrompt);
   if (!result.reply) {
@@ -1217,7 +1377,7 @@ export async function handleChatRequest(request, env, ctx, url) {
 
   // Pinned AI Assistant endpoints (accessible WITH account: 20/day OR guest: 5/day)
   if (path === '/api/chat/ai/messages' && method === 'GET') return handleAiGetMessages(request, db, url);
-  if (path === '/api/chat/ai/messages' && method === 'POST') return handleAiSendMessage(request, env, db, url);
+  if (path === '/api/chat/ai/messages' && method === 'POST') return handleAiSendMessage(request, env, db, url, ctx);
   if (path === '/api/chat/ai/messages' && method === 'DELETE') return handleAiClearHistory(request, db, url);
 
   // Public avatar delivery (safe non-sensitive image)
