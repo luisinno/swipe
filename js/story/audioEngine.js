@@ -9,8 +9,8 @@
    ========================================================================== */
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
-export const AUDIO_CACHE_VERSION = 'v6';
-const SPEECH_PLAYBACK_RATE = 1.04;
+export const AUDIO_CACHE_VERSION = 'v7';
+const DEFAULT_PLAYBACK_RATE = 1.0;
 
 export class StoryAudioEngine {
   constructor({ onStateChange, onLifecyclePause } = {}) {
@@ -55,6 +55,7 @@ export class StoryAudioEngine {
     this.audioError = false;
     this.retrying = false;
     this.retryTimerId = null;
+    this.playbackSpeed = DEFAULT_PLAYBACK_RATE;
     this.preloadedKeys = new Set();
 
     this._initAudioElement();
@@ -68,7 +69,7 @@ export class StoryAudioEngine {
     el.setAttribute('playsinline', '');
     el.setAttribute('webkit-playsinline', '');
     el.preload = 'auto';
-    el.playbackRate = SPEECH_PLAYBACK_RATE;
+    el.playbackRate = DEFAULT_PLAYBACK_RATE;
     if ('preservesPitch' in el) el.preservesPitch = true;
     if ('mozPreservesPitch' in el) el.mozPreservesPitch = true;
     if ('webkitPreservesPitch' in el) el.webkitPreservesPitch = true;
@@ -101,6 +102,38 @@ export class StoryAudioEngine {
     document.addEventListener('freeze', () => this._forceBackgroundPause());
   }
 
+  _applyPlaybackRateToElement() {
+    if (!this.audioEl) return;
+    const desired = Math.min(5, Math.max(0.25, Number(this.playbackSpeed) || 1));
+    try {
+      this.audioEl.playbackRate = desired;
+    } catch {
+      try {
+        this.audioEl.playbackRate = Math.min(4, Math.max(0.5, desired));
+      } catch {
+        // Ignore browser clamp errors
+      }
+    }
+    if ('preservesPitch' in this.audioEl) this.audioEl.preservesPitch = true;
+    if ('mozPreservesPitch' in this.audioEl) this.audioEl.mozPreservesPitch = true;
+    if ('webkitPreservesPitch' in this.audioEl) this.audioEl.webkitPreservesPitch = true;
+  }
+
+  setPlaybackSpeed(speed) {
+    const next = Math.min(5, Math.max(0.25, Number(speed) || 1));
+    const prev = this.playbackSpeed || 1;
+    if (Math.abs(next - prev) < 0.001) return;
+    if (this.isPlaying && !this.isPaused && !this.usingRealAudio) {
+      this.elapsedMs += Math.max(0, performance.now() - this.lastTickAt) * prev;
+      this.lastTickAt = performance.now();
+    }
+    this.playbackSpeed = next;
+    this._applyPlaybackRateToElement();
+    if (this.isPlaying && !this.isPaused && !this.usingRealAudio) {
+      this._scheduleFallbackRemaining();
+    }
+  }
+
   _forceBackgroundPause() {
     this.stopBgBed();
     if (this.audioEl) {
@@ -123,7 +156,7 @@ export class StoryAudioEngine {
       const wasPaused = this.isPaused;
       this.isPaused = true;
       if (!wasPaused) {
-        this.elapsedMs += Math.max(0, performance.now() - this.lastTickAt);
+        this.elapsedMs += Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
       }
       this.onStateChange(this.getStatus());
       this.onLifecyclePause();
@@ -337,7 +370,8 @@ export class StoryAudioEngine {
 
   _scheduleFallbackRemaining() {
     this._clearFallbackTimer();
-    const remaining = Math.max(250, this.shotDurationMs - this.elapsedMs);
+    const speed = Math.max(0.25, this.playbackSpeed || 1);
+    const remaining = Math.max(250, Math.round((this.shotDurationMs - this.elapsedMs) / speed));
     this.lastTickAt = performance.now();
     this.fallbackTimerId = setTimeout(() => {
       if (!this.isPlaying || this.isPaused || this.usingRealAudio) return;
@@ -578,10 +612,7 @@ export class StoryAudioEngine {
       } else {
         this.audioEl.currentTime = 0;
       }
-      this.audioEl.playbackRate = SPEECH_PLAYBACK_RATE;
-      if ('preservesPitch' in this.audioEl) this.audioEl.preservesPitch = true;
-      if ('mozPreservesPitch' in this.audioEl) this.audioEl.mozPreservesPitch = true;
-      if ('webkitPreservesPitch' in this.audioEl) this.audioEl.webkitPreservesPitch = true;
+      this._applyPlaybackRateToElement();
 
       const playPromise = this.audioEl.play();
       if (playPromise && typeof playPromise.then === 'function') {
@@ -622,7 +653,7 @@ export class StoryAudioEngine {
       this._clearRetryTimer();
       this._clearFallbackTimer();
       // Safety timer in case `ended` event is ever dropped on mobile Safari
-      const safetyMs = Math.max(this.shotDurationMs + 6000, 14000);
+      const safetyMs = Math.max(Math.round(this.shotDurationMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 14000);
       this.fallbackTimerId = setTimeout(() => {
         if (reqId === this.currentRequestId && this.isPlaying && !this.isPaused) {
           const cb = this.onEnded;
@@ -686,10 +717,26 @@ export class StoryAudioEngine {
     this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false, voiceName);
   }
 
+  preloadArticleFull(articleId, voiceName = '') {
+    this.preloadShot(articleId, 'full', voiceName);
+  }
+
+  playFullArticle({ articleId, totalDurationSec = 14.0, startFrac = 0, voiceName = '', onEnded } = {}) {
+    this.playShot({
+      articleId,
+      shotId: 'full',
+      nextShotId: null,
+      durationSec: Math.max(4, Number(totalDurationSec) || 14),
+      startFrac,
+      voiceName,
+      onEnded
+    });
+  }
+
   pause() {
     if (!this.isPlaying || this.isPaused) return;
     this.isPaused = true;
-    this.elapsedMs += Math.max(0, performance.now() - this.lastTickAt);
+    this.elapsedMs += Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
     this._clearFallbackTimer();
     if (this.audioEl && this.usingRealAudio) {
       try {
@@ -766,7 +813,7 @@ export class StoryAudioEngine {
     }
     const currentElapsed = this.isPaused
       ? this.elapsedMs
-      : this.elapsedMs + Math.max(0, performance.now() - this.lastTickAt);
+      : this.elapsedMs + Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
     return Math.min(1, Math.max(0, currentElapsed / Math.max(1, this.shotDurationMs)));
   }
 

@@ -1440,6 +1440,7 @@ export class DiagramEngine {
     this.selectedId = '';
     this.mounted = false;
     this.isPaused = false;
+    this.playbackSpeed = 1;
     this.onSelectElement = null;
     this.onTapBackground = null;
     this.onSwipeScene = null;
@@ -1514,6 +1515,14 @@ export class DiagramEngine {
       this.container.insertBefore(svg, this.detailPill);
     }
     this.svg = svg;
+    this.svg.style.setProperty('--swipe-speed', String(this.playbackSpeed || 1));
+  }
+
+  setPlaybackSpeed(speed) {
+    this.playbackSpeed = Math.min(5, Math.max(0.25, Number(speed) || 1));
+    if (this.svg) {
+      this.svg.style.setProperty('--swipe-speed', String(this.playbackSpeed));
+    }
   }
 
   prepareVoiceTimeline(wordTimeline = [], scene = null) {
@@ -1577,7 +1586,7 @@ export class DiagramEngine {
         step.revealed = true;
         step.node.classList.add('is-revealed');
         if (step.numEl && step.numTarget) {
-          animateNumberText(step.numEl, step.numTarget, 680);
+          animateNumberText(step.numEl, step.numTarget, Math.max(110, Math.round(680 / Math.max(0.25, this.playbackSpeed || 1))));
         }
       } else if (!shouldShow && step.revealed) {
         step.revealed = false;

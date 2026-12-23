@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=8.0';
+} from './utils.js?v=8.1';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=8.0';
-import { VoiceEngine } from './voice.js?v=8.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=8.0';
+} from './algorithm.js?v=8.1';
+import { VoiceEngine } from './voice.js?v=8.1';
+import { CardVideoPlayer } from './videoPlayer.js?v=8.1';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=8.0';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.0';
-import { createAuthService } from './services/authService.js?v=8.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.0';
-import { createFlashcardStore } from './study/flashcardStore.js?v=8.0';
-import { buildStudySurface } from './study/studyView.js?v=8.0';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.0';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.0';
-import { ChatService } from './chat/chatService.js?v=8.0';
-import { ChatView } from './chat/chatView.js?v=8.0';
+} from './interactiveMedia.js?v=8.1';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.1';
+import { createAuthService } from './services/authService.js?v=8.1';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.1';
+import { createFlashcardStore } from './study/flashcardStore.js?v=8.1';
+import { buildStudySurface } from './study/studyView.js?v=8.1';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.1';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.1';
+import { ChatService } from './chat/chatService.js?v=8.1';
+import { ChatView } from './chat/chatView.js?v=8.1';
 
 let chatService = null;
 let chatView = null;
@@ -527,6 +527,8 @@ function switchView(nextView, { focusSearch = false } = {}) {
     renderSavedView();
   } else if (nextView === 'account') {
     renderVoicePreferencesUI();
+    renderSpeedPreferencesUI();
+    preloadVoicePreviewAudio();
     renderAccountView();
     refreshRobotStatus();
   }
@@ -615,6 +617,11 @@ function buildSwipeCard(item, index) {
   const pausedBadge = document.createElement('div');
   pausedBadge.className = 'card-paused-badge';
   pausedBadge.textContent = 'En pausa';
+
+  const speedHoldBadge = document.createElement('div');
+  speedHoldBadge.className = 'speed-hold-badge';
+  speedHoldBadge.hidden = true;
+  speedHoldBadge.textContent = '2× ▶▶';
 
   const playOverlay = document.createElement('button');
   playOverlay.type = 'button';
@@ -862,7 +869,7 @@ function buildSwipeCard(item, index) {
   if (diagramStage) article.append(diagramStage);
   if (edgePrev && edgeNext) article.append(edgePrev, edgeNext);
   if (actedSoundPill) article.append(actedSoundPill);
-  article.append(pausedBadge, playOverlay, tapFeedback, content, rail, progressBar);
+  article.append(pausedBadge, speedHoldBadge, playOverlay, tapFeedback, content, rail, progressBar);
   if (actedProgressBar) article.append(actedProgressBar);
 
   if (isTextMode) {
@@ -1567,7 +1574,88 @@ function bindFeedInteractions() {
 
   dom.feedViewport.addEventListener('scroll', handleScrollNearEnd, { passive: true });
 
+  // Hold-to-2× speed gesture (280 ms press on video stage; cancelled on swipe or interactive buttons)
+  let holdTimerId = null;
+  let holdStartX = 0;
+  let holdStartY = 0;
+  let holdActive = false;
+  let hold2xSuppressClick = false;
+
+  const clearHoldTimer = () => {
+    if (holdTimerId) {
+      clearTimeout(holdTimerId);
+      holdTimerId = null;
+    }
+  };
+  const endHoldSpeed = () => {
+    clearHoldTimer();
+    if (holdActive) {
+      holdActive = false;
+      videoPlayer.setHoldSpeedActive(false);
+      hold2xSuppressClick = true;
+      setTimeout(() => {
+        hold2xSuppressClick = false;
+      }, 220);
+    }
+  };
+
+  dom.feedViewport.addEventListener(
+    'pointerdown',
+    (ev) => {
+      if (ev.button > 0) return;
+      const cardEl = ev.target.closest('.swipe-card');
+      if (!cardEl || cardEl.dataset.endCard === 'true') return;
+      if (cardEl.classList.contains('is-text-mode') || cardEl.classList.contains('is-paused')) return;
+      if (
+        ev.target.closest('button') ||
+        ev.target.closest('a') ||
+        ev.target.closest('.card-action-rail') ||
+        ev.target.closest('.acted-progress-bar') ||
+        ev.target.closest('.diag-interactive') ||
+        ev.target.closest('.diag-detail-pill') ||
+        ev.target.closest('.study-surface') ||
+        ev.target.closest('.card-meta')
+      ) {
+        return;
+      }
+      holdStartX = ev.clientX;
+      holdStartY = ev.clientY;
+      clearHoldTimer();
+      holdTimerId = setTimeout(() => {
+        holdTimerId = null;
+        if (videoPlayer.activeCard === cardEl && !videoPlayer.isPaused && !cardEl.classList.contains('is-text-mode')) {
+          holdActive = true;
+          videoPlayer.setHoldSpeedActive(true);
+        }
+      }, 280);
+    },
+    { passive: true }
+  );
+
+  dom.feedViewport.addEventListener(
+    'pointermove',
+    (ev) => {
+      if (!holdTimerId && !holdActive) return;
+      const dx = ev.clientX - holdStartX;
+      const dy = ev.clientY - holdStartY;
+      if (Math.hypot(dx, dy) > 10) {
+        if (holdTimerId) clearHoldTimer();
+        if (holdActive && Math.hypot(dx, dy) > 28) endHoldSpeed();
+      }
+    },
+    { passive: true }
+  );
+
+  dom.feedViewport.addEventListener('pointerup', endHoldSpeed, { passive: true });
+  dom.feedViewport.addEventListener('pointercancel', endHoldSpeed, { passive: true });
+  window.addEventListener('blur', endHoldSpeed);
+
   dom.feedViewport.addEventListener('click', (event) => {
+    if (hold2xSuppressClick) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const endActionBtn = event.target.closest('[data-end-action]');
     if (endActionBtn) {
       event.stopPropagation();
@@ -3045,8 +3133,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v19') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v19');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v20') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v20');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3196,6 +3284,7 @@ async function init() {
   state.interactions = storage.loadLocalInteractions();
   state.consumptionMode = state.preferences.consumption_mode === 'text' ? 'text' : 'video';
   state.explanationLevel = state.preferences.explanation_level || 'normal';
+  videoPlayer.setBaseSpeed(state.preferences.playback_speed || 1);
   syncModeAndLevelUI();
 
   bindGlobalControls();
@@ -3203,6 +3292,7 @@ async function init() {
   bindSearchControls();
   bindAlgorithmForms();
   bindVoicePreferencesControls();
+  bindSpeedPreferencesControls();
   bindShareSheetControls();
   registerServiceWorker();
 
@@ -3232,6 +3322,7 @@ async function init() {
   renderSavedView();
   renderReviewView();
   renderVoicePreferencesUI();
+  renderSpeedPreferencesUI();
   renderAccountView();
   updateVoiceUI();
 
@@ -3338,11 +3429,10 @@ function preloadAdjacentCardPreviews(activeIdx) {
       stage.hidden = false;
       renderPreviewDiagram(neighborItem.explainer.scenes[0], stage);
     }
-    // Warm up next 2 cards' first audio clip so rapid swiping feels instant
-    if (neighborIdx > activeIdx && neighborItem.explainer.scenes[0]?.id && videoPlayer?.diagramPlayer?.audio) {
-      videoPlayer.diagramPlayer.audio.preloadShot(
+    // Warm up next 2 cards' single continuous `full` audio so rapid swiping feels instant
+    if (neighborIdx > activeIdx && neighborItem.explainer.scenes.length >= 3 && videoPlayer?.diagramPlayer?.audio) {
+      videoPlayer.diagramPlayer.audio.preloadArticleFull(
         neighborItem.id,
-        neighborItem.explainer.scenes[0].id,
         getActiveVoiceOverride() || neighborItem.voice_name || ''
       );
     }
@@ -3962,6 +4052,129 @@ function getActiveVoiceOverride() {
   return pref === 'varied' ? '' : pref;
 }
 
+const voicePreviewState = {
+  audioEl: null,
+  playingVoiceId: '',
+  phraseCursor: {},
+  preloaded: false
+};
+
+function stopVoicePreview() {
+  if (voicePreviewState.audioEl) {
+    try {
+      voicePreviewState.audioEl.pause();
+      voicePreviewState.audioEl.currentTime = 0;
+    } catch {
+      // ignore
+    }
+  }
+  voicePreviewState.playingVoiceId = '';
+  document.querySelectorAll('.voice-chip__play.is-playing').forEach((btn) => {
+    btn.classList.remove('is-playing');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>';
+  });
+}
+
+function preloadVoicePreviewAudio() {
+  if (voicePreviewState.preloaded || typeof fetch !== 'function') return;
+  voicePreviewState.preloaded = true;
+  VOICE_CATALOG.forEach((v) => {
+    fetch(`/api/audio/preview/${encodeURIComponent(v.id)}?phrase=0`, { method: 'GET', cache: 'default' }).catch(() => {});
+  });
+}
+
+async function playVoicePreview(voiceId, btnEl) {
+  if (!voiceId) return;
+  if (voicePreviewState.playingVoiceId === voiceId) {
+    stopVoicePreview();
+    return;
+  }
+  stopVoicePreview();
+  if (videoPlayer?.activeCard && !videoPlayer.isPaused) {
+    videoPlayer.pause();
+  }
+  const nextIdx = ((voicePreviewState.phraseCursor[voiceId] ?? -1) + 1) % 3;
+  voicePreviewState.phraseCursor[voiceId] = nextIdx;
+
+  if (!voicePreviewState.audioEl) {
+    const a = document.createElement('audio');
+    a.playsInline = true;
+    a.setAttribute('playsinline', '');
+    a.setAttribute('webkit-playsinline', '');
+    a.preload = 'auto';
+    a.addEventListener('ended', () => stopVoicePreview());
+    a.addEventListener('error', () => {
+      stopVoicePreview();
+      showToast('Vista previa temporalmente no disponible');
+    });
+    voicePreviewState.audioEl = a;
+  }
+
+  voicePreviewState.playingVoiceId = voiceId;
+  if (btnEl) {
+    btnEl.classList.add('is-playing');
+    btnEl.setAttribute('aria-pressed', 'true');
+    btnEl.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  }
+  const previewUrl = `/api/audio/preview/${encodeURIComponent(voiceId)}?phrase=${nextIdx}`;
+  voicePreviewState.audioEl.src = previewUrl;
+  try {
+    await voicePreviewState.audioEl.play();
+    showToast(`Escuchando a ${voiceId} (saludo ${nextIdx + 1}/3)`);
+  } catch {
+    stopVoicePreview();
+    showToast('Vista previa temporalmente no disponible');
+  }
+}
+
+function formatSpeedLabel(speed) {
+  const n = Number(speed) || 1;
+  return `${String(n % 1 === 0 ? n.toFixed(0) : n.toFixed(2).replace(/0$/, '')).replace('.', ',')}×`;
+}
+
+function renderSpeedPreferencesUI() {
+  const speed = Math.min(5, Math.max(0.25, Number(state.preferences?.playback_speed) || 1));
+  const valueEl = document.getElementById('settings-speed-value');
+  const rangeEl = document.getElementById('settings-speed-range');
+  if (valueEl) valueEl.textContent = formatSpeedLabel(speed);
+  if (rangeEl) rangeEl.value = String(speed);
+  document.querySelectorAll('#settings-speed-presets [data-speed-preset]').forEach((btn) => {
+    const presetVal = Number(btn.dataset.speedPreset);
+    const active = Math.abs(presetVal - speed) < 0.01;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function bindSpeedPreferencesControls() {
+  const rangeEl = document.getElementById('settings-speed-range');
+  const presetsWrap = document.getElementById('settings-speed-presets');
+
+  const applySpeed = async (rawVal, { toast = false } = {}) => {
+    const speed = Math.min(5, Math.max(0.25, Math.round((Number(rawVal) || 1) * 4) / 4));
+    state.preferences = { ...state.preferences, playback_speed: speed };
+    videoPlayer.setBaseSpeed(speed);
+    renderSpeedPreferencesUI();
+    await storage.savePreferences(state.preferences);
+    if (toast) showToast(`Velocidad de vídeo: ${formatSpeedLabel(speed)}`);
+  };
+
+  rangeEl?.addEventListener('input', () => {
+    const speed = Math.min(5, Math.max(0.25, Math.round((Number(rangeEl.value) || 1) * 4) / 4));
+    const valueEl = document.getElementById('settings-speed-value');
+    if (valueEl) valueEl.textContent = formatSpeedLabel(speed);
+    videoPlayer.setBaseSpeed(speed);
+  });
+  rangeEl?.addEventListener('change', () => applySpeed(rangeEl.value, { toast: true }));
+
+  presetsWrap?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-speed-preset]');
+    if (!btn) return;
+    applySpeed(btn.dataset.speedPreset, { toast: true });
+  });
+}
+
 function renderVoicePreferencesUI() {
   const pref = state.preferences?.voice_preference || 'varied';
   const isVaried = pref === 'varied';
@@ -3981,9 +4194,12 @@ function renderVoicePreferencesUI() {
 
   chipsWrap.replaceChildren();
   VOICE_CATALOG.forEach((voice) => {
+    const row = document.createElement('div');
+    const selected = !isVaried && pref === voice.id;
+    row.className = `voice-chip-row${selected ? ' is-selected' : ''}`;
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    const selected = !isVaried && pref === voice.id;
     btn.className = `voice-chip${selected ? ' is-selected' : ''}`;
     btn.dataset.voiceId = voice.id;
     btn.setAttribute('aria-pressed', String(selected));
@@ -3992,7 +4208,20 @@ function renderVoicePreferencesUI() {
     const meta = document.createElement('span');
     meta.textContent = `${voice.gender === 'F' ? 'Femenina' : 'Masculina'} · ${voice.tone || ''}`;
     btn.append(title, meta);
-    chipsWrap.appendChild(btn);
+
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = `voice-chip__play${voicePreviewState.playingVoiceId === voice.id ? ' is-playing' : ''}`;
+    playBtn.dataset.voicePreviewId = voice.id;
+    playBtn.setAttribute('aria-label', `Escuchar saludo de ${voice.id}`);
+    playBtn.setAttribute('aria-pressed', String(voicePreviewState.playingVoiceId === voice.id));
+    playBtn.innerHTML =
+      voicePreviewState.playingVoiceId === voice.id
+        ? '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>';
+
+    row.append(btn, playBtn);
+    chipsWrap.appendChild(row);
   });
 }
 
@@ -4019,6 +4248,12 @@ function bindVoicePreferencesControls() {
     saveVoicePref(fallbackId, `Voz fija: ${fallbackId}`);
   });
   chipsWrap?.addEventListener('click', (e) => {
+    const previewBtn = e.target.closest('[data-voice-preview-id]');
+    if (previewBtn) {
+      e.stopPropagation();
+      playVoicePreview(previewBtn.dataset.voicePreviewId, previewBtn);
+      return;
+    }
     const chip = e.target.closest('[data-voice-id]');
     if (!chip) return;
     const vid = chip.dataset.voiceId;

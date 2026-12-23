@@ -6,8 +6,8 @@
      has not yet generated its `explainer` (NEVER loads 3D characters).
    ========================================================================== */
 
-import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=8.0';
-import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=8.0';
+import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=8.1';
+import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=8.1';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')
@@ -53,6 +53,7 @@ export class CardVideoPlayer {
     this.isFinished = false;
     this.isStoryMode = false;
     this.isActedMode = false;
+    this.baseSpeed = 1;
 
     this._timerId = null;
     this._safetyTimerId = null;
@@ -156,6 +157,15 @@ export class CardVideoPlayer {
     return this.currentStep || 0;
   }
 
+  setBaseSpeed(speed) {
+    this.baseSpeed = Math.min(5, Math.max(0.25, Number(speed) || 1));
+    this.diagramPlayer.setBaseSpeed(this.baseSpeed);
+  }
+
+  setHoldSpeedActive(active) {
+    this.diagramPlayer.setHoldSpeedActive(Boolean(active));
+  }
+
   shouldIgnoreCardClick() {
     return this.isStoryMode && this.diagramPlayer.shouldIgnoreCardClick();
   }
@@ -167,6 +177,7 @@ export class CardVideoPlayer {
     this.diagramPlayer.unmount();
     this.isStoryMode = false;
     this.isActedMode = false;
+    this.diagramPlayer.setHoldSpeedActive(false);
 
     if (this.activeCard) {
       this.activeCard.classList.remove('is-active-card', 'is-paused');
@@ -223,6 +234,7 @@ export class CardVideoPlayer {
     // Primary Video Mode: 2D Animated Editorial Diagrams + Natural WAV/MP3 Voice (ZERO speechSynthesis!)
     if (item.explainer && Array.isArray(item.explainer.scenes) && item.explainer.scenes.length >= 3) {
       this.voice.stop();
+      this.diagramPlayer.setBaseSpeed(this.baseSpeed || 1);
       const mounted2D = this.diagramPlayer.mount(cardEl, item, {
         startSceneIndex,
         nextItem,

@@ -5734,3 +5734,160 @@ input[type="search"]::-webkit-search-decoration {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   Swipe v8.1 — Voice Previews in Settings, Playback Speed & Hold-for-2× Badge
+   ========================================================================== */
+.voice-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.voice-chip-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.voice-chip-row.is-selected {
+  border-color: #ef5a6f;
+  background: rgba(239, 90, 111, 0.08);
+}
+.voice-chip-row .voice-chip {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  text-align: left;
+  padding: 10px 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+.voice-chip__play {
+  appearance: none;
+  border: 0;
+  border-left: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-primary);
+  width: 42px;
+  min-width: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.voice-chip__play:active {
+  background: rgba(239, 90, 111, 0.14);
+}
+.voice-chip__play.is-playing {
+  background: var(--brand-gradient);
+  color: #ffffff;
+  border-left-color: transparent;
+}
+
+.speed-value-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(239, 90, 111, 0.12);
+  color: #ef5a6f;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.speed-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.speed-bound {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.speed-range {
+  flex: 1;
+  accent-color: #ef5a6f;
+  height: 28px;
+  cursor: pointer;
+}
+.speed-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.speed-preset-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.speed-preset-btn.is-active {
+  background: var(--brand-gradient);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.speed-hold-badge {
+  position: absolute;
+  top: calc(var(--safe-top) + 60px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 34;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(18, 18, 19, 0.88);
+  color: #ffffff;
+  border: 1px solid rgba(239, 90, 111, 0.65);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+.speed-hold-badge[hidden] {
+  display: none !important;
+}
+
+.diagram-2d-stage {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.diag-voice-step {
+  transition:
+    opacity calc(380ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1),
+    transform calc(420ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+.diag-voice-step .diag-scale-fill {
+  transition: transform calc(620ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(80ms / var(--swipe-speed, 1));
+}
+.diag-voice-step .diag-ring-animate {
+  transition: stroke-dashoffset calc(820ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(60ms / var(--swipe-speed, 1));
+}
+.diag-voice-step .diag-bar-grow {
+  transition: transform calc(520ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(120ms / var(--swipe-speed, 1));
+}

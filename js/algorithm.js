@@ -10,7 +10,7 @@ import {
   extractDatePart,
   normalizeCategorySlug,
   normalizeText
-} from './utils.js?v=8.0';
+} from './utils.js?v=8.1';
 
 export const DEFAULT_WEIGHTS = Object.fromEntries(
   CATEGORIES.map((c) => [c.slug, c.defaultWeight])
@@ -24,6 +24,7 @@ export const DEFAULT_PREFERENCES = {
   consumption_mode: 'video', // 'video' | 'text'
   explanation_level: 'normal', // 'simple' | 'normal' | 'tecnico'
   voice_preference: 'varied', // 'varied' | 'Kore' | 'Puck' | 'Aoede' | 'Charon' | 'Sulafat' | 'Fenrir'
+  playback_speed: 1, // 0.25 .. 5.0
   onboarding_completed: false
 };
 
@@ -132,6 +133,7 @@ export function createDefaultPreferences() {
     consumption_mode: 'video',
     explanation_level: 'normal',
     voice_preference: 'varied',
+    playback_speed: 1,
     onboarding_completed: false
   };
 }
@@ -182,6 +184,10 @@ export function migratePreferences(raw) {
   const validVoices = new Set(['varied', 'Kore', 'Puck', 'Aoede', 'Charon', 'Sulafat', 'Fenrir']);
   const rawVoicePref = String(raw?.voice_preference || 'varied').trim();
   const voicePreference = validVoices.has(rawVoicePref) ? rawVoicePref : 'varied';
+  const rawSpeed = Number(raw?.playback_speed);
+  const playbackSpeed = Number.isFinite(rawSpeed)
+    ? Math.min(5, Math.max(0.25, Math.round(rawSpeed * 4) / 4))
+    : 1;
 
   return {
     weights: baseWeights,
@@ -191,6 +197,7 @@ export function migratePreferences(raw) {
     consumption_mode: consumptionMode,
     explanation_level: explanationLevel,
     voice_preference: voicePreference,
+    playback_speed: playbackSpeed,
     onboarding_completed: onboardingCompleted
   };
 }

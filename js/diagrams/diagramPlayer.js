@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=8.0';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=8.0';
+import { DiagramEngine } from './diagramEngine.js?v=8.1';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=8.1';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -87,6 +87,9 @@ export class DiagramVideoPlayer {
     this.keywordTriggered = false;
     this.rafId = null;
     this.isScrubbing = false;
+    this.baseSpeed = 1;
+    this.holdSpeedActive = false;
+    this.sceneEndFractions = [];
     this._scrubBarEl = null;
     this._scrubHandlers = null;
     this._tick = this._loop.bind(this);
@@ -112,12 +115,52 @@ export class DiagramVideoPlayer {
     return this.currentSceneIndex;
   }
 
+  getEffectiveSpeed() {
+    if (this.holdSpeedActive) {
+      return this.baseSpeed >= 2 ? Math.min(5, Math.round(this.baseSpeed * 2 * 4) / 4) : 2;
+    }
+    return Math.min(5, Math.max(0.25, Number(this.baseSpeed) || 1));
+  }
+
+  _formatSpeedBadge(speed) {
+    const num = Number(speed) || 1;
+    return `${String(num % 1 === 0 ? num.toFixed(0) : num.toFixed(2).replace(/0$/, '')).replace('.', ',')}×`;
+  }
+
+  _applyEffectiveSpeed() {
+    const eff = this.getEffectiveSpeed();
+    this.audio.setPlaybackSpeed(eff);
+    this.engine.setPlaybackSpeed(eff);
+    if (this.activeCard) {
+      const badge = this.activeCard.querySelector('.speed-hold-badge');
+      if (badge) {
+        if (this.holdSpeedActive) {
+          badge.textContent = `${this._formatSpeedBadge(eff)} ▶▶`;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      }
+    }
+  }
+
+  setBaseSpeed(speed) {
+    this.baseSpeed = Math.min(5, Math.max(0.25, Number(speed) || 1));
+    this._applyEffectiveSpeed();
+  }
+
+  setHoldSpeedActive(active) {
+    const next = Boolean(active);
+    if (next === this.holdSpeedActive) return;
+    this.holdSpeedActive = next;
+    this._applyEffectiveSpeed();
+  }
+
   preloadNextArticle(nextItem, voiceOverride = '') {
     const scenes = nextItem?.explainer?.scenes;
     if (!nextItem?.id || !Array.isArray(scenes) || !scenes.length) return;
     const v = voiceOverride || nextItem.voice_name || '';
-    if (scenes[0]?.id) this.audio.preloadShot(nextItem.id, scenes[0].id, v);
-    if (scenes[1]?.id) this.audio.preloadShot(nextItem.id, scenes[1].id, v);
+    this.audio.preloadArticleFull(nextItem.id, v);
   }
 
   startFromUserTap() {
@@ -152,14 +195,28 @@ export class DiagramVideoPlayer {
     this.activeItem = item;
     this.activeVoiceName = voiceOverride || item.voice_name || '';
     this.scenes = explainer.scenes;
-    this.sceneDurations = this.scenes.map((s) => Math.max(2.0, Number(s.duration) || 3.2));
-    this.totalDurationSec = this.sceneDurations.reduce((a, b) => a + b, 0) || 1;
+    // Compute scene boundaries proportionally by actual speech text weight (words + punctuation pauses)
+    // so all 2D scenes and word highlights track the ONE continuous Gemini audio track accurately!
+    const sceneWeights = this.scenes.map((s) => {
+      const text = String(s.voice_text || s.subtitle || '').trim();
+      const words = text.split(/\s+/).filter(Boolean);
+      const wSum = words.reduce((sum, w) => {
+        const len = w.replace(/[^a-záéíóúüñ0-9]/gi, '').length;
+        return sum + Math.max(2.0, len * 0.65 + 1.3) + (/[.,;:?!…]$/.test(w) ? 2.1 : 0);
+      }, 0);
+      return Math.max(12, wSum);
+    });
+    const totalW = sceneWeights.reduce((a, b) => a + b, 0) || 1;
+    this.sceneDurations = this.scenes.map((s) => Math.max(2.4, Number(s.duration) || 3.6));
+    this.totalDurationSec = this.sceneDurations.reduce((a, b) => a + b, 0) || 14;
 
     let acc = 0;
-    this.sceneStartFractions = this.sceneDurations.map((d) => {
-      const f = acc / this.totalDurationSec;
-      acc += d;
-      return f;
+    this.sceneStartFractions = [];
+    this.sceneEndFractions = [];
+    sceneWeights.forEach((w) => {
+      this.sceneStartFractions.push(acc / totalW);
+      acc += w;
+      this.sceneEndFractions.push(acc / totalW);
     });
 
     stage.hidden = false;
@@ -188,6 +245,7 @@ export class DiagramVideoPlayer {
       if (lbl) lbl.textContent = 'Tocar para reproducir';
     }
     this._bindScrubBar(cardEl);
+    this._applyEffectiveSpeed();
     this._updateAudioHintUI(this.audio.getStatus());
     if (!awaitingTap) {
       this.audio.startBgBed();
@@ -196,13 +254,21 @@ export class DiagramVideoPlayer {
     if (nextItem) {
       this.preloadNextArticle(nextItem, voiceOverride);
     }
-    // Preload ALL scenes of the active article so mid-video cuts are instant
-    this.scenes.slice(1).forEach((sc) => {
-      if (sc?.id) this.audio.preloadShot(item.id, sc.id, this.activeVoiceName);
-    });
 
     const boundedStart = Math.max(0, Math.min(this.scenes.length - 1, Number(startSceneIndex) || 0));
-    this.goToScene(boundedStart, { skipSfx: awaitingTap, respectColdStart: true });
+    const startTotalFrac = this.sceneStartFractions[boundedStart] || 0;
+    this._showSceneVisual(boundedStart, { stayPaused: awaitingTap, startLocalFrac: awaitingTap ? 0.55 : 0 });
+    this.audio.playFullArticle({
+      articleId: this.activeItem?.id,
+      totalDurationSec: this.totalDurationSec,
+      startFrac: startTotalFrac,
+      voiceName: this.activeVoiceName,
+      onEnded: () => {
+        if (!this.isActive || this.isPaused || this.isScrubbing) return;
+        this._setProgress(1);
+        this.goToScene(0, { skipSfx: true });
+      }
+    });
     this.rafId = requestAnimationFrame(this._tick);
     return true;
   }
@@ -255,9 +321,24 @@ export class DiagramVideoPlayer {
       if (f >= this.sceneStartFractions[i]) targetIdx = i;
     }
     const start = this.sceneStartFractions[targetIdx] || 0;
-    const weight = (this.sceneDurations[targetIdx] || 3) / Math.max(0.1, this.totalDurationSec);
-    const localFrac = Math.min(0.98, Math.max(0, (f - start) / Math.max(0.001, weight)));
+    const end = this.sceneEndFractions[targetIdx] || 1;
+    const weight = Math.max(0.001, end - start);
+    const localFrac = Math.min(0.995, Math.max(0, (f - start) / weight));
     return { sceneIndex: targetIdx, localFrac };
+  }
+
+  _showSceneVisual(sceneIndex, { stayPaused = false, startLocalFrac = 0 } = {}) {
+    const bounded = Math.max(0, Math.min(this.scenes.length - 1, sceneIndex));
+    this.currentSceneIndex = bounded;
+    this.keywordTriggered = false;
+    const scene = this.scenes[bounded];
+    if (!scene) return;
+    this.engine.setPaused(stayPaused);
+    this.engine.renderScene(scene, bounded);
+    this._renderSubtitle(scene);
+    this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
+    this.engine.syncToProgress(stayPaused ? 0.55 : Math.max(0.05, startLocalFrac));
+    this.onSceneChange(bounded, scene);
   }
 
   _bindScrubBar(cardEl) {
@@ -355,52 +436,47 @@ export class DiagramVideoPlayer {
   goToScene(sceneIndex, { startFrac = 0, skipSfx = false, respectColdStart = false } = {}) {
     if (!this.isActive || !this.scenes.length) return;
     const bounded = Math.max(0, Math.min(this.scenes.length - 1, sceneIndex));
-    this.currentSceneIndex = bounded;
     const stayPaused = respectColdStart && !this.audio.hasUserStarted;
     if (!stayPaused && !this.audio.hasUserStarted) {
       this.audio.confirmUserStart();
     }
     this.isPaused = stayPaused;
-    this.keywordTriggered = false;
 
     if (!stayPaused) {
       this.activeCard?.classList.remove('is-paused', 'is-awaiting-play');
       this.activeCard?.removeAttribute('data-paused');
     }
 
-    const scene = this.scenes[bounded];
-    const nextScene = this.scenes[bounded + 1] || null;
+    const startTotal = this.sceneStartFractions[bounded] || 0;
+    const endTotal = this.sceneEndFractions[bounded] || 1;
+    const targetTotalFrac = Math.min(0.99, Math.max(0, startTotal + Math.min(0.98, Math.max(0, startFrac)) * (endTotal - startTotal)));
 
-    this.engine.setPaused(stayPaused);
-    this.engine.renderScene(scene, bounded);
-    this._renderSubtitle(scene);
-    this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
-    // On cold-start pause, reveal frame 0 content cleanly so the stage is immediately informative!
-    this.engine.syncToProgress(stayPaused ? 0.55 : Math.max(0.08, startFrac));
+    this._showSceneVisual(bounded, { stayPaused, startLocalFrac: startFrac });
+    this._setProgress(targetTotalFrac);
 
     if (!stayPaused && bounded > 0 && !skipSfx) {
       this.audio.playSfx('whoosh');
     }
     this.audio.setBgDucked(true);
-    this.onSceneChange(bounded, scene);
 
-    this.audio.playShot({
-      articleId: this.activeItem?.id,
-      shotId: scene.id,
-      nextShotId: nextScene?.id || null,
-      durationSec: scene.duration,
-      startFrac,
-      voiceName: this.activeVoiceName,
-      onEnded: () => {
-        if (!this.isActive || this.isPaused || this.isScrubbing) return;
-        if (this.currentSceneIndex < this.scenes.length - 1) {
-          this.goToScene(this.currentSceneIndex + 1);
-        } else {
-          this._setProgress(1);
-          this.goToScene(0);
-        }
+    if (this.audio.isPlaying && this.audio.currentShotId === 'full') {
+      this.audio.seekToFraction(targetTotalFrac);
+      if (!stayPaused && this.audio.isPaused) {
+        this.audio.resume();
       }
-    });
+    } else {
+      this.audio.playFullArticle({
+        articleId: this.activeItem?.id,
+        totalDurationSec: this.totalDurationSec,
+        startFrac: targetTotalFrac,
+        voiceName: this.activeVoiceName,
+        onEnded: () => {
+          if (!this.isActive || this.isPaused || this.isScrubbing) return;
+          this._setProgress(1);
+          this.goToScene(0, { skipSfx: true });
+        }
+      });
+    }
   }
 
   nextScene() {
@@ -454,15 +530,20 @@ export class DiagramVideoPlayer {
       this.rafId = requestAnimationFrame(this._tick);
       return;
     }
-    const prog = this.audio.getProgress();
-    const baseFrac = this.sceneStartFractions[this.currentSceneIndex] || 0;
-    const weightFrac = (this.sceneDurations[this.currentSceneIndex] || 3) / this.totalDurationSec;
-    this._setProgress(baseFrac + prog * weightFrac);
-    this.engine.syncToProgress(prog);
+    const totalProg = this.audio.getProgress();
+    const { sceneIndex, localFrac } = this._mapFractionToScene(totalProg);
+
+    if (sceneIndex !== this.currentSceneIndex && !this.isPaused) {
+      this._showSceneVisual(sceneIndex, { stayPaused: false, startLocalFrac: localFrac });
+      if (sceneIndex > 0) this.audio.playSfx('whoosh');
+    }
+
+    this._setProgress(totalProg);
+    this.engine.syncToProgress(localFrac);
 
     if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
       const prevIdx = this.lastActiveWordIdx;
-      const activeIdx = this._highlightWordAtProgress(prog);
+      const activeIdx = this._highlightWordAtProgress(localFrac);
       if (activeIdx !== prevIdx && activeIdx >= 0) {
         const scene = this.scenes[this.currentSceneIndex];
         if (scene && !this.keywordTriggered && scene.trigger_word) {
@@ -477,7 +558,7 @@ export class DiagramVideoPlayer {
       }
 
       const curScene = this.scenes[this.currentSceneIndex];
-      if (curScene && !this.keywordTriggered && prog >= 0.56) {
+      if (curScene && !this.keywordTriggered && localFrac >= 0.56) {
         this.keywordTriggered = true;
         this.engine.triggerKeywordPulse(curScene.focus_id);
       }
@@ -512,6 +593,11 @@ export class DiagramVideoPlayer {
 
   unmount() {
     this._unbindScrubBar();
+    this.holdSpeedActive = false;
+    if (this.activeCard) {
+      const badge = this.activeCard.querySelector('.speed-hold-badge');
+      if (badge) badge.hidden = true;
+    }
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
