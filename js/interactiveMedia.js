@@ -7,7 +7,7 @@
    - Compact Mini-Quiz (`quiz`) / Hidden Fact (`fact`) Reveal Pill
    ========================================================================== */
 
-import { clamp, prefersReducedMotion, safeImageUrl, safeUrl } from './utils.js?v=7.6';
+import { clamp, prefersReducedMotion, safeImageUrl, safeUrl } from './utils.js?v=7.7';
 
 const MEDIA_ICONS = {
   compareArrows:

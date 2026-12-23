@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=7.6';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=7.6';
+import { DiagramEngine } from './diagramEngine.js?v=7.7';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=7.7';
 
 function normalizeWord(word) {
   return String(word || '')
