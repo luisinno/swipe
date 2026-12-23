@@ -5303,3 +5303,11 @@ a {
 .share-sheet__auth { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--text-secondary); }
 .share-sheet__auth p, .share-sheet__loading { margin: 0; font-size: 13px; color: var(--text-muted); }
 .share-sheet__fallbacks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
+
+/* Hide native browser search clear button to avoid duplicate × with custom button */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}

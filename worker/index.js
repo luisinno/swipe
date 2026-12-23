@@ -1839,7 +1839,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           subtitle: "75 millones de dólares en una sola noche de jueves. Avengers Doomsday acaba de romper el récord histórico en Estados Unidos.",
           trigger_word: "75",
           focus_id: "d1",
-          callout: "Mayor preestreno de jueves jamás registrado",
+          callout: "Récord de preestreno en EE. UU.",
           elements: [
             {
               id: "d1",

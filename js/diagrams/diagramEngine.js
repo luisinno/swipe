@@ -28,17 +28,23 @@ function wrapLines(text, maxChars = 16, maxLines = 2) {
   if (!words.length) return [''];
   const lines = [];
   let cur = '';
-  for (const w of words) {
+  let truncated = false;
+  for (let i = 0; i < words.length; i += 1) {
+    const w = words[i];
     const cand = cur ? `${cur} ${w}` : w;
     if (cand.length <= maxChars) {
       cur = cand;
-    } else {
+    } else if (lines.length < maxLines - 1) {
       if (cur) lines.push(cur);
       cur = w.length > maxChars ? `${w.slice(0, maxChars - 1)}…` : w;
-      if (lines.length >= maxLines - 1) break;
+    } else {
+      truncated = true;
+      break;
     }
   }
-  if (cur && lines.length < maxLines) lines.push(cur);
+  if (cur && lines.length < maxLines) {
+    lines.push(truncated ? (cur.length >= maxChars ? `${cur.slice(0, maxChars - 1)}…` : `${cur}…`) : cur);
+  }
   return lines;
 }
 
@@ -823,11 +829,14 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     const pillText = subEl ? `${subEl.value ? `${subEl.value} · ` : ''}${subEl.label}` : scene.callout;
     if (pillText) {
-      const py = cardY + cardH - (compact ? 32 : 44);
-      g.appendChild(svgEl('rect', { x: 42, y: py, width: 276, height: 30, rx: 15, class: 'diag-callout-box' }));
-      g.appendChild(
-        svgEl('text', { x: 180, y: py + 19, 'text-anchor': 'middle', class: 'diag-callout-text' }, String(pillText).slice(0, 38))
-      );
+      const py = cardY + cardH - (compact ? 36 : 52);
+      g.appendChild(svgEl('rect', { x: 28, y: py, width: 304, height: compact ? 28 : 38, rx: 14, class: 'diag-callout-box' }));
+      appendMultilineText(g, 180, py + (compact ? 18 : 22), String(pillText), {
+        maxChars: 34,
+        maxLines: 2,
+        lineHeight: 13,
+        cls: 'diag-callout-text'
+      });
     }
 
     attachInteractive(g, mainEl);

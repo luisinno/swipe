@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js';
+} from './utils.js?v=7.6';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js';
-import { VoiceEngine } from './voice.js';
-import { CardVideoPlayer } from './videoPlayer.js';
+} from './algorithm.js?v=7.6';
+import { VoiceEngine } from './voice.js?v=7.6';
+import { CardVideoPlayer } from './videoPlayer.js?v=7.6';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js';
-import { createAuthService } from './services/authService.js';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js';
-import { createFlashcardStore } from './study/flashcardStore.js';
-import { buildStudySurface } from './study/studyView.js';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js';
-import { ChatService } from './chat/chatService.js';
-import { ChatView } from './chat/chatView.js';
+} from './interactiveMedia.js?v=7.6';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=7.6';
+import { createAuthService } from './services/authService.js?v=7.6';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=7.6';
+import { createFlashcardStore } from './study/flashcardStore.js?v=7.6';
+import { buildStudySurface } from './study/studyView.js?v=7.6';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=7.6';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=7.6';
+import { ChatService } from './chat/chatService.js?v=7.6';
+import { ChatView } from './chat/chatView.js?v=7.6';
 
 let chatService = null;
 let chatView = null;
@@ -3020,8 +3020,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v14') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v14');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v15') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v15');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3835,9 +3835,9 @@ function renderVoicePreferencesUI() {
     btn.dataset.voiceId = voice.id;
     btn.setAttribute('aria-pressed', String(selected));
     const title = document.createElement('strong');
-    title.textContent = voice.label;
+    title.textContent = voice.name || voice.id;
     const meta = document.createElement('span');
-    meta.textContent = `${voice.gender} · ${voice.energy}`;
+    meta.textContent = `${voice.gender === 'F' ? 'Femenina' : 'Masculina'} · ${voice.tone || ''}`;
     btn.append(title, meta);
     chipsWrap.appendChild(btn);
   });

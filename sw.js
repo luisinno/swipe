@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v14';
-const DATA_CACHE = 'swipe-data-v14';
-const AUDIO_CACHE = 'swipe-audio-v14';
+const SHELL_CACHE = 'swipe-shell-v15';
+const DATA_CACHE = 'swipe-data-v15';
+const AUDIO_CACHE = 'swipe-audio-v15';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -16,25 +16,25 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css?v=7.5',
-  './css/styles.css?v=7.5',
-  './js/utils.js',
-  './js/algorithm.js',
-  './js/voice.js',
-  './js/diagrams/diagramSchema.js',
-  './js/diagrams/diagramEngine.js',
-  './js/diagrams/diagramPlayer.js',
-  './js/study/flashcardStore.js',
-  './js/study/studyView.js',
-  './js/chat/chatService.js',
-  './js/chat/chatView.js',
-  './js/story/audioEngine.js',
-  './js/videoPlayer.js',
-  './js/interactiveMedia.js',
-  './js/services/plans.js',
-  './js/services/authService.js',
-  './js/services/storageAdapter.js',
-  './js/app.js?v=7.5',
+  './css/tokens.css?v=7.6',
+  './css/styles.css?v=7.6',
+  './js/utils.js?v=7.6',
+  './js/algorithm.js?v=7.6',
+  './js/voice.js?v=7.6',
+  './js/diagrams/diagramSchema.js?v=7.6',
+  './js/diagrams/diagramEngine.js?v=7.6',
+  './js/diagrams/diagramPlayer.js?v=7.6',
+  './js/study/flashcardStore.js?v=7.6',
+  './js/study/studyView.js?v=7.6',
+  './js/chat/chatService.js?v=7.6',
+  './js/chat/chatView.js?v=7.6',
+  './js/story/audioEngine.js?v=7.6',
+  './js/videoPlayer.js?v=7.6',
+  './js/interactiveMedia.js?v=7.6',
+  './js/services/plans.js?v=7.6',
+  './js/services/authService.js?v=7.6',
+  './js/services/storageAdapter.js?v=7.6',
+  './js/app.js?v=7.6',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',
