@@ -719,20 +719,61 @@ export function createStorageAdapter(authService) {
     }
 
     const byId = new Map();
-    const index = await loadFeedIndex();
-    const totalBlocks = index?.blocks?.length || 0;
-    const latestDate = index?.latest_date || '';
 
-    for (let i = 0; i < totalBlocks; i += 1) {
-      const items = await loadBlockByIndex(i);
-      items.forEach((item) => {
-        if (!item?.id || byId.has(item.id)) return;
-        const itemDate = extractDatePart(item.published_at || '');
-        const isNew = Boolean(
-          item.kind !== 'evergreen' && latestDate && itemDate && itemDate >= latestDate
-        );
-        byId.set(item.id, { ...item, isNew });
-      });
+    // 1. Primary: Load all live D1 articles via paginated `/api/feed?limit=30`
+    if (workerFeedAvailable !== false) {
+      try {
+        let cursor = null;
+        let pages = 0;
+        let latestDate = '';
+        while (pages < 10) {
+          pages += 1;
+          const params = new URLSearchParams({ limit: '30' });
+          if (cursor) params.set('cursor', cursor);
+          const res = await fetch(`/api/feed?${params.toString()}`, {
+            cache: 'no-store',
+            headers: { Accept: 'application/json' }
+          });
+          const ct = res.headers.get('content-type') || '';
+          if (!res.ok || !ct.includes('application/json')) break;
+          const payload = await res.json();
+          if (!payload || !Array.isArray(payload.items)) break;
+          if (!latestDate && payload.latest_date) {
+            latestDate = extractDatePart(payload.latest_date);
+          }
+          payload.items.map(normalizeFeedItem).filter(Boolean).forEach((item) => {
+            if (!item?.id || byId.has(item.id)) return;
+            const itemDate = extractDatePart(item.published_at || '');
+            const isNew = Boolean(
+              item.kind !== 'evergreen' && latestDate && itemDate && itemDate >= latestDate
+            );
+            byId.set(item.id, { ...item, isNew });
+          });
+          if (!payload.has_more || !payload.next_cursor) break;
+          cursor = payload.next_cursor;
+        }
+      } catch {
+        // Fall through to static blocks
+      }
+    }
+
+    // 2. Fallback: Static blocks if Worker API returned nothing
+    if (byId.size === 0) {
+      const index = await loadFeedIndex();
+      const totalBlocks = index?.blocks?.length || 0;
+      const latestDate = index?.latest_date || '';
+
+      for (let i = 0; i < totalBlocks; i += 1) {
+        const items = await loadBlockByIndex(i);
+        items.forEach((item) => {
+          if (!item?.id || byId.has(item.id)) return;
+          const itemDate = extractDatePart(item.published_at || '');
+          const isNew = Boolean(
+            item.kind !== 'evergreen' && latestDate && itemDate && itemDate >= latestDate
+          );
+          byId.set(item.id, { ...item, isNew });
+        });
+      }
     }
 
     searchArchiveCache = Array.from(byId.values());

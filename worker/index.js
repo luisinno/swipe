@@ -889,7 +889,11 @@ async function handleGetFeed(request, env) {
   }
 
   const { ordered, latestDate } = rankAndFilterArticles(allItems, url.searchParams);
-  const slice = ordered.slice(offset, offset + limit);
+  const slice = ordered.slice(offset, offset + limit).map((item) => ({
+    ...item,
+    // 3D characters permanently disabled in feed responses; legacy story_data preserved in D1 without deletion
+    story: null,
+  }));
   const nextOffset = offset + slice.length;
   const hasMore = nextOffset < ordered.length;
   const nextCursor = hasMore ? encodeCursor({ offset: nextOffset, v: 1 }) : null;
@@ -3092,12 +3096,12 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const uniqueSample = (arr) => [...new Set(arr)].slice(0, 2).join("; ");
   if (diag.aiModelUsed) notes.push(`IA=${diag.aiModelUsed.split("/").pop()}`);
   if (storiesGenerated > 0 || storiesBackfilled > 0) {
-    notes.push(`3D nuevas=${storiesGenerated} convertidas=${storiesBackfilled} audios=${audioPrecached}`);
+    notes.push(`2D+Texto nuevas=${storiesGenerated} convertidas=${storiesBackfilled} audios=${audioPrecached}`);
   }
   if (fatalTracker.lastError) notes.push(`Gemini: ${fatalTracker.lastError}`);
   if (diag.aiErrors.length > 0 && addedCount === 0) notes.push(`Workers AI: ${uniqueSample(diag.aiErrors)}`);
   if (diag.storyErrors.length > 0 && storiesGenerated === 0 && storiesBackfilled === 0) {
-    notes.push(`Historias 3D: ${uniqueSample(diag.storyErrors)}`);
+    notes.push(`Modo dual: ${uniqueSample(diag.storyErrors)}`);
   }
   if (diag.parseRejects.length > 0 && addedCount === 0) notes.push(`Formato rechazado: ${uniqueSample(diag.parseRejects)}`);
   if (diag.insertErrors.length > 0) notes.push(`D1: ${uniqueSample(diag.insertErrors)}`);
@@ -3137,13 +3141,13 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     notes.push("Todas las fuentes RSS de esta tanda fallaron");
   } else if (imagesGenerated > 0 || storiesBackfilled > 0) {
     runStatus = "ok";
-    notes.push("Sin artículos nuevos en estas 5 fuentes; se convirtieron historias 3D/imágenes pendientes");
+    notes.push("Sin artículos nuevos en estas 5 fuentes; se convirtieron piezas 2D/Texto o imágenes pendientes");
   } else {
     runStatus = "no_new";
     notes.push("Sin artículos nuevos en las 5 fuentes de esta tanda (ya estaban en D1)");
   }
 
-  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length} · pendientes_3d=${storiesPending}`;
+  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length} · pendientes_dual=${storiesPending}`;
 
   await env.DB.prepare(
     `INSERT INTO pipeline_runs (
@@ -3592,8 +3596,8 @@ function applyStaticHeaders(response, pathname) {
     headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
   } else if (pathname.startsWith("/assets/")) {
     headers.set("Cache-Control", "public, max-age=31536000, immutable");
-  } else if (pathname.startsWith("/css/") || pathname.startsWith("/js/")) {
-    headers.set("Cache-Control", "public, max-age=3600, must-revalidate");
+  } else if (pathname === "/" || pathname.endsWith(".html") || pathname.startsWith("/css/") || pathname.startsWith("/js/")) {
+    headers.set("Cache-Control", "no-cache, must-revalidate");
   }
 
   return new Response(response.body, {

@@ -244,50 +244,55 @@ a {
   background: var(--reel-bg);
 }
 
-/* Overlaid Clean Top Header inside Feed (Logo + Swipe | Voice + Search) */
+/* Overlaid Clean Top Header inside Feed (Logo + Swipe | Mode Switch | Voice + Settings) */
 .feed-top-bar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  z-index: var(--z-progress);
-  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 14px) 10px
-    calc(var(--safe-left) + 16px);
+  z-index: 35;
+  padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 12px) 8px
+    calc(var(--safe-left) + 12px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
 }
 
 .feed-top-bar__brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 0;
   pointer-events: auto;
 }
 
 .feed-top-bar__logo {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   border-radius: 7px;
   display: block;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .feed-top-bar__name {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   font-weight: 800;
   letter-spacing: var(--tracking-tight);
   color: var(--reel-text);
   text-shadow: var(--reel-shadow);
+  white-space: nowrap;
 }
 
 .feed-top-bar__actions {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
   pointer-events: auto;
 }
 
@@ -3708,10 +3713,10 @@ a {
   display: none !important;
 }
 
-.swipe-card:not(.is-acted-3d) .acted-subtitle-line,
-.swipe-card:not(.is-acted-3d) .acted-speaker-pill,
-.swipe-card:not(.is-acted-3d) .acted-progress-bar,
-.swipe-card:not(.is-acted-3d) .acted-sound-pill {
+.swipe-card:not(.is-diagram-2d-active) .acted-subtitle-line,
+.swipe-card:not(.is-diagram-2d-active) .acted-speaker-pill,
+.swipe-card:not(.is-diagram-2d-active) .acted-progress-bar,
+.swipe-card:not(.is-diagram-2d-active) .acted-sound-pill {
   display: none !important;
 }
 
@@ -3897,34 +3902,43 @@ a {
    Strict warm editorial Swipe palette (ZERO blues/cyans/neons)
    ========================================================================== */
 
-/* Top Mode Pill Switch (`Vídeo` | `Texto`) */
+/* Top Mode Pill Switch (`Vídeo` | `Texto`) — MUST have pointer-events: auto! */
 .mode-pill-switch {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+  pointer-events: auto;
   padding: 3px;
   border-radius: var(--radius-pill);
-  background: rgba(20, 19, 18, 0.58);
+  background: rgba(20, 19, 18, 0.62);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   gap: 2px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
 }
 
 .mode-pill-switch__btn {
   appearance: none;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
   min-height: 28px;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
   cursor: pointer;
   transition: background 180ms ease, color 180ms ease;
+}
+
+.mode-pill-switch__btn svg {
+  flex-shrink: 0;
 }
 
 .mode-pill-switch__btn.is-active {
@@ -3932,8 +3946,67 @@ a {
   color: #ffffff;
 }
 
+/* Compact iPhone header (< 480px): keep single row with ZERO overlap */
+@media (max-width: 479px) {
+  .feed-top-bar {
+    padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 10px) 8px
+      calc(var(--safe-left) + 10px);
+    gap: 6px;
+  }
+
+  .feed-top-bar__name {
+    font-size: 0.98rem;
+  }
+
+  .mode-pill-switch__btn {
+    padding: 4px 9px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .feed-top-btn--voice {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+
+  #feed-voice-label {
+    display: none;
+  }
+
+  .feed-top-btn--icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 350px) {
+  .feed-top-bar__name {
+    display: none;
+  }
+}
+
+.dual-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(239, 90, 111, 0.12);
+  color: #b8324a;
+  border: 1px solid rgba(239, 90, 111, 0.32);
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .dual-mode-badge {
+  background: rgba(239, 90, 111, 0.2);
+  color: #f7c3cb;
+  border-color: rgba(239, 90, 111, 0.44);
+}
+
 .feed-frame.is-light-stage .mode-pill-switch {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.94);
   border-color: var(--border-default);
 }
 
@@ -3948,11 +4021,18 @@ a {
 .feed-frame.is-light-stage .feed-top-bar__name,
 .feed-frame.is-light-stage .feed-top-btn {
   color: var(--text-primary);
+  text-shadow: none;
 }
 
 .feed-frame.is-light-stage .feed-top-btn {
-  background: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.92);
   border-color: var(--border-default);
+}
+
+.feed-frame.is-light-stage .feed-top-btn--voice.is-active {
+  background: var(--brand-gradient);
+  border-color: transparent;
+  color: #ffffff;
 }
 
 /* --------------------------------------------------------------------------
@@ -4001,6 +4081,7 @@ a {
 }
 
 .swipe-card.is-diagram-2d-active .video-backdrop,
+.swipe-card.is-diagram-2d-active .card-media,
 .swipe-card.is-diagram-2d-active .card-media-wrap,
 .swipe-card.is-diagram-2d-active .card-scrim-top,
 .swipe-card.is-diagram-2d-active .card-scrim-bottom,
@@ -4017,9 +4098,7 @@ a {
 .swipe-card.is-diagram-2d-active .card-content {
   z-index: 12;
   color: var(--diag-ink);
-  pointer-events: auto;
-  bottom: 14px;
-  padding-right: 64px;
+  pointer-events: none;
 }
 
 .swipe-card.is-diagram-2d-active .card-headline {
@@ -4035,6 +4114,14 @@ a {
   text-shadow: none;
 }
 
+.swipe-card.is-diagram-2d-active .source-chip {
+  background: var(--diag-surface);
+  border-color: var(--diag-border);
+  color: var(--diag-ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 .swipe-card.is-diagram-2d-active .acted-subtitle-line {
   color: var(--diag-ink);
   text-shadow: none;
@@ -4048,6 +4135,7 @@ a {
 
 .swipe-card.is-diagram-2d-active .acted-word {
   color: var(--diag-muted);
+  text-shadow: none;
   transition: color 120ms ease;
 }
 
@@ -4057,27 +4145,29 @@ a {
 
 .swipe-card.is-diagram-2d-active .acted-word.is-active-word {
   color: #ef5a6f;
+  text-shadow: none;
   font-weight: 800;
 }
 
 .swipe-card.is-diagram-2d-active .card-action-rail .rail-btn {
-  color: var(--diag-ink);
-}
-
-.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn__icon {
   background: var(--diag-surface);
   border: 1px solid var(--diag-border);
   color: var(--diag-ink);
   box-shadow: var(--shadow-sm);
 }
 
-.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-liked .rail-btn__icon {
+.swipe-card.is-diagram-2d-active .card-action-rail .rail-label {
+  color: var(--diag-muted);
+  text-shadow: none;
+}
+
+.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-liked {
   background: rgba(221, 42, 123, 0.14);
   color: #dd2a7b;
   border-color: rgba(221, 42, 123, 0.4);
 }
 
-.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-saved .rail-btn__icon {
+.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-saved {
   background: rgba(245, 133, 41, 0.16);
   color: #f58529;
   border-color: rgba(245, 133, 41, 0.45);
@@ -4254,6 +4344,7 @@ a {
 
 .swipe-card.is-text-mode .diagram-2d-stage,
 .swipe-card.is-text-mode .video-backdrop,
+.swipe-card.is-text-mode .card-media,
 .swipe-card.is-text-mode .card-media-wrap,
 .swipe-card.is-text-mode .card-scrim-top,
 .swipe-card.is-text-mode .card-scrim-bottom,
@@ -4269,13 +4360,24 @@ a {
   z-index: 22;
 }
 .swipe-card.is-text-mode .card-action-rail .rail-btn {
-  color: var(--text-primary);
-}
-.swipe-card.is-text-mode .card-action-rail .rail-btn__icon {
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   color: var(--text-primary);
   box-shadow: var(--shadow-sm);
+}
+.swipe-card.is-text-mode .card-action-rail .rail-label {
+  color: var(--text-muted);
+  text-shadow: none;
+}
+.swipe-card.is-text-mode .card-action-rail .rail-btn.is-liked {
+  background: rgba(221, 42, 123, 0.14);
+  color: #dd2a7b;
+  border-color: rgba(221, 42, 123, 0.4);
+}
+.swipe-card.is-text-mode .card-action-rail .rail-btn.is-saved {
+  background: rgba(245, 133, 41, 0.16);
+  color: #f58529;
+  border-color: rgba(245, 133, 41, 0.45);
 }
 
 .study-scroller {

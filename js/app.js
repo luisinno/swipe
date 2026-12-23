@@ -252,6 +252,15 @@ function applyTheme(nextTheme, { persist = true } = {}) {
       dom.sidebarThemeLabel.textContent = 'Modo oscuro';
     }
   }
+
+  if (dom.feedFrame) {
+    const activeItem = state.rankedItems[state.activeCardIndex];
+    const hasDiagram = Boolean(activeItem?.explainer?.scenes?.length >= 3);
+    dom.feedFrame.classList.toggle(
+      'is-light-stage',
+      clean === 'light' && (state.consumptionMode === 'text' || hasDiagram || !activeItem)
+    );
+  }
 }
 
 function hideSplashScreen() {
@@ -611,6 +620,13 @@ function buildSwipeCard(item, index) {
   simplePill.dataset.action = 'toggle-simple';
   simplePill.textContent = 'Más simple';
   meta.appendChild(simplePill);
+
+  if (!hasExplainer) {
+    const fallbackBadge = document.createElement('span');
+    fallbackBadge.className = 'dual-mode-badge';
+    fallbackBadge.textContent = 'Resumen · Gráficas en cola';
+    meta.appendChild(fallbackBadge);
+  }
 
   const dateEl = document.createElement('span');
   dateEl.className = 'card-date';
@@ -1750,11 +1766,11 @@ function renderSearchResults() {
       item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
     meta.appendChild(catPill);
 
-    if (item.story) {
-      const b3d = document.createElement('span');
-      b3d.className = 'story-3d-badge story-3d-badge--light';
-      b3d.textContent = '3D';
-      meta.appendChild(b3d);
+    if (item.explainer && Array.isArray(item.explainer.scenes) && item.explainer.scenes.length >= 3) {
+      const b2d = document.createElement('span');
+      b2d.className = 'dual-mode-badge';
+      b2d.textContent = 'Gráficas + Texto';
+      meta.appendChild(b2d);
     }
 
     if (item.isNew) {
@@ -2965,10 +2981,29 @@ function registerServiceWorker() {
   ) {
     return;
   }
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    try {
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v11') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v11');
+    } catch {
+      // Ignore private-mode storage restrictions
+    }
+    reloaded = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Non-fatal
-    });
+    navigator.serviceWorker
+      .register('./sw.js', { updateViaCache: 'none' })
+      .then((reg) => {
+        reg.update().catch(() => {});
+      })
+      .catch(() => {
+        // Non-fatal
+      });
   });
 }
 
@@ -3158,11 +3193,24 @@ function syncModeAndLevelUI() {
   });
 }
 
+function getVisibleCardIndex() {
+  const vp = dom.feedViewport;
+  const total = state.rankedItems.length;
+  if (!vp || vp.clientHeight <= 0 || total === 0) return clamp(state.activeCardIndex, 0, Math.max(0, total - 1));
+  const approx = Math.round(vp.scrollTop / vp.clientHeight);
+  return clamp(approx, 0, Math.max(0, total - 1));
+}
+
 function activateCardForMode(cardEl, item, idx) {
   if (!cardEl || !item) return;
   const isText = state.consumptionMode === 'text';
   cardEl.classList.toggle('is-text-mode', isText);
   updateCardModeRailButton(cardEl, state.consumptionMode);
+
+  const hasDiagram = Boolean(item.explainer && Array.isArray(item.explainer.scenes) && item.explainer.scenes.length >= 3);
+  if (dom.feedFrame) {
+    dom.feedFrame.classList.toggle('is-light-stage', state.theme === 'light' && (isText || hasDiagram));
+  }
 
   if (isText) {
     videoPlayer.stop();
@@ -3187,8 +3235,23 @@ function activateCardForMode(cardEl, item, idx) {
 async function setConsumptionMode(nextMode, { persist = true, fromCardEl = null, targetStep = null } = {}) {
   const clean = nextMode === 'text' ? 'text' : 'video';
   const cards = dom.feedViewport ? dom.feedViewport.querySelectorAll('.swipe-card') : [];
-  const activeCard = fromCardEl || cards[state.activeCardIndex] || null;
-  const activeItem = state.rankedItems[state.activeCardIndex] || null;
+  let activeIdx = state.activeCardIndex;
+  if (fromCardEl && fromCardEl.dataset.index !== undefined) {
+    const parsed = Number(fromCardEl.dataset.index);
+    if (Number.isFinite(parsed) && state.rankedItems[parsed]) {
+      activeIdx = parsed;
+      state.activeCardIndex = parsed;
+    }
+  } else {
+    const visibleIdx = getVisibleCardIndex();
+    if (state.rankedItems[visibleIdx]) {
+      activeIdx = visibleIdx;
+      state.activeCardIndex = visibleIdx;
+    }
+  }
+
+  const activeCard = fromCardEl || cards[activeIdx] || null;
+  const activeItem = state.rankedItems[activeIdx] || null;
 
   // Preserve exact step/scene position when switching between Video <-> Text!
   if (activeItem?.id) {
@@ -3223,7 +3286,7 @@ async function setConsumptionMode(nextMode, { persist = true, fromCardEl = null,
   });
 
   if (state.currentView === 'feed' && activeCard && activeItem) {
-    activateCardForMode(activeCard, activeItem, state.activeCardIndex);
+    activateCardForMode(activeCard, activeItem, activeIdx);
   } else if (clean === 'text') {
     videoPlayer.stop();
   }

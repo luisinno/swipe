@@ -1,12 +1,9 @@
 /* ==========================================================================
-   Swipe v6 — Animated Short-Video & Acted 3D Story Card Player
-   - Supports:
-     1) Acted 3D Stories (`story.version === 2`, `format: "acted-3d"`):
-        Cora & Naro low-poly actors, real MP3 voiceover via `/api/audio/*`
-        (ZERO `speechSynthesis`!), word-by-word coral subtitles & single
-        continuous 3px progress line, with 2s watchdog fallback to AI image
-     2) V1 Diagram 3D Stories (`story.version === 1`)
-     3) Standard short-video cards (`summary_beats` + `takeaway` + `voice_script`)
+   Swipe v7 — Animated 2D Diagram Video Card Player
+   - Primary Video Mode: 2D Animated Editorial Diagrams (`explainer.scenes`)
+     + Natural MP3 Voiceover via `/api/audio/*` (ZERO `speechSynthesis`!)
+   - Fallback Mode: Interactive AI illustration + summary beats when an article
+     has not yet generated its `explainer` (NEVER loads 3D characters).
    ========================================================================== */
 
 import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js';
@@ -194,10 +191,10 @@ export class CardVideoPlayer {
     this.currentStep = 0;
     this.isFinished = false;
     this.isPaused = false;
-    cardEl.classList.remove('is-paused', 'is-acted-3d');
+    cardEl.classList.remove('is-paused', 'is-diagram-2d-active');
     cardEl.removeAttribute('data-paused');
     this._renderStep(0, { autoAdvance: true, speak: true, allowFullScript: true });
-    this.onStateChange({ paused: false, finished: false, itemId: item.id, story3d: false });
+    this.onStateChange({ paused: false, finished: false, itemId: item.id, diagram2d: false });
   }
 
   playCard(cardEl, item, { startSceneIndex = 0, nextItem = null } = {}) {
@@ -236,20 +233,19 @@ export class CardVideoPlayer {
           paused: false,
           finished: false,
           itemId: item.id,
-          diagram2d: true,
-          acted3d: true
+          diagram2d: true
         });
         return;
       }
     }
 
-    // Standard short-video AI illustration mode (also instant fallback if WebGL unavailable)
+    // Visible fallback: AI illustration + summary beats (NEVER silently falls back to 3D)
     this.isStoryMode = false;
     this.isActedMode = false;
     this.steps = this._buildSteps(item);
     this._syncProgressBarSegments(cardEl, this.steps.length, false);
     this._renderStep(0, { autoAdvance: true, speak: true, allowFullScript: true });
-    this.onStateChange({ paused: false, finished: false, itemId: item.id, story3d: false });
+    this.onStateChange({ paused: false, finished: false, itemId: item.id, diagram2d: false });
   }
 
   goToStep(stepIndex) {
@@ -389,7 +385,7 @@ export class CardVideoPlayer {
   handleVoiceToggle(enabled) {
     if (!this.activeCard) return;
     if (this.isActedMode) {
-      // Acted 3D uses MP3 audio engine, never speechSynthesis
+      // 2D Diagram mode uses MP3 audio engine, never speechSynthesis
       this.voice.stop();
       return;
     }
@@ -427,10 +423,6 @@ export class CardVideoPlayer {
     const step = this.steps[index];
     const total = this.steps.length;
     const reduced = prefersReducedMotion();
-
-    if (this.isStoryMode && !this.isActedMode && step.storyBeat) {
-      this.storyPlayer.setBeat(step.storyBeat, index);
-    }
 
     const segments = this.activeCard.querySelectorAll('.progress-segment');
     segments.forEach((seg, idx) => {
