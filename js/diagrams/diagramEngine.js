@@ -453,17 +453,17 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       contentLayer.appendChild(colG);
 
       list.slice(0, 3).forEach((el, idx) => {
-        const itemY = y0 + 26 + idx * (compact ? 44 : 68);
+        const itemY = y0 + 26 + idx * (compact ? 64 : 74);
         const itemG = svgEl('g', { class: `diag-pop-in${el.id === focusId ? ' is-focus' : ''}`, style: `--d: ${idx * 130 + (isRight ? 180 : 60)}ms` });
         if (el.value) {
           itemG.appendChild(
-            svgEl('text', { x: x + colW / 2, y: itemY, 'text-anchor': 'middle', class: isRight ? 'diag-val-accent' : 'diag-val-muted' }, el.value)
+            svgEl('text', { x: x + colW / 2, y: itemY, 'text-anchor': 'middle', class: isRight ? 'diag-val-accent' : 'diag-val-muted' }, String(el.value).slice(0, 18))
           );
         }
-        appendMultilineText(itemG, x + colW / 2, itemY + (el.value ? 18 : 8), el.label, {
+        appendMultilineText(itemG, x + colW / 2, itemY + (el.value ? 34 : 18), el.label, {
           maxChars: 16,
           maxLines: 3,
-          lineHeight: 15,
+          lineHeight: 14,
           cls: 'diag-node-label'
         });
         attachInteractive(itemG, el);
@@ -659,7 +659,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     coords.forEach(({ el, x, y }, idx) => {
       const isFocus = el.id === focusId || el.highlight;
       const g = svgEl('g', { class: `diag-pop-in${isFocus ? ' is-focus' : ''}`, style: `--d: ${idx * 140}ms` });
-      const r = isFocus ? (compact ? 30 : 38) : compact ? 24 : 31;
+      const r = isFocus ? (compact ? 32 : 40) : compact ? 27 : 33;
       g.appendChild(
         svgEl('circle', {
           cx: x,
@@ -668,14 +668,14 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
           class: isFocus ? 'diag-card-focus' : 'diag-card-box'
         })
       );
-      appendMultilineText(g, x, y + (el.value ? -3 : 3), el.label, {
-        maxChars: 11,
+      appendMultilineText(g, x, y + (el.value ? -5 : 3), el.label, {
+        maxChars: 10,
         maxLines: 2,
-        lineHeight: 12,
+        lineHeight: 11,
         cls: 'diag-node-label-sm'
       });
       if (el.value) {
-        g.appendChild(svgEl('text', { x, y: y + 16, 'text-anchor': 'middle', class: 'diag-val-accent-sm' }, el.value.slice(0, 12)));
+        g.appendChild(svgEl('text', { x, y: y + 17, 'text-anchor': 'middle', class: 'diag-val-accent-sm' }, String(el.value).slice(0, 11)));
       }
       attachInteractive(g, el);
       contentLayer.appendChild(g);

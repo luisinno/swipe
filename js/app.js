@@ -369,7 +369,7 @@ function updateVoiceUI() {
   const enabled = onActed ? !actedStatus.muted : voiceEngine.isEnabled();
 
   if (dom.btnFeedVoice) {
-    dom.btnFeedVoice.hidden = !supported;
+    dom.btnFeedVoice.hidden = !supported || state.consumptionMode === 'text';
     dom.btnFeedVoice.classList.toggle('is-active', enabled);
     dom.btnFeedVoice.setAttribute('aria-pressed', String(enabled));
     dom.btnFeedVoice.setAttribute(
@@ -2986,8 +2986,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v11') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v11');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v12') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v12');
     } catch {
       // Ignore private-mode storage restrictions
     }

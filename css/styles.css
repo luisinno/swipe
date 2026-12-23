@@ -4328,6 +4328,12 @@ a {
   color: var(--diag-ink);
 }
 
+.feed-frame[data-consumption-mode="text"] .feed-top-bar {
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-subtle);
+  pointer-events: auto;
+}
+
 /* --------------------------------------------------------------------------
    2) Text Mode + Flashcards Surface (Silent Study Inside Feed Card)
    -------------------------------------------------------------------------- */
@@ -4335,6 +4341,7 @@ a {
   position: absolute;
   inset: 0;
   z-index: 16;
+  padding-top: calc(var(--safe-top) + 56px);
   background: var(--bg-canvas);
   color: var(--text-primary);
   display: flex;
@@ -4384,7 +4391,8 @@ a {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: calc(var(--safe-top) + 60px) 66px 32px 16px;
+  scroll-padding-top: 12px;
+  padding: 12px 66px calc(var(--mobile-nav-total) + 28px) 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;
