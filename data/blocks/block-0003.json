@@ -3,6 +3,151 @@
   "count": 10,
   "items": [
     {
+      "id": "nasa-bennu-trifosfato-bloques-vida",
+      "canonical_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life",
+      "title_hash": "9c55f5418e822e7dc787cab5c69c943c",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "headline": "El asteroide Bennu esconde fósforo clave para la energía vital",
+      "summary_beats": [
+        "El 11 de diciembre de 2026 la NASA anunció un hallazgo extraordinario en el polvo traído del asteroide Bennu por la misión OSIRIS-REx.",
+        "Los equipos científicos detectaron por primera vez en material extraterrestre trifosfato —la columna vertebral energética del ATP celular— y enlaces carbono-oxígeno-fósforo.",
+        "Estas moléculas demuestran que los ingredientes químicos más delicados para encender la biología pueden formarse de manera natural en el espacio profundo.",
+        "Impactos de asteroides primitivos como Bennu habrían sembrado la Tierra joven con un kit prebiótico mucho más completo de lo imaginado."
+      ],
+      "takeaway": "Quédate con esto: los bloques químicos que hoy mueven la energía de tus células ya existían flotando en asteroides antes de que surgiera la vida en la Tierra.",
+      "voice_script": "Una pizca de polvo espacial acaba de acercarnos al origen de la vida. El 11 de diciembre de 2026 la NASA reveló que las muestras del asteroide Bennu traídas por OSIRIS-REx contienen trifosfato —la pieza energética esencial del ATP de nuestras células— y enlaces orgánicos de fósforo nunca vistos antes fuera de la Tierra. Esto demuestra que el espacio ya fabricaba química prebiótica avanzada hace miles de millones de años, lista para caer sobre mundos jóvenes.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life/",
+      "published_at": "2026-12-11",
+      "tags": [
+        "curiosidades",
+        "nasa",
+        "asteroide",
+        "astrobiologia"
+      ],
+      "image_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+      "image_prompt": "A pristine dark carbonaceous asteroid rock fragment levitating inside a sleek sterile glass laboratory chamber, tiny crystalline mineral veins glowing softly with electric cyan and fuchsia bioluminescent molecular structures rising above it, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 54,
+          "label": "Muestra virgen de Bennu",
+          "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
+        },
+        {
+          "x": 30,
+          "y": 36,
+          "label": "Trifosfato",
+          "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
+        },
+        {
+          "x": 72,
+          "y": 40,
+          "label": "Enlaces C-O-P",
+          "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué es tan relevante el trifosfato hallado en Bennu?",
+        "options": [
+          "Forma la base energética del ATP celular",
+          "Sirve como combustible líquido para cohetes"
+        ],
+        "correct_index": 0,
+        "answer": "El trifosfato es esencial para el ATP, la «moneda energética» que impulsa las reacciones dentro de las células vivas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+        "thumb_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+        "alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 54,
+            "label": "Muestra virgen de Bennu",
+            "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
+          },
+          {
+            "x": 30,
+            "y": 36,
+            "label": "Trifosfato",
+            "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
+          },
+          {
+            "x": 72,
+            "y": 40,
+            "label": "Enlaces C-O-P",
+            "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "nasa-chandra-par-agujeros-negros-primitivos",
+      "canonical_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair",
+      "title_hash": "5a064fe48f10a0985b76a78f011b12bc",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "headline": "Chandra confirma el par de agujeros negros más cercano del alba",
+      "summary_beats": [
+        "El 9 de diciembre de 2026 la NASA confirmó gracias al observatorio de rayos X Chandra el hallazgo de dos agujeros negros supermasivos bailando a una distancia récord.",
+        "Están a 11.800 millones de años luz —cuando el universo tenía apenas 2.000 millones de años— y separados por solo 570 años luz entre sí.",
+        "Para distinguirlos tan lejos, los astrónomos aprovecharon una lente gravitacional: una galaxia intermedia curvó el espacio-tiempo y actuó como lupa cósmica.",
+        "Observar una pareja tan ceñida tan pronto ayuda a explicar cómo crecieron tan deprisa las primeras galaxias gigantes tras el Big Bang."
+      ],
+      "takeaway": "Quédate con esto: gracias a lupas naturales de gravedad, hoy podemos espiar colisiones de agujeros negros que ocurrieron cuando el universo era un adolescente.",
+      "voice_script": "El 9 de diciembre de 2026 la NASA confirmó un récord cósmico con el telescopio de rayos X Chandra: el par de agujeros negros supermasivos más cercano jamás visto en el universo primitivo. Están a casi doce mil millones de años luz, pero les separan apenas 570 años luz. ¿Cómo pudieron verlos tan lejos? Gracias a una lente gravitacional, una galaxia situada delante que deformó el espacio-tiempo como una lupa gigantesca. Un retrato directo del cosmos bebé.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/",
+      "published_at": "2026-12-09",
+      "tags": [
+        "curiosidades",
+        "nasa",
+        "agujeros-negros",
+        "astronomia"
+      ],
+      "image_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+      "image_prompt": "Two tightly orbiting supermassive black holes warping glowing electric cyan and orchid fuchsia X-ray accretion rings in deep cosmic velvet darkness, framed by a subtle curved gravitational lensing halo of bent starlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir qué edad tenía el universo en esa imagen",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La luz que captó Chandra salió cuando el universo tenía unos 2.000 millones de años, menos del 15 % de su edad actual."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+        "thumb_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+        "alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "economia-reserva-federal-subida-tipos-dic-2026",
       "canonical_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
       "title_hash": "0399b028e3591863b644de5d510177cc",
@@ -549,174 +694,6 @@
             "y": 64,
             "label": "Puente con IA",
             "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "deporte-ejercicio-alta-intensidad-huesos",
-      "canonical_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
-      "title_hash": "2c7f79ff8143e46f81db7e19051d96ed",
-      "kind": "news",
-      "category": "deporte",
-      "category_label": "Deporte",
-      "headline": "Por qué tus huesos necesitan estímulos más intensos que solo caminar",
-      "summary_beats": [
-        "Un metaanálisis de la Universidad Semmelweis evaluó cómo distintos tipos de ejercicio activan los marcadores de formación ósea.",
-        "Caminar de forma suave o levantar cargas ligeras ayuda a la salud general, pero puede quedarse corto para estimular el hueso.",
-        "Los movimientos dinámicos, de impacto controlado o mayor intensidad generan la señal mecánica necesaria para renovar tejido óseo.",
-        "Incluir progresivamente ejercicios de fuerza intensa o saltos suaves protege frente a la pérdida ósea y la osteoporosis."
-      ],
-      "takeaway": "Quédate con esto: además de caminar, añade estímulos de fuerza o impacto controlado cada semana para fortalecer tus huesos.",
-      "voice_script": "Por qué tus huesos necesitan estímulos más intensos que solo caminar. Un metaanálisis de la Universidad Semmelweis revela que el tejido óseo responde mejor a movimientos dinámicos y de mayor intensidad que al paseo suave para prevenir la osteoporosis. Quédate con esto: combina tus caminatas con fuerza o impacto controlado cada semana.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
-      "published_at": "2026-11-11",
-      "tags": [
-        "huesos",
-        "entrenamiento",
-        "fuerza",
-        "deporte"
-      ],
-      "image_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
-      "image_prompt": "Stylized luminous biomechanical runner mid-stride with subtle glowing trabecular bone lattice energy rings on dark studio floor, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 32,
-          "y": 42,
-          "label": "Señal mecánica",
-          "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
-        },
-        {
-          "x": 66,
-          "y": 58,
-          "label": "Prevención activa",
-          "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber qué institución realizó este metaanálisis",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El estudio fue dirigido por investigadores de la Universidad Semmelweis analizando biomarcadores de remodelación ósea."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
-        "thumb_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
-        "alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 32,
-            "y": 42,
-            "label": "Señal mecánica",
-            "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
-          },
-          {
-            "x": 66,
-            "y": 58,
-            "label": "Prevención activa",
-            "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "salud-nih-depresion-hipocampo-memoria",
-      "canonical_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
-      "title_hash": "3bb1cf8f74309802c97253a1b9fd7c7e",
-      "kind": "news",
-      "category": "salud",
-      "category_label": "Salud y hábitos",
-      "headline": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
-      "summary_beats": [
-        "Una investigación financiada por los NIH examinó el hipocampo, región cerebral clave para la memoria y el aprendizaje.",
-        "En personas con historial de depresión se halló menor creación de neuronas nuevas y cambios en genes ligados al estrés.",
-        "Esas alteraciones afectan la conectividad entre células, explicando olvidos y menor resiliencia durante episodios depresivos.",
-        "Identificar estas rutas biológicas acerca tratamientos futuros más dirigidos a proteger la función cognitiva."
-      ],
-      "takeaway": "Quédate con esto: cuidar la salud mental protege directamente la memoria, la atención y la plasticidad cerebral.",
-      "voice_script": "Los Institutos Nacionales de Salud hallaron cómo la depresión altera el centro de la memoria cerebral. El análisis del hipocampo detectó menos neuronas nuevas y cambios en genes ligados al estrés, explicando fallos de memoria y menor resiliencia. Quédate con esto: cuidar la salud mental protege directamente tu memoria y tu cerebro.",
-      "source_name": "NIH News in Health",
-      "source_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
-      "published_at": "2026-11-01",
-      "tags": [
-        "salud-mental",
-        "hipocampo",
-        "cerebro",
-        "salud"
-      ],
-      "image_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
-      "image_prompt": "Sculptural translucent glass human brain highlighting a glowing emerald and cyan hippocampus region with delicate synaptic light pathways, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 48,
-          "y": 48,
-          "label": "Hipocampo",
-          "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
-        },
-        {
-          "x": 28,
-          "y": 60,
-          "label": "Neurogénesis",
-          "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
-        },
-        {
-          "x": 72,
-          "y": 38,
-          "label": "Genes de estrés",
-          "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para recordar qué función clave cumple el hipocampo",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El hipocampo es la estructura central donde el cerebro transforma experiencias recientes en memoria a largo plazo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/salud-nih-depresion-hipocampo-memoria",
-        "thumb_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
-        "alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 48,
-            "y": 48,
-            "label": "Hipocampo",
-            "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
-          },
-          {
-            "x": 28,
-            "y": 60,
-            "label": "Neurogénesis",
-            "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
-          },
-          {
-            "x": 72,
-            "y": 38,
-            "label": "Genes de estrés",
-            "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
           }
         ],
         "compare": null

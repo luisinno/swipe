@@ -1,7 +1,137 @@
 {
   "block_id": "block-0007",
-  "count": 9,
+  "count": 10,
   "items": [
+    {
+      "id": "sep-estoicismo-dicotomia-control",
+      "canonical_url": "https://plato.stanford.edu/entries/stoicism",
+      "title_hash": "00465facd2d5580a2761fe44c1540523",
+      "kind": "evergreen",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "Estoicismo clásico: la brújula entre lo que controlas y lo que no",
+      "summary_beats": [
+        "Fundado en Atenas por Zenón de Citio hacia el 300 a. C. y desarrollado por Séneca, Epicteto y Marco Aurelio, el estoicismo unía lógica, física y ética práctica.",
+        "Su idea más célebre divide el mundo en dos terrenos: tus juicios, deseos y acciones dependen de ti; la fama, el clima o la opinión ajena no.",
+        "Para los estoicos, el único bien auténtico es la virtud —sabiduría, coraje, justicia y templanza—, mientras el resto son «indiferentes» que no definen tu valía.",
+        "Lejos de reprimir emociones, la práctica estoica entrena la claridad mental para responder con serenidad en vez de reaccionar por impulso."
+      ],
+      "takeaway": "Quédate con esto: la serenidad estoica no consiste en no sentir nada, sino en invertir tu energía solo donde realmente tienes capacidad de acción.",
+      "voice_script": "El estoicismo nació en un pórtico de Atenas hace más de dos mil trescientos años, y su herramienta estrella sigue intacta: la dicotomía del control. Epicteto, Séneca y el emperador Marco Aurelio insistían en que casi todo nuestro sufrimiento nace de pelear contra cosas que no dependen de nosotros, como el pasado o la opinión ajena. No se trata de volverse frío ni indiferente, sino de reservar toda tu fuerza para tus juicios, tus hábitos y cómo decides responder hoy.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/stoicism/",
+      "published_at": "2023-02-10",
+      "tags": [
+        "filosofia",
+        "estoicismo",
+        "marco-aurelio",
+        "etica"
+      ],
+      "image_url": "/api/image/sep-estoicismo-dicotomia-control",
+      "image_prompt": "A serene classical marble bust of an ancient philosopher partially surrounded by a glowing golden concentric circle shielding it from swirling dark storm clouds and golden sparks outside the ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Fuera de tu control",
+        "after_label": "Bajo tu control",
+        "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
+        "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué se llama «estoicismo» esta escuela filosófica?",
+        "options": [
+          "Por la Stoa Poikile, el pórtico donde enseñaba Zenón",
+          "Por el nombre del maestro de Marco Aurelio"
+        ],
+        "correct_index": 0,
+        "answer": "Zenón de Citio reunía a sus discípulos en la Stoa Poikile (el «Pórtico Pintado») del ágora de Atenas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sep-estoicismo-dicotomia-control",
+        "thumb_url": "/api/image/sep-estoicismo-dicotomia-control",
+        "alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Fuera de tu control",
+          "after_label": "Bajo tu control",
+          "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
+          "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ness-labs-efecto-zeigarnik-tareas-abiertas",
+      "canonical_url": "https://nesslabs.com/unfinished-tasks",
+      "title_hash": "1291d4854d71c9cacdc9c3c04c71785b",
+      "kind": "evergreen",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "headline": "Efecto Zeigarnik: por qué las tareas a medias secuestran tu mente",
+      "summary_beats": [
+        "La psicóloga Bluma Zeigarnik observó en los años veinte que los camareros recordaban con precisión los pedidos sin cobrar, pero los olvidaban en cuanto se pagaban.",
+        "Ness Labs explica cómo este fenómeno se combina con el efecto Ovsiankina: el impulso persistente de retomar cualquier tarea interrumpida.",
+        "Cuando acumulas diez asuntos abiertos sin plan claro, esa tensión cognitiva genera ruido de fondo, ansiedad y fatiga mental constante.",
+        "El antídoto científico es sorprendentemente práctico: no necesitas acabar todo hoy, basta anotar el siguiente paso concreto para que tu cerebro suelte la alarma."
+      ],
+      "takeaway": "Quédate con esto: escribir dónde y cuándo retomarás una tarea inacabada apaga el bucle mental que te impide descansar o concentrarte.",
+      "voice_script": "¿Por qué a medianoche te acuerdas de un correo sin responder y no de los diez que sí cerraste? Es el efecto Zeigarnik, junto al efecto Ovsiankina: las tareas interrumpidas dejan una tensión mental que te empuja a retomarlas. Como explica Ness Labs, tener demasiados frentes abiertos drena tu memoria de trabajo. Pero hay un truco respaldado por la psicología: no hace falta terminarlo todo hoy; anotar el próximo paso concreto calma al cerebro al instante.",
+      "source_name": "Ness Labs",
+      "source_url": "https://nesslabs.com/unfinished-tasks",
+      "published_at": "2022-06-14",
+      "tags": [
+        "productividad",
+        "zeigarnik",
+        "psicologia",
+        "enfoque"
+      ],
+      "image_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
+      "image_prompt": "Several glowing luminous amber ring loops hovering over a sleek dark desk, most broken and pulsing restlessly while one neatly closes into a calm steady golden circle resting on a minimalist dark index card, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Bucle abierto",
+        "after_label": "Plan capturado",
+        "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
+        "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Dónde observó Bluma Zeigarnik por primera vez el efecto que lleva su nombre?",
+        "options": [
+          "Con camareros en un café de Viena",
+          "En pilotos de aviación comercial"
+        ],
+        "correct_index": 0,
+        "answer": "Notó junto a su mentor Kurt Lewin que los camareros retenían pedidos pendientes al detalle y los borraban al cerrar la cuenta."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
+        "thumb_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
+        "alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Bucle abierto",
+          "after_label": "Plan capturado",
+          "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
+          "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
     {
       "id": "smithsonian-idiomas-silbados-silbo-gomero",
       "canonical_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484",
@@ -576,99 +706,6 @@
             "y": 64,
             "label": "Sin multitarea",
             "detail": "Intercalar exige dedicar tiempo suficiente a cada idea antes de pasar a la siguiente."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "sciencedaily-dopamina-escalofrios-musica",
-      "canonical_url": "https://www.sciencedaily.com/releases/2011/01/110112111117.htm",
-      "title_hash": "f90205ab40b9025778cc8c410a4c14ed",
-      "kind": "evergreen",
-      "category": "musica",
-      "category_label": "Música",
-      "headline": "Por qué una canción te eriza la piel antes del estribillo",
-      "summary_beats": [
-        "Un estudio clave de la Universidad McGill publicado en Nature Neuroscience escaneó cerebros mientras voluntarios escuchaban pasajes que les causaban escalofríos.",
-        "Las pruebas con PET y resonancia funcional confirmaron que la música intensa libera dopamina en el cuerpo estriado, el mismo circuito de recompensa que la comida.",
-        "El hallazgo más sorprendente fue temporal: el cerebro ya libera dopamina segundos antes del clímax musical, durante la pura anticipación de lo que viene.",
-        "Por eso los crescendos, pausas y cambios de acorde nos atrapan tanto: premian a un cerebro adicto a predecir patrones sonoros."
-      ],
-      "takeaway": "Quédate con esto: el escalofrío musical nace del juego entre tensión y recompensa que activa la dopamina incluso antes de que llegue tu nota favorita.",
-      "voice_script": "¿Por qué una simple melodía puede ponerte la piel de gallina? Neurocientíficos de la Universidad McGill escanearon cerebros durante esos escalofríos musicales y descubrieron una descarga real de dopamina en el sistema de recompensa. Pero lo más fascinante no ocurre solo en el clímax: la dopamina ya empieza a subir segundos antes, mientras tu cerebro anticipa el cambio de acorde o el estribillo. La música nos emociona porque convierte predecir el futuro en placer químico.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2011/01/110112111117.htm",
-      "published_at": "2011-01-12",
-      "tags": [
-        "musica",
-        "neurociencia",
-        "dopamina",
-        "frisson"
-      ],
-      "image_url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
-      "image_prompt": "A translucent sculptural human brain profile intertwined with delicate golden harp strings and pulsing luminous synaptic sparks flowing along harmonic sound waves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and magenta violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Perfil escultórico de un cerebro entrelazado con cuerdas doradas y destellos de dopamina",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 34,
-          "y": 42,
-          "label": "Fase de anticipación",
-          "detail": "El núcleo caudado libera dopamina antes del clímax mientras el cerebro predice la resolución."
-        },
-        {
-          "x": 62,
-          "y": 54,
-          "label": "Pico de frisson",
-          "detail": "En el momento álgido, el núcleo accumbens dispara el placer físico y el escalofrío."
-        },
-        {
-          "x": 48,
-          "y": 74,
-          "label": "Señales corporales",
-          "detail": "El pulso, la respiración y la conductancia de la piel cambian de forma medible."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuándo empieza a liberarse dopamina ante tu pasaje musical favorito?",
-        "options": [
-          "Solo tras terminar el estribillo",
-          "Ya en la anticipación previa al clímax"
-        ],
-        "correct_index": 1,
-        "answer": "El estudio de McGill mostró dos fases distintas: una descarga anticipatoria antes del pico y otra en la experiencia culminante."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
-        "thumb_url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
-        "alt": "Perfil escultórico de un cerebro entrelazado con cuerdas doradas y destellos de dopamina",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 34,
-            "y": 42,
-            "label": "Fase de anticipación",
-            "detail": "El núcleo caudado libera dopamina antes del clímax mientras el cerebro predice la resolución."
-          },
-          {
-            "x": 62,
-            "y": 54,
-            "label": "Pico de frisson",
-            "detail": "En el momento álgido, el núcleo accumbens dispara el placer físico y el escalofrío."
-          },
-          {
-            "x": 48,
-            "y": 74,
-            "label": "Señales corporales",
-            "detail": "El pulso, la respiración y la conductancia de la piel cambian de forma medible."
           }
         ],
         "compare": null

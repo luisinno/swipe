@@ -1,0 +1,99 @@
+{
+  "block_id": "block-0008",
+  "count": 1,
+  "items": [
+    {
+      "id": "sciencedaily-dopamina-escalofrios-musica",
+      "canonical_url": "https://www.sciencedaily.com/releases/2011/01/110112111117.htm",
+      "title_hash": "f90205ab40b9025778cc8c410a4c14ed",
+      "kind": "evergreen",
+      "category": "musica",
+      "category_label": "Música",
+      "headline": "Por qué una canción te eriza la piel antes del estribillo",
+      "summary_beats": [
+        "Un estudio clave de la Universidad McGill publicado en Nature Neuroscience escaneó cerebros mientras voluntarios escuchaban pasajes que les causaban escalofríos.",
+        "Las pruebas con PET y resonancia funcional confirmaron que la música intensa libera dopamina en el cuerpo estriado, el mismo circuito de recompensa que la comida.",
+        "El hallazgo más sorprendente fue temporal: el cerebro ya libera dopamina segundos antes del clímax musical, durante la pura anticipación de lo que viene.",
+        "Por eso los crescendos, pausas y cambios de acorde nos atrapan tanto: premian a un cerebro adicto a predecir patrones sonoros."
+      ],
+      "takeaway": "Quédate con esto: el escalofrío musical nace del juego entre tensión y recompensa que activa la dopamina incluso antes de que llegue tu nota favorita.",
+      "voice_script": "¿Por qué una simple melodía puede ponerte la piel de gallina? Neurocientíficos de la Universidad McGill escanearon cerebros durante esos escalofríos musicales y descubrieron una descarga real de dopamina en el sistema de recompensa. Pero lo más fascinante no ocurre solo en el clímax: la dopamina ya empieza a subir segundos antes, mientras tu cerebro anticipa el cambio de acorde o el estribillo. La música nos emociona porque convierte predecir el futuro en placer químico.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2011/01/110112111117.htm",
+      "published_at": "2011-01-12",
+      "tags": [
+        "musica",
+        "neurociencia",
+        "dopamina",
+        "frisson"
+      ],
+      "image_url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
+      "image_prompt": "A translucent sculptural human brain profile intertwined with delicate golden harp strings and pulsing luminous synaptic sparks flowing along harmonic sound waves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and magenta violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Perfil escultórico de un cerebro entrelazado con cuerdas doradas y destellos de dopamina",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 34,
+          "y": 42,
+          "label": "Fase de anticipación",
+          "detail": "El núcleo caudado libera dopamina antes del clímax mientras el cerebro predice la resolución."
+        },
+        {
+          "x": 62,
+          "y": 54,
+          "label": "Pico de frisson",
+          "detail": "En el momento álgido, el núcleo accumbens dispara el placer físico y el escalofrío."
+        },
+        {
+          "x": 48,
+          "y": 74,
+          "label": "Señales corporales",
+          "detail": "El pulso, la respiración y la conductancia de la piel cambian de forma medible."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuándo empieza a liberarse dopamina ante tu pasaje musical favorito?",
+        "options": [
+          "Solo tras terminar el estribillo",
+          "Ya en la anticipación previa al clímax"
+        ],
+        "correct_index": 1,
+        "answer": "El estudio de McGill mostró dos fases distintas: una descarga anticipatoria antes del pico y otra en la experiencia culminante."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
+        "thumb_url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
+        "alt": "Perfil escultórico de un cerebro entrelazado con cuerdas doradas y destellos de dopamina",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 34,
+            "y": 42,
+            "label": "Fase de anticipación",
+            "detail": "El núcleo caudado libera dopamina antes del clímax mientras el cerebro predice la resolución."
+          },
+          {
+            "x": 62,
+            "y": 54,
+            "label": "Pico de frisson",
+            "detail": "En el momento álgido, el núcleo accumbens dispara el placer físico y el escalofrío."
+          },
+          {
+            "x": 48,
+            "y": 74,
+            "label": "Señales corporales",
+            "detail": "El pulso, la respiración y la conductancia de la piel cambian de forma medible."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    }
+  ]
+}

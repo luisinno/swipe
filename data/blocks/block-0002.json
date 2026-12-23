@@ -3,6 +3,893 @@
   "count": 10,
   "items": [
     {
+      "id": "dunesday-avengers-doomsday-dune-3-taquilla",
+      "canonical_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings",
+      "title_hash": "e91bdfb08995c35c20d2edc6215912bf",
+      "kind": "news",
+      "category": "cine",
+      "category_label": "Cine",
+      "headline": "«Dunesday» sacude la taquilla: récord de 75 M$ en preestrenos",
+      "summary_beats": [
+        "El 18 de diciembre de 2026 chocaron en cines «Avengers: Doomsday» y «Dune: Parte Tres», en un duelo bautizado en redes como «Dunesday».",
+        "La superproducción de Marvel recaudó 75 millones de dólares solo en pases previos del jueves en EE. UU., la mayor cifra de la historia en ese formato.",
+        "La épica de Denis Villeneuve sumó 20 millones en preestrenos y retuvo tres semanas de exclusividad en salas IMAX, forzando a Disney a usar formatos alternativos.",
+        "El evento disparó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando que el cine-evento sigue llenando salas pese a críticas dispares."
+      ],
+      "takeaway": "Quédate con esto: cuando dos grandes estrenos convierten ir al cine en fenómeno cultural compartido, las salas baten récords incluso en plena era del streaming.",
+      "voice_script": "El 18 de diciembre de 2026 pasará a la historia de la taquilla como Dunesday. Ese día chocaron Avengers: Doomsday y Dune: Parte Tres. Marvel rompió el récord absoluto de preestrenos en Estados Unidos con 75 millones de dólares en una sola noche, mientras Dune sumó 20 millones y blindó las pantallas IMAX durante tres semanas. Cadenas como AMC batieron su mejor jornada histórica, confirmando que el cine como evento colectivo sigue más vivo que nunca.",
+      "source_name": "Forbes",
+      "source_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "cine",
+        "taquilla",
+        "imax",
+        "dunesday"
+      ],
+      "image_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+      "image_prompt": "A monumental grand cinema auditorium screen split by two dramatic beams of projector light, metallic crimson mask silhouette on one side and glowing desert planet eclipse on the other, velvet seats in shadow, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
+      "image_status": "ready",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 44,
+          "label": "75 M$ en jueves",
+          "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
+        },
+        {
+          "x": 72,
+          "y": 46,
+          "label": "Exclusiva IMAX",
+          "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
+        },
+        {
+          "x": 50,
+          "y": 76,
+          "label": "Efecto evento",
+          "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir la jugada de Disney sin salas IMAX",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Al quedar fuera de IMAX por contrato de Dune, Disney impulsó su propio sello «Infinity Vision» para pantallas gigantes alternativas."
+      },
+      "story": {
+        "version": 2,
+        "revision": 3,
+        "format": "acted-3d",
+        "scene": "ciudad",
+        "total_duration": 31.0,
+        "speakers": {
+          "cora": {
+            "name": "Cora",
+            "voice": "celeste",
+            "color": "#EF5A6F"
+          },
+          "naro": {
+            "name": "Naro",
+            "voice": "nestor",
+            "color": "#F58529"
+          }
+        },
+        "shots": [
+          {
+            "id": "s1",
+            "role": "hook",
+            "duration": 2.8,
+            "scene": "ciudad",
+            "speaker": "naro",
+            "dialogue": "¿Que el cine estaba muerto? ¡Pues intenta pillar entrada este finde y me cuentas!",
+            "camera_shot": "primer_plano",
+            "trigger_word": "cine",
+            "sfx": "pop",
+            "voice_style": "playful sarcastic energetic Spanish friend",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "alegria",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.15
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡LLENO!",
+              "target": "naro",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s2",
+            "role": "banter",
+            "duration": 3.2,
+            "scene": "ciudad",
+            "speaker": "cora",
+            "dialogue": "¡Es culpa del Dunesday! Avengers Doomsday y Dune Parte Tres chocaron el mismo día.",
+            "camera_shot": "medio",
+            "trigger_word": "Dunesday",
+            "sfx": "pop",
+            "voice_style": "excited pop-culture Spanish host",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.84,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.94,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "DUNESDAY",
+              "target": "cora",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s3",
+            "role": "banter",
+            "duration": 2.4,
+            "scene": "ciudad",
+            "speaker": "naro",
+            "dialogue": "A ver, sin rodeos... ¿quién reventó la taquilla el primer jueves?",
+            "camera_shot": "primer_plano",
+            "trigger_word": "taquilla",
+            "sfx": "boing",
+            "voice_style": "curious rapid-fire Spanish banter",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "guino",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.88,
+                  0,
+                  0.14
+                ],
+                "facing": "cora",
+                "expression": "duda",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¿QUIÉN?",
+              "target": "naro",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s4",
+            "role": "demo",
+            "duration": 3.4,
+            "scene": "ciudad",
+            "speaker": "cora",
+            "dialogue": "¡Agárrate! Marvel rompió el récord histórico de preestrenos en Estados Unidos: setenta y cinco millones.",
+            "camera_shot": "medio",
+            "trigger_word": "setenta",
+            "sfx": "ding",
+            "voice_style": "high-energy Spanish reveal of a record number",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.84,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "celebrar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡75 M$!",
+              "target": "cora",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s5",
+            "role": "demo",
+            "duration": 3.2,
+            "scene": "ciudad",
+            "speaker": "naro",
+            "dialogue": "¡Brutal! Y ojo con Dune Tres: veinte millones en preestrenos... ¡y con truco bajo la manga!",
+            "camera_shot": "general",
+            "trigger_word": "veinte",
+            "sfx": "ding",
+            "voice_style": "excited conversational Spanish with playful tease",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.92,
+                  0,
+                  0.18
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.85,
+                  0,
+                  0.14
+                ],
+                "facing": "prop",
+                "expression": "guino",
+                "gesture": "senalar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "dune",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "20 M$",
+              "target": "naro",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s6",
+            "role": "banter",
+            "duration": 2.4,
+            "scene": "ciudad",
+            "speaker": "cora",
+            "dialogue": "Espera, ¿qué jugada se guardó Denis Villeneuve frente a Marvel?",
+            "camera_shot": "primer_plano",
+            "trigger_word": "jugada",
+            "sfx": "pop",
+            "voice_style": "genuinely intrigued quick Spanish question",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.88,
+                  0,
+                  0.14
+                ],
+                "facing": "naro",
+                "expression": "duda",
+                "gesture": "encoger_hombros"
+              },
+              "naro": {
+                "pos": [
+                  0.94,
+                  0,
+                  0.2
+                ],
+                "facing": "cora",
+                "expression": "guino",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "dune",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "bar",
+                  "id": "imax",
+                  "label": "IMAX Dune",
+                  "value": 21,
+                  "max_value": 28,
+                  "unit": "días",
+                  "display_value": "3 semanas",
+                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¿CUÁL?",
+              "target": "cora",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s7",
+            "role": "demo",
+            "duration": 3.5,
+            "scene": "ciudad",
+            "speaker": "naro",
+            "dialogue": "¡Tres semanas exclusivas en todas las salas IMAX! Dejó a Avengers fuera de esas pantallas.",
+            "camera_shot": "medio",
+            "trigger_word": "IMAX",
+            "sfx": "ding",
+            "voice_style": "triumphant witty Spanish punchline",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.94,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.84,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "guino",
+                "gesture": "senalar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "imax",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "bar",
+                  "id": "imax",
+                  "label": "IMAX Dune",
+                  "value": 21,
+                  "max_value": 28,
+                  "unit": "días",
+                  "display_value": "3 semanas",
+                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡IMAX!",
+              "target": "naro",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s8",
+            "role": "demo",
+            "duration": 3.4,
+            "scene": "ciudad",
+            "speaker": "cora",
+            "dialogue": "Y Disney no se quedó quieta: lanzó su sello Infinity Vision en pantallas gigantes alternativas.",
+            "camera_shot": "medio",
+            "trigger_word": "Infinity",
+            "sfx": "pop",
+            "voice_style": "lively impressed Spanish storytelling",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.84,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.94,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "bar",
+                  "id": "imax",
+                  "label": "IMAX Dune",
+                  "value": 21,
+                  "max_value": 28,
+                  "unit": "días",
+                  "display_value": "3 semanas",
+                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡JUGADA!",
+              "target": "cora",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s9",
+            "role": "banter",
+            "duration": 3.3,
+            "scene": "ciudad",
+            "speaker": "naro",
+            "dialogue": "Total: cadenas como AMC batieron récords diarios. ¡Cuando el cine es evento, arrasa!",
+            "camera_shot": "general",
+            "trigger_word": "AMC",
+            "sfx": "ding",
+            "voice_style": "enthusiastic upbeat Spanish wrap-up",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.92,
+                  0,
+                  0.18
+                ],
+                "facing": "camera",
+                "expression": "alegria",
+                "gesture": "celebrar"
+              },
+              "naro": {
+                "pos": [
+                  0.86,
+                  0,
+                  0.14
+                ],
+                "facing": "camera",
+                "expression": "alegria",
+                "gesture": "celebrar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "bar",
+                  "id": "imax",
+                  "label": "IMAX Dune",
+                  "value": 21,
+                  "max_value": 28,
+                  "unit": "días",
+                  "display_value": "3 semanas",
+                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡RÉCORD!",
+              "target": "naro",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s10",
+            "role": "closing",
+            "duration": 3.4,
+            "scene": "ciudad",
+            "speaker": "cora",
+            "dialogue": "¿Tú de qué equipo eres? Toca las barras de taquilla o abre el dato secreto.",
+            "camera_shot": "general",
+            "trigger_word": "barras",
+            "sfx": "ding",
+            "voice_style": "friendly playful Spanish outro",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.9,
+                  0,
+                  0.18
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.18
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "grafica",
+              "focus_id": "avengers",
+              "data": [
+                {
+                  "kind": "bar",
+                  "id": "avengers",
+                  "label": "Avengers",
+                  "value": 75,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "75 M$",
+                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "bar",
+                  "id": "dune",
+                  "label": "Dune 3",
+                  "value": 20,
+                  "max_value": 85,
+                  "unit": "M$",
+                  "display_value": "20 M$",
+                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "bar",
+                  "id": "imax",
+                  "label": "IMAX Dune",
+                  "value": 21,
+                  "max_value": 28,
+                  "unit": "días",
+                  "display_value": "3 semanas",
+                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "★",
+              "target": "cora",
+              "color": "#E59A3C"
+            }
+          }
+        ]
+      },
+      "image": {
+        "url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+        "thumb_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
+        "alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 44,
+            "label": "75 M$ en jueves",
+            "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
+          },
+          {
+            "x": 72,
+            "y": 46,
+            "label": "Exclusiva IMAX",
+            "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
+          },
+          {
+            "x": 50,
+            "y": 76,
+            "label": "Efecto evento",
+            "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ciencia-tardigrados-supervivencia-marte",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
+      "title_hash": "95f0fa12a6c19e7886b1ae2bfc6935d8",
+      "kind": "news",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "Los tardígrados podrían sobrevivir más de 1.000 años en Marte",
+      "summary_beats": [
+        "Un estudio liderado por Penn State en la revista Astrobiology evaluó cuánto resistirían los tardígrados en el entorno marciano.",
+        "Estos animales microscópicos podrían superar los 1.000 años en estado latente si quedan protegidos de la radiación ultravioleta.",
+        "Sin escudo frente a la luz UV y minerales reactivos del suelo marciano, su supervivencia cae drásticamente.",
+        "El hallazgo obliga a extremar la esterilización de sondas espaciales para no contaminar Marte con vida terrestre."
+      ],
+      "takeaway": "Quédate con esto: la protección planetaria es esencial porque organismos diminutos de la Tierra pueden resistir siglos en Marte.",
+      "voice_script": "Los tardígrados podrían sobrevivir más de mil años en Marte. Investigadores de Penn State publicaron en Astrobiology que estos seres microscópicos aguantarían en estado latente si están protegidos de la radiación ultravioleta, lo que refuerza las normas de esterilización espacial. Quédate con esto: la protección planetaria es esencial porque organismos diminutos pueden resistir siglos en Marte.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261218125638.htm",
+      "published_at": "2026-12-18",
+      "tags": [
+        "astrobiologia",
+        "marte",
+        "tardigrados",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+      "image_prompt": "Macro microscopic translucent tardigrade suspended gently above glowing reddish Martian regolith dust under subtle scientific rim light, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver cómo sobreviven sin agua ni comida",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Al deshidratarse entran en estado 'tun', reduciendo su metabolismo casi a cero para soportar condiciones extremas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+        "thumb_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+        "alt": "Representación macro artística de un tardígrado microscópico sobre polvo marciano",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "google-repasa-sus-avances-de-investigacion-para--4f3661a5",
       "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review",
       "title_hash": "5e7f080080fe638ce81ebd57ee5b779e",
@@ -510,151 +1397,6 @@
           "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
           "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
         }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "nasa-bennu-trifosfato-bloques-vida",
-      "canonical_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life",
-      "title_hash": "9c55f5418e822e7dc787cab5c69c943c",
-      "kind": "news",
-      "category": "curiosidades",
-      "category_label": "Curiosidades",
-      "headline": "El asteroide Bennu esconde fósforo clave para la energía vital",
-      "summary_beats": [
-        "El 11 de diciembre de 2026 la NASA anunció un hallazgo extraordinario en el polvo traído del asteroide Bennu por la misión OSIRIS-REx.",
-        "Los equipos científicos detectaron por primera vez en material extraterrestre trifosfato —la columna vertebral energética del ATP celular— y enlaces carbono-oxígeno-fósforo.",
-        "Estas moléculas demuestran que los ingredientes químicos más delicados para encender la biología pueden formarse de manera natural en el espacio profundo.",
-        "Impactos de asteroides primitivos como Bennu habrían sembrado la Tierra joven con un kit prebiótico mucho más completo de lo imaginado."
-      ],
-      "takeaway": "Quédate con esto: los bloques químicos que hoy mueven la energía de tus células ya existían flotando en asteroides antes de que surgiera la vida en la Tierra.",
-      "voice_script": "Una pizca de polvo espacial acaba de acercarnos al origen de la vida. El 11 de diciembre de 2026 la NASA reveló que las muestras del asteroide Bennu traídas por OSIRIS-REx contienen trifosfato —la pieza energética esencial del ATP de nuestras células— y enlaces orgánicos de fósforo nunca vistos antes fuera de la Tierra. Esto demuestra que el espacio ya fabricaba química prebiótica avanzada hace miles de millones de años, lista para caer sobre mundos jóvenes.",
-      "source_name": "NASA Science",
-      "source_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life/",
-      "published_at": "2026-12-11",
-      "tags": [
-        "curiosidades",
-        "nasa",
-        "asteroide",
-        "astrobiologia"
-      ],
-      "image_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
-      "image_prompt": "A pristine dark carbonaceous asteroid rock fragment levitating inside a sleek sterile glass laboratory chamber, tiny crystalline mineral veins glowing softly with electric cyan and fuchsia bioluminescent molecular structures rising above it, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 54,
-          "label": "Muestra virgen de Bennu",
-          "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
-        },
-        {
-          "x": 30,
-          "y": 36,
-          "label": "Trifosfato",
-          "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
-        },
-        {
-          "x": 72,
-          "y": 40,
-          "label": "Enlaces C-O-P",
-          "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué es tan relevante el trifosfato hallado en Bennu?",
-        "options": [
-          "Forma la base energética del ATP celular",
-          "Sirve como combustible líquido para cohetes"
-        ],
-        "correct_index": 0,
-        "answer": "El trifosfato es esencial para el ATP, la «moneda energética» que impulsa las reacciones dentro de las células vivas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
-        "thumb_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
-        "alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 54,
-            "label": "Muestra virgen de Bennu",
-            "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
-          },
-          {
-            "x": 30,
-            "y": 36,
-            "label": "Trifosfato",
-            "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
-          },
-          {
-            "x": 72,
-            "y": 40,
-            "label": "Enlaces C-O-P",
-            "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "nasa-chandra-par-agujeros-negros-primitivos",
-      "canonical_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair",
-      "title_hash": "5a064fe48f10a0985b76a78f011b12bc",
-      "kind": "news",
-      "category": "curiosidades",
-      "category_label": "Curiosidades",
-      "headline": "Chandra confirma el par de agujeros negros más cercano del alba",
-      "summary_beats": [
-        "El 9 de diciembre de 2026 la NASA confirmó gracias al observatorio de rayos X Chandra el hallazgo de dos agujeros negros supermasivos bailando a una distancia récord.",
-        "Están a 11.800 millones de años luz —cuando el universo tenía apenas 2.000 millones de años— y separados por solo 570 años luz entre sí.",
-        "Para distinguirlos tan lejos, los astrónomos aprovecharon una lente gravitacional: una galaxia intermedia curvó el espacio-tiempo y actuó como lupa cósmica.",
-        "Observar una pareja tan ceñida tan pronto ayuda a explicar cómo crecieron tan deprisa las primeras galaxias gigantes tras el Big Bang."
-      ],
-      "takeaway": "Quédate con esto: gracias a lupas naturales de gravedad, hoy podemos espiar colisiones de agujeros negros que ocurrieron cuando el universo era un adolescente.",
-      "voice_script": "El 9 de diciembre de 2026 la NASA confirmó un récord cósmico con el telescopio de rayos X Chandra: el par de agujeros negros supermasivos más cercano jamás visto en el universo primitivo. Están a casi doce mil millones de años luz, pero les separan apenas 570 años luz. ¿Cómo pudieron verlos tan lejos? Gracias a una lente gravitacional, una galaxia situada delante que deformó el espacio-tiempo como una lupa gigantesca. Un retrato directo del cosmos bebé.",
-      "source_name": "NASA Science",
-      "source_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/",
-      "published_at": "2026-12-09",
-      "tags": [
-        "curiosidades",
-        "nasa",
-        "agujeros-negros",
-        "astronomia"
-      ],
-      "image_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
-      "image_prompt": "Two tightly orbiting supermassive black holes warping glowing electric cyan and orchid fuchsia X-ray accretion rings in deep cosmic velvet darkness, framed by a subtle curved gravitational lensing halo of bent starlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para descubrir qué edad tenía el universo en esa imagen",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La luz que captó Chandra salió cuando el universo tenía unos 2.000 millones de años, menos del 15 % de su edad actual."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
-        "thumb_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
-        "alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
     }

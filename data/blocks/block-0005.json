@@ -3,6 +3,120 @@
   "count": 10,
   "items": [
     {
+      "id": "historia-imprenta-gutenberg-conocimiento",
+      "canonical_url": "https://www.britannica.com/technology/printing-press",
+      "title_hash": "aa962b8f5c244732bc562d46cd874d43",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "La imprenta de tipos móviles abarató el saber y transformó Europa",
+      "summary_beats": [
+        "A mediados del siglo XV, Johannes Gutenberg combinó tipos metálicos móviles, tinta oleosa y prensa mecánica en Europa.",
+        "Hasta entonces, copiar un solo libro a mano en un monasterio llevaba meses y lo convertía en un objeto de lujo.",
+        "La impresión en serie desplomó el coste de los textos, disparó la alfabetización y aceleró la ciencia y el debate público.",
+        "Aquel salto en distribución de información inauguró la primera gran revolución mediática de la era moderna."
+      ],
+      "takeaway": "Quédate con esto: cuando baja drásticamente el coste de compartir conocimiento, toda la sociedad cambia de escala.",
+      "voice_script": "La imprenta de tipos móviles abarató el saber y transformó Europa. En el siglo quince, Gutenberg pasó de copias manuales que tardaban meses a libros impresos en serie, impulsando la alfabetización y el nacimiento de la ciencia moderna. Quédate con esto: cuando cae el coste de difundir conocimiento, toda la sociedad cambia de escala.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/technology/printing-press",
+      "published_at": "2026-07-04",
+      "tags": [
+        "gutenberg",
+        "libros",
+        "revolucion",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-imprenta-gutenberg-conocimiento",
+      "image_prompt": "Precision antique brass and iron mechanical printing press with glowing warm metallic movable type blocks and parchment paper, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Prensa mecánica antigua con tipos metálicos móviles bajo iluminación cálida",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Manuscrito",
+        "after_label": "Imprenta",
+        "before_note": "Meses de copia a mano para producir un único ejemplar costoso",
+        "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir la clave técnica de Gutenberg",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Su gran avance fue integrar tipos metálicos móviles reutilizables en aleación duradera con prensa de tornillo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/historia-imprenta-gutenberg-conocimiento",
+        "thumb_url": "/api/image/historia-imprenta-gutenberg-conocimiento",
+        "alt": "Prensa mecánica antigua con tipos metálicos móviles bajo iluminación cálida",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Manuscrito",
+          "after_label": "Imprenta",
+          "before_note": "Meses de copia a mano para producir un único ejemplar costoso",
+          "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "deporte-tour-de-francia-resistencia-extrema",
+      "canonical_url": "https://www.britannica.com/sports/Tour-de-France",
+      "title_hash": "a99c9375b4f3764ddc635487cffabb98",
+      "kind": "evergreen",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "El Tour de France nació en 1903 para vender un diario y hoy suma 3.600 km",
+      "summary_beats": [
+        "Henri Desgrange creó el Tour de France en 1903 con un objetivo comercial directo: disparar las ventas del diario L'Auto.",
+        "Hoy es la prueba ciclista más exigente del mundo: tres semanas en julio recorriendo unos 3.600 kilómetros por etapas.",
+        "Los equipos combinan estrategia colectiva en llano y montaña para proteger a su líder y ahorrar energía frente al viento.",
+        "Quien acumula el menor tiempo total cruza París vistiendo el icónico maillot amarillo."
+      ],
+      "takeaway": "Quédate con esto: incluso en pruebas donde brilla un ganador individual, el trabajo silencioso del equipo decide la carrera.",
+      "voice_script": "El Tour de Francia nació en mil novecientos tres para vender un periódico y hoy supera los tres mil seiscientos kilómetros. Durante tres semanas de llano y alta montaña, la estrategia colectiva decide quién llega a París vestido de amarillo. Quédate con esto: incluso donde gana una persona, el trabajo silencioso del equipo marca la diferencia.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/sports/Tour-de-France",
+      "published_at": "2026-07-01",
+      "tags": [
+        "ciclismo",
+        "tour-de-francia",
+        "estrategia",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
+      "image_prompt": "Sleek peloton of minimalist racing cyclists ascending a misty alpine switchback road with a single glowing golden yellow lead highlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Pelotón ciclista ascendiendo una carretera de montaña alpina con un líder destacado",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber cómo nació el periódico que impulsó la carrera",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El Tour se creó en 1903 para relanzar las ventas del diario deportivo francés L'Auto, impreso en papel amarillo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
+        "thumb_url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
+        "alt": "Pelotón ciclista ascendiendo una carretera de montaña alpina con un líder destacado",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "geografia-corriente-del-golfo-clima",
       "canonical_url": "https://www.britannica.com/place/Gulf-Stream",
       "title_hash": "273bbe130e514d92dcb7a443214c997f",
@@ -538,148 +652,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "historia-biblioteca-alejandria-saber",
-      "canonical_url": "https://www.britannica.com/topic/Library-of-Alexandria",
-      "title_hash": "ca4118c6c80709c65d842ce36212cd45",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "headline": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad",
-      "summary_beats": [
-        "Fundada bajo la dinastía ptolemaica en Egipto, fue la biblioteca más célebre y ambiciosa del mundo clásico.",
-        "Formaba parte del Museion, un centro real de investigación donde sabios de todo el Mediterráneo estudiaban ciencia y letras.",
-        "Su objetivo era recopilar, copiar y catalogar en rollos de papiro el conocimiento universal disponible entonces.",
-        "Su posterior desaparición recordó a la humanidad el riesgo de concentrar el patrimonio cultural en un único lugar sin copias."
-      ],
-      "takeaway": "Quédate con esto: preservar y respaldar el conocimiento en múltiples soportes es tan importante como crearlo.",
-      "voice_script": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad. Integrada en el Museion de Egipto, reunió a sabios de todo el Mediterráneo para copiar y catalogar el conocimiento en papiro, recordándonos la fragilidad de no diversificar copias. Quédate con esto: respaldar el conocimiento es tan importante como generarlo.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Library-of-Alexandria",
-      "published_at": "2026-03-22",
-      "tags": [
-        "alejandria",
-        "antiguedad",
-        "conocimiento",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-biblioteca-alejandria-saber",
-      "image_prompt": "Grand atmospheric classical stone library rotunda filled with glowing warm golden papyrus scroll shelves bathed in a cool skylight shaft, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el nombre del centro de investigación que la alojaba",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La biblioteca formaba parte del Museion, el gran instituto real dedicado a las musas y a la investigación en Alejandría."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/historia-biblioteca-alejandria-saber",
-        "thumb_url": "/api/image/historia-biblioteca-alejandria-saber",
-        "alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "economia-inflacion-como-erosiona-poder-adquisitivo",
-      "canonical_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
-      "title_hash": "344064ff094d70fb40eccd6d4f3c18ca",
-      "kind": "evergreen",
-      "category": "economia",
-      "category_label": "Economía y dinero",
-      "headline": "Qué es la inflación y por qué dos motores distintos disparan los precios",
-      "summary_beats": [
-        "Según la guía básica del FMI, la inflación mide el ritmo al que sube el nivel general de precios y cae el poder de compra.",
-        "Puede nacer por tirón de demanda cuando el gasto colectivo supera lo que la economía es capaz de producir.",
-        "También surge por empujón de costes cuando se encarecen insumos críticos como la energía o se atascan suministros.",
-        "Dejar ahorros a largo plazo quietos sin rentabilidad hace que pierdan capacidad de compra aunque la cifra en cuenta no baje."
-      ],
-      "takeaway": "Quédate con esto: no mires solo cuánto dinero tienes hoy, sino cuánto poder adquisitivo real conserva tras descontar la inflación.",
-      "voice_script": "Qué es la inflación y por qué dos motores distintos disparan los precios. La guía del Fondo Monetario Internacional explica que puede nacer por exceso de demanda o por subida de costes como la energía, erosionando el dinero quieto con el paso de los años. Quédate con esto: evalúa siempre tu ahorro en poder adquisitivo real, no solo en cifras.",
-      "source_name": "International Monetary Fund (IMF)",
-      "source_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
-      "published_at": "2026-03-11",
-      "tags": [
-        "inflacion",
-        "dinero",
-        "poder-adquisitivo",
-        "economia"
-      ],
-      "image_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
-      "image_prompt": "Minimalist glass balance scale with luminous mint-green currency tokens on one pan rising against glowing golden price wave bars on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint green rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 44,
-          "label": "Tirón de demanda",
-          "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
-        },
-        {
-          "x": 72,
-          "y": 48,
-          "label": "Empujón de costes",
-          "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
-        },
-        {
-          "x": 50,
-          "y": 72,
-          "label": "Poder adquisitivo",
-          "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver los dos grandes tipos de presión inflacionaria",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Los economistas distinguen entre inflación de demanda (demand-pull) e inflación de costes (cost-push)."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
-        "thumb_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
-        "alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 44,
-            "label": "Tirón de demanda",
-            "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
-          },
-          {
-            "x": 72,
-            "y": 48,
-            "label": "Empujón de costes",
-            "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
-          },
-          {
-            "x": 50,
-            "y": 72,
-            "label": "Poder adquisitivo",
-            "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"

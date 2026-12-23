@@ -3,6 +3,174 @@
   "count": 10,
   "items": [
     {
+      "id": "deporte-ejercicio-alta-intensidad-huesos",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
+      "title_hash": "2c7f79ff8143e46f81db7e19051d96ed",
+      "kind": "news",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "Por qué tus huesos necesitan estímulos más intensos que solo caminar",
+      "summary_beats": [
+        "Un metaanálisis de la Universidad Semmelweis evaluó cómo distintos tipos de ejercicio activan los marcadores de formación ósea.",
+        "Caminar de forma suave o levantar cargas ligeras ayuda a la salud general, pero puede quedarse corto para estimular el hueso.",
+        "Los movimientos dinámicos, de impacto controlado o mayor intensidad generan la señal mecánica necesaria para renovar tejido óseo.",
+        "Incluir progresivamente ejercicios de fuerza intensa o saltos suaves protege frente a la pérdida ósea y la osteoporosis."
+      ],
+      "takeaway": "Quédate con esto: además de caminar, añade estímulos de fuerza o impacto controlado cada semana para fortalecer tus huesos.",
+      "voice_script": "Por qué tus huesos necesitan estímulos más intensos que solo caminar. Un metaanálisis de la Universidad Semmelweis revela que el tejido óseo responde mejor a movimientos dinámicos y de mayor intensidad que al paseo suave para prevenir la osteoporosis. Quédate con esto: combina tus caminatas con fuerza o impacto controlado cada semana.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
+      "published_at": "2026-11-11",
+      "tags": [
+        "huesos",
+        "entrenamiento",
+        "fuerza",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+      "image_prompt": "Stylized luminous biomechanical runner mid-stride with subtle glowing trabecular bone lattice energy rings on dark studio floor, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 32,
+          "y": 42,
+          "label": "Señal mecánica",
+          "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
+        },
+        {
+          "x": 66,
+          "y": 58,
+          "label": "Prevención activa",
+          "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber qué institución realizó este metaanálisis",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El estudio fue dirigido por investigadores de la Universidad Semmelweis analizando biomarcadores de remodelación ósea."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+        "thumb_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+        "alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 32,
+            "y": 42,
+            "label": "Señal mecánica",
+            "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
+          },
+          {
+            "x": 66,
+            "y": 58,
+            "label": "Prevención activa",
+            "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "salud-nih-depresion-hipocampo-memoria",
+      "canonical_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "title_hash": "3bb1cf8f74309802c97253a1b9fd7c7e",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
+      "summary_beats": [
+        "Una investigación financiada por los NIH examinó el hipocampo, región cerebral clave para la memoria y el aprendizaje.",
+        "En personas con historial de depresión se halló menor creación de neuronas nuevas y cambios en genes ligados al estrés.",
+        "Esas alteraciones afectan la conectividad entre células, explicando olvidos y menor resiliencia durante episodios depresivos.",
+        "Identificar estas rutas biológicas acerca tratamientos futuros más dirigidos a proteger la función cognitiva."
+      ],
+      "takeaway": "Quédate con esto: cuidar la salud mental protege directamente la memoria, la atención y la plasticidad cerebral.",
+      "voice_script": "Los Institutos Nacionales de Salud hallaron cómo la depresión altera el centro de la memoria cerebral. El análisis del hipocampo detectó menos neuronas nuevas y cambios en genes ligados al estrés, explicando fallos de memoria y menor resiliencia. Quédate con esto: cuidar la salud mental protege directamente tu memoria y tu cerebro.",
+      "source_name": "NIH News in Health",
+      "source_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "published_at": "2026-11-01",
+      "tags": [
+        "salud-mental",
+        "hipocampo",
+        "cerebro",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+      "image_prompt": "Sculptural translucent glass human brain highlighting a glowing emerald and cyan hippocampus region with delicate synaptic light pathways, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 48,
+          "y": 48,
+          "label": "Hipocampo",
+          "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
+        },
+        {
+          "x": 28,
+          "y": 60,
+          "label": "Neurogénesis",
+          "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
+        },
+        {
+          "x": 72,
+          "y": 38,
+          "label": "Genes de estrés",
+          "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para recordar qué función clave cumple el hipocampo",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El hipocampo es la estructura central donde el cerebro transforma experiencias recientes en memoria a largo plazo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+        "thumb_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+        "alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 48,
+            "y": 48,
+            "label": "Hipocampo",
+            "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
+          },
+          {
+            "x": 28,
+            "y": 60,
+            "label": "Neurogénesis",
+            "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
+          },
+          {
+            "x": 72,
+            "y": 38,
+            "label": "Genes de estrés",
+            "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "economia-fmi-perspectivas-globales-2026",
       "canonical_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
       "title_hash": "83dad7271a3c7a5174f87eb2ef9f178d",
@@ -562,120 +730,6 @@
           "before_note": "Edad cerebral biológica estimada alrededor de 6 años más joven que la edad real.",
           "after_note": "Efecto acumulativo: cerebros estimados hasta 13 años más jóvenes en pruebas de MEG e IA."
         }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "historia-imprenta-gutenberg-conocimiento",
-      "canonical_url": "https://www.britannica.com/technology/printing-press",
-      "title_hash": "aa962b8f5c244732bc562d46cd874d43",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "headline": "La imprenta de tipos móviles abarató el saber y transformó Europa",
-      "summary_beats": [
-        "A mediados del siglo XV, Johannes Gutenberg combinó tipos metálicos móviles, tinta oleosa y prensa mecánica en Europa.",
-        "Hasta entonces, copiar un solo libro a mano en un monasterio llevaba meses y lo convertía en un objeto de lujo.",
-        "La impresión en serie desplomó el coste de los textos, disparó la alfabetización y aceleró la ciencia y el debate público.",
-        "Aquel salto en distribución de información inauguró la primera gran revolución mediática de la era moderna."
-      ],
-      "takeaway": "Quédate con esto: cuando baja drásticamente el coste de compartir conocimiento, toda la sociedad cambia de escala.",
-      "voice_script": "La imprenta de tipos móviles abarató el saber y transformó Europa. En el siglo quince, Gutenberg pasó de copias manuales que tardaban meses a libros impresos en serie, impulsando la alfabetización y el nacimiento de la ciencia moderna. Quédate con esto: cuando cae el coste de difundir conocimiento, toda la sociedad cambia de escala.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/technology/printing-press",
-      "published_at": "2026-07-04",
-      "tags": [
-        "gutenberg",
-        "libros",
-        "revolucion",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-imprenta-gutenberg-conocimiento",
-      "image_prompt": "Precision antique brass and iron mechanical printing press with glowing warm metallic movable type blocks and parchment paper, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Prensa mecánica antigua con tipos metálicos móviles bajo iluminación cálida",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Manuscrito",
-        "after_label": "Imprenta",
-        "before_note": "Meses de copia a mano para producir un único ejemplar costoso",
-        "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para descubrir la clave técnica de Gutenberg",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Su gran avance fue integrar tipos metálicos móviles reutilizables en aleación duradera con prensa de tornillo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/historia-imprenta-gutenberg-conocimiento",
-        "thumb_url": "/api/image/historia-imprenta-gutenberg-conocimiento",
-        "alt": "Prensa mecánica antigua con tipos metálicos móviles bajo iluminación cálida",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Manuscrito",
-          "after_label": "Imprenta",
-          "before_note": "Meses de copia a mano para producir un único ejemplar costoso",
-          "after_note": "Centenares de copias rápidas que expandieron la lectura y la ciencia"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "deporte-tour-de-francia-resistencia-extrema",
-      "canonical_url": "https://www.britannica.com/sports/Tour-de-France",
-      "title_hash": "a99c9375b4f3764ddc635487cffabb98",
-      "kind": "evergreen",
-      "category": "deporte",
-      "category_label": "Deporte",
-      "headline": "El Tour de France nació en 1903 para vender un diario y hoy suma 3.600 km",
-      "summary_beats": [
-        "Henri Desgrange creó el Tour de France en 1903 con un objetivo comercial directo: disparar las ventas del diario L'Auto.",
-        "Hoy es la prueba ciclista más exigente del mundo: tres semanas en julio recorriendo unos 3.600 kilómetros por etapas.",
-        "Los equipos combinan estrategia colectiva en llano y montaña para proteger a su líder y ahorrar energía frente al viento.",
-        "Quien acumula el menor tiempo total cruza París vistiendo el icónico maillot amarillo."
-      ],
-      "takeaway": "Quédate con esto: incluso en pruebas donde brilla un ganador individual, el trabajo silencioso del equipo decide la carrera.",
-      "voice_script": "El Tour de Francia nació en mil novecientos tres para vender un periódico y hoy supera los tres mil seiscientos kilómetros. Durante tres semanas de llano y alta montaña, la estrategia colectiva decide quién llega a París vestido de amarillo. Quédate con esto: incluso donde gana una persona, el trabajo silencioso del equipo marca la diferencia.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/sports/Tour-de-France",
-      "published_at": "2026-07-01",
-      "tags": [
-        "ciclismo",
-        "tour-de-francia",
-        "estrategia",
-        "deporte"
-      ],
-      "image_url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
-      "image_prompt": "Sleek peloton of minimalist racing cyclists ascending a misty alpine switchback road with a single glowing golden yellow lead highlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Pelotón ciclista ascendiendo una carretera de montaña alpina con un líder destacado",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber cómo nació el periódico que impulsó la carrera",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El Tour se creó en 1903 para relanzar las ventas del diario deportivo francés L'Auto, impreso en papel amarillo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
-        "thumb_url": "/api/image/deporte-tour-de-francia-resistencia-extrema",
-        "alt": "Pelotón ciclista ascendiendo una carretera de montaña alpina con un líder destacado",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
     }
