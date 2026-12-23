@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=8.1';
+} from './utils.js?v=8.2';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=8.1';
-import { VoiceEngine } from './voice.js?v=8.1';
-import { CardVideoPlayer } from './videoPlayer.js?v=8.1';
+} from './algorithm.js?v=8.2';
+import { VoiceEngine } from './voice.js?v=8.2';
+import { CardVideoPlayer } from './videoPlayer.js?v=8.2';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=8.1';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.1';
-import { createAuthService } from './services/authService.js?v=8.1';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.1';
-import { createFlashcardStore } from './study/flashcardStore.js?v=8.1';
-import { buildStudySurface } from './study/studyView.js?v=8.1';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.1';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.1';
-import { ChatService } from './chat/chatService.js?v=8.1';
-import { ChatView } from './chat/chatView.js?v=8.1';
+} from './interactiveMedia.js?v=8.2';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.2';
+import { createAuthService } from './services/authService.js?v=8.2';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.2';
+import { createFlashcardStore } from './study/flashcardStore.js?v=8.2';
+import { buildStudySurface } from './study/studyView.js?v=8.2';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.2';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.2';
+import { ChatService } from './chat/chatService.js?v=8.2';
+import { ChatView } from './chat/chatView.js?v=8.2';
 
 let chatService = null;
 let chatView = null;
@@ -3133,8 +3133,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v20') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v20');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v21') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v21');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3327,6 +3327,19 @@ async function init() {
   updateVoiceUI();
 
   refreshRobotStatus();
+
+  // Handle single-use password reset link (`/?reset_token=...`) safely without leaving token in URL bar
+  const initParams = new URLSearchParams(window.location.search);
+  const resetTokenParam = (initParams.get('reset_token') || '').trim();
+  if (resetTokenParam) {
+    initParams.delete('reset_token');
+    const cleanQuery = initParams.toString();
+    const cleanUrl = `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}${window.location.hash || ''}`;
+    window.history.replaceState({}, '', cleanUrl);
+    switchView('chat');
+    chatView?.openPasswordReset(resetTokenParam);
+    return;
+  }
 
   if (forceOnboardingParam || (!hadSavedDataBefore && !state.preferences.onboarding_completed)) {
     openOnboardingModal();

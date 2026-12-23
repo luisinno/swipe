@@ -329,6 +329,29 @@ export class ChatService {
     return this.user;
   }
 
+  async forgotPassword(email) {
+    return this._request('/api/chat/auth/forgot-password', {
+      method: 'POST',
+      auth: false,
+      body: { email: String(email || '').trim() },
+    });
+  }
+
+  async resetPassword({ token, new_password }) {
+    const data = await this._request('/api/chat/auth/reset-password', {
+      method: 'POST',
+      auth: false,
+      body: { token: String(token || '').trim(), new_password: String(new_password || '') },
+    });
+    this.token = data.token || '';
+    this.user = data.user || null;
+    writeStoredToken(this.token);
+    this._emitAuth();
+    this.refreshUnreadCount().catch(() => {});
+    this._syncPolling();
+    return this.user;
+  }
+
   async logout() {
     try {
       if (this.token) {

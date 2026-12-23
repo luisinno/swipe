@@ -13,7 +13,7 @@
  *   *                                 — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
  */
 
-import { CHAT_INIT_STATEMENTS, handleChatRequest } from "./chat.js";
+import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest } from "./chat.js";
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
@@ -1252,6 +1252,7 @@ async function handleGetStatus(request, env) {
     full_audio_workers_ai: 0,
     mixed_audio_articles: 0,
     voice_previews_ready: 0,
+    password_reset_email: getEmailProviderInfo(env),
     audio_quota_plan: {
       strategy: "1 audio continuo por pieza entera (Gemini TTS primero, respaldo Cloudflare pieza entera solo si falla)",
       pieces_per_day: 15,

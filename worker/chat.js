@@ -102,6 +102,21 @@ export const CHAT_INIT_STATEMENTS = [
     updated_at TEXT NOT NULL,
     PRIMARY KEY (usage_key, day_utc)
   )`,
+  `CREATE TABLE IF NOT EXISTS chat_password_resets (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_chat_pw_resets_user ON chat_password_resets (user_id)`,
+  `CREATE TABLE IF NOT EXISTS chat_reset_rate_limits (
+    rl_key TEXT NOT NULL,
+    bucket TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (rl_key, bucket)
+  )`,
 ];
 
 const AI_GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -954,6 +969,315 @@ async function handleChatLogin(request, db) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Password Reset Flow (Brevo Free 300/day or Resend Free 100/day, 0 €/mes)
+// ---------------------------------------------------------------------------
+
+const RESET_TOKEN_TTL_MIN = 15;
+const RESET_RL_FORGOT_IP_PER_HOUR = 6;
+const RESET_RL_FORGOT_EMAIL_PER_HOUR = 3;
+const RESET_RL_CONFIRM_IP_PER_HOUR = 10;
+
+export function getEmailProviderInfo(env) {
+  const brevoKey = String(env?.BREVO_API_KEY || '').trim();
+  const fromEmail = String(env?.MAIL_FROM_EMAIL || '').trim();
+  if (brevoKey && fromEmail) {
+    return {
+      configured: true,
+      provider: 'brevo',
+      daily_limit: 300,
+      monthly_cost_eur: 0,
+      reset_ttl_minutes: RESET_TOKEN_TTL_MIN,
+    };
+  }
+  const resendKey = String(env?.RESEND_API_KEY || '').trim();
+  if (resendKey && fromEmail) {
+    return {
+      configured: true,
+      provider: 'resend',
+      daily_limit: 100,
+      monthly_cost_eur: 0,
+      reset_ttl_minutes: RESET_TOKEN_TTL_MIN,
+    };
+  }
+  return {
+    configured: false,
+    provider: 'none',
+    daily_limit: 300,
+    recommended_provider: 'brevo',
+    missing_secrets: ['BREVO_API_KEY', 'MAIL_FROM_EMAIL'],
+    monthly_cost_eur: 0,
+    reset_ttl_minutes: RESET_TOKEN_TTL_MIN,
+  };
+}
+
+async function checkAndBumpResetRateLimit(db, rlKey, maxPerHour) {
+  const bucket = new Date().toISOString().slice(0, 13); // YYYY-MM-DDTHH (UTC hour)
+  const row = await db
+    .prepare('SELECT count FROM chat_reset_rate_limits WHERE rl_key = ? AND bucket = ?')
+    .bind(rlKey, bucket)
+    .first();
+  const current = Number(row?.count || 0);
+  if (current >= maxPerHour) return false;
+  await db
+    .prepare(
+      `INSERT INTO chat_reset_rate_limits (rl_key, bucket, count, updated_at)
+       VALUES (?, ?, 1, ?)
+       ON CONFLICT(rl_key, bucket) DO UPDATE SET count = count + 1, updated_at = excluded.updated_at`
+    )
+    .bind(rlKey, bucket, new Date().toISOString())
+    .run();
+  return true;
+}
+
+async function sendPasswordResetEmail(env, { toEmail, resetUrl }) {
+  const info = getEmailProviderInfo(env);
+  if (!info.configured) return { ok: false, reason: 'email_not_configured' };
+
+  const fromEmail = String(env.MAIL_FROM_EMAIL).trim();
+  const fromName = String(env.MAIL_FROM_NAME || 'Swipe').trim();
+  const subject = 'Restablece tu contraseña de Swipe';
+  const textBody = [
+    'Has solicitado restablecer tu contraseña en Swipe.',
+    '',
+    'Abre este enlace para elegir una contraseña nueva (caduca en 15 minutos y solo funciona una vez):',
+    resetUrl,
+    '',
+    'Si no has pedido este cambio, puedes ignorar este correo. Tu contraseña actual sigue segura.',
+  ].join('\n');
+  const htmlBody = `
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:480px;margin:0 auto;padding:24px;background:#faf9f7;color:#121213;border-radius:16px;">
+      <h2 style="margin:0 0 12px;font-size:20px;">Restablecer contraseña en Swipe</h2>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#3a3a3d;">
+        Pulsa el botón para elegir una contraseña nueva. Este enlace caduca en <strong>15 minutos</strong> y es de <strong>un solo uso</strong>.
+      </p>
+      <p style="margin:24px 0;">
+        <a href="${resetUrl}" style="display:inline-block;padding:12px 22px;border-radius:999px;background:#ef5a6f;color:#ffffff;font-weight:700;text-decoration:none;">
+          Crear contraseña nueva
+        </a>
+      </p>
+      <p style="margin:16px 0 0;font-size:12px;color:#6e6e73;word-break:break-all;">
+        Si el botón no abre, copia este enlace:<br>${resetUrl}
+      </p>
+      <p style="margin:18px 0 0;font-size:12px;color:#6e6e73;">
+        Si no has pedido este cambio, ignora este correo: tu cuenta sigue protegida.
+      </p>
+    </div>
+  `.trim();
+
+  if (info.provider === 'brevo') {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        'api-key': String(env.BREVO_API_KEY).trim(),
+      },
+      body: JSON.stringify({
+        sender: { name: fromName, email: fromEmail },
+        to: [{ email: toEmail }],
+        subject,
+        htmlContent: htmlBody,
+        textContent: textBody,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      return { ok: false, reason: `brevo_http_${res.status}` };
+    }
+    return { ok: true, provider: 'brevo' };
+  }
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${String(env.RESEND_API_KEY).trim()}`,
+    },
+    body: JSON.stringify({
+      from: `${fromName} <${fromEmail}>`,
+      to: [toEmail],
+      subject,
+      html: htmlBody,
+      text: textBody,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) {
+    return { ok: false, reason: `resend_http_${res.status}` };
+  }
+  return { ok: true, provider: 'resend' };
+}
+
+async function handleForgotPassword(request, env, db, url) {
+  // Fail before querying users if email provider is not configured (never leaks account existence)
+  if (!getEmailProviderInfo(env).configured) {
+    return chatJson(
+      {
+        error: 'email_not_configured',
+        message: 'El envío de correos de recuperación aún no está activado en el servidor.',
+      },
+      503
+    );
+  }
+
+  const body = await readJsonBody(request);
+  if (!body) return chatJson({ error: 'json_invalido' }, 400);
+
+  const email = String(body.email || '').trim().toLowerCase();
+  if (!isValidEmail(email)) {
+    return chatJson({ error: 'email_invalido', message: 'Introduce un correo electrónico válido.' }, 400);
+  }
+
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'unknown';
+  const ipKey = `fp-ip:${(await sha256Hex(`swipe-pw-ip:${ip}`)).slice(0, 24)}`;
+  const emailKey = `fp-em:${(await sha256Hex(`swipe-pw-em:${email}`)).slice(0, 24)}`;
+
+  const ipOk = await checkAndBumpResetRateLimit(db, ipKey, RESET_RL_FORGOT_IP_PER_HOUR);
+  if (!ipOk) {
+    return chatJson(
+      { error: 'rate_limited', message: 'Demasiados intentos desde tu conexión. Espera una hora y vuelve a probar.' },
+      429
+    );
+  }
+  const emOk = await checkAndBumpResetRateLimit(db, emailKey, RESET_RL_FORGOT_EMAIL_PER_HOUR);
+  if (!emOk) {
+    return chatJson(
+      { error: 'rate_limited', message: 'Ya se han enviado varios correos recientes. Espera un poco antes de reintentar.' },
+      429
+    );
+  }
+
+  const uniformMessage =
+    'Si existe una cuenta asociada a ese correo, recibirás en unos instantes un enlace de recuperación válido durante 15 minutos y de un solo uso.';
+
+  const user = await db.prepare('SELECT id, email FROM chat_users WHERE email = ? LIMIT 1').bind(email).first();
+  if (user?.id) {
+    const now = new Date();
+    const nowIso = now.toISOString();
+    const expiresIso = new Date(now.getTime() + RESET_TOKEN_TTL_MIN * 60_000).toISOString();
+    const rawToken = bytesToHex(crypto.getRandomValues(new Uint8Array(32)));
+    const tokenHash = await sha256Hex(rawToken);
+
+    // Invalidate any previous unused reset tokens for this user
+    await db
+      .prepare('UPDATE chat_password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL')
+      .bind(nowIso, user.id)
+      .run();
+
+    await db
+      .prepare(
+        `INSERT INTO chat_password_resets (token_hash, user_id, expires_at, used_at, created_at)
+         VALUES (?, ?, ?, NULL, ?)`
+      )
+      .bind(tokenHash, user.id, expiresIso, nowIso)
+      .run();
+
+    // Opaque token only — zero password, email or username in URL
+    const resetUrl = `${url.origin}/?reset_token=${rawToken}`;
+    const sendRes = await sendPasswordResetEmail(env, { toEmail: user.email, resetUrl });
+    if (!sendRes.ok && /_http_429/.test(String(sendRes.reason || ''))) {
+      return chatJson(
+        {
+          error: 'email_quota_reached',
+          message: 'Se ha alcanzado el límite diario gratuito de correos. Inténtalo mañana o pide ayuda al administrador.',
+        },
+        429
+      );
+    }
+  }
+
+  // Uniform response regardless of whether account exists (prevents email enumeration)
+  return chatJson({ ok: true, message: uniformMessage }, 200);
+}
+
+async function handleResetPassword(request, db) {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'unknown';
+  const ipKey = `rp-ip:${(await sha256Hex(`swipe-pw-ip:${ip}`)).slice(0, 24)}`;
+  const ipOk = await checkAndBumpResetRateLimit(db, ipKey, RESET_RL_CONFIRM_IP_PER_HOUR);
+  if (!ipOk) {
+    return chatJson(
+      { error: 'rate_limited', message: 'Demasiados intentos. Espera una hora y vuelve a intentarlo.' },
+      429
+    );
+  }
+
+  const body = await readJsonBody(request);
+  if (!body) return chatJson({ error: 'json_invalido' }, 400);
+
+  const rawToken = String(body.token || '').trim().toLowerCase();
+  const newPassword = String(body.new_password || '');
+  if (!/^[a-f0-9]{64}$/.test(rawToken)) {
+    return chatJson(
+      { error: 'token_invalido', message: 'El enlace de recuperación no es válido o ha caducado. Pide uno nuevo.' },
+      400
+    );
+  }
+  if (newPassword.length < 8) {
+    return chatJson(
+      { error: 'password_corta', message: 'La nueva contraseña debe tener al menos 8 caracteres.' },
+      400
+    );
+  }
+
+  const nowIso = new Date().toISOString();
+  const tokenHash = await sha256Hex(rawToken);
+  const resetRow = await db
+    .prepare(
+      `SELECT token_hash, user_id, expires_at, used_at
+       FROM chat_password_resets WHERE token_hash = ? LIMIT 1`
+    )
+    .bind(tokenHash)
+    .first();
+
+  if (!resetRow || resetRow.used_at || resetRow.expires_at <= nowIso) {
+    return chatJson(
+      { error: 'token_invalido', message: 'El enlace de recuperación no es válido o ha caducado. Pide uno nuevo.' },
+      400
+    );
+  }
+
+  // Consume atomically (strictly single-use even under concurrent requests)
+  const consumeRes = await db
+    .prepare('UPDATE chat_password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL')
+    .bind(nowIso, tokenHash)
+    .run();
+  if (Number(consumeRes?.meta?.changes || 0) !== 1) {
+    return chatJson(
+      { error: 'token_usado', message: 'Este enlace ya se ha utilizado. Pide uno nuevo si lo necesitas.' },
+      400
+    );
+  }
+
+  const { saltHex, hashHex } = await hashPassword(newPassword);
+  await db
+    .prepare('UPDATE chat_users SET password_hash = ?, password_salt = ? WHERE id = ?')
+    .bind(hashHex, saltHex, resetRow.user_id)
+    .run();
+
+  // Revoke ALL prior sessions so old devices/passwords lose access immediately
+  await db.prepare('DELETE FROM chat_sessions WHERE user_id = ?').bind(resetRow.user_id).run();
+
+  const user = await db
+    .prepare(
+      `SELECT id, username, display_name, email, avatar_type, allow_strangers, created_at
+       FROM chat_users WHERE id = ? LIMIT 1`
+    )
+    .bind(resetRow.user_id)
+    .first();
+  if (!user) {
+    return chatJson({ error: 'cuenta_no_encontrada', message: 'No se encontró la cuenta asociada.' }, 404);
+  }
+
+  const session = await createSession(db, user.id);
+  return chatJson({
+    ok: true,
+    token: session.token,
+    expires_at: session.expires_at,
+    user: selfUserDto(user),
+  });
+}
+
 async function handleGetConversations(db, me) {
   const rows = await db
     .prepare(
@@ -1374,6 +1698,8 @@ export async function handleChatRequest(request, env, ctx, url) {
   // Public auth endpoints
   if (path === '/api/chat/auth/register' && method === 'POST') return handleChatRegister(request, db);
   if (path === '/api/chat/auth/login' && method === 'POST') return handleChatLogin(request, db);
+  if (path === '/api/chat/auth/forgot-password' && method === 'POST') return handleForgotPassword(request, env, db, url);
+  if (path === '/api/chat/auth/reset-password' && method === 'POST') return handleResetPassword(request, db);
 
   // Pinned AI Assistant endpoints (accessible WITH account: 20/day OR guest: 5/day)
   if (path === '/api/chat/ai/messages' && method === 'GET') return handleAiGetMessages(request, db, url);

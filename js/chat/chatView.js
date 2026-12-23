@@ -10,7 +10,7 @@
    - Profile privacy (`allow_strangers`) & avatar upload (<= 120 KB)
    ========================================================================== */
 
-import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=8.1';
+import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=8.2';
 
 function esc(str) {
   return String(str ?? '')
@@ -49,7 +49,9 @@ export class ChatView {
     this.onToast = typeof onToast === 'function' ? onToast : () => {};
 
     this.screen = 'inbox'; // 'inbox' | 'thread' | 'profile' | 'ai'
-    this.authTab = 'login'; // 'login' | 'register'
+    this.authTab = 'login'; // 'login' | 'register' | 'forgot' | 'reset'
+    this.resetToken = '';
+    this.infoText = '';
     this.inboxTab = 'chats'; // 'chats' | 'requests'
     this.conversations = [];
     this.activeConvId = '';
@@ -95,6 +97,15 @@ export class ChatView {
     if (this.screen === 'thread' && this.activeConvId) {
       await this.loadMessages(this.activeConvId, { scrollBottom: false });
     }
+    this.render();
+  }
+
+  openPasswordReset(rawToken) {
+    this.resetToken = String(rawToken || '').trim();
+    this.authTab = 'reset';
+    this.screen = 'inbox';
+    this.errorText = '';
+    this.infoText = '';
     this.render();
   }
 
@@ -225,7 +236,7 @@ export class ChatView {
       this._scrollAiBottom();
       return;
     }
-    if (!this.service.isAuthenticated()) {
+    if (!this.service.isAuthenticated() || this.authTab === 'reset') {
       this.root.innerHTML = this._renderAuthView();
       return;
     }
@@ -355,6 +366,93 @@ export class ChatView {
 
   _renderAuthView() {
     const isReg = this.authTab === 'register';
+    const isForgot = this.authTab === 'forgot';
+    const isReset = this.authTab === 'reset';
+
+    let bodyHtml = '';
+    if (isForgot) {
+      bodyHtml = `
+        <h2 class="chat-auth-subtitle">Recuperar contraseña</h2>
+        <p class="panel-card__desc">
+          Escribe el correo de tu cuenta. Te enviaremos un enlace de un solo uso válido durante 15 minutos.
+        </p>
+        ${this.errorText ? `<p class="chat-form-error" role="alert">${esc(this.errorText)}</p>` : ''}
+        ${this.infoText ? `<p class="chat-form-info" role="status">${esc(this.infoText)}</p>` : ''}
+        <form class="chat-auth-form" id="chat-forgot-form">
+          <label class="chat-field">
+            <span>Correo electrónico</span>
+            <input type="email" name="email" class="text-input" placeholder="tu@correo.com" autocomplete="email" required />
+          </label>
+          <button type="submit" class="btn btn-primary chat-submit-btn">Enviar enlace de recuperación</button>
+        </form>
+        <button type="button" class="chat-forgot-link" data-chat-auth-tab="login">← Volver a iniciar sesión</button>
+      `;
+    } else if (isReset) {
+      bodyHtml = `
+        <h2 class="chat-auth-subtitle">Nueva contraseña</h2>
+        <p class="panel-card__desc">
+          Elige una contraseña segura (mínimo 8 caracteres). Al guardarla cerrarás sesiones anteriores y entrarás directamente.
+        </p>
+        ${this.errorText ? `<p class="chat-form-error" role="alert">${esc(this.errorText)}</p>` : ''}
+        <form class="chat-auth-form" id="chat-reset-form">
+          <label class="chat-field">
+            <span>Nueva contraseña (mín. 8 caracteres)</span>
+            <input type="password" name="new_password" class="text-input" placeholder="••••••••" minlength="8" autocomplete="new-password" required />
+          </label>
+          <label class="chat-field">
+            <span>Repite la nueva contraseña</span>
+            <input type="password" name="confirm_password" class="text-input" placeholder="••••••••" minlength="8" autocomplete="new-password" required />
+          </label>
+          <button type="submit" class="btn btn-primary chat-submit-btn">Guardar contraseña y entrar</button>
+        </form>
+        <button type="button" class="chat-forgot-link" data-chat-auth-tab="forgot">Pedir otro enlace de recuperación</button>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="chat-auth-tabs" role="tablist">
+          <button type="button" class="filter-chip ${!isReg ? 'is-active' : ''}" data-chat-auth-tab="login">Entrar</button>
+          <button type="button" class="filter-chip ${isReg ? 'is-active' : ''}" data-chat-auth-tab="register">Crear cuenta</button>
+        </div>
+
+        ${this.errorText ? `<p class="chat-form-error" role="alert">${esc(this.errorText)}</p>` : ''}
+        ${this.infoText ? `<p class="chat-form-info" role="status">${esc(this.infoText)}</p>` : ''}
+
+        <form class="chat-auth-form" id="chat-auth-form">
+          ${
+            isReg
+              ? `
+            <label class="chat-field">
+              <span>Nombre de usuario único</span>
+              <input type="text" name="username" class="text-input" placeholder="ej. user" maxlength="24" autocomplete="username" required />
+            </label>
+            <label class="chat-field">
+              <span>Nombre visible</span>
+              <input type="text" name="display_name" class="text-input" placeholder="user" maxlength="40" />
+            </label>
+            <label class="chat-field">
+              <span>Correo electrónico</span>
+              <input type="email" name="email" class="text-input" placeholder="tu@correo.com" autocomplete="email" required />
+            </label>
+          `
+              : `
+            <label class="chat-field">
+              <span>Usuario o correo</span>
+              <input type="text" name="identifier" class="text-input" placeholder="@usuario o tu@correo.com" autocomplete="username" required />
+            </label>
+          `
+          }
+          <label class="chat-field">
+            <span>Contraseña ${isReg ? '(mín. 8 caracteres)' : ''}</span>
+            <input type="password" name="password" class="text-input" placeholder="••••••••" minlength="8" autocomplete="${isReg ? 'new-password' : 'current-password'}" required />
+          </label>
+          <button type="submit" class="btn btn-primary chat-submit-btn">
+            ${isReg ? 'Crear cuenta y entrar' : 'Iniciar sesión'}
+          </button>
+        </form>
+        ${!isReg ? '<button type="button" class="chat-forgot-link" data-chat-auth-tab="forgot">He olvidado mi contraseña</button>' : ''}
+      `;
+    }
+
     return `
       <div class="chat-auth-wrap">
         <button type="button" class="chat-ai-pinned-card" data-chat-action="open-ai">
@@ -378,45 +476,7 @@ export class ChatView {
             Habla 1 a 1 o en grupo y comparte piezas de Swipe con un toque. El feed y el asistente IA funcionan también sin cuenta.
           </p>
 
-          <div class="chat-auth-tabs" role="tablist">
-            <button type="button" class="filter-chip ${!isReg ? 'is-active' : ''}" data-chat-auth-tab="login">Entrar</button>
-            <button type="button" class="filter-chip ${isReg ? 'is-active' : ''}" data-chat-auth-tab="register">Crear cuenta</button>
-          </div>
-
-          ${this.errorText ? `<p class="chat-form-error" role="alert">${esc(this.errorText)}</p>` : ''}
-
-          <form class="chat-auth-form" id="chat-auth-form">
-            ${
-              isReg
-                ? `
-              <label class="chat-field">
-                <span>Nombre de usuario único</span>
-                <input type="text" name="username" class="text-input" placeholder="ej. user" maxlength="24" autocomplete="username" required />
-              </label>
-              <label class="chat-field">
-                <span>Nombre visible</span>
-                <input type="text" name="display_name" class="text-input" placeholder="user" maxlength="40" />
-              </label>
-              <label class="chat-field">
-                <span>Correo electrónico</span>
-                <input type="email" name="email" class="text-input" placeholder="tu@correo.com" autocomplete="email" required />
-              </label>
-            `
-                : `
-              <label class="chat-field">
-                <span>Usuario o correo</span>
-                <input type="text" name="identifier" class="text-input" placeholder="@usuario o tu@correo.com" autocomplete="username" required />
-              </label>
-            `
-            }
-            <label class="chat-field">
-              <span>Contraseña ${isReg ? '(mín. 8 caracteres)' : ''}</span>
-              <input type="password" name="password" class="text-input" placeholder="••••••••" minlength="8" autocomplete="${isReg ? 'new-password' : 'current-password'}" required />
-            </label>
-            <button type="submit" class="btn btn-primary chat-submit-btn">
-              ${isReg ? 'Crear cuenta y entrar' : 'Iniciar sesión'}
-            </button>
-          </form>
+          ${bodyHtml}
 
           <p class="chat-limits-note">
             Seguridad: contraseñas cifradas (PBKDF2-SHA256) y sesiones privadas en D1. Tu correo nunca es visible para otros usuarios.
@@ -793,7 +853,9 @@ export class ChatView {
       const authTabBtn = ev.target.closest('[data-chat-auth-tab]');
       if (authTabBtn) {
         this.authTab = authTabBtn.dataset.chatAuthTab;
+        if (this.authTab !== 'reset') this.resetToken = '';
         this.errorText = '';
+        this.infoText = '';
         this.render();
         return;
       }
@@ -981,6 +1043,49 @@ export class ChatView {
 
     this.root.addEventListener('submit', async (ev) => {
       const form = ev.target;
+      if (form.id === 'chat-forgot-form') {
+        ev.preventDefault();
+        const fd = new FormData(form);
+        this.errorText = '';
+        this.infoText = '';
+        try {
+          const res = await this.service.forgotPassword(fd.get('email'));
+          this.infoText = res?.message || 'Si existe una cuenta con ese correo, recibirás un enlace de recuperación.';
+          this.render();
+        } catch (err) {
+          this.errorText = err.message || 'No se pudo enviar el enlace.';
+          this.render();
+        }
+        return;
+      }
+
+      if (form.id === 'chat-reset-form') {
+        ev.preventDefault();
+        const fd = new FormData(form);
+        const pw1 = String(fd.get('new_password') || '');
+        const pw2 = String(fd.get('confirm_password') || '');
+        if (pw1 !== pw2) {
+          this.errorText = 'Las contraseñas no coinciden.';
+          this.render();
+          return;
+        }
+        this.errorText = '';
+        try {
+          await this.service.resetPassword({ token: this.resetToken, new_password: pw1 });
+          this.resetToken = '';
+          this.authTab = 'login';
+          this.infoText = '';
+          this.service.setPollingMode('chat', () => this._pollActive());
+          await this.loadInbox();
+          this.render();
+          this.toast('Contraseña actualizada. Ya has iniciado sesión.', 'success');
+        } catch (err) {
+          this.errorText = err.message || 'El enlace no es válido o ha caducado.';
+          this.render();
+        }
+        return;
+      }
+
       if (form.id === 'chat-auth-form') {
         ev.preventDefault();
         const fd = new FormData(form);

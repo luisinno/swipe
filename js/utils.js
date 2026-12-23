@@ -2,7 +2,7 @@
    Swipe v3 — Shared Utilities, 16 Categories & Safe Sanitization Helpers
    ========================================================================== */
 
-import { validateExplainer, validateStudy } from './diagrams/diagramSchema.js?v=8.1';
+import { validateExplainer, validateStudy } from './diagrams/diagramSchema.js?v=8.2';
 
 export const VOICE_CATALOG = [
   { id: 'Kore', name: 'Kore', gender: 'F', tone: 'Firme', label: 'Kore · F · Firme', aura2: 'celeste' },
