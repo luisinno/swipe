@@ -43,6 +43,7 @@ import { createStorageAdapter, loadPublicConfig } from './services/storageAdapte
 import { createFlashcardStore } from './study/flashcardStore.js';
 import { buildStudySurface } from './study/studyView.js';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js';
 
 const THEME_STORAGE_KEY = 'swipe_theme';
 
@@ -521,34 +522,13 @@ function buildSwipeCard(item, index) {
   const isTextMode = state.consumptionMode === 'text';
 
   const article = document.createElement('article');
-  article.className = `swipe-card cat-${item.category}${hasExplainer ? ' has-diagram-2d' : ''}${isTextMode ? ' is-text-mode' : ''}`;
+  article.className = `swipe-card cat-${item.category}${hasExplainer ? ' has-diagram-2d is-diagram-2d-active' : ' is-diagram-fallback'}${isTextMode ? ' is-text-mode' : ''}`;
   article.dataset.category = item.category;
   article.dataset.kind = item.kind || 'news';
   article.dataset.itemId = item.id;
   article.dataset.index = String(index);
 
-  // 1. Warm fallback animated backdrop (shows if no diagram & image loading)
-  const backdrop = document.createElement('div');
-  backdrop.className = 'video-backdrop';
-  backdrop.setAttribute('aria-hidden', 'true');
-  const wave = document.createElement('div');
-  wave.className = 'video-backdrop__wave';
-  const particles = document.createElement('div');
-  particles.className = 'video-backdrop__particles';
-  backdrop.append(wave, particles);
-
-  // 2. Full-bleed interactive AI media layer (automatic fallback if 2D diagram missing)
-  const mediaEl = createCardMediaElement(item, {
-    cardEl: article,
-    onOpenLightbox: (image, triggerBtn) => {
-      mediaLightbox.open(image, triggerBtn);
-    }
-  });
-  if (!mediaEl) {
-    article.classList.add('card--no-media');
-  }
-
-  // 2b. Animated 2D Editorial Diagram stage + subtle edge tap zones + 1-tap iOS voice pill
+  // 1. Clean 2D Animated Diagram Stage (ZERO legacy AI image in Video mode — no flash!)
   let diagramStage = null;
   let edgePrev = null;
   let edgeNext = null;
@@ -556,7 +536,9 @@ function buildSwipeCard(item, index) {
   if (hasExplainer) {
     diagramStage = document.createElement('div');
     diagramStage.className = 'diagram-2d-stage';
-    diagramStage.hidden = true;
+    diagramStage.hidden = false;
+    // Immediately pre-paint Scene 0 so swiping shows the 2D graphic on frame 0
+    renderPreviewDiagram(item.explainer.scenes[0], diagramStage);
 
     edgePrev = document.createElement('button');
     edgePrev.type = 'button';
@@ -576,15 +558,12 @@ function buildSwipeCard(item, index) {
     actedSoundPill.dataset.action = 'voice';
     actedSoundPill.hidden = true;
     actedSoundPill.textContent = 'Toca para activar voz natural';
+  } else {
+    diagramStage = document.createElement('div');
+    diagramStage.className = 'diagram-2d-stage diagram-2d-stage--skeleton';
+    diagramStage.innerHTML =
+      '<div class="diagram-skeleton"><img src="assets/icons/swipe-icon.svg" alt="" width="40" height="40" class="diagram-skeleton__logo" /><div class="diagram-skeleton__bar"></div><div class="diagram-skeleton__bar diagram-skeleton__bar--short"></div><span class="diagram-skeleton__label">Gráficas en preparación · Resumen verificado</span></div>';
   }
-
-  // 3. Reels contrast scrims (fallback AI image mode only)
-  const scrimTop = document.createElement('div');
-  scrimTop.className = 'card-scrim-top';
-  scrimTop.setAttribute('aria-hidden', 'true');
-  const scrimBottom = document.createElement('div');
-  scrimBottom.className = 'card-scrim-bottom';
-  scrimBottom.setAttribute('aria-hidden', 'true');
 
   // Paused status badge + center tap feedback
   const pausedBadge = document.createElement('div');
@@ -820,16 +799,21 @@ function buildSwipeCard(item, index) {
   if (hasExplainer) {
     actedProgressBar = document.createElement('div');
     actedProgressBar.className = 'acted-progress-bar';
-    actedProgressBar.setAttribute('aria-hidden', 'true');
+    actedProgressBar.setAttribute('role', 'slider');
+    actedProgressBar.setAttribute('aria-label', 'Barra de reproducción arrastrable');
+    actedProgressBar.setAttribute('aria-valuemin', '0');
+    actedProgressBar.setAttribute('aria-valuemax', '100');
+    const track = document.createElement('div');
+    track.className = 'acted-progress-bar__track';
     const fill = document.createElement('div');
     fill.className = 'acted-progress-bar__fill';
-    actedProgressBar.appendChild(fill);
+    const thumb = document.createElement('div');
+    thumb.className = 'acted-progress-bar__thumb';
+    track.append(fill, thumb);
+    actedProgressBar.appendChild(track);
   }
 
-  article.append(backdrop);
-  if (mediaEl) article.append(mediaEl);
   if (diagramStage) article.append(diagramStage);
-  article.append(scrimTop, scrimBottom);
   if (edgePrev && edgeNext) article.append(edgePrev, edgeNext);
   if (actedSoundPill) article.append(actedSoundPill);
   article.append(pausedBadge, tapFeedback, content, rail, progressBar);
@@ -1477,6 +1461,13 @@ async function handleShare(item) {
 
 function handleVoiceToggle(fromTopHeader = false) {
   if (videoPlayer && videoPlayer.isActedStoryActive()) {
+    const status = videoPlayer.getActedAudioStatus();
+    if (status?.audioError && !status.muted) {
+      videoPlayer.diagramPlayer.retryAudio();
+      showToast('Reintentando cargar audio…');
+      updateVoiceUI();
+      return;
+    }
     const nowMuted = videoPlayer.toggleActedAudio();
     showToast(nowMuted ? 'Sonido silenciado' : 'Voz natural activada');
     updateVoiceUI();
@@ -1612,6 +1603,7 @@ function bindFeedInteractions() {
       videoPlayer.shouldIgnoreCardClick() ||
       event.target.closest('a') ||
       event.target.closest('.study-surface') ||
+      event.target.closest('.acted-progress-bar') ||
       event.target.closest('.diag-interactive') ||
       event.target.closest('.diag-detail-pill') ||
       event.target.closest('.card-simple-banner') ||
@@ -2986,8 +2978,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v12') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v12');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v13') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v13');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3201,15 +3193,28 @@ function getVisibleCardIndex() {
   return clamp(approx, 0, Math.max(0, total - 1));
 }
 
+function preloadAdjacentCardPreviews(activeIdx) {
+  const cards = dom.feedViewport ? dom.feedViewport.querySelectorAll('.swipe-card') : [];
+  [activeIdx - 1, activeIdx + 1].forEach((neighborIdx) => {
+    const neighborCard = cards[neighborIdx];
+    const neighborItem = state.rankedItems[neighborIdx];
+    if (!neighborCard || !neighborItem?.explainer?.scenes?.[0]) return;
+    const stage = neighborCard.querySelector('.diagram-2d-stage');
+    if (stage && stage.children.length === 0) {
+      stage.hidden = false;
+      renderPreviewDiagram(neighborItem.explainer.scenes[0], stage);
+    }
+  });
+}
+
 function activateCardForMode(cardEl, item, idx) {
   if (!cardEl || !item) return;
   const isText = state.consumptionMode === 'text';
   cardEl.classList.toggle('is-text-mode', isText);
   updateCardModeRailButton(cardEl, state.consumptionMode);
 
-  const hasDiagram = Boolean(item.explainer && Array.isArray(item.explainer.scenes) && item.explainer.scenes.length >= 3);
   if (dom.feedFrame) {
-    dom.feedFrame.classList.toggle('is-light-stage', state.theme === 'light' && (isText || hasDiagram));
+    dom.feedFrame.classList.toggle('is-light-stage', state.theme === 'light');
   }
 
   if (isText) {
@@ -3230,6 +3235,7 @@ function activateCardForMode(cardEl, item, idx) {
   const startStep = state.cardStepMemory.get(item.id) || 0;
   const nextItem = state.rankedItems[idx + 1] || null;
   videoPlayer.playCard(cardEl, item, { startSceneIndex: startStep, nextItem });
+  preloadAdjacentCardPreviews(idx);
 }
 
 async function setConsumptionMode(nextMode, { persist = true, fromCardEl = null, targetStep = null } = {}) {

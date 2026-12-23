@@ -9,8 +9,8 @@
    ========================================================================== */
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
-export const AUDIO_CACHE_VERSION = 'v4';
-const SPEECH_PLAYBACK_RATE = 1.05;
+export const AUDIO_CACHE_VERSION = 'v5';
+const SPEECH_PLAYBACK_RATE = 1.04;
 
 export class StoryAudioEngine {
   constructor({ onStateChange } = {}) {
@@ -49,6 +49,9 @@ export class StoryAudioEngine {
     this.fallbackTimerId = null;
     this.currentArticleId = '';
     this.currentShotId = '';
+    this.audioError = false;
+    this.retrying = false;
+    this.retryTimerId = null;
     this.preloadedKeys = new Set();
 
     this._initAudioElement();
@@ -62,7 +65,6 @@ export class StoryAudioEngine {
     el.setAttribute('playsinline', '');
     el.setAttribute('webkit-playsinline', '');
     el.preload = 'auto';
-    el.crossOrigin = 'anonymous';
     el.playbackRate = SPEECH_PLAYBACK_RATE;
     if ('preservesPitch' in el) el.preservesPitch = true;
     if ('mozPreservesPitch' in el) el.mozPreservesPitch = true;
@@ -77,7 +79,7 @@ export class StoryAudioEngine {
     });
     el.addEventListener('error', () => {
       if (!this.isPlaying) return;
-      this._enterFallbackTiming();
+      this._handleAudioFailure(this.currentRequestId);
     });
     this.audioEl = el;
   }
@@ -93,26 +95,22 @@ export class StoryAudioEngine {
   }
 
   _ensureAudioContext() {
-    if (typeof window === 'undefined' || !this.audioEl) return;
+    // IMPORTANT for iPhone: NEVER attach `createMediaElementSource(this.audioEl)`!
+    // Routing HTMLAudioElement through AudioContext puts it on the Ambient channel,
+    // which gets muted by iPhone's hardware silent switch. Keeping `<audio>` native
+    // ensures voiceover plays even when iPhone is on silent mode (like TikTok/YouTube).
+    if (typeof window === 'undefined') return;
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     try {
       if (!this.audioCtx) {
         this.audioCtx = new Ctx();
-        this.analyser = this.audioCtx.createAnalyser();
-        this.analyser.fftSize = 256;
-        this.analyser.smoothingTimeConstant = 0.65;
-        this.timeData = new Uint8Array(this.analyser.fftSize);
-        this.sourceNode = this.audioCtx.createMediaElementSource(this.audioEl);
-        this.sourceNode.connect(this.analyser);
-        this.analyser.connect(this.audioCtx.destination);
       }
       if (this.audioCtx.state === 'suspended') {
         this.audioCtx.resume().catch(() => {});
       }
     } catch {
-      // Analyser unavailable (non-fatal; HTMLAudioElement still plays + synthetic lip-sync works)
-      this.analyser = null;
+      this.audioCtx = null;
     }
   }
 
@@ -193,8 +191,63 @@ export class StoryAudioEngine {
       unlocked: this.unlocked,
       muted: this.muted,
       usingRealAudio: this.usingRealAudio,
+      audioError: this.audioError,
+      retrying: this.retrying,
       playing: this.isPlaying && !this.isPaused
     };
+  }
+
+  _clearRetryTimer() {
+    if (this.retryTimerId) {
+      clearTimeout(this.retryTimerId);
+      this.retryTimerId = null;
+    }
+  }
+
+  _handleAudioFailure(reqId) {
+    if (reqId !== this.currentRequestId || this.muted) return;
+    this.usingRealAudio = false;
+    this.audioError = true;
+    const canRetry = !this.retrying && Boolean(this.currentArticleId && this.currentShotId);
+    this.retrying = canRetry;
+    this._enterFallbackTiming();
+    this.onStateChange(this.getStatus());
+
+    if (canRetry) {
+      this._clearRetryTimer();
+      const targetArt = this.currentArticleId;
+      const targetShot = this.currentShotId;
+      this.retryTimerId = setTimeout(() => {
+        if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.muted) return;
+        this.retrying = false;
+        this._tryPlayMp3(targetArt, targetShot, reqId, 0, true);
+      }, 3800);
+    }
+  }
+
+  retryCurrentAudio() {
+    if (!this.currentArticleId || !this.currentShotId || this.muted) return;
+    this.audioError = false;
+    this.retrying = false;
+    this._clearRetryTimer();
+    this.unlock();
+    this._tryPlayMp3(this.currentArticleId, this.currentShotId, this.currentRequestId, this.getProgress(), true);
+  }
+
+  seekToFraction(frac) {
+    const f = Math.min(0.99, Math.max(0, Number(frac) || 0));
+    this.elapsedMs = Math.round(f * this.shotDurationMs);
+    this.lastTickAt = performance.now();
+
+    if (this.audioEl && this.usingRealAudio && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+      try {
+        this.audioEl.currentTime = Math.min(this.audioEl.duration - 0.05, f * this.audioEl.duration);
+      } catch {
+        // Ignore seek errors while metadata loads
+      }
+    } else if (this.isPlaying && !this.isPaused) {
+      this._scheduleFallbackRemaining();
+    }
   }
 
   _clearFallbackTimer() {
@@ -415,15 +468,15 @@ export class StoryAudioEngine {
     }
   }
 
-  async _tryPlayMp3(articleId, shotId, reqId) {
+  async _tryPlayMp3(articleId, shotId, reqId, startFrac = 0, bustCache = false) {
     if (!this.audioEl || this.muted) {
       this._enterFallbackTiming();
       return;
     }
-    const url = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}`;
+    const baseUrl = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}`;
+    const url = bustCache ? `${baseUrl}&r=${Date.now()}` : baseUrl;
 
     try {
-      this._ensureAudioContext();
       this.audioEl.muted = false;
       if (this.audioEl.dataset.audioUrl !== url) {
         this.audioEl.src = url;
@@ -446,8 +499,19 @@ export class StoryAudioEngine {
         return;
       }
 
+      if (startFrac > 0.01 && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.3) {
+        try {
+          this.audioEl.currentTime = Math.min(this.audioEl.duration - 0.05, startFrac * this.audioEl.duration);
+        } catch {
+          // Ignore
+        }
+      }
+
       this.unlocked = true;
       this.usingRealAudio = true;
+      this.audioError = false;
+      this.retrying = false;
+      this._clearRetryTimer();
       this._clearFallbackTimer();
       // Safety timer in case `ended` event is ever dropped on mobile Safari
       const safetyMs = Math.max(this.shotDurationMs + 6000, 14000);
@@ -459,13 +523,21 @@ export class StoryAudioEngine {
         }
       }, safetyMs);
       this.onStateChange(this.getStatus());
-    } catch {
+    } catch (err) {
       if (reqId !== this.currentRequestId) return;
-      this._enterFallbackTiming();
+      const name = String(err?.name || '');
+      if (name === 'NotAllowedError') {
+        // Autoplay blocked before first user tap — NOT a server audio error
+        this.unlocked = false;
+        this._enterFallbackTiming();
+        this.onStateChange(this.getStatus());
+      } else {
+        this._handleAudioFailure(reqId);
+      }
     }
   }
 
-  playShot({ articleId, shotId, nextShotId = null, durationSec = 5.0, onEnded } = {}) {
+  playShot({ articleId, shotId, nextShotId = null, durationSec = 5.0, startFrac = 0, onEnded } = {}) {
     this.stop();
 
     this.currentRequestId += 1;
@@ -473,11 +545,14 @@ export class StoryAudioEngine {
     this.currentArticleId = articleId || '';
     this.currentShotId = shotId || '';
     this.shotDurationMs = Math.max(1400, Math.round(Number(durationSec || 3.2) * 1000));
-    this.elapsedMs = 0;
+    const safeFrac = Math.min(0.95, Math.max(0, Number(startFrac) || 0));
+    this.elapsedMs = Math.round(safeFrac * this.shotDurationMs);
     this.lastTickAt = performance.now();
     this.isPlaying = true;
     this.isPaused = false;
     this.usingRealAudio = false;
+    this.audioError = false;
+    this.retrying = false;
     this.onEnded = typeof onEnded === 'function' ? onEnded : null;
 
     if (nextShotId && articleId && !this.muted) {
@@ -489,10 +564,10 @@ export class StoryAudioEngine {
       return;
     }
 
-    // Attempt real MP3 playback (works immediately once unlocked, or even on desktop)
+    // Attempt real WAV/MP3 playback (works immediately once unlocked, or even on desktop)
     // Start fallback clock right away so subtitles never stall while network responds
     this._scheduleFallbackRemaining();
-    this._tryPlayMp3(articleId, shotId, reqId);
+    this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false);
   }
 
   pause() {
@@ -530,8 +605,11 @@ export class StoryAudioEngine {
     this.isPlaying = false;
     this.isPaused = false;
     this.usingRealAudio = false;
+    this.audioError = false;
+    this.retrying = false;
     this.onEnded = null;
     this._clearFallbackTimer();
+    this._clearRetryTimer();
     if (this.audioEl) {
       try {
         this.audioEl.pause();

@@ -115,7 +115,7 @@ a {
 
 .app-main {
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--mobile-nav-total));
   min-width: 0;
   overflow: hidden;
   position: relative;
@@ -341,15 +341,18 @@ a {
 
 .feed-viewport {
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   scroll-snap-type: y mandatory;
+  scroll-snap-stop: always;
   overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  background: var(--reel-bg);
+  background: var(--diag-bg);
 }
 
 .feed-viewport::-webkit-scrollbar {
@@ -406,16 +409,18 @@ a {
 
 .swipe-card {
   position: relative;
+  flex: 0 0 100%;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--reel-bg);
-  color: var(--reel-text);
+  background: var(--diag-bg);
+  color: var(--diag-ink);
   touch-action: pan-y;
 }
 
@@ -823,7 +828,7 @@ a {
   justify-content: flex-end;
   gap: 8px;
   padding-top: calc(var(--safe-top) + 64px);
-  padding-bottom: calc(var(--mobile-nav-total) + 18px);
+  padding-bottom: 18px;
   padding-left: calc(var(--safe-left) + 16px);
   padding-right: calc(var(--safe-right) + var(--action-rail-width) + 14px);
   pointer-events: none;
@@ -1361,7 +1366,7 @@ a {
 .card-action-rail {
   position: absolute;
   right: calc(var(--safe-right) + 8px);
-  bottom: calc(var(--mobile-nav-total) + 22px);
+  bottom: 20px;
   z-index: var(--z-card-controls);
   display: flex;
   flex-direction: column;
@@ -2972,6 +2977,10 @@ a {
     display: none;
   }
 
+  .app-main {
+    height: 100%;
+  }
+
   .desktop-sidebar {
     display: flex;
     flex-direction: column;
@@ -3817,30 +3826,103 @@ a {
   color: rgba(247, 243, 238, 0.86);
 }
 
-/* Single continuous 3px bottom progress line (pink-orange-purple gradient) */
+.acted-sound-pill.is-error {
+  background: rgba(184, 50, 74, 0.92);
+  border-color: rgba(245, 133, 41, 0.85);
+  color: #ffffff;
+}
+
+/* Interactive Scrubbable Progress Bar (28px touch target over crisp 4px gradient track) */
 .acted-progress-bar {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: var(--mobile-nav-total);
-  height: 3px;
-  z-index: var(--z-progress);
-  background: rgba(255, 255, 255, 0.22);
-  pointer-events: none;
-  overflow: hidden;
+  bottom: 0;
+  height: 28px;
+  padding-top: 24px;
+  z-index: 28;
+  background: transparent;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.acted-progress-bar__track {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  background: var(--diag-border);
 }
 
 .acted-progress-bar__fill {
   height: 100%;
   width: 0%;
   background: var(--progress-gradient);
-  transition: width 90ms linear;
+  transition: width 70ms linear;
 }
 
-@media (min-width: 1024px) {
-  .acted-progress-bar {
-    bottom: 0;
-  }
+.acted-progress-bar__thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ef5a6f;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.34);
+  transform: translate(-50%, -50%) scale(0.72);
+  transition: transform 120ms ease;
+  pointer-events: none;
+}
+
+.acted-progress-bar.is-scrubbing .acted-progress-bar__fill {
+  transition: none;
+}
+
+.acted-progress-bar.is-scrubbing .acted-progress-bar__thumb {
+  transform: translate(-50%, -50%) scale(1.3);
+}
+
+.diagram-2d-stage--skeleton {
+  justify-content: center;
+  padding-bottom: 180px;
+}
+
+.diagram-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--diag-surface);
+  border: 1px solid var(--diag-border);
+  width: min(86%, 300px);
+}
+
+.diagram-skeleton__logo {
+  border-radius: 10px;
+  opacity: 0.92;
+}
+
+.diagram-skeleton__bar {
+  width: 82%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--diag-surface-soft);
+}
+
+.diagram-skeleton__bar--short {
+  width: 56%;
+}
+
+.diagram-skeleton__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--diag-muted);
+  text-align: center;
 }
 
 /* Comic FX pop badge (`¡BOOM!`, `¿QUÉ?`, `¡2X!`, etc.) */
@@ -4175,9 +4257,7 @@ a {
 
 .swipe-card.is-diagram-2d-active .acted-progress-bar {
   display: block;
-  z-index: 25;
-  height: 3px;
-  background: var(--diag-border);
+  z-index: 28;
 }
 
 /* SVG Diagram Elements & Animations */
@@ -4202,22 +4282,24 @@ a {
 .diag-badge-soft { fill: var(--diag-pill); stroke: var(--diag-border); stroke-width: 1; }
 .diag-badge-data { fill: rgba(239, 90, 111, 0.14); stroke: rgba(239, 90, 111, 0.42); stroke-width: 1; }
 .diag-badge-text { font-family: var(--font-sans); font-size: 11px; font-weight: 700; fill: var(--diag-ink); }
-.diag-scene-title { font-family: var(--font-display); font-size: 15px; font-weight: 800; fill: var(--diag-ink); }
+.diag-scene-title { font-family: var(--font-display); font-size: 16.5px; font-weight: 800; fill: var(--diag-ink); }
 .diag-card-box { fill: var(--diag-surface); stroke: var(--diag-border); stroke-width: 1.5; }
-.diag-card-focus { fill: var(--diag-surface); stroke: #ef5a6f; stroke-width: 2.2; }
-.diag-closing-card { fill: var(--diag-surface); stroke: #ef5a6f; stroke-width: 2; }
+.diag-card-focus { fill: var(--diag-surface); stroke: #ef5a6f; stroke-width: 2.4; }
+.diag-closing-card { fill: var(--diag-surface); stroke: #ef5a6f; stroke-width: 2.2; }
 .diag-callout-box { fill: var(--diag-surface-soft); stroke: #f58529; stroke-width: 1.5; }
 .diag-callout-text { font-family: var(--font-sans); font-size: 11.5px; font-weight: 700; fill: var(--diag-ink); }
-.diag-node-label { font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; fill: var(--diag-ink); }
+.diag-node-label { font-family: var(--font-sans); font-size: 13px; font-weight: 700; fill: var(--diag-ink); }
 .diag-node-label-sm { font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; fill: var(--diag-ink); }
-.diag-axis-label { font-family: var(--font-sans); font-size: 10.5px; font-weight: 600; fill: var(--diag-muted); }
+.diag-axis-label { font-family: var(--font-sans); font-size: 11px; font-weight: 600; fill: var(--diag-muted); }
 .diag-map-label { font-family: var(--font-sans); font-size: 10px; font-weight: 700; fill: var(--diag-ink); }
-.diag-val-accent { font-family: var(--font-mono); font-size: 12px; font-weight: 800; fill: #ef5a6f; }
+.diag-val-accent { font-family: var(--font-mono); font-size: 12.5px; font-weight: 800; fill: #ef5a6f; }
 .diag-val-accent-sm { font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; fill: #f58529; }
-.diag-val-muted { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--diag-muted); }
+.diag-val-muted { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; fill: var(--diag-muted); }
 .diag-num-inverse { font-family: var(--font-mono); font-size: 11px; font-weight: 800; fill: #ffffff; }
 .diag-num-muted { font-family: var(--font-mono); font-size: 11px; font-weight: 700; fill: var(--diag-muted); }
-.diag-hero-value { font-family: var(--font-display); font-size: 24px; font-weight: 900; fill: #ef5a6f; }
+.diag-hero-value { font-family: var(--font-display); font-size: 26px; font-weight: 900; fill: #ef5a6f; }
+.diag-hero-stat { font-family: var(--font-display); font-size: 46px; font-weight: 900; fill: #ef5a6f; letter-spacing: -0.03em; }
+.diag-hero-stat--md { font-size: 32px; }
 .diag-zoom-title { font-family: var(--font-display); font-size: 16px; font-weight: 800; fill: var(--diag-ink); }
 .diag-closing-headline { font-family: var(--font-display); font-size: 17px; font-weight: 800; fill: var(--diag-ink); }
 .diag-connector { fill: none; stroke: #ef5a6f; stroke-width: 2.4; stroke-linecap: round; }
@@ -4392,7 +4474,7 @@ a {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   scroll-padding-top: 12px;
-  padding: 12px 66px calc(var(--mobile-nav-total) + 28px) 16px;
+  padding: 12px 66px 28px 16px;
   display: flex;
   flex-direction: column;
   gap: 14px;

@@ -762,6 +762,98 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   }
 
   // ------------------------------------------------------------------------
+  // 8b) DATO-CLAVE: Single huge coral hero figure understood in 1 second
+  // ------------------------------------------------------------------------
+  else if (type === 'dato-clave') {
+    const mainEl = elements[0] || { id: 'e1', label: scene.title || scene.subtitle, value: scene.callout || 'CLAVE', detail: scene.voice_text };
+    const subEl = elements[1] || null;
+    const cardY = topOffset + (compact ? 12 : 24);
+    const cardH = compact ? 142 : 226;
+    const g = svgEl('g', { class: 'diag-zoom-in is-focus', style: '--d: 40ms' });
+
+    g.appendChild(
+      svgEl('rect', {
+        x: 22,
+        y: cardY,
+        width: 316,
+        height: cardH,
+        rx: 24,
+        class: 'diag-card-focus'
+      })
+    );
+
+    const heroVal = String(mainEl.value || mainEl.label || '').slice(0, 14);
+    const heroFontCls = heroVal.length > 7 ? 'diag-hero-stat diag-hero-stat--md' : 'diag-hero-stat';
+    g.appendChild(
+      svgEl('text', { x: 180, y: cardY + (compact ? 62 : 94), 'text-anchor': 'middle', class: heroFontCls }, heroVal)
+    );
+
+    appendMultilineText(g, 180, cardY + (compact ? 96 : 142), mainEl.label || scene.callout || '', {
+      maxChars: 24,
+      maxLines: 2,
+      lineHeight: 20,
+      cls: 'diag-zoom-title'
+    });
+
+    const pillText = subEl ? `${subEl.value ? `${subEl.value} · ` : ''}${subEl.label}` : scene.callout;
+    if (pillText) {
+      const py = cardY + cardH - (compact ? 32 : 44);
+      g.appendChild(svgEl('rect', { x: 42, y: py, width: 276, height: 30, rx: 15, class: 'diag-callout-box' }));
+      g.appendChild(
+        svgEl('text', { x: 180, y: py + 19, 'text-anchor': 'middle', class: 'diag-callout-text' }, String(pillText).slice(0, 38))
+      );
+    }
+
+    attachInteractive(g, mainEl);
+    contentLayer.appendChild(g);
+  }
+
+  // ------------------------------------------------------------------------
+  // 8c) PREGUNTA-RESPUESTA: Clear question card -> coral arrow -> direct answer
+  // ------------------------------------------------------------------------
+  else if (type === 'pregunta-respuesta') {
+    const qEl = elements[0] || { id: 'q1', label: scene.title || '¿Qué cambia?', value: 'PREGUNTA', detail: scene.subtitle };
+    const aEl = elements[1] || { id: 'a1', label: scene.callout || scene.subtitle, value: 'RESPUESTA', detail: scene.voice_text };
+    const qY = topOffset + (compact ? 10 : 20);
+    const qH = compact ? 58 : 88;
+    const aY = qY + qH + (compact ? 22 : 38);
+    const aH = compact ? 68 : 112;
+
+    const qG = svgEl('g', { class: 'diag-pop-in', style: '--d: 40ms' });
+    qG.appendChild(svgEl('rect', { x: 24, y: qY, width: 312, height: qH, rx: 18, class: 'diag-card-box' }));
+    qG.appendChild(svgEl('text', { x: 180, y: qY + 20, 'text-anchor': 'middle', class: 'diag-val-muted' }, String(qEl.value || 'PREGUNTA').toUpperCase().slice(0, 22)));
+    appendMultilineText(qG, 180, qY + (compact ? 42 : 56), qEl.label, {
+      maxChars: 28,
+      maxLines: 2,
+      lineHeight: 16,
+      cls: 'diag-node-label'
+    });
+    attachInteractive(qG, qEl);
+    contentLayer.appendChild(qG);
+
+    contentLayer.appendChild(
+      svgEl('path', {
+        d: `M 180 ${qY + qH + 2} L 180 ${aY - 6}`,
+        class: 'diag-connector diag-draw-stroke',
+        'marker-end': `url(#arrowCoral-${uid})`,
+        style: '--d: 180ms'
+      })
+    );
+
+    const aG = svgEl('g', { class: 'diag-zoom-in is-focus', style: '--d: 260ms' });
+    aG.appendChild(svgEl('rect', { x: 24, y: aY, width: 312, height: aH, rx: 20, class: 'diag-card-focus' }));
+    aG.appendChild(svgEl('text', { x: 180, y: aY + 22, 'text-anchor': 'middle', class: 'diag-val-accent' }, String(aEl.value || 'RESPUESTA').toUpperCase().slice(0, 22)));
+    appendMultilineText(aG, 180, aY + (compact ? 46 : 66), aEl.label, {
+      maxChars: 24,
+      maxLines: 3,
+      lineHeight: 19,
+      cls: 'diag-zoom-title'
+    });
+    attachInteractive(aG, aEl);
+    contentLayer.appendChild(aG);
+  }
+
+  // ------------------------------------------------------------------------
   // 9) CIERRE: Big key takeaway visual card
   // ------------------------------------------------------------------------
   else {
@@ -812,6 +904,27 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 }
 
 let uidSeq = 1;
+
+/**
+ * Renders a full-stage static preview of scene 0 for preloading upcoming feed cards
+ * so swiping shows the 2D diagram instantaneously on frame 0 (ZERO blank/image flash!).
+ */
+export function renderPreviewDiagram(scene, container) {
+  if (!container || !scene) return null;
+  const uid = `p${uidSeq++}`;
+  const svg = svgEl('svg', {
+    viewBox: '0 0 360 390',
+    class: 'diag-svg diag-svg--stage is-paused',
+    'data-diagram-type': scene.diagram_type || 'flujo',
+    role: 'img',
+    'aria-label': scene.title || 'Vista previa de gráfica'
+  });
+  svg.appendChild(createDefs(uid));
+  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 360, height: 390, fill: `url(#dotGrid-${uid})`, class: 'diag-bg-dots' }));
+  drawSceneContent(svg, scene, uid, { interactive: false, compact: false });
+  container.replaceChildren(svg);
+  return svg;
+}
 
 /**
  * Renders a lightweight static/touchable mini-diagram SVG (used in Text Mode steps).

@@ -16,6 +16,8 @@ export const SUPPORTED_DIAGRAM_TYPES = new Set([
   'mapa',
   'red',
   'zoom',
+  'dato-clave',
+  'pregunta-respuesta',
   'cierre'
 ]);
 
@@ -47,7 +49,7 @@ function validateElements(rawElements, diagramType) {
   const out = [];
   const seen = new Set();
 
-  for (let i = 0; i < rawElements.length && out.length < 6; i += 1) {
+  for (let i = 0; i < rawElements.length && out.length < 4; i += 1) {
     const el = rawElements[i];
     if (!el || typeof el !== 'object') continue;
     const label = cleanStr(el.label || el.title || el.name, 48);

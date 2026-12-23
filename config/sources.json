@@ -78,10 +78,61 @@
       "id": "openai-news",
       "name": "OpenAI News",
       "category": "ia",
+      "lane": "ia",
       "rss_url": "https://openai.com/news/rss.xml",
       "site_url": "https://openai.com/news/",
       "language": "en",
-      "priority": 86
+      "priority": 92
+    },
+    {
+      "id": "huggingface-blog",
+      "name": "Hugging Face Blog",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://huggingface.co/blog/feed.xml",
+      "site_url": "https://huggingface.co/blog",
+      "language": "en",
+      "priority": 93
+    },
+    {
+      "id": "simon-willison",
+      "name": "Simon Willison (AI & Dev)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://simonwillison.net/atom/everything/",
+      "site_url": "https://simonwillison.net/",
+      "language": "en",
+      "priority": 91
+    },
+    {
+      "id": "github-ai-ml",
+      "name": "GitHub Blog — AI & ML",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://github.blog/ai-and-ml/feed/",
+      "site_url": "https://github.blog/ai-and-ml/",
+      "language": "en",
+      "priority": 90
+    },
+    {
+      "id": "arxiv-cs-ai",
+      "name": "arXiv — cs.AI Papers",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://rss.arxiv.org/rss/cs.AI",
+      "site_url": "https://arxiv.org/list/cs.AI/recent",
+      "language": "en",
+      "priority": 88
+    },
+    {
+      "id": "the-hacker-news-ai",
+      "name": "The Hacker News (Seguridad)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://feeds.feedburner.com/TheHackersNews",
+      "site_url": "https://thehackernews.com/",
+      "language": "en",
+      "priority": 85
     },
     {
       "id": "mit-tech-review",

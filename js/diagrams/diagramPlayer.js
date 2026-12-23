@@ -68,7 +68,14 @@ export class DiagramVideoPlayer {
     this.lastActiveWordIdx = -1;
     this.keywordTriggered = false;
     this.rafId = null;
+    this.isScrubbing = false;
+    this._scrubBarEl = null;
+    this._scrubHandlers = null;
     this._tick = this._loop.bind(this);
+  }
+
+  retryAudio() {
+    this.audio.retryCurrentAudio();
   }
 
   getAudioStatus() {
@@ -88,10 +95,10 @@ export class DiagramVideoPlayer {
   }
 
   preloadNextArticle(nextItem) {
-    const firstSceneId = nextItem?.explainer?.scenes?.[0]?.id;
-    if (nextItem?.id && firstSceneId) {
-      this.audio.preloadShot(nextItem.id, firstSceneId);
-    }
+    const scenes = nextItem?.explainer?.scenes;
+    if (!nextItem?.id || !Array.isArray(scenes) || !scenes.length) return;
+    if (scenes[0]?.id) this.audio.preloadShot(nextItem.id, scenes[0].id);
+    if (scenes[1]?.id) this.audio.preloadShot(nextItem.id, scenes[1].id);
   }
 
   mount(cardEl, item, { startSceneIndex = 0, nextItem = null, onTapBackground } = {}) {
@@ -132,6 +139,7 @@ export class DiagramVideoPlayer {
     this.isActive = true;
     this.isPaused = false;
     cardEl.classList.add('is-diagram-2d-active');
+    this._bindScrubBar(cardEl);
     this._updateAudioHintUI(this.audio.getStatus());
     this.audio.startBgBed();
 
@@ -149,20 +157,143 @@ export class DiagramVideoPlayer {
     if (!this.activeCard) return;
     const pill = this.activeCard.querySelector('.acted-sound-pill');
     if (!pill) return;
+    pill.classList.remove('is-muted', 'is-error');
     if (status.muted) {
       pill.hidden = false;
       pill.textContent = 'Sonido desactivado · Toca para activar';
       pill.classList.add('is-muted');
+    } else if (status.audioError) {
+      pill.hidden = false;
+      pill.textContent = status.retrying
+        ? 'Audio temporalmente no disponible · Reintentando…'
+        : 'Audio no disponible · Toca para reintentar';
+      pill.classList.add('is-error');
     } else if (!status.unlocked) {
       pill.hidden = false;
       pill.textContent = 'Toca para activar voz natural';
-      pill.classList.remove('is-muted');
     } else {
       pill.hidden = true;
     }
   }
 
-  goToScene(sceneIndex) {
+  _unbindScrubBar() {
+    if (this._scrubBarEl && this._scrubHandlers) {
+      const el = this._scrubBarEl;
+      el.removeEventListener('pointerdown', this._scrubHandlers.down);
+      el.removeEventListener('pointermove', this._scrubHandlers.move);
+      el.removeEventListener('pointerup', this._scrubHandlers.up);
+      el.removeEventListener('pointercancel', this._scrubHandlers.up);
+      el.removeEventListener('click', this._scrubHandlers.click);
+      el.classList.remove('is-scrubbing');
+    }
+    this._scrubBarEl = null;
+    this._scrubHandlers = null;
+    this.isScrubbing = false;
+  }
+
+  _mapFractionToScene(totalFrac) {
+    const f = Math.min(0.999, Math.max(0, Number(totalFrac) || 0));
+    let targetIdx = 0;
+    for (let i = 0; i < this.sceneStartFractions.length; i += 1) {
+      if (f >= this.sceneStartFractions[i]) targetIdx = i;
+    }
+    const start = this.sceneStartFractions[targetIdx] || 0;
+    const weight = (this.sceneDurations[targetIdx] || 3) / Math.max(0.1, this.totalDurationSec);
+    const localFrac = Math.min(0.98, Math.max(0, (f - start) / Math.max(0.001, weight)));
+    return { sceneIndex: targetIdx, localFrac };
+  }
+
+  _bindScrubBar(cardEl) {
+    this._unbindScrubBar();
+    const bar = cardEl.querySelector('.acted-progress-bar');
+    if (!bar) return;
+
+    const getFracFromEvent = (ev) => {
+      const rect = bar.getBoundingClientRect();
+      if (!rect.width) return 0;
+      return Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+    };
+
+    const previewAtFrac = (frac) => {
+      this._setProgress(frac);
+      const { sceneIndex, localFrac } = this._mapFractionToScene(frac);
+      if (sceneIndex !== this.currentSceneIndex && this.scenes[sceneIndex]) {
+        this.currentSceneIndex = sceneIndex;
+        const scene = this.scenes[sceneIndex];
+        this.engine.renderScene(scene, sceneIndex);
+        this._renderSubtitle(scene);
+        this.onSceneChange(sceneIndex, scene);
+      }
+      this._highlightWordAtProgress(localFrac);
+    };
+
+    const down = (ev) => {
+      if (!this.isActive) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      this.isScrubbing = true;
+      bar.classList.add('is-scrubbing');
+      if (bar.setPointerCapture) {
+        try { bar.setPointerCapture(ev.pointerId); } catch {}
+      }
+      this.audio.pause();
+      previewAtFrac(getFracFromEvent(ev));
+    };
+
+    const move = (ev) => {
+      if (!this.isScrubbing) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      previewAtFrac(getFracFromEvent(ev));
+    };
+
+    const up = (ev) => {
+      if (!this.isScrubbing) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      this.isScrubbing = false;
+      bar.classList.remove('is-scrubbing');
+      if (bar.releasePointerCapture) {
+        try { bar.releasePointerCapture(ev.pointerId); } catch {}
+      }
+      const frac = getFracFromEvent(ev);
+      const { sceneIndex, localFrac } = this._mapFractionToScene(frac);
+      this.goToScene(sceneIndex, { startFrac: localFrac, skipSfx: true });
+    };
+
+    const click = (ev) => {
+      ev.stopPropagation();
+    };
+
+    bar.addEventListener('pointerdown', down);
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+    bar.addEventListener('pointercancel', up);
+    bar.addEventListener('click', click);
+    this._scrubBarEl = bar;
+    this._scrubHandlers = { down, move, up, click };
+  }
+
+  _highlightWordAtProgress(prog) {
+    if (!this.wordTimeline.length || !this.wordSpans.length) return -1;
+    let activeIdx = this.wordTimeline.length - 1;
+    for (let i = 0; i < this.wordTimeline.length; i += 1) {
+      if (prog <= this.wordTimeline[i].end) {
+        activeIdx = i;
+        break;
+      }
+    }
+    if (activeIdx !== this.lastActiveWordIdx) {
+      this.lastActiveWordIdx = activeIdx;
+      this.wordSpans.forEach((span, idx) => {
+        span.classList.toggle('is-active-word', idx === activeIdx);
+        span.classList.toggle('is-spoken-word', idx < activeIdx);
+      });
+    }
+    return activeIdx;
+  }
+
+  goToScene(sceneIndex, { startFrac = 0, skipSfx = false } = {}) {
     if (!this.isActive || !this.scenes.length) return;
     const bounded = Math.max(0, Math.min(this.scenes.length - 1, sceneIndex));
     this.currentSceneIndex = bounded;
@@ -179,7 +310,7 @@ export class DiagramVideoPlayer {
     this.engine.renderScene(scene, bounded);
     this._renderSubtitle(scene);
 
-    if (bounded > 0) {
+    if (bounded > 0 && !skipSfx) {
       this.audio.playSfx('whoosh');
     }
     this.audio.setBgDucked(true);
@@ -190,8 +321,9 @@ export class DiagramVideoPlayer {
       shotId: scene.id,
       nextShotId: nextScene?.id || null,
       durationSec: scene.duration,
+      startFrac,
       onEnded: () => {
-        if (!this.isActive || this.isPaused) return;
+        if (!this.isActive || this.isPaused || this.isScrubbing) return;
         if (this.currentSceneIndex < this.scenes.length - 1) {
           this.goToScene(this.currentSceneIndex + 1);
         } else {
@@ -236,34 +368,32 @@ export class DiagramVideoPlayer {
 
   _setProgress(fraction) {
     if (!this.activeCard) return;
+    const pct = `${Math.min(100, Math.max(0, fraction * 100)).toFixed(2)}%`;
     const fill = this.activeCard.querySelector('.acted-progress-bar__fill');
     if (fill) {
-      fill.style.width = `${Math.min(100, Math.max(0, fraction * 100)).toFixed(2)}%`;
+      fill.style.width = pct;
+    }
+    const thumb = this.activeCard.querySelector('.acted-progress-bar__thumb');
+    if (thumb) {
+      thumb.style.left = pct;
     }
   }
 
   _loop() {
     if (!this.isActive) return;
+    if (this.isScrubbing) {
+      this.rafId = requestAnimationFrame(this._tick);
+      return;
+    }
     const prog = this.audio.getProgress();
     const baseFrac = this.sceneStartFractions[this.currentSceneIndex] || 0;
     const weightFrac = (this.sceneDurations[this.currentSceneIndex] || 3) / this.totalDurationSec;
     this._setProgress(baseFrac + prog * weightFrac);
 
     if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
-      let activeIdx = this.wordTimeline.length - 1;
-      for (let i = 0; i < this.wordTimeline.length; i += 1) {
-        if (prog <= this.wordTimeline[i].end) {
-          activeIdx = i;
-          break;
-        }
-      }
-      if (activeIdx !== this.lastActiveWordIdx) {
-        this.lastActiveWordIdx = activeIdx;
-        this.wordSpans.forEach((span, idx) => {
-          span.classList.toggle('is-active-word', idx === activeIdx);
-          span.classList.toggle('is-spoken-word', idx < activeIdx);
-        });
-
+      const prevIdx = this.lastActiveWordIdx;
+      const activeIdx = this._highlightWordAtProgress(prog);
+      if (activeIdx !== prevIdx && activeIdx >= 0) {
         const scene = this.scenes[this.currentSceneIndex];
         if (scene && !this.keywordTriggered && scene.trigger_word) {
           const spoken = normalizeWord(this.wordTimeline[activeIdx]?.text);
@@ -304,6 +434,7 @@ export class DiagramVideoPlayer {
   }
 
   unmount() {
+    this._unbindScrubBar();
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
@@ -314,11 +445,6 @@ export class DiagramVideoPlayer {
 
     if (this.activeCard) {
       this.activeCard.classList.remove('is-diagram-2d-active');
-      const stage = this.activeCard.querySelector('.diagram-2d-stage');
-      if (stage) {
-        stage.hidden = true;
-        stage.replaceChildren();
-      }
     }
 
     this.activeCard = null;
