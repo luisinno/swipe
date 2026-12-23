@@ -1,14 +1,14 @@
 /* ==========================================================================
-   Swipe v7.9 — Service Worker (sw-v18)
+   Swipe v8.0 — Service Worker (sw-v19)
    - `swipe-shell-v4`: PWA shell, scripts, styles & flat coral-ring icons
    - `swipe-data-v4`: network-first for `/api/feed`, `/api/status`, `data/index.json`,
                       `data/blocks/*.json` & `data/status.json` (never caches errors)
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v18';
-const DATA_CACHE = 'swipe-data-v18';
-const AUDIO_CACHE = 'swipe-audio-v18';
+const SHELL_CACHE = 'swipe-shell-v19';
+const DATA_CACHE = 'swipe-data-v19';
+const AUDIO_CACHE = 'swipe-audio-v19';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -16,30 +16,39 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css?v=7.9',
-  './css/styles.css?v=7.9',
-  './js/utils.js?v=7.9',
-  './js/algorithm.js?v=7.9',
-  './js/voice.js?v=7.9',
-  './js/diagrams/diagramSchema.js?v=7.9',
-  './js/diagrams/diagramEngine.js?v=7.9',
-  './js/diagrams/diagramPlayer.js?v=7.9',
-  './js/study/flashcardStore.js?v=7.9',
-  './js/study/studyView.js?v=7.9',
-  './js/chat/chatService.js?v=7.9',
-  './js/chat/chatView.js?v=7.9',
-  './js/story/audioEngine.js?v=7.9',
-  './js/videoPlayer.js?v=7.9',
-  './js/interactiveMedia.js?v=7.9',
-  './js/services/plans.js?v=7.9',
-  './js/services/authService.js?v=7.9',
-  './js/services/storageAdapter.js?v=7.9',
-  './js/app.js?v=7.9',
+  './css/tokens.css?v=8.0',
+  './css/styles.css?v=8.0',
+  './js/utils.js?v=8.0',
+  './js/algorithm.js?v=8.0',
+  './js/voice.js?v=8.0',
+  './js/diagrams/diagramSchema.js?v=8.0',
+  './js/diagrams/diagramEngine.js?v=8.0',
+  './js/diagrams/diagramPlayer.js?v=8.0',
+  './js/study/flashcardStore.js?v=8.0',
+  './js/study/studyView.js?v=8.0',
+  './js/chat/chatService.js?v=8.0',
+  './js/chat/chatView.js?v=8.0',
+  './js/story/audioEngine.js?v=8.0',
+  './js/videoPlayer.js?v=8.0',
+  './js/interactiveMedia.js?v=8.0',
+  './js/services/plans.js?v=8.0',
+  './js/services/authService.js?v=8.0',
+  './js/services/storageAdapter.js?v=8.0',
+  './js/app.js?v=8.0',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',
-  './assets/icons/icon-512.png'
+  './assets/icons/icon-512.png',
+  './assets/logos/google.svg?v=8.0',
+  './assets/logos/gemini.svg?v=8.0',
+  './assets/logos/antigravity.png?v=8.0',
+  './assets/logos/nasa.svg?v=8.0',
+  './assets/logos/arxiv.svg?v=8.0',
+  './assets/logos/marvel.png?v=8.0',
+  './assets/logos/warnerbros.png?v=8.0',
+  './assets/logos/imax.png?v=8.0',
+  './assets/logos/amc.png?v=8.0'
 ];
 
 const DATA_ASSETS = [

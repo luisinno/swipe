@@ -87,7 +87,10 @@ function validateElements(rawElements, diagramType) {
       date: cleanStr(el.date || el.step || '', 18),
       x: clampNum(el.x, 10, 90, 22 + (out.length % 3) * 28),
       y: clampNum(el.y, 16, 84, 34 + Math.floor(out.length / 3) * 32),
-      highlight: Boolean(el.highlight)
+      highlight: Boolean(el.highlight),
+      logo: cleanStr(el.logo || el.logo_key || '', 32).toLowerCase(),
+      logo_domain: cleanStr(el.logo_domain || '', 80).toLowerCase(),
+      cue_word: cleanStr(el.cue_word || el.reveal_word || '', 36)
     });
   }
 
@@ -204,6 +207,8 @@ export function validateExplainer(raw) {
       focus_id: focusId,
       zoom_target: zoomTarget,
       callout: cleanStr(sc.callout || '', 84),
+      logo: cleanStr(sc.logo || sc.brand_logo || '', 32).toLowerCase(),
+      logo_domain: cleanStr(sc.logo_domain || '', 80).toLowerCase(),
       elements,
       links
     });

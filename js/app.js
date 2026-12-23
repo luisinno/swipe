@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=7.9';
+} from './utils.js?v=8.0';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=7.9';
-import { VoiceEngine } from './voice.js?v=7.9';
-import { CardVideoPlayer } from './videoPlayer.js?v=7.9';
+} from './algorithm.js?v=8.0';
+import { VoiceEngine } from './voice.js?v=8.0';
+import { CardVideoPlayer } from './videoPlayer.js?v=8.0';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=7.9';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=7.9';
-import { createAuthService } from './services/authService.js?v=7.9';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=7.9';
-import { createFlashcardStore } from './study/flashcardStore.js?v=7.9';
-import { buildStudySurface } from './study/studyView.js?v=7.9';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=7.9';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=7.9';
-import { ChatService } from './chat/chatService.js?v=7.9';
-import { ChatView } from './chat/chatView.js?v=7.9';
+} from './interactiveMedia.js?v=8.0';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.0';
+import { createAuthService } from './services/authService.js?v=8.0';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.0';
+import { createFlashcardStore } from './study/flashcardStore.js?v=8.0';
+import { buildStudySurface } from './study/studyView.js?v=8.0';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.0';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.0';
+import { ChatService } from './chat/chatService.js?v=8.0';
+import { ChatView } from './chat/chatView.js?v=8.0';
 
 let chatService = null;
 let chatView = null;
@@ -670,15 +670,7 @@ function buildSwipeCard(item, index) {
   headline.className = 'card-headline';
   headline.textContent = item.headline;
 
-  const simpleBanner = document.createElement('div');
-  simpleBanner.className = 'card-simple-banner';
-  simpleBanner.hidden = true;
-  const fallbackStudy = item.study || buildFallbackStudyFromItem(item);
-  simpleBanner.textContent =
-    (fallbackStudy.simple_summary && fallbackStudy.simple_summary.join(' ')) ||
-    stripTakeawayPrefix(item.takeaway);
-
-  header.append(meta, headline, simpleBanner);
+  header.append(meta, headline);
 
   // Beat subtitles / Takeaway (used ONLY when falling back to AI image without 2D diagram)
   const stageMiddle = document.createElement('div');
@@ -1650,13 +1642,7 @@ function bindFeedInteractions() {
         const nextMode = cardEl.classList.contains('is-text-mode') ? 'video' : 'text';
         setConsumptionMode(nextMode, { persist: true, fromCardEl: cardEl });
       } else if (action === 'toggle-simple') {
-        const banner = cardEl.querySelector('.card-simple-banner');
-        if (banner) {
-          const opening = banner.hidden;
-          banner.hidden = !opening;
-          actionBtn.classList.toggle('is-active', opening);
-          actionBtn.textContent = opening ? 'Ocultar simple' : 'Más simple';
-        }
+        openSimpleOverlay(item);
       } else if (action === 'expand') {
         if (item.image?.url) {
           mediaLightbox.open(item.image, actionBtn);
@@ -2954,6 +2940,7 @@ function bindGlobalControls() {
   bindReviewTabs();
   bindOnboardingControls();
   bindTopicSheetControls();
+  bindSimpleOverlayControls();
 
   // Theme switches (Sidebar + Account Appearance)
   dom.btnSidebarTheme?.addEventListener('click', () => {
@@ -2983,7 +2970,13 @@ function bindGlobalControls() {
 
   // Keyboard shortcuts (disabled in inputs/textareas or when lightbox is open)
   document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isSimpleOverlayOpen()) {
+      event.preventDefault();
+      closeSimpleOverlay();
+      return;
+    }
     if (mediaLightbox?.isOpen()) return;
+    if (isSimpleOverlayOpen()) return;
     if (isTypingElement(document.activeElement)) return;
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (state.currentView !== 'feed') return;
@@ -3052,8 +3045,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v18') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v18');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v19') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v19');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3810,6 +3803,100 @@ function bindOnboardingControls() {
 
   dom.btnOnboardingSkip?.addEventListener('click', () => finishOnboarding({ skipped: true }));
   dom.btnOnboardingStart?.addEventListener('click', () => finishOnboarding({ skipped: false }));
+}
+
+/* ==========================================================================
+   Clean Full-Screen Black Simple Summary Overlay (v8.0)
+   ========================================================================== */
+
+let simpleOverlayReturnState = { wasPlaying: false };
+
+function isSimpleOverlayOpen() {
+  const overlay = document.getElementById('simple-summary-overlay');
+  return Boolean(overlay && !overlay.hidden);
+}
+
+function openSimpleOverlay(item) {
+  const overlay = document.getElementById('simple-summary-overlay');
+  if (!overlay || !item) return;
+
+  // Pause active video/audio immediately at exact current frame
+  const wasPlaying =
+    Boolean(videoPlayer.activeCard) &&
+    !videoPlayer.isPaused &&
+    (Boolean(videoPlayer.diagramPlayer?.isActive) || Boolean(videoPlayer.isPlaying) || !videoPlayer.isFinished);
+  simpleOverlayReturnState = { wasPlaying };
+  if (videoPlayer.activeCard && !videoPlayer.isPaused) {
+    videoPlayer.pause();
+  }
+
+  const catEl = document.getElementById('simple-overlay-category');
+  const titleEl = document.getElementById('simple-overlay-title');
+  const pointsEl = document.getElementById('simple-overlay-points');
+  const actionBox = document.getElementById('simple-overlay-action');
+  const actionText = document.getElementById('simple-overlay-action-text');
+  const sourceEl = document.getElementById('simple-overlay-source');
+
+  if (catEl) {
+    catEl.textContent = item.category_label || CATEGORY_MAP[item.category]?.label || item.category || '';
+  }
+  if (titleEl) {
+    titleEl.textContent = item.headline || 'Resumen simple';
+  }
+
+  const study = item.study || buildFallbackStudyFromItem(item);
+  const rawPoints = Array.isArray(study?.simple_summary) && study.simple_summary.length > 0
+    ? study.simple_summary
+    : Array.isArray(study?.summary_sentences) && study.summary_sentences.length > 0
+      ? study.summary_sentences.slice(0, 4)
+      : Array.isArray(item.summary_beats)
+        ? item.summary_beats
+        : [];
+
+  if (pointsEl) {
+    pointsEl.replaceChildren();
+    rawPoints.filter(Boolean).slice(0, 5).forEach((line) => {
+      const li = document.createElement('li');
+      li.textContent = String(line).trim();
+      pointsEl.appendChild(li);
+    });
+  }
+
+  const cleanTakeaway = stripTakeawayPrefix(item.takeaway || '');
+  if (actionBox && actionText) {
+    if (cleanTakeaway) {
+      actionText.textContent = cleanTakeaway;
+      actionBox.hidden = false;
+    } else {
+      actionBox.hidden = true;
+    }
+  }
+
+  if (sourceEl) {
+    const srcLabel = item.source_name || 'Fuente verificada';
+    const dateLabel = formatShortDate(item.published_at);
+    sourceEl.textContent = dateLabel ? `Fuente: ${srcLabel} · ${dateLabel}` : `Fuente: ${srcLabel}`;
+  }
+
+  overlay.hidden = false;
+  const closeBtn = document.getElementById('btn-close-simple-bottom');
+  if (closeBtn) closeBtn.focus({ preventScroll: true });
+}
+
+function closeSimpleOverlay() {
+  const overlay = document.getElementById('simple-summary-overlay');
+  if (!overlay || overlay.hidden) return;
+  overlay.hidden = true;
+
+  if (simpleOverlayReturnState.wasPlaying && videoPlayer.activeCard && videoPlayer.isPaused) {
+    videoPlayer.resume();
+  }
+  simpleOverlayReturnState = { wasPlaying: false };
+}
+
+function bindSimpleOverlayControls() {
+  document.getElementById('btn-close-simple-top')?.addEventListener('click', closeSimpleOverlay);
+  document.getElementById('btn-close-simple-bottom')?.addEventListener('click', closeSimpleOverlay);
 }
 
 /* ==========================================================================

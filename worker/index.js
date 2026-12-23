@@ -1352,864 +1352,1755 @@ function parseRssOrAtomEntries(xmlText, source) {
 
 const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-gemini-helium-antigravity": {
-    explainer: {
-      version: 3,
-      revision: 7,
-      format: "diagram-2d",
-      level: "normal",
-      total_duration: 14.2,
-      hook_question: "¿Y si tu agente terminara a mitad de pista?",
-      scenes: [
+    "explainer": {
+      "version": 3,
+      "revision": 8,
+      "format": "diagram-2d",
+      "level": "normal",
+      "total_duration": 15.6,
+      "hook_question": "¿Y si tu agente terminara el doble de rápido gastando 40 % menos tokens?",
+      "scenes": [
         {
-          id: "sc1",
-          role: "hook",
-          duration: 3.4,
-          diagram_type: "escala-visual",
-          is_qualitative: false,
-          badge: "Escala real",
-          title: "2× más rápido: termina a mitad de pista",
-          teaches_visually: "Compara proporcionalmente la duración de una tarea de código: Helium tarda la mitad que un modelo pesado.",
-          voice_text: "Imagina una carrera de código: mientras un modelo pesado recorre toda la pista, Gemini Helium llega en la mitad de tiempo.",
-          subtitle: "Imagina una carrera de código: mientras un modelo pesado recorre toda la pista, Gemini Helium llega en la mitad de tiempo.",
-          trigger_word: "mitad",
-          focus_id: "s2",
-          callout: "Misma inteligencia puntera, la mitad de espera",
-          elements: [
+          "id": "sc1",
+          "role": "hook",
+          "duration": 3.8,
+          "diagram_type": "escala-visual",
+          "is_qualitative": false,
+          "badge": "1 · Qué pasó",
+          "logo": "google",
+          "title": "Gemini Helium ejecuta 2× más rápido",
+          "teaches_visually": "Compara con logos reales de Google y Gemini Helium cuánto tarda una tarea de código: la mitad de pista.",
+          "voice_text": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta dos veces más rápido que un modelo pesado.",
+          "subtitle": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta dos veces más rápido que un modelo pesado.",
+          "trigger_word": "dos",
+          "focus_id": "s2",
+          "callout": "Fuente: Google Antigravity Blog",
+          "elements": [
             {
-              id: "s1",
-              label: "Modelo pesado (referencia)",
-              value: "100 % tiempo",
-              num: 100,
-              detail: "Referencia visual: lo que tarda un modelo grande ejecutando pasos repetitivos.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 40,
-              highlight: false,
+              "id": "s1",
+              "label": "Modelo pesado (base)",
+              "value": "100 % tiempo",
+              "num": 100,
+              "detail": "Referencia de tiempo de un modelo grande ejecutando pasos repetitivos de código.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 40,
+              "highlight": false,
+              "logo": "google",
+              "cue_word": "pesado"
             },
             {
-              id: "s2",
-              label: "Gemini Helium",
-              value: "2× rápido",
-              num: 50,
-              detail: "Google lanzó Gemini Helium para ejecutar código hasta el doble de rápido sin perder calidad.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 70,
-              highlight: true,
-            },
+              "id": "s2",
+              "label": "Gemini Helium",
+              "value": "2× más rápido",
+              "num": 50,
+              "detail": "Ejecuta código hasta el doble de rápido manteniendo puntuaciones punteras de calidad.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 70,
+              "highlight": true,
+              "logo": "gemini",
+              "cue_word": "Helium"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc2",
-          role: "build",
-          duration: 3.8,
-          diagram_type: "anillo-progreso",
-          is_qualitative: false,
-          badge: "Giro clave",
-          title: "Pero el ahorro real está escondido aquí",
-          teaches_visually: "Muestra en un anillo circular cuánto trabajo repetitivo desaparece: un 54 % menos de relecturas de archivos.",
-          voice_text: "Pero esa no es la parte rara: el anillo deja claro que recorta un 54% las relecturas inútiles de archivos y un 40% los tokens.",
-          subtitle: "Pero esa no es la parte rara: el anillo deja claro que recorta un 54% las relecturas inútiles de archivos y un 40% los tokens.",
-          trigger_word: "54%",
-          focus_id: "r1",
-          callout: "Menos vueltas leyendo el mismo archivo",
-          elements: [
+          "id": "sc2",
+          "role": "build",
+          "duration": 4.0,
+          "diagram_type": "anillo-progreso",
+          "is_qualitative": false,
+          "badge": "2 · Por qué importa",
+          "logo": "gemini",
+          "title": "Recorta 54 % relecturas y 40 % tokens",
+          "teaches_visually": "El anillo circular animado con logo de Gemini muestra el 54 % menos de relecturas y abajo el ahorro de 40 % en tokens.",
+          "voice_text": "Importa por el ahorro real: baja un 54% las relecturas inútiles de archivos y gasta más de un 40% menos tokens de salida.",
+          "subtitle": "Importa por el ahorro real: baja un 54% las relecturas inútiles de archivos y gasta más de un 40% menos tokens de salida.",
+          "trigger_word": "54%",
+          "focus_id": "r1",
+          "callout": "Menos latencia y menos consumo de cuota",
+          "elements": [
             {
-              id: "r1",
-              label: "menos relecturas de archivos innecesarias",
-              value: "-54 %",
-              num: 54,
-              detail: "Reduce un 54 % las relecturas repetidas de archivos cuando el agente edita código.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 50,
-              highlight: true,
+              "id": "r1",
+              "label": "menos relecturas de archivos",
+              "value": "-54 %",
+              "num": 54,
+              "detail": "Reduce un 54 % las lecturas repetidas del mismo archivo mientras el agente edita.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "gemini",
+              "cue_word": "relecturas"
             },
             {
-              id: "r2",
-              label: "Tokens de salida",
-              value: "-40 %",
-              num: 40,
-              detail: "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 85,
-              highlight: false,
-            },
+              "id": "r2",
+              "label": "Tokens de salida",
+              "value": "-40 %",
+              "num": 40,
+              "detail": "Iguala puntuaciones punteras con más de un 40 % menos de tokens generados.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 85,
+              "highlight": false,
+              "logo": "google",
+              "cue_word": "tokens"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc3",
-          role: "compare",
-          duration: 3.5,
-          diagram_type: "antes-despues-visual",
-          is_qualitative: true,
-          badge: "Transformación",
-          title: "4 niveles de esfuerzo en vez de uno fijo",
-          teaches_visually: "Dibuja el salto estructural de un bloque rígido único a cuatro escalones regulables de pensamiento.",
-          voice_text: "Antes ibas a potencia fija incluso para tareas fáciles. Ahora escalas entre 4 niveles de pensamiento según lo difícil que sea.",
-          subtitle: "Antes ibas a potencia fija incluso para tareas fáciles. Ahora escalas entre 4 niveles de pensamiento según lo difícil que sea.",
-          trigger_word: "4",
-          focus_id: "a1",
-          callout: "Subes el esfuerzo solo cuando hace falta",
-          elements: [
+          "id": "sc3",
+          "role": "compare",
+          "duration": 3.9,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "badge": "3 · Si programas con IA",
+          "logo": "antigravity",
+          "title": "De potencia fija a 4 niveles ajustables",
+          "teaches_visually": "Contrasta el bloque rígido anterior frente a Antigravity con 4 niveles regulables de razonamiento.",
+          "voice_text": "Si construyes con IA, ya no vas a potencia fija: Antigravity ofrece cuatro niveles ajustables de pensamiento según la tarea.",
+          "subtitle": "Si construyes con IA, ya no vas a potencia fija: Antigravity ofrece cuatro niveles ajustables de pensamiento según la tarea.",
+          "trigger_word": "cuatro",
+          "focus_id": "a1",
+          "callout": "Ajustas esfuerzo solo cuando la tarea lo pide",
+          "elements": [
             {
-              id: "b1",
-              label: "Bloque rígido único para todo",
-              value: "ANTES",
-              num: null,
-              detail: "Mismo esfuerzo y latencia aunque la tarea fuera mecánica o sencilla.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 30,
-              highlight: false,
+              "id": "b1",
+              "label": "Potencia fija incluso en cambios simples",
+              "value": "ANTES",
+              "num": null,
+              "detail": "Misma latencia y consumo para tareas mecánicas que para arquitectura compleja.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "logo": "google",
+              "cue_word": "fija"
             },
             {
-              id: "a1",
-              label: "4 niveles ajustables de pensamiento",
-              value: "AHORA · HELIUM",
-              num: 4,
-              detail: "Escala entre cuatro niveles de razonamiento para equilibrar velocidad y precisión.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 72,
-              highlight: true,
-            },
+              "id": "a1",
+              "label": "4 niveles ajustables de pensamiento",
+              "value": "ANTIGRAVITY",
+              "num": 4,
+              "detail": "Regula el nivel de esfuerzo para equilibrar rapidez y precisión en cada paso.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "antigravity",
+              "cue_word": "cuatro"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc4",
-          role: "closing",
-          duration: 3.5,
-          diagram_type: "flujo",
-          is_qualitative: true,
-          badge: "Cómo usarlo hoy",
-          title: "El grande planifica, Helium ejecuta",
-          teaches_visually: "Enseña el reparto del flujo en tres nodos conectados: quién piensa la arquitectura, quién ejecuta cambios y qué ganas.",
-          voice_text: "Conclusión práctica: deja que el modelo grande diseñe el plan y pon a Helium en tus subagentes a ejecutar rápido.",
-          subtitle: "Conclusión práctica: deja que el modelo grande diseñe el plan y pon a Helium en tus subagentes a ejecutar rápido.",
-          trigger_word: "subagentes",
-          focus_id: "f2",
-          callout: "Arquitectura arriba, velocidad en cada paso",
-          elements: [
+          "id": "sc4",
+          "role": "closing",
+          "duration": 3.9,
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "badge": "4 · Qué hacer hoy",
+          "logo": "antigravity",
+          "title": "Planifica arriba, ejecuta con Helium",
+          "teaches_visually": "Flujo práctico con logos oficiales: el modelo grande diseña, Helium ejecuta en subagentes y ahorras tiempo y cuota.",
+          "voice_text": "Qué hacer hoy: deja la arquitectura al modelo grande, asigna Helium a tus subagentes de código y ahorra ese 40% de tokens.",
+          "subtitle": "Qué hacer hoy: deja la arquitectura al modelo grande, asigna Helium a tus subagentes de código y ahorra ese 40% de tokens.",
+          "trigger_word": "subagentes",
+          "focus_id": "f2",
+          "callout": "Arquitectura grande + subagentes rápidos",
+          "elements": [
             {
-              id: "f1",
-              label: "Modelo grande planifica",
-              value: "Diseña",
-              num: null,
-              detail: "Se reserva para decisiones complejas y arquitectura del proyecto.",
-              group: "left",
-              date: "",
-              x: 18,
-              y: 50,
-              highlight: false,
+              "id": "f1",
+              "label": "Modelo grande planifica",
+              "value": "Diseño",
+              "num": null,
+              "detail": "Resérvalo para decisiones de diseño, depuración compleja y revisión final.",
+              "group": "left",
+              "date": "",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "google",
+              "cue_word": "arquitectura"
             },
             {
-              id: "f2",
-              label: "Helium edita y prueba",
-              value: "Ejecuta 2×",
-              num: null,
-              detail: "Perfecto para subagentes que aplican cambios y verifican pruebas.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 50,
-              highlight: true,
+              "id": "f2",
+              "label": "Helium en subagentes",
+              "value": "2×",
+              "num": null,
+              "detail": "Ediciones, pruebas y tareas frecuentes con ejecución 2× más ágil.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "gemini",
+              "cue_word": "subagentes"
             },
             {
-              id: "f3",
-              label: "Menos espera y gasto",
-              value: "Ahorra 40%",
-              num: null,
-              detail: "Terminas antes gastando muchos menos tokens de salida.",
-              group: "right",
-              date: "",
-              x: 82,
-              y: 50,
-              highlight: false,
-            },
+              "id": "f3",
+              "label": "Menos espera y cuota",
+              "value": "-40 %",
+              "num": null,
+              "detail": "Terminas flujos de Antigravity gastando más de un 40 % menos de tokens de salida.",
+              "group": "right",
+              "date": "",
+              "x": 82,
+              "y": 50,
+              "highlight": false,
+              "logo": "antigravity",
+              "cue_word": "40%"
+            }
           ],
-          links: [
-            { from: "f1", to: "f2", label: "" },
-            { from: "f2", to: "f3", label: "" },
-          ],
-        },
-      ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
+        }
+      ]
     },
-    study: {
-      version: 1,
-      level: "normal",
-      summary_sentences: [
-        "Google lanzó Gemini Helium en Antigravity para acelerar flujos con agentes en tareas repetitivas.",
-        "Iguala puntuaciones de inteligencia punteras usando más de un 40 % menos de tokens de salida y ejecutando código hasta 2× más rápido.",
-        "Incluye cuatro niveles ajustables de pensamiento y reduce un 54 % las relecturas innecesarias de archivos.",
-        "Qué puedes hacer con esto: asigna Helium a tus subagentes de ejecución y reserva los modelos pesados para la planificación.",
+    "study": {
+      "version": 1,
+      "level": "normal",
+      "summary_sentences": [
+        "Qué pasó: Google lanzó Gemini Helium en Antigravity para ejecutar flujos de código con agentes hasta 2× más rápido que un modelo pesado.",
+        "Por qué importa: iguala puntuaciones punteras reduciendo un 54 % las relecturas innecesarias de archivos y más de un 40 % los tokens de salida.",
+        "Qué cambia si construyes con IA: en vez de usar potencia fija para todo, Antigravity ofrece 4 niveles ajustables de pensamiento según la dificultad de la tarea.",
+        "Qué puedes hacer hoy: deja la arquitectura y planificación en el modelo grande y asigna Helium a tus subagentes de ejecución, pruebas y ediciones."
       ],
-      simple_summary: [
-        "Gemini Helium es un modelo rápido pensado para hacer bien el trabajo repetitivo de programar.",
-        "Va el doble de rápido, gasta un 40 % menos de texto de salida y relee la mitad de archivos.",
-        "Te conviene usarlo en tus subagentes diarios para ahorrar tiempo y cuota.",
+      "simple_summary": [
+        "Google sacó Gemini Helium dentro de Antigravity: programa el doble de rápido que un modelo grande.",
+        "Lee un 54 % menos de archivos repetidos y gasta más de un 40 % menos de texto (tokens).",
+        "Incluye 4 niveles de esfuerzo: úsalo hoy en subagentes para tareas repetitivas y deja el plan al modelo grande."
       ],
-      steps: [
+      "steps": [
         {
-          scene_id: "sc1",
-          title: "2× más rápido: termina a mitad de pista",
-          body: "Gemini Helium ejecuta código hasta 2× más rápido en Antigravity manteniendo puntuaciones punteras.",
-          diagram_type: "escala-visual",
-          is_qualitative: false,
-          elements: [
-            { id: "s1", label: "Modelo pesado", value: "100 % tiempo", num: 100, detail: "Referencia de ejecución.", group: "left", x: 50, y: 40, highlight: false },
-            { id: "s2", label: "Gemini Helium", value: "2× rápido", num: 50, detail: "Velocidad hasta 2x.", group: "right", x: 50, y: 70, highlight: true },
+          "scene_id": "sc1",
+          "title": "Gemini Helium ejecuta 2× más rápido",
+          "body": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta 2× más rápido sin perder calidad.",
+          "diagram_type": "escala-visual",
+          "is_qualitative": false,
+          "logo": "google",
+          "elements": [
+            {
+              "id": "s1",
+              "label": "Modelo pesado (base)",
+              "value": "100 % tiempo",
+              "num": 100,
+              "detail": "Referencia base.",
+              "group": "left",
+              "x": 50,
+              "y": 40,
+              "highlight": false,
+              "logo": "google"
+            },
+            {
+              "id": "s2",
+              "label": "Gemini Helium",
+              "value": "2× más rápido",
+              "num": 50,
+              "detail": "Velocidad hasta 2×.",
+              "group": "right",
+              "x": 50,
+              "y": 70,
+              "highlight": true,
+              "logo": "gemini"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          scene_id: "sc2",
-          title: "El ahorro real: -54 % relecturas",
-          body: "Reduce un 54 % las relecturas innecesarias de archivos y ahorra más de un 40 % de tokens de salida.",
-          diagram_type: "anillo-progreso",
-          is_qualitative: false,
-          elements: [
-            { id: "r1", label: "menos relecturas", value: "-54 %", num: 54, detail: "54% menos relecturas innecesarias.", group: "left", x: 50, y: 50, highlight: true },
-            { id: "r2", label: "Tokens de salida", value: "-40 %", num: 40, detail: "Más de 40% menos tokens.", group: "right", x: 50, y: 85, highlight: false },
+          "scene_id": "sc2",
+          "title": "Recorta 54 % relecturas y 40 % tokens",
+          "body": "Baja un 54 % las relecturas innecesarias de archivos y ahorra más de un 40 % en tokens de salida.",
+          "diagram_type": "anillo-progreso",
+          "is_qualitative": false,
+          "logo": "gemini",
+          "elements": [
+            {
+              "id": "r1",
+              "label": "menos relecturas",
+              "value": "-54 %",
+              "num": 54,
+              "detail": "54% menos relecturas.",
+              "group": "left",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "gemini"
+            },
+            {
+              "id": "r2",
+              "label": "Tokens de salida",
+              "value": "-40 %",
+              "num": 40,
+              "detail": "Más de 40% menos tokens.",
+              "group": "right",
+              "x": 50,
+              "y": 85,
+              "highlight": false,
+              "logo": "google"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          scene_id: "sc3",
-          title: "4 niveles en vez de uno fijo",
-          body: "Permite elegir entre 4 niveles de pensamiento en lugar de gastar siempre un modelo grande y lento.",
-          diagram_type: "antes-despues-visual",
-          is_qualitative: true,
-          elements: [
-            { id: "b1", label: "Bloque rígido único", value: "ANTES", num: null, detail: "Potencia fija.", group: "left", x: 30, y: 50, highlight: false },
-            { id: "a1", label: "4 niveles ajustables", value: "AHORA", num: 4, detail: "Ideal para ejecución frecuente.", group: "right", x: 70, y: 50, highlight: true },
+          "scene_id": "sc3",
+          "title": "De potencia fija a 4 niveles ajustables",
+          "body": "Antigravity permite regular 4 niveles de pensamiento para no pagar latencia alta en cambios simples.",
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "logo": "antigravity",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Potencia fija",
+              "value": "ANTES",
+              "num": null,
+              "detail": "Latencia rígida.",
+              "group": "left",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "logo": "google"
+            },
+            {
+              "id": "a1",
+              "label": "4 niveles ajustables",
+              "value": "ANTIGRAVITY",
+              "num": 4,
+              "detail": "Esfuerzo adaptable.",
+              "group": "right",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "antigravity"
+            }
           ],
-          links: [],
+          "links": []
         },
+        {
+          "scene_id": "sc4",
+          "title": "Planifica arriba, ejecuta con Helium",
+          "body": "Usa hoy el modelo grande para diseñar la arquitectura y delega en Helium los subagentes de código y tests.",
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "logo": "antigravity",
+          "elements": [
+            {
+              "id": "f1",
+              "label": "Modelo grande",
+              "value": "Diseño",
+              "num": null,
+              "detail": "Arquitectura.",
+              "group": "left",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "google"
+            },
+            {
+              "id": "f2",
+              "label": "Helium subagentes",
+              "value": "2×",
+              "num": null,
+              "detail": "Ejecución rápida.",
+              "group": "right",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "gemini"
+            },
+            {
+              "id": "f3",
+              "label": "Menos cuota",
+              "value": "-40 %",
+              "num": null,
+              "detail": "Ahorro real.",
+              "group": "right",
+              "x": 82,
+              "y": 50,
+              "highlight": false,
+              "logo": "antigravity"
+            }
+          ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
+        }
       ],
-      flashcards: [
-        { id: "fc1", tag: "Dato clave", front: "¿Cuánto acelera Gemini Helium la ejecución de código en Antigravity?", back: "Hasta 2× más rápido, usando además más de un 40 % menos de tokens de salida." },
-        { id: "fc2", tag: "Eficiencia", front: "¿Cuánto reduce las relecturas innecesarias de archivos?", back: "Un 54 % menos de relecturas innecesarias al programar con agentes." },
-        { id: "fc3", tag: "Arquitectura", front: "¿Qué papel cumple Helium dentro de un enjambre de agentes?", back: "Actúa como ejecutor ágil en tareas frecuentes mientras los modelos pesados se concentran en la estrategia." },
-        { id: "fc4", tag: "Acción", front: "¿Cómo puedes aprovecharlo en tus proyectos?", back: "Delegando subagentes de código y pruebas a Helium y ajustando sus 4 niveles de pensamiento." },
-      ],
-    },
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Cuánto acelera Gemini Helium la ejecución de código en Antigravity?",
+          "back": "Hasta 2× más rápido que un modelo pesado manteniendo calidad puntera."
+        },
+        {
+          "id": "fc2",
+          "tag": "Por qué importa",
+          "front": "¿Qué dos ahorros concretos consigue?",
+          "back": "Un 54 % menos de relecturas innecesarias de archivos y más de un 40 % menos de tokens de salida."
+        },
+        {
+          "id": "fc3",
+          "tag": "Para devs/IA",
+          "front": "¿Cuántos niveles ajustables de pensamiento incorpora?",
+          "back": "4 niveles ajustables para adaptar esfuerzo y latencia a cada tarea."
+        },
+        {
+          "id": "fc4",
+          "tag": "Acción hoy",
+          "front": "¿Cómo deberías repartir trabajo entre modelos en tu proyecto?",
+          "back": "Planificación y arquitectura en el modelo grande; subagentes de código y tests en Helium."
+        }
+      ]
+    }
   },
   "hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f": {
-    explainer: {
-      version: 3,
-      revision: 7,
-      format: "diagram-2d",
-      level: "normal",
-      total_duration: 11.1,
-      hook_question: "¿Cómo es por dentro un planeta con forma de huevo?",
-      scenes: [
+    "explainer": {
+      "version": 3,
+      "revision": 8,
+      "format": "diagram-2d",
+      "level": "normal",
+      "total_duration": 15.6,
+      "hook_question": "¿Cómo es por dentro un planeta ovalado más allá de Neptuno según Hubble?",
+      "scenes": [
         {
-          id: "sc1",
-          role: "hook",
-          duration: 3.9,
-          diagram_type: "capas-corte",
-          is_qualitative: true,
-          badge: "Corte interior",
-          title: "Un planeta ovalado… con capas ocultas",
-          teaches_visually: "Dibuja un corte esquemático del planeta enano ovalado Haumea mostrando sus capas internas separadas por densidad.",
-          voice_text: "Este huevo helado orbita más allá de Neptuno. Si lo cortas por la mitad, el Hubble confirma que tiene capas distintas por dentro.",
-          subtitle: "Este huevo helado orbita más allá de Neptuno. Si lo cortas por la mitad, el Hubble confirma que tiene capas distintas por dentro.",
-          trigger_word: "capas",
-          focus_id: "l3",
-          callout: "Esquema ilustrativo: interior en capas",
-          elements: [
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.0,
+          "diagram_type": "capas-corte",
+          "is_qualitative": true,
+          "badge": "1 · Qué pasó",
+          "logo": "nasa",
+          "title": "Hubble confirma capas dentro de Haumea",
+          "teaches_visually": "Con el logo oficial de NASA, el corte esquemático revela tres capas (corteza helada, manto y núcleo denso) al nombrarlas.",
+          "voice_text": "La NASA usó datos del telescopio Hubble para confirmar que Haumea, más allá de Neptuno, tiene corteza helada, manto distinto y núcleo denso.",
+          "subtitle": "La NASA usó datos del telescopio Hubble para confirmar que Haumea, más allá de Neptuno, tiene corteza helada, manto distinto y núcleo denso.",
+          "trigger_word": "núcleo",
+          "focus_id": "l3",
+          "callout": "Esquema ilustrativo: interior diferenciado",
+          "elements": [
             {
-              id: "l1",
-              label: "Corteza helada",
-              value: "Exterior",
-              num: null,
-              detail: "Superficie helada del planeta enano ovalado en el cinturón de Kuiper.",
-              group: "left",
-              date: "",
-              x: 35,
-              y: 40,
-              highlight: false,
+              "id": "l1",
+              "label": "Corteza helada",
+              "value": "Exterior",
+              "num": null,
+              "detail": "Superficie helada del planeta enano ovalado en el cinturón de Kuiper.",
+              "group": "left",
+              "date": "",
+              "x": 35,
+              "y": 40,
+              "highlight": false,
+              "cue_word": "corteza"
             },
             {
-              id: "l2",
-              label: "Manto distinto",
-              value: "Intermedio",
-              num: null,
-              detail: "Separación de materiales según densidad en su interior.",
-              group: "left",
-              date: "",
-              x: 35,
-              y: 50,
-              highlight: false,
+              "id": "l2",
+              "label": "Manto distinto",
+              "value": "Intermedio",
+              "num": null,
+              "detail": "Materiales separados por densidad entre superficie e interior.",
+              "group": "left",
+              "date": "",
+              "x": 35,
+              "y": 50,
+              "highlight": false,
+              "cue_word": "manto"
             },
             {
-              id: "l3",
-              label: "Núcleo denso",
-              value: "Confirmado",
-              num: null,
-              detail: "El telescopio Hubble ayudó a confirmar que Haumea no es uniforme: está diferenciado en capas.",
-              group: "right",
-              date: "",
-              x: 35,
-              y: 60,
-              highlight: true,
-            },
+              "id": "l3",
+              "label": "Núcleo denso",
+              "value": "Confirmado",
+              "num": null,
+              "detail": "El análisis con datos del Hubble confirmó una estructura interior diferenciada.",
+              "group": "right",
+              "date": "",
+              "x": 35,
+              "y": 60,
+              "highlight": true,
+              "cue_word": "núcleo"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc2",
-          role: "compare",
-          duration: 3.6,
-          diagram_type: "antes-despues-visual",
-          is_qualitative: true,
-          badge: "Giro científico",
-          title: "Pero nadie esperaba esto tan lejos",
-          teaches_visually: "Contrasta la idea antigua de una bola de hielo y roca mezclada frente al hallazgo real de estructura en capas.",
-          voice_text: "Pero nadie esperaba esto tan lejos del Sol: se pensaba que era una mezcla sin orden, y resultó comportarse como un planeta.",
-          subtitle: "Pero nadie esperaba esto tan lejos del Sol: se pensaba que era una mezcla sin orden, y resultó comportarse como un planeta.",
-          trigger_word: "mezcla",
-          focus_id: "a1",
-          callout: "Separación interna por densidad confirmada",
-          elements: [
+          "id": "sc2",
+          "role": "compare",
+          "duration": 3.9,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "badge": "2 · Por qué importa",
+          "logo": "nasa",
+          "title": "No era una mezcla: evolucionó por dentro",
+          "teaches_visually": "Contrasta la hipótesis antigua de bola uniforme frente al resultado verificado de la NASA: interior diferenciado por densidad.",
+          "voice_text": "Importa porque antes se asumía una mezcla sin orden de roca y hielo; Hubble demuestra que estos mundos lejanos también evolucionaron por densidad.",
+          "subtitle": "Importa porque antes se asumía una mezcla sin orden de roca y hielo; Hubble demuestra que estos mundos lejanos también evolucionaron por densidad.",
+          "trigger_word": "densidad",
+          "focus_id": "a1",
+          "callout": "Cinturón de Kuiper · Historia geológica real",
+          "elements": [
             {
-              id: "b1",
-              label: "Roca y hielo mezclados al azar",
-              value: "SE PENSABA",
-              num: null,
-              detail: "Hipótesis simple para muchos cuerpos pequeños del cinturón de Kuiper.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 30,
-              highlight: false,
+              "id": "b1",
+              "label": "Roca y hielo mezclados al azar",
+              "value": "SE PENSABA",
+              "num": null,
+              "detail": "Hipótesis simple para cuerpos menores helados más allá de Neptuno.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "cue_word": "mezcla"
             },
             {
-              id: "a1",
-              label: "Interior separado en capas",
-              value: "HUBBLE CONFIRMA",
-              num: null,
-              detail: "Los materiales internos se diferenciaron por densidad como en mundos mayores.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 72,
-              highlight: true,
-            },
+              "id": "a1",
+              "label": "Interior separado en capas por densidad",
+              "value": "HUBBLE · NASA",
+              "num": null,
+              "detail": "Comportamiento geológico parecido al de mundos más grandes.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "nasa",
+              "cue_word": "Hubble"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc3",
-          role: "closing",
-          duration: 3.6,
-          diagram_type: "flujo",
-          is_qualitative: true,
-          badge: "Mecanismo",
-          title: "Cómo lo probó el telescopio Hubble",
-          teaches_visually: "Traza en tres pasos cómo se pasó de observar un mundo lejano con Hubble a deducir su densidad interna.",
-          voice_text: "Con las observaciones del Hubble modelaron su densidad interna: incluso mundos helados lejanos tienen historia geológica compleja.",
-          subtitle: "Con las observaciones del Hubble modelaron su densidad interna: incluso mundos helados lejanos tienen historia geológica compleja.",
-          trigger_word: "Hubble",
-          focus_id: "h2",
-          callout: "Un archivo clave sobre el sistema solar exterior",
-          elements: [
+          "id": "sc3",
+          "role": "build",
+          "duration": 3.9,
+          "diagram_type": "linea-tiempo",
+          "is_qualitative": true,
+          "badge": "3 · Si estudias datos/IA",
+          "logo": "nasa",
+          "title": "Inferir lo oculto desde datos indirectos",
+          "teaches_visually": "El logo de la NASA se desliza por la línea de pasos mostrando cómo deducir un interior invisible a partir de observaciones indirectas.",
+          "voice_text": "Para informática e IA, la lección es clave: igual que aquí, combinas observaciones indirectas del Hubble con modelos físicos para deducir lo oculto.",
+          "subtitle": "Para informática e IA, la lección es clave: igual que aquí, combinas observaciones indirectas del Hubble con modelos físicos para deducir lo oculto.",
+          "trigger_word": "modelos",
+          "focus_id": "t3",
+          "callout": "Lección transferible a problemas inversos en IA",
+          "elements": [
             {
-              id: "h1",
-              label: "Haumea ovalado",
-              value: "Kuiper",
-              num: null,
-              detail: "Planeta enano helado más allá de Neptuno.",
-              group: "left",
-              date: "",
-              x: 18,
-              y: 50,
-              highlight: false,
+              "id": "t1",
+              "label": "Señal óptica lejana de Haumea",
+              "value": "Datos",
+              "date": "Paso 1",
+              "num": null,
+              "detail": "No hay sonda aterrizada: solo mediciones a distancia en el cinturón de Kuiper.",
+              "group": "left",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "cue_word": "observaciones"
             },
             {
-              id: "h2",
-              label: "Datos de Hubble",
-              value: "NASA",
-              num: null,
-              detail: "El telescopio espacial aportó las mediciones clave.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 50,
-              highlight: true,
+              "id": "t2",
+              "label": "Ajustar modelos de densidad interna",
+              "value": "Modelo",
+              "date": "Paso 2",
+              "num": null,
+              "detail": "Se contrastan hipótesis físicas contra las mediciones reales del Hubble.",
+              "group": "right",
+              "x": 50,
+              "y": 55,
+              "highlight": false,
+              "logo": "nasa",
+              "cue_word": "modelos"
             },
             {
-              id: "h3",
-              label: "Capas por densidad",
-              value: "Hallazgo",
-              num: null,
-              detail: "Confirma evolución geológica en los confines del sistema solar.",
-              group: "right",
-              date: "",
-              x: 82,
-              y: 50,
-              highlight: false,
-            },
+              "id": "t3",
+              "label": "Confirmar capas sin abrir el planeta",
+              "value": "Resultado",
+              "date": "Paso 3",
+              "num": null,
+              "detail": "Mismo patrón que los problemas inversos en ciencia de datos y visión computacional.",
+              "group": "right",
+              "x": 50,
+              "y": 80,
+              "highlight": true,
+              "cue_word": "oculto"
+            }
           ],
-          links: [
-            { from: "h1", to: "h2", label: "" },
-            { from: "h2", to: "h3", label: "" },
-          ],
+          "links": []
         },
-      ],
+        {
+          "id": "sc4",
+          "role": "closing",
+          "duration": 3.8,
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "badge": "4 · Qué hacer hoy",
+          "logo": "nasa",
+          "title": "Usa datasets abiertos de NASA y Hubble",
+          "teaches_visually": "Tres pasos accionables con logo NASA: abre la fuente oficial, consulta archivos públicos y practica modelado de datos reales.",
+          "voice_text": "Qué hacer hoy: abre el artículo de la NASA y aprovecha sus archivos abiertos de Hubble para practicar análisis de datos científicos reales.",
+          "subtitle": "Qué hacer hoy: abre el artículo de la NASA y aprovecha sus archivos abiertos de Hubble para practicar análisis de datos científicos reales.",
+          "trigger_word": "abiertos",
+          "focus_id": "f2",
+          "callout": "Fuente verificada: NASA Science",
+          "elements": [
+            {
+              "id": "f1",
+              "label": "Leer estudio NASA",
+              "value": "Fuente",
+              "num": null,
+              "detail": "Revisa el enlace verificado del hallazgo sobre Haumea.",
+              "group": "left",
+              "date": "",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "nasa",
+              "cue_word": "artículo"
+            },
+            {
+              "id": "f2",
+              "label": "Archivos de Hubble",
+              "value": "Abierto",
+              "num": null,
+              "detail": "Datasets científicos públicos reales ideales para prácticas de Python e IA.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "nasa",
+              "cue_word": "abiertos"
+            },
+            {
+              "id": "f3",
+              "label": "Practicar inferencia",
+              "value": "Hoy",
+              "num": null,
+              "detail": "Ejemplo real de cómo validar hipótesis con datos incompletos.",
+              "group": "right",
+              "date": "",
+              "x": 82,
+              "y": 50,
+              "highlight": false,
+              "cue_word": "análisis"
+            }
+          ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
+        }
+      ]
     },
-    study: {
-      version: 1,
-      level: "normal",
-      summary_sentences: [
-        "Haumea es un planeta enano con forma de huevo que orbita en el cinturón de Kuiper.",
-        "Un equipo de astrónomos ha confirmado que su interior es diferenciado, es decir, organizado en capas.",
-        "Los datos del telescopio espacial Hubble de la NASA fueron decisivos para llegar a esta conclusión.",
-        "El hallazgo ayuda a comprender cómo evolucionan por dentro los mundos helados del sistema solar exterior.",
+    "study": {
+      "version": 1,
+      "level": "normal",
+      "summary_sentences": [
+        "Qué pasó: astrónomos usaron datos del telescopio espacial Hubble de la NASA para confirmar que el planeta enano ovalado Haumea (cinturón de Kuiper) tiene un interior diferenciado en capas.",
+        "Por qué importa: desmonta la idea de una simple mezcla uniforme de roca y hielo y prueba que mundos helados más allá de Neptuno tienen historia geológica por densidad.",
+        "Qué cambia si estudias informática o IA: es un caso real de problema inverso, donde se combinan observaciones indirectas con modelos físicos para deducir una estructura invisible.",
+        "Qué puedes hacer hoy: consultar la fuente oficial de NASA Science y explorar sus datasets abiertos de Hubble para practicar modelado con datos científicos reales."
       ],
-      simple_summary: [
-        "Haumea es un planeta enano con forma de huevo muy lejos de la Tierra.",
-        "Gracias al telescopio Hubble, la NASA confirmó que por dentro no es uniforme: tiene capas separadas.",
-        "Esto demuestra que incluso mundos helados lejanos tienen una estructura interna compleja.",
+      "simple_summary": [
+        "Haumea es un planeta enano con forma de huevo más allá de Neptuno.",
+        "Con datos del telescopio Hubble, la NASA confirmó que no es una masa uniforme: tiene corteza helada, manto y núcleo denso.",
+        "Sirve hoy como ejemplo real de cómo usar modelos para deducir lo oculto a partir de datos lejanos."
       ],
-      steps: [
+      "steps": [
         {
-          scene_id: "sc1",
-          title: "Un planeta ovalado… con capas ocultas",
-          body: "Haumea tiene forma de huevo y el telescopio Hubble confirmó que su interior está diferenciado en capas.",
-          diagram_type: "capas-corte",
-          is_qualitative: true,
-          elements: [
-            { id: "l1", label: "Corteza helada", value: "Exterior", num: null, detail: "Planeta enano del cinturón de Kuiper.", group: "left", x: 35, y: 40, highlight: false },
-            { id: "l2", label: "Manto distinto", value: "Intermedio", num: null, detail: "Materiales separados por densidad.", group: "left", x: 35, y: 50, highlight: false },
-            { id: "l3", label: "Núcleo denso", value: "Confirmado", num: null, detail: "Confirmado con datos de Hubble.", group: "right", x: 35, y: 60, highlight: true },
+          "scene_id": "sc1",
+          "title": "Hubble confirma capas dentro de Haumea",
+          "body": "La NASA usó datos del Hubble para confirmar corteza helada, manto distinto y núcleo denso en Haumea.",
+          "diagram_type": "capas-corte",
+          "is_qualitative": true,
+          "logo": "nasa",
+          "elements": [
+            {
+              "id": "l1",
+              "label": "Corteza helada",
+              "value": "Exterior",
+              "num": null,
+              "detail": "Superficie helada.",
+              "group": "left",
+              "x": 35,
+              "y": 40,
+              "highlight": false
+            },
+            {
+              "id": "l2",
+              "label": "Manto distinto",
+              "value": "Intermedio",
+              "num": null,
+              "detail": "Capas por densidad.",
+              "group": "left",
+              "x": 35,
+              "y": 50,
+              "highlight": false
+            },
+            {
+              "id": "l3",
+              "label": "Núcleo denso",
+              "value": "Confirmado",
+              "num": null,
+              "detail": "Confirmado con Hubble.",
+              "group": "right",
+              "x": 35,
+              "y": 60,
+              "highlight": true
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          scene_id: "sc2",
-          title: "Cómo lo probó el telescopio Hubble",
-          body: "Astrónomos combinaron observaciones del telescopio espacial Hubble para inferir la estructura interna de Haumea.",
-          diagram_type: "flujo",
-          is_qualitative: true,
-          elements: [
-            { id: "h1", label: "Haumea (Kuiper)", value: "Objetivo", num: null, detail: "Planeta enano ovalado.", group: "left", x: 20, y: 50, highlight: false },
-            { id: "h2", label: "Datos del Hubble", value: "Clave NASA", num: null, detail: "Observaciones espaciales.", group: "right", x: 50, y: 50, highlight: true },
-            { id: "h3", label: "Interior en capas", value: "Hallazgo", num: null, detail: "Estructura diferenciada.", group: "right", x: 80, y: 50, highlight: false },
+          "scene_id": "sc2",
+          "title": "No era una mezcla: evolucionó por dentro",
+          "body": "Se asumía roca y hielo mezclados al azar; Hubble prueba una separación interna real por densidad.",
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "logo": "nasa",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Mezcla al azar",
+              "value": "SE PENSABA",
+              "num": null,
+              "detail": "Hipótesis previa.",
+              "group": "left",
+              "x": 50,
+              "y": 30,
+              "highlight": false
+            },
+            {
+              "id": "a1",
+              "label": "Capas por densidad",
+              "value": "HUBBLE · NASA",
+              "num": null,
+              "detail": "Hallazgo confirmado.",
+              "group": "right",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "nasa"
+            }
           ],
-          links: [{ from: "h1", to: "h2", label: "" }, { from: "h2", to: "h3", label: "" }],
+          "links": []
         },
+        {
+          "scene_id": "sc3",
+          "title": "Inferir lo oculto desde datos indirectos",
+          "body": "Un ejemplo de problema inverso: señal lejana + modelos físicos para deducir estructura interna sin aterrizar.",
+          "diagram_type": "linea-tiempo",
+          "is_qualitative": true,
+          "logo": "nasa",
+          "elements": [
+            {
+              "id": "t1",
+              "label": "Señal óptica lejana",
+              "value": "Datos",
+              "date": "Paso 1",
+              "num": null,
+              "detail": "Sin sonda aterrizada.",
+              "group": "left",
+              "x": 50,
+              "y": 30,
+              "highlight": false
+            },
+            {
+              "id": "t2",
+              "label": "Modelos de densidad",
+              "value": "Modelo",
+              "date": "Paso 2",
+              "num": null,
+              "detail": "Ajuste físico.",
+              "group": "right",
+              "x": 50,
+              "y": 55,
+              "highlight": false,
+              "logo": "nasa"
+            },
+            {
+              "id": "t3",
+              "label": "Capas confirmadas",
+              "value": "Resultado",
+              "date": "Paso 3",
+              "num": null,
+              "detail": "Inferencia indirecta.",
+              "group": "right",
+              "x": 50,
+              "y": 80,
+              "highlight": true
+            }
+          ],
+          "links": []
+        },
+        {
+          "scene_id": "sc4",
+          "title": "Usa datasets abiertos de NASA y Hubble",
+          "body": "Abre el enlace de NASA Science y aprovecha sus archivos abiertos de Hubble para practicar análisis real.",
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "logo": "nasa",
+          "elements": [
+            {
+              "id": "f1",
+              "label": "Estudio NASA",
+              "value": "Fuente",
+              "num": null,
+              "detail": "Enlace verificado.",
+              "group": "left",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "nasa"
+            },
+            {
+              "id": "f2",
+              "label": "Archivos Hubble",
+              "value": "Abierto",
+              "num": null,
+              "detail": "Datos reales.",
+              "group": "right",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "nasa"
+            },
+            {
+              "id": "f3",
+              "label": "Practicar inferencia",
+              "value": "Hoy",
+              "num": null,
+              "detail": "Proyecto real.",
+              "group": "right",
+              "x": 82,
+              "y": 50,
+              "highlight": false
+            }
+          ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
+        }
       ],
-      flashcards: [
-        { id: "fc1", tag: "Qué pasó", front: "¿Qué han confirmado los astrónomos sobre el interior de Haumea?", back: "Que su interior es diferenciado (organizado en capas), no una masa uniforme." },
-        { id: "fc2", tag: "Instrumento", front: "¿Qué telescopio de la NASA fue clave para el descubrimiento?", back: "El telescopio espacial Hubble (NASA)." },
-        { id: "fc3", tag: "Ubicación", front: "¿Qué es Haumea y dónde orbita?", back: "Un planeta enano con forma de huevo situado en el cinturón de Kuiper." },
-        { id: "fc4", tag: "Concepto", front: "¿Qué significa que un cuerpo celeste tenga interior diferenciado?", back: "Que sus materiales internos se separaron en capas distintas según su densidad." },
-      ],
-    },
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Qué confirmó el telescopio Hubble (NASA) sobre Haumea?",
+          "back": "Que su interior no es uniforme: está diferenciado en capas (corteza helada, manto y núcleo denso)."
+        },
+        {
+          "id": "fc2",
+          "tag": "Por qué importa",
+          "front": "¿Por qué sorprendió encontrar un interior en capas tan lejos?",
+          "back": "Porque se pensaba que cuerpos del cinturón de Kuiper eran simples mezclas de roca y hielo sin evolución interna."
+        },
+        {
+          "id": "fc3",
+          "tag": "Datos/IA",
+          "front": "¿Qué paralelismo tiene este hallazgo con la ciencia de datos?",
+          "back": "Es un problema inverso: inferir estructura interna oculta combinando observaciones indirectas con modelos."
+        },
+        {
+          "id": "fc4",
+          "tag": "Acción hoy",
+          "front": "¿Dónde puedes practicar con datos reales similares?",
+          "back": "En los archivos públicos y abiertos de Hubble en NASA Science."
+        }
+      ]
+    }
   },
   "dunesday-avengers-doomsday-dune-3-taquilla": {
-    explainer: {
-      version: 3,
-      revision: 7,
-      format: "diagram-2d",
-      level: "normal",
-      total_duration: 10.6,
-      hook_question: "¿Cuánto cabe en una sola noche de cine?",
-      scenes: [
+    "explainer": {
+      "version": 3,
+      "revision": 8,
+      "format": "diagram-2d",
+      "level": "normal",
+      "total_duration": 15.6,
+      "hook_question": "¿75 M$ en una noche sin IMAX o 3 semanas exclusivas en IMAX?",
+      "scenes": [
         {
-          id: "sc1",
-          role: "hook",
-          duration: 3.3,
-          diagram_type: "dato-clave",
-          is_qualitative: false,
-          badge: "Récord real",
-          title: "75 M$ en una sola noche de jueves",
-          teaches_visually: "Ancla visualmente el tamaño del récord de taquilla con un contador que sube hasta 75 millones de dólares.",
-          voice_text: "75 millones de dólares en una sola noche de jueves. Avengers Doomsday acaba de romper el récord histórico en Estados Unidos.",
-          subtitle: "75 millones de dólares en una sola noche de jueves. Avengers Doomsday acaba de romper el récord histórico en Estados Unidos.",
-          trigger_word: "75",
-          focus_id: "d1",
-          callout: "Récord de preestreno en EE. UU.",
-          elements: [
+          "id": "sc1",
+          "role": "hook",
+          "duration": 3.7,
+          "diagram_type": "dato-clave",
+          "is_qualitative": false,
+          "badge": "1 · Qué pasó",
+          "logo": "marvel",
+          "title": "75 M$ en preestrenos del 18 dic",
+          "teaches_visually": "Logo oficial de Marvel sobre el contador animado de 75 millones de dólares logrados en preestrenos del jueves en EE. UU.",
+          "voice_text": "El 18 de diciembre de 2026, Avengers Doomsday de Marvel logró 75 millones de dólares solo en preestrenos del jueves en Estados Unidos.",
+          "subtitle": "El 18 de diciembre de 2026, Avengers Doomsday de Marvel logró 75 millones de dólares solo en preestrenos del jueves en Estados Unidos.",
+          "trigger_word": "75",
+          "focus_id": "d1",
+          "callout": "Récord histórico de preestreno en EE. UU.",
+          "elements": [
             {
-              id: "d1",
-              label: "en preestrenos del jueves (EE. UU.)",
-              value: "75 M$",
-              num: 75,
-              detail: "Avengers: Doomsday marcó el mayor preestreno del jueves registrado en EE. UU.",
-              group: "left",
-              date: "18 dic 2026",
-              x: 50,
-              y: 50,
-              highlight: true,
-            },
+              "id": "d1",
+              "label": "preestrenos jueves EE. UU.",
+              "value": "75 M$",
+              "num": 75,
+              "detail": "Avengers: Doomsday batió el récord histórico de recaudación en preestrenos del jueves.",
+              "group": "left",
+              "date": "18 dic 2026",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "marvel",
+              "cue_word": "75"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc2",
-          role: "build",
-          duration: 3.7,
-          diagram_type: "escala-visual",
-          is_qualitative: false,
-          badge: "Escala real",
-          title: "Casi 4 veces más que Dune 3 ese día",
-          teaches_visually: "Compara a escala real la proporción exacta entre 75 M$ (Avengers) y 20 M$ (Dune 3) estrenados el mismo día.",
-          voice_text: "Ese mismo día se estrenó Dune Parte Tres con 20 millones: la barra deja ver que Avengers casi cuadruplicó esa cifra.",
-          subtitle: "Ese mismo día se estrenó Dune Parte Tres con 20 millones: la barra deja ver que Avengers casi cuadruplicó esa cifra.",
-          trigger_word: "cuadruplicó",
-          focus_id: "s1",
-          callout: "Choque del 18 de diciembre bautizado «Dunesday»",
-          elements: [
+          "id": "sc2",
+          "role": "build",
+          "duration": 3.9,
+          "diagram_type": "escala-visual",
+          "is_qualitative": false,
+          "badge": "2 · Por qué importa",
+          "logo": "amc",
+          "title": "Casi 4× la taquilla de Dune 3 ese día",
+          "teaches_visually": "Logos oficiales de Marvel y Warner Bros enfrentados con barras proporcionales reales: 75 M$ frente a 20 M$ el mismo día.",
+          "voice_text": "Ese mismo día, llamado Dunesday, Dune Parte Tres de Warner Bros sumó 20 millones: casi cuatro veces menos, pero AMC batió récord diario.",
+          "subtitle": "Ese mismo día, llamado Dunesday, Dune Parte Tres de Warner Bros sumó 20 millones: casi cuatro veces menos, pero AMC batió récord diario.",
+          "trigger_word": "20",
+          "focus_id": "s1",
+          "callout": "El doble estreno disparó ingresos diarios de AMC",
+          "elements": [
             {
-              id: "s1",
-              label: "Avengers: Doomsday",
-              value: "75 M$",
-              num: 75,
-              detail: "75 millones de dólares en preestrenos del jueves en Estados Unidos.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 40,
-              highlight: true,
+              "id": "s1",
+              "label": "Avengers: Doomsday",
+              "value": "75 M$",
+              "num": 75,
+              "detail": "75 millones de dólares en preestrenos del jueves (Marvel / Disney).",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 40,
+              "highlight": true,
+              "logo": "marvel",
+              "cue_word": "Dunesday"
             },
             {
-              id: "s2",
-              label: "Dune: Parte Tres",
-              value: "20 M$",
-              num: 20,
-              detail: "20 millones de dólares en preestrenos el mismo día.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 70,
-              highlight: false,
-            },
+              "id": "s2",
+              "label": "Dune: Parte Tres",
+              "value": "20 M$",
+              "num": 20,
+              "detail": "20 millones de dólares en preestrenos el mismo 18 de diciembre (Warner Bros).",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 70,
+              "highlight": false,
+              "logo": "warnerbros",
+              "cue_word": "20"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc3",
-          role: "closing",
-          duration: 3.6,
-          diagram_type: "antes-despues-visual",
-          is_qualitative: false,
-          badge: "La jugada oculta",
-          title: "Pero Dune se quedó con la joya: IMAX",
-          teaches_visually: "Muestra el giro estratégico: ganar taquilla inicial sin salas IMAX frente a bloquear 3 semanas exclusivas.",
-          voice_text: "Pero la jugada maestra fue de Dune: bloqueó 3 semanas exclusivas de IMAX, y juntos llevaron a AMC a máximos diarios.",
-          subtitle: "Pero la jugada maestra fue de Dune: bloqueó 3 semanas exclusivas de IMAX, y juntos llevaron a AMC a máximos diarios.",
-          trigger_word: "IMAX",
-          focus_id: "a1",
-          callout: "AMC marcó récord diario gracias al cine-evento",
-          elements: [
+          "id": "sc3",
+          "role": "compare",
+          "duration": 4.0,
+          "diagram_type": "comparativa",
+          "is_qualitative": false,
+          "badge": "3 · Estrategia de canal",
+          "title": "Dune blindó 3 semanas de IMAX",
+          "teaches_visually": "Dos columnas enfrentadas con logos reales de Marvel e IMAX: alcance masivo sin IMAX frente a exclusividad premium de 3 semanas.",
+          "voice_text": "La clave estratégica: Avengers salió sin salas IMAX, mientras Warner Bros aseguró tres semanas exclusivas en IMAX para Dune Tres.",
+          "subtitle": "La clave estratégica: Avengers salió sin salas IMAX, mientras Warner Bros aseguró tres semanas exclusivas en IMAX para Dune Tres.",
+          "trigger_word": "IMAX",
+          "focus_id": "c2",
+          "callout": "Volumen masivo vs canal premium exclusivo",
+          "elements": [
             {
-              id: "b1",
-              label: "75 M$ sin IMAX · Otros formatos",
-              value: "AVENGERS",
-              num: 75,
-              detail: "Disney tuvo que recurrir a formatos premium alternativos al IMAX.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 30,
-              highlight: false,
+              "id": "c1",
+              "label": "75 M$ en otros formatos sin IMAX",
+              "value": "MARVEL",
+              "num": 75,
+              "detail": "Tuvo que apoyarse en formatos alternativos al no contar con salas IMAX.",
+              "group": "left",
+              "date": "",
+              "x": 28,
+              "y": 50,
+              "highlight": false,
+              "logo": "marvel",
+              "cue_word": "Avengers"
             },
             {
-              id: "a1",
-              label: "3 semanas exclusivas en IMAX",
-              value: "DUNE 3 · VENTAJA",
-              num: 3,
-              detail: "Denis Villeneuve aseguró 3 semanas de exclusividad en salas IMAX.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 72,
-              highlight: true,
-            },
+              "id": "c2",
+              "label": "3 semanas exclusivas en salas IMAX",
+              "value": "DUNE 3 · IMAX",
+              "num": 3,
+              "detail": "Warner Bros y Denis Villeneuve retuvieron el formato premium más rentable.",
+              "group": "right",
+              "date": "",
+              "x": 72,
+              "y": 50,
+              "highlight": true,
+              "logo": "imax",
+              "cue_word": "tres"
+            }
           ],
-          links: [],
+          "links": []
         },
-      ],
+        {
+          "id": "sc4",
+          "role": "closing",
+          "duration": 4.0,
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "badge": "4 · Qué hacer hoy",
+          "logo": "amc",
+          "title": "Distribución y diferenciación > hype",
+          "teaches_visually": "Tres bloques con logos reales de IMAX, Warner Bros y AMC traduciendo el caso a una lección de producto aplicable hoy.",
+          "voice_text": "Si lanzas un producto o app de IA, recuerda Dunesday: ganar el canal exclusivo pesa tanto como tener el mayor público inicial.",
+          "subtitle": "Si lanzas un producto o app de IA, recuerda Dunesday: ganar el canal exclusivo pesa tanto como tener el mayor público inicial.",
+          "trigger_word": "exclusivo",
+          "focus_id": "f2",
+          "callout": "Asegura tu ventaja de distribución antes de lanzar",
+          "elements": [
+            {
+              "id": "f1",
+              "label": "Ventaja de formato",
+              "value": "IMAX",
+              "num": null,
+              "detail": "No compitas solo en volumen: asegúrate un formato o experiencia difícil de copiar.",
+              "group": "left",
+              "date": "",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "imax",
+              "cue_word": "Dunesday"
+            },
+            {
+              "id": "f2",
+              "label": "Canal exclusivo",
+              "value": "3 sem.",
+              "num": null,
+              "detail": "Bloquear un canal de distribución protege ingresos frente a rivales más grandes.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "warnerbros",
+              "cue_word": "exclusivo"
+            },
+            {
+              "id": "f3",
+              "label": "Demanda compartida",
+              "value": "Récord",
+              "num": null,
+              "detail": "Dos lanzamientos fuertes pueden agrandar el pastel entero, como vivió AMC.",
+              "group": "right",
+              "date": "",
+              "x": 82,
+              "y": 50,
+              "highlight": false,
+              "logo": "amc",
+              "cue_word": "público"
+            }
+          ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
+        }
+      ]
     },
-    study: {
-      version: 1,
-      level: "normal",
-      summary_sentences: [
-        "El 18 de diciembre de 2026 se estrenaron a la vez «Avengers: Doomsday» y «Dune: Parte Tres», en un fenómeno llamado «Dunesday».",
-        "«Avengers: Doomsday» recaudó 75 millones de dólares en preestrenos del jueves en EE. UU., batiendo el récord histórico de ese formato.",
-        "«Dune: Parte Tres» sumó 20 millones en preestrenos y mantuvo tres semanas de exclusividad en salas IMAX.",
-        "El choque disparó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando la fuerza del cine-evento.",
+    "study": {
+      "version": 1,
+      "level": "normal",
+      "summary_sentences": [
+        "Qué pasó: el 18 de diciembre de 2026 coincidieron en cines «Avengers: Doomsday» (Marvel, 75 M$ en preestrenos del jueves en EE. UU., récord histórico) y «Dune: Parte Tres» (Warner Bros, 20 M$).",
+        "Por qué importa: el fenómeno «Dunesday» llevó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando el tirón del cine-evento frente al streaming.",
+        "Estrategia clave (aplicable a producto/tech): Avengers compitió por volumen sin salas IMAX, mientras Warner Bros blindó 3 semanas exclusivas en el formato IMAX más rentable.",
+        "Qué puedes hacer hoy: al diseñar tu app o proyecto de IA, define qué ventaja de experiencia o canal exclusivo te diferencia en vez de competir solo por ruido inicial."
       ],
-      simple_summary: [
-        "Avengers y Dune 3 salieron el mismo día y convirtieron ir al cine en un evento masivo.",
-        "Avengers batió récord con 75 M$ en preestrenos, pero Dune 3 se quedó con la exclusiva de las salas IMAX.",
-        "Las salas de cine como AMC lograron ingresos diarios históricos pese al auge del streaming.",
+      "simple_summary": [
+        "Avengers (Marvel) y Dune 3 (Warner Bros) se estrenaron el mismo 18 de diciembre de 2026 y llenaron los cines.",
+        "Avengers batió récord con 75 M$ en preestrenos (sin IMAX), y Dune 3 sumó 20 M$ quedándose 3 semanas exclusivas en IMAX.",
+        "Lección útil: asegurar un canal o formato exclusivo te protege incluso frente a un rival casi 4 veces más grande."
       ],
-      steps: [
+      "steps": [
         {
-          scene_id: "sc1",
-          title: "75 M$ en una sola noche de jueves",
-          body: "Avengers: Doomsday alcanzó 75 millones de dólares solo en pases previos del jueves en EE. UU.",
-          diagram_type: "dato-clave",
-          is_qualitative: false,
-          elements: [
-            { id: "d1", label: "en preestrenos del jueves", value: "75 M$", num: 75, detail: "Récord histórico en preestrenos.", group: "left", x: 50, y: 50, highlight: true },
+          "scene_id": "sc1",
+          "title": "75 M$ en preestrenos del 18 dic",
+          "body": "Avengers: Doomsday (Marvel) logró 75 M$ en preestrenos del jueves en EE. UU., récord histórico.",
+          "diagram_type": "dato-clave",
+          "is_qualitative": false,
+          "logo": "marvel",
+          "elements": [
+            {
+              "id": "d1",
+              "label": "preestrenos jueves EE. UU.",
+              "value": "75 M$",
+              "num": 75,
+              "detail": "Récord histórico.",
+              "group": "left",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "marvel"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          scene_id: "sc2",
-          title: "Casi 4 veces más que Dune 3 ese día",
-          body: "Avengers sumó 75 M$ frente a los 20 M$ de Dune: Parte Tres en la misma noche.",
-          diagram_type: "escala-visual",
-          is_qualitative: false,
-          elements: [
-            { id: "s1", label: "Avengers: Doomsday", value: "75 M$", num: 75, detail: "75 M$ en preestrenos.", group: "right", x: 50, y: 40, highlight: true },
-            { id: "s2", label: "Dune: Parte Tres", value: "20 M$", num: 20, detail: "20 M$ en preestrenos.", group: "left", x: 50, y: 70, highlight: false },
+          "scene_id": "sc2",
+          "title": "Casi 4× la taquilla de Dune 3 ese día",
+          "body": "Marvel sumó 75 M$ frente a los 20 M$ de Dune 3 (Warner Bros), y AMC registró récord diario.",
+          "diagram_type": "escala-visual",
+          "is_qualitative": false,
+          "logo": "amc",
+          "elements": [
+            {
+              "id": "s1",
+              "label": "Avengers: Doomsday",
+              "value": "75 M$",
+              "num": 75,
+              "detail": "Marvel.",
+              "group": "right",
+              "x": 50,
+              "y": 40,
+              "highlight": true,
+              "logo": "marvel"
+            },
+            {
+              "id": "s2",
+              "label": "Dune: Parte Tres",
+              "value": "20 M$",
+              "num": 20,
+              "detail": "Warner Bros.",
+              "group": "left",
+              "x": 50,
+              "y": 70,
+              "highlight": false,
+              "logo": "warnerbros"
+            }
           ],
-          links: [],
+          "links": []
         },
+        {
+          "scene_id": "sc3",
+          "title": "Dune blindó 3 semanas de IMAX",
+          "body": "Avengers salió sin IMAX mientras Warner Bros aseguró 3 semanas exclusivas de salas IMAX.",
+          "diagram_type": "comparativa",
+          "is_qualitative": false,
+          "elements": [
+            {
+              "id": "c1",
+              "label": "75 M$ sin IMAX",
+              "value": "MARVEL",
+              "num": 75,
+              "detail": "Otros formatos.",
+              "group": "left",
+              "x": 28,
+              "y": 50,
+              "highlight": false,
+              "logo": "marvel"
+            },
+            {
+              "id": "c2",
+              "label": "3 semanas exclusivas IMAX",
+              "value": "DUNE 3 · IMAX",
+              "num": 3,
+              "detail": "Ventaja premium.",
+              "group": "right",
+              "x": 72,
+              "y": 50,
+              "highlight": true,
+              "logo": "imax"
+            }
+          ],
+          "links": []
+        },
+        {
+          "scene_id": "sc4",
+          "title": "Distribución y diferenciación > hype",
+          "body": "En producto y apps de IA, controlar un canal o experiencia exclusiva protege tanto como tener el mayor alcance.",
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "logo": "amc",
+          "elements": [
+            {
+              "id": "f1",
+              "label": "Formato único",
+              "value": "IMAX",
+              "num": null,
+              "detail": "Diferenciación.",
+              "group": "left",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "imax"
+            },
+            {
+              "id": "f2",
+              "label": "Canal exclusivo",
+              "value": "3 sem.",
+              "num": null,
+              "detail": "Distribución.",
+              "group": "right",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "warnerbros"
+            },
+            {
+              "id": "f3",
+              "label": "Récord mercado",
+              "value": "AMC",
+              "num": null,
+              "detail": "Más demanda.",
+              "group": "right",
+              "x": 82,
+              "y": 50,
+              "highlight": false,
+              "logo": "amc"
+            }
+          ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
+        }
       ],
-      flashcards: [
-        { id: "fc1", tag: "Dato clave", front: "¿Cuánto recaudó «Avengers: Doomsday» en los preestrenos del jueves en EE. UU.?", back: "75 millones de dólares, la mayor cifra de la historia en ese formato." },
-        { id: "fc2", tag: "Contraste", front: "¿Cuánto sumó «Dune: Parte Tres» y qué ventaja retuvo en salas?", back: "20 millones de dólares en preestrenos y 3 semanas de exclusividad en salas IMAX." },
-        { id: "fc3", tag: "Impacto", front: "¿Qué efecto tuvo «Dunesday» en las cadenas de cines?", back: "Disparó los ingresos diarios de cadenas como AMC a máximos históricos." },
-        { id: "fc4", tag: "Por qué importa", front: "¿Qué demuestra este fenómeno sobre la industria del cine?", back: "Que cuando un estreno se vuelve evento cultural compartido, el cine llena salas incluso frente al streaming." },
-      ],
-    },
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Cuánto recaudaron Avengers y Dune 3 en los preestrenos del 18 dic 2026?",
+          "back": "Avengers: Doomsday (Marvel) 75 M$ y Dune: Parte Tres (Warner Bros) 20 M$ en EE. UU."
+        },
+        {
+          "id": "fc2",
+          "tag": "Por qué importa",
+          "front": "¿Qué impacto tuvo Dunesday en AMC?",
+          "back": "Disparó los ingresos diarios de cadenas como AMC a máximos históricos."
+        },
+        {
+          "id": "fc3",
+          "tag": "Estrategia",
+          "front": "¿Qué ventaja retuvo Dune 3 frente al récord de Avengers?",
+          "back": "3 semanas de exclusividad en salas IMAX, mientras Avengers salió sin ellas."
+        },
+        {
+          "id": "fc4",
+          "tag": "Acción hoy",
+          "front": "¿Qué lección de producto te llevas para lanzar una app?",
+          "back": "Proteger un formato o canal exclusivo pesa tanto como maximizar el alcance inicial."
+        }
+      ]
+    }
   },
   "ia-en-juegos-de-guerra-modelos-de-lenguaje-como--079ee172": {
-    explainer: {
-      version: 3,
-      revision: 7,
-      format: "diagram-2d",
-      level: "normal",
-      total_duration: 10.6,
-      hook_question: "¿Puede un modelo de lenguaje actuar como rival táctico leyendo doctrina real?",
-      scenes: [
+    "explainer": {
+      "version": 3,
+      "revision": 8,
+      "format": "diagram-2d",
+      "level": "normal",
+      "total_duration": 15.6,
+      "hook_question": "¿Cómo auditas las decisiones de un agente LLM que lee reglas reales?",
+      "scenes": [
         {
-          id: "sc1",
-          role: "hook",
-          duration: 3.6,
-          diagram_type: "antes-despues-visual",
-          is_qualitative: true,
-          badge: "Estudio arXiv",
-          title: "De reglas fijas a rivales que razonan",
-          teaches_visually: "Contrasta las fuerzas enemigas con guiones rígidos frente a un sistema LLM que lee doctrina y cita cláusulas al mover.",
-          voice_text: "Antes los rivales en juegos de guerra seguían guiones rígidos. Este estudio usa un LLM que lee doctrina y cita cláusulas al mover.",
-          subtitle: "Antes los rivales en juegos de guerra seguían guiones rígidos. Este estudio usa un LLM que lee doctrina y cita cláusulas al mover.",
-          trigger_word: "doctrina",
-          focus_id: "a1",
-          callout: "Fuente: arXiv cs.AI (2612.35591)",
-          elements: [
+          "id": "sc1",
+          "role": "hook",
+          "duration": 3.9,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "badge": "1 · Qué pasó",
+          "logo": "arxiv",
+          "title": "LLM que lee doctrina y cita cláusulas",
+          "teaches_visually": "Con el logo oficial de arXiv (2612.35591), contrasta fuerzas con guiones rígidos frente a un LLM que cita reglas al decidir.",
+          "voice_text": "El paper arXiv 2612.35591 sustituye guiones rígidos en juegos de guerra por un LLM que lee doctrina en texto y cita cláusulas al mover.",
+          "subtitle": "El paper arXiv 2612.35591 sustituye guiones rígidos en juegos de guerra por un LLM que lee doctrina en texto y cita cláusulas al mover.",
+          "trigger_word": "doctrina",
+          "focus_id": "a1",
+          "callout": "Fuente: arXiv cs.AI · 2612.35591",
+          "elements": [
             {
-              id: "b1",
-              label: "Fuerzas opositoras con guiones rígidos",
-              value: "ANTES",
-              num: null,
-              detail: "Automatización clásica limitada a reglas fijas preprogramadas.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 30,
-              highlight: false,
+              "id": "b1",
+              "label": "Fuerzas opositoras con guiones rígidos",
+              "value": "ANTES",
+              "num": null,
+              "detail": "Reglas fijas preprogramadas que no razonan sobre nuevos documentos.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "cue_word": "guiones"
             },
             {
-              id: "a1",
-              label: "Lee doctrina y cita cláusulas al mover",
-              value: "AHORA · LLM",
-              num: null,
-              detail: "Procesa doctrina e inteligencia en texto plano y justifica cada acción citando cláusulas.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 72,
-              highlight: true,
-            },
+              "id": "a1",
+              "label": "Lee doctrina y cita cláusulas al decidir",
+              "value": "ARXIV · LLM",
+              "num": null,
+              "detail": "Procesa doctrina e inteligencia en texto plano y justifica cada jugada.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "arxiv",
+              "cue_word": "doctrina"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          id: "sc2",
-          role: "build",
-          duration: 3.6,
-          diagram_type: "flujo",
-          is_qualitative: true,
-          badge: "Arquitectura",
-          title: "Cómo decide en terreno real",
-          teaches_visually: "Muestra el flujo real del estudio: lee doctrina en texto, la cruza con terreno geoespacial y coordina un mando en dos niveles.",
-          voice_text: "El sistema cruza doctrina en texto plano con terreno geoespacial real usando una estructura de mando en dos niveles.",
-          subtitle: "El sistema cruza doctrina en texto plano con terreno geoespacial real usando una estructura de mando en dos niveles.",
-          trigger_word: "niveles",
-          focus_id: "f3",
-          callout: "Agentes jerárquicos aplicados a simulación",
-          elements: [
+          "id": "sc2",
+          "role": "build",
+          "duration": 3.9,
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "badge": "2 · Cómo funciona",
+          "logo": "arxiv",
+          "title": "Doctrina + mapa real + mando en 2 niveles",
+          "teaches_visually": "Flujo real del paper con logo arXiv: entra texto doctrinal, se cruza con terreno geoespacial y decide una jerarquía en 2 niveles.",
+          "voice_text": "Importa la arquitectura: cruza doctrina en texto plano con terreno geoespacial real usando una estructura de mando en dos niveles.",
+          "subtitle": "Importa la arquitectura: cruza doctrina en texto plano con terreno geoespacial real usando una estructura de mando en dos niveles.",
+          "trigger_word": "niveles",
+          "focus_id": "f3",
+          "callout": "Decisiones explicables sobre reglas escritas",
+          "elements": [
             {
-              id: "f1",
-              label: "Doctrina en texto",
-              value: "Entrada",
-              num: null,
-              detail: "Documentos de doctrina e inteligencia procesados en texto plano.",
-              group: "left",
-              date: "",
-              x: 18,
-              y: 50,
-              highlight: false,
+              "id": "f1",
+              "label": "Doctrina en texto plano",
+              "value": "Reglas",
+              "num": null,
+              "detail": "Documentos e inteligencia en lenguaje natural como entrada.",
+              "group": "left",
+              "date": "",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "arxiv",
+              "cue_word": "doctrina"
             },
             {
-              id: "f2",
-              label: "Terreno geoespacial",
-              value: "Mapa real",
-              num: null,
-              detail: "Integra razonamiento espacial sobre geografía real.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 50,
-              highlight: false,
+              "id": "f2",
+              "label": "Terreno geoespacial",
+              "value": "Mapa",
+              "num": null,
+              "detail": "Razonamiento espacial sobre geografía real.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": false,
+              "cue_word": "geoespacial"
             },
             {
-              id: "f3",
-              label: "Mando en 2 niveles",
-              value: "Decisión",
-              num: null,
-              detail: "Estructura jerárquica de dos niveles que ejecuta y coordina movimientos.",
-              group: "right",
-              date: "",
-              x: 82,
-              y: 50,
-              highlight: true,
-            },
+              "id": "f3",
+              "label": "Mando en 2 niveles",
+              "value": "Jerarquía",
+              "num": null,
+              "detail": "Separación jerárquica entre decisión superior y ejecución táctica.",
+              "group": "right",
+              "date": "",
+              "x": 82,
+              "y": 50,
+              "highlight": true,
+              "cue_word": "niveles"
+            }
           ],
-          links: [
-            { from: "f1", to: "f2", label: "" },
-            { from: "f2", to: "f3", label: "" },
-          ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
         },
         {
-          id: "sc3",
-          role: "closing",
-          duration: 3.4,
-          diagram_type: "pregunta-respuesta",
-          is_qualitative: true,
-          badge: "Límite real",
-          title: "¿Ya funciona a gran escala?",
-          teaches_visually: "Aclara de un vistazo el alcance real probado: solo nivel de pelotón en banco interno, sin exagerar resultados.",
-          voice_text: "¿Ya sirve para grandes operaciones? No: hasta ahora las pruebas internas se limitan solo a nivel de pelotón.",
-          subtitle: "¿Ya sirve para grandes operaciones? No: hasta ahora las pruebas internas se limitan solo a nivel de pelotón.",
-          trigger_word: "pelotón",
-          focus_id: "a1",
-          callout: "Qué puedes aplicar: agentes jerárquicos",
-          elements: [
+          "id": "sc3",
+          "role": "compare",
+          "duration": 3.9,
+          "diagram_type": "comparativa",
+          "is_qualitative": true,
+          "badge": "3 · Si programas agentes",
+          "logo": "arxiv",
+          "title": "Sin citas vs agente auditable en 2 capas",
+          "teaches_visually": "Enfrenta un prompt único sin trazabilidad frente al patrón del paper (arXiv): jerarquía en dos niveles que cita cláusulas.",
+          "voice_text": "Si programas agentes de IA, evita un agente único opaco: dividir en dos capas y exigir citas concretas hace cada decisión auditable.",
+          "subtitle": "Si programas agentes de IA, evita un agente único opaco: dividir en dos capas y exigir citas concretas hace cada decisión auditable.",
+          "trigger_word": "auditable",
+          "focus_id": "c2",
+          "callout": "Patrón reutilizable para cumplimiento y QA",
+          "elements": [
             {
-              id: "q1",
-              label: "¿Hasta dónde se ha probado el sistema?",
-              value: "LÍMITE",
-              num: null,
-              detail: "El artículo advierte que todavía no se ha evaluado por encima de esa escala.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 30,
-              highlight: false,
+              "id": "c1",
+              "label": "Agente único que decide sin citar fuente",
+              "value": "OPACO",
+              "num": null,
+              "detail": "Difícil de depurar cuando falla o contradice una política interna.",
+              "group": "left",
+              "date": "",
+              "x": 28,
+              "y": 50,
+              "highlight": false,
+              "cue_word": "opaco"
             },
             {
-              id: "a1",
-              label: "Solo a nivel de pelotón en banco interno",
-              value: "ALCANCE REAL",
-              num: null,
-              detail: "Prueba útil como patrón de agentes jerárquicos de dos niveles para simulaciones.",
-              group: "right",
-              date: "",
-              x: 50,
-              y: 70,
-              highlight: true,
-            },
+              "id": "c2",
+              "label": "2 capas que citan la cláusula exacta",
+              "value": "AUDITABLE",
+              "num": null,
+              "detail": "Separa estrategia y ejecución y deja rastro verificable en cada acción.",
+              "group": "right",
+              "date": "",
+              "x": 72,
+              "y": 50,
+              "highlight": true,
+              "logo": "arxiv",
+              "cue_word": "auditable"
+            }
           ],
-          links: [],
+          "links": []
         },
-      ],
+        {
+          "id": "sc4",
+          "role": "closing",
+          "duration": 3.9,
+          "diagram_type": "pregunta-respuesta",
+          "is_qualitative": true,
+          "badge": "4 · Límite y acción hoy",
+          "logo": "arxiv",
+          "title": "Límite real: solo nivel de pelotón",
+          "teaches_visually": "Pregunta y respuesta directa con logo arXiv: aclara el límite real (pelotón en banco interno) y el patrón a copiar hoy.",
+          "voice_text": "¿Sirve ya a gran escala? No: solo se probó a nivel de pelotón interno. Hoy puedes leer arXiv 2612.35591 y exigir citas en tus agentes.",
+          "subtitle": "¿Sirve ya a gran escala? No: solo se probó a nivel de pelotón interno. Hoy puedes leer arXiv 2612.35591 y exigir citas en tus agentes.",
+          "trigger_word": "pelotón",
+          "focus_id": "a1",
+          "callout": "Acción hoy: exige cláusula citada en JSON",
+          "elements": [
+            {
+              "id": "q1",
+              "label": "¿Hasta qué escala se ha validado este paper?",
+              "value": "LÍMITE REAL",
+              "num": null,
+              "detail": "Sin pruebas publicadas todavía por encima de nivel de pelotón.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "cue_word": "escala"
+            },
+            {
+              "id": "a1",
+              "label": "Solo nivel pelotón · Copia el patrón de citas",
+              "value": "QUÉ HACER HOY",
+              "num": null,
+              "detail": "Pide a tus agentes devolver la regla o cláusula citada antes de ejecutar.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 70,
+              "highlight": true,
+              "logo": "arxiv",
+              "cue_word": "pelotón"
+            }
+          ],
+          "links": []
+        }
+      ]
     },
-    study: {
-      version: 1,
-      level: "normal",
-      summary_sentences: [
-        "Un estudio publicado en arXiv (cs.AI) explora cómo usar LLMs para automatizar fuerzas opositoras en juegos de guerra tácticos.",
-        "El sistema procesa doctrina e inteligencia en texto plano y cita cláusulas específicas para justificar cada movimiento.",
-        "Combina razonamiento geoespacial sobre terreno real con una estructura de mando jerárquica de dos niveles.",
-        "Su límite actual es claro: las pruebas en el banco interno se han realizado únicamente a nivel de pelotón.",
+    "study": {
+      "version": 1,
+      "level": "normal",
+      "summary_sentences": [
+        "Qué pasó: el estudio arXiv 2612.35591 (cs.AI) reemplaza guiones rígidos en juegos de guerra tácticos por un LLM que lee doctrina en texto plano y cita cláusulas al mover.",
+        "Por qué importa: combina razonamiento geoespacial sobre terreno real con una jerarquía de mando de dos niveles, logrando decisiones justificables en lugar de reglas fijas.",
+        "Qué cambia si programas con IA: ofrece un patrón directo para agentes auditables (separar capa de decisión/ejecución y exigir la cláusula citada antes de actuar).",
+        "Límite y qué hacer hoy: solo se ha probado a nivel de pelotón en banco interno; hoy puedes leer el paper 2612.35591 y añadir un campo de cita verificable en el JSON de tus agentes."
       ],
-      simple_summary: [
-        "Investigadores han probado usar modelos de IA como rivales inteligentes en simulaciones tácticas.",
-        "La IA lee reglas en texto normal, mira el terreno real y explica por qué hace cada jugada.",
-        "De momento solo se ha probado en grupos pequeños (nivel de pelotón), no a gran escala.",
+      "simple_summary": [
+        "El estudio arXiv 2612.35591 usa una IA para jugar simulaciones tácticas leyendo reglas en texto y citando por qué hace cada jugada.",
+        "Divide el mando en 2 niveles y cruza el texto con el mapa real, un patrón muy útil para hacer agentes de IA auditables.",
+        "Límite claro: solo se ha probado en grupos pequeños (pelotón), pero hoy puedes copiar su idea de exigir citas en tus agentes."
       ],
-      steps: [
+      "steps": [
         {
-          scene_id: "sc1",
-          title: "De reglas fijas a rivales que razonan",
-          body: "En vez de guiones rígidos, el sistema lee doctrina en texto plano y cita cláusulas concretas.",
-          diagram_type: "antes-despues-visual",
-          is_qualitative: true,
-          elements: [
-            { id: "b1", label: "Guiones rígidos", value: "ANTES", num: null, detail: "Reglas fijas.", group: "left", x: 50, y: 30, highlight: false },
-            { id: "a1", label: "Lee doctrina y cita cláusulas", value: "AHORA · LLM", num: null, detail: "Decisiones justificadas.", group: "right", x: 50, y: 70, highlight: true },
+          "scene_id": "sc1",
+          "title": "LLM que lee doctrina y cita cláusulas",
+          "body": "El paper arXiv 2612.35591 sustituye guiones rígidos por un LLM que justifica cada acción citando doctrina.",
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "logo": "arxiv",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Guiones rígidos",
+              "value": "ANTES",
+              "num": null,
+              "detail": "Reglas fijas.",
+              "group": "left",
+              "x": 50,
+              "y": 30,
+              "highlight": false
+            },
+            {
+              "id": "a1",
+              "label": "Lee doctrina y cita cláusulas",
+              "value": "ARXIV · LLM",
+              "num": null,
+              "detail": "Acción justificada.",
+              "group": "right",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "arxiv"
+            }
           ],
-          links: [],
+          "links": []
         },
         {
-          scene_id: "sc2",
-          title: "Cómo decide en terreno real",
-          body: "Une texto doctrinal, terreno geoespacial y una jerarquía de mando en dos niveles.",
-          diagram_type: "flujo",
-          is_qualitative: true,
-          elements: [
-            { id: "f1", label: "Doctrina", value: "Texto", num: null, detail: "Doctrina e inteligencia.", group: "left", x: 20, y: 50, highlight: false },
-            { id: "f2", label: "Terreno", value: "Mapa", num: null, detail: "Razonamiento geoespacial.", group: "right", x: 50, y: 50, highlight: false },
-            { id: "f3", label: "2 niveles", value: "Mando", num: null, detail: "Estructura jerárquica.", group: "right", x: 80, y: 50, highlight: true },
+          "scene_id": "sc2",
+          "title": "Doctrina + mapa real + mando en 2 niveles",
+          "body": "Cruza texto doctrinal con terreno geoespacial real mediante una jerarquía de mando en dos niveles.",
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "logo": "arxiv",
+          "elements": [
+            {
+              "id": "f1",
+              "label": "Doctrina texto",
+              "value": "Reglas",
+              "num": null,
+              "detail": "Entrada.",
+              "group": "left",
+              "x": 18,
+              "y": 50,
+              "highlight": false,
+              "logo": "arxiv"
+            },
+            {
+              "id": "f2",
+              "label": "Terreno real",
+              "value": "Mapa",
+              "num": null,
+              "detail": "Geoespacial.",
+              "group": "right",
+              "x": 50,
+              "y": 50,
+              "highlight": false
+            },
+            {
+              "id": "f3",
+              "label": "Mando 2 niveles",
+              "value": "Jerarquía",
+              "num": null,
+              "detail": "Ejecución.",
+              "group": "right",
+              "x": 82,
+              "y": 50,
+              "highlight": true
+            }
           ],
-          links: [{ from: "f1", to: "f2", label: "" }, { from: "f2", to: "f3", label: "" }],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
         },
+        {
+          "scene_id": "sc3",
+          "title": "Sin citas vs agente auditable en 2 capas",
+          "body": "Separar estrategia/ejecución y exigir citas convierte un agente opaco en un sistema auditable.",
+          "diagram_type": "comparativa",
+          "is_qualitative": true,
+          "logo": "arxiv",
+          "elements": [
+            {
+              "id": "c1",
+              "label": "Agente único sin citas",
+              "value": "OPACO",
+              "num": null,
+              "detail": "Difícil de depurar.",
+              "group": "left",
+              "x": 28,
+              "y": 50,
+              "highlight": false
+            },
+            {
+              "id": "c2",
+              "label": "2 capas con citas",
+              "value": "AUDITABLE",
+              "num": null,
+              "detail": "Rastro claro.",
+              "group": "right",
+              "x": 72,
+              "y": 50,
+              "highlight": true,
+              "logo": "arxiv"
+            }
+          ],
+          "links": []
+        },
+        {
+          "scene_id": "sc4",
+          "title": "Límite real: solo nivel de pelotón",
+          "body": "Solo probado a nivel de pelotón en banco interno. Acción hoy: exige citas verificables en el JSON de tus agentes.",
+          "diagram_type": "pregunta-respuesta",
+          "is_qualitative": true,
+          "logo": "arxiv",
+          "elements": [
+            {
+              "id": "q1",
+              "label": "¿Escala validada hasta ahora?",
+              "value": "LÍMITE REAL",
+              "num": null,
+              "detail": "Banco interno.",
+              "group": "left",
+              "x": 50,
+              "y": 30,
+              "highlight": false
+            },
+            {
+              "id": "a1",
+              "label": "Solo nivel pelotón · Exige citas",
+              "value": "QUÉ HACER HOY",
+              "num": null,
+              "detail": "Patrón práctico.",
+              "group": "right",
+              "x": 50,
+              "y": 70,
+              "highlight": true,
+              "logo": "arxiv"
+            }
+          ],
+          "links": []
+        }
       ],
-      flashcards: [
-        { id: "fc1", tag: "Novedad", front: "¿Qué hace diferente a este rival táctico basado en LLM?", back: "Procesa doctrina e inteligencia en texto plano y cita cláusulas específicas al justificar sus movimientos." },
-        { id: "fc2", tag: "Arquitectura", front: "¿Qué dos capacidades combina el sistema?", back: "Razonamiento geoespacial sobre terreno real y una estructura de mando en dos niveles." },
-        { id: "fc3", tag: "Límite", front: "¿Hasta qué nivel se ha probado hasta ahora?", back: "Únicamente a nivel de pelotón dentro de un banco de ensayos interno." },
-        { id: "fc4", tag: "Aplicación", front: "¿Qué idea puedes reutilizar si programas agentes?", back: "Arquitecturas jerárquicas de dos niveles para simulaciones o decisiones con reglas en texto." },
-      ],
-    },
-  },
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Qué hace el sistema del estudio arXiv 2612.35591?",
+          "back": "Sustituye guiones rígidos por un LLM que lee doctrina en texto plano y cita cláusulas concretas al mover."
+        },
+        {
+          "id": "fc2",
+          "tag": "Arquitectura",
+          "front": "¿Cómo estructura las decisiones sobre terreno real?",
+          "back": "Combina razonamiento geoespacial con una jerarquía de mando de dos niveles."
+        },
+        {
+          "id": "fc3",
+          "tag": "Límite real",
+          "front": "¿Hasta qué escala se ha probado el paper?",
+          "back": "Únicamente a nivel de pelotón en un banco de pruebas interno."
+        },
+        {
+          "id": "fc4",
+          "tag": "Acción hoy",
+          "front": "¿Qué patrón práctico puedes copiar en tus propios agentes?",
+          "back": "Dividir decisión/ejecución en dos capas y obligar al modelo a citar la regla en JSON antes de actuar."
+        }
+      ]
+    }
+  }
 };
 
 function buildSummaryPrompt(entry, lane = "general") {
   const isAiLane = lane === "ia";
   const qualityGateText = isAiLane
     ? "FILTRO DE CALIDAD OBLIGATORIO (CARRIL SOLO IA):\n" +
-      'Pregúntate: "¿Esto le sirve de verdad a alguien que estudia informática y construye con IA?"\n' +
+      'Pregúntate: "¿Esto le sirve de verdad hoy a alguien que estudia informática y construye con IA?"\n' +
       "- APRUEBA (pass_quality=true) SOLO si trata sobre modelos nuevos, agentes, herramientas prácticas usables, cambios en Gemini/Antigravity/Claude/OpenAI/HuggingFace/GitHub, papers con aplicación práctica o seguridad IA relevante.\n" +
-      "- DESCARTA (pass_quality=false) si es humo corporativo, rumor sin fuente clara, nota comercial vacía, política genérica o refrito sin valor técnico.\n" +
-      '- Si pass_quality=true, añade "action_tip": 1 línea práctica empezando por "Qué puedes hacer con esto: " (qué probar, leer o aplicar).\n'
+      "- DESCARTA (pass_quality=false) si es humo corporativo, rumor sin fuente clara, nota comercial vacía, política genérica o refrito sin valor técnico.\n"
     : "FILTRO DE CALIDAD OBLIGATORIO (CARRIL GENERAL):\n" +
-      "- APRUEBA (pass_quality=true) SOLO si aporta conocimiento útil, dato verificable o novedad relevante real.\n" +
-      "- DESCARTA (pass_quality=false) si es clickbait, rumor sin fuente, autopromoción comercial o texto vacío.\n";
+      "- APRUEBA (pass_quality=true) SOLO si aporta datos concretos verificables (cifras, fechas, nombres, precios o límites reales) y una lección práctica aplicable.\n" +
+      "- DESCARTA (pass_quality=false) si es clickbait, rumor sin fuente, autopromoción comercial o texto vago sin sustancia.\n";
 
   return (
-    "Eres editor senior de Swipe (app de noticias útiles y conocimiento breve en español).\n" +
+    "Eres editor senior de Swipe (resúmenes técnicos y útiles en español, cero relleno).\n" +
     qualityGateText +
-    "Resume fielmente la noticia usando SOLO la información dada (sin inventar datos).\n" +
+    "LISTÓN EDITORIAL OBLIGATORIO (si la fuente no da para estos 4 puntos concretos, pon pass_quality=false):\n" +
+    "1. summary_beats[0] = QUÉ HA PASADO EXACTAMENTE (hecho concreto, nombres, fechas o cifras reales de la fuente).\n" +
+    "2. summary_beats[1] = POR QUÉ IMPORTA (consecuencia real, métricas, precios, ahorros o límites verificados).\n" +
+    "3. summary_beats[2] = QUÉ CAMBIA PARA ALGUIEN QUE ESTUDIA INFORMÁTICA Y CONSTRUYE CON IA (impacto técnico o patrón aplicable).\n" +
+    "4. summary_beats[3] = QUÉ PUEDES HACER HOY CON ESTO (acción concreta y verificable).\n" +
+    "PROHIBIDO frases vagas tipo: 'esto podría cambiar el futuro', 'revolucionará el mundo', 'marca un antes y un después', 'promete transformar', 'un paso hacia el futuro'.\n" +
+    "PROHIBIDO inventar datos. El voice_script y summary_beats deben tener LA MISMA profundidad y cifras.\n" +
     `Categoría: ${entry.category_label} (${entry.category})\n` +
     `Fuente: ${entry.source_name}\n` +
     `Fecha: ${entry.published_at}\n` +
@@ -2218,11 +3109,11 @@ function buildSummaryPrompt(entry, lane = "general") {
     "Devuelve EXCLUSIVAMENTE un JSON válido con:\n" +
     '- "pass_quality": true o false\n' +
     '- "reject_reason": motivo breve en español si pass_quality=false (si no, "")\n' +
-    '- "headline": titular claro en español (máx 75 caracteres)\n' +
-    '- "summary_beats": array de 3 o 4 frases cortas en español\n' +
-    '- "takeaway": 1 frase accionable empezando por "Quédate con esto: "\n' +
-    '- "action_tip": (solo carril IA si aplica) 1 línea empezando por "Qué puedes hacer con esto: "\n' +
-    '- "voice_script": guion fluido en español listo para leer en voz alta (máx 450 caracteres)\n' +
+    '- "headline": titular concreto en español con el dato principal (máx 75 caracteres)\n' +
+    '- "summary_beats": array de EXACTAMENTE 4 frases concretas en el orden indicado arriba\n' +
+    '- "takeaway": 1 frase accionable empezando por "Qué puedes hacer con esto: "\n' +
+    '- "action_tip": 1 línea práctica empezando por "Qué puedes hacer con esto: "\n' +
+    '- "voice_script": guion natural en español con la misma profundidad y datos que summary_beats (máx 560 caracteres)\n' +
     '- "tags": array de 3 a 5 etiquetas en minúsculas sin #\n' +
     '- "image_prompt": prompt breve en inglés\n' +
     '- "image_alt": descripción accesible en español (máx 110 caracteres)\n' +
@@ -3236,8 +4127,9 @@ function buildDualModePrompt(article, level = "normal") {
     "   - dato-clave: cifra protagonista que sube con contador animado.\n" +
     "   - flujo: entrada → mecanismo → salida con flechas animadas (PROHIBIDO cajas abstractas).\n" +
     "   - barras / lineas: SOLO con cifras reales verificadas. mapa: solo si el lugar importa. red: solo si las conexiones importan.\n" +
-    "6. Modo Vídeo (explainer_scenes): 3 a 5 escenas cortas (2.8 a 4.2 s cada una) con voice_text natural en español (8-18 palabras).\n" +
-    "7. Modo Texto + Flashcards (study): summary_sentences (4-5 frases), simple_summary (3 frases fáciles), flashcards (4 Q&A).\n\n" +
+    "6. Modo Vídeo (explainer_scenes): 4 escenas cortas (3.0 a 4.6 s) en este orden editorial exacto: sc1 qué ha pasado exactamente → sc2 por qué importa (cifras/límites reales) → sc3 qué cambia para quien estudia informática y construye con IA → sc4 qué puedes hacer hoy. Paridad total de profundidad entre voice_text y study.summary_sentences.\n" +
+    "7. LOGOS REALES: si la noticia menciona una empresa/app/organización real del catálogo (google, gemini, antigravity, nasa, arxiv, marvel, warnerbros, imax, amc, github, anthropic, claude, openai, huggingface, cloudflare, meta, nvidia, apple), pon su clave en 'logo' (de escena y/o elemento) y una 'cue_word' exacta presente en voice_text para que entre animado al nombrarla. Si no está en el catálogo, deja logo vacío (PROHIBIDO inventar logos).\n" +
+    "8. Modo Texto + Flashcards (study): summary_sentences (4 frases con los mismos datos que la voz), simple_summary (3 frases muy claras), flashcards (4 Q&A).\n\n" +
     `NOTICIA VERIFICADA:\n` +
     `- Categoría: ${article.category_label}\n` +
     `- Titular: ${article.headline}\n` +
@@ -3307,6 +4199,9 @@ function validateDualModeWorker(parsed, article, level = "normal") {
         x: Number.isFinite(Number(e.x)) ? Math.max(12, Math.min(88, Number(e.x))) : 24 + (elements.length % 3) * 26,
         y: Number.isFinite(Number(e.y)) ? Math.max(18, Math.min(82, Number(e.y))) : 36 + Math.floor(elements.length / 3) * 30,
         highlight: Boolean(e.highlight),
+        logo: String(e.logo || e.logo_key || "").trim().toLowerCase().slice(0, 32),
+        logo_domain: String(e.logo_domain || "").trim().toLowerCase().slice(0, 80),
+        cue_word: String(e.cue_word || e.reveal_word || "").trim().slice(0, 36),
       });
     }
 
@@ -3396,6 +4291,8 @@ function validateDualModeWorker(parsed, article, level = "normal") {
       focus_id: focusId,
       zoom_target: diagramType === "zoom" ? focusId : "",
       callout: String(sc.callout || "").replace(/\s+/g, " ").trim().slice(0, 80),
+      logo: String(sc.logo || sc.brand_logo || "").trim().toLowerCase().slice(0, 32),
+      logo_domain: String(sc.logo_domain || "").trim().toLowerCase().slice(0, 80),
       elements,
       links,
     });
@@ -4143,9 +5040,16 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       }
       if (!summaryObj) continue;
 
-      // Filtro de calidad estricto: prohibido rellenar si no aporta valor real
-      if (summaryObj.pass_quality === false) {
-        const reason = String(summaryObj.reject_reason || "baja utilidad").slice(0, 48);
+      // Filtro de calidad estricto: prohibido rellenar si no aporta valor real o abusa de clichés vagos
+      const VAGUE_CLICHE_RE = /(esto podr[ií]a cambiar el futuro|revolucionar[aá] el mundo|marca un antes y un despu[eé]s|promete transformar|un paso hacia el futuro|cambiar[aá] para siempre)/i;
+      const joinedBeats = Array.isArray(summaryObj.summary_beats) ? summaryObj.summary_beats.join(" ") : "";
+      const hasCliche = VAGUE_CLICHE_RE.test(joinedBeats) || VAGUE_CLICHE_RE.test(String(summaryObj.takeaway || ""));
+      const hasConcreteFact = /(\d|202\d|v\d|arXiv|API|SDK|GPU|LLM|NASA|Google|Gemini|Claude|OpenAI|GitHub|IMAX|AMC|€|\$|%)/i.test(joinedBeats);
+      if (summaryObj.pass_quality === false || (hasCliche && !hasConcreteFact)) {
+        const reason =
+          summaryObj.pass_quality === false
+            ? String(summaryObj.reject_reason || "baja utilidad").slice(0, 48)
+            : "frases vagas sin datos concretos";
         if (lane === "ia") {
           discardedAi += 1;
           discardReasonsAi.push(reason);

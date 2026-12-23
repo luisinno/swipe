@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=7.9';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=7.9';
+import { DiagramEngine } from './diagramEngine.js?v=8.0';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=8.0';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -279,8 +279,10 @@ export class DiagramVideoPlayer {
         const scene = this.scenes[sceneIndex];
         this.engine.renderScene(scene, sceneIndex);
         this._renderSubtitle(scene);
+        this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
         this.onSceneChange(sceneIndex, scene);
       }
+      this.engine.syncToProgress(localFrac);
       this._highlightWordAtProgress(localFrac);
     };
 
@@ -372,6 +374,9 @@ export class DiagramVideoPlayer {
     this.engine.setPaused(stayPaused);
     this.engine.renderScene(scene, bounded);
     this._renderSubtitle(scene);
+    this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
+    // On cold-start pause, reveal frame 0 content cleanly so the stage is immediately informative!
+    this.engine.syncToProgress(stayPaused ? 0.55 : Math.max(0.08, startFrac));
 
     if (!stayPaused && bounded > 0 && !skipSfx) {
       this.audio.playSfx('whoosh');
@@ -453,6 +458,7 @@ export class DiagramVideoPlayer {
     const baseFrac = this.sceneStartFractions[this.currentSceneIndex] || 0;
     const weightFrac = (this.sceneDurations[this.currentSceneIndex] || 3) / this.totalDurationSec;
     this._setProgress(baseFrac + prog * weightFrac);
+    this.engine.syncToProgress(prog);
 
     if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
       const prevIdx = this.lastActiveWordIdx;

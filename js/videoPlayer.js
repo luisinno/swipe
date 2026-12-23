@@ -6,8 +6,8 @@
      has not yet generated its `explainer` (NEVER loads 3D characters).
    ========================================================================== */
 
-import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=7.9';
-import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=7.9';
+import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=8.0';
+import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=8.0';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')
