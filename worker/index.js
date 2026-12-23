@@ -89,10 +89,6 @@ const VALID_DIAGRAM_2D_TYPES = new Set([
   "pregunta-respuesta",
   "cierre",
 ]);
-  "red",
-  "zoom",
-  "cierre",
-]);
 const EXPLAINER_BACKFILL_PER_CRON = 8;
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const GEMINI_FALLBACK_MODELS = [
