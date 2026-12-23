@@ -40,6 +40,9 @@ import {
 import { getPlanCatalog, getUserPlanSummary } from './services/plans.js';
 import { createAuthService } from './services/authService.js';
 import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js';
+import { createFlashcardStore } from './study/flashcardStore.js';
+import { buildStudySurface } from './study/studyView.js';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js';
 
 const THEME_STORAGE_KEY = 'swipe_theme';
 
@@ -77,12 +80,22 @@ const ICONS = {
   sun:
     '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.07" y2="4.93"/></svg>',
   moon:
-    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+    '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  cardsMode:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2.5"/><path d="M17 9h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2"/></svg>',
+  videoMode:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
 };
 
 const state = {
   currentView: 'feed',
   theme: 'light',
+  consumptionMode: 'video',
+  explanationLevel: 'normal',
+  reviewTab: 'due',
+  activeTopicItem: null,
+  cardStepMemory: new Map(),
+  studySurfaces: new WeakMap(),
   loadedItemsMap: new Map(),
   rawItems: [],
   rankedItems: [],
@@ -117,6 +130,7 @@ let storage = null;
 let voiceEngine = null;
 let videoPlayer = null;
 let mediaLightbox = null;
+let flashcardStore = null;
 let cardObserver = null;
 let toastTimer = null;
 let programmaticScrollUntil = 0;
@@ -124,13 +138,44 @@ let feedQuerySeq = 0;
 
 const dom = {
   appSplash: document.getElementById('app-splash'),
+  feedFrame: document.querySelector('.feed-frame'),
   navButtons: () => document.querySelectorAll('[data-nav]'),
   views: () => document.querySelectorAll('.view-section'),
   savedBadges: () => document.querySelectorAll('[data-saved-badge]'),
+  reviewBadges: () => document.querySelectorAll('[data-review-badge]'),
   feedViewport: document.getElementById('feed-viewport'),
+  btnModeVideo: document.getElementById('btn-mode-video'),
+  btnModeText: document.getElementById('btn-mode-text'),
   btnFeedVoice: document.getElementById('btn-feed-voice'),
   feedVoiceLabel: document.getElementById('feed-voice-label'),
-  btnFeedSearch: document.getElementById('btn-feed-search'),
+  btnFeedSettings: document.getElementById('btn-feed-settings'),
+  btnPrefModeVideo: document.getElementById('btn-pref-mode-video'),
+  btnPrefModeText: document.getElementById('btn-pref-mode-text'),
+  levelOptionBtns: () => document.querySelectorAll('[data-level-choice]'),
+  btnReopenOnboarding: document.getElementById('btn-reopen-onboarding'),
+  btnOpenFullAlgorithm: document.getElementById('btn-open-full-algorithm'),
+  btnOpenSavedFlashcards: document.getElementById('btn-open-saved-flashcards'),
+  accountFlashcardsCard: document.getElementById('account-flashcards-card'),
+  reviewCountPill: document.getElementById('review-count-pill'),
+  reviewTabsBar: document.getElementById('review-tabs-bar'),
+  reviewContentArea: document.getElementById('review-content-area'),
+  onboardingModal: document.getElementById('onboarding-modal'),
+  onboardingStep1: document.getElementById('onboarding-step-1'),
+  onboardingStep2: document.getElementById('onboarding-step-2'),
+  onboardingTopicsGrid: document.getElementById('onboarding-topics-grid'),
+  btnOnboardingSkip: document.getElementById('btn-onboarding-skip'),
+  btnOnboardingNext: document.getElementById('btn-onboarding-next'),
+  btnOnboardingBack: document.getElementById('btn-onboarding-back'),
+  btnOnboardingStart: document.getElementById('btn-onboarding-start'),
+  topicSheetBackdrop: document.getElementById('topic-sheet-backdrop'),
+  topicSheetTitle: document.getElementById('topic-sheet-title'),
+  topicSheetWeightVal: document.getElementById('topic-sheet-weight-val'),
+  btnTopicSheetClose: document.getElementById('btn-topic-sheet-close'),
+  btnTopicMinus: document.getElementById('btn-topic-minus'),
+  btnTopicPlus: document.getElementById('btn-topic-plus'),
+  btnTopicMore: document.getElementById('btn-topic-more'),
+  btnTopicLess: document.getElementById('btn-topic-less'),
+  topicSheetSource: document.getElementById('topic-sheet-source'),
   btnPrevCard: document.getElementById('btn-prev-card'),
   btnNextCard: document.getElementById('btn-next-card'),
   stageCounter: document.getElementById('stage-counter'),
@@ -282,6 +327,12 @@ function updateBadgesAndMeta() {
     badge.hidden = savedCount === 0;
   });
 
+  const dueCount = flashcardStore ? flashcardStore.getStats().dueCount : 0;
+  dom.reviewBadges().forEach((badge) => {
+    badge.textContent = String(dueCount);
+    badge.hidden = dueCount === 0;
+  });
+
   const modeLabel = getModeDisplayLabel(state.preferences.active_mode);
   if (dom.sidebarModeLabel) {
     dom.sidebarModeLabel.textContent = modeLabel;
@@ -381,7 +432,7 @@ function updateDesktopStageControls() {
    ========================================================================== */
 
 function switchView(nextView, { focusSearch = false } = {}) {
-  if (!['feed', 'search', 'saved', 'algorithm', 'account'].includes(nextView)) return;
+  if (!['feed', 'search', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
   const prevView = state.currentView;
   state.currentView = nextView;
 
@@ -391,7 +442,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
   });
 
   dom.navButtons().forEach((btn) => {
-    const isMatch = btn.dataset.nav === nextView;
+    const isMatch = btn.dataset.nav === nextView || (nextView === 'algorithm' && btn.dataset.nav === 'account');
     btn.classList.toggle('is-active', isMatch);
     if (isMatch) {
       btn.setAttribute('aria-current', 'page');
@@ -413,6 +464,8 @@ function switchView(nextView, { focusSearch = false } = {}) {
     if (focusSearch) {
       requestAnimationFrame(() => dom.inputSearchQuery?.focus());
     }
+  } else if (nextView === 'review') {
+    renderReviewView();
   } else if (nextView === 'algorithm') {
     renderAlgorithmView();
   } else if (nextView === 'saved') {
@@ -454,31 +507,18 @@ function createRailAction({ action, label, iconHtml, pressed, extraClass }) {
 function buildSwipeCard(item, index) {
   const interaction = state.interactions[item.id] || {};
   const validSourceUrl = safeUrl(item.source_url) || '#';
-  const hasStory = Boolean(item.story);
-  const isActedStory = Boolean(
-    item.story && item.story.version === 2 && item.story.format === 'acted-3d'
-  );
-  const totalSegments = hasStory
-    ? isActedStory
-      ? (item.summary_beats?.length || 1) + 1
-      : item.story.beats.length
-    : (item.summary_beats?.length || 1) + 1;
+  const hasExplainer = Boolean(item.explainer && item.explainer.scenes?.length >= 3);
+  const totalSegments = (item.summary_beats?.length || 1) + 1;
+  const isTextMode = state.consumptionMode === 'text';
 
   const article = document.createElement('article');
-  article.className = `swipe-card cat-${item.category}${hasStory ? ' has-story-3d' : ''}${isActedStory ? ' has-acted-3d' : ''}`;
+  article.className = `swipe-card cat-${item.category}${hasExplainer ? ' has-diagram-2d' : ''}${isTextMode ? ' is-text-mode' : ''}`;
   article.dataset.category = item.category;
   article.dataset.kind = item.kind || 'news';
   article.dataset.itemId = item.id;
   article.dataset.index = String(index);
-  if (hasStory) {
-    article.dataset.storyTemplate = item.story.template || 'globo';
-    if (isActedStory) {
-      article.dataset.storyVersion = '2';
-      article.dataset.storyScene = item.story.scene || 'oficina-tech';
-    }
-  }
 
-  // 1. Warm fallback animated backdrop (shows if image fails or is loading)
+  // 1. Warm fallback animated backdrop (shows if no diagram & image loading)
   const backdrop = document.createElement('div');
   backdrop.className = 'video-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
@@ -488,7 +528,7 @@ function buildSwipeCard(item, index) {
   particles.className = 'video-backdrop__particles';
   backdrop.append(wave, particles);
 
-  // 2. Full-bleed interactive AI media layer (`inset: 0`)
+  // 2. Full-bleed interactive AI media layer (automatic fallback if 2D diagram missing)
   const mediaEl = createCardMediaElement(item, {
     cardEl: article,
     onOpenLightbox: (image, triggerBtn) => {
@@ -499,39 +539,37 @@ function buildSwipeCard(item, index) {
     article.classList.add('card--no-media');
   }
 
-  // 2b. Optional Swipe 3D WebGL stage + subtle edge beat-skip zones (mounted only when active)
-  let storyStage = null;
+  // 2b. Animated 2D Editorial Diagram stage + subtle edge tap zones + 1-tap iOS voice pill
+  let diagramStage = null;
   let edgePrev = null;
   let edgeNext = null;
   let actedSoundPill = null;
-  if (hasStory) {
-    storyStage = document.createElement('div');
-    storyStage.className = 'story-3d-stage';
-    storyStage.hidden = true;
+  if (hasExplainer) {
+    diagramStage = document.createElement('div');
+    diagramStage.className = 'diagram-2d-stage';
+    diagramStage.hidden = true;
 
     edgePrev = document.createElement('button');
     edgePrev.type = 'button';
     edgePrev.className = 'story-edge-nav story-edge-nav--prev';
     edgePrev.dataset.beatNav = 'prev';
-    edgePrev.setAttribute('aria-label', isActedStory ? 'Plano anterior' : 'Escena anterior');
+    edgePrev.setAttribute('aria-label', 'Escena anterior');
 
     edgeNext = document.createElement('button');
     edgeNext.type = 'button';
     edgeNext.className = 'story-edge-nav story-edge-nav--next';
     edgeNext.dataset.beatNav = 'next';
-    edgeNext.setAttribute('aria-label', isActedStory ? 'Siguiente plano' : 'Siguiente escena');
+    edgeNext.setAttribute('aria-label', 'Siguiente escena');
 
-    if (isActedStory) {
-      actedSoundPill = document.createElement('button');
-      actedSoundPill.type = 'button';
-      actedSoundPill.className = 'acted-sound-pill';
-      actedSoundPill.dataset.action = 'voice';
-      actedSoundPill.hidden = true;
-      actedSoundPill.textContent = 'Toca para activar voz natural';
-    }
+    actedSoundPill = document.createElement('button');
+    actedSoundPill.type = 'button';
+    actedSoundPill.className = 'acted-sound-pill';
+    actedSoundPill.dataset.action = 'voice';
+    actedSoundPill.hidden = true;
+    actedSoundPill.textContent = 'Toca para activar voz natural';
   }
 
-  // 3. Reels contrast scrims (top & bottom)
+  // 3. Reels contrast scrims (fallback AI image mode only)
   const scrimTop = document.createElement('div');
   scrimTop.className = 'card-scrim-top';
   scrimTop.setAttribute('aria-hidden', 'true');
@@ -548,7 +586,7 @@ function buildSwipeCard(item, index) {
   tapFeedback.className = 'card-tap-feedback';
   tapFeedback.setAttribute('aria-hidden', 'true');
 
-  // 4. Bottom Reels Editorial Content (left of icon rail, above bottom progress bar)
+  // 4. Bottom Clean Content (Touchable topic pill, short headline, word-by-word subtitle, "Más simple")
   const content = document.createElement('div');
   content.className = 'card-content';
 
@@ -558,31 +596,21 @@ function buildSwipeCard(item, index) {
   const meta = document.createElement('div');
   meta.className = 'card-meta';
 
-  const catPill = document.createElement('span');
-  catPill.className = 'category-pill';
+  const catPill = document.createElement('button');
+  catPill.type = 'button';
+  catPill.className = 'category-pill category-pill--interactive';
+  catPill.dataset.action = 'topic-sheet';
   catPill.textContent =
     item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
+  catPill.setAttribute('aria-label', `Ajustar tema ${catPill.textContent} y ver fuente`);
   meta.appendChild(catPill);
 
-  if (hasStory) {
-    const badge3d = document.createElement('span');
-    badge3d.className = 'story-3d-badge';
-    badge3d.textContent = '3D';
-    badge3d.setAttribute('aria-label', 'Historia interactiva 3D');
-    meta.appendChild(badge3d);
-  }
-
-  if (item.isNew) {
-    const newBadge = document.createElement('span');
-    newBadge.className = 'new-badge';
-    newBadge.textContent = 'Nuevo';
-    meta.appendChild(newBadge);
-  } else if (item.kind === 'evergreen') {
-    const saberBadge = document.createElement('span');
-    saberBadge.className = 'kind-badge kind-badge--evergreen';
-    saberBadge.textContent = 'Saber';
-    meta.appendChild(saberBadge);
-  }
+  const simplePill = document.createElement('button');
+  simplePill.type = 'button';
+  simplePill.className = 'card-simple-pill';
+  simplePill.dataset.action = 'toggle-simple';
+  simplePill.textContent = 'Más simple';
+  meta.appendChild(simplePill);
 
   const dateEl = document.createElement('span');
   dateEl.className = 'card-date';
@@ -593,9 +621,17 @@ function buildSwipeCard(item, index) {
   headline.className = 'card-headline';
   headline.textContent = item.headline;
 
-  header.append(meta, headline);
+  const simpleBanner = document.createElement('div');
+  simpleBanner.className = 'card-simple-banner';
+  simpleBanner.hidden = true;
+  const fallbackStudy = item.study || buildFallbackStudyFromItem(item);
+  simpleBanner.textContent =
+    (fallbackStudy.simple_summary && fallbackStudy.simple_summary.join(' ')) ||
+    stripTakeawayPrefix(item.takeaway);
 
-  // Beat subtitles / Takeaway + Compact Reveal Pill
+  header.append(meta, headline, simpleBanner);
+
+  // Beat subtitles / Takeaway (used ONLY when falling back to AI image without 2D diagram)
   const stageMiddle = document.createElement('div');
   stageMiddle.className = 'card-stage-middle';
 
@@ -604,36 +640,27 @@ function buildSwipeCard(item, index) {
 
   const beatCounter = document.createElement('span');
   beatCounter.className = 'card-beat-counter';
-  beatCounter.textContent = hasStory && !isActedStory
-    ? `Inicio · 1/${totalSegments}`
-    : `Dato 1 de ${totalSegments - 1}`;
+  beatCounter.textContent = `Dato 1 de ${totalSegments - 1}`;
 
   const prevBeatBtn = document.createElement('button');
   prevBeatBtn.type = 'button';
   prevBeatBtn.className = 'beat-step-btn';
   prevBeatBtn.dataset.beatNav = 'prev';
-  prevBeatBtn.setAttribute('aria-label', hasStory ? 'Escena anterior' : 'Dato anterior');
+  prevBeatBtn.setAttribute('aria-label', 'Dato anterior');
   prevBeatBtn.textContent = '‹';
 
   const nextBeatBtn = document.createElement('button');
   nextBeatBtn.type = 'button';
   nextBeatBtn.className = 'beat-step-btn';
   nextBeatBtn.dataset.beatNav = 'next';
-  nextBeatBtn.setAttribute('aria-label', hasStory ? 'Siguiente escena' : 'Siguiente dato');
+  nextBeatBtn.setAttribute('aria-label', 'Siguiente dato');
   nextBeatBtn.textContent = '›';
 
   const storyReplayInline = document.createElement('button');
   storyReplayInline.type = 'button';
   storyReplayInline.className = 'card-story-replay-inline';
   storyReplayInline.dataset.action = 'replay';
-  storyReplayInline.hidden = !(hasStory && !isActedStory);
-  storyReplayInline.setAttribute('aria-label', 'Repetir historia 3D desde el inicio');
-  const srIcon = document.createElement('span');
-  srIcon.innerHTML = ICONS.replay;
-  srIcon.setAttribute('aria-hidden', 'true');
-  const srLabel = document.createElement('span');
-  srLabel.textContent = 'Repetir';
-  storyReplayInline.append(srIcon, srLabel);
+  storyReplayInline.hidden = true;
 
   beatToolbar.append(beatCounter, prevBeatBtn, nextBeatBtn, storyReplayInline);
 
@@ -642,9 +669,7 @@ function buildSwipeCard(item, index) {
 
   const beatText = document.createElement('p');
   beatText.className = 'card-beat-text';
-  beatText.textContent = hasStory && !isActedStory
-    ? item.story.beats?.[0]?.subtitle || item.summary_beats[0] || ''
-    : item.summary_beats[0] || '';
+  beatText.textContent = item.summary_beats[0] || '';
   beatStage.appendChild(beatText);
 
   const takeawayBox = document.createElement('div');
@@ -664,12 +689,7 @@ function buildSwipeCard(item, index) {
   replayBtn.className = 'card-replay-btn';
   replayBtn.dataset.action = 'replay';
   replayBtn.hidden = true;
-  const replayIcon = document.createElement('span');
-  replayIcon.innerHTML = ICONS.replay;
-  replayIcon.setAttribute('aria-hidden', 'true');
-  const replayLabel = document.createElement('span');
-  replayLabel.textContent = 'Repetir';
-  replayBtn.append(replayIcon, replayLabel);
+  replayBtn.textContent = 'Repetir';
 
   takeawayBox.append(takeawayEyebrow, takeawayBody, replayBtn);
   stageMiddle.append(beatToolbar, beatStage, takeawayBox);
@@ -679,39 +699,20 @@ function buildSwipeCard(item, index) {
     stageMiddle.appendChild(revealEl);
   }
 
-  // Clean word-by-word coral subtitle element for Acted 3D stories (NO box behind!)
+  // Clean word-by-word coral subtitle for 2D Video mode (NO text box behind!)
   let actedSubtitleEl = null;
-  if (isActedStory) {
+  if (hasExplainer) {
     actedSubtitleEl = document.createElement('p');
     actedSubtitleEl.className = 'acted-subtitle-line';
     actedSubtitleEl.setAttribute('aria-live', 'polite');
-    actedSubtitleEl.textContent = item.story.shots?.[0]?.dialogue || '';
+    actedSubtitleEl.textContent = item.explainer.scenes?.[0]?.subtitle || '';
   }
 
-  // Footer: discreet speaker pill (acted 3D) + source chip + discreet "Por qué te sale"
   const footer = document.createElement('footer');
   footer.className = 'card-footer';
 
   const sourceRow = document.createElement('div');
   sourceRow.className = 'card-source-row';
-
-  if (isActedStory) {
-    const spPill = document.createElement('span');
-    spPill.className = 'acted-speaker-pill';
-    const spDot = document.createElement('span');
-    spDot.className = 'acted-speaker-pill__dot';
-    const firstSpeakerKey = item.story.shots?.[0]?.speaker || 'cora';
-    const firstSpeaker = item.story.speakers?.[firstSpeakerKey] || {
-      name: firstSpeakerKey === 'naro' ? 'Naro' : 'Cora',
-      color: firstSpeakerKey === 'naro' ? '#F58529' : '#EF5A6F'
-    };
-    spDot.style.background = firstSpeaker.color;
-    const spName = document.createElement('span');
-    spName.className = 'acted-speaker-pill__name';
-    spName.textContent = firstSpeaker.name;
-    spPill.append(spDot, spName);
-    sourceRow.appendChild(spPill);
-  }
 
   const sourceLink = document.createElement('a');
   sourceLink.className = 'source-chip';
@@ -726,37 +727,25 @@ function buildSwipeCard(item, index) {
   sourceExtIcon.innerHTML = ICONS.external;
   sourceExtIcon.setAttribute('aria-hidden', 'true');
   sourceLink.append(sourceLabel, sourceExtIcon);
-
   sourceRow.appendChild(sourceLink);
-
-  if (index === 0 && (state.rankedItems.length > 1 || state.hasMore)) {
-    const hint = document.createElement('span');
-    hint.className = 'swipe-hint';
-    hint.textContent = 'Desliza ↑';
-    sourceRow.appendChild(hint);
-  }
 
   const whyEl = document.createElement('p');
   whyEl.className = 'card-why';
-  const whyIcon = document.createElement('span');
-  whyIcon.innerHTML = ICONS.spark;
-  whyIcon.setAttribute('aria-hidden', 'true');
   const whyText = document.createElement('span');
   whyText.className = 'card-why__text';
   whyText.textContent = item.whyShown || '';
-  whyEl.append(whyIcon, whyText);
+  whyEl.append(whyText);
 
   footer.append(sourceRow, whyEl);
   content.append(header);
   if (actedSubtitleEl) content.append(actedSubtitleEl);
   content.append(stageMiddle, footer);
 
-  // 5. Fine Instagram-Style Right Action Rail (6 actions: Me gusta, No interesa, Guardar, Compartir, Voz, Ampliar)
+  // 5. Minimal Right Action Rail: Me gusta, Guardar, Compartir, No interesa + 1-tap Mode toggle
   const rail = document.createElement('div');
   rail.className = 'card-action-rail';
-  rail.setAttribute('aria-label', 'Acciones de la noticia');
+  rail.setAttribute('aria-label', 'Acciones de la pieza');
 
-  const voiceOn = voiceEngine.isEnabled();
   rail.append(
     createRailAction({
       action: 'like',
@@ -764,13 +753,6 @@ function buildSwipeCard(item, index) {
       iconHtml: interaction.liked ? ICONS.heartFilled : ICONS.heart,
       pressed: Boolean(interaction.liked),
       extraClass: interaction.liked ? 'is-liked' : ''
-    }),
-    createRailAction({
-      action: 'dislike',
-      label: 'No interesa',
-      iconHtml: ICONS.thumbsDown,
-      pressed: Boolean(interaction.disliked),
-      extraClass: interaction.disliked ? 'is-disliked' : ''
     }),
     createRailAction({
       action: 'save',
@@ -785,39 +767,30 @@ function buildSwipeCard(item, index) {
       iconHtml: ICONS.share
     }),
     createRailAction({
-      action: 'voice',
-      label: 'Voz',
-      iconHtml: voiceOn ? ICONS.volumeOn : ICONS.volumeOff,
-      pressed: voiceOn,
-      extraClass: voiceOn ? 'is-voice-on' : ''
+      action: 'dislike',
+      label: 'No interesa',
+      iconHtml: ICONS.thumbsDown,
+      pressed: Boolean(interaction.disliked),
+      extraClass: interaction.disliked ? 'is-disliked' : ''
     }),
     createRailAction({
-      action: 'expand',
-      label: 'Ampliar',
-      iconHtml: ICONS.expand
+      action: 'toggle-mode',
+      label: isTextMode ? 'Vídeo' : 'Texto',
+      iconHtml: isTextMode ? ICONS.videoMode : ICONS.cardsMode
     })
   );
 
-  // 6. Bottom Progress Bar (Instagram gradient `--progress-gradient`)
+  // 6. Progress Bar (fallback segmented bar hidden in 2D Video; single thin progress line active in 2D Video)
   const progressBar = document.createElement('div');
   progressBar.className = 'card-progress';
   progressBar.setAttribute('role', 'tablist');
-  progressBar.setAttribute('aria-label', 'Progreso de la noticia');
+  progressBar.setAttribute('aria-label', 'Progreso de la pieza');
 
   for (let s = 0; s < totalSegments; s += 1) {
     const segBtn = document.createElement('button');
     segBtn.type = 'button';
     segBtn.className = 'progress-segment';
     segBtn.dataset.step = String(s);
-    segBtn.setAttribute(
-      'aria-label',
-      hasStory
-        ? `Ir a la escena ${s + 1} de ${totalSegments}`
-        : s === totalSegments - 1
-          ? 'Ir a Quédate con esto'
-          : `Ir al dato ${s + 1} de ${totalSegments - 1}`
-    );
-
     const track = document.createElement('span');
     track.className = 'progress-segment__track';
     const fill = document.createElement('span');
@@ -827,9 +800,8 @@ function buildSwipeCard(item, index) {
     progressBar.appendChild(segBtn);
   }
 
-  // Single continuous 3px progress line for Acted 3D stories
   let actedProgressBar = null;
-  if (isActedStory) {
+  if (hasExplainer) {
     actedProgressBar = document.createElement('div');
     actedProgressBar.className = 'acted-progress-bar';
     actedProgressBar.setAttribute('aria-hidden', 'true');
@@ -840,18 +812,16 @@ function buildSwipeCard(item, index) {
 
   article.append(backdrop);
   if (mediaEl) article.append(mediaEl);
-  if (storyStage) article.append(storyStage);
+  if (diagramStage) article.append(diagramStage);
   article.append(scrimTop, scrimBottom);
   if (edgePrev && edgeNext) article.append(edgePrev, edgeNext);
   if (actedSoundPill) article.append(actedSoundPill);
-  article.append(
-    pausedBadge,
-    tapFeedback,
-    content,
-    rail,
-    progressBar
-  );
+  article.append(pausedBadge, tapFeedback, content, rail, progressBar);
   if (actedProgressBar) article.append(actedProgressBar);
+
+  if (isTextMode) {
+    ensureStudySurfaceOnCard(article, item);
+  }
 
   return article;
 }
@@ -996,7 +966,7 @@ function setupCardObserver() {
         state.activeCardIndex = idx;
         state.sessionSeenIds.add(item.id);
         updateDesktopStageControls();
-        videoPlayer.playCard(target, item);
+        activateCardForMode(target, item, idx);
 
         if (idx >= state.rankedItems.length - 3) {
           maybeLoadNextPage();
@@ -1035,7 +1005,7 @@ function playCardAtIndex(index) {
   const item = state.rankedItems[safeIndex];
   if (item) {
     state.sessionSeenIds.add(item.id);
-    videoPlayer.playCard(target, item);
+    activateCardForMode(target, item, safeIndex);
     if (safeIndex >= state.rankedItems.length - 3) {
       maybeLoadNextPage();
     }
@@ -1066,7 +1036,7 @@ function scrollToCardIndex(index, smooth = true) {
 
   if (state.rankedItems[targetIdx]) {
     state.sessionSeenIds.add(state.rankedItems[targetIdx].id);
-    videoPlayer.playCard(target, state.rankedItems[targetIdx]);
+    activateCardForMode(target, state.rankedItems[targetIdx], targetIdx);
   }
 
   if (targetIdx >= state.rankedItems.length - 3) {
@@ -1594,7 +1564,19 @@ function bindFeedInteractions() {
       else if (action === 'save') handleSave(item, actionBtn);
       else if (action === 'share') handleShare(item);
       else if (action === 'voice') handleVoiceToggle(false);
-      else if (action === 'expand') {
+      else if (action === 'topic-sheet') openTopicSheet(item);
+      else if (action === 'toggle-mode') {
+        const nextMode = cardEl.classList.contains('is-text-mode') ? 'video' : 'text';
+        setConsumptionMode(nextMode, { persist: true, fromCardEl: cardEl });
+      } else if (action === 'toggle-simple') {
+        const banner = cardEl.querySelector('.card-simple-banner');
+        if (banner) {
+          const opening = banner.hidden;
+          banner.hidden = !opening;
+          actionBtn.classList.toggle('is-active', opening);
+          actionBtn.textContent = opening ? 'Ocultar simple' : 'Más simple';
+        }
+      } else if (action === 'expand') {
         if (item.image?.url) {
           mediaLightbox.open(item.image, actionBtn);
         } else {
@@ -1608,14 +1590,16 @@ function bindFeedInteractions() {
       return;
     }
 
-    // 4. Ignore clicks inside interactive media, 3D chips/popovers, reveal pill or external links
+    // 4. Ignore clicks inside interactive media, 2D diagram nodes, study surface, reveal pill or external links
     if (
+      cardEl.classList.contains('is-text-mode') ||
       videoPlayer.shouldIgnoreCardClick() ||
       event.target.closest('a') ||
+      event.target.closest('.study-surface') ||
+      event.target.closest('.diag-interactive') ||
+      event.target.closest('.diag-detail-pill') ||
+      event.target.closest('.card-simple-banner') ||
       event.target.closest('.card-reveal') ||
-      event.target.closest('.story-3d-chip') ||
-      event.target.closest('.story-detail-pill') ||
-      event.target.closest('.story-3d-hint') ||
       event.target.closest('.media-hotspot') ||
       event.target.closest('.media-hotspot-card') ||
       event.target.closest('.compare-slider') ||
@@ -2339,22 +2323,16 @@ function renderRobotStatusCard() {
   metrics.className = 'account-stats-grid';
 
   const totalArticles = status?.total_articles ?? getTotalArchiveCount();
-  const readyImgs = Number(status?.ready_images || 0);
-  const pendingImgs = Number(status?.pending_images || 0);
-  const storiesReady = Number(status?.stories_ready || 0);
-  const storiesPending = Number(status?.stories_pending || 0);
-  const storiesLabel =
-    status && typeof status.stories_ready === 'number'
-      ? `${storiesReady} listas · ${storiesPending} cola`
-      : `${readyImgs} listas · ${pendingImgs} auto`;
+  const videoReady = Number(status?.video_diagrams_ready ?? status?.stories_ready ?? 0);
+  const textReady = Number(status?.text_flashcards_ready ?? 0);
+  const pendingConv = Number(
+    status?.pending_conversion ?? Math.max(0, totalArticles - Math.min(videoReady, textReady))
+  );
 
   const statItems = [
     { val: String(totalArticles), label: 'Piezas totales' },
-    {
-      val: status?.latest_article_date ? formatShortDate(status.latest_article_date) : 'Hoy',
-      label: 'Última fecha'
-    },
-    { val: storiesLabel, label: 'Historias 3D' }
+    { val: `${videoReady} / ${totalArticles}`, label: 'Vídeo gráficas 2D' },
+    { val: `${textReady} / ${totalArticles}`, label: 'Texto + flashcards' }
   ];
 
   statItems.forEach((st) => {
@@ -2429,7 +2407,15 @@ function renderRobotStatusCard() {
   r2Val.textContent = getNextScheduleLabel();
   runRow2.append(r2Label, r2Val);
 
-  runBox.append(runRow1, runRow2);
+  const runRow3 = document.createElement('div');
+  runRow3.className = 'robot-run-row';
+  const r3Label = document.createElement('span');
+  r3Label.textContent = 'Voz y coste mensual:';
+  const r3Val = document.createElement('strong');
+  r3Val.textContent = `${status?.voice_provider || 'Workers AI (celeste)'} · 0 €/mes`;
+  runRow3.append(r3Label, r3Val);
+
+  runBox.append(runRow1, runRow2, runRow3);
   if (detailEl) runBox.append(detailEl);
 
   const actions = document.createElement('div');
@@ -2446,50 +2432,45 @@ function renderRobotStatusCard() {
   });
   actions.appendChild(refreshBtn);
 
-  if (isD1 && storiesPending > 0) {
+  if (isD1 && pendingConv > 0) {
     const backfillBtn = document.createElement('button');
     backfillBtn.type = 'button';
     backfillBtn.className = 'btn btn-primary btn-sm';
-    backfillBtn.textContent = `Convertir ${storiesPending} a 3D ahora`;
+    backfillBtn.textContent = `Convertir ${pendingConv} pendientes`;
     backfillBtn.addEventListener('click', async () => {
       backfillBtn.disabled = true;
       refreshBtn.disabled = true;
       const failedIds = [];
       let totalConverted = 0;
-      let pendingNow = storiesPending;
+      let pendingNow = pendingConv;
       try {
-        for (let round = 0; round < 15 && pendingNow > 0; round += 1) {
+        for (let round = 0; round < 20 && pendingNow > 0; round += 1) {
           backfillBtn.textContent = `Convirtiendo... (${pendingNow} en cola)`;
-          const qs = new URLSearchParams({ limit: '8' });
+          const qs = new URLSearchParams({ limit: '6' });
           if (failedIds.length > 0) qs.set('exclude', failedIds.join(','));
-          const resp = await fetch(`/api/stories/backfill?${qs.toString()}`, { method: 'POST' });
+          const resp = await fetch(`/api/explainer/backfill?${qs.toString()}`, { method: 'POST' });
           if (!resp.ok) {
             showToast(`No se pudo completar el lote (HTTP ${resp.status})`);
             break;
           }
           const data = await resp.json();
           totalConverted += Number(data.converted || 0);
-          pendingNow = Number(data.stories_pending || 0);
+          pendingNow = Number(data.pending_conversion || 0);
           if (Array.isArray(data.failed_ids)) {
             data.failed_ids.forEach((fid) => {
               if (fid && !failedIds.includes(fid)) failedIds.push(fid);
             });
-          }
-          if (state.robotStatus) {
-            state.robotStatus.stories_ready = Number(data.stories_ready ?? state.robotStatus.stories_ready);
-            state.robotStatus.stories_pending = pendingNow;
-            state.robotStatus.total_articles = Number(data.total_articles ?? state.robotStatus.total_articles);
           }
           if (Number(data.converted || 0) === 0) break;
         }
         await refreshRobotStatus();
         showToast(
           pendingNow === 0
-            ? `¡Listo! 100 % del feed convertido a historias 3D (+${totalConverted})`
-            : `Convertidas +${totalConverted} historias 3D (${pendingNow} en cola)`
+            ? `¡100 % convertido a Vídeo 2D + Flashcards! (+${totalConverted})`
+            : `Convertidas +${totalConverted} piezas (${pendingNow} en cola)`
         );
       } catch {
-        showToast('Error de conexión durante la conversión por lotes');
+        showToast('Error de conexión durante la conversión');
         await refreshRobotStatus();
       }
     });
@@ -2560,6 +2541,8 @@ function renderPlansGrid() {
 }
 
 function renderAccountView() {
+  syncModeAndLevelUI();
+  renderSavedFlashcardsSummary();
   const configured = authService.isConfigured();
   const user = authService.getUser();
 
@@ -2843,14 +2826,52 @@ function bindGlobalControls() {
     });
   });
 
-  // Top Reels header Search & Voice buttons
-  dom.btnFeedSearch?.addEventListener('click', () => {
-    switchView('search', { focusSearch: true });
+  // Top header Mode switch, Settings & Voice buttons
+  dom.btnModeVideo?.addEventListener('click', () => {
+    setConsumptionMode('video', { persist: true });
+  });
+  dom.btnModeText?.addEventListener('click', () => {
+    setConsumptionMode('text', { persist: true });
+  });
+  dom.btnPrefModeVideo?.addEventListener('click', () => {
+    setConsumptionMode('video', { persist: true });
+    showToast('Modo preferido: Vídeo de gráficas');
+  });
+  dom.btnPrefModeText?.addEventListener('click', () => {
+    setConsumptionMode('text', { persist: true });
+    showToast('Modo preferido: Texto con flashcards');
+  });
+
+  dom.levelOptionBtns().forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setExplanationLevel(btn.dataset.levelChoice);
+    });
+  });
+
+  dom.btnFeedSettings?.addEventListener('click', () => {
+    switchView('account');
+  });
+
+  dom.btnReopenOnboarding?.addEventListener('click', () => {
+    openOnboardingModal();
+  });
+
+  dom.btnOpenFullAlgorithm?.addEventListener('click', () => {
+    switchView('algorithm');
+  });
+
+  dom.btnOpenSavedFlashcards?.addEventListener('click', () => {
+    state.reviewTab = 'saved';
+    switchView('review');
   });
 
   dom.btnFeedVoice?.addEventListener('click', () => {
     handleVoiceToggle(true);
   });
+
+  bindReviewTabs();
+  bindOnboardingControls();
+  bindTopicSheetControls();
 
   // Theme switches (Sidebar + Account Appearance)
   dom.btnSidebarTheme?.addEventListener('click', () => {
@@ -2969,6 +2990,14 @@ async function init() {
   authService = createAuthService(publicConfig);
   storage = createStorageAdapter(authService);
 
+  flashcardStore = createFlashcardStore({
+    onChange: () => {
+      updateBadgesAndMeta();
+      if (state.currentView === 'review') renderReviewView();
+      if (state.currentView === 'account') renderSavedFlashcardsSummary();
+    }
+  });
+
   voiceEngine = new VoiceEngine();
   videoPlayer = new CardVideoPlayer(voiceEngine, {
     onStateChange: ({ paused }) => {
@@ -2979,8 +3008,24 @@ async function init() {
     },
     onAudioStateChange: () => {
       updateVoiceUI();
+    },
+    onSceneChange: (sceneIdx) => {
+      const activeItem = state.rankedItems[state.activeCardIndex];
+      if (activeItem?.id) state.cardStepMemory.set(activeItem.id, sceneIdx);
     }
   });
+
+  // Detect brand-new user BEFORE loading defaults (so existing users never see onboarding unprompted!)
+  let hadSavedDataBefore = false;
+  try {
+    hadSavedDataBefore = Boolean(
+      localStorage.getItem('swipe_preferences_v1') || localStorage.getItem('swipe_interactions_v1')
+    );
+  } catch {
+    hadSavedDataBefore = false;
+  }
+  const forceOnboardingParam =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('onboarding') === '1';
 
   mediaLightbox = createMediaLightbox({
     onOpen: () => {
@@ -2998,6 +3043,9 @@ async function init() {
 
   state.preferences = storage.loadLocalPreferences();
   state.interactions = storage.loadLocalInteractions();
+  state.consumptionMode = state.preferences.consumption_mode === 'text' ? 'text' : 'video';
+  state.explanationLevel = state.preferences.explanation_level || 'normal';
+  syncModeAndLevelUI();
 
   bindGlobalControls();
   bindFeedInteractions();
@@ -3011,6 +3059,9 @@ async function init() {
       state.preferences = await storage.loadPreferences();
       state.interactions = await storage.loadInteractions();
       state.profile = await storage.loadProfile();
+      state.consumptionMode = state.preferences.consumption_mode === 'text' ? 'text' : 'video';
+      state.explanationLevel = state.preferences.explanation_level || 'normal';
+      syncModeAndLevelUI();
     }
   }
 
@@ -3019,10 +3070,582 @@ async function init() {
 
   renderAlgorithmView();
   renderSavedView();
+  renderReviewView();
   renderAccountView();
   updateVoiceUI();
 
   refreshRobotStatus();
+
+  if (forceOnboardingParam || (!hadSavedDataBefore && !state.preferences.onboarding_completed)) {
+    openOnboardingModal();
+  }
+}
+
+/* ==========================================================================
+   Swipe v7 — Dual Mode (Vídeo 2D / Texto + Flashcards), Repaso, Onboarding
+   and Topic Weight Bottom Sheet
+   ========================================================================== */
+
+function ensureStudySurfaceOnCard(cardEl, item) {
+  if (!cardEl || !item) return null;
+  const existing = state.studySurfaces.get(cardEl);
+  if (existing) return existing;
+
+  const built = buildStudySurface(item, {
+    globalLevel: state.explanationLevel,
+    flashcardStore,
+    onOpenTopicSheet: (it) => openTopicSheet(it),
+    onSwitchToVideo: (stepIdx) => {
+      setConsumptionMode('video', { persist: true, fromCardEl: cardEl, targetStep: stepIdx });
+    },
+    onFlashcardAction: (action) => {
+      showToast(
+        action === 'review'
+          ? 'Añadida a Repaso para hoy'
+          : 'Marcada como sabida · Retirada de hoy'
+      );
+    },
+    onSaveDeck: (savedNow) => {
+      showToast(savedNow ? 'Flashcards guardadas' : 'Flashcards quitadas de guardadas');
+    }
+  });
+  cardEl.appendChild(built.root);
+  state.studySurfaces.set(cardEl, built);
+  return built;
+}
+
+function updateCardModeRailButton(cardEl, mode) {
+  const modeBtn = cardEl?.querySelector('[data-action="toggle-mode"]');
+  if (!modeBtn) return;
+  const isText = mode === 'text';
+  modeBtn.innerHTML = isText ? ICONS.videoMode : ICONS.cardsMode;
+  modeBtn.setAttribute('aria-label', isText ? 'Ver en vídeo' : 'Leer con flashcards');
+  const label = modeBtn.parentElement?.querySelector('.rail-label');
+  if (label) label.textContent = isText ? 'Vídeo' : 'Texto';
+}
+
+function syncModeAndLevelUI() {
+  const isText = state.consumptionMode === 'text';
+  const isLightStage = state.theme === 'light' && (isText || true);
+
+  if (dom.feedFrame) {
+    dom.feedFrame.classList.toggle('is-light-stage', isLightStage);
+    dom.feedFrame.dataset.consumptionMode = state.consumptionMode;
+  }
+
+  if (dom.btnModeVideo && dom.btnModeText) {
+    dom.btnModeVideo.classList.toggle('is-active', !isText);
+    dom.btnModeVideo.setAttribute('aria-pressed', String(!isText));
+    dom.btnModeText.classList.toggle('is-active', isText);
+    dom.btnModeText.setAttribute('aria-pressed', String(isText));
+  }
+
+  if (dom.btnPrefModeVideo && dom.btnPrefModeText) {
+    dom.btnPrefModeVideo.classList.toggle('is-active', !isText);
+    dom.btnPrefModeVideo.setAttribute('aria-pressed', String(!isText));
+    dom.btnPrefModeText.classList.toggle('is-active', isText);
+    dom.btnPrefModeText.setAttribute('aria-pressed', String(isText));
+  }
+
+  if (dom.btnFeedVoice) {
+    dom.btnFeedVoice.hidden = isText;
+  }
+
+  dom.levelOptionBtns().forEach((btn) => {
+    const active = btn.dataset.levelChoice === state.explanationLevel;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function activateCardForMode(cardEl, item, idx) {
+  if (!cardEl || !item) return;
+  const isText = state.consumptionMode === 'text';
+  cardEl.classList.toggle('is-text-mode', isText);
+  updateCardModeRailButton(cardEl, state.consumptionMode);
+
+  if (isText) {
+    videoPlayer.stop();
+    const surface = ensureStudySurfaceOnCard(cardEl, item);
+    if (surface) {
+      surface.root.hidden = false;
+      const savedStep = state.cardStepMemory.get(item.id);
+      if (typeof savedStep === 'number' && savedStep > 0) {
+        requestAnimationFrame(() => surface.scrollToStep(savedStep));
+      }
+    }
+    return;
+  }
+
+  const surface = state.studySurfaces.get(cardEl);
+  if (surface) surface.root.hidden = true;
+  const startStep = state.cardStepMemory.get(item.id) || 0;
+  const nextItem = state.rankedItems[idx + 1] || null;
+  videoPlayer.playCard(cardEl, item, { startSceneIndex: startStep, nextItem });
+}
+
+async function setConsumptionMode(nextMode, { persist = true, fromCardEl = null, targetStep = null } = {}) {
+  const clean = nextMode === 'text' ? 'text' : 'video';
+  const cards = dom.feedViewport ? dom.feedViewport.querySelectorAll('.swipe-card') : [];
+  const activeCard = fromCardEl || cards[state.activeCardIndex] || null;
+  const activeItem = state.rankedItems[state.activeCardIndex] || null;
+
+  // Preserve exact step/scene position when switching between Video <-> Text!
+  if (activeItem?.id) {
+    if (typeof targetStep === 'number') {
+      state.cardStepMemory.set(activeItem.id, targetStep);
+    } else if (state.consumptionMode === 'video' && clean === 'text') {
+      state.cardStepMemory.set(activeItem.id, videoPlayer.getCurrentSceneIndex());
+    } else if (state.consumptionMode === 'text' && clean === 'video' && activeCard) {
+      const surf = state.studySurfaces.get(activeCard);
+      if (surf) state.cardStepMemory.set(activeItem.id, surf.getVisibleStepIndex());
+    }
+  }
+
+  state.consumptionMode = clean;
+  state.preferences = { ...state.preferences, consumption_mode: clean };
+  syncModeAndLevelUI();
+
+  // Apply to all mounted feed cards
+  cards.forEach((card, idx) => {
+    if (card.dataset.endCard === 'true') return;
+    const item = state.rankedItems[idx];
+    if (!item) return;
+    card.classList.toggle('is-text-mode', clean === 'text');
+    updateCardModeRailButton(card, clean);
+    if (clean === 'text') {
+      const surf = ensureStudySurfaceOnCard(card, item);
+      if (surf) surf.root.hidden = false;
+    } else {
+      const surf = state.studySurfaces.get(card);
+      if (surf) surf.root.hidden = true;
+    }
+  });
+
+  if (state.currentView === 'feed' && activeCard && activeItem) {
+    activateCardForMode(activeCard, activeItem, state.activeCardIndex);
+  } else if (clean === 'text') {
+    videoPlayer.stop();
+  }
+
+  if (persist) {
+    await storage.savePreferences(state.preferences);
+  }
+}
+
+async function setExplanationLevel(level) {
+  const clean = ['simple', 'normal', 'tecnico'].includes(level) ? level : 'normal';
+  state.explanationLevel = clean;
+  state.preferences = { ...state.preferences, explanation_level: clean };
+  syncModeAndLevelUI();
+  await storage.savePreferences(state.preferences);
+  const labels = { simple: 'Simple', normal: 'Normal', tecnico: 'Técnico' };
+  showToast(`Nivel guardado: ${labels[clean]}`);
+}
+
+/* ==========================================================================
+   Review Section ("Repaso" — Spaced Repetition Flashcards + Saved Decks)
+   ========================================================================== */
+
+function bindReviewTabs() {
+  if (!dom.reviewTabsBar) return;
+  dom.reviewTabsBar.querySelectorAll('[data-review-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.reviewTab = btn.dataset.reviewTab === 'saved' ? 'saved' : 'due';
+      renderReviewView();
+    });
+  });
+}
+
+function renderReviewView() {
+  if (!dom.reviewContentArea || !flashcardStore) return;
+  const stats = flashcardStore.getStats();
+  if (dom.reviewCountPill) {
+    dom.reviewCountPill.textContent = `${stats.dueCount} para hoy`;
+  }
+
+  dom.reviewTabsBar?.querySelectorAll('[data-review-tab]').forEach((btn) => {
+    const active = btn.dataset.reviewTab === state.reviewTab;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+
+  dom.reviewContentArea.replaceChildren();
+
+  if (state.reviewTab === 'saved') {
+    const decks = flashcardStore.getSavedDecks();
+    if (!decks.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.innerHTML =
+        '<h2>Todavía no tienes flashcards guardadas</h2><p>Cambia cualquier pieza al modo Texto y pulsa «Guardar flashcards» para tener su mazo siempre a mano.</p>';
+      dom.reviewContentArea.appendChild(empty);
+      return;
+    }
+
+    const list = document.createElement('div');
+    list.className = 'review-cards-list';
+    decks.forEach((deck) => {
+      const card = document.createElement('div');
+      card.className = 'review-deck-card';
+
+      const head = document.createElement('div');
+      head.className = 'review-deck-card__head';
+      const cat = document.createElement('span');
+      cat.className = 'category-pill';
+      cat.textContent = deck.categoryLabel || deck.category;
+      const count = document.createElement('span');
+      count.className = 'review-deck-card__source';
+      count.textContent = `${deck.flashcards.length} tarjetas`;
+      head.append(cat, count);
+
+      const h3 = document.createElement('h3');
+      h3.className = 'saved-item-card__title';
+      h3.textContent = deck.headline;
+
+      const miniList = document.createElement('div');
+      miniList.className = 'study-flashcards-list';
+      deck.flashcards.forEach((fc) => {
+        const flip = document.createElement('button');
+        flip.type = 'button';
+        flip.className = 'flashcard-flip-card';
+        flip.innerHTML = '';
+        const f = document.createElement('div');
+        f.className = 'flashcard-face flashcard-face--front';
+        const fTag = document.createElement('span');
+        fTag.className = 'flashcard-tag';
+        fTag.textContent = fc.tag || 'Clave';
+        const fText = document.createElement('p');
+        fText.className = 'flashcard-text';
+        fText.textContent = fc.front;
+        f.append(fTag, fText);
+
+        const b = document.createElement('div');
+        b.className = 'flashcard-face flashcard-face--back';
+        const bTag = document.createElement('span');
+        bTag.className = 'flashcard-tag flashcard-tag--answer';
+        bTag.textContent = 'Respuesta';
+        const bText = document.createElement('p');
+        bText.className = 'flashcard-text';
+        bText.textContent = fc.back;
+        b.append(bTag, bText);
+
+        flip.append(f, b);
+        flip.addEventListener('click', () => flip.classList.toggle('is-flipped'));
+        miniList.appendChild(flip);
+      });
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn-ghost btn-sm';
+      removeBtn.textContent = 'Quitar de guardadas';
+      removeBtn.addEventListener('click', () => {
+        flashcardStore.toggleSaveDeck({ id: deck.itemId }, []);
+        showToast('Mazo quitado de guardadas');
+      });
+
+      card.append(head, h3, miniList, removeBtn);
+      list.appendChild(card);
+    });
+    dom.reviewContentArea.appendChild(list);
+    return;
+  }
+
+  // Tab 1: Due flashcards for today
+  const due = flashcardStore.getDueCards();
+  if (!due.length) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    const up = stats.upcomingCount;
+    empty.innerHTML = `<h2>¡Al día con tu repaso!</h2><p>${
+      up > 0
+        ? `Tienes ${up} tarjeta${up === 1 ? '' : 's'} programada${up === 1 ? '' : 's'} para los próximos días. Marca cualquier flashcard como «Repasar» en modo Texto para practicarla aquí.`
+        : 'Cuando leas en modo Texto y marques una flashcard como «Repasar», aparecerá aquí con repetición espaciada (hoy, mañana, en 3 días).'
+    }</p>`;
+    const goFeed = document.createElement('button');
+    goFeed.type = 'button';
+    goFeed.className = 'btn btn-primary btn-sm';
+    goFeed.textContent = 'Ir a leer en Texto';
+    goFeed.addEventListener('click', () => {
+      setConsumptionMode('text', { persist: true });
+      switchView('feed');
+    });
+    empty.appendChild(goFeed);
+    dom.reviewContentArea.appendChild(empty);
+    return;
+  }
+
+  const list = document.createElement('div');
+  list.className = 'review-cards-list';
+  due.forEach((entry) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'review-deck-card';
+
+    const head = document.createElement('div');
+    head.className = 'review-deck-card__head';
+    const cat = document.createElement('span');
+    cat.className = 'category-pill';
+    cat.textContent = entry.categoryLabel || entry.category;
+    const tag = document.createElement('span');
+    tag.className = 'review-deck-card__source';
+    tag.textContent = entry.tag || 'Repaso hoy';
+    head.append(cat, tag);
+
+    const flip = document.createElement('button');
+    flip.type = 'button';
+    flip.className = 'flashcard-flip-card';
+
+    const f = document.createElement('div');
+    f.className = 'flashcard-face flashcard-face--front';
+    const fText = document.createElement('p');
+    fText.className = 'flashcard-text';
+    fText.textContent = entry.front;
+    const fHint = document.createElement('span');
+    fHint.className = 'flashcard-hint';
+    fHint.textContent = 'Toca para girar y ver la respuesta';
+    f.append(fText, fHint);
+
+    const b = document.createElement('div');
+    b.className = 'flashcard-face flashcard-face--back';
+    const bTag = document.createElement('span');
+    bTag.className = 'flashcard-tag flashcard-tag--answer';
+    bTag.textContent = 'Respuesta';
+    const bText = document.createElement('p');
+    bText.className = 'flashcard-text';
+    bText.textContent = entry.back;
+    b.append(bTag, bText);
+
+    flip.append(f, b);
+    flip.addEventListener('click', () => flip.classList.toggle('is-flipped'));
+
+    const actions = document.createElement('div');
+    actions.className = 'flashcard-actions';
+
+    const againBtn = document.createElement('button');
+    againBtn.type = 'button';
+    againBtn.className = 'fc-btn fc-btn--review';
+    againBtn.textContent = 'Repasar (hoy)';
+    againBtn.addEventListener('click', () => {
+      flashcardStore.markReview({ id: entry.itemId, headline: entry.headline, category: entry.category, category_label: entry.categoryLabel }, { id: entry.fcId, tag: entry.tag, front: entry.front, back: entry.back });
+      showToast('Se mantiene en Repaso hoy');
+    });
+
+    const knowBtn = document.createElement('button');
+    knowBtn.type = 'button';
+    knowBtn.className = 'fc-btn fc-btn--known';
+    knowBtn.textContent = 'La sé ✓';
+    knowBtn.addEventListener('click', () => {
+      const updated = flashcardStore.markKnown({ id: entry.itemId, headline: entry.headline, category: entry.category, category_label: entry.categoryLabel }, { id: entry.fcId, tag: entry.tag, front: entry.front, back: entry.back });
+      showToast(`¡Genial! Próximo repaso: ${flashcardStore.formatNextIntervalLabel(updated?.intervalDays ?? 1)}`);
+    });
+
+    actions.append(againBtn, knowBtn);
+    wrap.append(head, flip, actions);
+    list.appendChild(wrap);
+  });
+  dom.reviewContentArea.appendChild(list);
+}
+
+function renderSavedFlashcardsSummary() {
+  if (!dom.accountFlashcardsCard || !flashcardStore) return;
+  const stats = flashcardStore.getStats();
+  dom.accountFlashcardsCard.replaceChildren();
+
+  const head = document.createElement('div');
+  head.className = 'panel-card__head';
+  const wrap = document.createElement('div');
+  const title = document.createElement('h2');
+  title.className = 'panel-card__title';
+  title.textContent = 'Tus flashcards y repaso';
+  const desc = document.createElement('p');
+  desc.className = 'panel-card__desc';
+  desc.textContent = `${stats.dueCount} para repasar hoy · ${stats.savedDecksCount} mazos guardados en tu dispositivo (sin cuenta).`;
+  wrap.append(title, desc);
+
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'btn btn-ghost btn-sm';
+  openBtn.textContent = 'Abrir Repaso';
+  openBtn.addEventListener('click', () => {
+    state.reviewTab = stats.dueCount > 0 ? 'due' : 'saved';
+    switchView('review');
+  });
+
+  head.append(wrap, openBtn);
+  dom.accountFlashcardsCard.appendChild(head);
+}
+
+/* ==========================================================================
+   Onboarding Modal (PaperTok-inspired, Brand Swipe)
+   ========================================================================== */
+
+let onboardingSelectedTopics = new Set();
+let onboardingChosenMode = 'video';
+
+function openOnboardingModal() {
+  if (!dom.onboardingModal || !dom.onboardingTopicsGrid) return;
+  videoPlayer.stop();
+
+  onboardingSelectedTopics = new Set();
+  onboardingChosenMode = state.consumptionMode || 'video';
+
+  // Pre-highlight any topics currently weighted >= 85% if reopening from Settings
+  if (state.preferences.onboarding_completed) {
+    CATEGORIES.forEach((cat) => {
+      if ((state.preferences.weights?.[cat.slug] ?? 0) >= 85) {
+        onboardingSelectedTopics.add(cat.slug);
+      }
+    });
+  }
+
+  dom.onboardingTopicsGrid.replaceChildren();
+  CATEGORIES.forEach((cat) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `onboarding-topic-btn cat-${cat.slug}${onboardingSelectedTopics.has(cat.slug) ? ' is-selected' : ''}`;
+    btn.dataset.topicSlug = cat.slug;
+    btn.setAttribute('aria-pressed', String(onboardingSelectedTopics.has(cat.slug)));
+
+    const dot = document.createElement('span');
+    dot.className = 'onboarding-topic-dot';
+    const lbl = document.createElement('span');
+    lbl.textContent = cat.shortLabel || cat.label;
+    btn.append(dot, lbl);
+
+    btn.addEventListener('click', () => {
+      if (onboardingSelectedTopics.has(cat.slug)) {
+        onboardingSelectedTopics.delete(cat.slug);
+      } else {
+        onboardingSelectedTopics.add(cat.slug);
+      }
+      const sel = onboardingSelectedTopics.has(cat.slug);
+      btn.classList.toggle('is-selected', sel);
+      btn.setAttribute('aria-pressed', String(sel));
+    });
+    dom.onboardingTopicsGrid.appendChild(btn);
+  });
+
+  dom.onboardingModal.querySelectorAll('[data-onboarding-mode]').forEach((btn) => {
+    const sel = btn.dataset.onboardingMode === onboardingChosenMode;
+    btn.classList.toggle('is-selected', sel);
+    btn.setAttribute('aria-pressed', String(sel));
+  });
+
+  if (dom.onboardingStep1) dom.onboardingStep1.hidden = false;
+  if (dom.onboardingStep2) dom.onboardingStep2.hidden = true;
+  dom.onboardingModal.hidden = false;
+}
+
+function bindOnboardingControls() {
+  if (!dom.onboardingModal) return;
+
+  dom.onboardingModal.querySelectorAll('[data-onboarding-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      onboardingChosenMode = btn.dataset.onboardingMode === 'text' ? 'text' : 'video';
+      dom.onboardingModal.querySelectorAll('[data-onboarding-mode]').forEach((b) => {
+        const sel = b.dataset.onboardingMode === onboardingChosenMode;
+        b.classList.toggle('is-selected', sel);
+        b.setAttribute('aria-pressed', String(sel));
+      });
+    });
+  });
+
+  dom.btnOnboardingNext?.addEventListener('click', () => {
+    if (dom.onboardingStep1) dom.onboardingStep1.hidden = true;
+    if (dom.onboardingStep2) dom.onboardingStep2.hidden = false;
+  });
+
+  dom.btnOnboardingBack?.addEventListener('click', () => {
+    if (dom.onboardingStep1) dom.onboardingStep1.hidden = false;
+    if (dom.onboardingStep2) dom.onboardingStep2.hidden = true;
+  });
+
+  const finishOnboarding = async ({ skipped = false } = {}) => {
+    const nextWeights = { ...state.preferences.weights };
+    if (!skipped && onboardingSelectedTopics.size > 0) {
+      CATEGORIES.forEach((cat) => {
+        nextWeights[cat.slug] = onboardingSelectedTopics.has(cat.slug) ? 95 : 22;
+      });
+      state.preferences.active_mode = 'personalizado';
+    }
+    state.preferences = {
+      ...state.preferences,
+      weights: nextWeights,
+      consumption_mode: onboardingChosenMode,
+      onboarding_completed: true
+    };
+    state.consumptionMode = onboardingChosenMode;
+    syncModeAndLevelUI();
+    dom.onboardingModal.hidden = true;
+
+    await storage.savePreferences(state.preferences);
+    renderAlgorithmView();
+    renderAccountView();
+    switchView('feed');
+    await reloadFeedFromStart();
+    showToast(
+      onboardingChosenMode === 'text'
+        ? '¡Listo! Feed abierto en Texto con flashcards'
+        : '¡Listo! Feed personalizado en Vídeo de gráficas'
+    );
+  };
+
+  dom.btnOnboardingSkip?.addEventListener('click', () => finishOnboarding({ skipped: true }));
+  dom.btnOnboardingStart?.addEventListener('click', () => finishOnboarding({ skipped: false }));
+}
+
+/* ==========================================================================
+   Topic Weight & Source Bottom Sheet (Tap Topic Pill on Any Piece)
+   ========================================================================== */
+
+function openTopicSheet(item) {
+  if (!dom.topicSheetBackdrop || !item) return;
+  state.activeTopicItem = item;
+  const cat = CATEGORY_MAP[item.category];
+  const weight = Math.round(state.preferences.weights?.[item.category] ?? cat?.defaultWeight ?? 70);
+
+  if (dom.topicSheetTitle) dom.topicSheetTitle.textContent = item.category_label || cat?.label || item.category;
+  if (dom.topicSheetWeightVal) dom.topicSheetWeightVal.textContent = `${weight} %`;
+  if (dom.topicSheetSource) {
+    const url = safeUrl(item.source_url) || '#';
+    dom.topicSheetSource.href = url;
+    dom.topicSheetSource.textContent = `Fuente verificada: ${item.source_name || 'Abrir enlace'} ↗`;
+  }
+  dom.topicSheetBackdrop.hidden = false;
+}
+
+function closeTopicSheet() {
+  if (dom.topicSheetBackdrop) dom.topicSheetBackdrop.hidden = true;
+  state.activeTopicItem = null;
+}
+
+function bindTopicSheetControls() {
+  if (!dom.topicSheetBackdrop) return;
+  dom.btnTopicSheetClose?.addEventListener('click', closeTopicSheet);
+  dom.topicSheetBackdrop.addEventListener('click', (e) => {
+    if (e.target === dom.topicSheetBackdrop) closeTopicSheet();
+  });
+
+  const adjustTopic = async (delta, closeAfter = false) => {
+    const item = state.activeTopicItem;
+    if (!item) return;
+    const res = applyWeightDelta(state.preferences, item.category, delta);
+    state.preferences = res.nextPreferences;
+    if (dom.topicSheetWeightVal) dom.topicSheetWeightVal.textContent = `${res.newWeight} %`;
+    await storage.savePreferences(state.preferences);
+    renderAlgorithmView();
+    updateBadgesAndMeta();
+    showToast(formatWeightAdjustmentToast(res.categoryLabel, delta, res.appliedDelta, res.newWeight));
+    if (closeAfter) {
+      closeTopicSheet();
+      await reloadFeedFromStart({ preserveItemId: item.id });
+    }
+  };
+
+  dom.btnTopicMinus?.addEventListener('click', () => adjustTopic(-10, false));
+  dom.btnTopicPlus?.addEventListener('click', () => adjustTopic(10, false));
+  dom.btnTopicMore?.addEventListener('click', () => adjustTopic(15, true));
+  dom.btnTopicLess?.addEventListener('click', () => adjustTopic(-20, true));
 }
 
 init();

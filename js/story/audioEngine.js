@@ -9,8 +9,8 @@
    ========================================================================== */
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
-export const AUDIO_CACHE_VERSION = 'v3';
-const SPEECH_PLAYBACK_RATE = 1.07;
+export const AUDIO_CACHE_VERSION = 'v4';
+const SPEECH_PLAYBACK_RATE = 1.05;
 
 export class StoryAudioEngine {
   constructor({ onStateChange } = {}) {

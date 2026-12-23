@@ -91,6 +91,17 @@
             <span class="nav-item__label">Buscar</span>
           </button>
 
+          <button type="button" class="nav-item" data-nav="review">
+            <span class="nav-item__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="5" width="14" height="14" rx="2.5" />
+                <path d="M17 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2" />
+              </svg>
+            </span>
+            <span class="nav-item__label">Repaso</span>
+            <span class="nav-badge" data-review-badge hidden>0</span>
+          </button>
+
           <button type="button" class="nav-item" data-nav="saved">
             <span class="nav-item__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -101,28 +112,14 @@
             <span class="nav-badge" data-saved-badge hidden>0</span>
           </button>
 
-          <button type="button" class="nav-item" data-nav="algorithm">
-            <span class="nav-item__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="4" y1="6" x2="20" y2="6" />
-                <circle cx="9" cy="6" r="2.2" fill="var(--bg-surface)" />
-                <line x1="4" y1="12" x2="20" y2="12" />
-                <circle cx="15" cy="12" r="2.2" fill="var(--bg-surface)" />
-                <line x1="4" y1="18" x2="20" y2="18" />
-                <circle cx="11" cy="18" r="2.2" fill="var(--bg-surface)" />
-              </svg>
-            </span>
-            <span class="nav-item__label">Mi algoritmo</span>
-          </button>
-
           <button type="button" class="nav-item" data-nav="account">
             <span class="nav-item__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4.5 20c1.5-3.4 4.3-4.8 7.5-4.8s6 1.4 7.5 4.8" />
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
             </span>
-            <span class="nav-item__label">Cuenta</span>
+            <span class="nav-item__label">Ajustes</span>
           </button>
         </nav>
 
@@ -156,17 +153,45 @@
         >
           <div class="feed-stage">
             <div class="feed-frame">
-              <!-- Clean Overlaid Top Header (Logo + Swipe | Search + Voice) -->
+              <!-- Clean Overlaid Top Header (Logo + Swipe | Mode Switch Vídeo/Texto | Voice + Settings) -->
               <header class="feed-top-bar" aria-label="Cabecera de Swipe">
                 <div class="feed-top-bar__brand">
                   <img
                     src="assets/icons/swipe-icon.svg"
                     alt="Swipe"
-                    width="26"
-                    height="26"
+                    width="24"
+                    height="24"
                     class="feed-top-bar__logo"
                   />
                   <span class="feed-top-bar__name">Swipe</span>
+                </div>
+
+                <div class="mode-pill-switch" role="group" aria-label="Modo de consumo">
+                  <button
+                    type="button"
+                    class="mode-pill-switch__btn is-active"
+                    id="btn-mode-video"
+                    data-mode-choice="video"
+                    aria-pressed="true"
+                  >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="6 4 20 12 6 20 6 4" />
+                    </svg>
+                    <span>Vídeo</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="mode-pill-switch__btn"
+                    id="btn-mode-text"
+                    data-mode-choice="text"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="14" height="14" rx="2" />
+                      <path d="M17 9h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-2" />
+                    </svg>
+                    <span>Texto</span>
+                  </button>
                 </div>
 
                 <div class="feed-top-bar__actions">
@@ -175,7 +200,8 @@
                     class="feed-top-btn feed-top-btn--voice"
                     id="btn-feed-voice"
                     aria-pressed="false"
-                    aria-label="Activar voz en off en español (M)"
+                    aria-label="Activar o silenciar voz natural (M)"
+                    title="Voz natural (M)"
                   >
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
@@ -188,13 +214,13 @@
                   <button
                     type="button"
                     class="feed-top-btn feed-top-btn--icon"
-                    id="btn-feed-search"
-                    aria-label="Buscar noticias y temas"
-                    title="Buscar"
+                    id="btn-feed-settings"
+                    aria-label="Ajustes y mi algoritmo"
+                    title="Ajustes"
                   >
-                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="11" cy="11" r="7" />
-                      <line x1="20.5" y1="20.5" x2="16.2" y2="16.2" />
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                     </svg>
                   </button>
                 </div>
@@ -319,6 +345,41 @@
               <p class="search-status-text" id="search-status-text" aria-live="polite"></p>
 
               <div class="search-results-grid" id="search-results-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2.5: REPASO (Spaced Repetition Flashcards — Local, No Account) -->
+        <section
+          class="view-section view-panel"
+          id="view-review"
+          data-view="review"
+          aria-label="Repaso de flashcards"
+          hidden
+        >
+          <div class="panel-scroll">
+            <div class="panel-container">
+              <header class="panel-header">
+                <div class="panel-header__titles">
+                  <span class="panel-eyebrow">Repetición espaciada local</span>
+                  <h1 class="panel-title">Repaso</h1>
+                  <p class="panel-subtitle">
+                    Tarjetas marcadas para repasar hoy, mañana y en 3 días. Guardadas en tu dispositivo sin cuenta.
+                  </p>
+                </div>
+                <span class="status-pill" id="review-count-pill">0 pendientes</span>
+              </header>
+
+              <div class="filter-chips-bar" id="review-tabs-bar" role="tablist" aria-label="Secciones de repaso">
+                <button type="button" class="filter-chip is-active" data-review-tab="due" role="tab" aria-selected="true">
+                  Para repasar hoy
+                </button>
+                <button type="button" class="filter-chip" data-review-tab="saved" role="tab" aria-selected="false">
+                  Flashcards guardadas
+                </button>
+              </div>
+
+              <div id="review-content-area"></div>
             </div>
           </div>
         </section>
@@ -465,12 +526,12 @@
           </div>
         </section>
 
-        <!-- VIEW 5: CUENTA (Appearance + Auth + Robot Status + Plans + iPhone PWA) -->
+        <!-- VIEW 5: AJUSTES (Modo, Nivel, Mi algoritmo, Guardadas, Apariencia, Robot, Cuenta) -->
         <section
           class="view-section view-panel"
           id="view-account"
           data-view="account"
-          aria-label="Cuenta"
+          aria-label="Ajustes y cuenta"
           hidden
         >
           <div class="panel-scroll">
@@ -478,13 +539,76 @@
               <header class="panel-header">
                 <div class="panel-header__titles">
                   <span class="panel-eyebrow">Tu espacio en Swipe</span>
-                  <h1 class="panel-title">Cuenta</h1>
+                  <h1 class="panel-title">Ajustes</h1>
                   <p class="panel-subtitle">
-                    Personaliza la apariencia, revisa el estado del robot y sincroniza cuando quieras.
+                    Elige cómo consumes Swipe, ajusta tu algoritmo y revisa tus flashcards guardadas.
                   </p>
                 </div>
                 <span class="status-pill" id="account-mode-badge">Modo personal local</span>
               </header>
+
+              <!-- Consumption Mode & Explanation Level Card -->
+              <section class="panel-card" id="settings-mode-card" aria-labelledby="heading-consumption-mode">
+                <div class="panel-card__head">
+                  <div>
+                    <h2 class="panel-card__title" id="heading-consumption-mode">¿Cómo quieres consumir Swipe?</h2>
+                    <p class="panel-card__desc">
+                      El feed abrirá siempre en tu modo preferido y puedes alternar dentro de cualquier pieza.
+                    </p>
+                  </div>
+                </div>
+                <div class="theme-segmented" role="group" aria-label="Modo de consumo preferido">
+                  <button
+                    type="button"
+                    class="theme-option-btn is-active"
+                    id="btn-pref-mode-video"
+                    data-pref-mode="video"
+                    aria-pressed="true"
+                  >
+                    <span>Vídeo (Gráficas + voz)</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="theme-option-btn"
+                    id="btn-pref-mode-text"
+                    data-pref-mode="text"
+                    aria-pressed="false"
+                  >
+                    <span>Texto con flashcards</span>
+                  </button>
+                </div>
+
+                <div class="settings-subblock">
+                  <div class="panel-card__head">
+                    <div>
+                      <h3 class="panel-card__title panel-card__title--sm">Nivel de explicación</h3>
+                      <p class="panel-card__desc">
+                        Se aplica a textos, resúmenes y guiones nuevos generados por el robot.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="level-segmented" role="group" aria-label="Nivel de explicación">
+                    <button type="button" class="level-option-btn" data-level-choice="simple" aria-pressed="false">Simple</button>
+                    <button type="button" class="level-option-btn is-active" data-level-choice="normal" aria-pressed="true">Normal</button>
+                    <button type="button" class="level-option-btn" data-level-choice="tecnico" aria-pressed="false">Técnico</button>
+                  </div>
+                </div>
+
+                <div class="settings-algo-shortcuts">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-reopen-onboarding">
+                    Elegir mis campos
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-open-full-algorithm">
+                    Ajustar los 16 pesos (Mi algoritmo)
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-open-saved-flashcards">
+                    Ver flashcards guardadas
+                  </button>
+                </div>
+              </section>
+
+              <!-- Saved Flashcards Quick Summary in Settings -->
+              <section class="panel-card" id="account-flashcards-card" aria-label="Flashcards guardadas"></section>
 
               <!-- Appearance Card: Light Mode (Default) vs Optional Dark Mode -->
               <section class="panel-card" id="account-theme-card" aria-labelledby="heading-appearance">
@@ -621,6 +745,17 @@
           <span class="mobile-nav__label">Buscar</span>
         </button>
 
+        <button type="button" class="mobile-nav__item" data-nav="review">
+          <span class="mobile-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="14" height="14" rx="2.5" />
+              <path d="M17 8h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-2" />
+            </svg>
+            <span class="mobile-nav__badge" data-review-badge hidden>0</span>
+          </span>
+          <span class="mobile-nav__label">Repaso</span>
+        </button>
+
         <button type="button" class="mobile-nav__item" data-nav="saved">
           <span class="mobile-nav__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -631,30 +766,88 @@
           <span class="mobile-nav__label">Guardados</span>
         </button>
 
-        <button type="button" class="mobile-nav__item" data-nav="algorithm">
-          <span class="mobile-nav__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" y1="6" x2="20" y2="6" />
-              <circle cx="9" cy="6" r="2.2" fill="var(--bg-surface)" />
-              <line x1="4" y1="12" x2="20" y2="12" />
-              <circle cx="15" cy="12" r="2.2" fill="var(--bg-surface)" />
-              <line x1="4" y1="18" x2="20" y2="18" />
-              <circle cx="11" cy="18" r="2.2" fill="var(--bg-surface)" />
-            </svg>
-          </span>
-          <span class="mobile-nav__label">Algoritmo</span>
-        </button>
-
         <button type="button" class="mobile-nav__item" data-nav="account">
           <span class="mobile-nav__icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4.5 20c1.5-3.4 4.3-4.8 7.5-4.8s6 1.4 7.5 4.8" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
             </svg>
           </span>
-          <span class="mobile-nav__label">Cuenta</span>
+          <span class="mobile-nav__label">Ajustes</span>
         </button>
       </nav>
+    </div>
+
+    <!-- Onboarding Modal (PaperTok-inspired, Brand Swipe — New Users or "Elegir mis campos") -->
+    <div class="onboarding-overlay" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" hidden>
+      <div class="onboarding-card">
+        <div class="onboarding-brand">
+          <img src="assets/icons/swipe-icon.svg" alt="Swipe" width="44" height="44" class="onboarding-logo" />
+          <span class="onboarding-eyebrow">Tú creas tu algoritmo</span>
+        </div>
+
+        <div id="onboarding-step-1">
+          <h2 class="onboarding-title" id="onboarding-title">¿Qué campos te interesan más?</h2>
+          <p class="onboarding-desc">Elige al menos 1 tema (o salta para ver todos equilibrados). Sin cuenta ni datos personales.</p>
+          <div class="onboarding-topics-grid" id="onboarding-topics-grid"></div>
+          <div class="onboarding-footer">
+            <button type="button" class="btn btn-ghost" id="btn-onboarding-skip">Saltar</button>
+            <button type="button" class="btn btn-primary" id="btn-onboarding-next">Siguiente</button>
+          </div>
+        </div>
+
+        <div id="onboarding-step-2" hidden>
+          <h2 class="onboarding-title">¿Cómo quieres consumir Swipe?</h2>
+          <p class="onboarding-desc">Puedes cambiar entre Vídeo y Texto en cualquier pieza con un solo toque.</p>
+          <div class="onboarding-mode-grid">
+            <button type="button" class="onboarding-mode-card is-selected" data-onboarding-mode="video" aria-pressed="true">
+              <strong class="onboarding-mode-card__title">Vídeo de gráficas</strong>
+              <span class="onboarding-mode-card__desc">Diagramas animados paso a paso, voz natural y subtítulos palabra a palabra.</span>
+            </button>
+            <button type="button" class="onboarding-mode-card" data-onboarding-mode="text" aria-pressed="false">
+              <strong class="onboarding-mode-card__title">Texto con flashcards</strong>
+              <span class="onboarding-mode-card__desc">Resumen rápido, esquemas tocables y tarjetas de repaso para leer en silencio.</span>
+            </button>
+          </div>
+          <div class="onboarding-footer">
+            <button type="button" class="btn btn-ghost" id="btn-onboarding-back">Atrás</button>
+            <button type="button" class="btn btn-primary" id="btn-onboarding-start">Empezar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Topic Weight & Source Bottom Sheet (Opened by tapping any topic pill) -->
+    <div class="topic-sheet-backdrop" id="topic-sheet-backdrop" hidden>
+      <div class="topic-sheet" role="dialog" aria-modal="true" aria-labelledby="topic-sheet-title">
+        <div class="topic-sheet__handle" aria-hidden="true"></div>
+        <div class="topic-sheet__head">
+          <div>
+            <span class="panel-eyebrow">Ajustar tema en tu algoritmo</span>
+            <h3 class="topic-sheet__title" id="topic-sheet-title">Tema</h3>
+          </div>
+          <button type="button" class="topic-sheet__close" id="btn-topic-sheet-close" aria-label="Cerrar">×</button>
+        </div>
+
+        <div class="topic-sheet__weight-row">
+          <span>Peso actual</span>
+          <strong id="topic-sheet-weight-val">75 %</strong>
+        </div>
+
+        <div class="topic-sheet__steppers">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-topic-minus">−10 %</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-topic-plus">+10 %</button>
+        </div>
+
+        <div class="topic-sheet__quick">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-topic-more">Más como esto</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="btn-topic-less">Menos como esto</button>
+        </div>
+
+        <a class="topic-sheet__source" id="topic-sheet-source" href="#" target="_blank" rel="noopener noreferrer">
+          Abrir fuente verificada ↗
+        </a>
+      </div>
     </div>
 
     <!-- Toast Notifications -->

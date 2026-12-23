@@ -75,8 +75,19 @@ const VALID_STORY_SFX = new Set(["", "pop", "whoosh", "ding", "boing"]);
 const WORKERS_AI_TEXT_MODELS = [
   "@cf/meta/llama-3.1-8b-instruct-fast",
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-  "@cf/meta/llama-3.2-3b-instruct",
 ];
+const VALID_DIAGRAM_2D_TYPES = new Set([
+  "flujo",
+  "barras",
+  "lineas",
+  "comparativa",
+  "linea-tiempo",
+  "mapa",
+  "red",
+  "zoom",
+  "cierre",
+]);
+const EXPLAINER_BACKFILL_PER_CRON = 8;
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const GEMINI_FALLBACK_MODELS = [
   "gemini-3.8-flash",
@@ -162,6 +173,8 @@ const D1_INIT_STATEMENTS = [
     compare_data TEXT,
     reveal_data TEXT,
     story_data TEXT,
+    explainer_data TEXT,
+    study_data TEXT,
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles (published_at DESC, created_at DESC)`,
@@ -478,6 +491,8 @@ function normalizeArticleRecord(raw) {
   const compare = safeJsonParse(raw.compare_data ?? raw.compare, null);
   const reveal = safeJsonParse(raw.reveal_data ?? raw.reveal, null);
   const story = safeJsonParse(raw.story_data ?? raw.story, null);
+  const explainer = safeJsonParse(raw.explainer_data ?? raw.explainer, null);
+  const study = safeJsonParse(raw.study_data ?? raw.study, null);
 
   let interactionType = String(raw.interaction_type || raw.image?.interaction_type || "parallax").toLowerCase();
   if (!["hotspots", "compare", "parallax"].includes(interactionType)) interactionType = "parallax";
@@ -522,6 +537,8 @@ function normalizeArticleRecord(raw) {
     compare: interactionType === "compare" ? compare : null,
     reveal: reveal && typeof reveal === "object" ? reveal : null,
     story: story && typeof story === "object" ? story : null,
+    explainer: explainer && typeof explainer === "object" ? explainer : null,
+    study: study && typeof study === "object" ? study : null,
     image: {
       url: imageUrl,
       thumb_url: imageUrl,
@@ -624,8 +641,8 @@ async function insertArticleIntoD1(db, item) {
         headline, summary_beats, takeaway, voice_script,
         source_name, source_url, published_at, tags,
         image_url, image_prompt, image_alt, image_status,
-        interaction_type, hotspots, compare_data, reveal_data, story_data, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       item.id,
@@ -651,6 +668,8 @@ async function insertArticleIntoD1(db, item) {
       item.compare ? JSON.stringify(item.compare) : null,
       item.reveal ? JSON.stringify(item.reveal) : null,
       item.story ? JSON.stringify(item.story) : null,
+      item.explainer ? JSON.stringify(item.explainer) : null,
+      item.study ? JSON.stringify(item.study) : null,
       item.created_at || new Date().toISOString()
     )
     .run();
@@ -661,10 +680,16 @@ async function ensureDbInitialized(env, origin) {
   if (!dbBootstrapped) {
     const batchStmts = D1_INIT_STATEMENTS.map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
-    try {
-      await env.DB.prepare("ALTER TABLE articles ADD COLUMN story_data TEXT").run();
-    } catch {
-      // La columna story_data ya existe en bases de datos migradas
+    for (const alterSql of [
+      "ALTER TABLE articles ADD COLUMN story_data TEXT",
+      "ALTER TABLE articles ADD COLUMN explainer_data TEXT",
+      "ALTER TABLE articles ADD COLUMN study_data TEXT",
+    ]) {
+      try {
+        await env.DB.prepare(alterSql).run();
+      } catch {
+        // Columna ya existente en base de datos migrada
+      }
     }
 
     const countRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles").first();
@@ -1052,16 +1077,24 @@ async function handleGetImage(request, env, ctx, rawId) {
 async function handleGetStatus(request, env) {
   const url = new URL(request.url);
   const now = new Date();
+  const voiceInfo = resolveVoiceProviderInfo(env);
   const baseStatus = {
     db_connected: Boolean(env.DB),
     ai_connected: Boolean(env.AI),
     gemini_tts_enabled: Boolean(env.GEMINI_API_KEY),
+    voice_provider: voiceInfo.label,
+    voice_provider_env: voiceInfo.configured,
+    monthly_cost_eur: voiceInfo.monthlyCostEur,
     tts_voices: { ...SPEAKER_VOICES },
     storage_mode: env.DB ? "d1" : "assets",
     total_articles: 0,
     latest_article_date: "",
     ready_images: 0,
     pending_images: 0,
+    video_diagrams_ready: 0,
+    text_flashcards_ready: 0,
+    both_modes_ready: 0,
+    pending_conversion: 0,
     stories_ready: 0,
     stories_pending: 0,
     spain_now: formatSpainTime(now),
@@ -1078,8 +1111,10 @@ async function handleGetStatus(request, env) {
            MAX(published_at) AS latest_article_date,
            SUM(CASE WHEN image_status = 'ready' THEN 1 ELSE 0 END) AS ready_images,
            SUM(CASE WHEN image_status != 'ready' THEN 1 ELSE 0 END) AS pending_images,
-           SUM(CASE WHEN story_data IS NOT NULL AND length(story_data) > 20 THEN 1 ELSE 0 END) AS stories_ready,
-           SUM(CASE WHEN story_data IS NULL OR length(story_data) <= 20 THEN 1 ELSE 0 END) AS stories_pending
+           SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 THEN 1 ELSE 0 END) AS video_diagrams_ready,
+           SUM(CASE WHEN study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS text_flashcards_ready,
+           SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 AND study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS both_modes_ready,
+           SUM(CASE WHEN story_data IS NOT NULL AND length(story_data) > 20 THEN 1 ELSE 0 END) AS stories_ready
          FROM articles`
       ).first(),
       env.DB.prepare(
@@ -1093,8 +1128,12 @@ async function handleGetStatus(request, env) {
     baseStatus.latest_article_date = String(totals?.latest_article_date || "");
     baseStatus.ready_images = Number(totals?.ready_images || 0);
     baseStatus.pending_images = Number(totals?.pending_images || 0);
+    baseStatus.video_diagrams_ready = Number(totals?.video_diagrams_ready || 0);
+    baseStatus.text_flashcards_ready = Number(totals?.text_flashcards_ready || 0);
+    baseStatus.both_modes_ready = Number(totals?.both_modes_ready || 0);
+    baseStatus.pending_conversion = Math.max(0, baseStatus.total_articles - baseStatus.both_modes_ready);
     baseStatus.stories_ready = Number(totals?.stories_ready || 0);
-    baseStatus.stories_pending = Number(totals?.stories_pending || 0);
+    baseStatus.stories_pending = Math.max(0, baseStatus.total_articles - baseStatus.stories_ready);
     baseStatus.recent_runs = runs.results || [];
   } else {
     const archive = await loadArchiveFromAssets(env, url.origin);
@@ -1103,6 +1142,10 @@ async function handleGetStatus(request, env) {
     baseStatus.latest_article_date = archive.latestDate;
     baseStatus.ready_images = archive.items.filter((i) => i.image_status === "ready").length;
     baseStatus.pending_images = archive.items.length - baseStatus.ready_images;
+    baseStatus.video_diagrams_ready = archive.items.filter((i) => i.explainer && i.explainer.version === 3).length;
+    baseStatus.text_flashcards_ready = archive.items.filter((i) => i.study && i.study.version === 1).length;
+    baseStatus.both_modes_ready = archive.items.filter((i) => i.explainer && i.study).length;
+    baseStatus.pending_conversion = archive.items.length - baseStatus.both_modes_ready;
     baseStatus.stories_ready = archive.items.filter((i) => i.story && i.story.version === 2).length;
     baseStatus.stories_pending = archive.items.length - baseStatus.stories_ready;
     baseStatus.recent_runs = statusFile ? [statusFile] : [];
@@ -1951,6 +1994,447 @@ async function synthesizeShotAudio(env, shot, speakerKey) {
   return synthesizeWithWorkersAiTts(env, dialogue, speakerKey);
 }
 
+async function synthesizeWithElevenLabs(apiKey, voiceId, dialogue) {
+  if (!apiKey || !dialogue) return null;
+  const targetVoice = voiceId || "EXAVITQu4vr4xnSDxMaL";
+  try {
+    const res = await fetch(
+      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(targetVoice)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "xi-api-key": apiKey,
+          Accept: "audio/mpeg",
+        },
+        body: JSON.stringify({
+          text: dialogue,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: { stability: 0.45, similarity_boost: 0.78, style: 0.35 },
+        }),
+      }
+    );
+    if (!res.ok) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (!bytes || bytes.length < 128) return null;
+    return { bytes, contentType: "audio/mpeg", sourceTag: "elevenlabs" };
+  } catch {
+    return null;
+  }
+}
+
+function resolveVoiceProviderInfo(env) {
+  const configured = String(env?.VOICE_PROVIDER || "auto").trim().toLowerCase();
+  if (configured === "elevenlabs" && env?.ELEVENLABS_API_KEY) {
+    return {
+      configured: "elevenlabs",
+      active: "elevenlabs",
+      label: "ElevenLabs (eleven_multilingual_v2)",
+      monthlyCostEur: 5,
+    };
+  }
+  if ((configured === "gemini" || configured === "auto") && env?.GEMINI_API_KEY) {
+    return {
+      configured,
+      active: "gemini",
+      label: "Gemini 3.8 Flash-Lite TTS (capa gratuita)",
+      monthlyCostEur: 0,
+    };
+  }
+  return {
+    configured: configured || "auto",
+    active: "workers-ai",
+    label: "Cloudflare Workers AI (Deepgram Aura-2 ES · celeste)",
+    monthlyCostEur: 0,
+  };
+}
+
+async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKey = "cora") {
+  const text = String(dialogue || "").trim();
+  if (!text) return null;
+  const provider = resolveVoiceProviderInfo(env).active;
+
+  if (provider === "elevenlabs" && env.ELEVENLABS_API_KEY) {
+    const elAudio = await synthesizeWithElevenLabs(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID, text);
+    if (elAudio) return elAudio;
+  }
+
+  if ((provider === "gemini" || env.GEMINI_API_KEY) && provider !== "workers-ai") {
+    const gAudio = await synthesizeWithGeminiTts(env.GEMINI_API_KEY, text, speakerKey, voiceStyle);
+    if (gAudio) return gAudio;
+  }
+
+  return synthesizeWithWorkersAiTts(env, text, speakerKey);
+}
+
+// ---------------------------------------------------------------------------
+// Generación automática Dual-Mode: Vídeo de Gráficas 2D + Texto con Flashcards
+// (1 sola llamada Llama/Gemini por pieza -> ~50 Neurons -> caben todas hoy gratis)
+// ---------------------------------------------------------------------------
+
+function buildDualModePrompt(article, level = "normal") {
+  const levelGuide =
+    level === "simple"
+      ? "Nivel SIMPLE: lenguaje muy cercano, frases muy cortas, cero tecnicismos sin explicar."
+      : level === "tecnico"
+        ? "Nivel TÉCNICO: precisión conceptual manteniendo claridad y ritmo ágil."
+        : "Nivel NORMAL: explica como un colega listo que hace fácil lo complejo con analogías cotidianas.";
+
+  return (
+    "Eres director editorial de Swipe (vídeos cortos de gráficas animadas 2D + tarjetas de estudio en español).\n" +
+    `${levelGuide}\n` +
+    "REGLAS ESTRICTAS:\n" +
+    "1. Usa SOLO hechos verificados de la noticia. JAMÁS inventes cifras, porcentajes ni fechas.\n" +
+    "2. Si la fuente NO da números concretos, pon is_qualitative=true, num=null y badge='Esquema'. Si da cifras reales, usa esos números exactos en num y badge='Datos reales'.\n" +
+    "3. Modo Vídeo (explainer_scenes): exactamente 5 escenas cortas (2.8 a 4.0 s cada una):\n" +
+    "   - sc1 (role='hook'): gancho de curiosidad en 3 segundos (pregunta, choque o problema — NUNCA leas el titular literal).\n" +
+    "   - sc2, sc3, sc4 (role='build'|'compare'|'zoom'): construyen el diagrama paso a paso con tipos variados entre: flujo, barras, lineas, comparativa, linea-tiempo, mapa, red, zoom.\n" +
+    "   - sc5 (role='closing', diagram_type='cierre'): cierre directo con la idea clave para recordar.\n" +
+    "   - Cada voice_text debe sonar natural al hablarse en voz alta (8-18 palabras, pausas claras, cero tono de telediario).\n" +
+    "4. Modo Texto + Flashcards (study):\n" +
+    "   - summary_sentences: 4 a 5 frases cortas claras.\n" +
+    "   - simple_summary: 3 frases aún más fáciles de entender (como si se lo explicaras a un amigo).\n" +
+    "   - flashcards: 4 tarjetas de estudio Q&A (tags: 'Qué pasó', 'Por qué importa', 'Dato clave', 'Concepto').\n\n" +
+    `NOTICIA VERIFICADA:\n` +
+    `- Categoría: ${article.category_label}\n` +
+    `- Titular: ${article.headline}\n` +
+    `- Puntos reales: ${(article.summary_beats || []).join(" | ")}\n` +
+    `- Quédate con esto: ${article.takeaway}\n` +
+    `- Fuente: ${article.source_name}\n\n` +
+    "Devuelve EXCLUSIVAMENTE un JSON válido con esta estructura exacta:\n" +
+    '{"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.0,"diagram_type":"flujo","is_qualitative":true,"badge":"Esquema","title":"Título corto","voice_text":"Frase natural hablada","trigger_word":"palabra","focus_id":"e1","callout":"Llamada breve opcional","elements":[{"id":"e1","label":"Caja 1","value":"","num":null,"detail":"Explicación al tocar","group":"left","date":""}],"links":[{"from":"e1","to":"e2","label":""}]}],' +
+    '"summary_sentences":["frase 1","frase 2","frase 3","frase 4"],' +
+    '"simple_summary":["fácil 1","fácil 2","fácil 3"],' +
+    '"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"Pregunta clara","back":"Respuesta clara"}]}'
+  );
+}
+
+function validateDualModeWorker(parsed, article, level = "normal") {
+  if (!parsed || typeof parsed !== "object") return null;
+  const rawScenes = Array.isArray(parsed.explainer_scenes)
+    ? parsed.explainer_scenes
+    : Array.isArray(parsed.scenes)
+      ? parsed.scenes
+      : [];
+  if (rawScenes.length < 3) return null;
+
+  const scenes = [];
+  let sumDur = 0;
+
+  for (let i = 0; i < rawScenes.length && scenes.length < 7; i += 1) {
+    const sc = rawScenes[i];
+    if (!sc || typeof sc !== "object") continue;
+
+    const voiceRaw = String(sc.voice_text || sc.subtitle || sc.dialogue || "").replace(/\s+/g, " ").trim();
+    const words = voiceRaw.split(/\s+/).filter(Boolean);
+    if (words.length < 3) continue;
+    const voiceText = (words.length > 24 ? words.slice(0, 24) : words).join(" ");
+
+    const rawType = String(sc.diagram_type || sc.type || (i === rawScenes.length - 1 ? "cierre" : "flujo"))
+      .trim()
+      .toLowerCase();
+    const diagramType = VALID_DIAGRAM_2D_TYPES.has(rawType) ? rawType : "flujo";
+
+    const roleRaw = String(sc.role || (i === 0 ? "hook" : i === rawScenes.length - 1 ? "closing" : "build"))
+      .trim()
+      .toLowerCase();
+    const role = ["hook", "build", "compare", "zoom", "closing"].includes(roleRaw) ? roleRaw : "build";
+
+    const rawEls = Array.isArray(sc.elements) ? sc.elements : [];
+    const elements = [];
+    const seenElIds = new Set();
+    for (let j = 0; j < rawEls.length && elements.length < 5; j += 1) {
+      const e = rawEls[j];
+      if (!e || typeof e !== "object") continue;
+      const label = String(e.label || e.title || "").replace(/\s+/g, " ").trim().slice(0, 46);
+      if (!label) continue;
+      const eid = String(e.id || `e${elements.length + 1}`).trim().slice(0, 20);
+      if (seenElIds.has(eid)) continue;
+      seenElIds.add(eid);
+      const numRaw = e.num !== undefined && e.num !== null && e.num !== "" ? Number(e.num) : null;
+      const num = numRaw !== null && Number.isFinite(numRaw) ? numRaw : null;
+      elements.push({
+        id: eid,
+        label,
+        value: String(e.value ?? (num !== null ? String(num) : "")).trim().slice(0, 26),
+        num,
+        detail: String(e.detail || label).replace(/\s+/g, " ").trim().slice(0, 160),
+        group: String(e.group || (j % 2 === 0 ? "left" : "right")).trim().toLowerCase().slice(0, 12),
+        date: String(e.date || "").trim().slice(0, 16),
+        x: Number.isFinite(Number(e.x)) ? Math.max(12, Math.min(88, Number(e.x))) : 24 + (elements.length % 3) * 26,
+        y: Number.isFinite(Number(e.y)) ? Math.max(18, Math.min(82, Number(e.y))) : 36 + Math.floor(elements.length / 3) * 30,
+        highlight: Boolean(e.highlight),
+      });
+    }
+
+    if (elements.length === 0) {
+      elements.push({
+        id: "e1",
+        label: String(sc.title || article.headline).slice(0, 42),
+        value: diagramType === "cierre" ? "IDEA CLAVE" : "",
+        num: null,
+        detail: voiceText.slice(0, 150),
+        group: "left",
+        date: "",
+        x: 50,
+        y: 50,
+        highlight: true,
+      });
+      seenElIds.add("e1");
+    }
+
+    const links = Array.isArray(sc.links)
+      ? sc.links
+          .map((l) => {
+            if (!l || typeof l !== "object") return null;
+            const from = String(l.from || l.from_id || "").trim();
+            const to = String(l.to || l.to_id || "").trim();
+            if (!from || !to || from === to || !seenElIds.has(from) || !seenElIds.has(to)) return null;
+            return { from, to, label: String(l.label || "").trim().slice(0, 24) };
+          })
+          .filter(Boolean)
+          .slice(0, 6)
+      : [];
+
+    const hasNumeric = elements.some((e) => e.num !== null);
+    const isQualitative =
+      !hasNumeric || Boolean(sc.is_qualitative && !(diagramType === "barras" || diagramType === "lineas"));
+    const badge = isQualitative ? "Esquema" : "Datos reales";
+
+    const durRaw = Number(sc.duration);
+    const estDur = Math.max(2.4, Math.min(4.4, Math.round((words.length * 0.27 + 0.65) * 10) / 10));
+    const duration = Number.isFinite(durRaw) ? Math.max(2.2, Math.min(4.8, Math.round(durRaw * 10) / 10)) : estDur;
+    sumDur += duration;
+
+    const focusRaw = String(sc.focus_id || "").trim();
+    const focusId = seenElIds.has(focusRaw) ? focusRaw : elements[0].id;
+    const triggerWord =
+      String(sc.trigger_word || "").trim().slice(0, 32) ||
+      (words.find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 4) || words[0]).replace(
+        /[^a-záéíóúüñ0-9]/gi,
+        ""
+      );
+
+    scenes.push({
+      id: `sc${scenes.length + 1}`,
+      role,
+      duration,
+      diagram_type: diagramType,
+      is_qualitative: isQualitative,
+      badge,
+      title: String(sc.title || "").replace(/\s+/g, " ").trim().slice(0, 52),
+      voice_text: voiceText,
+      subtitle: voiceText,
+      trigger_word: triggerWord,
+      focus_id: focusId,
+      zoom_target: diagramType === "zoom" ? focusId : "",
+      callout: String(sc.callout || "").replace(/\s+/g, " ").trim().slice(0, 80),
+      elements,
+      links,
+    });
+  }
+
+  if (scenes.length < 3) return null;
+
+  const explainer = {
+    version: 3,
+    format: "diagram-2d",
+    level,
+    total_duration: Math.round(sumDur * 10) / 10,
+    hook_question: scenes[0].voice_text,
+    scenes,
+  };
+
+  // Validate Study block (4-6 summary sentences + simple_summary + linked steps + 3-5 flashcards)
+  const rawSummary = Array.isArray(parsed.summary_sentences) ? parsed.summary_sentences : [];
+  let summarySentences = rawSummary
+    .map((s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 210))
+    .filter((s) => s.length >= 12)
+    .slice(0, 6);
+  if (summarySentences.length < 3) {
+    summarySentences = [...(article.summary_beats || []), article.takeaway].filter(Boolean).slice(0, 5);
+  }
+
+  const rawSimple = Array.isArray(parsed.simple_summary) ? parsed.simple_summary : [];
+  let simpleSummary = rawSimple
+    .map((s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 190))
+    .filter((s) => s.length >= 10)
+    .slice(0, 4);
+  if (simpleSummary.length < 2) {
+    simpleSummary = [
+      `En palabras fáciles: ${summarySentences[0] || article.headline}`,
+      summarySentences[summarySentences.length - 1] || article.takeaway,
+    ].filter(Boolean);
+  }
+
+  const rawFlashcards = Array.isArray(parsed.flashcards) ? parsed.flashcards : [];
+  const flashcards = [];
+  for (let i = 0; i < rawFlashcards.length && flashcards.length < 5; i += 1) {
+    const fc = rawFlashcards[i];
+    if (!fc || typeof fc !== "object") continue;
+    const front = String(fc.front || fc.question || "").replace(/\s+/g, " ").trim().slice(0, 150);
+    const back = String(fc.back || fc.answer || "").replace(/\s+/g, " ").trim().slice(0, 220);
+    if (!front || !back) continue;
+    flashcards.push({
+      id: `fc${flashcards.length + 1}`,
+      tag: String(fc.tag || ["Qué pasó", "Por qué importa", "Dato clave", "Concepto"][flashcards.length] || "Clave").trim().slice(0, 22),
+      front,
+      back,
+    });
+  }
+  if (flashcards.length < 3) {
+    const beats = article.summary_beats || [];
+    if (beats[0] && flashcards.length < 3) {
+      flashcards.push({
+        id: `fc${flashcards.length + 1}`,
+        tag: "Qué pasó",
+        front: `¿Qué explica principalmente «${String(article.headline || "").slice(0, 65)}»?`,
+        back: beats[0],
+      });
+    }
+    if (beats[1] && flashcards.length < 3) {
+      flashcards.push({
+        id: `fc${flashcards.length + 1}`,
+        tag: "Cómo funciona",
+        front: "¿Qué mecanismo o dato clave sostiene este hallazgo?",
+        back: beats[1],
+      });
+    }
+    if (article.takeaway && flashcards.length < 3) {
+      flashcards.push({
+        id: `fc${flashcards.length + 1}`,
+        tag: "Por qué importa",
+        front: "¿Cuál es la conclusión práctica que conviene recordar?",
+        back: String(article.takeaway).replace(/^qu[eé]date con esto:\s*/i, ""),
+      });
+    }
+  }
+
+  const steps = scenes.map((sc, idx) => ({
+    scene_id: sc.id,
+    title: sc.title || `Paso ${idx + 1}`,
+    body: sc.voice_text,
+    diagram_type: sc.diagram_type,
+    is_qualitative: sc.is_qualitative,
+    elements: sc.elements,
+    links: sc.links,
+  }));
+
+  const study = {
+    version: 1,
+    level,
+    summary_sentences: summarySentences,
+    simple_summary: simpleSummary,
+    steps,
+    flashcards,
+  };
+
+  return { explainer, study };
+}
+
+async function generateDualModeForArticle(article, env, diag = null, level = "normal") {
+  if (!article || (!env.GEMINI_API_KEY && !env.AI)) return null;
+  const prompt = buildDualModePrompt(article, level);
+
+  if (env.GEMINI_API_KEY) {
+    const model = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
+    try {
+      const res = await fetch(`${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "x-goog-api-key": env.GEMINI_API_KEY,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.5, responseMimeType: "application/json" },
+        }),
+      });
+      if (res.ok) {
+        const body = await res.json();
+        const text = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+        const parsed = extractJsonObjectFromText(text);
+        const validated = parsed ? validateDualModeWorker(parsed, article, level) : null;
+        if (validated) return validated;
+      }
+    } catch {
+      // Caer a Workers AI gratuito
+    }
+  }
+
+  if (env.AI) {
+    const messages = [
+      {
+        role: "system",
+        content:
+          "Eres editor divulgativo de Swipe en español. Responde EXCLUSIVAMENTE con un único objeto JSON válido, sin markdown ni texto adicional.",
+      },
+      { role: "user", content: prompt },
+    ];
+    for (const model of WORKERS_AI_TEXT_MODELS) {
+      const attempts = [
+        { messages, max_tokens: 1850, temperature: 0.45, response_format: { type: "json_object" } },
+        { messages, max_tokens: 1850, temperature: 0.45 },
+      ];
+      for (let attemptIdx = 0; attemptIdx < attempts.length; attemptIdx += 1) {
+        try {
+          const response = await env.AI.run(model, attempts[attemptIdx]);
+          const rawCandidate =
+            response && typeof response === "object" && "response" in response
+              ? response.response
+              : response?.choices?.[0]?.message?.content ?? response;
+          const parsed = extractJsonObjectFromText(rawCandidate);
+          const validated = parsed ? validateDualModeWorker(parsed, article, level) : null;
+          if (validated) return validated;
+          if (diag?.storyErrors) {
+            diag.storyErrors.push(`${model.split("/").pop()}: dual-mode descartado por validación`);
+          }
+          break;
+        } catch (err) {
+          const msg = String(err?.message || err).slice(0, 70);
+          if (attemptIdx === 0 && /response_format|schema|json_object|400|invalid/i.test(msg)) {
+            continue;
+          }
+          if (diag?.storyErrors) {
+            diag.storyErrors.push(`${model.split("/").pop()}: ${msg}`);
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+async function precacheInitialExplainerAudio(env, articleId, explainer, maxScenes = 2) {
+  if (!env.DB || !explainer?.scenes?.length) return 0;
+  let cached = 0;
+  const nowIso = new Date().toISOString();
+  for (const sc of explainer.scenes.slice(0, maxScenes)) {
+    const audio = await synthesizeVoiceForScene(
+      env,
+      sc.voice_text,
+      "warm, crisp, engaging Spanish explainer",
+      "cora"
+    );
+    if (!audio) continue;
+    try {
+      await env.DB.prepare(
+        `INSERT OR REPLACE INTO story_audio (
+          cache_key, article_id, shot_id, speaker, content_type, data, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(`${articleId}:${sc.id}:v4`, articleId, sc.id, "cora", audio.contentType, audio.bytes, nowIso)
+        .run();
+      cached += 1;
+    } catch {
+      // No interrumpir cron si falla un audio
+    }
+  }
+  return cached;
+}
+
 async function precacheInitialStoryAudio(env, articleId, story, maxShots = 2) {
   if (!env.DB || !story?.shots?.length) return 0;
   let cached = 0;
@@ -2104,10 +2588,11 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     const article = await assembleWorkerArticle(entry, summaryObj, diag);
     if (!article) continue;
 
-    // Generar y validar historia actuada 3D antes de publicar
-    const actedStory = await generateActedStoryForArticle(article, env, diag);
-    if (actedStory) {
-      article.story = actedStory;
+    // Generar y validar ambos modos (Vídeo de Gráficas 2D + Texto con Flashcards) antes de publicar
+    const dual = await generateDualModeForArticle(article, env, diag);
+    if (dual) {
+      article.explainer = dual.explainer;
+      article.study = dual.study;
       storiesGenerated += 1;
     }
 
@@ -2125,8 +2610,8 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       continue;
     }
 
-    if (actedStory) {
-      audioPrecached += await precacheInitialStoryAudio(env, article.id, actedStory, 2);
+    if (dual?.explainer) {
+      audioPrecached += await precacheInitialExplainerAudio(env, article.id, dual.explainer, 2);
     }
 
     if (env.AI && newImagesBudget > 0) {
@@ -2143,30 +2628,29 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     }
   }
 
-  // 4) Conversión acelerada en segundo plano de piezas antiguas SIN borrar ninguna (hasta 10 por tanda)
-  //    Los MP3 de las antiguas se generan y cachean automáticamente en D1 + CDN al primer visionado
-  //    para mantenernos holgadamente dentro de los 10.000 Neurons/día gratis y <50 subrequests.
+  // 4) Conversión automática de piezas antiguas sin Vídeo 2D o Texto+Flashcards (hasta 8 por tanda)
   if (env.AI || env.GEMINI_API_KEY) {
     const legacyRows = await env.DB.prepare(
       `SELECT * FROM articles
-       WHERE story_data IS NULL OR length(story_data) <= 20
+       WHERE explainer_data IS NULL OR length(explainer_data) <= 20
+          OR study_data IS NULL OR length(study_data) <= 20
        ORDER BY published_at DESC, created_at DESC LIMIT ?`
     )
-      .bind(LEGACY_STORY_BACKFILL_PER_RUN)
+      .bind(EXPLAINER_BACKFILL_PER_CRON)
       .all();
 
     for (const rawRow of legacyRows.results || []) {
       const legacyArticle = normalizeArticleRecord(rawRow);
       if (!legacyArticle) continue;
-      const legacyStory = await generateActedStoryForArticle(legacyArticle, env, diag);
-      if (!legacyStory) continue;
+      const dual = await generateDualModeForArticle(legacyArticle, env, diag);
+      if (!dual) continue;
       try {
-        await env.DB.prepare("UPDATE articles SET story_data = ? WHERE id = ?")
-          .bind(JSON.stringify(legacyStory), legacyArticle.id)
+        await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
+          .bind(JSON.stringify(dual.explainer), JSON.stringify(dual.study), legacyArticle.id)
           .run();
         storiesBackfilled += 1;
       } catch (err) {
-        diag.insertErrors.push(`D1 story backfill: ${String(err?.message || err).slice(0, 80)}`);
+        diag.insertErrors.push(`D1 dual backfill: ${String(err?.message || err).slice(0, 80)}`);
       }
     }
   }
@@ -2190,7 +2674,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const [pendingImgRow, pendingStoryRow] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS cnt FROM articles WHERE image_status != 'ready'`).first(),
     env.DB.prepare(
-      `SELECT COUNT(*) AS cnt FROM articles WHERE story_data IS NULL OR length(story_data) <= 20`
+      `SELECT COUNT(*) AS cnt FROM articles
+       WHERE explainer_data IS NULL OR length(explainer_data) <= 20
+          OR study_data IS NULL OR length(study_data) <= 20`
     ).first(),
   ]);
   const imagesPending = Number(pendingImgRow?.cnt || 0);
@@ -2276,6 +2762,108 @@ async function handleManualCronRun(request, env) {
     origin: url.origin,
   });
   return jsonResponse(result, 200);
+}
+
+async function handleExplainerBackfill(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    const expected = `Bearer ${env.CRON_SECRET}`;
+    if (!constantTimeEqual(authHeader, expected)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+
+  if (!env.DB) {
+    return jsonResponse({ error: "db_not_connected", pending_conversion: 0 }, 503);
+  }
+  if (!env.AI && !env.GEMINI_API_KEY) {
+    return jsonResponse({ error: "ai_not_connected", pending_conversion: 0 }, 503);
+  }
+
+  const startedMs = Date.now();
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "6", 10);
+  const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(8, rawLimit)) : 6;
+  const excludeSet = new Set(parseListParam(url.searchParams.get("exclude")));
+
+  const fetchLimit = Math.min(30, batchLimit + excludeSet.size);
+  const rowsRes = await env.DB.prepare(
+    `SELECT * FROM articles
+     WHERE explainer_data IS NULL OR length(explainer_data) <= 20
+        OR study_data IS NULL OR length(study_data) <= 20
+     ORDER BY published_at DESC, created_at DESC LIMIT ?`
+  )
+    .bind(fetchLimit)
+    .all();
+
+  const targets = (rowsRes.results || [])
+    .filter((r) => r?.id && !excludeSet.has(r.id))
+    .slice(0, batchLimit);
+
+  let converted = 0;
+  let failed = 0;
+  const failedIds = [];
+  const diag = { storyErrors: [] };
+
+  // Procesar de 2 en 2 en paralelo (~8-14 s por lote de 6 piezas, ~300 Neurons)
+  for (let i = 0; i < targets.length; i += 2) {
+    const chunk = targets.slice(i, i + 2);
+    await Promise.all(
+      chunk.map(async (rawRow) => {
+        const article = normalizeArticleRecord(rawRow);
+        if (!article) {
+          failed += 1;
+          failedIds.push(rawRow.id);
+          return;
+        }
+        const dual = await generateDualModeForArticle(article, env, diag);
+        if (!dual) {
+          failed += 1;
+          failedIds.push(article.id);
+          return;
+        }
+        try {
+          await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
+            .bind(JSON.stringify(dual.explainer), JSON.stringify(dual.study), article.id)
+            .run();
+          converted += 1;
+        } catch (err) {
+          failed += 1;
+          failedIds.push(article.id);
+          diag.storyErrors.push(`D1 update: ${String(err?.message || err).slice(0, 70)}`);
+        }
+      })
+    );
+  }
+
+  const totals = await env.DB.prepare(
+    `SELECT
+       COUNT(*) AS total_articles,
+       SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 THEN 1 ELSE 0 END) AS video_diagrams_ready,
+       SUM(CASE WHEN study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS text_flashcards_ready,
+       SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 AND study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS both_modes_ready
+     FROM articles`
+  ).first();
+
+  const totalArticles = Number(totals?.total_articles || 0);
+  const bothReady = Number(totals?.both_modes_ready || 0);
+  const durationSec = Math.round(((Date.now() - startedMs) / 1000) * 10) / 10;
+
+  return jsonResponse({
+    ok: true,
+    converted,
+    failed,
+    failed_ids: failedIds,
+    total_articles: totalArticles,
+    video_diagrams_ready: Number(totals?.video_diagrams_ready || 0),
+    text_flashcards_ready: Number(totals?.text_flashcards_ready || 0),
+    both_modes_ready: bothReady,
+    pending_conversion: Math.max(0, totalArticles - bothReady),
+    duration_sec: durationSec,
+    errors: [...new Set(diag.storyErrors)].slice(0, 3),
+  });
 }
 
 async function handleStoriesBackfill(request, env) {
@@ -2458,45 +3046,55 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     }
   }
 
-  // 3) Localizar el plano `shotId` en `story.shots` (D1 o bloques estáticos)
+  // 3) Localizar la escena `shotId` en `explainer_data.scenes` (prioridad 2D) o `story_data.shots` (legado)
+  let explainerObj = null;
   let storyObj = null;
   if (env.DB) {
     try {
-      const row = await env.DB.prepare("SELECT story_data FROM articles WHERE id = ?")
+      const row = await env.DB.prepare("SELECT explainer_data, story_data FROM articles WHERE id = ?")
         .bind(articleId)
         .first();
+      explainerObj = safeJsonParse(row?.explainer_data, null);
       storyObj = safeJsonParse(row?.story_data, null);
     } catch {
+      explainerObj = null;
       storyObj = null;
     }
   }
-  if (!storyObj && env.ASSETS) {
+  if (!explainerObj && !storyObj && env.ASSETS) {
     for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
       const blk = await fetchAssetJson(env, url.origin, blkPath);
       const hit = (blk?.items || []).find((it) => it?.id === articleId);
-      if (hit?.story) {
-        storyObj = hit.story;
+      if (hit?.explainer || hit?.story) {
+        explainerObj = hit.explainer || null;
+        storyObj = hit.story || null;
         break;
       }
     }
-    if (!storyObj) {
-      const archive = await loadArchiveFromAssets(env, url.origin);
-      const found = archive.items.find((it) => it.id === articleId);
-      if (found?.story) storyObj = found.story;
-    }
   }
 
-  const shots = Array.isArray(storyObj?.shots) ? storyObj.shots : [];
-  const shot = shots.find((s) => s && s.id === shotId);
-  const dialogue = String(shot?.dialogue || "").trim();
-  if (!shot || !dialogue || (!env.AI && !env.GEMINI_API_KEY)) {
+  let dialogue = "";
+  let voiceStyle = "warm, crisp, engaging conversational Spanish explainer";
+  let speakerKey = "cora";
+
+  const expScenes = Array.isArray(explainerObj?.scenes) ? explainerObj.scenes : [];
+  const expScene = expScenes.find((s) => s && s.id === shotId);
+  if (expScene && String(expScene.voice_text || "").trim()) {
+    dialogue = String(expScene.voice_text).trim();
+  } else {
+    const shots = Array.isArray(storyObj?.shots) ? storyObj.shots : [];
+    const shot = shots.find((s) => s && s.id === shotId);
+    dialogue = String(shot?.dialogue || "").trim();
+    if (shot?.voice_style) voiceStyle = shot.voice_style;
+    if (shot?.speaker) speakerKey = String(shot.speaker).trim().toLowerCase();
+  }
+
+  if (!dialogue || (!env.AI && !env.GEMINI_API_KEY && !env.ELEVENLABS_API_KEY)) {
     return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, retry: true }, 503);
   }
 
-  const speakerKey = String(shot.speaker || "cora").trim().toLowerCase();
-
   try {
-    const generated = await synthesizeShotAudio(env, shot, speakerKey);
+    const generated = await synthesizeVoiceForScene(env, dialogue, voiceStyle, speakerKey);
     if (!generated || !generated.bytes || generated.bytes.length < 128) {
       return jsonResponse({ error: "audio_generation_empty", retry: true }, 503);
     }
@@ -2591,6 +3189,10 @@ export default {
 
       if (pathname === "/api/stories/backfill" && request.method === "POST") {
         return await handleStoriesBackfill(request, env);
+      }
+
+      if (pathname === "/api/explainer/backfill" && request.method === "POST") {
+        return await handleExplainerBackfill(request, env);
       }
 
       if (pathname.startsWith("/api/")) {

@@ -2,7 +2,7 @@
    Swipe v3 — Shared Utilities, 16 Categories & Safe Sanitization Helpers
    ========================================================================== */
 
-import { validateStory } from './story/storySchema.js';
+import { validateExplainer, validateStudy } from './diagrams/diagramSchema.js';
 
 export const CATEGORIES = [
   {
@@ -484,7 +484,9 @@ export function normalizeFeedItem(raw) {
     image_status: normalizedImage?.status || 'pending',
     image: normalizedImage,
     reveal: normalizeRevealMetadata(raw.reveal),
-    story: validateStory(raw.story),
+    explainer: validateExplainer(raw.explainer || raw.explainer_data),
+    study: validateStudy(raw.study || raw.study_data),
+    story: null, // 3D characters disabled in Swipe v7; legacy story_data preserved in D1 without deletion
     isNew: Boolean(raw.is_new || raw.isNew),
     whyShown: typeof raw.reason === 'string' && raw.reason.trim() ? raw.reason.trim() : '',
     created_at: typeof raw.created_at === 'string' ? raw.created_at : ''

@@ -10,7 +10,7 @@
    ========================================================================== */
 
 import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js';
-import { StoryPlayer } from './story/storyPlayer.js';
+import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')
@@ -31,12 +31,15 @@ const ROLE_LABELS = {
 };
 
 export class CardVideoPlayer {
-  constructor(voiceEngine, { onStateChange, onAudioStateChange } = {}) {
+  constructor(voiceEngine, { onStateChange, onAudioStateChange, onSceneChange } = {}) {
     this.voice = voiceEngine;
     this.onStateChange = onStateChange || (() => {});
-    this.storyPlayer = new StoryPlayer({
+    this.diagramPlayer = new DiagramVideoPlayer({
       onAudioStateChange: (status) => {
         if (typeof onAudioStateChange === 'function') onAudioStateChange(status);
+      },
+      onSceneChange: (idx, scene) => {
+        if (typeof onSceneChange === 'function') onSceneChange(idx, scene);
       }
     });
 
@@ -133,26 +136,33 @@ export class CardVideoPlayer {
   }
 
   isActedStoryActive() {
-    return this.isActedMode && this.storyPlayer.isActive;
+    return this.isActedMode && this.diagramPlayer.isActive;
   }
 
   getActedAudioStatus() {
-    return this.storyPlayer.getAudioStatus();
+    return this.diagramPlayer.getAudioStatus();
   }
 
   toggleActedAudio() {
-    return this.storyPlayer.toggleAudioMuted();
+    return this.diagramPlayer.toggleAudioMuted();
+  }
+
+  getCurrentSceneIndex() {
+    if (this.isActedMode && this.diagramPlayer.isActive) {
+      return this.diagramPlayer.getCurrentSceneIndex();
+    }
+    return this.currentStep || 0;
   }
 
   shouldIgnoreCardClick() {
-    return this.isStoryMode && this.storyPlayer.shouldIgnoreCardClick();
+    return this.isStoryMode && this.diagramPlayer.shouldIgnoreCardClick();
   }
 
   stop() {
     this._clearTimers();
     this._speakingFullScript = false;
     this.voice.stop();
-    this.storyPlayer.unmount();
+    this.diagramPlayer.unmount();
     this.isStoryMode = false;
     this.isActedMode = false;
 
@@ -190,7 +200,7 @@ export class CardVideoPlayer {
     this.onStateChange({ paused: false, finished: false, itemId: item.id, story3d: false });
   }
 
-  playCard(cardEl, item) {
+  playCard(cardEl, item, { startSceneIndex = 0, nextItem = null } = {}) {
     if (!cardEl || !item) return;
 
     if (this.activeCard === cardEl && this.activeItem?.id === item.id) {
@@ -211,40 +221,24 @@ export class CardVideoPlayer {
     cardEl.classList.remove('is-paused');
     cardEl.removeAttribute('data-paused');
 
-    if (item.story) {
-      const isV2Acted = item.story.version === 2 && item.story.format === 'acted-3d';
-
-      // NEVER use browser speechSynthesis in acted 3D stories!
-      if (isV2Acted) {
-        this.voice.stop();
-      }
-
-      const mounted3D = this.storyPlayer.mount(cardEl, item, {
-        onFallback: () => {
-          this._switchToStandardFallback(cardEl, item);
-        }
+    // Primary Video Mode: 2D Animated Editorial Diagrams + Natural MP3 Voice (ZERO speechSynthesis!)
+    if (item.explainer && Array.isArray(item.explainer.scenes) && item.explainer.scenes.length >= 3) {
+      this.voice.stop();
+      const mounted2D = this.diagramPlayer.mount(cardEl, item, {
+        startSceneIndex,
+        nextItem
       });
-
-      if (mounted3D) {
+      if (mounted2D) {
         this.isStoryMode = true;
-        this.isActedMode = isV2Acted;
-        if (isV2Acted) {
-          this.steps = [];
-          this.onStateChange({
-            paused: false,
-            finished: false,
-            itemId: item.id,
-            story3d: true,
-            acted3d: true
-          });
-          return;
-        }
-
-        // V1 diagram-3d fallback compatibility
-        this.steps = this._buildStoryStepsV1(item.story);
-        this._syncProgressBarSegments(cardEl, this.steps.length, true);
-        this._renderStep(0, { autoAdvance: true, speak: true, allowFullScript: false });
-        this.onStateChange({ paused: false, finished: false, itemId: item.id, story3d: true });
+        this.isActedMode = true;
+        this.steps = [];
+        this.onStateChange({
+          paused: false,
+          finished: false,
+          itemId: item.id,
+          diagram2d: true,
+          acted3d: true
+        });
         return;
       }
     }
@@ -265,8 +259,8 @@ export class CardVideoPlayer {
       this.isFinished = false;
       this.activeCard.classList.remove('is-paused');
       this.activeCard.removeAttribute('data-paused');
-      this.storyPlayer.goToShot(stepIndex);
-      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, acted3d: true });
+      this.diagramPlayer.goToScene(stepIndex);
+      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, diagram2d: true });
       return;
     }
 
@@ -278,7 +272,7 @@ export class CardVideoPlayer {
     this.activeCard.classList.remove('is-paused');
     this.activeCard.removeAttribute('data-paused');
     if (this.isStoryMode) {
-      this.storyPlayer.setPaused(false);
+      this.diagramPlayer.setPaused(false);
     }
     this._renderStep(bounded, {
       autoAdvance: true,
@@ -293,8 +287,8 @@ export class CardVideoPlayer {
       this.isPaused = false;
       this.activeCard?.classList.remove('is-paused');
       this.activeCard?.removeAttribute('data-paused');
-      this.storyPlayer.nextShot();
-      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, acted3d: true });
+      this.diagramPlayer.nextScene();
+      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, diagram2d: true });
       return;
     }
     if (!this.steps.length) return;
@@ -310,8 +304,8 @@ export class CardVideoPlayer {
       this.isPaused = false;
       this.activeCard?.classList.remove('is-paused');
       this.activeCard?.removeAttribute('data-paused');
-      this.storyPlayer.prevShot();
-      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, acted3d: true });
+      this.diagramPlayer.prevScene();
+      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, diagram2d: true });
       return;
     }
     if (!this.steps.length) return;
@@ -335,7 +329,7 @@ export class CardVideoPlayer {
     }
 
     if (this.isStoryMode) {
-      this.storyPlayer.setPaused(true);
+      this.diagramPlayer.setPaused(true);
     }
 
     this.activeCard.classList.add('is-paused');
@@ -350,8 +344,8 @@ export class CardVideoPlayer {
       this.isPaused = false;
       this.activeCard.classList.remove('is-paused');
       this.activeCard.removeAttribute('data-paused');
-      this.storyPlayer.setPaused(false);
-      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, acted3d: true });
+      this.diagramPlayer.setPaused(false);
+      this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, diagram2d: true });
       return;
     }
 
@@ -367,7 +361,7 @@ export class CardVideoPlayer {
     this.activeCard.removeAttribute('data-paused');
 
     if (this.isStoryMode) {
-      this.storyPlayer.setPaused(false);
+      this.diagramPlayer.setPaused(false);
     }
 
     const step = this.steps[this.currentStep];

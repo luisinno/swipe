@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v9';
-const DATA_CACHE = 'swipe-data-v9';
-const AUDIO_CACHE = 'swipe-audio-v8';
+const SHELL_CACHE = 'swipe-shell-v10';
+const DATA_CACHE = 'swipe-data-v10';
+const AUDIO_CACHE = 'swipe-audio-v10';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -22,16 +22,12 @@ const SHELL_ASSETS = [
   './js/utils.js',
   './js/algorithm.js',
   './js/voice.js',
-  './js/story/storySchema.js',
+  './js/diagrams/diagramSchema.js',
+  './js/diagrams/diagramEngine.js',
+  './js/diagrams/diagramPlayer.js',
+  './js/study/flashcardStore.js',
+  './js/study/studyView.js',
   './js/story/audioEngine.js',
-  './js/story/actors/characterRig.js',
-  './js/story/scenes/scenarios.js',
-  './js/story/scenes/props.js',
-  './js/story/templates/globo.js',
-  './js/story/templates/grafica.js',
-  './js/story/templates/red.js',
-  './js/story/storyEngine.js',
-  './js/story/storyPlayer.js',
   './js/videoPlayer.js',
   './js/interactiveMedia.js',
   './js/services/plans.js',

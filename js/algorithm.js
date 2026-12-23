@@ -20,7 +20,10 @@ export const DEFAULT_PREFERENCES = {
   weights: { ...DEFAULT_WEIGHTS },
   active_mode: 'equilibrado',
   custom_topics: [],
-  blocked_words: []
+  blocked_words: [],
+  consumption_mode: 'video', // 'video' | 'text'
+  explanation_level: 'normal', // 'simple' | 'normal' | 'tecnico'
+  onboarding_completed: false
 };
 
 export const LIKE_DELTA = 8;
@@ -124,7 +127,10 @@ export function createDefaultPreferences() {
     weights: { ...DEFAULT_WEIGHTS },
     active_mode: 'equilibrado',
     custom_topics: [],
-    blocked_words: []
+    blocked_words: [],
+    consumption_mode: 'video',
+    explanation_level: 'normal',
+    onboarding_completed: false
   };
 }
 
@@ -167,11 +173,19 @@ export function migratePreferences(raw) {
       ? [...new Set(arr.map((s) => String(s || '').trim()).filter(Boolean))].slice(0, 40)
       : [];
 
+  const consumptionMode = raw?.consumption_mode === 'text' ? 'text' : 'video';
+  const rawLevel = String(raw?.explanation_level || 'normal').trim().toLowerCase();
+  const explanationLevel = ['simple', 'normal', 'tecnico'].includes(rawLevel) ? rawLevel : 'normal';
+  const onboardingCompleted = Boolean(raw?.onboarding_completed);
+
   return {
     weights: baseWeights,
     active_mode: activeMode,
     custom_topics: cleanList(raw?.custom_topics),
-    blocked_words: cleanList(raw?.blocked_words)
+    blocked_words: cleanList(raw?.blocked_words),
+    consumption_mode: consumptionMode,
+    explanation_level: explanationLevel,
+    onboarding_completed: onboardingCompleted
   };
 }
 

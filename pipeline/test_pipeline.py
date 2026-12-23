@@ -534,6 +534,8 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
                 for row in conn.execute("PRAGMA table_info(articles)").fetchall()
             }
             self.assertIn("story_data", cols)
+            self.assertIn("explainer_data", cols)
+            self.assertIn("study_data", cols)
             audio_cols = {
                 row[1]
                 for row in conn.execute("PRAGMA table_info(story_audio)").fetchall()
@@ -574,6 +576,12 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "/api/status",
             "/api/cron/run",
             "/api/stories/backfill",
+            "/api/explainer/backfill",
+            "handleExplainerBackfill",
+            "generateDualModeForArticle",
+            "VOICE_PROVIDER",
+            "video_diagrams_ready",
+            "text_flashcards_ready",
             "handleStoriesBackfill",
             "@cf/black-forest-labs/flux-1-schnell",
             "@cf/meta/llama-3.1-8b-instruct-fast",
