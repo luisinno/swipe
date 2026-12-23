@@ -43,18 +43,36 @@ function buildWordTimeline(text) {
 }
 
 export class DiagramVideoPlayer {
-  constructor({ onAudioStateChange, onSceneChange } = {}) {
+  constructor({ onAudioStateChange, onSceneChange, onLifecyclePause } = {}) {
     this.engine = new DiagramEngine();
+    this.onPausedByLifecycle = typeof onLifecyclePause === 'function' ? onLifecyclePause : () => {};
     this.audio = new StoryAudioEngine({
       onStateChange: (status) => {
         this._updateAudioHintUI(status);
         if (typeof onAudioStateChange === 'function') onAudioStateChange(status);
+      },
+      onLifecyclePause: () => {
+        if (!this.isActive) return;
+        this.isPaused = true;
+        this.engine.setPaused(true);
+        if (this.rafId !== null) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        if (this.activeCard) {
+          this.activeCard.classList.add('is-paused');
+          this.activeCard.setAttribute('data-paused', 'true');
+          const lbl = this.activeCard.querySelector('.card-play-overlay__label');
+          if (lbl) lbl.textContent = 'Reanudar';
+        }
+        this.onPausedByLifecycle();
       }
     });
     this.onSceneChange = typeof onSceneChange === 'function' ? onSceneChange : () => {};
 
     this.activeCard = null;
     this.activeItem = null;
+    this.activeVoiceName = '';
     this.scenes = [];
     this.sceneDurations = [];
     this.sceneStartFractions = [];
@@ -94,14 +112,35 @@ export class DiagramVideoPlayer {
     return this.currentSceneIndex;
   }
 
-  preloadNextArticle(nextItem) {
+  preloadNextArticle(nextItem, voiceOverride = '') {
     const scenes = nextItem?.explainer?.scenes;
     if (!nextItem?.id || !Array.isArray(scenes) || !scenes.length) return;
-    if (scenes[0]?.id) this.audio.preloadShot(nextItem.id, scenes[0].id);
-    if (scenes[1]?.id) this.audio.preloadShot(nextItem.id, scenes[1].id);
+    const v = voiceOverride || nextItem.voice_name || '';
+    if (scenes[0]?.id) this.audio.preloadShot(nextItem.id, scenes[0].id, v);
+    if (scenes[1]?.id) this.audio.preloadShot(nextItem.id, scenes[1].id, v);
   }
 
-  mount(cardEl, item, { startSceneIndex = 0, nextItem = null, onTapBackground } = {}) {
+  startFromUserTap() {
+    if (!this.isActive) return;
+    this.audio.confirmUserStart();
+    this.isPaused = false;
+    if (this.activeCard) {
+      this.activeCard.classList.remove('is-paused', 'is-awaiting-play');
+      this.activeCard.removeAttribute('data-paused');
+    }
+    this.engine.setPaused(false);
+    this.audio.startBgBed();
+    const curScene = this.scenes[this.currentSceneIndex];
+    if (curScene) {
+      this.audio.resume();
+    }
+    if (this.isActive && this.rafId === null) {
+      this.rafId = requestAnimationFrame(this._tick);
+    }
+    this._updateAudioHintUI(this.audio.getStatus());
+  }
+
+  mount(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '', onTapBackground } = {}) {
     this.unmount();
     const explainer = item?.explainer;
     if (!cardEl || !explainer?.scenes?.length) return false;
@@ -111,6 +150,7 @@ export class DiagramVideoPlayer {
 
     this.activeCard = cardEl;
     this.activeItem = item;
+    this.activeVoiceName = voiceOverride || item.voice_name || '';
     this.scenes = explainer.scenes;
     this.sceneDurations = this.scenes.map((s) => Math.max(2.0, Number(s.duration) || 3.2));
     this.totalDurationSec = this.sceneDurations.reduce((a, b) => a + b, 0) || 1;
@@ -137,18 +177,32 @@ export class DiagramVideoPlayer {
     if (!ok) return false;
 
     this.isActive = true;
-    this.isPaused = false;
+    const awaitingTap = !this.audio.hasUserStarted;
+    this.isPaused = awaitingTap;
     cardEl.classList.add('is-diagram-2d-active');
+    cardEl.classList.toggle('is-awaiting-play', awaitingTap);
+    cardEl.classList.toggle('is-paused', awaitingTap);
+    if (awaitingTap) {
+      cardEl.setAttribute('data-paused', 'true');
+      const lbl = cardEl.querySelector('.card-play-overlay__label');
+      if (lbl) lbl.textContent = 'Tocar para reproducir';
+    }
     this._bindScrubBar(cardEl);
     this._updateAudioHintUI(this.audio.getStatus());
-    this.audio.startBgBed();
-
-    if (nextItem) {
-      this.preloadNextArticle(nextItem);
+    if (!awaitingTap) {
+      this.audio.startBgBed();
     }
 
+    if (nextItem) {
+      this.preloadNextArticle(nextItem, voiceOverride);
+    }
+    // Preload ALL scenes of the active article so mid-video cuts are instant
+    this.scenes.slice(1).forEach((sc) => {
+      if (sc?.id) this.audio.preloadShot(item.id, sc.id, this.activeVoiceName);
+    });
+
     const boundedStart = Math.max(0, Math.min(this.scenes.length - 1, Number(startSceneIndex) || 0));
-    this.goToScene(boundedStart);
+    this.goToScene(boundedStart, { skipSfx: awaitingTap, respectColdStart: true });
     this.rafId = requestAnimationFrame(this._tick);
     return true;
   }
@@ -168,6 +222,9 @@ export class DiagramVideoPlayer {
         ? 'Audio temporalmente no disponible · Reintentando…'
         : 'Audio no disponible · Toca para reintentar';
       pill.classList.add('is-error');
+    } else if (!status.hasUserStarted) {
+      // Cold-start Play overlay is already displayed cleanly — no duplicate pill
+      pill.hidden = true;
     } else if (!status.unlocked) {
       pill.hidden = false;
       pill.textContent = 'Toca para activar voz natural';
@@ -293,24 +350,30 @@ export class DiagramVideoPlayer {
     return activeIdx;
   }
 
-  goToScene(sceneIndex, { startFrac = 0, skipSfx = false } = {}) {
+  goToScene(sceneIndex, { startFrac = 0, skipSfx = false, respectColdStart = false } = {}) {
     if (!this.isActive || !this.scenes.length) return;
     const bounded = Math.max(0, Math.min(this.scenes.length - 1, sceneIndex));
     this.currentSceneIndex = bounded;
-    this.isPaused = false;
+    const stayPaused = respectColdStart && !this.audio.hasUserStarted;
+    if (!stayPaused && !this.audio.hasUserStarted) {
+      this.audio.confirmUserStart();
+    }
+    this.isPaused = stayPaused;
     this.keywordTriggered = false;
 
-    this.activeCard?.classList.remove('is-paused');
-    this.activeCard?.removeAttribute('data-paused');
+    if (!stayPaused) {
+      this.activeCard?.classList.remove('is-paused', 'is-awaiting-play');
+      this.activeCard?.removeAttribute('data-paused');
+    }
 
     const scene = this.scenes[bounded];
     const nextScene = this.scenes[bounded + 1] || null;
 
-    this.engine.setPaused(false);
+    this.engine.setPaused(stayPaused);
     this.engine.renderScene(scene, bounded);
     this._renderSubtitle(scene);
 
-    if (bounded > 0 && !skipSfx) {
+    if (!stayPaused && bounded > 0 && !skipSfx) {
       this.audio.playSfx('whoosh');
     }
     this.audio.setBgDucked(true);
@@ -322,6 +385,7 @@ export class DiagramVideoPlayer {
       nextShotId: nextScene?.id || null,
       durationSec: scene.duration,
       startFrac,
+      voiceName: this.activeVoiceName,
       onEnded: () => {
         if (!this.isActive || this.isPaused || this.isScrubbing) return;
         if (this.currentSceneIndex < this.scenes.length - 1) {
@@ -424,8 +488,15 @@ export class DiagramVideoPlayer {
       this.audio.pause();
       this.audio.stopBgBed();
     } else {
+      if (!this.audio.hasUserStarted) {
+        this.startFromUserTap();
+        return;
+      }
       this.audio.resume();
       this.audio.startBgBed();
+      if (this.isActive && this.rafId === null) {
+        this.rafId = requestAnimationFrame(this._tick);
+      }
     }
   }
 
@@ -444,7 +515,7 @@ export class DiagramVideoPlayer {
     this.engine.unmount();
 
     if (this.activeCard) {
-      this.activeCard.classList.remove('is-diagram-2d-active');
+      this.activeCard.classList.remove('is-diagram-2d-active', 'is-awaiting-play');
     }
 
     this.activeCard = null;

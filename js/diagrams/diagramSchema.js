@@ -18,8 +18,23 @@ export const SUPPORTED_DIAGRAM_TYPES = new Set([
   'zoom',
   'dato-clave',
   'pregunta-respuesta',
+  'escala-visual',
+  'anillo-progreso',
+  'capas-corte',
+  'antes-despues-visual',
   'cierre'
 ]);
+
+const BANNED_GENERIC_TITLES = /^(el\s+punto\s+de\s+partida|punto\s+de\s+partida|comparativa|esquema|resumen|diagrama|gr[aá]fica|inicio|proceso|c[oó]mo\s+encajan\s+las\s+piezas|el\s+contraste\s+clave|lupa\s+al\s+detalle\s+clave|c[oó]mo\s+se\s+conecta\s+el\s+sistema)$/i;
+const BANNED_PLACEHOLDER_LABELS = /^(causa|mecanismo|efecto|alcance|punto\s+de\s+partida|qu[eé]\s+cambia|resultado|origen|impacto|paso\s*\d+|lo\s+que\s+pasaba|situaci[oó]n\s+previa|inicio|proceso)$/i;
+
+export function isPlaceholderScene(scene) {
+  if (!scene || typeof scene !== 'object') return false;
+  const els = Array.isArray(scene.elements) ? scene.elements : [];
+  if (els.length < 2) return false;
+  const hits = els.filter((e) => BANNED_PLACEHOLDER_LABELS.test(String(e?.label || '').trim())).length;
+  return hits / els.length >= 0.5;
+}
 
 export const SUPPORTED_SCENE_ROLES = new Set([
   'hook',
@@ -167,6 +182,10 @@ export function validateExplainer(raw) {
       (words.find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, '').length >= 4) || words[0] || '')
         .replace(/[^a-záéíóúüñ0-9]/gi, '');
 
+    const rawTitle = cleanStr(sc.title || '', 56);
+    const title = BANNED_GENERIC_TITLES.test(rawTitle) ? '' : rawTitle;
+    const teachesVisually = cleanStr(sc.teaches_visually || sc.visual_goal || '', 120);
+
     scenes.push({
       id: cleanStr(sc.id, 20) || `sc${scenes.length + 1}`,
       role,
@@ -174,7 +193,8 @@ export function validateExplainer(raw) {
       diagram_type: diagramType,
       is_qualitative: isQualitative,
       badge,
-      title: cleanStr(sc.title || '', 56),
+      title,
+      teaches_visually: teachesVisually,
       voice_text: voiceText,
       subtitle,
       trigger_word: cleanStr(sc.trigger_word || fallbackTrigger, 36),

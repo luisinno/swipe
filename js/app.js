@@ -9,6 +9,7 @@
 import {
   CATEGORIES,
   CATEGORY_MAP,
+  VOICE_CATALOG,
   clamp,
   debounce,
   formatDateTimeSpain,
@@ -44,6 +45,12 @@ import { createFlashcardStore } from './study/flashcardStore.js';
 import { buildStudySurface } from './study/studyView.js';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js';
+import { ChatService } from './chat/chatService.js';
+import { ChatView } from './chat/chatView.js';
+
+let chatService = null;
+let chatView = null;
+let shareSheetItem = null;
 
 const THEME_STORAGE_KEY = 'swipe_theme';
 
@@ -442,7 +449,7 @@ function updateDesktopStageControls() {
    ========================================================================== */
 
 function switchView(nextView, { focusSearch = false } = {}) {
-  if (!['feed', 'search', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
+  if (!['feed', 'search', 'chat', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
   const prevView = state.currentView;
   state.currentView = nextView;
 
@@ -461,6 +468,10 @@ function switchView(nextView, { focusSearch = false } = {}) {
     }
   });
 
+  if (prevView === 'chat' && nextView !== 'chat') {
+    chatView?.onLeave();
+  }
+
   if (nextView !== 'feed') {
     videoPlayer.stop();
   } else if (prevView !== 'feed') {
@@ -474,6 +485,8 @@ function switchView(nextView, { focusSearch = false } = {}) {
     if (focusSearch) {
       requestAnimationFrame(() => dom.inputSearchQuery?.focus());
     }
+  } else if (nextView === 'chat') {
+    chatView?.onEnter();
   } else if (nextView === 'review') {
     renderReviewView();
   } else if (nextView === 'algorithm') {
@@ -481,6 +494,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
   } else if (nextView === 'saved') {
     renderSavedView();
   } else if (nextView === 'account') {
+    renderVoicePreferencesUI();
     renderAccountView();
     refreshRobotStatus();
   }
@@ -565,10 +579,18 @@ function buildSwipeCard(item, index) {
       '<div class="diagram-skeleton"><img src="assets/icons/swipe-icon.svg" alt="" width="40" height="40" class="diagram-skeleton__logo" /><div class="diagram-skeleton__bar"></div><div class="diagram-skeleton__bar diagram-skeleton__bar--short"></div><span class="diagram-skeleton__label">Gráficas en preparación · Resumen verificado</span></div>';
   }
 
-  // Paused status badge + center tap feedback
+  // Paused status badge + centered Play/Reanudar overlay (shown on cold start & pause)
   const pausedBadge = document.createElement('div');
   pausedBadge.className = 'card-paused-badge';
   pausedBadge.textContent = 'En pausa';
+
+  const playOverlay = document.createElement('button');
+  playOverlay.type = 'button';
+  playOverlay.className = 'card-play-overlay';
+  playOverlay.dataset.action = 'play-resume';
+  playOverlay.setAttribute('aria-label', 'Reproducir vídeo con voz');
+  playOverlay.innerHTML =
+    '<span class="card-play-overlay__ring" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><polygon points="8 5 20 12 8 19 8 5" /></svg></span><span class="card-play-overlay__label">Tocar para reproducir</span>';
 
   const tapFeedback = document.createElement('div');
   tapFeedback.className = 'card-tap-feedback';
@@ -816,7 +838,7 @@ function buildSwipeCard(item, index) {
   if (diagramStage) article.append(diagramStage);
   if (edgePrev && edgeNext) article.append(edgePrev, edgeNext);
   if (actedSoundPill) article.append(actedSoundPill);
-  article.append(pausedBadge, tapFeedback, content, rail, progressBar);
+  article.append(pausedBadge, playOverlay, tapFeedback, content, rail, progressBar);
   if (actedProgressBar) article.append(actedProgressBar);
 
   if (isTextMode) {
@@ -966,6 +988,10 @@ function setupCardObserver() {
         state.activeCardIndex = idx;
         state.sessionSeenIds.add(item.id);
         updateDesktopStageControls();
+        // Do NOT auto-resume if this exact card is already mounted and explicitly paused
+        if (videoPlayer.activeCard === target && videoPlayer.isPaused && state.consumptionMode !== 'text') {
+          return;
+        }
         activateCardForMode(target, item, idx);
 
         if (idx >= state.rankedItems.length - 3) {
@@ -1430,10 +1456,14 @@ async function handleSave(item, btn) {
 }
 
 async function handleShare(item) {
+  openShareSheet(item);
+}
+
+async function handleNativeOrCopyShare(item, mode = 'native') {
   const url = safeUrl(item.source_url) || window.location.href;
   const shareText = `${item.headline} — ${stripTakeawayPrefix(item.takeaway)}`;
 
-  if (typeof navigator.share === 'function') {
+  if (mode === 'native' && typeof navigator.share === 'function') {
     try {
       await navigator.share({
         title: `Swipe · ${item.headline}`,
@@ -1571,7 +1601,19 @@ function bindFeedInteractions() {
       else if (action === 'save') handleSave(item, actionBtn);
       else if (action === 'share') handleShare(item);
       else if (action === 'voice') handleVoiceToggle(false);
-      else if (action === 'topic-sheet') openTopicSheet(item);
+      else if (action === 'play-resume') {
+        const nextItem = state.rankedItems[Number(cardEl.dataset.index) + 1] || null;
+        const voiceOverride = getActiveVoiceOverride();
+        if (videoPlayer.activeCard !== cardEl) {
+          videoPlayer.playCard(cardEl, item, {
+            startSceneIndex: state.cardStepMemory.get(item.id) || 0,
+            nextItem,
+            voiceOverride
+          });
+        }
+        videoPlayer.resume();
+        updateVoiceUI();
+      } else if (action === 'topic-sheet') openTopicSheet(item);
       else if (action === 'toggle-mode') {
         const nextMode = cardEl.classList.contains('is-text-mode') ? 'video' : 'text';
         setConsumptionMode(nextMode, { persist: true, fromCardEl: cardEl });
@@ -2978,8 +3020,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v13') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v13');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v14') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v14');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3039,8 +3081,39 @@ async function init() {
     onSceneChange: (sceneIdx) => {
       const activeItem = state.rankedItems[state.activeCardIndex];
       if (activeItem?.id) state.cardStepMemory.set(activeItem.id, sceneIdx);
+    },
+    onLifecyclePause: () => {
+      if (dom.shortcutPauseLabel) dom.shortcutPauseLabel.textContent = 'Reanudar';
+      updateVoiceUI();
     }
   });
+
+  // Belt-and-suspenders background & focus-loss pause (audio + animation stop immediately, never auto-resume)
+  const pauseOnBackground = () => {
+    if (videoPlayer && !videoPlayer.isPaused) {
+      videoPlayer.pause();
+    }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pauseOnBackground();
+  });
+  window.addEventListener('blur', pauseOnBackground);
+
+  // Initialize Chat Service & Instagram-style Chat View (0 €/mes D1, accounts optional for feed)
+  chatService = new ChatService();
+  chatService.onUnreadChange((cnt) => {
+    document.querySelectorAll('[data-chat-badge]').forEach((el) => {
+      el.textContent = cnt > 99 ? '99+' : String(cnt);
+      el.hidden = cnt <= 0;
+    });
+  });
+  const chatRootEl = document.getElementById('chat-view-root');
+  if (chatRootEl) {
+    chatView = new ChatView(chatRootEl, chatService, {
+      onOpenArticle: (articleId) => openArticleFromChat(articleId),
+      onToast: (msg) => showToast(msg)
+    });
+  }
 
   // Detect brand-new user BEFORE loading defaults (so existing users never see onboarding unprompted!)
   let hadSavedDataBefore = false;
@@ -3078,7 +3151,16 @@ async function init() {
   bindFeedInteractions();
   bindSearchControls();
   bindAlgorithmForms();
+  bindVoicePreferencesControls();
+  bindShareSheetControls();
   registerServiceWorker();
+
+  // Restore Chat session silently in background (updates unread badge without blocking feed!)
+  chatService.restoreSession().then((user) => {
+    if (user && state.currentView !== 'chat') {
+      chatService.setPollingMode('badge');
+    }
+  });
 
   if (authService.isConfigured()) {
     await authService.refreshSessionIfNeeded();
@@ -3098,6 +3180,7 @@ async function init() {
   renderAlgorithmView();
   renderSavedView();
   renderReviewView();
+  renderVoicePreferencesUI();
   renderAccountView();
   updateVoiceUI();
 
@@ -3234,7 +3317,7 @@ function activateCardForMode(cardEl, item, idx) {
   if (surface) surface.root.hidden = true;
   const startStep = state.cardStepMemory.get(item.id) || 0;
   const nextItem = state.rankedItems[idx + 1] || null;
-  videoPlayer.playCard(cardEl, item, { startSceneIndex: startStep, nextItem });
+  videoPlayer.playCard(cardEl, item, { startSceneIndex: startStep, nextItem, voiceOverride: getActiveVoiceOverride() });
   preloadAdjacentCardPreviews(idx);
 }
 
@@ -3715,6 +3798,197 @@ function bindTopicSheetControls() {
   dom.btnTopicPlus?.addEventListener('click', () => adjustTopic(10, false));
   dom.btnTopicMore?.addEventListener('click', () => adjustTopic(15, true));
   dom.btnTopicLess?.addEventListener('click', () => adjustTopic(-20, true));
+}
+
+/* ==========================================================================
+   Swipe v7.5 — Voice Variety Preferences (6 Verified Gemini Spanish Voices)
+   ========================================================================== */
+
+function getActiveVoiceOverride() {
+  const pref = state.preferences?.voice_preference || 'varied';
+  return pref === 'varied' ? '' : pref;
+}
+
+function renderVoicePreferencesUI() {
+  const pref = state.preferences?.voice_preference || 'varied';
+  const isVaried = pref === 'varied';
+  const variedBtn = document.getElementById('btn-voice-mode-varied');
+  const fixedBtn = document.getElementById('btn-voice-mode-fixed');
+  const chipsWrap = document.getElementById('settings-voice-chips');
+
+  if (variedBtn) {
+    variedBtn.classList.toggle('is-active', isVaried);
+    variedBtn.setAttribute('aria-pressed', String(isVaried));
+  }
+  if (fixedBtn) {
+    fixedBtn.classList.toggle('is-active', !isVaried);
+    fixedBtn.setAttribute('aria-pressed', String(!isVaried));
+  }
+  if (!chipsWrap) return;
+
+  chipsWrap.replaceChildren();
+  VOICE_CATALOG.forEach((voice) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const selected = !isVaried && pref === voice.id;
+    btn.className = `voice-chip${selected ? ' is-selected' : ''}`;
+    btn.dataset.voiceId = voice.id;
+    btn.setAttribute('aria-pressed', String(selected));
+    const title = document.createElement('strong');
+    title.textContent = voice.label;
+    const meta = document.createElement('span');
+    meta.textContent = `${voice.gender} · ${voice.energy}`;
+    btn.append(title, meta);
+    chipsWrap.appendChild(btn);
+  });
+}
+
+function bindVoicePreferencesControls() {
+  const variedBtn = document.getElementById('btn-voice-mode-varied');
+  const fixedBtn = document.getElementById('btn-voice-mode-fixed');
+  const chipsWrap = document.getElementById('settings-voice-chips');
+
+  const saveVoicePref = async (nextPref, toastMsg) => {
+    state.preferences = { ...state.preferences, voice_preference: nextPref };
+    renderVoicePreferencesUI();
+    await storage.savePreferences(state.preferences);
+    showToast(toastMsg);
+    if (state.currentView === 'feed' && state.rankedItems[state.activeCardIndex]) {
+      const cardEl = dom.feedViewport?.querySelector(`.swipe-card[data-index="${state.activeCardIndex}"]`);
+      if (cardEl) activateCardForMode(cardEl, state.rankedItems[state.activeCardIndex], state.activeCardIndex);
+    }
+  };
+
+  variedBtn?.addEventListener('click', () => saveVoicePref('varied', 'Voces variadas activadas en rotación'));
+  fixedBtn?.addEventListener('click', () => {
+    const current = state.preferences?.voice_preference;
+    const fallbackId = current && current !== 'varied' ? current : VOICE_CATALOG[0]?.id || 'Kore';
+    saveVoicePref(fallbackId, `Voz fija: ${fallbackId}`);
+  });
+  chipsWrap?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-voice-id]');
+    if (!chip) return;
+    const vid = chip.dataset.voiceId;
+    saveVoicePref(vid, `Voz favorita fijada: ${vid}`);
+  });
+}
+
+/* ==========================================================================
+   Swipe v7.5 — 1-Tap Share-to-Chat Sheet & Open Shared Piece
+   ========================================================================== */
+
+function closeShareSheet() {
+  const bd = document.getElementById('share-sheet-backdrop');
+  if (bd) bd.hidden = true;
+  shareSheetItem = null;
+}
+
+async function openShareSheet(item) {
+  const bd = document.getElementById('share-sheet-backdrop');
+  const hl = document.getElementById('share-sheet-headline');
+  const body = document.getElementById('share-sheet-body');
+  if (!bd || !body || !item) return;
+
+  shareSheetItem = item;
+  if (hl) hl.textContent = item.headline || 'Pieza de Swipe';
+  bd.hidden = false;
+
+  if (!chatService?.isAuthenticated()) {
+    body.innerHTML =
+      '<div class="share-sheet__auth"><p>Inicia sesión en Chat para enviar esta pieza a tus contactos o grupos en un toque.</p><button type="button" class="btn btn-primary btn-sm" id="btn-share-go-chat">Ir a Chat</button></div>';
+    body.querySelector('#btn-share-go-chat')?.addEventListener('click', () => {
+      closeShareSheet();
+      switchView('chat');
+    });
+    return;
+  }
+
+  body.innerHTML = '<p class="share-sheet__loading">Cargando tus chats…</p>';
+  try {
+    const data = await chatService.getConversations();
+    const convs = (data.conversations || []).filter((c) => c.my_status === 'accepted');
+    if (!convs.length) {
+      body.innerHTML =
+        '<div class="share-sheet__auth"><p>Aún no tienes chats activos. Abre Chat para buscar un @usuario o crear un grupo.</p><button type="button" class="btn btn-primary btn-sm" id="btn-share-go-chat">Abrir Chat</button></div>';
+      body.querySelector('#btn-share-go-chat')?.addEventListener('click', () => {
+        closeShareSheet();
+        switchView('chat');
+      });
+      return;
+    }
+
+    body.replaceChildren();
+    convs.slice(0, 10).forEach((c) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'share-sheet__conv';
+      const nameEl = document.createElement('strong');
+      nameEl.textContent = c.name || 'Chat';
+      const actionEl = document.createElement('span');
+      actionEl.textContent = 'Enviar';
+      row.append(nameEl, actionEl);
+      row.addEventListener('click', async () => {
+        row.disabled = true;
+        actionEl.textContent = 'Enviando…';
+        try {
+          await chatService.sendMessage(c.id, { shared_article_id: item.id });
+          showToast(`Enviada a ${c.name || 'chat'}`);
+          closeShareSheet();
+        } catch (err) {
+          showToast(err.message || 'No se pudo enviar');
+          row.disabled = false;
+          actionEl.textContent = 'Enviar';
+        }
+      });
+      body.appendChild(row);
+    });
+  } catch (err) {
+    const p = document.createElement('p');
+    p.className = 'share-sheet__loading';
+    p.textContent = err.message || 'Error al cargar chats.';
+    body.replaceChildren(p);
+  }
+}
+
+function bindShareSheetControls() {
+  const bd = document.getElementById('share-sheet-backdrop');
+  if (!bd) return;
+  document.getElementById('btn-share-sheet-close')?.addEventListener('click', closeShareSheet);
+  bd.addEventListener('click', (e) => {
+    if (e.target === bd) closeShareSheet();
+  });
+  document.getElementById('btn-share-native')?.addEventListener('click', async () => {
+    const it = shareSheetItem;
+    closeShareSheet();
+    if (it) await handleNativeOrCopyShare(it, 'native');
+  });
+  document.getElementById('btn-share-copy')?.addEventListener('click', async () => {
+    const it = shareSheetItem;
+    closeShareSheet();
+    if (it) await handleNativeOrCopyShare(it, 'copy');
+  });
+}
+
+async function openArticleFromChat(articleId) {
+  if (!articleId) return;
+  let item = state.rankedItems.find((x) => x.id === articleId);
+  if (!item) {
+    try {
+      const res = await fetch('/api/feed?limit=100');
+      if (res.ok) {
+        const data = await res.json();
+        item = (data.items || []).find((x) => x.id === articleId) || null;
+      }
+    } catch {
+      // ignore
+    }
+  }
+  if (item) {
+    await openItemInFeed(item);
+  } else {
+    switchView('feed');
+    showToast('Abriendo tu feed de Swipe');
+  }
 }
 
 init();

@@ -9,12 +9,13 @@
    ========================================================================== */
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
-export const AUDIO_CACHE_VERSION = 'v5';
+export const AUDIO_CACHE_VERSION = 'v6';
 const SPEECH_PLAYBACK_RATE = 1.04;
 
 export class StoryAudioEngine {
-  constructor({ onStateChange } = {}) {
+  constructor({ onStateChange, onLifecyclePause } = {}) {
     this.onStateChange = typeof onStateChange === 'function' ? onStateChange : () => {};
+    this.onLifecyclePause = typeof onLifecyclePause === 'function' ? onLifecyclePause : () => {};
 
     this.audioEl = null;
     this.audioCtx = null;
@@ -31,6 +32,7 @@ export class StoryAudioEngine {
     this.bgDucked = false;
 
     this.unlocked = false;
+    this.hasUserStarted = false;
     this.muted = false;
     try {
       this.muted = localStorage.getItem(AUDIO_PREF_KEY) === 'muted';
@@ -49,13 +51,14 @@ export class StoryAudioEngine {
     this.fallbackTimerId = null;
     this.currentArticleId = '';
     this.currentShotId = '';
+    this.currentVoiceName = '';
     this.audioError = false;
     this.retrying = false;
     this.retryTimerId = null;
     this.preloadedKeys = new Set();
 
     this._initAudioElement();
-    this._bindGlobalUnlock();
+    this._bindLifecyclePause();
   }
 
   _initAudioElement() {
@@ -84,14 +87,54 @@ export class StoryAudioEngine {
     this.audioEl = el;
   }
 
-  _bindGlobalUnlock() {
-    if (typeof window === 'undefined') return;
-    const handleFirstGesture = () => {
-      this.unlock();
-    };
-    window.addEventListener('pointerdown', handleFirstGesture, { passive: true, capture: true });
-    window.addEventListener('touchstart', handleFirstGesture, { passive: true, capture: true });
-    window.addEventListener('keydown', handleFirstGesture, { passive: true, capture: true });
+  _bindLifecyclePause() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    // STRICT: Pause immediately on phone lock, app switch, focus loss, tab hide or pagehide.
+    // NEVER auto-resume when returning — user stays in control!
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this._forceBackgroundPause();
+      }
+    });
+    window.addEventListener('blur', () => this._forceBackgroundPause());
+    window.addEventListener('pagehide', () => this._forceBackgroundPause());
+    document.addEventListener('freeze', () => this._forceBackgroundPause());
+  }
+
+  _forceBackgroundPause() {
+    this.stopBgBed();
+    if (this.audioEl) {
+      try {
+        this.audioEl.pause();
+      } catch {
+        // Ignore
+      }
+    }
+    if (this.audioCtx && this.audioCtx.state === 'running') {
+      try {
+        this.audioCtx.suspend().catch(() => {});
+      } catch {
+        // Ignore
+      }
+    }
+    this._clearFallbackTimer();
+    this._clearRetryTimer();
+    if (this.isPlaying) {
+      const wasPaused = this.isPaused;
+      this.isPaused = true;
+      if (!wasPaused) {
+        this.elapsedMs += Math.max(0, performance.now() - this.lastTickAt);
+      }
+      this.onStateChange(this.getStatus());
+      this.onLifecyclePause();
+    }
+  }
+
+  confirmUserStart() {
+    this.hasUserStarted = true;
+    this.unlocked = true;
+    this._ensureAudioContext();
+    this.onStateChange(this.getStatus());
   }
 
   _ensureAudioContext() {
@@ -119,15 +162,28 @@ export class StoryAudioEngine {
     this.unlocked = true;
     this._ensureAudioContext();
 
-    // If a shot is currently running in fallback only because audio wasn't unlocked yet,
-    // seamlessly kick off real MP3 playback if not muted!
     if (!wasUnlocked) {
       this.onStateChange(this.getStatus());
-      if (!this.muted && this.bgRunning) {
+      if (!this.muted && this.bgRunning && this.hasUserStarted && !this.isPaused) {
         this._ensureBgNodes();
       }
-      if (this.isPlaying && !this.isPaused && !this.muted && !this.usingRealAudio && this.currentArticleId && this.currentShotId) {
-        this._tryPlayMp3(this.currentArticleId, this.currentShotId, this.currentRequestId);
+      if (
+        this.hasUserStarted &&
+        this.isPlaying &&
+        !this.isPaused &&
+        !this.muted &&
+        !this.usingRealAudio &&
+        this.currentArticleId &&
+        this.currentShotId
+      ) {
+        this._tryPlayMp3(
+          this.currentArticleId,
+          this.currentShotId,
+          this.currentRequestId,
+          this.getProgress(),
+          false,
+          this.currentVoiceName
+        );
       }
     }
   }
@@ -189,6 +245,7 @@ export class StoryAudioEngine {
   getStatus() {
     return {
       unlocked: this.unlocked,
+      hasUserStarted: this.hasUserStarted,
       muted: this.muted,
       usingRealAudio: this.usingRealAudio,
       audioError: this.audioError,
@@ -205,23 +262,28 @@ export class StoryAudioEngine {
   }
 
   _handleAudioFailure(reqId) {
-    if (reqId !== this.currentRequestId || this.muted) return;
+    if (reqId !== this.currentRequestId || this.muted || !this.hasUserStarted || this.isPaused) return;
     this.usingRealAudio = false;
-    this.audioError = true;
     const canRetry = !this.retrying && Boolean(this.currentArticleId && this.currentShotId);
-    this.retrying = canRetry;
     this._enterFallbackTiming();
-    this.onStateChange(this.getStatus());
 
     if (canRetry) {
+      // Try one silent retry first before showing the error pill to the user
+      this.retrying = true;
+      this.audioError = false;
       this._clearRetryTimer();
       const targetArt = this.currentArticleId;
       const targetShot = this.currentShotId;
+      const targetVoice = this.currentVoiceName;
+      this.onStateChange(this.getStatus());
       this.retryTimerId = setTimeout(() => {
-        if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.muted) return;
-        this.retrying = false;
-        this._tryPlayMp3(targetArt, targetShot, reqId, 0, true);
-      }, 3800);
+        if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.muted || !this.hasUserStarted) return;
+        this._tryPlayMp3(targetArt, targetShot, reqId, 0, true, targetVoice);
+      }, 1800);
+    } else {
+      this.retrying = false;
+      this.audioError = true;
+      this.onStateChange(this.getStatus());
     }
   }
 
@@ -230,8 +292,24 @@ export class StoryAudioEngine {
     this.audioError = false;
     this.retrying = false;
     this._clearRetryTimer();
-    this.unlock();
-    this._tryPlayMp3(this.currentArticleId, this.currentShotId, this.currentRequestId, this.getProgress(), true);
+    this.confirmUserStart();
+    this.isPaused = false;
+    if (this.audioEl) {
+      try {
+        delete this.audioEl.dataset.audioUrl;
+      } catch {
+        // Ignore
+      }
+    }
+    this._tryPlayMp3(
+      this.currentArticleId,
+      this.currentShotId,
+      this.currentRequestId,
+      this.getProgress(),
+      true,
+      this.currentVoiceName
+    );
+    this.onStateChange(this.getStatus());
   }
 
   seekToFraction(frac) {
@@ -276,15 +354,28 @@ export class StoryAudioEngine {
     }
   }
 
-  preloadShot(articleId, shotId) {
+  _buildAudioUrl(articleId, shotId, voiceName = '', bustCache = false) {
+    const vParam = voiceName ? `&voice=${encodeURIComponent(voiceName)}` : '';
+    const rParam = bustCache ? `&r=${Date.now()}` : '';
+    return `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}${vParam}${rParam}`;
+  }
+
+  preloadShot(articleId, shotId, voiceName = '') {
     if (!articleId || !shotId || typeof fetch !== 'function') return;
-    const key = `${articleId}:${shotId}:${AUDIO_CACHE_VERSION}`;
+    const key = `${articleId}:${shotId}:${voiceName || 'auto'}:${AUDIO_CACHE_VERSION}`;
     if (this.preloadedKeys.has(key)) return;
     this.preloadedKeys.add(key);
-    const url = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}`;
-    fetch(url, { method: 'GET', cache: 'force-cache' }).catch(() => {
-      this.preloadedKeys.delete(key);
-    });
+    const url = this._buildAudioUrl(articleId, shotId, voiceName, false);
+    fetch(url, { method: 'GET', cache: 'default' })
+      .then((res) => {
+        const ct = res?.headers?.get('content-type') || '';
+        if (!res.ok || !ct.startsWith('audio/')) {
+          this.preloadedKeys.delete(key);
+        }
+      })
+      .catch(() => {
+        this.preloadedKeys.delete(key);
+      });
   }
 
   /**
@@ -468,13 +559,16 @@ export class StoryAudioEngine {
     }
   }
 
-  async _tryPlayMp3(articleId, shotId, reqId, startFrac = 0, bustCache = false) {
-    if (!this.audioEl || this.muted) {
-      this._enterFallbackTiming();
+  async _tryPlayMp3(articleId, shotId, reqId, startFrac = 0, bustCache = false, voiceName = '') {
+    const isUnfocused =
+      typeof document !== 'undefined' &&
+      (document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()));
+    if (!this.audioEl || this.muted || !this.hasUserStarted || this.isPaused || isUnfocused) {
+      if (this.hasUserStarted && !this.isPaused && !isUnfocused) this._enterFallbackTiming();
       return;
     }
-    const baseUrl = `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}`;
-    const url = bustCache ? `${baseUrl}&r=${Date.now()}` : baseUrl;
+    if (reqId !== this.currentRequestId) return;
+    const url = this._buildAudioUrl(articleId, shotId, voiceName, bustCache);
 
     try {
       this.audioEl.muted = false;
@@ -494,8 +588,22 @@ export class StoryAudioEngine {
         await playPromise;
       }
 
-      if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused) {
-        this.audioEl.pause();
+      const nowUnfocused =
+        typeof document !== 'undefined' &&
+        (document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()));
+      if (
+        reqId !== this.currentRequestId ||
+        !this.isPlaying ||
+        this.isPaused ||
+        !this.hasUserStarted ||
+        this.muted ||
+        nowUnfocused
+      ) {
+        try {
+          this.audioEl.pause();
+        } catch {
+          // Ignore
+        }
         return;
       }
 
@@ -524,50 +632,58 @@ export class StoryAudioEngine {
       }, safetyMs);
       this.onStateChange(this.getStatus());
     } catch (err) {
-      if (reqId !== this.currentRequestId) return;
+      if (reqId !== this.currentRequestId || !this.hasUserStarted || this.isPaused) return;
       const name = String(err?.name || '');
       if (name === 'NotAllowedError') {
-        // Autoplay blocked before first user tap — NOT a server audio error
         this.unlocked = false;
         this._enterFallbackTiming();
         this.onStateChange(this.getStatus());
+      } else if (name === 'AbortError') {
+        // Rapid swipe aborted previous track — do NOT show error!
+        return;
       } else {
         this._handleAudioFailure(reqId);
       }
     }
   }
 
-  playShot({ articleId, shotId, nextShotId = null, durationSec = 5.0, startFrac = 0, onEnded } = {}) {
+  playShot({ articleId, shotId, nextShotId = null, durationSec = 5.0, startFrac = 0, voiceName = '', onEnded } = {}) {
     this.stop();
 
     this.currentRequestId += 1;
     const reqId = this.currentRequestId;
     this.currentArticleId = articleId || '';
     this.currentShotId = shotId || '';
+    this.currentVoiceName = voiceName || '';
     this.shotDurationMs = Math.max(1400, Math.round(Number(durationSec || 3.2) * 1000));
     const safeFrac = Math.min(0.95, Math.max(0, Number(startFrac) || 0));
     this.elapsedMs = Math.round(safeFrac * this.shotDurationMs);
     this.lastTickAt = performance.now();
     this.isPlaying = true;
-    this.isPaused = false;
     this.usingRealAudio = false;
     this.audioError = false;
     this.retrying = false;
     this.onEnded = typeof onEnded === 'function' ? onEnded : null;
 
     if (nextShotId && articleId && !this.muted) {
-      this.preloadShot(articleId, nextShotId);
+      this.preloadShot(articleId, nextShotId, voiceName);
     }
 
+    // STRICT COLD-START RULE: nothing sounds or auto-advances until first explicit tap!
+    if (!this.hasUserStarted) {
+      this.isPaused = true;
+      this.onStateChange(this.getStatus());
+      return;
+    }
+
+    this.isPaused = false;
     if (this.muted || !articleId || !shotId) {
       this._scheduleFallbackRemaining();
       return;
     }
 
-    // Attempt real WAV/MP3 playback (works immediately once unlocked, or even on desktop)
-    // Start fallback clock right away so subtitles never stall while network responds
     this._scheduleFallbackRemaining();
-    this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false);
+    this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false, voiceName);
   }
 
   pause() {
@@ -587,13 +703,24 @@ export class StoryAudioEngine {
 
   resume() {
     if (!this.isPlaying || !this.isPaused) return;
+    if (!this.hasUserStarted) this.confirmUserStart();
     this.isPaused = false;
     this.lastTickAt = performance.now();
 
     if (this.audioEl && this.usingRealAudio && !this.muted) {
       this.audioEl.play().catch(() => {
-        this._enterFallbackTiming();
+        this._handleAudioFailure(this.currentRequestId);
       });
+    } else if (!this.muted && this.currentArticleId && this.currentShotId) {
+      this._scheduleFallbackRemaining();
+      this._tryPlayMp3(
+        this.currentArticleId,
+        this.currentShotId,
+        this.currentRequestId,
+        this.getProgress(),
+        false,
+        this.currentVoiceName
+      );
     } else {
       this._scheduleFallbackRemaining();
     }
@@ -614,6 +741,9 @@ export class StoryAudioEngine {
       try {
         this.audioEl.pause();
         this.audioEl.currentTime = 0;
+        this.audioEl.removeAttribute('src');
+        delete this.audioEl.dataset.audioUrl;
+        this.audioEl.load();
       } catch {
         // Ignore
       }

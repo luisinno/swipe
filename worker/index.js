@@ -13,6 +13,8 @@
  *   *                                 — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
  */
 
+import { CHAT_INIT_STATEMENTS, handleChatRequest } from "./chat.js";
+
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
 const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
@@ -29,6 +31,22 @@ const SPEAKER_VOICE_FALLBACKS = {
 const GEMINI_SPEAKER_VOICES = {
   cora: "Kore",
   naro: "Puck",
+};
+const VOICE_CATALOG = [
+  { id: "Kore", gender: "F", tone: "Firme", label: "Kore · F · Firme", style: "clear, articulate, confident Spanish explainer speaking naturally", aura2: "celeste" },
+  { id: "Puck", gender: "M", tone: "Enérgica", label: "Puck · M · Enérgica", style: "energetic, upbeat, lively conversational Spanish friend", aura2: "nestor" },
+  { id: "Aoede", gender: "F", tone: "Cercana", label: "Aoede · F · Cercana", style: "warm, friendly, breezy conversational Spanish storyteller", aura2: "diana" },
+  { id: "Charon", gender: "M", tone: "Seria", label: "Charon · M · Seria", style: "informative, grounded, serious yet engaging Spanish science narrator", aura2: "javier" },
+  { id: "Sulafat", gender: "F", tone: "Tranquila", label: "Sulafat · F · Tranquila", style: "calm, warm, unhurried Spanish narrator with gentle natural pacing", aura2: "estrella" },
+  { id: "Fenrir", gender: "M", tone: "Dinámica", label: "Fenrir · M · Dinámica", style: "dynamic, enthusiastic, expressive conversational Spanish explainer", aura2: "alvaro" },
+];
+const VOICE_CATALOG_MAP = Object.fromEntries(VOICE_CATALOG.map((v) => [v.id, v]));
+const SHOWCASE_VOICE_PINS = {
+  "ia-gemini-helium-antigravity": "Puck",
+  "hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f": "Sulafat",
+  "dunesday-avengers-doomsday-dune-3-taquilla": "Fenrir",
+  "las-estrellas-bailan-y-cantan-con-gaia-c2190fce": "Aoede",
+  "villeneuve-dune-3-sin-ia-generativa": "Charon",
 };
 const STORY_CATEGORY_SCENE = {
   ia: "oficina-tech",
@@ -87,6 +105,10 @@ const VALID_DIAGRAM_2D_TYPES = new Set([
   "zoom",
   "dato-clave",
   "pregunta-respuesta",
+  "escala-visual",
+  "anillo-progreso",
+  "capas-corte",
+  "antes-despues-visual",
   "cierre",
 ]);
 const EXPLAINER_BACKFILL_PER_CRON = 8;
@@ -177,6 +199,7 @@ const D1_INIT_STATEMENTS = [
     story_data TEXT,
     explainer_data TEXT,
     study_data TEXT,
+    voice_name TEXT,
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles (published_at DESC, created_at DESC)`,
@@ -541,6 +564,10 @@ function normalizeArticleRecord(raw) {
     story: story && typeof story === "object" ? story : null,
     explainer: explainer && typeof explainer === "object" ? explainer : null,
     study: study && typeof study === "object" ? study : null,
+    voice_name:
+      VOICE_CATALOG_MAP[String(raw.voice_name || "")]?.id ||
+      SHOWCASE_VOICE_PINS[id] ||
+      VOICE_CATALOG[Math.abs(hashString(id)) % VOICE_CATALOG.length].id,
     image: {
       url: imageUrl,
       thumb_url: imageUrl,
@@ -643,8 +670,8 @@ async function insertArticleIntoD1(db, item) {
         headline, summary_beats, takeaway, voice_script,
         source_name, source_url, published_at, tags,
         image_url, image_prompt, image_alt, image_status,
-        interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data, voice_name, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       item.id,
@@ -672,6 +699,7 @@ async function insertArticleIntoD1(db, item) {
       item.story ? JSON.stringify(item.story) : null,
       item.explainer ? JSON.stringify(item.explainer) : null,
       item.study ? JSON.stringify(item.study) : null,
+      item.voice_name || VOICE_CATALOG[Math.abs(hashString(item.id)) % VOICE_CATALOG.length].id,
       item.created_at || new Date().toISOString()
     )
     .run();
@@ -680,12 +708,13 @@ async function insertArticleIntoD1(db, item) {
 async function ensureDbInitialized(env, origin) {
   if (!env.DB) return false;
   if (!dbBootstrapped) {
-    const batchStmts = D1_INIT_STATEMENTS.map((sql) => env.DB.prepare(sql));
+    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
     for (const alterSql of [
       "ALTER TABLE articles ADD COLUMN story_data TEXT",
       "ALTER TABLE articles ADD COLUMN explainer_data TEXT",
       "ALTER TABLE articles ADD COLUMN study_data TEXT",
+      "ALTER TABLE articles ADD COLUMN voice_name TEXT",
     ]) {
       try {
         await env.DB.prepare(alterSql).run();
@@ -739,7 +768,7 @@ async function ensureDbInitialized(env, origin) {
       }
     }
 
-    // Actualización no destructiva de las 3 piezas muestra con gráficas útiles 2D (revisión 4)
+    // Actualización no destructiva de las 3 piezas muestra con gramática visual 2D (revisión 6)
     for (const [showcaseId, showcasePayload] of Object.entries(CURATED_SHOWCASE_DUAL_MODE)) {
       try {
         const existingRow = await env.DB.prepare(
@@ -749,7 +778,7 @@ async function ensureDbInitialized(env, origin) {
           .first();
         if (!existingRow) continue;
         const curExp = safeJsonParse(existingRow.explainer_data, null);
-        if (Number(curExp?.revision || 0) < Number(showcasePayload.explainer.revision || 4)) {
+        if (Number(curExp?.revision || 0) < Number(showcasePayload.explainer.revision || 6)) {
           await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
             .bind(
               JSON.stringify(showcasePayload.explainer),
@@ -761,6 +790,32 @@ async function ensureDbInitialized(env, origin) {
       } catch {
         // No interrumpir el arranque si una fila falla
       }
+    }
+
+    // Asignación fija en rotación inteligente de las 6 voces Gemini TTS en español
+    try {
+      for (const [pinnedId, pinnedVoice] of Object.entries(SHOWCASE_VOICE_PINS)) {
+        await env.DB.prepare("UPDATE articles SET voice_name = ? WHERE id = ?")
+          .bind(pinnedVoice, pinnedId)
+          .run();
+      }
+      const unvoiced = await env.DB.prepare(
+        "SELECT id FROM articles WHERE voice_name IS NULL OR voice_name = '' ORDER BY published_at DESC, created_at DESC"
+      ).all();
+      const rows = unvoiced.results || [];
+      if (rows.length > 0) {
+        const stmts = rows.map((r, idx) =>
+          env.DB.prepare("UPDATE articles SET voice_name = ? WHERE id = ?").bind(
+            VOICE_CATALOG[idx % VOICE_CATALOG.length].id,
+            r.id
+          )
+        );
+        for (let i = 0; i < stmts.length; i += 40) {
+          await env.DB.batch(stmts.slice(i, i + 40));
+        }
+      }
+    } catch {
+      // No interrumpir si falla el backfill de voz
     }
 
     dbBootstrapped = true;
@@ -881,8 +936,27 @@ function rankAndFilterArticles(allItems, params) {
   latestBucket.sort(byScoreDesc);
   restBucket.sort(byScoreDesc);
 
+  // Decluster adjacent voices so 2 consecutive feed cards NEVER share the same voice
+  // while keeping each article's own assigned voice_name permanently fixed.
+  const combined = [...latestBucket, ...restBucket];
+  for (let i = 1; i < combined.length; i += 1) {
+    if (combined[i].voice_name && combined[i].voice_name === combined[i - 1].voice_name) {
+      for (let j = i + 1; j < Math.min(i + 5, combined.length); j += 1) {
+        if (
+          combined[j].voice_name !== combined[i - 1].voice_name &&
+          Math.abs((combined[i].score || 0) - (combined[j].score || 0)) <= 12
+        ) {
+          const tmp = combined[i];
+          combined[i] = combined[j];
+          combined[j] = tmp;
+          break;
+        }
+      }
+    }
+  }
+
   return {
-    ordered: [...latestBucket, ...restBucket],
+    ordered: combined,
     latestDate,
   };
 }
@@ -1059,7 +1133,8 @@ async function handleGetImage(request, env, ctx, rawId) {
   }
 
   // 4) Generación bajo demanda con Cloudflare Workers AI (`flux-1-schnell`)
-  if (env.AI) {
+  // Desactivada por defecto en v7.5 para reservar los 10.000 Neurons/día gratuitos a TTS Aura-2 ES y resúmenes.
+  if (env.AI && String(env.ENABLE_FLUX_IMAGES || "").toLowerCase() === "true") {
     let prompt = "";
     if (env.DB) {
       const row = await env.DB.prepare(
@@ -1116,6 +1191,8 @@ async function handleGetStatus(request, env) {
     voice_provider_env: voiceInfo.configured,
     monthly_cost_eur: voiceInfo.monthlyCostEur,
     tts_voices: { ...SPEAKER_VOICES },
+    voice_catalog: VOICE_CATALOG.map(({ id, gender, tone, label }) => ({ id, gender, tone, label })),
+    voice_rotation: true,
     storage_mode: env.DB ? "d1" : "assets",
     total_articles: 0,
     latest_article_date: "",
@@ -1275,36 +1352,49 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-gemini-helium-antigravity": {
     explainer: {
       version: 3,
-      revision: 5,
+      revision: 6,
       format: "diagram-2d",
       level: "normal",
-      total_duration: 16.4,
-      hook_question: "¿Por qué usar un modelo lento para tareas repetitivas?",
+      total_duration: 14.2,
+      hook_question: "¿Y si tu agente terminara a mitad de pista?",
       scenes: [
         {
           id: "sc1",
           role: "hook",
-          duration: 3.3,
-          diagram_type: "dato-clave",
+          duration: 3.4,
+          diagram_type: "escala-visual",
           is_qualitative: false,
-          badge: "Datos reales",
-          title: "El doble de rápido al programar",
-          voice_text: "Gemini Helium ejecuta código hasta el doble de rápido en Antigravity sin perder inteligencia.",
-          subtitle: "Gemini Helium ejecuta código hasta el doble de rápido en Antigravity sin perder inteligencia.",
-          trigger_word: "doble",
-          focus_id: "e1",
-          callout: "Misma inteligencia puntera en agentes",
+          badge: "Escala real",
+          title: "2× más rápido: termina a mitad de pista",
+          teaches_visually: "Compara proporcionalmente la duración de una tarea de código: Helium tarda la mitad que un modelo pesado.",
+          voice_text: "Imagina una carrera de código: mientras un modelo pesado recorre toda la pista, Gemini Helium llega en la mitad de tiempo.",
+          subtitle: "Imagina una carrera de código: mientras un modelo pesado recorre toda la pista, Gemini Helium llega en la mitad de tiempo.",
+          trigger_word: "mitad",
+          focus_id: "s2",
+          callout: "Misma inteligencia puntera, la mitad de espera",
           elements: [
             {
-              id: "e1",
-              label: "más rápido ejecutando código",
-              value: "2×",
-              num: 2,
-              detail: "Google lanzó Gemini Helium en Antigravity para acelerar flujos con agentes hasta 2x.",
+              id: "s1",
+              label: "Modelo pesado (referencia)",
+              value: "100 % tiempo",
+              num: 100,
+              detail: "Referencia visual: lo que tarda un modelo grande ejecutando pasos repetitivos.",
               group: "left",
               date: "",
               x: 50,
-              y: 50,
+              y: 40,
+              highlight: false,
+            },
+            {
+              id: "s2",
+              label: "Gemini Helium en Antigravity",
+              value: "2× rápido",
+              num: 50,
+              detail: "Google lanzó Gemini Helium para ejecutar código hasta el doble de rápido sin perder calidad.",
+              group: "right",
+              date: "",
+              x: 50,
+              y: 70,
               highlight: true,
             },
           ],
@@ -1313,40 +1403,41 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           id: "sc2",
           role: "build",
-          duration: 3.5,
-          diagram_type: "barras",
+          duration: 3.8,
+          diagram_type: "anillo-progreso",
           is_qualitative: false,
-          badge: "Datos reales",
-          title: "Recorta tokens y lecturas inútiles",
-          voice_text: "Ahorra más de un 40% en tokens de salida y corta un 54% las relecturas de archivos.",
-          subtitle: "Ahorra más de un 40% en tokens de salida y corta un 54% las relecturas de archivos.",
+          badge: "Giro clave",
+          title: "Pero el ahorro real está escondido aquí",
+          teaches_visually: "Muestra en un anillo circular cuánto trabajo repetitivo desaparece: un 54 % menos de relecturas de archivos.",
+          voice_text: "Pero esa no es la parte rara: el anillo deja claro que recorta un 54% las relecturas inútiles de archivos y un 40% los tokens.",
+          subtitle: "Pero esa no es la parte rara: el anillo deja claro que recorta un 54% las relecturas inútiles de archivos y un 40% los tokens.",
           trigger_word: "54%",
-          focus_id: "b2",
-          callout: "Menos espera y menos gasto",
+          focus_id: "r1",
+          callout: "Menos vueltas leyendo el mismo archivo",
           elements: [
             {
-              id: "b1",
-              label: "Menos tokens",
+              id: "r1",
+              label: "menos relecturas de archivos innecesarias",
+              value: "-54 %",
+              num: 54,
+              detail: "Reduce un 54 % las relecturas repetidas de archivos cuando el agente edita código.",
+              group: "left",
+              date: "",
+              x: 50,
+              y: 50,
+              highlight: true,
+            },
+            {
+              id: "r2",
+              label: "Tokens de salida",
               value: "-40 %",
               num: 40,
               detail: "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-              group: "left",
-              date: "",
-              x: 30,
-              y: 50,
-              highlight: false,
-            },
-            {
-              id: "b2",
-              label: "Menos relecturas",
-              value: "-54 %",
-              num: 54,
-              detail: "Reduce un 54 % las relecturas innecesarias de archivos al programar con agentes.",
               group: "right",
               date: "",
-              x: 70,
-              y: 50,
-              highlight: true,
+              x: 50,
+              y: 85,
+              highlight: false,
             },
           ],
           links: [],
@@ -1354,39 +1445,40 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           id: "sc3",
           role: "compare",
-          duration: 3.4,
-          diagram_type: "comparativa",
+          duration: 3.5,
+          diagram_type: "antes-despues-visual",
           is_qualitative: true,
-          badge: "Contraste",
-          title: "Modelo pesado vs. Gemini Helium",
-          voice_text: "Antes un solo modelo grande hacía todo; ahora Helium se encarga de la ejecución ágil.",
-          subtitle: "Antes un solo modelo grande hacía todo; ahora Helium se encarga de la ejecución ágil.",
-          trigger_word: "ejecución",
-          focus_id: "c2",
-          callout: "4 niveles ajustables de pensamiento",
+          badge: "Transformación",
+          title: "4 niveles de esfuerzo en vez de uno fijo",
+          teaches_visually: "Dibuja el salto estructural de un bloque rígido único a cuatro escalones regulables de pensamiento.",
+          voice_text: "Antes ibas a potencia fija incluso para tareas fáciles. Ahora escalas entre 4 niveles de pensamiento según lo difícil que sea.",
+          subtitle: "Antes ibas a potencia fija incluso para tareas fáciles. Ahora escalas entre 4 niveles de pensamiento según lo difícil que sea.",
+          trigger_word: "4",
+          focus_id: "a1",
+          callout: "Subes el esfuerzo solo cuando hace falta",
           elements: [
             {
-              id: "c1",
-              label: "Más espera y más tokens en tareas simples",
-              value: "Modelo pesado",
+              id: "b1",
+              label: "Bloque rígido único para todo",
+              value: "ANTES",
               num: null,
-              detail: "Usar modelos grandes en pasos repetitivos añade latencia y consumo extra.",
+              detail: "Mismo esfuerzo y latencia aunque la tarea fuera mecánica o sencilla.",
               group: "left",
               date: "",
-              x: 28,
-              y: 50,
+              x: 50,
+              y: 30,
               highlight: false,
             },
             {
-              id: "c2",
-              label: "2× velocidad y 4 niveles de pensamiento",
-              value: "Gemini Helium",
-              num: null,
-              detail: "Ajusta el esfuerzo de razonamiento en 4 niveles según la dificultad del paso.",
+              id: "a1",
+              label: "4 niveles ajustables de pensamiento",
+              value: "AHORA · HELIUM",
+              num: 4,
+              detail: "Escala entre cuatro niveles de razonamiento para equilibrar velocidad y precisión.",
               group: "right",
               date: "",
-              x: 72,
-              y: 50,
+              x: 50,
+              y: 72,
               highlight: true,
             },
           ],
@@ -1394,36 +1486,37 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         },
         {
           id: "sc4",
-          role: "build",
-          duration: 3.2,
+          role: "closing",
+          duration: 3.5,
           diagram_type: "flujo",
           is_qualitative: true,
-          badge: "Mecanismo",
-          title: "Cada modelo en su papel",
-          voice_text: "En enjambres de agentes, el modelo grande planifica y Helium ejecuta cada cambio rápido.",
-          subtitle: "En enjambres de agentes, el modelo grande planifica y Helium ejecuta cada cambio rápido.",
-          trigger_word: "ejecuta",
+          badge: "Cómo usarlo hoy",
+          title: "El grande planifica, Helium ejecuta",
+          teaches_visually: "Enseña el reparto del flujo en tres nodos conectados: quién piensa la arquitectura, quién ejecuta cambios y qué ganas.",
+          voice_text: "Conclusión práctica: deja que el modelo grande diseñe el plan y pon a Helium en tus subagentes a ejecutar rápido.",
+          subtitle: "Conclusión práctica: deja que el modelo grande diseñe el plan y pon a Helium en tus subagentes a ejecutar rápido.",
+          trigger_word: "subagentes",
           focus_id: "f2",
-          callout: "",
+          callout: "Arquitectura arriba, velocidad en cada paso",
           elements: [
             {
               id: "f1",
-              label: "Modelo grande diseña el plan",
-              value: "Estrategia",
+              label: "Modelo grande planifica",
+              value: "Diseña",
               num: null,
-              detail: "Los modelos pesados se reservan para arquitectura y decisiones complejas.",
+              detail: "Se reserva para decisiones complejas y arquitectura del proyecto.",
               group: "left",
               date: "",
-              x: 22,
+              x: 18,
               y: 50,
               highlight: false,
             },
             {
               id: "f2",
-              label: "Gemini Helium edita y prueba rápido",
-              value: "Ejecución 2×",
+              label: "Helium edita y prueba",
+              value: "Ejecuta 2×",
               num: null,
-              detail: "Ejecuta ediciones y subagentes repetitivos hasta el doble de rápido.",
+              detail: "Perfecto para subagentes que aplican cambios y verifican pruebas.",
               group: "right",
               date: "",
               x: 50,
@@ -1432,13 +1525,13 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               id: "f3",
-              label: "Menos tiempo y coste",
-              value: "Resultado",
+              label: "Menos espera y gasto",
+              value: "Ahorra 40%",
               num: null,
-              detail: "Ahorra tokens y tiempo manteniendo la calidad final del código.",
+              detail: "Terminas antes gastando muchos menos tokens de salida.",
               group: "right",
               date: "",
-              x: 78,
+              x: 82,
               y: 50,
               highlight: false,
             },
@@ -1447,35 +1540,6 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             { from: "f1", to: "f2", label: "" },
             { from: "f2", to: "f3", label: "" },
           ],
-        },
-        {
-          id: "sc5",
-          role: "closing",
-          duration: 3.0,
-          diagram_type: "cierre",
-          is_qualitative: true,
-          badge: "Qué puedes hacer",
-          title: "Qué puedes hacer con esto",
-          voice_text: "Usa Helium para subagentes de código y guarda los modelos pesados solo para planificar.",
-          subtitle: "Usa Helium para subagentes de código y guarda los modelos pesados solo para planificar.",
-          trigger_word: "subagentes",
-          focus_id: "k1",
-          callout: "Delega la ejecución frecuente a Helium y ahorra tiempo sin perder calidad.",
-          elements: [
-            {
-              id: "k1",
-              label: "Delega tareas repetitivas a Helium y reserva modelos pesados para arquitectura",
-              value: "QUÉ PUEDES HACER",
-              num: null,
-              detail: "En Antigravity puedes combinar un modelo estratégico con subagentes Helium.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 50,
-              highlight: true,
-            },
-          ],
-          links: [],
         },
       ],
     },
@@ -1496,36 +1560,37 @@ const CURATED_SHOWCASE_DUAL_MODE = {
       steps: [
         {
           scene_id: "sc1",
-          title: "El doble de rápido al programar",
+          title: "2× más rápido: termina a mitad de pista",
           body: "Gemini Helium ejecuta código hasta 2× más rápido en Antigravity manteniendo puntuaciones punteras.",
-          diagram_type: "dato-clave",
+          diagram_type: "escala-visual",
           is_qualitative: false,
           elements: [
-            { id: "e1", label: "más rápido ejecutando código", value: "2×", num: 2, detail: "Velocidad hasta 2x en ejecución de código.", group: "left", x: 50, y: 50, highlight: true },
+            { id: "s1", label: "Modelo pesado", value: "100 % tiempo", num: 100, detail: "Referencia de ejecución.", group: "left", x: 50, y: 40, highlight: false },
+            { id: "s2", label: "Gemini Helium", value: "2× rápido", num: 50, detail: "Velocidad hasta 2x.", group: "right", x: 50, y: 70, highlight: true },
           ],
           links: [],
         },
         {
           scene_id: "sc2",
-          title: "Recorta tokens y lecturas inútiles",
-          body: "Consume más de un 40 % menos de tokens de salida y reduce un 54 % las relecturas innecesarias de archivos.",
-          diagram_type: "barras",
+          title: "El ahorro real: -54 % relecturas",
+          body: "Reduce un 54 % las relecturas innecesarias de archivos y ahorra más de un 40 % de tokens de salida.",
+          diagram_type: "anillo-progreso",
           is_qualitative: false,
           elements: [
-            { id: "b1", label: "Menos tokens salida", value: "-40 %", num: 40, detail: "Más de 40% menos tokens de salida.", group: "left", x: 30, y: 50, highlight: false },
-            { id: "b2", label: "Menos relecturas", value: "-54 %", num: 54, detail: "54% menos relecturas innecesarias.", group: "right", x: 70, y: 50, highlight: true },
+            { id: "r1", label: "menos relecturas", value: "-54 %", num: 54, detail: "54% menos relecturas innecesarias.", group: "left", x: 50, y: 50, highlight: true },
+            { id: "r2", label: "Tokens de salida", value: "-40 %", num: 40, detail: "Más de 40% menos tokens.", group: "right", x: 50, y: 85, highlight: false },
           ],
           links: [],
         },
         {
           scene_id: "sc3",
-          title: "Modelo pesado vs. Gemini Helium",
+          title: "4 niveles en vez de uno fijo",
           body: "Permite elegir entre 4 niveles de pensamiento en lugar de gastar siempre un modelo grande y lento.",
-          diagram_type: "comparativa",
+          diagram_type: "antes-despues-visual",
           is_qualitative: true,
           elements: [
-            { id: "c1", label: "Más latencia y gasto", value: "Modelo pesado", num: null, detail: "Ideal solo para estrategia.", group: "left", x: 30, y: 50, highlight: false },
-            { id: "c2", label: "2× rápido · 4 niveles", value: "Gemini Helium", num: null, detail: "Ideal para ejecución frecuente.", group: "right", x: 70, y: 50, highlight: true },
+            { id: "b1", label: "Bloque rígido único", value: "ANTES", num: null, detail: "Potencia fija.", group: "left", x: 30, y: 50, highlight: false },
+            { id: "a1", label: "4 niveles ajustables", value: "AHORA", num: 4, detail: "Ideal para ejecución frecuente.", group: "right", x: 70, y: 50, highlight: true },
           ],
           links: [],
         },
@@ -1541,32 +1606,87 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f": {
     explainer: {
       version: 3,
-      revision: 5,
+      revision: 6,
       format: "diagram-2d",
       level: "normal",
-      total_duration: 13.4,
-      hook_question: "¿Cómo es por dentro un planeta enano con forma de huevo?",
+      total_duration: 11.1,
+      hook_question: "¿Cómo es por dentro un planeta con forma de huevo?",
       scenes: [
         {
           id: "sc1",
           role: "hook",
-          duration: 3.4,
-          diagram_type: "pregunta-respuesta",
+          duration: 3.9,
+          diagram_type: "capas-corte",
           is_qualitative: true,
-          badge: "Hallazgo NASA",
-          title: "¿Roca mezclada o interior en capas?",
-          voice_text: "Haumea tiene forma de huevo más allá de Neptuno, y el Hubble acaba de confirmar que tiene capas internas.",
-          subtitle: "Haumea tiene forma de huevo más allá de Neptuno, y el Hubble acaba de confirmar que tiene capas internas.",
+          badge: "Corte interior",
+          title: "Un planeta ovalado… con capas ocultas",
+          teaches_visually: "Dibuja un corte esquemático del planeta enano ovalado Haumea mostrando sus capas internas separadas por densidad.",
+          voice_text: "Este huevo helado orbita más allá de Neptuno. Si lo cortas por la mitad, el Hubble confirma que tiene capas distintas por dentro.",
+          subtitle: "Este huevo helado orbita más allá de Neptuno. Si lo cortas por la mitad, el Hubble confirma que tiene capas distintas por dentro.",
           trigger_word: "capas",
-          focus_id: "a1",
-          callout: "",
+          focus_id: "l3",
+          callout: "Esquema ilustrativo de interior diferenciado",
           elements: [
             {
-              id: "q1",
-              label: "¿Es Haumea uniforme por dentro?",
-              value: "LA DUDA",
+              id: "l1",
+              label: "Corteza helada",
+              value: "Exterior",
               num: null,
-              detail: "Haumea es un planeta enano ovalado en el lejano cinturón de Kuiper.",
+              detail: "Superficie helada del planeta enano ovalado en el cinturón de Kuiper.",
+              group: "left",
+              date: "",
+              x: 35,
+              y: 40,
+              highlight: false,
+            },
+            {
+              id: "l2",
+              label: "Manto distinto",
+              value: "Intermedio",
+              num: null,
+              detail: "Separación de materiales según densidad en su interior.",
+              group: "left",
+              date: "",
+              x: 35,
+              y: 50,
+              highlight: false,
+            },
+            {
+              id: "l3",
+              label: "Núcleo denso",
+              value: "Confirmado",
+              num: null,
+              detail: "El telescopio Hubble ayudó a confirmar que Haumea no es uniforme: está diferenciado en capas.",
+              group: "right",
+              date: "",
+              x: 35,
+              y: 60,
+              highlight: true,
+            },
+          ],
+          links: [],
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 3.6,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Giro científico",
+          title: "Pero nadie esperaba esto tan lejos",
+          teaches_visually: "Contrasta la idea antigua de una bola de hielo y roca mezclada frente al hallazgo real de estructura en capas.",
+          voice_text: "Pero nadie esperaba esto tan lejos del Sol: se pensaba que era una mezcla sin orden, y resultó comportarse como un planeta.",
+          subtitle: "Pero nadie esperaba esto tan lejos del Sol: se pensaba que era una mezcla sin orden, y resultó comportarse como un planeta.",
+          trigger_word: "mezcla",
+          focus_id: "a1",
+          callout: "Separación interna por densidad confirmada",
+          elements: [
+            {
+              id: "b1",
+              label: "Roca y hielo mezclados al azar",
+              value: "SE PENSABA",
+              num: null,
+              detail: "Hipótesis simple para muchos cuerpos pequeños del cinturón de Kuiper.",
               group: "left",
               date: "",
               x: 50,
@@ -1575,10 +1695,10 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               id: "a1",
-              label: "No: tiene interior diferenciado en capas",
-              value: "CONFIRMADO",
+              label: "Interior separado en capas",
+              value: "HUBBLE CONFIRMA",
               num: null,
-              detail: "Los datos del telescopio espacial Hubble confirman su estructura diferenciada.",
+              detail: "Los materiales internos se diferenciaron por densidad como en mundos mayores.",
               group: "right",
               date: "",
               x: 50,
@@ -1589,37 +1709,38 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           links: [],
         },
         {
-          id: "sc2",
-          role: "build",
-          duration: 3.4,
+          id: "sc3",
+          role: "closing",
+          duration: 3.6,
           diagram_type: "flujo",
           is_qualitative: true,
           badge: "Mecanismo",
-          title: "Cómo lo descifró el Hubble",
-          voice_text: "Los astrónomos analizaron los datos del telescopio Hubble para reconstruir el interior de este mundo lejano.",
-          subtitle: "Los astrónomos analizaron los datos del telescopio Hubble para reconstruir el interior de este mundo lejano.",
+          title: "Cómo lo probó el telescopio Hubble",
+          teaches_visually: "Traza en tres pasos cómo se pasó de observar un mundo lejano con Hubble a deducir su densidad interna.",
+          voice_text: "Con las observaciones del Hubble modelaron su densidad interna: incluso mundos helados lejanos tienen historia geológica compleja.",
+          subtitle: "Con las observaciones del Hubble modelaron su densidad interna: incluso mundos helados lejanos tienen historia geológica compleja.",
           trigger_word: "Hubble",
           focus_id: "h2",
-          callout: "",
+          callout: "Un archivo clave sobre el sistema solar exterior",
           elements: [
             {
               id: "h1",
-              label: "Haumea en el cinturón de Kuiper",
-              value: "Objetivo",
+              label: "Haumea ovalado",
+              value: "Kuiper",
               num: null,
-              detail: "Planeta enano con forma de huevo en los confines del sistema solar.",
+              detail: "Planeta enano helado más allá de Neptuno.",
               group: "left",
               date: "",
-              x: 20,
+              x: 18,
               y: 50,
               highlight: false,
             },
             {
               id: "h2",
-              label: "Observaciones del telescopio Hubble",
-              value: "Clave NASA",
+              label: "Datos de Hubble",
+              value: "NASA",
               num: null,
-              detail: "Los datos acumulados de Hubble permitieron modelar su densidad interior.",
+              detail: "El telescopio espacial aportó las mediciones clave.",
               group: "right",
               date: "",
               x: 50,
@@ -1628,13 +1749,13 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               id: "h3",
-              label: "Interior diferenciado confirmado",
+              label: "Capas por densidad",
               value: "Hallazgo",
               num: null,
-              detail: "Sus materiales se separaron internamente en lugar de quedarse mezclados.",
+              detail: "Confirma evolución geológica en los confines del sistema solar.",
               group: "right",
               date: "",
-              x: 80,
+              x: 82,
               y: 50,
               highlight: false,
             },
@@ -1643,76 +1764,6 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             { from: "h1", to: "h2", label: "" },
             { from: "h2", to: "h3", label: "" },
           ],
-        },
-        {
-          id: "sc3",
-          role: "compare",
-          duration: 3.4,
-          diagram_type: "comparativa",
-          is_qualitative: true,
-          badge: "Contraste",
-          title: "Lo que se pensaba vs. lo real",
-          voice_text: "No es un bloque mezclado al azar: sus materiales se separaron por densidad igual que en un planeta.",
-          subtitle: "No es un bloque mezclado al azar: sus materiales se separaron por densidad igual que en un planeta.",
-          trigger_word: "densidad",
-          focus_id: "r2",
-          callout: "",
-          elements: [
-            {
-              id: "r1",
-              label: "Roca y hielo mezclados sin capas",
-              value: "Hipótesis simple",
-              num: null,
-              detail: "Muchos cuerpos pequeños del cinturón de Kuiper no llegan a separarse por dentro.",
-              group: "left",
-              date: "",
-              x: 28,
-              y: 50,
-              highlight: false,
-            },
-            {
-              id: "r2",
-              label: "Interior diferenciado en capas",
-              value: "Confirmado",
-              num: null,
-              detail: "Haumea evolucionó internamente separando sus componentes por densidad.",
-              group: "right",
-              date: "",
-              x: 72,
-              y: 50,
-              highlight: true,
-            },
-          ],
-          links: [],
-        },
-        {
-          id: "sc4",
-          role: "closing",
-          duration: 3.2,
-          diagram_type: "cierre",
-          is_qualitative: true,
-          badge: "Por qué importa",
-          title: "Por qué importa este hallazgo",
-          voice_text: "Demuestra que incluso mundos helados lejanos pueden tener una historia geológica compleja.",
-          subtitle: "Demuestra que incluso mundos helados lejanos pueden tener una historia geológica compleja.",
-          trigger_word: "geológica",
-          focus_id: "k1",
-          callout: "Incluso en el cinturón de Kuiper se forman interiores en capas.",
-          elements: [
-            {
-              id: "k1",
-              label: "Incluso planetas enanos lejanos como Haumea forman capas internas diferenciadas",
-              value: "IDEA CLAVE",
-              num: null,
-              detail: "Ayuda a entender cómo se formaron los mundos helados del sistema solar exterior.",
-              group: "left",
-              date: "",
-              x: 50,
-              y: 50,
-              highlight: true,
-            },
-          ],
-          links: [],
         },
       ],
     },
@@ -1733,19 +1784,20 @@ const CURATED_SHOWCASE_DUAL_MODE = {
       steps: [
         {
           scene_id: "sc1",
-          title: "¿Roca mezclada o interior en capas?",
+          title: "Un planeta ovalado… con capas ocultas",
           body: "Haumea tiene forma de huevo y el telescopio Hubble confirmó que su interior está diferenciado en capas.",
-          diagram_type: "pregunta-respuesta",
+          diagram_type: "capas-corte",
           is_qualitative: true,
           elements: [
-            { id: "q1", label: "¿Es uniforme por dentro?", value: "LA DUDA", num: null, detail: "Planeta enano del cinturón de Kuiper.", group: "left", x: 50, y: 30, highlight: false },
-            { id: "a1", label: "No: interior diferenciado en capas", value: "CONFIRMADO", num: null, detail: "Confirmado con datos de Hubble.", group: "right", x: 50, y: 70, highlight: true },
+            { id: "l1", label: "Corteza helada", value: "Exterior", num: null, detail: "Planeta enano del cinturón de Kuiper.", group: "left", x: 35, y: 40, highlight: false },
+            { id: "l2", label: "Manto distinto", value: "Intermedio", num: null, detail: "Materiales separados por densidad.", group: "left", x: 35, y: 50, highlight: false },
+            { id: "l3", label: "Núcleo denso", value: "Confirmado", num: null, detail: "Confirmado con datos de Hubble.", group: "right", x: 35, y: 60, highlight: true },
           ],
           links: [],
         },
         {
           scene_id: "sc2",
-          title: "Cómo lo descifró el Hubble",
+          title: "Cómo lo probó el telescopio Hubble",
           body: "Astrónomos combinaron observaciones del telescopio espacial Hubble para inferir la estructura interna de Haumea.",
           diagram_type: "flujo",
           is_qualitative: true,
@@ -1768,11 +1820,11 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "dunesday-avengers-doomsday-dune-3-taquilla": {
     explainer: {
       version: 3,
-      revision: 5,
+      revision: 6,
       format: "diagram-2d",
       level: "normal",
-      total_duration: 13.6,
-      hook_question: "¿Cuánto recaudó el choque de taquilla «Dunesday» en una sola noche?",
+      total_duration: 10.6,
+      hook_question: "¿Cuánto cabe en una sola noche de cine?",
       scenes: [
         {
           id: "sc1",
@@ -1780,13 +1832,14 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           duration: 3.3,
           diagram_type: "dato-clave",
           is_qualitative: false,
-          badge: "Datos reales",
-          title: "Récord histórico en una sola noche",
-          voice_text: "Avengers Doomsday recaudó 75 millones solo en los preestrenos del jueves, récord absoluto en Estados Unidos.",
-          subtitle: "Avengers Doomsday recaudó 75 millones solo en los preestrenos del jueves, récord absoluto en Estados Unidos.",
+          badge: "Récord real",
+          title: "75 M$ en una sola noche de jueves",
+          teaches_visually: "Ancla visualmente el tamaño del récord de taquilla con un contador que sube hasta 75 millones de dólares.",
+          voice_text: "75 millones de dólares en una sola noche de jueves. Avengers Doomsday acaba de romper el récord histórico en Estados Unidos.",
+          subtitle: "75 millones de dólares en una sola noche de jueves. Avengers Doomsday acaba de romper el récord histórico en Estados Unidos.",
           trigger_word: "75",
           focus_id: "d1",
-          callout: "Récord histórico en preestrenos",
+          callout: "Mayor preestreno de jueves jamás registrado",
           elements: [
             {
               id: "d1",
@@ -1806,39 +1859,40 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           id: "sc2",
           role: "build",
-          duration: 3.5,
-          diagram_type: "barras",
+          duration: 3.7,
+          diagram_type: "escala-visual",
           is_qualitative: false,
-          badge: "Datos reales",
-          title: "El duelo del 18 de diciembre",
-          voice_text: "El mismo día chocaron Avengers con 75 millones frente a los 20 millones de Dune Parte Tres.",
-          subtitle: "El mismo día chocaron Avengers con 75 millones frente a los 20 millones de Dune Parte Tres.",
-          trigger_word: "Dune",
-          focus_id: "b1",
-          callout: "Choque bautizado como «Dunesday»",
+          badge: "Escala real",
+          title: "Casi 4 veces más que Dune 3 ese día",
+          teaches_visually: "Compara a escala real la proporción exacta entre 75 M$ (Avengers) y 20 M$ (Dune 3) estrenados el mismo día.",
+          voice_text: "Ese mismo día se estrenó Dune Parte Tres con 20 millones: la barra deja ver que Avengers casi cuadruplicó esa cifra.",
+          subtitle: "Ese mismo día se estrenó Dune Parte Tres con 20 millones: la barra deja ver que Avengers casi cuadruplicó esa cifra.",
+          trigger_word: "cuadruplicó",
+          focus_id: "s1",
+          callout: "Choque del 18 de diciembre bautizado «Dunesday»",
           elements: [
             {
-              id: "b1",
+              id: "s1",
               label: "Avengers: Doomsday",
               value: "75 M$",
               num: 75,
               detail: "75 millones de dólares en preestrenos del jueves en Estados Unidos.",
-              group: "left",
+              group: "right",
               date: "",
-              x: 30,
-              y: 50,
+              x: 50,
+              y: 40,
               highlight: true,
             },
             {
-              id: "b2",
+              id: "s2",
               label: "Dune: Parte Tres",
               value: "20 M$",
               num: 20,
               detail: "20 millones de dólares en preestrenos el mismo día.",
-              group: "right",
+              group: "left",
               date: "",
-              x: 70,
-              y: 50,
+              x: 50,
+              y: 70,
               highlight: false,
             },
           ],
@@ -1846,69 +1900,41 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         },
         {
           id: "sc3",
-          role: "compare",
-          duration: 3.5,
-          diagram_type: "comparativa",
-          is_qualitative: false,
-          badge: "Estrategia",
-          title: "La jugada clave de las salas IMAX",
-          voice_text: "Aunque Marvel lideró la taquilla, Dune bloqueó tres semanas de exclusividad total en salas IMAX.",
-          subtitle: "Aunque Marvel lideró la taquilla, Dune bloqueó tres semanas de exclusividad total en salas IMAX.",
-          trigger_word: "IMAX",
-          focus_id: "c2",
-          callout: "Disney tuvo que recurrir a formatos alternativos",
-          elements: [
-            {
-              id: "c1",
-              label: "75 M$ sin IMAX · Formatos alternativos",
-              value: "Avengers",
-              num: 75,
-              detail: "Forzada a estrenar en formatos premium alternativos al IMAX.",
-              group: "left",
-              date: "",
-              x: 28,
-              y: 50,
-              highlight: false,
-            },
-            {
-              id: "c2",
-              label: "3 semanas exclusivas en salas IMAX",
-              value: "Dune 3",
-              num: 3,
-              detail: "Denis Villeneuve aseguró 3 semanas de exclusividad IMAX frente a Disney.",
-              group: "right",
-              date: "",
-              x: 72,
-              y: 50,
-              highlight: true,
-            },
-          ],
-          links: [],
-        },
-        {
-          id: "sc4",
           role: "closing",
-          duration: 3.3,
-          diagram_type: "cierre",
-          is_qualitative: true,
-          badge: "Qué demuestra",
-          title: "El cine-evento sigue llenando salas",
-          voice_text: "El duelo disparó los ingresos diarios de AMC a máximos históricos incluso en plena era del streaming.",
-          subtitle: "El duelo disparó los ingresos diarios de AMC a máximos históricos incluso en plena era del streaming.",
-          trigger_word: "AMC",
-          focus_id: "k1",
-          callout: "Dos grandes estrenos juntos multiplican el público en salas.",
+          duration: 3.6,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: false,
+          badge: "La jugada oculta",
+          title: "Pero Dune se quedó con la joya: IMAX",
+          teaches_visually: "Muestra el giro estratégico: ganar taquilla inicial sin salas IMAX frente a bloquear 3 semanas exclusivas.",
+          voice_text: "Pero la jugada maestra fue de Dune: bloqueó 3 semanas exclusivas de IMAX, y juntos llevaron a AMC a máximos diarios.",
+          subtitle: "Pero la jugada maestra fue de Dune: bloqueó 3 semanas exclusivas de IMAX, y juntos llevaron a AMC a máximos diarios.",
+          trigger_word: "IMAX",
+          focus_id: "a1",
+          callout: "AMC marcó récord diario gracias al cine-evento",
           elements: [
             {
-              id: "k1",
-              label: "El fenómeno compartido llevó a AMC a máximos diarios pese al streaming",
-              value: "IDEA CLAVE",
-              num: null,
-              detail: "Convertir un estreno en evento cultural compartido dispara la asistencia al cine.",
+              id: "b1",
+              label: "75 M$ sin IMAX · Otros formatos",
+              value: "AVENGERS",
+              num: 75,
+              detail: "Disney tuvo que recurrir a formatos premium alternativos al IMAX.",
               group: "left",
               date: "",
               x: 50,
-              y: 50,
+              y: 30,
+              highlight: false,
+            },
+            {
+              id: "a1",
+              label: "3 semanas exclusivas en IMAX",
+              value: "DUNE 3 · VENTAJA",
+              num: 3,
+              detail: "Denis Villeneuve aseguró 3 semanas de exclusividad en salas IMAX.",
+              group: "right",
+              date: "",
+              x: 50,
+              y: 72,
               highlight: true,
             },
           ],
@@ -1933,7 +1959,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
       steps: [
         {
           scene_id: "sc1",
-          title: "Récord histórico en una sola noche",
+          title: "75 M$ en una sola noche de jueves",
           body: "Avengers: Doomsday alcanzó 75 millones de dólares solo en pases previos del jueves en EE. UU.",
           diagram_type: "dato-clave",
           is_qualitative: false,
@@ -1944,13 +1970,13 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         },
         {
           scene_id: "sc2",
-          title: "El duelo del 18 de diciembre",
+          title: "Casi 4 veces más que Dune 3 ese día",
           body: "Avengers sumó 75 M$ frente a los 20 M$ de Dune: Parte Tres en la misma noche.",
-          diagram_type: "barras",
+          diagram_type: "escala-visual",
           is_qualitative: false,
           elements: [
-            { id: "b1", label: "Avengers: Doomsday", value: "75 M$", num: 75, detail: "75 M$ en preestrenos.", group: "left", x: 30, y: 50, highlight: true },
-            { id: "b2", label: "Dune: Parte Tres", value: "20 M$", num: 20, detail: "20 M$ en preestrenos.", group: "right", x: 70, y: 50, highlight: false },
+            { id: "s1", label: "Avengers: Doomsday", value: "75 M$", num: 75, detail: "75 M$ en preestrenos.", group: "right", x: 50, y: 40, highlight: true },
+            { id: "s2", label: "Dune: Parte Tres", value: "20 M$", num: 20, detail: "20 M$ en preestrenos.", group: "left", x: 50, y: 70, highlight: false },
           ],
           links: [],
         },
@@ -2724,10 +2750,12 @@ function extractAudioPartFromInteractionsBody(body) {
   return null;
 }
 
-async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle, diagErrors = null) {
+async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle, diagErrors = null, explicitVoiceName = "") {
   if (!apiKey || !dialogue) return null;
-  const voiceName = GEMINI_SPEAKER_VOICES[speakerKey] || "Kore";
+  const catalogEntry = explicitVoiceName ? VOICE_CATALOG_MAP[explicitVoiceName] : null;
+  const voiceName = catalogEntry?.id || GEMINI_SPEAKER_VOICES[speakerKey] || "Kore";
   const styleCue =
+    catalogEntry?.style ||
     voiceStyle ||
     "warm, natural, energetic Spanish explainer speaking clearly to a friend";
 
@@ -2856,9 +2884,12 @@ async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle,
   return null;
 }
 
-async function synthesizeWithWorkersAiTts(env, dialogue, speakerKey, diagErrors = null) {
+async function synthesizeWithWorkersAiTts(env, dialogue, speakerKey, diagErrors = null, explicitAuraVoice = "") {
   if (!env.AI || !dialogue) return null;
-  const candidates = SPEAKER_VOICE_FALLBACKS[speakerKey] || [SPEAKER_VOICES[speakerKey] || "celeste", "diana"];
+  const baseCandidates = SPEAKER_VOICE_FALLBACKS[speakerKey] || [SPEAKER_VOICES[speakerKey] || "celeste", "diana"];
+  const candidates = explicitAuraVoice
+    ? [explicitAuraVoice, ...baseCandidates.filter((v) => v !== explicitAuraVoice)]
+    : baseCandidates;
   for (const voiceName of candidates) {
     try {
       const aiResult = await env.AI.run(TTS_MODEL, {
@@ -2954,10 +2985,11 @@ function resolveVoiceProviderInfo(env) {
   };
 }
 
-async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKey = "cora", diagErrors = null) {
+async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKey = "cora", diagErrors = null, explicitVoiceName = "") {
   const text = String(dialogue || "").trim();
   if (!text) return null;
   const provider = resolveVoiceProviderInfo(env).active;
+  const catalogEntry = explicitVoiceName ? VOICE_CATALOG_MAP[explicitVoiceName] : null;
 
   if (provider === "elevenlabs" && env.ELEVENLABS_API_KEY) {
     const elAudio = await synthesizeWithElevenLabs(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID, text);
@@ -2965,11 +2997,11 @@ async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKe
   }
 
   if ((provider === "gemini" || env.GEMINI_API_KEY) && provider !== "workers-ai") {
-    const gAudio = await synthesizeWithGeminiTts(env.GEMINI_API_KEY, text, speakerKey, voiceStyle, diagErrors);
+    const gAudio = await synthesizeWithGeminiTts(env.GEMINI_API_KEY, text, speakerKey, voiceStyle, diagErrors, explicitVoiceName);
     if (gAudio) return gAudio;
   }
 
-  return synthesizeWithWorkersAiTts(env, text, speakerKey, diagErrors);
+  return synthesizeWithWorkersAiTts(env, text, speakerKey, diagErrors, catalogEntry?.aura2 || "");
 }
 
 // ---------------------------------------------------------------------------
@@ -2988,20 +3020,20 @@ function buildDualModePrompt(article, level = "normal") {
   return (
     "Eres director editorial de Swipe (vídeos cortos de gráficas animadas 2D + tarjetas de estudio en español).\n" +
     `${levelGuide}\n` +
-    "REGLAS ESTRICTAS DE GRÁFICAS ÚTILES (cada escena se entiende en 2 segundos SIN leer el subtítulo):\n" +
+    "REGLAS ESTRICTAS DE GRAMÁTICA VISUAL (si quitas el subtítulo, la gráfica sola DEBE enseñar algo):\n" +
     "1. Usa SOLO hechos verificados de la noticia. JAMÁS inventes cifras, porcentajes ni fechas.\n" +
-    "2. Si la fuente NO da números concretos, pon is_qualitative=true y num=null. Si da cifras reales, usa esos números exactos en num y badge='Datos reales'.\n" +
-    "3. Título de cada escena = LA IDEA CLAVE (máx 44 chars), NUNCA el tipo de gráfica ni títulos genéricos como 'Comparativa', 'El punto de partida' o 'Esquema'. Ejemplo bueno: 'El doble de rápido que antes'.\n" +
-    "4. Máximo 4 elementos por escena, etiquetas grandes y concretas, 1 solo elemento destacado en focus_id. PROHIBIDO usar cajas vacías o de relleno.\n" +
-    "5. Elige el tipo de escena que mejor responda a la pregunta de ese momento:\n" +
-    "   - dato-clave: una cifra protagonista en grande (si hay número fuerte).\n" +
-    "   - pregunta-respuesta: pregunta directa → respuesta clara (cuando no hay números ni gráfico evidente).\n" +
-    "   - barras / lineas: SOLO si hay cifras reales verificadas.\n" +
-    "   - comparativa: antes vs. después o A vs. B con contraste claro.\n" +
-    "   - flujo: causa → mecanismo → efecto (máx 3 pasos concretos).\n" +
-    "   - linea-tiempo: solo con fechas reales; mapa: solo si el lugar importa; red: solo si las conexiones importan.\n" +
-    "   - cierre: la idea final o 'Qué puedes hacer con esto'.\n" +
-    "6. Modo Vídeo (explainer_scenes): 4 o 5 escenas cortas (2.8 a 4.2 s cada una) con voice_text natural en español (8-18 palabras).\n" +
+    "2. Arco de retención: Gancho visual (1-3 s) → prueba animada → giro a mitad ('pero lo raro/clave...') → cierre inmediato sin relleno.\n" +
+    "3. Título de escena = LA IDEA CLAVE (máx 44 chars). PROHIBIDO: 'El punto de partida', 'Punto de partida', 'Comparativa', 'Esquema', 'Resumen', 'Proceso', 'Cómo encajan las piezas', 'El contraste clave', 'Lupa al detalle clave', 'Cómo se conecta el sistema', 'Diagrama', 'Gráfica'.\n" +
+    "4. OBLIGATORIO: cada escena incluye 'teaches_visually' explicando qué enseña la imagen por sí sola. Si no enseña nada visualmente, NO generes esa escena.\n" +
+    "5. Máximo 4 elementos por escena, un solo destacado en focus_id. PROHIBIDO usar etiquetas vacías como 'Causa', 'Mecanismo', 'Efecto', 'Alcance', 'Punto de partida', 'Qué cambia', 'Resultado', 'Origen' o 'Impacto' (ejemplo prohibido: la norma europea de datos con nodos 'Causa / Mecanismo / Efecto'). Elige el formato visual que mejor enseñe:\n" +
+    "   - escala-visual: barras horizontales proporcionales (ej. 2x más rápido, 75 M$ vs 20 M$).\n" +
+    "   - anillo-progreso: porcentaje que llena un círculo con contador animado (ej. 54% menos).\n" +
+    "   - capas-corte: corte interior por capas con líneas guía (anatomía, estructura interna).\n" +
+    "   - antes-despues-visual: transformación visual real de arriba a abajo con flecha animada.\n" +
+    "   - dato-clave: cifra protagonista que sube con contador animado.\n" +
+    "   - flujo: entrada → mecanismo → salida con flechas animadas (PROHIBIDO cajas abstractas).\n" +
+    "   - barras / lineas: SOLO con cifras reales verificadas. mapa: solo si el lugar importa. red: solo si las conexiones importan.\n" +
+    "6. Modo Vídeo (explainer_scenes): 3 a 5 escenas cortas (2.8 a 4.2 s cada una) con voice_text natural en español (8-18 palabras).\n" +
     "7. Modo Texto + Flashcards (study): summary_sentences (4-5 frases), simple_summary (3 frases fáciles), flashcards (4 Q&A).\n\n" +
     `NOTICIA VERIFICADA:\n` +
     `- Categoría: ${article.category_label}\n` +
@@ -3010,7 +3042,7 @@ function buildDualModePrompt(article, level = "normal") {
     `- Quédate con esto: ${article.takeaway}\n` +
     `- Fuente: ${article.source_name}\n\n` +
     "Devuelve EXCLUSIVAMENTE un JSON válido con esta estructura exacta:\n" +
-    '{"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.0,"diagram_type":"flujo","is_qualitative":true,"badge":"Esquema","title":"Título corto","voice_text":"Frase natural hablada","trigger_word":"palabra","focus_id":"e1","callout":"Llamada breve opcional","elements":[{"id":"e1","label":"Caja 1","value":"","num":null,"detail":"Explicación al tocar","group":"left","date":""}],"links":[{"from":"e1","to":"e2","label":""}]}],' +
+    '{"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.2,"diagram_type":"escala-visual","is_qualitative":false,"badge":"Datos reales","title":"Idea concreta","teaches_visually":"Qué enseña la imagen sin subtítulo","voice_text":"Frase natural hablada","trigger_word":"palabra","focus_id":"e1","callout":"Dato breve","elements":[{"id":"e1","label":"Etiqueta corta","value":"2×","num":2,"detail":"Explicación al tocar","group":"left","date":""}],"links":[{"from":"e1","to":"e2","label":""}]}],' +
     '"summary_sentences":["frase 1","frase 2","frase 3","frase 4"],' +
     '"simple_summary":["fácil 1","fácil 2","fácil 3"],' +
     '"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"Pregunta clara","back":"Respuesta clara"}]}'
@@ -3123,6 +3155,26 @@ function validateDualModeWorker(parsed, article, level = "normal") {
         ""
       );
 
+    const teachesVisually = String(sc.teaches_visually || sc.visual_goal || "").trim().slice(0, 120);
+    // Reject filler scenes that don't declare what they visually teach (if AI payload provides the field)
+    if (Object.prototype.hasOwnProperty.call(sc, "teaches_visually") && teachesVisually.length < 8) {
+      continue;
+    }
+
+    const BANNED_TITLES_RE = /^(el\s+punto\s+de\s+partida|punto\s+de\s+partida|comparativa|esquema|resumen|diagrama|gr[aá]fica|inicio|proceso|c[oó]mo\s+encajan\s+las\s+piezas|el\s+contraste\s+clave|lupa\s+al\s+detalle\s+clave|c[oó]mo\s+se\s+conecta\s+el\s+sistema)$/i;
+    const BANNED_LABELS_RE = /^(causa|mecanismo|efecto|alcance|punto\s+de\s+partida|qu[eé]\s+cambia|resultado|origen|impacto|paso\s*\d+|lo\s+que\s+pasaba|situaci[oó]n\s+previa|inicio|proceso)$/i;
+
+    // Reject filler scenes whose elements are mostly generic placeholders (e.g. Causa -> Mecanismo -> Efecto)
+    if (elements.length >= 2) {
+      const placeholderHits = elements.filter((el) => BANNED_LABELS_RE.test(String(el.label || "").trim())).length;
+      if (placeholderHits / elements.length >= 0.5) {
+        continue;
+      }
+    }
+
+    const rawTitle = String(sc.title || "").replace(/\s+/g, " ").trim().slice(0, 52);
+    const cleanTitle = BANNED_TITLES_RE.test(rawTitle) ? "" : rawTitle;
+
     scenes.push({
       id: `sc${scenes.length + 1}`,
       role,
@@ -3130,7 +3182,8 @@ function validateDualModeWorker(parsed, article, level = "normal") {
       diagram_type: diagramType,
       is_qualitative: isQualitative,
       badge,
-      title: String(sc.title || "").replace(/\s+/g, " ").trim().slice(0, 52),
+      title: cleanTitle,
+      teaches_visually: teachesVisually,
       voice_text: voiceText,
       subtitle: voiceText,
       trigger_word: triggerWord,
@@ -3240,6 +3293,34 @@ function validateDualModeWorker(parsed, article, level = "normal") {
   return { explainer, study };
 }
 
+function extractVerifiedNumber(text) {
+  const s = String(text || "");
+  const pctMatch = s.match(/(\d+(?:[.,]\d+)?)\s*%/);
+  if (pctMatch) {
+    const n = Number(pctMatch[1].replace(",", "."));
+    if (Number.isFinite(n) && n > 0 && n <= 100) {
+      return { value: `${pctMatch[1]} %`, num: n, isPercent: true };
+    }
+  }
+  const bigMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(millones|mil\s+millones|M\$|M€|€|\$|veces|x|×|d[ií]as|a[ñn]os|horas|minutos|km|ms)/i);
+  if (bigMatch) {
+    const n = Number(bigMatch[1].replace(",", "."));
+    if (Number.isFinite(n) && n > 0) {
+      const unit = bigMatch[2].replace(/\s+/g, " ");
+      return { value: `${bigMatch[1]} ${unit}`.slice(0, 16), num: n, isPercent: false };
+    }
+  }
+  return null;
+}
+
+function shortenIdea(text, maxChars = 44) {
+  const clean = String(text || "").replace(/\s+/g, " ").replace(/[.;:,]+$/, "").trim();
+  if (clean.length <= maxChars) return clean;
+  const slice = clean.slice(0, maxChars - 1);
+  const lastSpace = slice.lastIndexOf(" ");
+  return `${(lastSpace > 18 ? slice.slice(0, lastSpace) : slice).trim()}…`;
+}
+
 function buildDeterministicDualMode(article, level = "normal") {
   if (!article) return null;
   const beats = Array.isArray(article.summary_beats) ? article.summary_beats.filter(Boolean) : [];
@@ -3247,87 +3328,102 @@ function buildDeterministicDualMode(article, level = "normal") {
     .replace(/^\s*qu[eé]date\s+con\s+esto\s*:\s*/i, "")
     .trim();
   const storyShots = Array.isArray(article.story?.shots) ? article.story.shots : [];
-  const hotspots = Array.isArray(article.hotspots) ? article.hotspots : [];
   const compare = article.compare && typeof article.compare === "object" ? article.compare : null;
   const reveal = article.reveal && typeof article.reveal === "object" ? article.reveal : null;
 
-  // Pick punchy non-headline hook (reuse conversational hook from story_data if present!)
   const pickDialogue = (idx, fallback) => {
     const raw = String(storyShots[idx]?.dialogue || fallback || "").replace(/\s+/g, " ").trim();
     const cleaned = raw
-      .replace(/toca\s+(el\s+globo|cualquier\s+nodo|las\s+barras)[^.!?]*/gi, "revisa la idea clave")
+      .replace(/toca\s+(el\s+globo|cualquier\s+nodo|las\s+barras)[^.!?]*/gi, "fíjate en el dato")
       .trim();
     const words = cleaned.split(/\s+/).filter(Boolean);
     return (words.length > 22 ? words.slice(0, 22) : words).join(" ") || String(fallback || article.headline).slice(0, 140);
   };
 
-  // Detect best real visual data from existing verified fields
-  const rawProp = storyShots.find((s) => s?.prop?.data?.length)?.prop || null;
-  const rawPropType = String(rawProp?.type || "").toLowerCase();
-  const rawPropData = Array.isArray(rawProp?.data) ? rawProp.data : [];
+  const firstTrigger = (txt) =>
+    (String(txt || "").split(/\s+/).find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 5) || "dato").replace(
+      /[^a-záéíóúüñ0-9]/gi,
+      ""
+    );
 
   const scenes = [];
 
-  // Scene 1: Hook (flujo or mapa/red preview)
-  const hookVoice = pickDialogue(
-    0,
-    `¿Sabías esto sobre ${String(article.category_label || "este tema").toLowerCase()}? ${beats[0] || article.headline}`
-  );
-  const flowEls =
-    hotspots.length >= 2
-      ? hotspots.slice(0, 3).map((h, i) => ({
-          id: `e${i + 1}`,
-          label: String(h.label || `Paso ${i + 1}`).slice(0, 36),
-          value: "",
-          num: null,
-          detail: String(h.detail || beats[i] || takeawayClean).slice(0, 160),
-          group: i % 2 === 0 ? "left" : "right",
+  // Scene 1: Concrete visual hook (real number -> anillo-progreso/dato-clave, else pregunta-respuesta)
+  const allTextForNum = [beats[0] || "", beats[1] || "", article.headline || ""].join(" ");
+  const realNum = extractVerifiedNumber(allTextForNum);
+  const voice1 = pickDialogue(0, beats[0] || article.headline);
+  if (realNum) {
+    scenes.push({
+      id: "sc1",
+      role: "hook",
+      duration: 3.3,
+      diagram_type: realNum.isPercent ? "anillo-progreso" : "dato-clave",
+      is_qualitative: false,
+      badge: "Datos reales",
+      title: shortenIdea(article.headline, 44),
+      teaches_visually: `Destaca visualmente la cifra verificada (${realNum.value}) junto al hecho concreto de la noticia.`,
+      voice_text: voice1,
+      subtitle: voice1,
+      trigger_word: firstTrigger(voice1),
+      focus_id: "d1",
+      zoom_target: "",
+      callout: shortenIdea(beats[0] || article.headline, 62),
+      elements: [
+        {
+          id: "d1",
+          label: shortenIdea(beats[0] || article.headline, 46),
+          value: realNum.value,
+          num: realNum.num,
+          detail: String(beats[0] || article.headline).slice(0, 160),
+          group: "left",
           date: "",
-          x: 24 + i * 26,
-          y: 45,
-          highlight: i === 0,
-        }))
-      : beats.slice(0, 3).map((b, i) => ({
-          id: `e${i + 1}`,
-          label: i === 0 ? "Punto de partida" : i === 1 ? "Qué cambia" : "Resultado",
-          value: "",
-          num: null,
-          detail: String(b).slice(0, 160),
-          group: i % 2 === 0 ? "left" : "right",
-          date: "",
-          x: 24 + i * 26,
-          y: 45,
-          highlight: i === 0,
-        }));
+          x: 50,
+          y: 50,
+          highlight: true,
+        },
+      ],
+      links: [],
+    });
+  } else {
+    const qText = reveal?.prompt
+      ? shortenIdea(reveal.prompt, 46)
+      : `¿Qué cambia con ${shortenIdea(article.headline, 30)}?`;
+    const aText = shortenIdea(reveal?.answer || beats[0] || takeawayClean || article.headline, 46);
+    scenes.push({
+      id: "sc1",
+      role: "hook",
+      duration: 3.3,
+      diagram_type: "pregunta-respuesta",
+      is_qualitative: true,
+      badge: "Esquema",
+      title: shortenIdea(article.headline, 44),
+      teaches_visually: "Plantea la pregunta central del titular y la responde con el hecho verificado principal.",
+      voice_text: voice1,
+      subtitle: voice1,
+      trigger_word: firstTrigger(voice1),
+      focus_id: "a1",
+      zoom_target: "",
+      callout: "",
+      elements: [
+        { id: "q1", label: qText, value: "LA CLAVE", num: null, detail: String(article.headline).slice(0, 160), group: "left", date: "", x: 50, y: 30, highlight: false },
+        { id: "a1", label: aText, value: "RESPUESTA", num: null, detail: String(beats[0] || takeawayClean).slice(0, 160), group: "right", date: "", x: 50, y: 70, highlight: true },
+      ],
+      links: [],
+    });
+  }
 
-  scenes.push({
-    id: "sc1",
-    role: "hook",
-    duration: 3.0,
-    diagram_type: "flujo",
-    is_qualitative: true,
-    badge: "Esquema",
-    title: "El punto de partida",
-    voice_text: hookVoice,
-    subtitle: hookVoice,
-    trigger_word: (hookVoice.split(/\s+/).find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 5) || "clave").replace(/[^a-záéíóúüñ0-9]/gi, ""),
-    focus_id: flowEls[0]?.id || "e1",
-    zoom_target: "",
-    callout: "",
-    elements: flowEls.length ? flowEls : [{ id: "e1", label: article.category_label || "Clave", value: "", num: null, detail: beats[0] || article.headline, group: "left", date: "", x: 50, y: 50, highlight: true }],
-    links: flowEls.length >= 2 ? flowEls.slice(0, -1).map((e, i) => ({ from: e.id, to: flowEls[i + 1].id, label: "" })) : [],
-  });
-
-  // Scene 2: Primary data diagram (`barras`, `mapa`, `red`, `linea-tiempo`, or `flujo`)
-  const voice2 = pickDialogue(1, beats[0] || article.headline);
-  if (rawPropType === "grafica" && rawPropData.some((o) => Number.isFinite(Number(o.value)))) {
+  // Scene 2: Real transformation (`antes-despues-visual`) using real beat content (NEVER generic placeholders)
+  const rawProp = storyShots.find((s) => s?.prop?.data?.length)?.prop || null;
+  const rawPropData = Array.isArray(rawProp?.data) ? rawProp.data : [];
+  const voice2 = pickDialogue(1, beats[1] || beats[0] || takeawayClean);
+  if (String(rawProp?.type || "").toLowerCase() === "grafica" && rawPropData.some((o) => Number.isFinite(Number(o.value)))) {
     const bars = rawPropData
       .filter((o) => Number.isFinite(Number(o.value)))
       .slice(0, 4)
       .map((o, i) => ({
         id: String(o.id || `b${i + 1}`),
-        label: String(o.label || `Dato ${i + 1}`).slice(0, 26),
-        value: String(o.display_value || o.value).slice(0, 20),
+        label: shortenIdea(o.label || `Dato ${i + 1}`, 26),
+        value: String(o.display_value || o.value).slice(0, 18),
         num: Number(o.value),
         detail: String(o.detail || beats[i] || takeawayClean).slice(0, 160),
         group: i % 2 === 0 ? "left" : "right",
@@ -3340,234 +3436,60 @@ function buildDeterministicDualMode(article, level = "normal") {
       id: "sc2",
       role: "build",
       duration: 3.4,
-      diagram_type: "barras",
+      diagram_type: "escala-visual",
       is_qualitative: false,
       badge: "Datos reales",
-      title: "Cifras verificadas",
+      title: shortenIdea(beats[0] || article.headline, 44),
+      teaches_visually: "Compara proporcionalmente las cifras reales extraídas de la fuente verificada.",
       voice_text: voice2,
       subtitle: voice2,
-      trigger_word: bars[0]?.label?.split(/\s+/)[0] || "datos",
+      trigger_word: firstTrigger(voice2),
       focus_id: bars[0]?.id || "b1",
       zoom_target: "",
       callout: "",
       elements: bars,
       links: [],
     });
-  } else if (rawPropType === "globo" && rawPropData.some((o) => o.kind === "marker")) {
-    const markers = rawPropData
-      .filter((o) => o.kind === "marker")
-      .slice(0, 4)
-      .map((o, i) => {
-        const lon = Number(o.lon);
-        const lat = Number(o.lat);
-        const x = Number.isFinite(lon) ? Math.max(12, Math.min(88, Math.round(((lon + 180) / 360) * 100))) : 25 + i * 20;
-        const y = Number.isFinite(lat) ? Math.max(18, Math.min(82, Math.round(((90 - lat) / 180) * 100))) : 40 + i * 10;
-        return {
-          id: String(o.id || `m${i + 1}`),
-          label: String(o.label || `Zona ${i + 1}`).slice(0, 24),
-          value: String(o.value || "").slice(0, 20),
-          num: null,
-          detail: String(o.detail || beats[i] || takeawayClean).slice(0, 160),
-          group: "left",
-          date: "",
-          x,
-          y,
-          highlight: i === 0,
-        };
-      });
-    const mapLinks = rawPropData
-      .filter((o) => o.kind === "arc" && o.from_id && o.to_id)
-      .map((a) => ({ from: a.from_id, to: a.to_id, label: String(a.label || "").slice(0, 20) }));
-    scenes.push({
-      id: "sc2",
-      role: "build",
-      duration: 3.4,
-      diagram_type: "mapa",
-      is_qualitative: true,
-      badge: "Esquema",
-      title: "Dónde ocurre el efecto",
-      voice_text: voice2,
-      subtitle: voice2,
-      trigger_word: markers[0]?.label?.split(/\s+/)[0] || "mapa",
-      focus_id: markers[0]?.id || "m1",
-      zoom_target: "",
-      callout: "",
-      elements: markers,
-      links: mapLinks,
-    });
-  } else if (rawPropType === "red" && rawPropData.some((o) => o.kind === "node")) {
-    const nodes = rawPropData
-      .filter((o) => o.kind === "node")
-      .slice(0, 5)
-      .map((o, i) => ({
-        id: String(o.id || `n${i + 1}`),
-        label: String(o.label || `Nodo ${i + 1}`).slice(0, 22),
-        value: String(o.value || "").slice(0, 18),
-        num: null,
-        detail: String(o.detail || beats[i] || takeawayClean).slice(0, 160),
-        group: "left",
-        date: "",
-        x: 50,
-        y: 50,
-        highlight: i === 0 || i === 1,
-      }));
-    const edges = rawPropData
-      .filter((o) => o.kind === "edge" && o.from_id && o.to_id)
-      .map((e) => ({ from: e.from_id, to: e.to_id, label: String(e.label || "").slice(0, 18) }));
-    scenes.push({
-      id: "sc2",
-      role: "build",
-      duration: 3.4,
-      diagram_type: "red",
-      is_qualitative: true,
-      badge: "Esquema",
-      title: "Cómo se conecta el sistema",
-      voice_text: voice2,
-      subtitle: voice2,
-      trigger_word: nodes[1]?.label?.split(/\s+/)[0] || nodes[0]?.label?.split(/\s+/)[0] || "red",
-      focus_id: nodes[1]?.id || nodes[0]?.id || "n1",
-      zoom_target: "",
-      callout: "",
-      elements: nodes,
-      links: edges,
-    });
-  } else if (article.category === "historia") {
-    const timelineEls = beats.slice(0, 3).map((b, i) => ({
-      id: `t${i + 1}`,
-      label: String(b).slice(0, 42),
-      value: "",
-      num: null,
-      detail: String(b).slice(0, 160),
-      group: "left",
-      date: i === 0 ? "Inicio" : i === 1 ? "Giro" : "Hoy",
-      x: 50,
-      y: 50,
-      highlight: i === 1,
-    }));
-    scenes.push({
-      id: "sc2",
-      role: "build",
-      duration: 3.4,
-      diagram_type: "linea-tiempo",
-      is_qualitative: true,
-      badge: "Esquema",
-      title: "Línea de tiempo clave",
-      voice_text: voice2,
-      subtitle: voice2,
-      trigger_word: "historia",
-      focus_id: timelineEls[1]?.id || "t1",
-      zoom_target: "",
-      callout: "",
-      elements: timelineEls,
-      links: [],
-    });
   } else {
-    const redEls = beats.slice(0, 4).map((b, i) => ({
-      id: `r${i + 1}`,
-      label: i === 0 ? "Causa" : i === 1 ? "Mecanismo" : i === 2 ? "Efecto" : "Alcance",
-      value: "",
-      num: null,
-      detail: String(b).slice(0, 160),
-      group: "left",
-      date: "",
-      x: 50,
-      y: 50,
-      highlight: i === 0,
-    }));
+    const beforeTxt = shortenIdea(compare?.before_note || beats[0] || article.headline, 44);
+    const afterTxt = shortenIdea(compare?.after_note || beats[1] || takeawayClean || beats[0], 44);
     scenes.push({
       id: "sc2",
-      role: "build",
-      duration: 3.4,
-      diagram_type: "red",
+      role: "compare",
+      duration: 3.5,
+      diagram_type: "antes-despues-visual",
       is_qualitative: true,
       badge: "Esquema",
-      title: "Cómo encajan las piezas",
+      title: shortenIdea(afterTxt, 44),
+      teaches_visually: "Muestra el cambio concreto entre el contexto previo descrito en la fuente y el dato nuevo.",
       voice_text: voice2,
       subtitle: voice2,
-      trigger_word: "funciona",
-      focus_id: "r1",
+      trigger_word: firstTrigger(voice2),
+      focus_id: "a1",
       zoom_target: "",
       callout: "",
-      elements: redEls,
-      links: redEls.slice(1).map((e) => ({ from: "r1", to: e.id, label: "" })),
+      elements: [
+        { id: "b1", label: beforeTxt, value: String(compare?.before_label || "CONTEXTO").slice(0, 16), num: null, detail: String(compare?.before_note || beats[0] || "").slice(0, 160), group: "left", date: "", x: 50, y: 30, highlight: false },
+        { id: "a1", label: afterTxt, value: String(compare?.after_label || "NOVEDAD").slice(0, 16), num: null, detail: String(compare?.after_note || beats[1] || takeawayClean).slice(0, 160), group: "right", date: "", x: 50, y: 72, highlight: true },
+      ],
+      links: [],
     });
   }
 
-  // Scene 3: Compare (real compare data or Before/After scheme)
-  const voice3 = pickDialogue(3, beats[1] || beats[0] || takeawayClean);
-  const compEls =
-    compare && compare.before_note && compare.after_note
-      ? [
-          { id: "c1", label: String(compare.before_note).slice(0, 44), value: String(compare.before_label || "Antes").slice(0, 18), num: null, detail: String(compare.before_note).slice(0, 160), group: "left", date: "", x: 25, y: 50, highlight: false },
-          { id: "c2", label: String(compare.after_note).slice(0, 44), value: String(compare.after_label || "Ahora").slice(0, 18), num: null, detail: String(compare.after_note).slice(0, 160), group: "right", date: "", x: 75, y: 50, highlight: true },
-        ]
-      : [
-          { id: "c1", label: String(beats[0] || "Situación previa").slice(0, 44), value: "Lo que pasaba", num: null, detail: String(beats[0] || "").slice(0, 160), group: "left", date: "", x: 25, y: 50, highlight: false },
-          { id: "c2", label: String(beats[1] || takeawayClean).slice(0, 44), value: "Qué cambia", num: null, detail: String(beats[1] || takeawayClean).slice(0, 160), group: "right", date: "", x: 75, y: 50, highlight: true },
-        ];
+  // Scene 3: Immediate closing key takeaway
+  const voice3 = takeawayClean || pickDialogue(storyShots.length - 1, article.headline);
   scenes.push({
     id: "sc3",
-    role: "compare",
-    duration: 3.4,
-    diagram_type: "comparativa",
-    is_qualitative: true,
-    badge: "Esquema",
-    title: "El contraste clave",
-    voice_text: voice3,
-    subtitle: voice3,
-    trigger_word: "cambia",
-    focus_id: "c2",
-    zoom_target: "",
-    callout: "",
-    elements: compEls,
-    links: [],
-  });
-
-  // Scene 4: Zoom + callout on the core mechanism/insight
-  const voice4 = pickDialogue(5, beats[2] || beats[1] || takeawayClean);
-  const zoomMain = {
-    id: "z1",
-    label: String(reveal?.prompt || beats[2] || article.headline).slice(0, 46),
-    value: String(article.category_label || "Zoom").slice(0, 20),
-    num: null,
-    detail: String(reveal?.answer || beats[2] || takeawayClean).slice(0, 160),
-    group: "right",
-    date: "",
-    x: 50,
-    y: 50,
-    highlight: true,
-  };
-  scenes.push({
-    id: "sc4",
-    role: "zoom",
-    duration: 3.4,
-    diagram_type: "zoom",
-    is_qualitative: true,
-    badge: "Esquema",
-    title: "Lupa al detalle clave",
-    voice_text: voice4,
-    subtitle: voice4,
-    trigger_word: (voice4.split(/\s+/).find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 5) || "clave").replace(/[^a-záéíóúüñ0-9]/gi, ""),
-    focus_id: "z1",
-    zoom_target: "z1",
-    callout: String(reveal?.answer || beats[2] || takeawayClean).slice(0, 76),
-    elements: [zoomMain],
-    links: [],
-  });
-
-  // Scene 5: Closing big key idea
-  const voice5 = takeawayClean || pickDialogue(storyShots.length - 1, article.headline);
-  scenes.push({
-    id: "sc5",
     role: "closing",
     duration: 3.4,
     diagram_type: "cierre",
     is_qualitative: true,
     badge: "Idea clave",
-    title: "Para recordar",
-    voice_text: voice5,
-    subtitle: voice5,
-    trigger_word: "recordar",
+    title: shortenIdea(takeawayClean || article.headline, 44),
+    teaches_visually: "Resume la consecuencia o enseñanza práctica de la fuente en una frase directa.",
+    voice_text: voice3,
+    subtitle: voice3,
+    trigger_word: firstTrigger(voice3),
     focus_id: "k1",
     zoom_target: "",
     callout: takeawayClean.slice(0, 80),
@@ -3616,8 +3538,8 @@ function buildDeterministicDualMode(article, level = "normal") {
   if (beats[1]) {
     flashcards.push({
       id: "fc2",
-      tag: "Concepto",
-      front: "¿Cuál es el mecanismo o detalle clave detrás de esto?",
+      tag: "Detalle",
+      front: `¿Qué dato o cambio concreto añade la noticia de ${article.source_name}?`,
       back: beats[1],
     });
   }
@@ -3749,16 +3671,30 @@ async function generateDualModeForArticle(article, env, diag = null, level = "no
   return null;
 }
 
-async function precacheInitialExplainerAudio(env, articleId, explainer, maxScenes = 2) {
+async function precacheInitialExplainerAudio(env, articleId, explainer, maxScenes = 6, voiceName = "Kore") {
   if (!env.DB || !explainer?.scenes?.length) return 0;
   let cached = 0;
   const nowIso = new Date().toISOString();
+  const safeVoice = VOICE_CATALOG_MAP[voiceName]?.id || "Kore";
   for (const sc of explainer.scenes.slice(0, maxScenes)) {
+    if (!sc?.id || !sc?.voice_text) continue;
+    try {
+      const exists = await env.DB.prepare(
+        "SELECT 1 AS ok FROM story_audio WHERE article_id = ? AND shot_id = ? LIMIT 1"
+      )
+        .bind(articleId, sc.id)
+        .first();
+      if (exists?.ok) continue;
+    } catch {
+      // proceed
+    }
     const audio = await synthesizeVoiceForScene(
       env,
       sc.voice_text,
-      "warm, crisp, engaging Spanish explainer",
-      "cora"
+      VOICE_CATALOG_MAP[safeVoice]?.style || "warm, crisp, engaging Spanish explainer",
+      "cora",
+      null,
+      safeVoice
     );
     if (!audio) continue;
     try {
@@ -3767,7 +3703,7 @@ async function precacheInitialExplainerAudio(env, articleId, explainer, maxScene
           cache_key, article_id, shot_id, speaker, content_type, data, created_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?)`
       )
-        .bind(`${articleId}:${sc.id}:v5`, articleId, sc.id, "cora", audio.contentType, audio.bytes, nowIso)
+        .bind(`${articleId}:${sc.id}:${safeVoice}:v6`, articleId, sc.id, safeVoice, audio.contentType, audio.bytes, nowIso)
         .run();
       cached += 1;
     } catch {
@@ -3979,6 +3915,16 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
   const preferredModel = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
 
+  // Rotación inteligente de voz: nunca la misma voz en dos piezas nuevas consecutivas
+  const lastVoiceRow = await env.DB.prepare(
+    "SELECT voice_name FROM articles WHERE voice_name IS NOT NULL AND voice_name != '' ORDER BY created_at DESC LIMIT 1"
+  ).first();
+  let nextVoiceIdx = 0;
+  if (lastVoiceRow?.voice_name) {
+    const foundIdx = VOICE_CATALOG.findIndex((v) => v.id === lastVoiceRow.voice_name);
+    if (foundIdx >= 0) nextVoiceIdx = (foundIdx + 1) % VOICE_CATALOG.length;
+  }
+
   const processLane = async (laneEntries, lane, maxPublish) => {
     let published = 0;
     const maxAttempts = Math.min(laneEntries.length, maxPublish + 2);
@@ -4025,6 +3971,11 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         storiesGenerated += 1;
       }
 
+      // Asignar voz fija en rotación (no cambia al reabrirla y no repite en piezas consecutivas)
+      const assignedVoice = VOICE_CATALOG[nextVoiceIdx % VOICE_CATALOG.length].id;
+      nextVoiceIdx = (nextVoiceIdx + 1) % VOICE_CATALOG.length;
+      article.voice_name = assignedVoice;
+
       try {
         const insertRes = await insertArticleIntoD1(env.DB, article);
         const changes = Number(insertRes?.meta?.changes ?? 1);
@@ -4039,9 +3990,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         continue;
       }
 
-      // Pre-cachear escena 1 de audio para arranque instantáneo (el resto se cachea en D1 al escucharse)
-      if (dual?.explainer && audioPrecached < 6) {
-        audioPrecached += await precacheInitialExplainerAudio(env, article.id, dual.explainer, 1);
+      // Pre-cachear TODAS las escenas de audio con su voz fija antes de que el usuario llegue
+      if (dual?.explainer && audioPrecached < 40) {
+        audioPrecached += await precacheInitialExplainerAudio(env, article.id, dual.explainer, 6, assignedVoice);
       }
     }
     return published;
@@ -4075,6 +4026,26 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       } catch (err) {
         diag.insertErrors.push(`D1 dual backfill: ${String(err?.message || err).slice(0, 80)}`);
       }
+    }
+  }
+
+  // 4b) Precalentar audios faltantes en piezas recientes (hasta 40 clips por tanda)
+  if ((env.AI || env.GEMINI_API_KEY) && audioPrecached < 40) {
+    try {
+      const recentRows = await env.DB.prepare(
+        `SELECT id, explainer_data, voice_name FROM articles
+         WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20
+         ORDER BY published_at DESC, created_at DESC LIMIT 12`
+      ).all();
+      for (const r of recentRows.results || []) {
+        if (audioPrecached >= 40) break;
+        const exp = safeJsonParse(r.explainer_data, null);
+        if (!exp?.scenes?.length) continue;
+        const vName = VOICE_CATALOG_MAP[r.voice_name]?.id || "Kore";
+        audioPrecached += await precacheInitialExplainerAudio(env, r.id, exp, 6, vName);
+      }
+    } catch {
+      // No interrumpir cron
     }
   }
 
@@ -4443,11 +4414,39 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   }
 
   const url = new URL(request.url);
-  const rawVer = (url.searchParams.get("v") || "v5").trim();
-  const audioVersion = /^[a-zA-Z0-9._-]{1,12}$/.test(rawVer) ? rawVer : "v5";
+  const rawVer = (url.searchParams.get("v") || "v6").trim();
+  const audioVersion = /^[a-zA-Z0-9._-]{1,12}$/.test(rawVer) ? rawVer : "v6";
+  const reqVoiceRaw = (url.searchParams.get("voice") || "").trim();
+
+  // Resolver voz fija de la pieza o voz favorita explícita solicitada por el usuario
+  let resolvedVoice = VOICE_CATALOG_MAP[reqVoiceRaw]?.id || "";
+  let articleRowForVoice = null;
+  if (env.DB) {
+    try {
+      await ensureDbInitialized(env, url.origin);
+      articleRowForVoice = await env.DB.prepare(
+        "SELECT explainer_data, story_data, voice_name FROM articles WHERE id = ?"
+      )
+        .bind(articleId)
+        .first();
+      if (!resolvedVoice) {
+        const dbVoice = String(articleRowForVoice?.voice_name || "");
+        resolvedVoice =
+          VOICE_CATALOG_MAP[dbVoice]?.id ||
+          SHOWCASE_VOICE_PINS[articleId] ||
+          VOICE_CATALOG[Math.abs(hashString(articleId)) % VOICE_CATALOG.length].id;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  if (!resolvedVoice) {
+    resolvedVoice = SHOWCASE_VOICE_PINS[articleId] || "Kore";
+  }
+
   const cache = caches.default;
   const cacheReq = new Request(
-    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${encodeURIComponent(audioVersion)}`,
+    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${encodeURIComponent(audioVersion)}&voice=${encodeURIComponent(resolvedVoice)}`,
     { method: "GET" }
   );
 
@@ -4460,6 +4459,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       "Accept-Ranges": "bytes",
       "X-Content-Type-Options": "nosniff",
       "X-Swipe-Audio-Source": sourceTag,
+      "X-Swipe-Audio-Voice": resolvedVoice,
     };
     if (rangeHeader) {
       const m = rangeHeader.match(/bytes=(\d+)-(\d*)/i);
@@ -4501,35 +4501,53 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     );
   }
 
-  const cacheKey = `${articleId}:${shotId}:${audioVersion}`;
+  const cacheKey = `${articleId}:${shotId}:${resolvedVoice}:${audioVersion}`;
 
-  // 2) Cloudflare D1 (`story_audio`)
+  // 2) Cloudflare D1 (`story_audio`) — exact cache_key first, then any cached clip for `(article_id, shot_id)` when not forcing a fixed voice
+  const serveD1AudioRow = (audioRow, sourceTag) => {
+    const bytes =
+      audioRow.data instanceof Uint8Array
+        ? audioRow.data
+        : new Uint8Array(Array.isArray(audioRow.data) ? audioRow.data : audioRow.data);
+    const voiceUsed = audioRow.speaker || resolvedVoice;
+    const fullResp = new Response(bytes, {
+      status: 200,
+      headers: {
+        "Content-Type": audioRow.content_type || "audio/wav",
+        "Cache-Control": "public, max-age=31536000, immutable",
+        "Accept-Ranges": "bytes",
+        "Content-Length": String(bytes.byteLength),
+        "X-Content-Type-Options": "nosniff",
+        "X-Swipe-Audio-Source": sourceTag,
+        "X-Swipe-Audio-Voice": voiceUsed,
+      },
+    });
+    ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
+    return buildAudioResponse(bytes, audioRow.content_type || "audio/wav", sourceTag);
+  };
+
+  let fallbackCachedRow = null;
   if (env.DB) {
     try {
-      await ensureDbInitialized(env, url.origin);
       const audioRow = await env.DB.prepare(
-        "SELECT content_type, data FROM story_audio WHERE cache_key = ?"
+        "SELECT content_type, data, speaker FROM story_audio WHERE cache_key = ?"
       )
         .bind(cacheKey)
         .first();
       if (audioRow?.data) {
-        const bytes =
-          audioRow.data instanceof Uint8Array
-            ? audioRow.data
-            : new Uint8Array(Array.isArray(audioRow.data) ? audioRow.data : audioRow.data);
-        const fullResp = new Response(bytes, {
-          status: 200,
-          headers: {
-            "Content-Type": audioRow.content_type || "audio/wav",
-            "Cache-Control": "public, max-age=31536000, immutable",
-            "Accept-Ranges": "bytes",
-            "Content-Length": String(bytes.byteLength),
-            "X-Content-Type-Options": "nosniff",
-            "X-Swipe-Audio-Source": "d1",
-          },
-        });
-        ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
-        return buildAudioResponse(bytes, audioRow.content_type || "audio/wav", "d1");
+        return serveD1AudioRow(audioRow, "d1");
+      }
+      // Reuse any previously cached version (`v5`/`v4`/`v3`) for this exact scene so ZERO clips are orphaned
+      const reusedRow = await env.DB.prepare(
+        "SELECT content_type, data, speaker FROM story_audio WHERE article_id = ? AND shot_id = ? ORDER BY created_at DESC LIMIT 1"
+      )
+        .bind(articleId, shotId)
+        .first();
+      if (reusedRow?.data) {
+        if (!reqVoiceRaw) {
+          return serveD1AudioRow(reusedRow, "d1-reused");
+        }
+        fallbackCachedRow = reusedRow;
       }
     } catch {
       // Continuar hacia generación con TTS expresivo
@@ -4537,20 +4555,8 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   }
 
   // 3) Localizar la escena `shotId` en `explainer_data.scenes` (prioridad 2D) o `story_data.shots` (legado)
-  let explainerObj = null;
-  let storyObj = null;
-  if (env.DB) {
-    try {
-      const row = await env.DB.prepare("SELECT explainer_data, story_data FROM articles WHERE id = ?")
-        .bind(articleId)
-        .first();
-      explainerObj = safeJsonParse(row?.explainer_data, null);
-      storyObj = safeJsonParse(row?.story_data, null);
-    } catch {
-      explainerObj = null;
-      storyObj = null;
-    }
-  }
+  let explainerObj = safeJsonParse(articleRowForVoice?.explainer_data, null);
+  let storyObj = safeJsonParse(articleRowForVoice?.story_data, null);
   if (!explainerObj && !storyObj && env.ASSETS) {
     for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
       const blk = await fetchAssetJson(env, url.origin, blkPath);
@@ -4580,17 +4586,27 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   }
 
   if (!dialogue || (!env.AI && !env.GEMINI_API_KEY && !env.ELEVENLABS_API_KEY)) {
+    if (fallbackCachedRow?.data) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
     return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, retry: true }, 503);
   }
 
   const diagErrors = [];
   try {
-    const generated = await synthesizeVoiceForScene(env, dialogue, voiceStyle, speakerKey, diagErrors);
+    const generated = await synthesizeVoiceForScene(
+      env,
+      dialogue,
+      VOICE_CATALOG_MAP[resolvedVoice]?.style || voiceStyle,
+      speakerKey,
+      diagErrors,
+      resolvedVoice
+    );
     if (!generated || !generated.bytes || generated.bytes.length < 128) {
+      if (fallbackCachedRow?.data) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
       return jsonResponse(
         {
           error: "audio_generation_empty",
           retry: true,
+          voice: resolvedVoice,
           provider_errors: diagErrors.slice(0, 4),
         },
         503
@@ -4605,7 +4621,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
             cache_key, article_id, shot_id, speaker, content_type, data, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?)`
         )
-          .bind(cacheKey, articleId, shotId, speakerKey, generated.contentType, generated.bytes, nowIso)
+          .bind(cacheKey, articleId, shotId, resolvedVoice, generated.contentType, generated.bytes, nowIso)
           .run()
       );
     }
@@ -4619,6 +4635,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "Content-Length": String(generated.bytes.byteLength),
         "X-Content-Type-Options": "nosniff",
         "X-Swipe-Audio-Source": generated.sourceTag,
+        "X-Swipe-Audio-Voice": resolvedVoice,
       },
     });
     ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
@@ -4633,6 +4650,88 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       503
     );
   }
+}
+
+async function handleAudioPrewarm(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    const expected = `Bearer ${env.CRON_SECRET}`;
+    if (!constantTimeEqual(authHeader, expected)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+  if (!env.DB) return jsonResponse({ error: "db_not_connected" }, 503);
+
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "10", 10);
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(20, rawLimit)) : 10;
+
+  const rowsRes = await env.DB.prepare(
+    `SELECT id, explainer_data, voice_name FROM articles
+     WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20
+     ORDER BY published_at DESC, created_at DESC LIMIT ?`
+  )
+    .bind(limit)
+    .all();
+
+  let warmed = 0;
+  let skippedCached = 0;
+  let failed = 0;
+  let quotaExhausted = false;
+  const nowIso = new Date().toISOString();
+
+  for (const row of rowsRes.results || []) {
+    if (quotaExhausted) break;
+    const exp = safeJsonParse(row.explainer_data, null);
+    const scenes = Array.isArray(exp?.scenes) ? exp.scenes.slice(0, 6) : [];
+    const safeVoice = VOICE_CATALOG_MAP[row.voice_name]?.id || "Kore";
+    for (const sc of scenes) {
+      if (!sc?.id || !sc?.voice_text) continue;
+      const exists = await env.DB.prepare(
+        "SELECT 1 AS ok FROM story_audio WHERE article_id = ? AND shot_id = ? LIMIT 1"
+      )
+        .bind(row.id, sc.id)
+        .first();
+      if (exists?.ok) {
+        skippedCached += 1;
+        continue;
+      }
+      const diagErrors = [];
+      const audio = await synthesizeVoiceForScene(
+        env,
+        sc.voice_text,
+        VOICE_CATALOG_MAP[safeVoice]?.style || "warm, crisp, engaging Spanish explainer",
+        "cora",
+        diagErrors,
+        safeVoice
+      );
+      if (!audio) {
+        failed += 1;
+        if (diagErrors.some((e) => /429|4006|quota|limit/i.test(e))) {
+          quotaExhausted = true;
+          break;
+        }
+        continue;
+      }
+      await env.DB.prepare(
+        `INSERT OR REPLACE INTO story_audio (
+          cache_key, article_id, shot_id, speaker, content_type, data, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)`
+      )
+        .bind(`${row.id}:${sc.id}:${safeVoice}:v6`, row.id, sc.id, safeVoice, audio.contentType, audio.bytes, nowIso)
+        .run();
+      warmed += 1;
+    }
+  }
+
+  return jsonResponse({
+    ok: true,
+    warmed,
+    skipped_cached: skippedCached,
+    failed,
+    quota_exhausted: quotaExhausted,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -4677,6 +4776,11 @@ export default {
     const { pathname } = url;
 
     try {
+      if (pathname.startsWith("/api/chat/")) {
+        await ensureDbInitialized(env, url.origin);
+        return await handleChatRequest(request, env, ctx, url);
+      }
+
       if (pathname === "/api/feed" && request.method === "GET") {
         return await handleGetFeed(request, env);
       }
@@ -4708,6 +4812,10 @@ export default {
 
       if (pathname === "/api/explainer/backfill" && request.method === "POST") {
         return await handleExplainerBackfill(request, env);
+      }
+
+      if (pathname === "/api/audio/prewarm" && request.method === "POST") {
+        return await handleAudioPrewarm(request, env);
       }
 
       if (pathname.startsWith("/api/")) {

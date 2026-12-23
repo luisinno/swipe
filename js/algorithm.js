@@ -23,6 +23,7 @@ export const DEFAULT_PREFERENCES = {
   blocked_words: [],
   consumption_mode: 'video', // 'video' | 'text'
   explanation_level: 'normal', // 'simple' | 'normal' | 'tecnico'
+  voice_preference: 'varied', // 'varied' | 'Kore' | 'Puck' | 'Aoede' | 'Charon' | 'Sulafat' | 'Fenrir'
   onboarding_completed: false
 };
 
@@ -130,6 +131,7 @@ export function createDefaultPreferences() {
     blocked_words: [],
     consumption_mode: 'video',
     explanation_level: 'normal',
+    voice_preference: 'varied',
     onboarding_completed: false
   };
 }
@@ -177,6 +179,9 @@ export function migratePreferences(raw) {
   const rawLevel = String(raw?.explanation_level || 'normal').trim().toLowerCase();
   const explanationLevel = ['simple', 'normal', 'tecnico'].includes(rawLevel) ? rawLevel : 'normal';
   const onboardingCompleted = Boolean(raw?.onboarding_completed);
+  const validVoices = new Set(['varied', 'Kore', 'Puck', 'Aoede', 'Charon', 'Sulafat', 'Fenrir']);
+  const rawVoicePref = String(raw?.voice_preference || 'varied').trim();
+  const voicePreference = validVoices.has(rawVoicePref) ? rawVoicePref : 'varied';
 
   return {
     weights: baseWeights,
@@ -185,6 +190,7 @@ export function migratePreferences(raw) {
     blocked_words: cleanList(raw?.blocked_words),
     consumption_mode: consumptionMode,
     explanation_level: explanationLevel,
+    voice_preference: voicePreference,
     onboarding_completed: onboardingCompleted
   };
 }

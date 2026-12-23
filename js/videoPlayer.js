@@ -28,7 +28,7 @@ const ROLE_LABELS = {
 };
 
 export class CardVideoPlayer {
-  constructor(voiceEngine, { onStateChange, onAudioStateChange, onSceneChange } = {}) {
+  constructor(voiceEngine, { onStateChange, onAudioStateChange, onSceneChange, onLifecyclePause } = {}) {
     this.voice = voiceEngine;
     this.onStateChange = onStateChange || (() => {});
     this.diagramPlayer = new DiagramVideoPlayer({
@@ -37,6 +37,11 @@ export class CardVideoPlayer {
       },
       onSceneChange: (idx, scene) => {
         if (typeof onSceneChange === 'function') onSceneChange(idx, scene);
+      },
+      onLifecyclePause: () => {
+        this.isPaused = true;
+        this.onStateChange({ paused: true, finished: false, itemId: this.activeItem?.id, diagram2d: true });
+        if (typeof onLifecyclePause === 'function') onLifecyclePause();
       }
     });
 
@@ -197,13 +202,10 @@ export class CardVideoPlayer {
     this.onStateChange({ paused: false, finished: false, itemId: item.id, diagram2d: false });
   }
 
-  playCard(cardEl, item, { startSceneIndex = 0, nextItem = null } = {}) {
+  playCard(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '' } = {}) {
     if (!cardEl || !item) return;
 
     if (this.activeCard === cardEl && this.activeItem?.id === item.id) {
-      if (this.isPaused) {
-        this.resume();
-      }
       return;
     }
 
@@ -218,19 +220,21 @@ export class CardVideoPlayer {
     cardEl.classList.remove('is-paused');
     cardEl.removeAttribute('data-paused');
 
-    // Primary Video Mode: 2D Animated Editorial Diagrams + Natural MP3 Voice (ZERO speechSynthesis!)
+    // Primary Video Mode: 2D Animated Editorial Diagrams + Natural WAV/MP3 Voice (ZERO speechSynthesis!)
     if (item.explainer && Array.isArray(item.explainer.scenes) && item.explainer.scenes.length >= 3) {
       this.voice.stop();
       const mounted2D = this.diagramPlayer.mount(cardEl, item, {
         startSceneIndex,
-        nextItem
+        nextItem,
+        voiceOverride
       });
       if (mounted2D) {
         this.isStoryMode = true;
         this.isActedMode = true;
         this.steps = [];
+        this.isPaused = this.diagramPlayer.isPaused;
         this.onStateChange({
-          paused: false,
+          paused: this.isPaused,
           finished: false,
           itemId: item.id,
           diagram2d: true
@@ -336,11 +340,15 @@ export class CardVideoPlayer {
   resume() {
     if (!this.activeCard) return;
     if (this.isActedMode) {
-      if (!this.isPaused) return;
+      if (!this.isPaused && this.diagramPlayer.audio.hasUserStarted) return;
       this.isPaused = false;
-      this.activeCard.classList.remove('is-paused');
+      this.activeCard.classList.remove('is-paused', 'is-awaiting-play');
       this.activeCard.removeAttribute('data-paused');
-      this.diagramPlayer.setPaused(false);
+      if (!this.diagramPlayer.audio.hasUserStarted) {
+        this.diagramPlayer.startFromUserTap();
+      } else {
+        this.diagramPlayer.setPaused(false);
+      }
       this.onStateChange({ paused: false, finished: false, itemId: this.activeItem?.id, diagram2d: true });
       return;
     }

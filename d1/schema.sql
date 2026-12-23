@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS articles (
   story_data TEXT,                        -- JSON legado 3D conservado sin borrar datos
   explainer_data TEXT,                    -- JSON v3 Modo Vídeo: gráficas y diagramas animados 2D
   study_data TEXT,                        -- JSON v1 Modo Texto: resumen, pasos y flashcards de estudio
+  voice_name TEXT,                        -- Voz fija asignada en rotación (Kore/Puck/Aoede/Charon/Sulafat/Fenrir)
   created_at TEXT NOT NULL
 );
 
@@ -137,3 +138,82 @@ CREATE TABLE IF NOT EXISTS user_interactions (
 
 CREATE INDEX IF NOT EXISTS idx_user_interactions_user
   ON user_interactions (user_id, updated_at DESC);
+
+-- ----------------------------------------------------------------------------
+-- 5. Mensajería tipo Instagram (0 €/mes en D1, sin tarjeta, segura)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS chat_users (
+  id TEXT PRIMARY KEY,
+  username TEXT UNIQUE NOT NULL,
+  display_name TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  password_salt TEXT NOT NULL,
+  avatar_data BLOB,
+  avatar_type TEXT,
+  allow_strangers INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chat_conversations (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL CHECK (type IN ('dm', 'group')),
+  name TEXT,
+  created_by TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chat_members (
+  conversation_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'member',
+  status TEXT NOT NULL DEFAULT 'accepted',
+  last_read_at TEXT,
+  joined_at TEXT NOT NULL,
+  PRIMARY KEY (conversation_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id TEXT PRIMARY KEY,
+  conversation_id TEXT NOT NULL,
+  sender_id TEXT NOT NULL,
+  body TEXT,
+  media_id TEXT,
+  media_type TEXT,
+  shared_article_id TEXT,
+  created_at TEXT NOT NULL,
+  deleted_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS chat_media (
+  id TEXT PRIMARY KEY,
+  uploader_id TEXT NOT NULL,
+  conversation_id TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  byte_size INTEGER NOT NULL,
+  data BLOB NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS chat_blocks (
+  blocker_id TEXT NOT NULL,
+  blocked_id TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (blocker_id, blocked_id)
+);
+
+CREATE TABLE IF NOT EXISTS chat_reports (
+  id TEXT PRIMARY KEY,
+  reporter_id TEXT NOT NULL,
+  message_id TEXT NOT NULL,
+  reason TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);

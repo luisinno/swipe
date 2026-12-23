@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v13';
-const DATA_CACHE = 'swipe-data-v13';
-const AUDIO_CACHE = 'swipe-audio-v13';
+const SHELL_CACHE = 'swipe-shell-v14';
+const DATA_CACHE = 'swipe-data-v14';
+const AUDIO_CACHE = 'swipe-audio-v14';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -16,8 +16,8 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css?v=7.4',
-  './css/styles.css?v=7.4',
+  './css/tokens.css?v=7.5',
+  './css/styles.css?v=7.5',
   './js/utils.js',
   './js/algorithm.js',
   './js/voice.js',
@@ -26,13 +26,15 @@ const SHELL_ASSETS = [
   './js/diagrams/diagramPlayer.js',
   './js/study/flashcardStore.js',
   './js/study/studyView.js',
+  './js/chat/chatService.js',
+  './js/chat/chatView.js',
   './js/story/audioEngine.js',
   './js/videoPlayer.js',
   './js/interactiveMedia.js',
   './js/services/plans.js',
   './js/services/authService.js',
   './js/services/storageAdapter.js',
-  './js/app.js?v=7.4',
+  './js/app.js?v=7.5',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',
@@ -97,9 +99,13 @@ async function cacheFirstImage(request) {
 }
 
 async function cacheFirstAudio(request) {
+  const reqUrl = new URL(request.url);
+  const bypass = reqUrl.searchParams.has('r');
   const cache = await caches.open(AUDIO_CACHE);
-  const cached = await cache.match(request);
-  if (cached) return cached;
+  if (!bypass) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+  }
 
   try {
     const response = await fetch(request);
@@ -160,6 +166,11 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   const pathname = url.pathname;
+
+  // Private Chat API (auth, messages, media) must NEVER be cached by the Service Worker
+  if (pathname.startsWith('/api/chat/')) {
+    return;
+  }
 
   if (pathname.startsWith('/api/image/')) {
     event.respondWith(cacheFirstImage(request));

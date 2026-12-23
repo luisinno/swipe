@@ -4,6 +4,17 @@
 
 import { validateExplainer, validateStudy } from './diagrams/diagramSchema.js';
 
+export const VOICE_CATALOG = [
+  { id: 'Kore', name: 'Kore', gender: 'F', tone: 'Firme', label: 'Kore · F · Firme', aura2: 'celeste' },
+  { id: 'Puck', name: 'Puck', gender: 'M', tone: 'Enérgica', label: 'Puck · M · Enérgica', aura2: 'nestor' },
+  { id: 'Aoede', name: 'Aoede', gender: 'F', tone: 'Cercana', label: 'Aoede · F · Cercana', aura2: 'diana' },
+  { id: 'Charon', name: 'Charon', gender: 'M', tone: 'Seria', label: 'Charon · M · Seria', aura2: 'javier' },
+  { id: 'Sulafat', name: 'Sulafat', gender: 'F', tone: 'Tranquila', label: 'Sulafat · F · Tranquila', aura2: 'estrella' },
+  { id: 'Fenrir', name: 'Fenrir', gender: 'M', tone: 'Dinámica', label: 'Fenrir · M · Dinámica', aura2: 'alvaro' }
+];
+
+export const VALID_VOICE_IDS = new Set(VOICE_CATALOG.map((v) => v.id));
+
 export const CATEGORIES = [
   {
     slug: 'ia',
@@ -486,6 +497,7 @@ export function normalizeFeedItem(raw) {
     reveal: normalizeRevealMetadata(raw.reveal),
     explainer: validateExplainer(raw.explainer || raw.explainer_data),
     study: validateStudy(raw.study || raw.study_data),
+    voice_name: VALID_VOICE_IDS.has(String(raw.voice_name || '')) ? String(raw.voice_name) : '',
     story: null, // 3D characters disabled in Swipe v7; legacy story_data preserved in D1 without deletion
     isNew: Boolean(raw.is_new || raw.isNew),
     whyShown: typeof raw.reason === 'string' && raw.reason.trim() ? raw.reason.trim() : '',

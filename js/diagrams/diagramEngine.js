@@ -107,6 +107,32 @@ function createDefs(uid) {
   return defs;
 }
 
+function animateNumberText(textEl, targetStr, durationMs = 760) {
+  if (!textEl || typeof requestAnimationFrame !== 'function') return;
+  const raw = String(targetStr || '').trim();
+  const match = raw.match(/^([^\d\-+]*)([\-+]?\d+(?:[.,]\d+)?)(.*)$/);
+  if (!match) return;
+  const [, prefix, numPart, suffix] = match;
+  const targetNum = parseFloat(numPart.replace(',', '.'));
+  if (!Number.isFinite(targetNum) || targetNum === 0) return;
+  const hasDecimals = /[.,]\d+/.test(numPart);
+  const useComma = numPart.includes(',');
+
+  const start = performance.now();
+  const tick = (now) => {
+    if (!textEl.isConnected) return;
+    const t = Math.min(1, (now - start) / durationMs);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const cur = targetNum * eased;
+    let formatted = hasDecimals ? cur.toFixed(1) : String(Math.round(cur));
+    if (useComma) formatted = formatted.replace('.', ',');
+    textEl.textContent = `${prefix}${formatted}${suffix}`;
+    if (t < 1) requestAnimationFrame(tick);
+    else textEl.textContent = raw;
+  };
+  requestAnimationFrame(tick);
+}
+
 function drawSceneContent(root, scene, uid, { interactive = true, onSelect = null, compact = false } = {}) {
   const type = scene.diagram_type || 'flujo';
   const elements = Array.isArray(scene.elements) ? scene.elements : [];
@@ -191,7 +217,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         const prevY = startY + (idx - 1) * gapY + boxH;
         const path = svgEl('path', {
           d: `M 180 ${prevY + 2} L 180 ${y - 6}`,
-          class: 'diag-connector diag-draw-stroke',
+          class: 'diag-connector diag-flow-moving',
           'marker-end': `url(#arrowCoral-${uid})`,
           style: `--d: ${idx * 170 - 60}ms`
         });
@@ -784,9 +810,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     const heroVal = String(mainEl.value || mainEl.label || '').slice(0, 14);
     const heroFontCls = heroVal.length > 7 ? 'diag-hero-stat diag-hero-stat--md' : 'diag-hero-stat';
-    g.appendChild(
-      svgEl('text', { x: 180, y: cardY + (compact ? 62 : 94), 'text-anchor': 'middle', class: heroFontCls }, heroVal)
-    );
+    const heroTextEl = svgEl('text', { x: 180, y: cardY + (compact ? 62 : 94), 'text-anchor': 'middle', class: heroFontCls }, heroVal);
+    g.appendChild(heroTextEl);
+    if (!compact) animateNumberText(heroTextEl, heroVal, 780);
 
     appendMultilineText(g, 180, cardY + (compact ? 96 : 142), mainEl.label || scene.callout || '', {
       maxChars: 24,
@@ -850,6 +876,249 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       cls: 'diag-zoom-title'
     });
     attachInteractive(aG, aEl);
+    contentLayer.appendChild(aG);
+  }
+
+  // ------------------------------------------------------------------------
+  // 8d) ESCALA-VISUAL: Proportional horizontal race/scale bars + ratio badge
+  // ------------------------------------------------------------------------
+  else if (type === 'escala-visual') {
+    const items = elements.slice(0, 3);
+    const maxNum = Math.max(...items.map((e) => Math.max(0.1, Number(e.num) || 1)), 1);
+    const trackX = 24;
+    const trackW = 312;
+    const startY = topOffset + (compact ? 14 : 26);
+    const rowGap = compact ? 52 : 76;
+    const barH = compact ? 22 : 30;
+
+    items.forEach((el, idx) => {
+      const isFocus = el.id === focusId || el.highlight;
+      const ratio = Math.max(0.14, Math.min(1, (Number(el.num) || 1) / maxNum));
+      const fillW = Math.round(trackW * ratio);
+      const ry = startY + idx * rowGap;
+      const g = svgEl('g', { class: `diag-pop-in${isFocus ? ' is-focus' : ''}`, style: `--d: ${idx * 160}ms` });
+
+      g.appendChild(svgEl('text', { x: trackX, y: ry, class: isFocus ? 'diag-node-label' : 'diag-axis-label' }, String(el.label || '').slice(0, 26)));
+      if (el.value) {
+        const valEl = svgEl('text', { x: trackX + trackW, y: ry, 'text-anchor': 'end', class: isFocus ? 'diag-val-accent' : 'diag-val-muted' }, String(el.value).slice(0, 14));
+        g.appendChild(valEl);
+        if (!compact && isFocus) animateNumberText(valEl, el.value, 720);
+      }
+
+      // Track rail
+      g.appendChild(svgEl('rect', { x: trackX, y: ry + 8, width: trackW, height: barH, rx: barH / 2, class: 'diag-scale-track' }));
+      // Animated proportional bar
+      g.appendChild(
+        svgEl('rect', {
+          x: trackX,
+          y: ry + 8,
+          width: fillW,
+          height: barH,
+          rx: barH / 2,
+          fill: isFocus ? `url(#swipeGrad-${uid})` : 'var(--diag-bar-muted)',
+          class: 'diag-scale-fill',
+          style: `transform-origin: ${trackX}px ${ry + 8 + barH / 2}px; --d: ${idx * 180 + 80}ms`
+        })
+      );
+      if (isFocus && fillW > 30) {
+        g.appendChild(
+          svgEl('circle', {
+            cx: trackX + fillW - barH / 2,
+            cy: ry + 8 + barH / 2,
+            r: 5,
+            fill: '#ffffff',
+            class: 'diag-fade-in',
+            style: `--d: ${idx * 180 + 480}ms`
+          })
+        );
+      }
+      attachInteractive(g, el);
+      contentLayer.appendChild(g);
+    });
+
+    if (scene.callout && !compact) {
+      const cy = startY + items.length * rowGap + 14;
+      const cg = svgEl('g', { class: 'diag-fade-in', style: '--d: 420ms' });
+      cg.appendChild(svgEl('rect', { x: 24, y: cy, width: 312, height: 42, rx: 14, class: 'diag-callout-box' }));
+      appendMultilineText(cg, 180, cy + 25, scene.callout, { maxChars: 34, maxLines: 2, lineHeight: 14, cls: 'diag-callout-text' });
+      contentLayer.appendChild(cg);
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 8e) ANILLO-PROGRESO: Animated circular percentage gauge + secondary bar
+  // ------------------------------------------------------------------------
+  else if (type === 'anillo-progreso') {
+    const mainEl = elements[0] || { id: 'e1', label: scene.title || '', value: '50 %', num: 50, detail: scene.voice_text };
+    const subEl = elements[1] || null;
+    const pct = Math.max(4, Math.min(100, Math.abs(Number(mainEl.num) || 50)));
+    const cx = 180;
+    const cy = topOffset + (compact ? 64 : 102);
+    const r = compact ? 48 : 74;
+    const circ = 2 * Math.PI * r;
+    const offset = circ * (1 - pct / 100);
+
+    const g = svgEl('g', { class: 'diag-zoom-in is-focus', style: '--d: 60ms' });
+    g.appendChild(svgEl('circle', { cx, cy, r, fill: 'none', stroke: 'var(--diag-border)', 'stroke-width': compact ? 11 : 14 }));
+    const ring = svgEl('circle', {
+      cx,
+      cy,
+      r,
+      fill: 'none',
+      stroke: `url(#swipeGrad-${uid})`,
+      'stroke-width': compact ? 11 : 14,
+      'stroke-linecap': 'round',
+      'stroke-dasharray': String(circ.toFixed(2)),
+      'stroke-dashoffset': String(offset.toFixed(2)),
+      transform: `rotate(-90 ${cx} ${cy})`,
+      class: 'diag-ring-animate',
+      style: `--ring-circ: ${circ.toFixed(2)}px; --ring-end: ${offset.toFixed(2)}px`
+    });
+    g.appendChild(ring);
+
+    const centerVal = String(mainEl.value || `${Math.round(pct)} %`).slice(0, 10);
+    const valNode = svgEl('text', { x: cx, y: cy + (compact ? 6 : 8), 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat--ring' }, centerVal);
+    g.appendChild(valNode);
+    if (!compact) animateNumberText(valNode, centerVal, 820);
+
+    appendMultilineText(g, cx, cy + r + (compact ? 22 : 28), mainEl.label, {
+      maxChars: 28,
+      maxLines: 2,
+      lineHeight: 16,
+      cls: 'diag-node-label'
+    });
+    attachInteractive(g, mainEl);
+    contentLayer.appendChild(g);
+
+    if (subEl && !compact) {
+      const sy = cy + r + 58;
+      const sg = svgEl('g', { class: 'diag-pop-in', style: '--d: 320ms' });
+      sg.appendChild(svgEl('rect', { x: 28, y: sy, width: 304, height: 48, rx: 14, class: 'diag-callout-box' }));
+      sg.appendChild(svgEl('text', { x: 44, y: sy + 29, class: 'diag-node-label' }, String(subEl.label || '').slice(0, 24)));
+      if (subEl.value) {
+        sg.appendChild(svgEl('text', { x: 316, y: sy + 29, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 12)));
+      }
+      attachInteractive(sg, subEl);
+      contentLayer.appendChild(sg);
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 8f) CAPAS-CORTE: Animated cross-section cutaway (oval/layered interior)
+  // ------------------------------------------------------------------------
+  else if (type === 'capas-corte') {
+    const items = elements.slice(0, 3);
+    const cx = compact ? 115 : 132;
+    const cy = topOffset + (compact ? 76 : 124);
+    const rxBase = compact ? 74 : 96;
+    const ryBase = compact ? 48 : 64;
+    const layerFills = ['var(--diag-pill)', 'var(--diag-bar-muted)', `url(#swipeGrad-${uid})`];
+    const layerScales = [1.0, 0.68, 0.36];
+
+    // Cross-section ellipses ordered outer -> inner
+    items.forEach((el, idx) => {
+      const sc = layerScales[idx] ?? 0.35;
+      const isFocus = el.id === focusId || idx === items.length - 1;
+      const ellG = svgEl('g', { class: 'diag-zoom-in', style: `--d: ${idx * 220}ms` });
+      ellG.appendChild(
+        svgEl('ellipse', {
+          cx,
+          cy,
+          rx: Math.round(rxBase * sc),
+          ry: Math.round(ryBase * sc),
+          fill: isFocus ? `url(#swipeGrad-${uid})` : layerFills[idx] || 'var(--diag-pill)',
+          stroke: isFocus ? '#ffffff' : 'var(--diag-border)',
+          'stroke-width': isFocus ? 2.5 : 1.5
+        })
+      );
+      attachInteractive(ellG, el);
+      contentLayer.appendChild(ellG);
+
+      // Leader line + clean label column on the right (ZERO overlap!)
+      const lx = compact ? 204 : 244;
+      const ly = topOffset + (compact ? 38 + idx * 42 : 66 + idx * 62);
+      const targetX = cx + Math.round(rxBase * sc * 0.72);
+      const targetY = cy - Math.round(ryBase * sc * (idx === 0 ? 0.55 : idx === 1 ? 0.1 : -0.35));
+
+      const lblG = svgEl('g', { class: 'diag-fade-in', style: `--d: ${idx * 220 + 180}ms` });
+      lblG.appendChild(
+        svgEl('path', {
+          d: `M ${targetX} ${targetY} L ${lx - 8} ${ly}`,
+          stroke: isFocus ? '#ef5a6f' : 'var(--diag-muted)',
+          'stroke-width': isFocus ? 2 : 1.3,
+          fill: 'none'
+        })
+      );
+      lblG.appendChild(svgEl('circle', { cx: targetX, cy: targetY, r: 3.5, fill: isFocus ? '#ef5a6f' : 'var(--diag-muted)' }));
+      if (el.value) {
+        lblG.appendChild(svgEl('text', { x: lx, y: ly - 4, class: isFocus ? 'diag-val-accent' : 'diag-val-muted' }, String(el.value).slice(0, 14)));
+      }
+      appendMultilineText(lblG, lx, ly + 12, el.label, { maxChars: 13, maxLines: 2, lineHeight: 13, cls: 'diag-node-label-sm', anchor: 'start' });
+      attachInteractive(lblG, el);
+      contentLayer.appendChild(lblG);
+    });
+
+    if (scene.callout && !compact) {
+      const cyCall = topOffset + 232;
+      const cg = svgEl('g', { class: 'diag-pop-in', style: '--d: 580ms' });
+      cg.appendChild(svgEl('rect', { x: 24, y: cyCall, width: 312, height: 38, rx: 14, class: 'diag-callout-box' }));
+      cg.appendChild(svgEl('text', { x: 180, y: cyCall + 23, 'text-anchor': 'middle', class: 'diag-callout-text' }, String(scene.callout).slice(0, 42)));
+      contentLayer.appendChild(cg);
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 8g) ANTES-DESPUES-VISUAL: Structural transformation (top -> coral arrow -> bottom)
+  // ------------------------------------------------------------------------
+  else if (type === 'antes-despues-visual') {
+    const beforeEl = elements[0] || { id: 'b1', label: 'Antes', value: 'ANTES', detail: '' };
+    const afterEl = elements[1] || { id: 'a1', label: 'Ahora', value: 'AHORA', detail: '' };
+    const topY = topOffset + (compact ? 6 : 16);
+    const boxH = compact ? 64 : 96;
+
+    // BEFORE state card with calm muted schematic blocks
+    const bG = svgEl('g', { class: 'diag-pop-in', style: '--d: 40ms' });
+    bG.appendChild(svgEl('rect', { x: 22, y: topY, width: 316, height: boxH, rx: 18, class: 'diag-card-box' }));
+    bG.appendChild(svgEl('text', { x: 40, y: topY + 24, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 20)));
+    appendMultilineText(bG, 40, topY + (compact ? 45 : 60), beforeEl.label, { maxChars: 24, maxLines: 2, lineHeight: 16, cls: 'diag-node-label', anchor: 'start' });
+    // Mini visual glyph: rigid single block
+    bG.appendChild(svgEl('rect', { x: 264, y: topY + (compact ? 18 : 28), width: 54, height: compact ? 28 : 40, rx: 8, fill: 'var(--diag-bar-muted)' }));
+    attachInteractive(bG, beforeEl);
+    contentLayer.appendChild(bG);
+
+    // Animated coral transition arrow
+    const arrowY1 = topY + boxH + 4;
+    const arrowY2 = arrowY1 + (compact ? 22 : 34);
+    contentLayer.appendChild(
+      svgEl('path', {
+        d: `M 180 ${arrowY1} L 180 ${arrowY2}`,
+        class: 'diag-connector diag-flow-moving',
+        'marker-end': `url(#arrowCoral-${uid})`
+      })
+    );
+
+    // AFTER state card with stepped coral bars visual glyph
+    const botY = arrowY2 + 6;
+    const aG = svgEl('g', { class: 'diag-zoom-in is-focus', style: '--d: 260ms' });
+    aG.appendChild(svgEl('rect', { x: 22, y: botY, width: 316, height: boxH + (compact ? 4 : 12), rx: 20, class: 'diag-card-focus' }));
+    aG.appendChild(svgEl('text', { x: 40, y: botY + 24, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 20)));
+    appendMultilineText(aG, 40, botY + (compact ? 48 : 66), afterEl.label, { maxChars: 23, maxLines: 2, lineHeight: 17, cls: 'diag-node-label', anchor: 'start' });
+    // Mini visual glyph: 4 stepped coral bars showing flexibility / transformation
+    [12, 22, 32, 42].forEach((bh, i) => {
+      aG.appendChild(
+        svgEl('rect', {
+          x: 260 + i * 15,
+          y: botY + (compact ? 54 : 78) - bh * (compact ? 0.7 : 1),
+          width: 10,
+          height: bh * (compact ? 0.7 : 1),
+          rx: 4,
+          fill: i === 3 ? `url(#swipeGrad-${uid})` : 'rgba(239, 90, 111, 0.52)',
+          class: 'diag-bar-grow',
+          style: `transform-origin: ${265 + i * 15}px ${botY + (compact ? 54 : 78)}px; --d: ${300 + i * 90}ms`
+        })
+      );
+    });
+    attachInteractive(aG, afterEl);
     contentLayer.appendChild(aG);
   }
 
