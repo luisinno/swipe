@@ -2332,8 +2332,433 @@ function validateDualModeWorker(parsed, article, level = "normal") {
   return { explainer, study };
 }
 
-async function generateDualModeForArticle(article, env, diag = null, level = "normal") {
-  if (!article || (!env.GEMINI_API_KEY && !env.AI)) return null;
+function buildDeterministicDualMode(article, level = "normal") {
+  if (!article) return null;
+  const beats = Array.isArray(article.summary_beats) ? article.summary_beats.filter(Boolean) : [];
+  const takeawayClean = String(article.takeaway || "")
+    .replace(/^\s*qu[eé]date\s+con\s+esto\s*:\s*/i, "")
+    .trim();
+  const storyShots = Array.isArray(article.story?.shots) ? article.story.shots : [];
+  const hotspots = Array.isArray(article.hotspots) ? article.hotspots : [];
+  const compare = article.compare && typeof article.compare === "object" ? article.compare : null;
+  const reveal = article.reveal && typeof article.reveal === "object" ? article.reveal : null;
+
+  // Pick punchy non-headline hook (reuse conversational hook from story_data if present!)
+  const pickDialogue = (idx, fallback) => {
+    const raw = String(storyShots[idx]?.dialogue || fallback || "").replace(/\s+/g, " ").trim();
+    const cleaned = raw
+      .replace(/toca\s+(el\s+globo|cualquier\s+nodo|las\s+barras)[^.!?]*/gi, "revisa la idea clave")
+      .trim();
+    const words = cleaned.split(/\s+/).filter(Boolean);
+    return (words.length > 22 ? words.slice(0, 22) : words).join(" ") || String(fallback || article.headline).slice(0, 140);
+  };
+
+  // Detect best real visual data from existing verified fields
+  const rawProp = storyShots.find((s) => s?.prop?.data?.length)?.prop || null;
+  const rawPropType = String(rawProp?.type || "").toLowerCase();
+  const rawPropData = Array.isArray(rawProp?.data) ? rawProp.data : [];
+
+  const scenes = [];
+
+  // Scene 1: Hook (flujo or mapa/red preview)
+  const hookVoice = pickDialogue(
+    0,
+    `¿Sabías esto sobre ${String(article.category_label || "este tema").toLowerCase()}? ${beats[0] || article.headline}`
+  );
+  const flowEls =
+    hotspots.length >= 2
+      ? hotspots.slice(0, 3).map((h, i) => ({
+          id: `e${i + 1}`,
+          label: String(h.label || `Paso ${i + 1}`).slice(0, 36),
+          value: "",
+          num: null,
+          detail: String(h.detail || beats[i] || takeawayClean).slice(0, 160),
+          group: i % 2 === 0 ? "left" : "right",
+          date: "",
+          x: 24 + i * 26,
+          y: 45,
+          highlight: i === 0,
+        }))
+      : beats.slice(0, 3).map((b, i) => ({
+          id: `e${i + 1}`,
+          label: i === 0 ? "Punto de partida" : i === 1 ? "Qué cambia" : "Resultado",
+          value: "",
+          num: null,
+          detail: String(b).slice(0, 160),
+          group: i % 2 === 0 ? "left" : "right",
+          date: "",
+          x: 24 + i * 26,
+          y: 45,
+          highlight: i === 0,
+        }));
+
+  scenes.push({
+    id: "sc1",
+    role: "hook",
+    duration: 3.0,
+    diagram_type: "flujo",
+    is_qualitative: true,
+    badge: "Esquema",
+    title: "El punto de partida",
+    voice_text: hookVoice,
+    subtitle: hookVoice,
+    trigger_word: (hookVoice.split(/\s+/).find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 5) || "clave").replace(/[^a-záéíóúüñ0-9]/gi, ""),
+    focus_id: flowEls[0]?.id || "e1",
+    zoom_target: "",
+    callout: "",
+    elements: flowEls.length ? flowEls : [{ id: "e1", label: article.category_label || "Clave", value: "", num: null, detail: beats[0] || article.headline, group: "left", date: "", x: 50, y: 50, highlight: true }],
+    links: flowEls.length >= 2 ? flowEls.slice(0, -1).map((e, i) => ({ from: e.id, to: flowEls[i + 1].id, label: "" })) : [],
+  });
+
+  // Scene 2: Primary data diagram (`barras`, `mapa`, `red`, `linea-tiempo`, or `flujo`)
+  const voice2 = pickDialogue(1, beats[0] || article.headline);
+  if (rawPropType === "grafica" && rawPropData.some((o) => Number.isFinite(Number(o.value)))) {
+    const bars = rawPropData
+      .filter((o) => Number.isFinite(Number(o.value)))
+      .slice(0, 4)
+      .map((o, i) => ({
+        id: String(o.id || `b${i + 1}`),
+        label: String(o.label || `Dato ${i + 1}`).slice(0, 26),
+        value: String(o.display_value || o.value).slice(0, 20),
+        num: Number(o.value),
+        detail: String(o.detail || beats[i] || takeawayClean).slice(0, 160),
+        group: i % 2 === 0 ? "left" : "right",
+        date: "",
+        x: 25 + i * 20,
+        y: 50,
+        highlight: i === 0,
+      }));
+    scenes.push({
+      id: "sc2",
+      role: "build",
+      duration: 3.4,
+      diagram_type: "barras",
+      is_qualitative: false,
+      badge: "Datos reales",
+      title: "Cifras verificadas",
+      voice_text: voice2,
+      subtitle: voice2,
+      trigger_word: bars[0]?.label?.split(/\s+/)[0] || "datos",
+      focus_id: bars[0]?.id || "b1",
+      zoom_target: "",
+      callout: "",
+      elements: bars,
+      links: [],
+    });
+  } else if (rawPropType === "globo" && rawPropData.some((o) => o.kind === "marker")) {
+    const markers = rawPropData
+      .filter((o) => o.kind === "marker")
+      .slice(0, 4)
+      .map((o, i) => {
+        const lon = Number(o.lon);
+        const lat = Number(o.lat);
+        const x = Number.isFinite(lon) ? Math.max(12, Math.min(88, Math.round(((lon + 180) / 360) * 100))) : 25 + i * 20;
+        const y = Number.isFinite(lat) ? Math.max(18, Math.min(82, Math.round(((90 - lat) / 180) * 100))) : 40 + i * 10;
+        return {
+          id: String(o.id || `m${i + 1}`),
+          label: String(o.label || `Zona ${i + 1}`).slice(0, 24),
+          value: String(o.value || "").slice(0, 20),
+          num: null,
+          detail: String(o.detail || beats[i] || takeawayClean).slice(0, 160),
+          group: "left",
+          date: "",
+          x,
+          y,
+          highlight: i === 0,
+        };
+      });
+    const mapLinks = rawPropData
+      .filter((o) => o.kind === "arc" && o.from_id && o.to_id)
+      .map((a) => ({ from: a.from_id, to: a.to_id, label: String(a.label || "").slice(0, 20) }));
+    scenes.push({
+      id: "sc2",
+      role: "build",
+      duration: 3.4,
+      diagram_type: "mapa",
+      is_qualitative: true,
+      badge: "Esquema",
+      title: "Dónde ocurre el efecto",
+      voice_text: voice2,
+      subtitle: voice2,
+      trigger_word: markers[0]?.label?.split(/\s+/)[0] || "mapa",
+      focus_id: markers[0]?.id || "m1",
+      zoom_target: "",
+      callout: "",
+      elements: markers,
+      links: mapLinks,
+    });
+  } else if (rawPropType === "red" && rawPropData.some((o) => o.kind === "node")) {
+    const nodes = rawPropData
+      .filter((o) => o.kind === "node")
+      .slice(0, 5)
+      .map((o, i) => ({
+        id: String(o.id || `n${i + 1}`),
+        label: String(o.label || `Nodo ${i + 1}`).slice(0, 22),
+        value: String(o.value || "").slice(0, 18),
+        num: null,
+        detail: String(o.detail || beats[i] || takeawayClean).slice(0, 160),
+        group: "left",
+        date: "",
+        x: 50,
+        y: 50,
+        highlight: i === 0 || i === 1,
+      }));
+    const edges = rawPropData
+      .filter((o) => o.kind === "edge" && o.from_id && o.to_id)
+      .map((e) => ({ from: e.from_id, to: e.to_id, label: String(e.label || "").slice(0, 18) }));
+    scenes.push({
+      id: "sc2",
+      role: "build",
+      duration: 3.4,
+      diagram_type: "red",
+      is_qualitative: true,
+      badge: "Esquema",
+      title: "Cómo se conecta el sistema",
+      voice_text: voice2,
+      subtitle: voice2,
+      trigger_word: nodes[1]?.label?.split(/\s+/)[0] || nodes[0]?.label?.split(/\s+/)[0] || "red",
+      focus_id: nodes[1]?.id || nodes[0]?.id || "n1",
+      zoom_target: "",
+      callout: "",
+      elements: nodes,
+      links: edges,
+    });
+  } else if (article.category === "historia") {
+    const timelineEls = beats.slice(0, 3).map((b, i) => ({
+      id: `t${i + 1}`,
+      label: String(b).slice(0, 42),
+      value: "",
+      num: null,
+      detail: String(b).slice(0, 160),
+      group: "left",
+      date: i === 0 ? "Inicio" : i === 1 ? "Giro" : "Hoy",
+      x: 50,
+      y: 50,
+      highlight: i === 1,
+    }));
+    scenes.push({
+      id: "sc2",
+      role: "build",
+      duration: 3.4,
+      diagram_type: "linea-tiempo",
+      is_qualitative: true,
+      badge: "Esquema",
+      title: "Línea de tiempo clave",
+      voice_text: voice2,
+      subtitle: voice2,
+      trigger_word: "historia",
+      focus_id: timelineEls[1]?.id || "t1",
+      zoom_target: "",
+      callout: "",
+      elements: timelineEls,
+      links: [],
+    });
+  } else {
+    const redEls = beats.slice(0, 4).map((b, i) => ({
+      id: `r${i + 1}`,
+      label: i === 0 ? "Causa" : i === 1 ? "Mecanismo" : i === 2 ? "Efecto" : "Alcance",
+      value: "",
+      num: null,
+      detail: String(b).slice(0, 160),
+      group: "left",
+      date: "",
+      x: 50,
+      y: 50,
+      highlight: i === 0,
+    }));
+    scenes.push({
+      id: "sc2",
+      role: "build",
+      duration: 3.4,
+      diagram_type: "red",
+      is_qualitative: true,
+      badge: "Esquema",
+      title: "Cómo encajan las piezas",
+      voice_text: voice2,
+      subtitle: voice2,
+      trigger_word: "funciona",
+      focus_id: "r1",
+      zoom_target: "",
+      callout: "",
+      elements: redEls,
+      links: redEls.slice(1).map((e) => ({ from: "r1", to: e.id, label: "" })),
+    });
+  }
+
+  // Scene 3: Compare (real compare data or Before/After scheme)
+  const voice3 = pickDialogue(3, beats[1] || beats[0] || takeawayClean);
+  const compEls =
+    compare && compare.before_note && compare.after_note
+      ? [
+          { id: "c1", label: String(compare.before_note).slice(0, 44), value: String(compare.before_label || "Antes").slice(0, 18), num: null, detail: String(compare.before_note).slice(0, 160), group: "left", date: "", x: 25, y: 50, highlight: false },
+          { id: "c2", label: String(compare.after_note).slice(0, 44), value: String(compare.after_label || "Ahora").slice(0, 18), num: null, detail: String(compare.after_note).slice(0, 160), group: "right", date: "", x: 75, y: 50, highlight: true },
+        ]
+      : [
+          { id: "c1", label: String(beats[0] || "Situación previa").slice(0, 44), value: "Lo que pasaba", num: null, detail: String(beats[0] || "").slice(0, 160), group: "left", date: "", x: 25, y: 50, highlight: false },
+          { id: "c2", label: String(beats[1] || takeawayClean).slice(0, 44), value: "Qué cambia", num: null, detail: String(beats[1] || takeawayClean).slice(0, 160), group: "right", date: "", x: 75, y: 50, highlight: true },
+        ];
+  scenes.push({
+    id: "sc3",
+    role: "compare",
+    duration: 3.4,
+    diagram_type: "comparativa",
+    is_qualitative: true,
+    badge: "Esquema",
+    title: "El contraste clave",
+    voice_text: voice3,
+    subtitle: voice3,
+    trigger_word: "cambia",
+    focus_id: "c2",
+    zoom_target: "",
+    callout: "",
+    elements: compEls,
+    links: [],
+  });
+
+  // Scene 4: Zoom + callout on the core mechanism/insight
+  const voice4 = pickDialogue(5, beats[2] || beats[1] || takeawayClean);
+  const zoomMain = {
+    id: "z1",
+    label: String(reveal?.prompt || beats[2] || article.headline).slice(0, 46),
+    value: String(article.category_label || "Zoom").slice(0, 20),
+    num: null,
+    detail: String(reveal?.answer || beats[2] || takeawayClean).slice(0, 160),
+    group: "right",
+    date: "",
+    x: 50,
+    y: 50,
+    highlight: true,
+  };
+  scenes.push({
+    id: "sc4",
+    role: "zoom",
+    duration: 3.4,
+    diagram_type: "zoom",
+    is_qualitative: true,
+    badge: "Esquema",
+    title: "Lupa al detalle clave",
+    voice_text: voice4,
+    subtitle: voice4,
+    trigger_word: (voice4.split(/\s+/).find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 5) || "clave").replace(/[^a-záéíóúüñ0-9]/gi, ""),
+    focus_id: "z1",
+    zoom_target: "z1",
+    callout: String(reveal?.answer || beats[2] || takeawayClean).slice(0, 76),
+    elements: [zoomMain],
+    links: [],
+  });
+
+  // Scene 5: Closing big key idea
+  const voice5 = takeawayClean || pickDialogue(storyShots.length - 1, article.headline);
+  scenes.push({
+    id: "sc5",
+    role: "closing",
+    duration: 3.4,
+    diagram_type: "cierre",
+    is_qualitative: true,
+    badge: "Idea clave",
+    title: "Para recordar",
+    voice_text: voice5,
+    subtitle: voice5,
+    trigger_word: "recordar",
+    focus_id: "k1",
+    zoom_target: "",
+    callout: takeawayClean.slice(0, 80),
+    elements: [
+      {
+        id: "k1",
+        label: takeawayClean.slice(0, 88) || article.headline.slice(0, 88),
+        value: "QUÉDATE CON ESTO",
+        num: null,
+        detail: `${takeawayClean} (${article.source_name})`.slice(0, 160),
+        group: "right",
+        date: "",
+        x: 50,
+        y: 50,
+        highlight: true,
+      },
+    ],
+    links: [],
+  });
+
+  const explainer = {
+    version: 3,
+    format: "diagram-2d",
+    level,
+    total_duration: Math.round(scenes.reduce((s, x) => s + x.duration, 0) * 10) / 10,
+    hook_question: scenes[0].voice_text,
+    scenes,
+  };
+
+  const summarySentences = [...beats, takeawayClean].filter(Boolean).slice(0, 5);
+  const simpleSummary = [
+    `En pocas palabras: ${beats[0] || article.headline}`,
+    beats[1] || "",
+    takeawayClean ? `Lo importante: ${takeawayClean}` : "",
+  ].filter(Boolean);
+
+  const flashcards = [];
+  if (beats[0]) {
+    flashcards.push({
+      id: "fc1",
+      tag: "Qué pasó",
+      front: `¿Qué explica principalmente «${String(article.headline || "").slice(0, 68)}»?`,
+      back: beats[0],
+    });
+  }
+  if (beats[1]) {
+    flashcards.push({
+      id: "fc2",
+      tag: "Concepto",
+      front: "¿Cuál es el mecanismo o detalle clave detrás de esto?",
+      back: beats[1],
+    });
+  }
+  if (takeawayClean) {
+    flashcards.push({
+      id: "fc3",
+      tag: "Por qué importa",
+      front: "¿Con qué conclusión práctica deberías quedarte?",
+      back: takeawayClean,
+    });
+  }
+  if (reveal?.prompt && reveal?.answer) {
+    flashcards.push({
+      id: "fc4",
+      tag: "Dato clave",
+      front: String(reveal.prompt).slice(0, 140),
+      back: String(reveal.answer).slice(0, 210),
+    });
+  } else if (beats[2]) {
+    flashcards.push({
+      id: "fc4",
+      tag: "Dato clave",
+      front: "¿Qué consecuencia o efecto adicional destaca la fuente?",
+      back: beats[2],
+    });
+  }
+
+  const study = {
+    version: 1,
+    level,
+    summary_sentences: summarySentences,
+    simple_summary: simpleSummary,
+    steps: scenes.map((sc, idx) => ({
+      scene_id: sc.id,
+      title: sc.title || `Paso ${idx + 1}`,
+      body: sc.voice_text,
+      diagram_type: sc.diagram_type,
+      is_qualitative: sc.is_qualitative,
+      elements: sc.elements,
+      links: sc.links,
+    })),
+    flashcards: flashcards.slice(0, 5),
+  };
+
+  return { explainer, study };
+}
+
+async function generateDualModeForArticle(article, env, diag = null, level = "normal", { allowDeterministicFallback = true } = {}) {
+  if (!article) return null;
   const prompt = buildDualModePrompt(article, level);
 
   if (env.GEMINI_API_KEY) {
@@ -2398,12 +2823,21 @@ async function generateDualModeForArticle(article, env, diag = null, level = "no
           if (diag?.storyErrors) {
             diag.storyErrors.push(`${model.split("/").pop()}: ${msg}`);
           }
+          if (/4006|10,000 neurons|daily free allocation/i.test(msg)) {
+            if (diag) diag.quotaExhausted = true;
+            break;
+          }
           break;
         }
       }
+      if (diag?.quotaExhausted) break;
     }
   }
 
+  // Respaldo inteligente 0-Neurons: transforma los datos reales y guiones ya verificados en D1
+  if (allowDeterministicFallback) {
+    return buildDeterministicDualMode(article, level);
+  }
   return null;
 }
 
@@ -2784,11 +3218,12 @@ async function handleExplainerBackfill(request, env) {
   const url = new URL(request.url);
   await ensureDbInitialized(env, url.origin);
 
-  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "6", 10);
-  const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(8, rawLimit)) : 6;
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "12", 10);
+  const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(25, rawLimit)) : 12;
+  const modeParam = String(url.searchParams.get("mode") || "auto").trim().toLowerCase();
   const excludeSet = new Set(parseListParam(url.searchParams.get("exclude")));
 
-  const fetchLimit = Math.min(30, batchLimit + excludeSet.size);
+  const fetchLimit = Math.min(40, batchLimit + excludeSet.size);
   const rowsRes = await env.DB.prepare(
     `SELECT * FROM articles
      WHERE explainer_data IS NULL OR length(explainer_data) <= 20
@@ -2803,11 +3238,12 @@ async function handleExplainerBackfill(request, env) {
     .slice(0, batchLimit);
 
   let converted = 0;
+  let convertedByLlm = 0;
+  let convertedByTransform = 0;
   let failed = 0;
   const failedIds = [];
-  const diag = { storyErrors: [] };
+  const diag = { storyErrors: [], quotaExhausted: false };
 
-  // Procesar de 2 en 2 en paralelo (~8-14 s por lote de 6 piezas, ~300 Neurons)
   for (let i = 0; i < targets.length; i += 2) {
     const chunk = targets.slice(i, i + 2);
     await Promise.all(
@@ -2818,7 +3254,19 @@ async function handleExplainerBackfill(request, env) {
           failedIds.push(rawRow.id);
           return;
         }
-        const dual = await generateDualModeForArticle(article, env, diag);
+        let dual = null;
+        if (modeParam === "transform" || diag.quotaExhausted) {
+          dual = buildDeterministicDualMode(article);
+          if (dual) convertedByTransform += 1;
+        } else {
+          dual = await generateDualModeForArticle(article, env, diag, "normal", {
+            allowDeterministicFallback: true,
+          });
+          if (dual) {
+            if (diag.quotaExhausted) convertedByTransform += 1;
+            else convertedByLlm += 1;
+          }
+        }
         if (!dual) {
           failed += 1;
           failedIds.push(article.id);
@@ -2854,6 +3302,9 @@ async function handleExplainerBackfill(request, env) {
   return jsonResponse({
     ok: true,
     converted,
+    converted_by_llm: convertedByLlm,
+    converted_by_transform: convertedByTransform,
+    quota_exhausted: Boolean(diag.quotaExhausted),
     failed,
     failed_ids: failedIds,
     total_articles: totalArticles,
