@@ -12,12 +12,12 @@ import {
   extractDatePart,
   getNextScheduledSpainFallback,
   normalizeFeedItem
-} from '../utils.js?v=7.7';
+} from '../utils.js?v=7.8';
 import {
   DEFAULT_PREFERENCES,
   migratePreferences,
   rankFeed
-} from '../algorithm.js?v=7.7';
+} from '../algorithm.js?v=7.8';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',

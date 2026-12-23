@@ -85,7 +85,448 @@ export const CHAT_INIT_STATEMENTS = [
     reason TEXT NOT NULL,
     created_at TEXT NOT NULL
   )`,
+  `CREATE TABLE IF NOT EXISTS ai_assistant_messages (
+    id TEXT PRIMARY KEY,
+    owner_key TEXT NOT NULL,
+    role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
+    body TEXT NOT NULL,
+    article_id TEXT,
+    sources_json TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_ai_assistant_owner ON ai_assistant_messages (owner_key, created_at)`,
+  `CREATE TABLE IF NOT EXISTS ai_assistant_usage (
+    usage_key TEXT NOT NULL,
+    day_utc TEXT NOT NULL,
+    count INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (usage_key, day_utc)
+  )`,
 ];
+
+const AI_GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const AI_GEMINI_TEXT_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-3.8-flash',
+];
+const AI_LLAMA_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const AI_DAILY_LIMIT_USER = 20;
+const AI_DAILY_LIMIT_GUEST = 5;
+const AI_DAILY_LIMIT_GUEST_IP = 12;
+
+const SPANISH_STOPWORDS = new Set([
+  'para', 'como', 'esto', 'esta', 'este', 'sobre', 'entre', 'desde', 'hasta', 'pero',
+  'porque', 'cuando', 'donde', 'quien', 'cual', 'cuales', 'tiene', 'tienen', 'puede',
+  'pueden', 'hacer', 'algo', 'nada', 'todo', 'todos', 'esta', 'estan', 'esta', 'unos',
+  'unas', 'mas', 'menos', 'muy', 'solo', 'hola', 'dime', 'puedes', 'ayuda', 'ayudame',
+  'explica', 'explicame', 'resume', 'resumeme', 'noticia', 'pieza', 'video', 'swipe',
+]);
+
+function getUtcDayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getSpainResetLabel() {
+  // 00:00 UTC resets at 01:00 CET (winter) or 02:00 CEST (summer)
+  const now = new Date();
+  const nextUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
+  const spainHour = nextUtc.toLocaleTimeString('es-ES', {
+    timeZone: 'Europe/Madrid',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `${spainHour} (hora de España)`;
+}
+
+function extractSearchKeywords(text) {
+  const clean = String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ');
+  return [...new Set(clean.split(/\s+/).filter((w) => w.length >= 4 && !SPANISH_STOPWORDS.has(w)))].slice(0, 5);
+}
+
+async function resolveAiIdentity(request, db, url) {
+  const me = await requireAuth(request, db, url);
+  if (me) {
+    return {
+      isGuest: false,
+      user: me,
+      ownerKey: `usr:${me.id}`,
+      usageKey: `usr:${me.id}`,
+      ipUsageKey: null,
+      dailyLimit: AI_DAILY_LIMIT_USER,
+    };
+  }
+  const rawGuest = (request.headers.get('X-Swipe-Guest') || request.headers.get('x-swipe-guest') || '').trim();
+  const guestId = /^[a-zA-Z0-9_-]{8,48}$/.test(rawGuest) ? rawGuest : '';
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'unknown';
+  const ipHash = (await sha256Hex(`swipe-guest-ip:${ip}`)).slice(0, 20);
+  const stableGuest = guestId || `ip-${ipHash}`;
+  return {
+    isGuest: true,
+    user: null,
+    ownerKey: `guest:${stableGuest}`,
+    usageKey: `guest:${stableGuest}`,
+    ipUsageKey: `ip:${ipHash}`,
+    dailyLimit: AI_DAILY_LIMIT_GUEST,
+  };
+}
+
+async function getUsageCount(db, usageKey, dayUtc) {
+  if (!usageKey) return 0;
+  const row = await db
+    .prepare('SELECT count FROM ai_assistant_usage WHERE usage_key = ? AND day_utc = ?')
+    .bind(usageKey, dayUtc)
+    .first();
+  return Number(row?.count || 0);
+}
+
+async function incrementUsageCount(db, usageKey, dayUtc) {
+  if (!usageKey) return;
+  const nowIso = new Date().toISOString();
+  await db
+    .prepare(
+      `INSERT INTO ai_assistant_usage (usage_key, day_utc, count, updated_at)
+       VALUES (?, ?, 1, ?)
+       ON CONFLICT(usage_key, day_utc) DO UPDATE SET count = count + 1, updated_at = excluded.updated_at`
+    )
+    .bind(usageKey, dayUtc, nowIso)
+    .run();
+}
+
+async function buildUsagePayload(db, identity, dayUtc) {
+  const used = await getUsageCount(db, identity.usageKey, dayUtc);
+  const limit = identity.dailyLimit;
+  return {
+    used,
+    limit,
+    remaining: Math.max(0, limit - used),
+    reset_spain_time: getSpainResetLabel(),
+    is_guest: identity.isGuest,
+  };
+}
+
+async function callGeminiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
+  const apiKey = env.GEMINI_API_KEY;
+  if (!apiKey) return { reply: null, model: null, errors: ['missing_gemini_key'] };
+
+  const contents = [];
+  for (const h of historyMsgs) {
+    contents.push({
+      role: h.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: String(h.body || '').slice(0, 1200) }],
+    });
+  }
+  contents.push({
+    role: 'user',
+    parts: [{ text: userPrompt }],
+  });
+
+  const errors = [];
+  for (const model of AI_GEMINI_TEXT_MODELS) {
+    try {
+      const res = await fetch(`${AI_GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents,
+          generationConfig: {
+            temperature: 0.45,
+            maxOutputTokens: 520,
+          },
+        }),
+      });
+      if (!res.ok) {
+        errors.push(`${model}:${res.status}`);
+        continue;
+      }
+      const data = await res.json();
+      const text = (data?.candidates?.[0]?.content?.parts || [])
+        .map((p) => p?.text || '')
+        .join('')
+        .trim();
+      if (text) return { reply: text, model, errors };
+      errors.push(`${model}:empty`);
+    } catch (err) {
+      errors.push(`${model}:${String(err?.message || 'err').slice(0, 40)}`);
+    }
+  }
+  return { reply: null, model: null, errors };
+}
+
+async function callWorkersAiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
+  if (!env.AI) return null;
+  try {
+    const messages = [{ role: 'system', content: systemInstruction }];
+    for (const h of historyMsgs.slice(-4)) {
+      messages.push({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.body || '').slice(0, 800) });
+    }
+    messages.push({ role: 'user', content: userPrompt });
+    const res = await env.AI.run(AI_LLAMA_FALLBACK_MODEL, {
+      messages,
+      max_tokens: 460,
+      temperature: 0.45,
+    });
+    const text = String(res?.response || res?.result?.response || '').trim();
+    return text ? { reply: text, model: AI_LLAMA_FALLBACK_MODEL } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchSwipeArticlesContext(db, articleId, userMessage) {
+  const matched = [];
+  if (articleId) {
+    const row = await db
+      .prepare(
+        'SELECT id, headline, category, category_label, source_name, source_url, summary_beats, takeaway FROM articles WHERE id = ?'
+      )
+      .bind(articleId)
+      .first();
+    if (row) matched.push(row);
+  }
+  if (!matched.length) {
+    const kws = extractSearchKeywords(userMessage);
+    if (kws.length > 0) {
+      const clauses = kws.map(() => '(lower(headline) LIKE ? OR lower(takeaway) LIKE ? OR lower(category_label) LIKE ?)').join(' OR ');
+      const binds = [];
+      for (const kw of kws) {
+        binds.push(`%${kw}%`, `%${kw}%`, `%${kw}%`);
+      }
+      const res = await db
+        .prepare(
+          `SELECT id, headline, category, category_label, source_name, source_url, summary_beats, takeaway
+           FROM articles WHERE ${clauses} ORDER BY published_at DESC LIMIT 3`
+        )
+        .bind(...binds)
+        .all();
+      for (const r of res.results || []) matched.push(r);
+    } else if (/novedad|hoy|feed|reciente|noticias/i.test(userMessage)) {
+      const res = await db
+        .prepare(
+          `SELECT id, headline, category, category_label, source_name, source_url, summary_beats, takeaway
+           FROM articles ORDER BY published_at DESC, created_at DESC LIMIT 3`
+        )
+        .all();
+      for (const r of res.results || []) matched.push(r);
+    }
+  }
+  return matched;
+}
+
+function hydrateAiMessageRow(row, articleMap) {
+  let sources = [];
+  try {
+    sources = row.sources_json ? JSON.parse(row.sources_json) : [];
+  } catch {
+    sources = [];
+  }
+  return {
+    id: row.id,
+    role: row.role,
+    body: row.body,
+    article_id: row.article_id || null,
+    shared_article: row.article_id ? articleMap.get(row.article_id) || null : null,
+    sources: Array.isArray(sources) ? sources : [],
+    created_at: row.created_at,
+  };
+}
+
+async function handleAiGetMessages(request, db, url) {
+  const identity = await resolveAiIdentity(request, db, url);
+  const dayUtc = getUtcDayKey();
+  const rowsRes = await db
+    .prepare(
+      `SELECT id, role, body, article_id, sources_json, created_at
+       FROM ai_assistant_messages WHERE owner_key = ?
+       ORDER BY created_at ASC LIMIT 60`
+    )
+    .bind(identity.ownerKey)
+    .all();
+  const rawList = rowsRes.results || [];
+  const artIds = [...new Set(rawList.map((r) => r.article_id).filter(Boolean))];
+  const artMap = new Map();
+  for (const aid of artIds.slice(0, 20)) {
+    const a = await db
+      .prepare('SELECT id, headline, category, category_label, source_name, takeaway FROM articles WHERE id = ?')
+      .bind(aid)
+      .first();
+    if (a) artMap.set(aid, a);
+  }
+  const usage = await buildUsagePayload(db, identity, dayUtc);
+  return chatJson({
+    messages: rawList.map((r) => hydrateAiMessageRow(r, artMap)),
+    usage,
+    is_guest: identity.isGuest,
+  });
+}
+
+async function handleAiSendMessage(request, env, db, url) {
+  const identity = await resolveAiIdentity(request, db, url);
+  const dayUtc = getUtcDayKey();
+  const resetLabel = getSpainResetLabel();
+
+  const body = await readJsonBody(request);
+  if (!body) return chatJson({ error: 'json_invalido' }, 400);
+  const text = String(body.message || '').trim().slice(0, 900);
+  const articleId = body.article_id ? String(body.article_id).trim().slice(0, 120) : null;
+  if (!text) return chatJson({ error: 'mensaje_vacio', message: 'Escribe una pregunta para el asistente.' }, 400);
+
+  const used = await getUsageCount(db, identity.usageKey, dayUtc);
+  if (used >= identity.dailyLimit) {
+    return chatJson(
+      {
+        error: 'daily_limit_reached',
+        limit_reached: true,
+        message: identity.isGuest
+          ? `Has usado tus ${identity.dailyLimit} mensajes gratis de hoy. Crea una cuenta gratis para tener ${AI_DAILY_LIMIT_USER}/día o vuelve a las ${resetLabel}.`
+          : `Has alcanzado tu límite diario (${identity.dailyLimit}/${identity.dailyLimit}). Se reinicia a las ${resetLabel}.`,
+        usage: { used, limit: identity.dailyLimit, remaining: 0, reset_spain_time: resetLabel, is_guest: identity.isGuest },
+      },
+      429
+    );
+  }
+
+  if (identity.isGuest && identity.ipUsageKey) {
+    const ipUsed = await getUsageCount(db, identity.ipUsageKey, dayUtc);
+    if (ipUsed >= AI_DAILY_LIMIT_GUEST_IP) {
+      return chatJson(
+        {
+          error: 'guest_ip_limit_reached',
+          limit_reached: true,
+          message: `Límite diario de invitado alcanzado. Crea una cuenta gratis o vuelve a las ${resetLabel}.`,
+          usage: { used, limit: identity.dailyLimit, remaining: 0, reset_spain_time: resetLabel, is_guest: true },
+        },
+        429
+      );
+    }
+  }
+
+  const contextArticles = await fetchSwipeArticlesContext(db, articleId, text);
+  const sources = contextArticles
+    .filter((a) => a.source_name)
+    .map((a) => ({ name: a.source_name, url: a.source_url || '', article_id: a.id }))
+    .slice(0, 3);
+
+  const contextBlock = contextArticles.length
+    ? contextArticles
+        .map((a, idx) => {
+          let beats = [];
+          try {
+            beats = Array.isArray(a.summary_beats) ? a.summary_beats : JSON.parse(a.summary_beats || '[]');
+          } catch {
+            beats = [];
+          }
+          return `[Pieza Swipe ${idx + 1}] Título: ${a.headline} | Categoría: ${a.category_label} | Fuente: ${a.source_name} (${a.source_url || ''})\nPuntos verificados: ${beats.join(' · ')}\nIdea clave: ${a.takeaway || ''}`;
+        })
+        .join('\n\n')
+    : '(No hay una pieza concreta adjunta para esta consulta.)';
+
+  const historyRes = await db
+    .prepare(
+      `SELECT role, body FROM ai_assistant_messages
+       WHERE owner_key = ? ORDER BY created_at DESC LIMIT 6`
+    )
+    .bind(identity.ownerKey)
+    .all();
+  const historyMsgs = [...(historyRes.results || [])].reverse();
+
+  const systemInstruction =
+    'Eres el Asistente de Swipe, un colega inteligente y cercano dentro de la app Swipe.\n' +
+    'REGLAS:\n' +
+    '- Responde siempre en español natural, claro y directo (corto: 1-3 párrafos breves o viñetas limpias).\n' +
+    '- NO actúes como un buscador que pega enlaces sin explicar. Ayuda de verdad: explica fácil, resume, pon ejemplos cotidianos o haz preguntas tipo examen si te lo piden.\n' +
+    '- Si el usuario pregunta por una pieza de Swipe o te compartimos contexto de Swipe abajo, básate fielmente en esos hechos verificados y cita la fuente al final (ej. «Fuente: NASA»). No inventes cifras ni fechas.\n' +
+    '- Si la pregunta es de cultura general o estudio externo, responde claro y cita la fuente fiable cuando corresponda.\n' +
+    '- Si no sabes algo con seguridad, dilo honestamente.';
+
+  const fullUserPrompt = `CONTEXTO VERIFICADO DE SWIPE:\n${contextBlock}\n\nPREGUNTA DEL USUARIO:\n${text}`;
+
+  let result = await callGeminiAssistantText(env, systemInstruction, historyMsgs, fullUserPrompt);
+  if (!result.reply) {
+    const llama = await callWorkersAiAssistantText(env, systemInstruction, historyMsgs, fullUserPrompt);
+    if (llama?.reply) result = { reply: llama.reply, model: llama.model, errors: result.errors };
+  }
+
+  if (!result.reply) {
+    return chatJson(
+      {
+        error: 'ai_quota_exhausted',
+        limit_reached: true,
+        message: `La cuota gratuita del asistente está temporalmente agotada. Vuelve a intentarlo a partir de las ${resetLabel}.`,
+        usage: await buildUsagePayload(db, identity, dayUtc),
+      },
+      429
+    );
+  }
+
+  const nowIso = new Date().toISOString();
+  const assistantIso = new Date(Date.now() + 10).toISOString();
+  const userMsgId = randomId('aim');
+  const asstMsgId = randomId('aia');
+  const primaryArticleId = articleId || contextArticles[0]?.id || null;
+  const sourcesJson = sources.length ? JSON.stringify(sources) : null;
+
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
+         VALUES (?, ?, 'user', ?, ?, NULL, ?)`
+      )
+      .bind(userMsgId, identity.ownerKey, text, articleId, nowIso),
+    db
+      .prepare(
+        `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
+         VALUES (?, ?, 'assistant', ?, ?, ?, ?)`
+      )
+      .bind(asstMsgId, identity.ownerKey, result.reply, primaryArticleId, sourcesJson, assistantIso),
+  ]);
+
+  await incrementUsageCount(db, identity.usageKey, dayUtc);
+  if (identity.isGuest && identity.ipUsageKey) {
+    await incrementUsageCount(db, identity.ipUsageKey, dayUtc);
+  }
+
+  const artMap = new Map();
+  for (const a of contextArticles) {
+    artMap.set(a.id, {
+      id: a.id,
+      headline: a.headline,
+      category: a.category,
+      category_label: a.category_label,
+      source_name: a.source_name,
+      takeaway: a.takeaway,
+    });
+  }
+
+  const usage = await buildUsagePayload(db, identity, dayUtc);
+  return chatJson({
+    user_message: hydrateAiMessageRow(
+      { id: userMsgId, role: 'user', body: text, article_id: articleId, sources_json: null, created_at: nowIso },
+      artMap
+    ),
+    assistant_message: hydrateAiMessageRow(
+      { id: asstMsgId, role: 'assistant', body: result.reply, article_id: primaryArticleId, sources_json: sourcesJson, created_at: assistantIso },
+      artMap
+    ),
+    usage,
+    model_used: result.model,
+  });
+}
+
+async function handleAiClearHistory(request, db, url) {
+  const identity = await resolveAiIdentity(request, db, url);
+  await db.prepare('DELETE FROM ai_assistant_messages WHERE owner_key = ?').bind(identity.ownerKey).run();
+  return chatJson({ ok: true });
+}
 
 function chatJson(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -773,6 +1214,11 @@ export async function handleChatRequest(request, env, ctx, url) {
   // Public auth endpoints
   if (path === '/api/chat/auth/register' && method === 'POST') return handleChatRegister(request, db);
   if (path === '/api/chat/auth/login' && method === 'POST') return handleChatLogin(request, db);
+
+  // Pinned AI Assistant endpoints (accessible WITH account: 20/day OR guest: 5/day)
+  if (path === '/api/chat/ai/messages' && method === 'GET') return handleAiGetMessages(request, db, url);
+  if (path === '/api/chat/ai/messages' && method === 'POST') return handleAiSendMessage(request, env, db, url);
+  if (path === '/api/chat/ai/messages' && method === 'DELETE') return handleAiClearHistory(request, db, url);
 
   // Public avatar delivery (safe non-sensitive image)
   if (path.startsWith('/api/chat/avatar/') && method === 'GET') {

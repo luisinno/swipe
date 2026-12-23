@@ -10,7 +10,7 @@
    - Profile privacy (`allow_strangers`) & avatar upload (<= 120 KB)
    ========================================================================== */
 
-import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=7.7';
+import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=7.8';
 
 function esc(str) {
   return String(str ?? '')
@@ -48,12 +48,17 @@ export class ChatView {
     this.onOpenArticle = typeof onOpenArticle === 'function' ? onOpenArticle : () => {};
     this.onToast = typeof onToast === 'function' ? onToast : () => {};
 
-    this.screen = 'inbox'; // 'inbox' | 'thread' | 'profile'
+    this.screen = 'inbox'; // 'inbox' | 'thread' | 'profile' | 'ai'
     this.authTab = 'login'; // 'login' | 'register'
     this.inboxTab = 'chats'; // 'chats' | 'requests'
     this.conversations = [];
     this.activeConvId = '';
     this.messages = [];
+    this.aiMessages = [];
+    this.aiUsage = null;
+    this.aiBusy = false;
+    this.aiError = '';
+    this.pendingAiArticle = null;
     this.activeConvStatus = 'accepted';
     this.searchResults = [];
     this.blocks = [];
@@ -75,6 +80,11 @@ export class ChatView {
 
   async onEnter() {
     this.isVisible = true;
+    if (this.screen === 'ai') {
+      await this.loadAiMessages();
+      this.render();
+      return;
+    }
     if (!this.service.isAuthenticated()) {
       this.render();
       this.service.setPollingMode('off');
@@ -86,6 +96,38 @@ export class ChatView {
       await this.loadMessages(this.activeConvId, { scrollBottom: false });
     }
     this.render();
+  }
+
+  async openAiWithArticle(article = null) {
+    this.pendingAiArticle = article || null;
+    this.aiError = '';
+    this.screen = 'ai';
+    await this.loadAiMessages();
+    this.render();
+    this._scrollAiBottom();
+  }
+
+  async loadAiMessages({ silent = false } = {}) {
+    try {
+      const data = await this.service.getAiMessages();
+      this.aiMessages = data.messages || [];
+      this.aiUsage = data.usage || null;
+    } catch (err) {
+      if (!silent) this.toast(err.message || 'No se pudo cargar el asistente.');
+    }
+  }
+
+  _scrollAiBottom() {
+    requestAnimationFrame(() => {
+      const el = this.root?.querySelector('#chat-ai-scroll');
+      if (el) el.scrollTop = el.scrollHeight;
+    });
+  }
+
+  _formatAiBody(rawText) {
+    return esc(rawText || '')
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br />');
   }
 
   onLeave() {
@@ -178,6 +220,11 @@ export class ChatView {
 
   render() {
     if (!this.root) return;
+    if (this.screen === 'ai') {
+      this.root.innerHTML = this._renderAiThreadView();
+      this._scrollAiBottom();
+      return;
+    }
     if (!this.service.isAuthenticated()) {
       this.root.innerHTML = this._renderAuthView();
       return;
@@ -195,10 +242,130 @@ export class ChatView {
     this.root.innerHTML = this._renderInboxView();
   }
 
+  _renderAiThreadView() {
+    const usage = this.aiUsage;
+    const quotaText = usage ? `${usage.remaining}/${usage.limit} hoy` : this.service.isAuthenticated() ? '20/20 hoy' : '5/5 hoy';
+    const art = this.pendingAiArticle;
+    const messagesHtml = this.aiMessages.length
+      ? this.aiMessages
+          .map((m) => {
+            const isUser = m.role === 'user';
+            const artCard = m.shared_article
+              ? `<button type="button" class="chat-shared-card" data-chat-open-article="${esc(m.shared_article.id)}">
+                  <span class="chat-shared-card__eyebrow">${esc(m.shared_article.category_label || m.shared_article.category || 'Swipe')}</span>
+                  <strong class="chat-shared-card__title">${esc(m.shared_article.headline || 'Pieza de Swipe')}</strong>
+                  <span class="chat-shared-card__cta">Abrir en Swipe →</span>
+                </button>`
+              : '';
+            const sourcesHtml = !isUser && Array.isArray(m.sources) && m.sources.length
+              ? `<div class="chat-ai-sources">${m.sources
+                  .map((s) =>
+                    s.url && /^https?:\/\//i.test(s.url)
+                      ? `<a class="chat-ai-source-pill" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Fuente: ${esc(s.name)} ↗</a>`
+                      : `<span class="chat-ai-source-pill">Fuente: ${esc(s.name)}</span>`
+                  )
+                  .join('')}</div>`
+              : '';
+            return `
+              <div class="chat-msg-row ${isUser ? 'is-mine' : 'is-theirs'}">
+                ${!isUser ? '<span class="chat-msg-sender">Asistente Swipe · IA</span>' : ''}
+                <div class="chat-bubble">
+                  ${artCard}
+                  <div class="chat-bubble__text">${isUser ? esc(m.body) : this._formatAiBody(m.body)}</div>
+                  ${sourcesHtml}
+                  <div class="chat-bubble__meta"><span>${esc(formatTimeShort(m.created_at))}</span></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')
+      : `
+        <div class="chat-empty-state">
+          <strong>¡Hola! Soy el Asistente de Swipe</strong>
+          <p>Pregúntame cualquier duda, pídeme que te explique una noticia más fácil, un resumen rápido o preguntas tipo examen.</p>
+          <div class="chat-ai-chips chat-ai-chips--welcome">
+            <button type="button" class="chat-ai-chip" data-ai-prompt="¿Qué novedades de IA hay hoy en Swipe?">¿Qué novedades de IA hay hoy?</button>
+            <button type="button" class="chat-ai-chip" data-ai-prompt="Hazme un resumen fácil de lo último sobre Haumea">Explícame lo de Haumea</button>
+            <button type="button" class="chat-ai-chip" data-ai-prompt="Ayúdame a estudiar Gemini Helium con 2 preguntas tipo examen">Estudiar con preguntas</button>
+          </div>
+        </div>
+      `;
+
+    return `
+      <div class="chat-thread-layout">
+        <header class="chat-topbar chat-topbar--thread">
+          <button type="button" class="chat-back-btn" data-chat-action="back-inbox" aria-label="Volver">←</button>
+          <div class="chat-thread-head">
+            <span class="chat-avatar chat-avatar--sm chat-avatar--fallback chat-ai-avatar" aria-hidden="true">✦</span>
+            <div>
+              <strong class="chat-thread-head__name">Asistente Swipe</strong>
+              <span class="chat-thread-head__meta">IA · Respuestas con contexto</span>
+            </div>
+          </div>
+          <div class="chat-topbar__actions">
+            <span class="chat-ai-quota-pill" id="chat-ai-quota">${esc(quotaText)}</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-chat-action="clear-ai" title="Borrar historial">Borrar</button>
+          </div>
+        </header>
+
+        <div class="chat-ai-disclaimer">
+          Soy una IA y puedo equivocarme · Verifica datos importantes${!this.service.isAuthenticated() ? ' · Sin cuenta: 5/día' : ''}
+        </div>
+
+        <div class="chat-messages-scroll" id="chat-ai-scroll">
+          ${messagesHtml}
+          ${this.aiBusy ? '<div class="chat-ai-typing">Asistente Swipe está pensando…</div>' : ''}
+          ${this.aiError ? `<p class="chat-form-error" role="alert">${esc(this.aiError)}</p>` : ''}
+        </div>
+
+        ${
+          art
+            ? `
+          <div class="chat-ai-attached">
+            <span>Pieza:</span>
+            <strong>${esc(art.headline || 'Pieza de Swipe')}</strong>
+            <button type="button" data-chat-action="detach-ai-article" aria-label="Quitar pieza">×</button>
+          </div>
+          <div class="chat-ai-chips">
+            <button type="button" class="chat-ai-chip" data-ai-prompt="Explícame esta pieza de forma muy simple en 3 frases.">Más simple</button>
+            <button type="button" class="chat-ai-chip" data-ai-prompt="Hazme 3 preguntas tipo examen con respuestas cortas sobre esta pieza.">3 preguntas</button>
+            <button type="button" class="chat-ai-chip" data-ai-prompt="Resúmelo en 3 puntos clave con su fuente.">Resumen en 3 puntos</button>
+            <button type="button" class="chat-ai-chip" data-ai-prompt="Dame 3 ideas relacionadas para seguir aprendiendo sobre este tema.">Ideas relacionadas</button>
+          </div>
+        `
+            : ''
+        }
+
+        <form class="chat-composer" id="chat-ai-form">
+          <input
+            type="text"
+            id="chat-ai-input"
+            class="chat-composer__input"
+            placeholder="Pregúntame cualquier cosa…"
+            maxlength="900"
+            autocomplete="off"
+          />
+          <button type="submit" class="chat-send-btn" ${this.aiBusy ? 'disabled' : ''}>
+            ${this.aiBusy ? '…' : 'Enviar'}
+          </button>
+        </form>
+      </div>
+    `;
+  }
+
   _renderAuthView() {
     const isReg = this.authTab === 'register';
     return `
       <div class="chat-auth-wrap">
+        <button type="button" class="chat-ai-pinned-card" data-chat-action="open-ai">
+          <span class="chat-avatar chat-avatar--fallback chat-ai-avatar" aria-hidden="true">✦</span>
+          <div class="chat-ai-pinned-card__body">
+            <span class="chat-ai-pinned-card__title">Asistente Swipe <span class="chat-ai-pin-badge">Fijado · IA</span></span>
+            <span class="chat-ai-pinned-card__desc">Pruébalo gratis sin cuenta (5 mensajes/día): resume, explica y resuelve dudas.</span>
+          </div>
+          <span class="btn btn-primary btn-sm">Abrir</span>
+        </button>
+
         <div class="panel-card chat-auth-card">
           <div class="chat-auth-brand">
             <img src="assets/icons/swipe-icon.svg" alt="Swipe" width="42" height="42" />
@@ -208,7 +375,7 @@ export class ChatView {
             </div>
           </div>
           <p class="panel-card__desc">
-            Habla 1 a 1 o en grupo y comparte piezas de Swipe con un toque. El feed sigue funcionando sin cuenta.
+            Habla 1 a 1 o en grupo y comparte piezas de Swipe con un toque. El feed y el asistente IA funcionan también sin cuenta.
           </p>
 
           <div class="chat-auth-tabs" role="tablist">
@@ -224,11 +391,11 @@ export class ChatView {
                 ? `
               <label class="chat-field">
                 <span>Nombre de usuario único</span>
-                <input type="text" name="username" class="text-input" placeholder="ej. luis.ia" maxlength="24" autocomplete="username" required />
+                <input type="text" name="username" class="text-input" placeholder="ej. user" maxlength="24" autocomplete="username" required />
               </label>
               <label class="chat-field">
                 <span>Nombre visible</span>
-                <input type="text" name="display_name" class="text-input" placeholder="Luis" maxlength="40" />
+                <input type="text" name="display_name" class="text-input" placeholder="user" maxlength="40" />
               </label>
               <label class="chat-field">
                 <span>Correo electrónico</span>
@@ -348,20 +515,40 @@ export class ChatView {
   }
 
   _renderConversationItems() {
+    const pinnedAiHtml =
+      this.inboxTab === 'chats'
+        ? `
+      <button type="button" class="chat-conv-row chat-ai-conv-row" data-chat-action="open-ai">
+        <span class="chat-avatar chat-avatar--fallback chat-ai-avatar" aria-hidden="true">✦</span>
+        <div class="chat-conv-row__body">
+          <div class="chat-conv-row__top">
+            <strong class="chat-conv-row__name">Asistente Swipe <span class="chat-ai-pin-badge">Fijado · IA</span></strong>
+            <span class="chat-conv-row__time">Siempre</span>
+          </div>
+          <div class="chat-conv-row__bottom">
+            <span class="chat-conv-row__preview">Resume, explica fácil, haz preguntas o resuelve dudas</span>
+          </div>
+        </div>
+      </button>
+    `
+        : '';
+
     const filtered = this.conversations.filter((c) =>
       this.inboxTab === 'requests' ? c.my_status === 'pending' : c.my_status === 'accepted'
     );
     if (!filtered.length) {
-      return `
+      return `${pinnedAiHtml}
         <div class="chat-empty-state">
-          <strong>${this.inboxTab === 'requests' ? 'Sin solicitudes pendientes' : 'Todavía no tienes chats'}</strong>
+          <strong>${this.inboxTab === 'requests' ? 'Sin solicitudes pendientes' : 'Todavía no tienes chats con personas'}</strong>
           <p>${this.inboxTab === 'requests' ? 'Aquí aparecerán mensajes nuevos de personas que no tienes aceptadas.' : 'Busca un @usuario arriba o comparte una pieza de Swipe desde el feed.'}</p>
         </div>
       `;
     }
-    return filtered
-      .map(
-        (c) => `
+    return (
+      pinnedAiHtml +
+      filtered
+        .map(
+          (c) => `
       <button type="button" class="chat-conv-row" data-chat-open-conv="${esc(c.id)}">
         ${avatarHtml(c.avatar_url, c.name, 'chat-avatar')}
         <div class="chat-conv-row__body">
@@ -376,8 +563,9 @@ export class ChatView {
         </div>
       </button>
     `
-      )
-      .join('');
+        )
+        .join('')
+    );
   }
 
   _renderThreadView() {
@@ -716,10 +904,38 @@ export class ChatView {
         return;
       }
 
+      const aiPromptBtn = ev.target.closest('[data-ai-prompt]');
+      if (aiPromptBtn) {
+        const promptText = aiPromptBtn.dataset.aiPrompt || '';
+        if (promptText && !this.aiBusy) {
+          await this._submitAiPrompt(promptText);
+        }
+        return;
+      }
+
       const act = ev.target.closest('[data-chat-action]')?.dataset?.chatAction;
       if (!act) return;
 
-      if (act === 'toggle-group') {
+      if (act === 'open-ai') {
+        this.aiError = '';
+        this.screen = 'ai';
+        await this.loadAiMessages();
+        this.render();
+        this._scrollAiBottom();
+      } else if (act === 'detach-ai-article') {
+        this.pendingAiArticle = null;
+        this.render();
+      } else if (act === 'clear-ai') {
+        try {
+          await this.service.clearAiHistory();
+          this.aiMessages = [];
+          this.aiError = '';
+          this.render();
+          this.toast('Historial del asistente borrado.');
+        } catch (err) {
+          this.toast(err.message || 'No se pudo borrar.');
+        }
+      } else if (act === 'toggle-group') {
         this.showGroupForm = !this.showGroupForm;
         this.render();
       } else if (act === 'toggle-members') {
@@ -832,6 +1048,16 @@ export class ChatView {
         return;
       }
 
+      if (form.id === 'chat-ai-form') {
+        ev.preventDefault();
+        const input = form.querySelector('#chat-ai-input');
+        const msg = String(input?.value || '').trim();
+        if (!msg || this.aiBusy) return;
+        if (input) input.value = '';
+        await this._submitAiPrompt(msg);
+        return;
+      }
+
       if (form.id === 'chat-composer-form') {
         ev.preventDefault();
         const input = form.querySelector('#chat-composer-input');
@@ -926,5 +1152,33 @@ export class ChatView {
         }
       }
     });
+  }
+
+  async _submitAiPrompt(text) {
+    if (!text || this.aiBusy) return;
+    this.aiBusy = true;
+    this.aiError = '';
+    const attached = this.pendingAiArticle;
+    this.render();
+    this._scrollAiBottom();
+    try {
+      const res = await this.service.sendAiMessage({
+        message: text,
+        article_id: attached?.id || null,
+      });
+      if (res.user_message) this.aiMessages.push(res.user_message);
+      if (res.assistant_message) this.aiMessages.push(res.assistant_message);
+      if (res.usage) this.aiUsage = res.usage;
+      this.pendingAiArticle = null;
+    } catch (err) {
+      this.aiError = err.message || 'No se pudo contactar al asistente ahora.';
+      if (err.status === 429) {
+        await this.loadAiMessages({ silent: true });
+      }
+    } finally {
+      this.aiBusy = false;
+      this.render();
+      this._scrollAiBottom();
+    }
   }
 }

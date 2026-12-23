@@ -8,6 +8,22 @@
    ========================================================================== */
 
 const TOKEN_STORAGE_KEY = 'swipe_chat_token_v1';
+const AI_GUEST_STORAGE_KEY = 'swipe_ai_guest_v1';
+
+function readOrCreateGuestId() {
+  try {
+    let id = localStorage.getItem(AI_GUEST_STORAGE_KEY) || '';
+    if (!/^[a-zA-Z0-9_-]{8,48}$/.test(id)) {
+      const rand = new Uint8Array(10);
+      crypto.getRandomValues(rand);
+      id = `g_${Array.from(rand).map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+      localStorage.setItem(AI_GUEST_STORAGE_KEY, id);
+    }
+    return id;
+  } catch {
+    return 'g_anon_fallback';
+  }
+}
 
 export const CHAT_LIMITS = Object.freeze({
   avatarMaxBytes: 120 * 1024,
@@ -230,7 +246,10 @@ export class ChatService {
   }
 
   async _request(path, { method = 'GET', body = null, auth = true } = {}) {
-    const headers = { Accept: 'application/json' };
+    const headers = {
+      Accept: 'application/json',
+      'X-Swipe-Guest': readOrCreateGuestId(),
+    };
     if (body !== null) headers['Content-Type'] = 'application/json';
     if (auth && this.token) headers.Authorization = `Bearer ${this.token}`;
 
@@ -434,6 +453,22 @@ export class ChatService {
       method: 'POST',
       body: { message_id: messageId, reason },
     });
+  }
+
+  async getAiMessages() {
+    return this._request('/api/chat/ai/messages', { method: 'GET', auth: Boolean(this.token) });
+  }
+
+  async sendAiMessage({ message, article_id = null, quick_action = null }) {
+    return this._request('/api/chat/ai/messages', {
+      method: 'POST',
+      auth: Boolean(this.token),
+      body: { message, article_id, quick_action },
+    });
+  }
+
+  async clearAiHistory() {
+    return this._request('/api/chat/ai/messages', { method: 'DELETE', auth: Boolean(this.token) });
   }
 
   setPollingMode(mode, onTick = null) {

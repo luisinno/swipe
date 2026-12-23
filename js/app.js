@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=7.7';
+} from './utils.js?v=7.8';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=7.7';
-import { VoiceEngine } from './voice.js?v=7.7';
-import { CardVideoPlayer } from './videoPlayer.js?v=7.7';
+} from './algorithm.js?v=7.8';
+import { VoiceEngine } from './voice.js?v=7.8';
+import { CardVideoPlayer } from './videoPlayer.js?v=7.8';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=7.7';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=7.7';
-import { createAuthService } from './services/authService.js?v=7.7';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=7.7';
-import { createFlashcardStore } from './study/flashcardStore.js?v=7.7';
-import { buildStudySurface } from './study/studyView.js?v=7.7';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=7.7';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=7.7';
-import { ChatService } from './chat/chatService.js?v=7.7';
-import { ChatView } from './chat/chatView.js?v=7.7';
+} from './interactiveMedia.js?v=7.8';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=7.8';
+import { createAuthService } from './services/authService.js?v=7.8';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=7.8';
+import { createFlashcardStore } from './study/flashcardStore.js?v=7.8';
+import { buildStudySurface } from './study/studyView.js?v=7.8';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=7.8';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=7.8';
+import { ChatService } from './chat/chatService.js?v=7.8';
+import { ChatView } from './chat/chatView.js?v=7.8';
 
 let chatService = null;
 let chatView = null;
@@ -448,10 +448,30 @@ function updateDesktopStageControls() {
    Navigation Across the 5 Views (Inicio, Buscar, Guardados, Mi algoritmo, Cuenta)
    ========================================================================== */
 
+function resetViewportPosition() {
+  if (typeof window === 'undefined') return;
+  try {
+    window.scrollTo(0, 0);
+  } catch {
+    // ignore
+  }
+  if (document.documentElement) document.documentElement.scrollTop = 0;
+  if (document.body) document.body.scrollTop = 0;
+  const shell = document.getElementById('app-shell');
+  if (shell) shell.scrollTop = 0;
+}
+
 function switchView(nextView, { focusSearch = false } = {}) {
   if (!['feed', 'search', 'chat', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
   const prevView = state.currentView;
   state.currentView = nextView;
+
+  // Blur any open text input so iOS keyboard dismissal cannot leave the viewport displaced
+  const activeEl = document.activeElement;
+  if (activeEl && typeof activeEl.blur === 'function' && ['INPUT', 'TEXTAREA'].includes(activeEl.tagName)) {
+    activeEl.blur();
+  }
+  resetViewportPosition();
 
   dom.views().forEach((section) => {
     const isMatch = section.dataset.view === nextView;
@@ -476,6 +496,10 @@ function switchView(nextView, { focusSearch = false } = {}) {
     videoPlayer.stop();
   } else if (prevView !== 'feed') {
     requestAnimationFrame(() => {
+      resetViewportPosition();
+      if (dom.feedViewport && dom.feedViewport.clientHeight > 0) {
+        dom.feedViewport.scrollTop = state.activeCardIndex * dom.feedViewport.clientHeight;
+      }
       playCardAtIndex(state.activeCardIndex);
     });
   }
@@ -3020,8 +3044,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v16') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v16');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v17') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v17');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3098,6 +3122,17 @@ async function init() {
     if (document.hidden) pauseOnBackground();
   });
   window.addEventListener('blur', pauseOnBackground);
+
+  // Guard against iOS Safari / keyboard leaving the app scrolled upward
+  window.addEventListener('resize', resetViewportPosition);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', resetViewportPosition);
+    window.visualViewport.addEventListener('scroll', resetViewportPosition);
+  }
+  document.addEventListener('focusout', () => {
+    setTimeout(resetViewportPosition, 60);
+  });
+  resetViewportPosition();
 
   // Initialize Chat Service & Instagram-style Chat View (0 €/mes D1, accounts optional for feed)
   chatService = new ChatService();
@@ -3893,31 +3928,62 @@ async function openShareSheet(item) {
   if (hl) hl.textContent = item.headline || 'Pieza de Swipe';
   bd.hidden = false;
 
-  if (!chatService?.isAuthenticated()) {
-    body.innerHTML =
-      '<div class="share-sheet__auth"><p>Inicia sesión en Chat para enviar esta pieza a tus contactos o grupos en un toque.</p><button type="button" class="btn btn-primary btn-sm" id="btn-share-go-chat">Ir a Chat</button></div>';
-    body.querySelector('#btn-share-go-chat')?.addEventListener('click', () => {
+  const makeAiShareBtn = () => {
+    const aiBtn = document.createElement('button');
+    aiBtn.type = 'button';
+    aiBtn.className = 'share-sheet__conv share-sheet__conv--ai';
+    const aiTitle = document.createElement('strong');
+    aiTitle.textContent = '✦ Asistente Swipe (IA)';
+    const aiMeta = document.createElement('span');
+    aiMeta.textContent = 'Preguntar';
+    aiBtn.append(aiTitle, aiMeta);
+    aiBtn.addEventListener('click', () => {
       closeShareSheet();
       switchView('chat');
+      chatView?.openAiWithArticle(item);
     });
+    return aiBtn;
+  };
+
+  if (!chatService?.isAuthenticated()) {
+    body.replaceChildren(makeAiShareBtn());
+    const authBox = document.createElement('div');
+    authBox.className = 'share-sheet__auth';
+    const p = document.createElement('p');
+    p.textContent = 'O inicia sesión en Chat para enviarla a tus contactos o grupos.';
+    const goBtn = document.createElement('button');
+    goBtn.type = 'button';
+    goBtn.className = 'btn btn-ghost btn-sm';
+    goBtn.textContent = 'Ir a Chat';
+    goBtn.addEventListener('click', () => {
+      closeShareSheet();
+      if (chatView) chatView.screen = 'inbox';
+      switchView('chat');
+    });
+    authBox.append(p, goBtn);
+    body.appendChild(authBox);
     return;
   }
 
-  body.innerHTML = '<p class="share-sheet__loading">Cargando tus chats…</p>';
+  body.replaceChildren(makeAiShareBtn());
+  const loadingP = document.createElement('p');
+  loadingP.className = 'share-sheet__loading';
+  loadingP.textContent = 'Cargando tus chats…';
+  body.appendChild(loadingP);
   try {
     const data = await chatService.getConversations();
     const convs = (data.conversations || []).filter((c) => c.my_status === 'accepted');
+    body.replaceChildren(makeAiShareBtn());
     if (!convs.length) {
-      body.innerHTML =
-        '<div class="share-sheet__auth"><p>Aún no tienes chats activos. Abre Chat para buscar un @usuario o crear un grupo.</p><button type="button" class="btn btn-primary btn-sm" id="btn-share-go-chat">Abrir Chat</button></div>';
-      body.querySelector('#btn-share-go-chat')?.addEventListener('click', () => {
-        closeShareSheet();
-        switchView('chat');
-      });
+      const emptyBox = document.createElement('div');
+      emptyBox.className = 'share-sheet__auth';
+      const ep = document.createElement('p');
+      ep.textContent = 'Aún no tienes chats con personas. Abre Chat para buscar un @usuario.';
+      emptyBox.appendChild(ep);
+      body.appendChild(emptyBox);
       return;
     }
 
-    body.replaceChildren();
     convs.slice(0, 10).forEach((c) => {
       const row = document.createElement('button');
       row.type = 'button';

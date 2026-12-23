@@ -10,9 +10,9 @@
      * 3-5 flippable study flashcards with "Repasar" / "La sé" & "Guardar flashcards"
    ========================================================================== */
 
-import { renderStaticMiniDiagram } from '../diagrams/diagramEngine.js?v=7.7';
-import { buildFallbackStudyFromItem } from '../diagrams/diagramSchema.js?v=7.7';
-import { formatShortDate, safeUrl } from '../utils.js?v=7.7';
+import { renderStaticMiniDiagram } from '../diagrams/diagramEngine.js?v=7.8';
+import { buildFallbackStudyFromItem } from '../diagrams/diagramSchema.js?v=7.8';
+import { formatShortDate, safeUrl } from '../utils.js?v=7.8';
 
 export function buildStudySurface(
   item,

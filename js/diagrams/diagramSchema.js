@@ -183,7 +183,10 @@ export function validateExplainer(raw) {
         .replace(/[^a-záéíóúüñ0-9]/gi, '');
 
     const rawTitle = cleanStr(sc.title || '', 56);
-    const title = BANNED_GENERIC_TITLES.test(rawTitle) ? '' : rawTitle;
+    if (BANNED_GENERIC_TITLES.test(rawTitle) || isPlaceholderScene(sc)) {
+      continue;
+    }
+    const title = rawTitle;
     const teachesVisually = cleanStr(sc.teaches_visually || sc.visual_goal || '', 120);
 
     scenes.push({
