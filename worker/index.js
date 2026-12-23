@@ -1275,7 +1275,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-gemini-helium-antigravity": {
     explainer: {
       version: 3,
-      revision: 4,
+      revision: 5,
       format: "diagram-2d",
       level: "normal",
       total_duration: 16.4,
@@ -1326,7 +1326,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           elements: [
             {
               id: "b1",
-              label: "Menos tokens de salida",
+              label: "Menos tokens",
               value: "-40 %",
               num: 40,
               detail: "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
@@ -1338,7 +1338,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               id: "b2",
-              label: "Menos relecturas de código",
+              label: "Menos relecturas",
               value: "-54 %",
               num: 54,
               detail: "Reduce un 54 % las relecturas innecesarias de archivos al programar con agentes.",
@@ -1432,7 +1432,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               id: "f3",
-              label: "Menos tiempo y menor coste",
+              label: "Menos tiempo y coste",
               value: "Resultado",
               num: null,
               detail: "Ahorra tokens y tiempo manteniendo la calidad final del código.",
@@ -1541,7 +1541,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f": {
     explainer: {
       version: 3,
-      revision: 4,
+      revision: 5,
       format: "diagram-2d",
       level: "normal",
       total_duration: 13.4,
@@ -1563,7 +1563,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           elements: [
             {
               id: "q1",
-              label: "¿Es Haumea una roca uniforme por dentro?",
+              label: "¿Es Haumea uniforme por dentro?",
               value: "LA DUDA",
               num: null,
               detail: "Haumea es un planeta enano ovalado en el lejano cinturón de Kuiper.",
@@ -1768,7 +1768,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "dunesday-avengers-doomsday-dune-3-taquilla": {
     explainer: {
       version: 3,
-      revision: 4,
+      revision: 5,
       format: "diagram-2d",
       level: "normal",
       total_duration: 13.6,
@@ -1786,7 +1786,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           subtitle: "Avengers Doomsday recaudó 75 millones solo en los preestrenos del jueves, récord absoluto en Estados Unidos.",
           trigger_word: "75",
           focus_id: "d1",
-          callout: "Mayor cifra de la historia en preestrenos",
+          callout: "Récord histórico en preestrenos",
           elements: [
             {
               id: "d1",
