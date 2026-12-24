@@ -3,6 +3,161 @@
   "count": 10,
   "items": [
     {
+      "id": "campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+      "canonical_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
+      "title_hash": "e5d8917c80880e3e4792d5352a9cf922",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Campaña maliciosa apunta a la infraestructura de IA en Hugging Face",
+      "summary_beats": [
+        "Investigadores detectaron más de 40 repositorios maliciosos en Hugging Face.",
+        "La campaña busca probar ataques contra la infraestructura de modelos de IA.",
+        "Se utilizaron cargas maliciosas de pickle y archivos de modelos modificados."
+      ],
+      "takeaway": "Quédate con esto: Revisa y asegura tus repositorios de IA ante campañas de pruebas de ataques maliciosos.",
+      "voice_script": "Investigadores de ciberseguridad descubrieron una campaña coordinada que abusa de más de cuarenta repositorios en Hugging Face para probar ataques contra la infraestructura de inteligencia artificial. La amenaza incluye archivos maliciosos y objetos alterados.",
+      "source_name": "The Hacker News (Seguridad)",
+      "source_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
+      "published_at": "2026-12-24",
+      "tags": [
+        "ciberseguridad",
+        "ia",
+        "huggingface",
+        "amenazas"
+      ],
+      "image_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Repositorios",
+          "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Payloads",
+          "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuántos repositorios se utilizaron en esta campaña detectada?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Se detectaron más de 40 repositorios maliciosos en la plataforma."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+        "thumb_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+        "alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Repositorios",
+            "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Payloads",
+            "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-24T14:13:19Z"
+    },
+    {
+      "id": "el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+      "canonical_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
+      "title_hash": "e34db6940fa706476f7b17bb2d287f1e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "El peligro oculto de los combustibles de aviación basados en cultivos",
+      "summary_beats": [
+        "No todos los combustibles sostenibles para aviación son iguales en su impacto ambiental.",
+        "El aceite de cocina usado reduce emisiones, pero los cultivos como el aceite de palma pueden aumentarlas.",
+        "Usar cultivos alimentarios requeriría enormes extensiones de tierra fértil globalmente.",
+        "La UE ya prohibió los biocombustibles de cultivos, mientras EE. UU. y el Reino Unido siguen abiertos."
+      ],
+      "takeaway": "Quédate con esto: Los combustibles de aviación hechos con cultivos agrícolas pueden generar más gases de efecto invernadero que los combustibles fósiles.",
+      "voice_script": "No todo el combustible de aviación llamado sostenible es ecológico. Mientras que el aceite de cocina usado reduce emisiones de forma radical, los combustibles derivados de cultivos como la soja o el aceite de palma liberan más carbono al limpiar la tierra para la agricultura. Por eso la Unión Europea ya los ha prohibido para sus metas climáticas, aunque otros países como Estados Unidos y el Reino Unido siguen permitiéndolos.",
+      "source_name": "MIT Technology Review",
+      "source_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
+      "published_at": "2026-12-23",
+      "tags": [
+        "aviacion",
+        "sostenibilidad",
+        "tecnologia",
+        "medio-ambiente"
+      ],
+      "image_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Cultivos",
+          "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Alternativas",
+          "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuánto pueden reducir las emisiones los combustibles hechos con aceite de cocina usado?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Hasta un 80% frente a los combustibles fósiles convencionales."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+        "thumb_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+        "alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Cultivos",
+            "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Alternativas",
+            "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-24T14:14:09Z"
+    },
+    {
       "id": "el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
       "canonical_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
       "title_hash": "ac7be158c788f14ca795d64abeba2795",
@@ -1537,1371 +1692,6 @@
         "interaction_type": "parallax",
         "hotspots": [],
         "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-google-research-pruebas-matematicas",
-      "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
-      "title_hash": "44aa1f707cd135e117da19a56f878e6d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google Research usa Gemini para descubrir demostraciones matemáticas",
-      "summary_beats": [
-        "El equipo Cogentic de Google Research mostró cómo Gemini ayuda a descubrir y construir demostraciones matemáticas formales.",
-        "En vez de limitarse a repetir teoremas conocidos, explora cadenas lógicas paso a paso en problemas teóricos abiertos.",
-        "La verificación estricta de cada deducción reduce errores y eleva la fiabilidad del razonamiento automatizado.",
-        "Este avance sienta bases para software más seguro, verificación formal de chips y apoyo real a investigadores."
-      ],
-      "takeaway": "Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "voice_script": "Google Research usa Gemini para descubrir demostraciones matemáticas. El equipo Cogentic mostró cómo el modelo explora pasos lógicos formales para atacar problemas teóricos, reduciendo errores mediante verificación estricta. Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
-      "published_at": "2026-12-18",
-      "tags": [
-        "gemini",
-        "google-research",
-        "razonamiento",
-        "ia"
-      ],
-      "image_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-      "image_prompt": "Luminous geometric polyhedra and crystalline logical proof structures floating in symmetry above a dark reflective slate surface, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
-      "image_status": "ready",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para descubrir qué equipo lidera este avance",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El trabajo lo impulsa el Cogentic Team de Google Research combinando Gemini con búsqueda de pruebas matemáticas."
-      },
-      "story": null,
-      "image": {
-        "url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "thumb_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-gemini-helium-antigravity",
-      "canonical_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
-      "title_hash": "de47b6063c61999f85acee224e163058",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
-      "summary_beats": [
-        "Google lanzó Gemini Helium en Antigravity, un modelo diseñado para alta velocidad y eficiencia en tareas repetitivas.",
-        "Iguala puntuaciones de inteligencia punteras usando más de un 40% menos de tokens de salida y ejecuta código hasta 2x más rápido.",
-        "Ofrece cuatro niveles ajustables de pensamiento y reduce un 54% las relecturas innecesarias de archivos al programar.",
-        "Funciona como ejecutor ágil en enjambres de subagentes mientras los modelos pesados se concentran en la estrategia."
-      ],
-      "takeaway": "Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
-      "voice_script": "Gemini Helium acelera hasta el doble los flujos con agentes en Antigravity. Google presentó este modelo de alta eficiencia que iguala puntuaciones punteras con más de un cuarenta por ciento menos de tokens de salida y reduce a la mitad las relecturas innecesarias de código. Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
-      "published_at": "2026-12-18",
-      "tags": [
-        "gemini",
-        "antigravity",
-        "agentes",
-        "ia"
-      ],
-      "image_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-      "image_prompt": "Futuristic translucent crystalline neural core pulsing with light streams routing parallel glowing agent nodes in sleek dark obsidian studio, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
-      "image_status": "ready",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Antes",
-        "after_label": "Gemini Helium",
-        "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
-        "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántos tokens de salida ahorra Gemini Helium frente a modelos mayores?",
-        "options": [
-          "Más de un 40% menos",
-          "Aproximadamente un 5% menos"
-        ],
-        "correct_index": 0,
-        "answer": "Gemini Helium iguala puntuaciones de referencia utilizando más de un 40% menos de tokens de salida."
-      },
-      "story": {
-        "version": 2,
-        "revision": 3,
-        "format": "acted-3d",
-        "scene": "oficina-tech",
-        "total_duration": 30.8,
-        "speakers": {
-          "cora": {
-            "name": "Cora",
-            "voice": "celeste",
-            "color": "#EF5A6F"
-          },
-          "naro": {
-            "name": "Naro",
-            "voice": "nestor",
-            "color": "#F58529"
-          }
-        },
-        "shots": [
-          {
-            "id": "s1",
-            "role": "hook",
-            "duration": 2.6,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "¡Agh! Le pido un cambio simple a mi agente... ¡y me da tiempo a hacerme un café!",
-            "camera_shot": "primer_plano",
-            "trigger_word": "café",
-            "sfx": "boing",
-            "voice_style": "exasperated playful Spanish friend complaining energetically",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "guino",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.16
-                ],
-                "facing": "prop",
-                "expression": "enfado",
-                "gesture": "teclear"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "planificador",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡LENTO!",
-              "target": "naro",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s2",
-            "role": "banter",
-            "duration": 3.0,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "Porque sigues usando un camión para repartir pizzas. ¡Prueba Gemini Helium en Antigravity!",
-            "camera_shot": "medio",
-            "trigger_word": "Helium",
-            "sfx": "pop",
-            "voice_style": "witty enthusiastic Spanish friend teasing and revealing a cool tip",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.85,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "cora",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡2X!",
-              "target": "cora",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s3",
-            "role": "banter",
-            "duration": 2.2,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "Espera, ¿en serio? Si es más rápido, ¿no programa peor?",
-            "camera_shot": "primer_plano",
-            "trigger_word": "serio",
-            "sfx": "pop",
-            "voice_style": "skeptical quick Spanish interruption full of curiosity",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "cora",
-                "expression": "duda",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿EN SERIO?",
-              "target": "naro",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s4",
-            "role": "demo",
-            "duration": 3.5,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "¡Al revés! Ejecuta código hasta el doble de rápido... e iguala puntuaciones punteras.",
-            "camera_shot": "medio",
-            "trigger_word": "doble",
-            "sfx": "ding",
-            "voice_style": "confident upbeat Spanish explainer with lively punch",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡CLAVADO!",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s5",
-            "role": "demo",
-            "duration": 3.3,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "¿El truco? Usa más de un cuarenta por ciento menos de tokens de salida.",
-            "camera_shot": "general",
-            "trigger_word": "cuarenta",
-            "sfx": "ding",
-            "voice_style": "excited Spanish friend dropping a surprising number",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.86,
-                  0,
-                  0.15
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "salida",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "-40 %",
-              "target": "cora",
-              "color": "#4E9A74"
-            }
-          },
-          {
-            "id": "s6",
-            "role": "banter",
-            "duration": 2.4,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "¿Cómo? ¿Menos texto y misma nota? ¡Eso ahorra un dineral!",
-            "camera_shot": "primer_plano",
-            "trigger_word": "cómo",
-            "sfx": "pop",
-            "voice_style": "amazed energetic Spanish reaction",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "alegria",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.86,
-                  0,
-                  0.12
-                ],
-                "facing": "cora",
-                "expression": "sorpresa",
-                "gesture": "celebrar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "salida",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡OJO!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s7",
-            "role": "demo",
-            "duration": 3.4,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "Y trae cuatro niveles de pensamiento: piensas lo justo para cada tarea, sin pasarte.",
-            "camera_shot": "medio",
-            "trigger_word": "cuatro",
-            "sfx": "ding",
-            "voice_style": "clear lively Spanish storytelling with upbeat tempo",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.85,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "normal",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "teclear"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "pensamiento",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "4 MODOS",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s8",
-            "role": "demo",
-            "duration": 3.6,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "En enjambres de agentes, además, corta un cincuenta y cuatro por ciento las relecturas tontas.",
-            "camera_shot": "general",
-            "trigger_word": "cincuenta",
-            "sfx": "ding",
-            "voice_style": "energetic witty Spanish explanation",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "subagentes",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "-54 %",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s9",
-            "role": "banter",
-            "duration": 3.2,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "¡Claro! El modelo grande hace de arquitecto... y Helium ejecuta como un rayo.",
-            "camera_shot": "medio",
-            "trigger_word": "arquitecto",
-            "sfx": "pop",
-            "voice_style": "enthusiastic eureka moment in lively Spanish",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "alegria",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "celebrar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡RAYO!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s10",
-            "role": "closing",
-            "duration": 3.6,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "¡Exacto! Toca cualquier nodo del esquema o prueba el mini-quiz aquí abajo.",
-            "camera_shot": "general",
-            "trigger_word": "nodo",
-            "sfx": "ding",
-            "voice_style": "warm energetic Spanish outro with a smile",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "guino",
-                "gesture": "celebrar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "★",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          }
-        ]
-      },
-      "image": {
-        "url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-        "thumb_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-        "alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Antes",
-          "after_label": "Gemini Helium",
-          "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
-          "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
-        }
       },
       "created_at": "2026-12-21T22:44:10Z"
     }

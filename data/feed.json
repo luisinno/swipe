@@ -1,7 +1,162 @@
 {
-  "updated_at": "2026-12-23T14:11:46Z",
+  "updated_at": "2026-12-24T14:14:09Z",
   "item_count": 30,
   "items": [
+    {
+      "id": "campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+      "canonical_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
+      "title_hash": "e5d8917c80880e3e4792d5352a9cf922",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Campaña maliciosa apunta a la infraestructura de IA en Hugging Face",
+      "summary_beats": [
+        "Investigadores detectaron más de 40 repositorios maliciosos en Hugging Face.",
+        "La campaña busca probar ataques contra la infraestructura de modelos de IA.",
+        "Se utilizaron cargas maliciosas de pickle y archivos de modelos modificados."
+      ],
+      "takeaway": "Quédate con esto: Revisa y asegura tus repositorios de IA ante campañas de pruebas de ataques maliciosos.",
+      "voice_script": "Investigadores de ciberseguridad descubrieron una campaña coordinada que abusa de más de cuarenta repositorios en Hugging Face para probar ataques contra la infraestructura de inteligencia artificial. La amenaza incluye archivos maliciosos y objetos alterados.",
+      "source_name": "The Hacker News (Seguridad)",
+      "source_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
+      "published_at": "2026-12-24",
+      "tags": [
+        "ciberseguridad",
+        "ia",
+        "huggingface",
+        "amenazas"
+      ],
+      "image_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Repositorios",
+          "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Payloads",
+          "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuántos repositorios se utilizaron en esta campaña detectada?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Se detectaron más de 40 repositorios maliciosos en la plataforma."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+        "thumb_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+        "alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Repositorios",
+            "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Payloads",
+            "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-24T14:13:19Z"
+    },
+    {
+      "id": "el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+      "canonical_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
+      "title_hash": "e34db6940fa706476f7b17bb2d287f1e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "El peligro oculto de los combustibles de aviación basados en cultivos",
+      "summary_beats": [
+        "No todos los combustibles sostenibles para aviación son iguales en su impacto ambiental.",
+        "El aceite de cocina usado reduce emisiones, pero los cultivos como el aceite de palma pueden aumentarlas.",
+        "Usar cultivos alimentarios requeriría enormes extensiones de tierra fértil globalmente.",
+        "La UE ya prohibió los biocombustibles de cultivos, mientras EE. UU. y el Reino Unido siguen abiertos."
+      ],
+      "takeaway": "Quédate con esto: Los combustibles de aviación hechos con cultivos agrícolas pueden generar más gases de efecto invernadero que los combustibles fósiles.",
+      "voice_script": "No todo el combustible de aviación llamado sostenible es ecológico. Mientras que el aceite de cocina usado reduce emisiones de forma radical, los combustibles derivados de cultivos como la soja o el aceite de palma liberan más carbono al limpiar la tierra para la agricultura. Por eso la Unión Europea ya los ha prohibido para sus metas climáticas, aunque otros países como Estados Unidos y el Reino Unido siguen permitiéndolos.",
+      "source_name": "MIT Technology Review",
+      "source_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
+      "published_at": "2026-12-23",
+      "tags": [
+        "aviacion",
+        "sostenibilidad",
+        "tecnologia",
+        "medio-ambiente"
+      ],
+      "image_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Cultivos",
+          "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Alternativas",
+          "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuánto pueden reducir las emisiones los combustibles hechos con aceite de cocina usado?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Hasta un 80% frente a los combustibles fósiles convencionales."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+        "thumb_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+        "alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Cultivos",
+            "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Alternativas",
+            "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-24T14:14:09Z"
+    },
     {
       "id": "el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
       "canonical_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
@@ -4840,161 +4995,6 @@
             "y": 68,
             "label": "Despliegue privado",
             "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "spotify-wrapped-2026-identidad-sonora",
-      "canonical_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience",
-      "title_hash": "742c3e7a79ee45bc1c05cc62fc3a7c1d",
-      "kind": "news",
-      "category": "musica",
-      "category_label": "Música",
-      "headline": "Spotify Wrapped 2026 convierte tu historial en espejo cultural",
-      "summary_beats": [
-        "Spotify lanzó el 2 de diciembre de 2026 su edición anual de Wrapped para usuarios gratuitos y de pago, renovando sus tarjetas de identidad sonora.",
-        "Más allá de enumerar canciones y minutos escuchados, la plataforma traduce patrones de reproducción en relatos visuales listos para compartir.",
-        "El fenómeno demuestra cómo los datos privados de escucha se han transformado en un lenguaje social que resume estados de ánimo y etapas vitales.",
-        "A la vez, cada resumen recuerda cuánto influyen los algoritmos de recomendación en el mapa musical que creemos haber elegido en solitario."
-      ],
-      "takeaway": "Quédate con esto: nuestros datos de escucha ya no solo miden consumo musical; funcionan como un diario emocional y social de todo el año.",
-      "voice_script": "Cada diciembre ocurre el mismo ritual global: Spotify lanzó Wrapped 2026 el 2 de diciembre y millones de personas compartieron su mapa sonoro del año. Más que un simple ranking de minutos y artistas favoritos, estas tarjetas interactivas convierten un hábito íntimo en identidad social. Nos ayudan a recordar qué banda sonora acompañó cada mes, aunque también invitan a preguntarnos cuánto elegimos nosotros y cuánto nos guió el algoritmo.",
-      "source_name": "Spotify Newsroom",
-      "source_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/",
-      "published_at": "2026-12-02",
-      "tags": [
-        "musica",
-        "streaming",
-        "spotify",
-        "datos"
-      ],
-      "image_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
-      "image_prompt": "Sleek over-ear studio headphones suspended mid-air emitting crystalline geometric audio prisms and glowing waveform spectrum arcs in deep dark space, reflective glass surfaces, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and neon magenta rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Escucha privada",
-        "after_label": "Ritual Wrapped",
-        "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
-        "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué hace tan viral a Wrapped cada diciembre",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Combina validación identitaria (mostrar tu gusto único) con sincronía social: millones reciben su resumen el mismo día."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/spotify-wrapped-2026-identidad-sonora",
-        "thumb_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
-        "alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Escucha privada",
-          "after_label": "Ritual Wrapped",
-          "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
-          "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "mit-codigo-neuronal-comun-21-idiomas",
-      "canonical_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
-      "title_hash": "d388b34cdd6eb6c2f5253eab37a2b9d1",
-      "kind": "news",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "headline": "El MIT halla un código cerebral común tras 21 idiomas distintos",
-      "summary_beats": [
-        "Un estudio del MIT publicado en Nature Neuroscience analizó la actividad cerebral de hablantes de 21 lenguas muy diversas con ayuda de modelos multilingües de IA.",
-        "Aunque idiomas como el vietnamita tonal o el ruso de orden flexible parecen mundos aparte, todos activaron un mismo mecanismo computacional en el hemisferio izquierdo.",
-        "La red del lenguaje del cerebro no usa «programas» separados para cada lengua, sino un código neuronal compartido capaz de adaptarse a cualquier gramática.",
-        "El descubrimiento refuerza la idea de que bajo la enorme diversidad lingüística humana late una arquitectura cerebral sorprendentemente universal."
-      ],
-      "takeaway": "Quédate con esto: da igual lo exótico que parezca un idioma extranjero, tu cerebro ya trae de fábrica el código neuronal común para procesarlo.",
-      "voice_script": "Un estudio del MIT en Nature Neuroscience respondió una gran pregunta sobre los idiomas. Al analizar escáneres cerebrales en 21 lenguas tan distintas como el vietnamita tonal o el ruso, hallaron que el hemisferio izquierdo usa el mismo código neuronal común para todas. No tenemos un programa separado para cada lengua, sino una arquitectura universal que se adapta a cualquier gramática. Aprender otro idioma activa un circuito que ya compartimos.",
-      "source_name": "MIT News",
-      "source_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
-      "published_at": "2026-11-23",
-      "tags": [
-        "idiomas",
-        "neurociencia",
-        "mit",
-        "cerebro"
-      ],
-      "image_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
-      "image_prompt": "A luminous crystal prism floating in dark space where twenty-one slender colored light threads converge into one unified glowing neural lattice inside a sleek glass sphere, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky azure teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 26,
-          "y": 40,
-          "label": "21 lenguas distintas",
-          "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
-        },
-        {
-          "x": 54,
-          "y": 50,
-          "label": "Hemisferio izquierdo",
-          "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
-        },
-        {
-          "x": 76,
-          "y": 64,
-          "label": "Puente con IA",
-          "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántos idiomas comparó el equipo del MIT en su estudio cerebral?",
-        "options": [
-          "21 idiomas diversos",
-          "5 idiomas europeos"
-        ],
-        "correct_index": 0,
-        "answer": "Analizaron 21 idiomas de familias muy variadas, demostrando que la convergencia neuronal supera las fronteras culturales."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
-        "thumb_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
-        "alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 26,
-            "y": 40,
-            "label": "21 lenguas distintas",
-            "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
-          },
-          {
-            "x": 54,
-            "y": 50,
-            "label": "Hemisferio izquierdo",
-            "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
-          },
-          {
-            "x": 76,
-            "y": 64,
-            "label": "Puente con IA",
-            "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
           }
         ],
         "compare": null

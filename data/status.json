@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-23T14:11:46Z",
+  "timestamp": "2026-12-24T14:14:09Z",
   "status": "ok",
   "trigger": "schedule",
   "added_count": 2,
-  "total_items": 71,
+  "total_items": 73,
   "blocks_count": 8,
-  "sources_loaded": 56,
-  "failed_sources": 3,
+  "sources_loaded": 61,
+  "failed_sources": 2,
   "fast_aborted": false,
-  "error_summary": "HTTP 404 en gemini-2.5-flash: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We rec | 3/56 fuentes RSS fallaron"
+  "error_summary": "2/61 fuentes RSS fallaron"
 }

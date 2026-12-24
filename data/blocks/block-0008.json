@@ -1,7 +1,152 @@
 {
   "block_id": "block-0008",
-  "count": 1,
+  "count": 3,
   "items": [
+    {
+      "id": "learning-scientists-seis-estrategias-evidencia",
+      "canonical_url": "https://www.learningscientists.org/blog/2016/8/18-1",
+      "title_hash": "bf6d45e968e5186273f722c338259316",
+      "kind": "evergreen",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Las 6 estrategias de estudio con mayor respaldo científico",
+      "summary_beats": [
+        "Décadas de psicología experimental se resumen en seis técnicas de alto impacto difundidas por The Learning Scientists para estudiantes y docentes.",
+        "Los dos pilares centrales son la práctica espaciada (repartir repasos en varios días) y la práctica de recuperación (evocar sin mirar los apuntes).",
+        "Se completan con la elaboración (preguntarte cómo y por qué funciona algo), el intercalado, los ejemplos concretos y la codificación dual.",
+        "La codificación dual combina palabras con esquemas, líneas temporales o diagramas propios, creando dos rutas distintas para recuperar la misma idea."
+      ],
+      "takeaway": "Quédate con esto: sustituir la relectura pasiva por espaciado, recuperación activa y esquemas visuales multiplica lo que aprendes en las mismas horas.",
+      "voice_script": "Si tuvieras que resumir décadas de ciencia sobre cómo estudiar mejor, The Learning Scientists lo condensa en seis estrategias probadas. Primero, espaciar tus repasos en varios días y examinarte sin mirar los apuntes. Después, añadir elaboración preguntándote por qué funciona cada idea, mezclar ejercicios, buscar ejemplos concretos y usar codificación dual: combinar palabras con tus propios diagramas. Dos rutas en la memoria —texto e imagen— recuerdan mucho más que una.",
+      "source_name": "The Learning Scientists",
+      "source_url": "https://www.learningscientists.org/blog/2016/8/18-1",
+      "published_at": "2016-08-18",
+      "tags": [
+        "estudios",
+        "codificacion-dual",
+        "memoria",
+        "ciencia"
+      ],
+      "image_url": "/api/image/learning-scientists-seis-estrategias-evidencia",
+      "image_prompt": "Six symmetrical glowing hexagonal crystal tiles arranged in a refined dark studio constellation, each housing a subtle luminous gold and lime geometric emblem of diagrams, timelines, and neural links, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Seis hexágonos de cristal iluminados representando las estrategias científicas de estudio",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para aclarar un malentendido común sobre la codificación dual",
+        "options": [],
+        "correct_index": 0,
+        "answer": "No significa «estilos de aprendizaje» (visual vs. auditivo): casi todos aprendemos mejor al combinar texto claro con esquemas simples que expliquen relaciones."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/learning-scientists-seis-estrategias-evidencia",
+        "thumb_url": "/api/image/learning-scientists-seis-estrategias-evidencia",
+        "alt": "Seis hexágonos de cristal iluminados representando las estrategias científicas de estudio",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "learning-scientists-intercalado-estudio-activo",
+      "canonical_url": "https://www.learningscientists.org/blog/2016/8/11-1",
+      "title_hash": "6cb482f920c25626aad554e044aa8896",
+      "kind": "evergreen",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "headline": "Intercalado: por qué mezclar ejercicios mejora tus resultados",
+      "summary_beats": [
+        "Al estudiar matemáticas, idiomas o música solemos practicar por bloques: veinte ejercicios iguales seguidos antes de pasar al siguiente tema.",
+        "El equipo de psicólogas cognitivas The Learning Scientists explica que el intercalado (interleaving) logra mejores notas mezclando tipos de problemas en la misma sesión.",
+        "Cuando repites un bloque idéntico ya sabes qué fórmula aplicar sin pensar; al mezclar, entrenas la habilidad clave de un examen: identificar qué estrategia toca.",
+        "No se trata de hacer multitarea caótica, sino de rotar con intención entre temas afines para captar sus diferencias sutiles."
+      ],
+      "takeaway": "Quédate con esto: mezclar tipos distintos de problemas al practicar te entrena para elegir la herramienta correcta cuando el examen no te da pistas.",
+      "voice_script": "Cuando estudiamos, casi todos hacemos lo mismo: veinte ejercicios seguidos del tema uno y luego veinte del tema dos. Pero el equipo de The Learning Scientists demuestra que mezclar tipos de problemas en una misma sesión —una técnica llamada intercalado— da resultados mucho mejores. ¿Por qué? Porque en un examen real nadie te dice qué fórmula toca usar. Mezclar ejercicios obliga a tu cerebro a comparar, distinguir matices y elegir la estrategia adecuada.",
+      "source_name": "The Learning Scientists",
+      "source_url": "https://www.learningscientists.org/blog/2016/8/11-1",
+      "published_at": "2016-08-11",
+      "tags": [
+        "estudios",
+        "intercalado",
+        "examenes",
+        "ciencia"
+      ],
+      "image_url": "/api/image/learning-scientists-intercalado-estudio-activo",
+      "image_prompt": "Three distinct translucent geometric shapes—a glowing gold cube, a lime tetrahedron, and a cyan sphere—interwoven gracefully in an alternating rhythmic orbital pattern over a sleek dark grid, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Tres figuras geométricas distintas alternándose en un patrón orbital luminoso",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 26,
+          "y": 44,
+          "label": "Bloque repetitivo",
+          "detail": "Hacer 20 problemas iguales vuelve el proceso mecánico y oculta si sabes elegir método."
+        },
+        {
+          "x": 54,
+          "y": 48,
+          "label": "Cambio intencional",
+          "detail": "Alternar tipos A, B y C entrena la discriminación entre conceptos parecidos."
+        },
+        {
+          "x": 76,
+          "y": 64,
+          "label": "Sin multitarea",
+          "detail": "Intercalar exige dedicar tiempo suficiente a cada idea antes de pasar a la siguiente."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuál es la ventaja principal del intercalado frente a la práctica en bloque?",
+        "options": [
+          "Te entrena a elegir qué estrategia aplicar",
+          "Te permite mirar el móvil entre temas"
+        ],
+        "correct_index": 0,
+        "answer": "Al mezclar tipos de problemas, practicas reconocer las señales que indican qué método resuelve cada caso."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/learning-scientists-intercalado-estudio-activo",
+        "thumb_url": "/api/image/learning-scientists-intercalado-estudio-activo",
+        "alt": "Tres figuras geométricas distintas alternándose en un patrón orbital luminoso",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 26,
+            "y": 44,
+            "label": "Bloque repetitivo",
+            "detail": "Hacer 20 problemas iguales vuelve el proceso mecánico y oculta si sabes elegir método."
+          },
+          {
+            "x": 54,
+            "y": 48,
+            "label": "Cambio intencional",
+            "detail": "Alternar tipos A, B y C entrena la discriminación entre conceptos parecidos."
+          },
+          {
+            "x": 76,
+            "y": 64,
+            "label": "Sin multitarea",
+            "detail": "Intercalar exige dedicar tiempo suficiente a cada idea antes de pasar a la siguiente."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
     {
       "id": "sciencedaily-dopamina-escalofrios-musica",
       "canonical_url": "https://www.sciencedaily.com/releases/2011/01/110112111117.htm",

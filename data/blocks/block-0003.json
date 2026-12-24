@@ -3,6 +3,133 @@
   "count": 10,
   "items": [
     {
+      "id": "deporte-creatina-fuerza-adultos-45-65",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "title_hash": "477311ec44357cab574478a54d5ca238",
+      "kind": "news",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "headline": "La creatina mejora fuerza y masa magra en adultos de 45 a 65 años",
+      "summary_beats": [
+        "Un estudio de Texas A&M University probó 12 semanas de suplementación con creatina en adultos de 45 a 65 años.",
+        "Los participantes ganaron tejido magro, fuerza muscular y mejor composición corporal incluso sin un programa reglado de gimnasio.",
+        "A partir de los 45 años, frenar la pérdida de músculo protege el metabolismo, el equilibrio y el rendimiento físico.",
+        "Combinada con entrenamiento de fuerza regular, la creatina potencia aún más la conservación muscular a largo plazo."
+      ],
+      "takeaway": "Quédate con esto: entrenar fuerza tras los 45 es clave, y la creatina cuenta con respaldo científico como apoyo seguro.",
+      "voice_script": "La creatina mejora la fuerza y la masa magra en adultos de cuarenta y cinco a sesenta y cinco años. Un ensayo de doce semanas de Texas A&M observó ganancias de fuerza y tejido magro incluso sin gimnasio reglado, y mayores beneficios al combinarla con ejercicio. Quédate con esto: entrenar fuerza tras los cuarenta y cinco es clave y la creatina tiene respaldo científico.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "published_at": "2026-12-13",
+      "tags": [
+        "creatina",
+        "fuerza",
+        "entrenamiento",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+      "image_prompt": "Sleek matte black athletic dumbbell and glowing stylized muscle fiber energy waves floating in dynamic balance, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Sin apoyo",
+        "after_label": "12 semanas",
+        "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
+        "after_note": "Aumento medible de tejido magro y fuerza con creatina"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué franja de edad evaluó Texas A&M este protocolo de creatina?",
+        "options": [
+          "Adultos de 45 a 65 años",
+          "Solo atletas menores de 22 años"
+        ],
+        "correct_index": 0,
+        "answer": "El ensayo de 12 semanas evaluó específicamente a adultos de mediana edad entre 45 y 65 años."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+        "thumb_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+        "alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Sin apoyo",
+          "after_label": "12 semanas",
+          "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
+          "after_note": "Aumento medible de tejido magro y fuerza con creatina"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "quanta-avalancha-ia-demostraciones-matematicas",
+      "canonical_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211",
+      "title_hash": "193494ad20b937fec0c94416701c1130",
+      "kind": "news",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "La avalancha de la IA sacude las matemáticas formales en 2026",
+      "summary_beats": [
+        "Quanta Magazine documentó en diciembre de 2026 una oleada inédita de avances matemáticos impulsados por modelos de IA combinados con verificadores formales como Lean.",
+        "Solo en las primeras semanas del mes aparecieron resultados en análisis, topología, geometría algebraica y teoría de números revisados paso a paso por ordenador.",
+        "Aunque la verificación automática elimina errores lógicos, varios matemáticos advierten un dilema nuevo: demostraciones correctas pero difíciles de comprender para humanos.",
+        "La disciplina entra en una etapa híbrida donde la máquina explora millones de caminos y el matemático decide qué preguntas y estructuras tienen verdadero sentido."
+      ],
+      "takeaway": "Quédate con esto: la IA con verificación formal acelera el descubrimiento matemático, pero comprender el «por qué» de un teorema sigue siendo una tarea profundamente humana.",
+      "voice_script": "Diciembre de 2026 ha marcado un punto de inflexión en las matemáticas, según cuenta Quanta Magazine. Una avalancha de modelos de inteligencia artificial conectados a asistentes formales como Lean ha empezado a atacar problemas abiertos en topología, análisis y teoría de números. Cada paso queda verificado sin margen de alucinación, pero surge un reto nuevo: ¿de qué sirve una prueba impecable si ningún humano la entiende? Las matemáticas ya no serán iguales.",
+      "source_name": "Quanta Magazine",
+      "source_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/",
+      "published_at": "2026-12-11",
+      "tags": [
+        "matematicas",
+        "ia",
+        "lean",
+        "demostraciones"
+      ],
+      "image_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+      "image_prompt": "An intricate luminous crystal polyhedron constructed from glowing interlocking cobalt and cyan geometric bridges floating above a dark obsidian chessboard plane, streams of precision light locking facets together, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Demostración clásica",
+        "after_label": "Prueba híbrida con IA",
+        "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
+        "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué herramienta evita que la IA alucine en matemáticas",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los asistentes de prueba como Lean comprueban cada deducción contra axiomas formales: si un paso falla, el sistema lo rechaza al instante."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+        "thumb_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+        "alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Demostración clásica",
+          "after_label": "Prueba híbrida con IA",
+          "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
+          "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "nasa-bennu-trifosfato-bloques-vida",
       "canonical_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life",
       "title_hash": "9c55f5418e822e7dc787cab5c69c943c",
@@ -539,161 +666,6 @@
             "y": 68,
             "label": "Despliegue privado",
             "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "spotify-wrapped-2026-identidad-sonora",
-      "canonical_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience",
-      "title_hash": "742c3e7a79ee45bc1c05cc62fc3a7c1d",
-      "kind": "news",
-      "category": "musica",
-      "category_label": "Música",
-      "headline": "Spotify Wrapped 2026 convierte tu historial en espejo cultural",
-      "summary_beats": [
-        "Spotify lanzó el 2 de diciembre de 2026 su edición anual de Wrapped para usuarios gratuitos y de pago, renovando sus tarjetas de identidad sonora.",
-        "Más allá de enumerar canciones y minutos escuchados, la plataforma traduce patrones de reproducción en relatos visuales listos para compartir.",
-        "El fenómeno demuestra cómo los datos privados de escucha se han transformado en un lenguaje social que resume estados de ánimo y etapas vitales.",
-        "A la vez, cada resumen recuerda cuánto influyen los algoritmos de recomendación en el mapa musical que creemos haber elegido en solitario."
-      ],
-      "takeaway": "Quédate con esto: nuestros datos de escucha ya no solo miden consumo musical; funcionan como un diario emocional y social de todo el año.",
-      "voice_script": "Cada diciembre ocurre el mismo ritual global: Spotify lanzó Wrapped 2026 el 2 de diciembre y millones de personas compartieron su mapa sonoro del año. Más que un simple ranking de minutos y artistas favoritos, estas tarjetas interactivas convierten un hábito íntimo en identidad social. Nos ayudan a recordar qué banda sonora acompañó cada mes, aunque también invitan a preguntarnos cuánto elegimos nosotros y cuánto nos guió el algoritmo.",
-      "source_name": "Spotify Newsroom",
-      "source_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/",
-      "published_at": "2026-12-02",
-      "tags": [
-        "musica",
-        "streaming",
-        "spotify",
-        "datos"
-      ],
-      "image_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
-      "image_prompt": "Sleek over-ear studio headphones suspended mid-air emitting crystalline geometric audio prisms and glowing waveform spectrum arcs in deep dark space, reflective glass surfaces, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and neon magenta rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Escucha privada",
-        "after_label": "Ritual Wrapped",
-        "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
-        "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué hace tan viral a Wrapped cada diciembre",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Combina validación identitaria (mostrar tu gusto único) con sincronía social: millones reciben su resumen el mismo día."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/spotify-wrapped-2026-identidad-sonora",
-        "thumb_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
-        "alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Escucha privada",
-          "after_label": "Ritual Wrapped",
-          "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
-          "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "mit-codigo-neuronal-comun-21-idiomas",
-      "canonical_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
-      "title_hash": "d388b34cdd6eb6c2f5253eab37a2b9d1",
-      "kind": "news",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "headline": "El MIT halla un código cerebral común tras 21 idiomas distintos",
-      "summary_beats": [
-        "Un estudio del MIT publicado en Nature Neuroscience analizó la actividad cerebral de hablantes de 21 lenguas muy diversas con ayuda de modelos multilingües de IA.",
-        "Aunque idiomas como el vietnamita tonal o el ruso de orden flexible parecen mundos aparte, todos activaron un mismo mecanismo computacional en el hemisferio izquierdo.",
-        "La red del lenguaje del cerebro no usa «programas» separados para cada lengua, sino un código neuronal compartido capaz de adaptarse a cualquier gramática.",
-        "El descubrimiento refuerza la idea de que bajo la enorme diversidad lingüística humana late una arquitectura cerebral sorprendentemente universal."
-      ],
-      "takeaway": "Quédate con esto: da igual lo exótico que parezca un idioma extranjero, tu cerebro ya trae de fábrica el código neuronal común para procesarlo.",
-      "voice_script": "Un estudio del MIT en Nature Neuroscience respondió una gran pregunta sobre los idiomas. Al analizar escáneres cerebrales en 21 lenguas tan distintas como el vietnamita tonal o el ruso, hallaron que el hemisferio izquierdo usa el mismo código neuronal común para todas. No tenemos un programa separado para cada lengua, sino una arquitectura universal que se adapta a cualquier gramática. Aprender otro idioma activa un circuito que ya compartimos.",
-      "source_name": "MIT News",
-      "source_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
-      "published_at": "2026-11-23",
-      "tags": [
-        "idiomas",
-        "neurociencia",
-        "mit",
-        "cerebro"
-      ],
-      "image_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
-      "image_prompt": "A luminous crystal prism floating in dark space where twenty-one slender colored light threads converge into one unified glowing neural lattice inside a sleek glass sphere, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky azure teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 26,
-          "y": 40,
-          "label": "21 lenguas distintas",
-          "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
-        },
-        {
-          "x": 54,
-          "y": 50,
-          "label": "Hemisferio izquierdo",
-          "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
-        },
-        {
-          "x": 76,
-          "y": 64,
-          "label": "Puente con IA",
-          "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántos idiomas comparó el equipo del MIT en su estudio cerebral?",
-        "options": [
-          "21 idiomas diversos",
-          "5 idiomas europeos"
-        ],
-        "correct_index": 0,
-        "answer": "Analizaron 21 idiomas de familias muy variadas, demostrando que la convergencia neuronal supera las fronteras culturales."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
-        "thumb_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
-        "alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 26,
-            "y": 40,
-            "label": "21 lenguas distintas",
-            "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
-          },
-          {
-            "x": 54,
-            "y": 50,
-            "label": "Hemisferio izquierdo",
-            "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
-          },
-          {
-            "x": 76,
-            "y": 64,
-            "label": "Puente con IA",
-            "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
           }
         ],
         "compare": null

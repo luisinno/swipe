@@ -3,6 +3,161 @@
   "count": 10,
   "items": [
     {
+      "id": "spotify-wrapped-2026-identidad-sonora",
+      "canonical_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience",
+      "title_hash": "742c3e7a79ee45bc1c05cc62fc3a7c1d",
+      "kind": "news",
+      "category": "musica",
+      "category_label": "Música",
+      "headline": "Spotify Wrapped 2026 convierte tu historial en espejo cultural",
+      "summary_beats": [
+        "Spotify lanzó el 2 de diciembre de 2026 su edición anual de Wrapped para usuarios gratuitos y de pago, renovando sus tarjetas de identidad sonora.",
+        "Más allá de enumerar canciones y minutos escuchados, la plataforma traduce patrones de reproducción en relatos visuales listos para compartir.",
+        "El fenómeno demuestra cómo los datos privados de escucha se han transformado en un lenguaje social que resume estados de ánimo y etapas vitales.",
+        "A la vez, cada resumen recuerda cuánto influyen los algoritmos de recomendación en el mapa musical que creemos haber elegido en solitario."
+      ],
+      "takeaway": "Quédate con esto: nuestros datos de escucha ya no solo miden consumo musical; funcionan como un diario emocional y social de todo el año.",
+      "voice_script": "Cada diciembre ocurre el mismo ritual global: Spotify lanzó Wrapped 2026 el 2 de diciembre y millones de personas compartieron su mapa sonoro del año. Más que un simple ranking de minutos y artistas favoritos, estas tarjetas interactivas convierten un hábito íntimo en identidad social. Nos ayudan a recordar qué banda sonora acompañó cada mes, aunque también invitan a preguntarnos cuánto elegimos nosotros y cuánto nos guió el algoritmo.",
+      "source_name": "Spotify Newsroom",
+      "source_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/",
+      "published_at": "2026-12-02",
+      "tags": [
+        "musica",
+        "streaming",
+        "spotify",
+        "datos"
+      ],
+      "image_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+      "image_prompt": "Sleek over-ear studio headphones suspended mid-air emitting crystalline geometric audio prisms and glowing waveform spectrum arcs in deep dark space, reflective glass surfaces, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and neon magenta rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Escucha privada",
+        "after_label": "Ritual Wrapped",
+        "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
+        "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué hace tan viral a Wrapped cada diciembre",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Combina validación identitaria (mostrar tu gusto único) con sincronía social: millones reciben su resumen el mismo día."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+        "thumb_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+        "alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Escucha privada",
+          "after_label": "Ritual Wrapped",
+          "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
+          "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "mit-codigo-neuronal-comun-21-idiomas",
+      "canonical_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
+      "title_hash": "d388b34cdd6eb6c2f5253eab37a2b9d1",
+      "kind": "news",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "headline": "El MIT halla un código cerebral común tras 21 idiomas distintos",
+      "summary_beats": [
+        "Un estudio del MIT publicado en Nature Neuroscience analizó la actividad cerebral de hablantes de 21 lenguas muy diversas con ayuda de modelos multilingües de IA.",
+        "Aunque idiomas como el vietnamita tonal o el ruso de orden flexible parecen mundos aparte, todos activaron un mismo mecanismo computacional en el hemisferio izquierdo.",
+        "La red del lenguaje del cerebro no usa «programas» separados para cada lengua, sino un código neuronal compartido capaz de adaptarse a cualquier gramática.",
+        "El descubrimiento refuerza la idea de que bajo la enorme diversidad lingüística humana late una arquitectura cerebral sorprendentemente universal."
+      ],
+      "takeaway": "Quédate con esto: da igual lo exótico que parezca un idioma extranjero, tu cerebro ya trae de fábrica el código neuronal común para procesarlo.",
+      "voice_script": "Un estudio del MIT en Nature Neuroscience respondió una gran pregunta sobre los idiomas. Al analizar escáneres cerebrales en 21 lenguas tan distintas como el vietnamita tonal o el ruso, hallaron que el hemisferio izquierdo usa el mismo código neuronal común para todas. No tenemos un programa separado para cada lengua, sino una arquitectura universal que se adapta a cualquier gramática. Aprender otro idioma activa un circuito que ya compartimos.",
+      "source_name": "MIT News",
+      "source_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
+      "published_at": "2026-11-23",
+      "tags": [
+        "idiomas",
+        "neurociencia",
+        "mit",
+        "cerebro"
+      ],
+      "image_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+      "image_prompt": "A luminous crystal prism floating in dark space where twenty-one slender colored light threads converge into one unified glowing neural lattice inside a sleek glass sphere, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky azure teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 26,
+          "y": 40,
+          "label": "21 lenguas distintas",
+          "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
+        },
+        {
+          "x": 54,
+          "y": 50,
+          "label": "Hemisferio izquierdo",
+          "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
+        },
+        {
+          "x": 76,
+          "y": 64,
+          "label": "Puente con IA",
+          "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántos idiomas comparó el equipo del MIT en su estudio cerebral?",
+        "options": [
+          "21 idiomas diversos",
+          "5 idiomas europeos"
+        ],
+        "correct_index": 0,
+        "answer": "Analizaron 21 idiomas de familias muy variadas, demostrando que la convergencia neuronal supera las fronteras culturales."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+        "thumb_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+        "alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 26,
+            "y": 40,
+            "label": "21 lenguas distintas",
+            "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
+          },
+          {
+            "x": 54,
+            "y": 50,
+            "label": "Hemisferio izquierdo",
+            "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
+          },
+          {
+            "x": 76,
+            "y": 64,
+            "label": "Puente con IA",
+            "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "deporte-ejercicio-alta-intensidad-huesos",
       "canonical_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
       "title_hash": "2c7f79ff8143e46f81db7e19051d96ed",
@@ -603,133 +758,6 @@
           }
         ],
         "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ciencia-telescopio-james-webb-infrarrojo",
-      "canonical_url": "https://science.nasa.gov/mission/webb",
-      "title_hash": "0a2c5244cb778e5620ee1645001ebfa7",
-      "kind": "evergreen",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "headline": "Cómo el telescopio James Webb observa las primeras galaxias en infrarrojo",
-      "summary_beats": [
-        "El telescopio espacial James Webb de la NASA es el observatorio más grande y complejo lanzado al espacio.",
-        "Opera en luz infrarroja desde una órbita cercana al punto de Lagrange L2, a un millón y medio de kilómetros de la Tierra.",
-        "A diferencia de la luz visible, el infrarrojo atraviesa nubes densas de polvo cósmico y capta luz estirada del universo temprano.",
-        "Gracias a ello analiza atmósferas de exoplanetas y revela galaxias formadas poco después del Big Bang."
-      ],
-      "takeaway": "Quédate con esto: cambiar de luz visible a infrarrojo permitió pasar de ver estrellas cercanas a observar el amanecer cósmico.",
-      "voice_script": "Cómo el telescopio James Webb observa las primeras galaxias en infrarrojo. Situado cerca del punto de Lagrange L2, capta luz infrarroja capaz de atravesar nubes de polvo cósmico y estudiar atmósferas de exoplanetas. Quédate con esto: observar en infrarrojo abrió una ventana directa hacia el origen de las primeras galaxias.",
-      "source_name": "NASA Science",
-      "source_url": "https://science.nasa.gov/mission/webb/",
-      "published_at": "2026-07-12",
-      "tags": [
-        "nasa",
-        "astronomia",
-        "james-webb",
-        "ciencia"
-      ],
-      "image_url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
-      "image_prompt": "Iconic golden hexagonal segmented space telescope mirror reflecting deep infrared nebula stars against velvet black deep space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and quantum blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Espejo hexagonal dorado de telescopio espacial reflejando nebulosas profundas",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Luz visible",
-        "after_label": "Infrarrojo Webb",
-        "before_note": "El polvo interestelar bloquea guarderías estelares y galaxias muy lejanas",
-        "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿En qué región orbital trabaja el telescopio espacial James Webb?",
-        "options": [
-          "Cerca del punto de Lagrange L2",
-          "En órbita baja terrestre junto a la EEI"
-        ],
-        "correct_index": 0,
-        "answer": "Webb orbita alrededor del punto L2 Sol-Tierra para mantenerse frío y protegido del brillo solar."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
-        "thumb_url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
-        "alt": "Espejo hexagonal dorado de telescopio espacial reflejando nebulosas profundas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Luz visible",
-          "after_label": "Infrarrojo Webb",
-          "before_note": "El polvo interestelar bloquea guarderías estelares y galaxias muy lejanas",
-          "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "guardian-multilinguismo-rejuvenece-cerebro",
-      "canonical_url": "https://www.theguardian.com/education/2026/jul/06/learning-another-language-appears-to-slow-brain-ageing-scientists-say",
-      "title_hash": "71bce2ae923b50259797d64817b4552c",
-      "kind": "evergreen",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "headline": "Hablar varios idiomas hace que tu cerebro parezca 13 años más joven",
-      "summary_beats": [
-        "Una investigación presentada en el Foro FENS de Neurociencia en 2026 midió la edad cerebral biológica de hablantes multilingües en el País Vasco mediante magnetoencefalografía e IA.",
-        "Los resultados mostraron un efecto escalonado notable: quienes hablaban dos idiomas presentaban cerebros unos 6 años más jóvenes que su edad cronológica.",
-        "En las personas que dominaban cuatro lenguas, la diferencia alcanzaba hasta 13 años menos de envejecimiento cerebral estimado.",
-        "Alternar vocabularios y frenar interferencias entre idiomas actúa como un gimnasio ejecutivo continuo que fortalece la reserva cognitiva."
-      ],
-      "takeaway": "Quédate con esto: estudiar y practicar otro idioma no solo abre puertas culturales; entrena a diario redes ejecutivas que protegen el cerebro con los años.",
-      "voice_script": "Aprender idiomas podría ser uno de los mejores escudos contra el envejecimiento cerebral. Un estudio presentado en el Foro Europeo de Neurociencia analizó a hablantes del País Vasco combinando magnetoencefalografía e inteligencia artificial. El gradiente fue llamativo: hablar dos idiomas se asoció con un cerebro unos seis años más joven, y dominar cuatro llegó hasta trece años de ventaja biológica. Cambiar de lengua obliga al cerebro a entrenarse sin pausa.",
-      "source_name": "The Guardian",
-      "source_url": "https://www.theguardian.com/education/2026/jul/06/learning-another-language-appears-to-slow-brain-ageing-scientists-say",
-      "published_at": "2026-07-06",
-      "tags": [
-        "idiomas",
-        "bilinguismo",
-        "cerebro",
-        "longevidad"
-      ],
-      "image_url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
-      "image_prompt": "An hourglass crafted from dark smoked glass and brushed titanium whose glowing cyan sand transforms upward into vibrant blooming neural filaments and interconnected rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise sky blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Reloj de arena de cristal oscuro cuya luz se transforma en filamentos neuronales brillantes",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "2 idiomas",
-        "after_label": "4 idiomas",
-        "before_note": "Edad cerebral biológica estimada alrededor de 6 años más joven que la edad real.",
-        "after_note": "Efecto acumulativo: cerebros estimados hasta 13 años más jóvenes en pruebas de MEG e IA."
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber por qué alternar idiomas ejercita el cerebro",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Al hablar una lengua, el cerebro bilingüe mantiene activas las demás y debe inhibirlas en milisegundos, fortaleciendo el control ejecutivo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
-        "thumb_url": "/api/image/guardian-multilinguismo-rejuvenece-cerebro",
-        "alt": "Reloj de arena de cristal oscuro cuya luz se transforma en filamentos neuronales brillantes",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "2 idiomas",
-          "after_label": "4 idiomas",
-          "before_note": "Edad cerebral biológica estimada alrededor de 6 años más joven que la edad real.",
-          "after_note": "Efecto acumulativo: cerebros estimados hasta 13 años más jóvenes en pruebas de MEG e IA."
-        }
       },
       "created_at": "2026-12-21T22:44:10Z"
     }

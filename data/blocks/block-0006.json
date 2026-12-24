@@ -3,6 +3,110 @@
   "count": 10,
   "items": [
     {
+      "id": "geografia-rio-amazonas-cuenca-planeta",
+      "canonical_url": "https://www.britannica.com/place/Amazon-River",
+      "title_hash": "c000e0264341824c032552a292111258",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "El río Amazonas descarga más agua que cualquier otro río del planeta",
+      "summary_beats": [
+        "El Amazonas nace en los Andes peruanos, atraviesa Sudamérica y desemboca en el océano Atlántico con un caudal incomparable.",
+        "Su cuenca hidrográfica abarca cerca de siete millones de kilómetros cuadrados, la mayor del mundo.",
+        "Sostiene la selva amazónica, un ecosistema esencial que recicla humedad atmosférica y alberga una biodiversidad única.",
+        "El río y el bosque forman un sistema inseparable: el agua alimenta la selva y la selva genera gran parte de su propia lluvia."
+      ],
+      "takeaway": "Quédate con esto: la cuenca del Amazonas funciona como un motor hídrico continental cuyo equilibrio depende de mantener vivo su bosque.",
+      "voice_script": "El río Amazonas descarga más agua que cualquier otro río del planeta. Nace en los Andes de Perú y su cuenca de siete millones de kilómetros cuadrados sostiene la mayor selva tropical de la Tierra, formando un ciclo vivo de agua y lluvia. Quédate con esto: el equilibrio hídrico de la región depende de preservar el bosque amazónico.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/place/Amazon-River",
+      "published_at": "2026-04-16",
+      "tags": [
+        "amazonas",
+        "rios",
+        "biodiversidad",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
+      "image_prompt": "Sweeping nocturnal aerial artwork of a luminous winding turquoise river meandering through deep emerald rainforest canopy under soft mist, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and deep jungle turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Vista aérea nocturna de un gran río serpenteante cruzando la selva amazónica",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer la superficie aproximada de su cuenca",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La cuenca hidrográfica del Amazonas supera los 7 millones de kilómetros cuadrados (unos 2,7 millones de millas cuadradas)."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
+        "thumb_url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
+        "alt": "Vista aérea nocturna de un gran río serpenteante cruzando la selva amazónica",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "psicologia-disonancia-cognitiva-conflicto-mental",
+      "canonical_url": "https://www.britannica.com/science/cognitive-dissonance",
+      "title_hash": "6000de908bd18d3ae035d0c8b7493a15",
+      "kind": "evergreen",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "Por qué inventas excusas cuando tus actos chocan con tus valores",
+      "summary_beats": [
+        "Leon Festinger formuló en los años 50 la teoría de la disonancia cognitiva para explicar el malestar de contradecirse.",
+        "Ocurre cuando sostienes dos ideas opuestas o actúas en contra de un valor que consideras importante.",
+        "Para aliviar esa tensión incómoda, la mente suele elegir el camino rápido: justificarse o minimizar el daño en vez de cambiar.",
+        "Detectar esa incomodidad a tiempo sirve como brújula honesta para corregir el rumbo antes de autoengañarte."
+      ],
+      "takeaway": "Quédate con esto: cuando te pilles justificando algo que no encaja contigo, úsalo como señal para ajustar tus actos, no tu relato.",
+      "voice_script": "Por qué inventas excusas cuando tus actos chocan con tus valores. La disonancia cognitiva, descrita por Leon Festinger, es la tensión mental que surge al contradecirte y que suele empujarte a racionalizar errores en lugar de corregirlos. Quédate con esto: cuando te sorprendas justificándote, ajusta tus actos en lugar de retorcer tu relato.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/cognitive-dissonance",
+      "published_at": "2026-04-09",
+      "tags": [
+        "disonancia-cognitiva",
+        "autoengano",
+        "conducta",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+      "image_prompt": "Two sleek hovering opposing magnetic glass hemispheres glowing with indigo and lavender tension arcs pulling apart in dark minimalist space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para recordar qué psicólogo formuló esta teoría",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El psicólogo social Leon Festinger formuló la teoría de la disonancia cognitiva en la década de 1950."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+        "thumb_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+        "alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "historia-biblioteca-alejandria-saber",
       "canonical_url": "https://www.britannica.com/topic/Library-of-Alexandria",
       "title_hash": "ca4118c6c80709c65d842ce36212cd45",
@@ -613,120 +717,6 @@
         "url": "/api/image/britannica-arte-foley-sonido-cine",
         "thumb_url": "/api/image/britannica-arte-foley-sonido-cine",
         "alt": "Micrófono de estudio suspendido sobre botas, grava y objetos cotidianos en una sala Foley",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-manuscrito-voynich-enigma-medieval",
-      "canonical_url": "https://www.britannica.com/topic/Voynich-manuscript",
-      "title_hash": "8e3467e4bd0cc14ca34fdf7e322b1687",
-      "kind": "evergreen",
-      "category": "curiosidades",
-      "category_label": "Curiosidades",
-      "headline": "El manuscrito Voynich: seis siglos de botánica que nadie lee",
-      "summary_beats": [
-        "Adquirido en 1912 por el librero Wilfrid Voynich, este códice de pergamino datado por radiocarbono entre 1404 y 1438 es el libro más enigmático del mundo.",
-        "Sus páginas están llenas de plantas que no existen en ningún herbario conocido, diagramas astronómicos extraños y figuras diminutas entre tubos verdes.",
-        "Todo el texto está escrito con trazo fluido en un alfabeto único —el «voynichés»— que cumple leyes estadísticas de las lenguas reales, pero nadie ha podido traducir.",
-        "Criptógrafos militares, lingüistas y modelos de IA han chocado contra él durante un siglo, debatiendo si es un idioma perdido, un cifrado o un elaborado engaño medieval."
-      ],
-      "takeaway": "Quédate con esto: incluso en plena era de la inteligencia artificial, un códice medieval de 240 páginas sigue recordándonos que no todos los misterios se rinden.",
-      "voice_script": "En 1912 un librero compró en Italia un códice medieval que aún hoy nadie logra leer. El manuscrito Voynich, datado a principios del siglo XV, mezcla plantas imposibles, cartas celestes y una escritura fluida en un alfabeto desconocido. Sus palabras siguen patrones estadísticos propios de una lengua real, pero ni criptógrafos ni modelos modernos han roto su código. El enigma sigue intacto: ¿idioma perdido, cifrado o engaño medieval?",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Voynich-manuscript",
-      "published_at": "2024-02-20",
-      "tags": [
-        "curiosidades",
-        "voynich",
-        "criptografia",
-        "historia"
-      ],
-      "image_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-      "image_prompt": "An open antique illuminated medieval vellum codex hovering in dark archive shadow, featuring surreal glowing botanical illustrations of impossible luminous translucent flora and concentric celestial astrolabe rings without any written letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Hipótesis de idioma/cifrado",
-        "after_label": "Hipótesis de engaño",
-        "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
-        "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber dónde se guarda hoy el manuscrito Voynich",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Se conserva en la Biblioteca Beinecke de Libros Raros y Manuscritos de la Universidad de Yale, completamente digitalizado para cualquiera que intente descifrarlo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-        "thumb_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-        "alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Hipótesis de idioma/cifrado",
-          "after_label": "Hipótesis de engaño",
-          "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
-          "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-piedra-rosetta-decreto-egipcio",
-      "canonical_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
-      "title_hash": "f8bdfa9852c0804280868a271aa3bb8f",
-      "kind": "evergreen",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "headline": "La Piedra Rosetta era un decreto fiscal que resucitó Egipto",
-      "summary_beats": [
-        "Hallada en 1799 durante la expedición de Napoleón en Egipto, la Piedra Rosetta suele imaginarse como un poema sagrado, pero en realidad contiene un decreto burocrático.",
-        "Tallada en 196 a. C. en honor del joven faraón Ptolomeo V, detalla exenciones de impuestos, privilegios sacerdotales y órdenes para erigir estatuas reales.",
-        "Su valor colosal radica en repetir ese mismo texto en tres escrituras: jeroglífico ceremonial, demótico cotidiano y griego antiguo administrativo.",
-        "Como el griego sí se leía, permitió a Thomas Young y Jean-François Champollion descifrar los jeroglíficos en los años 1820 y devolver la voz a 3.000 años de historia."
-      ],
-      "takeaway": "Quédate con esto: a veces la pieza que desbloquea toda una civilización olvidada no es una profecía, sino un trámite administrativo repetido en tres idiomas.",
-      "voice_script": "Imaginamos la Piedra Rosetta como un secreto místico, pero en realidad es un decreto fiscal del año 196 antes de Cristo. En ella, un consejo de sacerdotes elogiaba al joven rey Ptolomeo V a cambio de rebajas de impuestos y privilegios para los templos. Lo prodigioso es que el mismo texto se talló en jeroglíficos, escritura demótica y griego antiguo. Gracias al griego, Champollion descifró los jeroglíficos en el siglo XIX y resucitó tres mil años de historia egipcia.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
-      "published_at": "2023-09-14",
-      "tags": [
-        "idiomas",
-        "historia",
-        "jeroglificos",
-        "egipto"
-      ],
-      "image_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-      "image_prompt": "A dramatic carved black granodiorite stone slab fragment suspended in dark museum spotlight, divided horizontally into three subtly glowing translucent strata of abstract geometric carvings without readable letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber por qué la piedra está rota por arriba",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La losa original era una estela mucho más alta: de sus tres bandas, la superior en jeroglíficos es la más fragmentada y conserva solo 14 líneas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-        "thumb_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-        "alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "parallax",
