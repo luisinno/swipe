@@ -1743,10 +1743,15 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     });
 
     if (scene.callout && !compact) {
-      const cyCall = baseY + coinRy + 52;
+      const cyCall = baseY + coinRy + 48;
       const cg = svgEl('g', { class: voiceSynced ? '' : 'diag-fade-in', style: '--d: 420ms' });
-      cg.appendChild(svgEl('rect', { x: 24, y: cyCall, width: 312, height: 34, rx: 12, class: 'diag-callout-box' }));
-      cg.appendChild(svgEl('text', { x: 180, y: cyCall + 21, 'text-anchor': 'middle', class: 'diag-callout-text' }, String(scene.callout).slice(0, 42)));
+      cg.appendChild(svgEl('rect', { x: 20, y: cyCall, width: 320, height: 38, rx: 12, class: 'diag-callout-box' }));
+      appendMultilineText(cg, 180, cyCall + 20, String(scene.callout), {
+        maxChars: 34,
+        maxLines: 2,
+        lineHeight: 13,
+        cls: 'diag-callout-text'
+      });
       contentLayer.appendChild(cg);
       registerStep(cg, null, { fallbackAt: 0.66, kind: 'callout' });
     }
@@ -1802,10 +1807,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       svgEl('text', { x: 180, y: labelTop, 'text-anchor': 'middle', class: 'diag-val-accent' }, mainEl.value || 'QUÉDATE CON ESTO')
     );
 
-    appendMultilineText(g, 180, labelTop + (compact ? 38 : 58), mainEl.label || scene.callout || scene.subtitle, {
-      maxChars: 22,
+    appendMultilineText(g, 180, labelTop + (compact ? 38 : 62), mainEl.label || scene.callout || scene.subtitle, {
+      maxChars: 24,
       maxLines: 4,
-      lineHeight: 22,
+      lineHeight: 21,
       cls: 'diag-closing-headline'
     });
 

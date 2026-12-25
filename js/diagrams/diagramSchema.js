@@ -67,10 +67,11 @@ function validateElements(rawElements, diagramType) {
   const out = [];
   const seen = new Set();
 
+  const maxLabelLen = diagramType === 'cierre' ? 120 : 48;
   for (let i = 0; i < rawElements.length && out.length < 4; i += 1) {
     const el = rawElements[i];
     if (!el || typeof el !== 'object') continue;
-    const label = cleanStr(el.label || el.title || el.name, 48);
+    const label = cleanStr(el.label || el.title || el.name, maxLabelLen);
     if (!label) continue;
 
     const id = cleanStr(el.id, 24) || `e${out.length + 1}`;

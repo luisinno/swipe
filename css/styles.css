@@ -5969,8 +5969,16 @@ input[type="search"]::-webkit-search-decoration {
 .acted-sound-pill {
   top: auto !important;
   bottom: 248px !important;
+  left: 12px !important;
+  right: 74px !important;
+  transform: none !important;
+  max-width: none !important;
+  width: auto !important;
+  white-space: normal !important;
+  text-align: left !important;
+  line-height: 1.28 !important;
+  padding: 7px 12px !important;
   font-size: 12px !important;
-  max-width: calc(100% - 88px) !important;
 }
 
 /* ==========================================================================
@@ -5978,8 +5986,13 @@ input[type="search"]::-webkit-search-decoration {
    Strictly scoped to `.swipe-card.is-tekia-short` (soft black + coral/orange,
    ZERO blues/neons, Text Mode & other pieces untouched).
    ========================================================================== */
-.swipe-card.is-tekia-short,
-.swipe-card.is-tekia-short.is-diagram-2d-active {
+body.is-tekia-stage-active .feed-top-bar__name {
+  color: #faf7f4 !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.swipe-card.is-tekia-short:not(.is-text-mode),
+.swipe-card.is-tekia-short.is-diagram-2d-active:not(.is-text-mode) {
   background: #111011;
   --diag-bg: #111011;
   --diag-ink: #faf7f4;
@@ -6037,13 +6050,13 @@ input[type="search"]::-webkit-search-decoration {
   text-shadow: 0 0 12px rgba(239, 90, 111, 0.45) !important;
 }
 
-.swipe-card.is-tekia-short .card-action-rail .rail-btn {
+.swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn {
   background: rgba(26, 22, 23, 0.78) !important;
   border-color: rgba(250, 247, 244, 0.16) !important;
   color: #faf7f4 !important;
 }
 
-.swipe-card.is-tekia-short .card-action-rail .rail-label {
+.swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-label {
   color: rgba(250, 247, 244, 0.76) !important;
 }
 
