@@ -152,6 +152,54 @@ function createDefs(uid) {
   );
   defs.appendChild(grad);
 
+  // Warm ambient glow orbs (Tekia soft-black cinema backdrop, zero blues!)
+  const orbA = svgEl('radialGradient', { id: `tekiaOrbA-${uid}`, cx: '50%', cy: '50%', r: '50%' });
+  orbA.append(
+    svgEl('stop', { offset: '0%', 'stop-color': '#EF5A6F', 'stop-opacity': '0.26' }),
+    svgEl('stop', { offset: '65%', 'stop-color': '#EF5A6F', 'stop-opacity': '0.06' }),
+    svgEl('stop', { offset: '100%', 'stop-color': '#EF5A6F', 'stop-opacity': '0' })
+  );
+  defs.appendChild(orbA);
+
+  const orbB = svgEl('radialGradient', { id: `tekiaOrbB-${uid}`, cx: '50%', cy: '50%', r: '50%' });
+  orbB.append(
+    svgEl('stop', { offset: '0%', 'stop-color': '#F58529', 'stop-opacity': '0.22' }),
+    svgEl('stop', { offset: '65%', 'stop-color': '#F58529', 'stop-opacity': '0.05' }),
+    svgEl('stop', { offset: '100%', 'stop-color': '#F58529', 'stop-opacity': '0' })
+  );
+  defs.appendChild(orbB);
+
+  // Coin face gradient (warm coral-gold top / bronze side)
+  const coinTop = svgEl('linearGradient', { id: `coinTop-${uid}`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+  coinTop.append(
+    svgEl('stop', { offset: '0%', 'stop-color': '#FF7E67' }),
+    svgEl('stop', { offset: '100%', 'stop-color': '#F59E0B' })
+  );
+  defs.appendChild(coinTop);
+
+  const coinSide = svgEl('linearGradient', { id: `coinSide-${uid}`, x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+  coinSide.append(
+    svgEl('stop', { offset: '0%', 'stop-color': '#B83A4E' }),
+    svgEl('stop', { offset: '50%', 'stop-color': '#EF5A6F' }),
+    svgEl('stop', { offset: '100%', 'stop-color': '#C2621A' })
+  );
+  defs.appendChild(coinSide);
+
+  const coinMutedTop = svgEl('linearGradient', { id: `coinMutedTop-${uid}`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' });
+  coinMutedTop.append(
+    svgEl('stop', { offset: '0%', 'stop-color': '#6F6863' }),
+    svgEl('stop', { offset: '100%', 'stop-color': '#4B4642' })
+  );
+  defs.appendChild(coinMutedTop);
+
+  const coinMutedSide = svgEl('linearGradient', { id: `coinMutedSide-${uid}`, x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+  coinMutedSide.append(
+    svgEl('stop', { offset: '0%', 'stop-color': '#2E2B29' }),
+    svgEl('stop', { offset: '50%', 'stop-color': '#48433F' }),
+    svgEl('stop', { offset: '100%', 'stop-color': '#2A2725' })
+  );
+  defs.appendChild(coinMutedSide);
+
   // Soft vertical area fill for line charts
   const areaGrad = svgEl('linearGradient', { id: `swipeArea-${uid}`, x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
   areaGrad.append(
@@ -194,14 +242,16 @@ function createDefs(uid) {
   return defs;
 }
 
-function animateNumberText(textEl, targetStr, durationMs = 760) {
+function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride = null) {
   if (!textEl || typeof requestAnimationFrame !== 'function') return;
   const raw = String(targetStr || '').trim();
   const match = raw.match(/^([^\d\-+]*)([\-+]?\d+(?:[.,]\d+)?)(.*)$/);
   if (!match) return;
   const [, prefix, numPart, suffix] = match;
   const targetNum = parseFloat(numPart.replace(',', '.'));
-  if (!Number.isFinite(targetNum) || targetNum === 0) return;
+  if (!Number.isFinite(targetNum)) return;
+  const startNum = startNumOverride !== null && Number.isFinite(Number(startNumOverride)) ? Number(startNumOverride) : 0;
+  if (targetNum === startNum) return;
   const hasDecimals = /[.,]\d+/.test(numPart);
   const useComma = numPart.includes(',');
 
@@ -210,7 +260,7 @@ function animateNumberText(textEl, targetStr, durationMs = 760) {
     if (!textEl.isConnected) return;
     const t = Math.min(1, (now - start) / durationMs);
     const eased = 1 - Math.pow(1 - t, 3);
-    const cur = targetNum * eased;
+    const cur = startNum + (targetNum - startNum) * eased;
     let formatted = hasDecimals ? cur.toFixed(1) : String(Math.round(cur));
     if (useComma) formatted = formatted.replace('.', ',');
     textEl.textContent = `${prefix}${formatted}${suffix}`;
@@ -220,7 +270,54 @@ function animateNumberText(textEl, targetStr, durationMs = 760) {
   requestAnimationFrame(tick);
 }
 
-function drawSceneContent(root, scene, uid, { interactive = true, onSelect = null, compact = false, voiceSynced = false, voiceSteps = null, timelineMeta = null } = {}) {
+function drawTekiaAmbientBackdrop(svg, uid) {
+  const bg = svgEl('g', { class: 'tekia-backdrop' });
+  bg.appendChild(svgEl('rect', { x: 0, y: 0, width: 360, height: 410, fill: '#111011' }));
+  bg.appendChild(svgEl('circle', { cx: 84, cy: 112, r: 165, fill: `url(#tekiaOrbA-${uid})`, class: 'tekia-orb-a' }));
+  bg.appendChild(svgEl('circle', { cx: 292, cy: 290, r: 175, fill: `url(#tekiaOrbB-${uid})`, class: 'tekia-orb-b' }));
+  bg.appendChild(svgEl('rect', { x: -20, y: -20, width: 400, height: 450, fill: `url(#dotGrid-${uid})`, class: 'tekia-grid-drift' }));
+  svg.appendChild(bg);
+}
+
+function drawTekiaHookBanner(parent, hookText, uid) {
+  const clean = String(hookText || '').trim();
+  if (!clean) return null;
+  const g = svgEl('g', { class: 'tekia-hook-banner' });
+  g.appendChild(
+    svgEl('rect', {
+      x: 16,
+      y: 8,
+      width: 328,
+      height: 52,
+      rx: 14,
+      fill: 'rgba(26, 22, 23, 0.92)',
+      stroke: `url(#swipeGrad-${uid})`,
+      'stroke-width': 1.8,
+      class: 'tekia-hook-pill'
+    })
+  );
+  g.appendChild(
+    svgEl('rect', {
+      x: 16,
+      y: 56,
+      width: 328,
+      height: 4,
+      rx: 2,
+      fill: `url(#swipeGrad-${uid})`,
+      class: 'tekia-hook-accent'
+    })
+  );
+  appendMultilineText(g, 180, 34, clean.toUpperCase(), {
+    maxChars: 28,
+    maxLines: 2,
+    lineHeight: 16,
+    cls: 'tekia-hook-text'
+  });
+  parent.appendChild(g);
+  return g;
+}
+
+function drawSceneContent(root, scene, uid, { interactive = true, onSelect = null, compact = false, voiceSynced = false, voiceSteps = null, timelineMeta = null, tekia = false, hasHookBanner = false } = {}) {
   const type = scene.diagram_type || 'flujo';
   const elements = Array.isArray(scene.elements) ? scene.elements : [];
   const links = Array.isArray(scene.links) ? scene.links : [];
@@ -267,8 +364,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   };
 
   // Subtle top editorial title & qualitative/data badge inside SVG stage (fixed spacing: ZERO overlap!)
+  const headerShiftY = tekia && hasHookBanner ? 62 : 0;
   if (!compact) {
-    if (scene.badge) {
+    if (scene.badge && !(tekia && hasHookBanner)) {
       const badgeW = Math.max(82, scene.badge.length * 7.2 + 22);
       const badgeG = svgEl('g', { class: 'diag-fade-in', style: '--d: 0ms' });
       badgeG.append(
@@ -285,12 +383,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       root.appendChild(badgeG);
     }
 
-    if (sceneLogo || sceneLogoDomain) {
+    if ((sceneLogo || sceneLogoDomain) && !(tekia && hasHookBanner)) {
       const sLogo = appendBrandLogo(root, 326, 20, 30, sceneLogo, sceneLogoDomain, uid, { highlight: true, cls: 'diag-fade-in' });
       if (sLogo) sLogo.setAttribute('style', '--d: 60ms');
     }
 
-    if (scene.title) {
+    if (scene.title && !(tekia && hasHookBanner)) {
       const titleG = svgEl('g', { class: 'diag-fade-in', style: '--d: 50ms' });
       appendMultilineText(titleG, 180, 62, scene.title, {
         maxChars: 30,
@@ -299,13 +397,22 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         cls: 'diag-scene-title'
       });
       root.appendChild(titleG);
+    } else if (scene.title && tekia && hasHookBanner) {
+      const titleG = svgEl('g', { class: 'diag-fade-in', style: '--d: 90ms' });
+      appendMultilineText(titleG, 180, 86, scene.title, {
+        maxChars: 32,
+        maxLines: 1,
+        lineHeight: 17,
+        cls: 'diag-scene-title diag-scene-title--compact'
+      });
+      root.appendChild(titleG);
     }
   }
 
   const contentLayer = svgEl('g', { class: 'diag-content-layer' });
   root.appendChild(contentLayer);
 
-  const topOffset = compact ? 18 : 102;
+  const topOffset = compact ? 18 : tekia ? (hasHookBanner ? 102 : 96) : 102;
 
   // ------------------------------------------------------------------------
   // 1) FLUJO: Step-by-step connected boxes with animated curved arrows
@@ -1273,21 +1380,32 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   else if (type === 'antes-despues-visual') {
     const beforeEl = elements[0] || { id: 'b1', label: 'Antes', value: 'ANTES', detail: '' };
     const afterEl = elements[1] || { id: 'a1', label: 'Ahora', value: 'AHORA', detail: '' };
-    const topY = topOffset + (compact ? 6 : 16);
-    const boxH = compact ? 64 : 96;
+    const topY = topOffset + (compact ? 6 : 12);
+    const boxH = compact ? 64 : tekia ? 100 : 96;
 
-    // BEFORE state card with calm muted schematic blocks
+    // BEFORE state card with calm muted schematic blocks (+ animated strikethrough in Tekia!)
     const bG = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 40ms' });
-    bG.appendChild(svgEl('rect', { x: 22, y: topY, width: 316, height: boxH, rx: 18, class: 'diag-card-box' }));
+    bG.appendChild(svgEl('rect', { x: 20, y: topY, width: 320, height: boxH, rx: 18, class: 'diag-card-box' }));
     const hasBLogo = Boolean(resolveBrandLogoUrl(beforeEl.logo, beforeEl.logo_domain));
     if (hasBLogo) {
-      appendBrandLogo(bG, 52, topY + boxH / 2, compact ? 28 : 36, beforeEl.logo, beforeEl.logo_domain, uid, { highlight: false });
+      appendBrandLogo(bG, 52, topY + boxH / 2, compact ? 28 : 38, beforeEl.logo, beforeEl.logo_domain, uid, { highlight: false });
     }
-    const bxText = hasBLogo ? 78 : 40;
+    const bxText = hasBLogo ? 80 : 36;
     bG.appendChild(svgEl('text', { x: bxText, y: topY + 24, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 20)));
-    appendMultilineText(bG, bxText, topY + (compact ? 45 : 60), beforeEl.label, { maxChars: hasBLogo ? 20 : 24, maxLines: 2, lineHeight: 16, cls: 'diag-node-label', anchor: 'start' });
-    // Mini visual glyph: rigid single block
-    bG.appendChild(svgEl('rect', { x: 264, y: topY + (compact ? 18 : 28), width: 54, height: compact ? 28 : 40, rx: 8, fill: 'var(--diag-bar-muted)' }));
+    const bLabel = appendMultilineText(bG, bxText, topY + (compact ? 45 : 60), beforeEl.label, { maxChars: hasBLogo ? 19 : 22, maxLines: 2, lineHeight: 16, cls: 'diag-node-label', anchor: 'start' });
+    if (tekia && !compact) {
+      const strikeX1 = bxText - 2;
+      const strikeX2 = hasBLogo ? 242 : 238;
+      const strikeY = topY + 58;
+      bG.appendChild(svgEl('line', { x1: strikeX1, y1: strikeY, x2: strikeX2, y2: strikeY, stroke: '#EF5A6F', 'stroke-width': 2.6, 'stroke-linecap': 'round', class: 'tekia-strike-line' }));
+      if (beforeEl.num !== null) {
+        bG.appendChild(svgEl('text', { x: 318, y: topY + boxH / 2 + 12, 'text-anchor': 'end', class: 'tekia-before-num' }, String(beforeEl.num)));
+      } else {
+        bG.appendChild(svgEl('rect', { x: 262, y: topY + 28, width: 54, height: 40, rx: 8, fill: 'var(--diag-bar-muted)' }));
+      }
+    } else {
+      bG.appendChild(svgEl('rect', { x: 264, y: topY + (compact ? 18 : 28), width: 54, height: compact ? 28 : 40, rx: 8, fill: 'var(--diag-bar-muted)' }));
+    }
     attachInteractive(bG, beforeEl);
     contentLayer.appendChild(bG);
     registerStep(bG, beforeEl, { fallbackAt: 0.04 });
@@ -1303,74 +1421,388 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     contentLayer.appendChild(arrowPath);
     registerStep(arrowPath, afterEl, { fallbackAt: 0.36, kind: 'connector' });
 
-    // AFTER state card with stepped coral bars visual glyph + logo
+    // AFTER state card with stepped coral bars / countdown stat + logo
     const botY = arrowY2 + 6;
+    const afterH = boxH + (compact ? 4 : tekia ? 18 : 12);
     const aG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 260ms' });
-    aG.appendChild(svgEl('rect', { x: 22, y: botY, width: 316, height: boxH + (compact ? 4 : 12), rx: 20, class: 'diag-card-focus' }));
+    aG.appendChild(svgEl('rect', { x: 20, y: botY, width: 320, height: afterH, rx: 20, class: 'diag-card-focus' }));
     const hasALogo = Boolean(resolveBrandLogoUrl(afterEl.logo || sceneLogo, afterEl.logo_domain || sceneLogoDomain));
     if (hasALogo) {
-      appendBrandLogo(aG, 52, botY + (boxH + (compact ? 4 : 12)) / 2, compact ? 30 : 38, afterEl.logo || sceneLogo, afterEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
+      appendBrandLogo(aG, 52, botY + afterH / 2, compact ? 30 : 40, afterEl.logo || sceneLogo, afterEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
     }
-    const axText = hasALogo ? 80 : 40;
-    aG.appendChild(svgEl('text', { x: axText, y: botY + 24, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 20)));
-    appendMultilineText(aG, axText, botY + (compact ? 48 : 66), afterEl.label, { maxChars: hasALogo ? 19 : 23, maxLines: 2, lineHeight: 17, cls: 'diag-node-label', anchor: 'start' });
-    // Mini visual glyph: 4 stepped coral bars showing flexibility / transformation
-    [12, 22, 32, 42].forEach((bh, i) => {
-      aG.appendChild(
-        svgEl('rect', {
-          x: 260 + i * 15,
-          y: botY + (compact ? 54 : 78) - bh * (compact ? 0.7 : 1),
-          width: 10,
-          height: bh * (compact ? 0.7 : 1),
-          rx: 4,
-          fill: i === 3 ? `url(#swipeGrad-${uid})` : 'rgba(239, 90, 111, 0.52)',
-          class: 'diag-bar-grow',
-          style: `transform-origin: ${265 + i * 15}px ${botY + (compact ? 54 : 78)}px; --d: ${300 + i * 90}ms`
-        })
-      );
-    });
+    const axText = hasALogo ? 82 : 36;
+    aG.appendChild(svgEl('text', { x: axText, y: botY + 26, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 20)));
+    appendMultilineText(aG, axText, botY + (compact ? 48 : 68), afterEl.label, { maxChars: hasALogo ? 18 : 21, maxLines: 2, lineHeight: 17, cls: 'diag-node-label', anchor: 'start' });
+
+    let afterNumEl = null;
+    if (tekia && !compact && afterEl.num !== null && afterEl.from_num !== null) {
+      afterNumEl = svgEl('text', { x: 318, y: botY + afterH / 2 + 16, 'text-anchor': 'end', class: 'tekia-after-num' }, String(afterEl.num));
+      aG.appendChild(afterNumEl);
+      if (!voiceSynced) animateNumberText(afterNumEl, String(afterEl.num), 720, afterEl.from_num);
+    } else {
+      [12, 22, 32, 42].forEach((bh, i) => {
+        aG.appendChild(
+          svgEl('rect', {
+            x: 260 + i * 15,
+            y: botY + (compact ? 54 : 84) - bh * (compact ? 0.7 : 1),
+            width: 10,
+            height: bh * (compact ? 0.7 : 1),
+            rx: 4,
+            fill: i === 3 ? `url(#swipeGrad-${uid})` : 'rgba(239, 90, 111, 0.52)',
+            class: 'diag-bar-grow',
+            style: `transform-origin: ${265 + i * 15}px ${botY + (compact ? 54 : 84)}px; --d: ${300 + i * 90}ms`
+          })
+        );
+      });
+    }
     attachInteractive(aG, afterEl);
     contentLayer.appendChild(aG);
-    registerStep(aG, afterEl, { fallbackAt: 0.44 });
+    registerStep(aG, afterEl, {
+      fallbackAt: 0.44,
+      numEl: afterNumEl,
+      numTarget: afterEl.num !== null ? String(afterEl.num) : '',
+      startNum: afterEl.from_num !== null ? afterEl.from_num : 0
+    });
   }
 
   // ------------------------------------------------------------------------
-  // 9) CIERRE: Big key takeaway visual card
+  // 8h) MEDIDOR: Animated semicircular gauge (speed, security, risk, quota)
+  // ------------------------------------------------------------------------
+  else if (type === 'medidor') {
+    const mainEl = elements[0] || { id: 'm1', label: scene.title || '', value: '2×', num: 80, max_num: 100, detail: scene.voice_text };
+    const subEl = elements[1] || null;
+    const maxVal = Math.max(0.1, Number(mainEl.max_num) || 100);
+    const ratio = Math.max(0.08, Math.min(1, Math.abs(Number(mainEl.num) || 0) / maxVal));
+    const cx = 180;
+    const cy = topOffset + (compact ? 112 : 148);
+    const r = compact ? 70 : 104;
+    const arcLen = Math.PI * r;
+    const arcEnd = arcLen * (1 - ratio);
+    const targetDeg = -90 + ratio * 180;
+
+    const gaugeG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 40ms' });
+
+    // Background arc track
+    const arcD = `M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`;
+    gaugeG.appendChild(
+      svgEl('path', {
+        d: arcD,
+        fill: 'none',
+        stroke: tekia ? 'rgba(255,255,255,0.12)' : 'var(--diag-border)',
+        'stroke-width': compact ? 14 : 20,
+        'stroke-linecap': 'round'
+      })
+    );
+
+    // Subtle radial tick marks around arc
+    if (!compact) {
+      for (let t = 0; t <= 10; t += 1) {
+        const ang = Math.PI + (t / 10) * Math.PI;
+        const rIn = r - 20;
+        const rOut = r - 12;
+        gaugeG.appendChild(
+          svgEl('line', {
+            x1: (cx + Math.cos(ang) * rIn).toFixed(1),
+            y1: (cy + Math.sin(ang) * rIn).toFixed(1),
+            x2: (cx + Math.cos(ang) * rOut).toFixed(1),
+            y2: (cy + Math.sin(ang) * rOut).toFixed(1),
+            stroke: t >= 7 ? '#EF5A6F' : 'rgba(250,247,244,0.22)',
+            'stroke-width': t % 5 === 0 ? 2.5 : 1.4,
+            'stroke-linecap': 'round'
+          })
+        );
+      }
+    }
+
+    // Active sweeping coral-orange arc
+    gaugeG.appendChild(
+      svgEl('path', {
+        d: arcD,
+        fill: 'none',
+        stroke: `url(#swipeGrad-${uid})`,
+        'stroke-width': compact ? 14 : 20,
+        'stroke-linecap': 'round',
+        'stroke-dasharray': arcLen.toFixed(2),
+        'stroke-dashoffset': arcEnd.toFixed(2),
+        class: 'tekia-gauge-arc',
+        style: `--gauge-len: ${arcLen.toFixed(2)}px; --gauge-end: ${arcEnd.toFixed(2)}px`
+      })
+    );
+
+    // Rotating needle centered at (cx, cy)
+    const needleG = svgEl('g', {
+      class: 'tekia-gauge-needle',
+      style: `transform-origin: ${cx}px ${cy}px; --needle-deg: ${targetDeg.toFixed(1)}deg`
+    });
+    needleG.appendChild(
+      svgEl('line', {
+        x1: cx,
+        y1: cy,
+        x2: cx,
+        y2: cy - r + (compact ? 18 : 26),
+        stroke: tekia ? '#FAF7F4' : '#262321',
+        'stroke-width': 3.5,
+        'stroke-linecap': 'round'
+      })
+    );
+    needleG.appendChild(svgEl('circle', { cx, cy, r: 8, fill: '#EF5A6F', stroke: tekia ? '#111011' : '#FFFFFF', 'stroke-width': 2.5 }));
+    gaugeG.appendChild(needleG);
+
+    // Live-ticking hero readout below needle hub
+    const heroVal = String(mainEl.value || `${Math.round(ratio * 100)} %`).slice(0, 12);
+    const valEl = svgEl('text', { x: cx, y: cy + (compact ? 30 : 44), 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' }, heroVal);
+    gaugeG.appendChild(valEl);
+    if (!compact && !voiceSynced) animateNumberText(valEl, heroVal, 860, mainEl.from_num);
+
+    appendMultilineText(gaugeG, cx, cy + (compact ? 50 : 72), mainEl.label, {
+      maxChars: 28,
+      maxLines: 2,
+      lineHeight: 16,
+      cls: 'diag-node-label'
+    });
+
+    // Side logo medallions popping cleanly around gauge
+    const leftLogo = mainEl.logo || sceneLogo;
+    const leftDomain = mainEl.logo_domain || sceneLogoDomain;
+    if (!compact && resolveBrandLogoUrl(leftLogo, leftDomain)) {
+      appendBrandLogo(gaugeG, cx - r - 2, cy - 58, 34, leftLogo, leftDomain, uid, { highlight: true });
+    }
+    if (!compact && subEl && resolveBrandLogoUrl(subEl.logo, subEl.logo_domain)) {
+      appendBrandLogo(gaugeG, cx + r + 2, cy - 58, 34, subEl.logo, subEl.logo_domain, uid, { highlight: true });
+    }
+
+    attachInteractive(gaugeG, mainEl);
+    contentLayer.appendChild(gaugeG);
+    registerStep(gaugeG, mainEl, { fallbackAt: 0.04, numEl: valEl, numTarget: heroVal, startNum: mainEl.from_num });
+
+    if (subEl && !compact) {
+      const sy = cy + 98;
+      const sg = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 360ms' });
+      sg.appendChild(svgEl('rect', { x: 24, y: sy, width: 312, height: 42, rx: 14, class: 'diag-callout-box' }));
+      sg.appendChild(svgEl('text', { x: 40, y: sy + 26, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 26)));
+      if (subEl.value) {
+        sg.appendChild(svgEl('text', { x: 320, y: sy + 26, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 14)));
+      }
+      attachInteractive(sg, subEl);
+      contentLayer.appendChild(sg);
+      registerStep(sg, subEl, { fallbackAt: 0.52, kind: 'callout' });
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 8i) REJILLA-PUNTOS: 10×10 animated dot grid for percentages
+  // ------------------------------------------------------------------------
+  else if (type === 'rejilla-puntos') {
+    const mainEl = elements[0] || { id: 'g1', label: scene.title || '', value: '50 %', num: 50, detail: scene.voice_text };
+    const subEl = elements[1] || null;
+    const pct = Math.max(0, Math.min(100, Math.round(Math.abs(Number(mainEl.num) || 50))));
+
+    const gridG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'} is-focus`, style: '--d: 40ms' });
+    const cols = 10;
+    const cell = compact ? 14 : 20;
+    const dotR = compact ? 4.4 : 6.4;
+    const gridW = (cols - 1) * cell;
+    const gx0 = compact ? 114 : 180 - gridW / 2;
+    const gy0 = topOffset + (compact ? 18 : 22);
+
+    // Big live-ticking percentage + logo header above grid on full stage
+    const heroVal = String(mainEl.value || `${pct} %`).slice(0, 10);
+    const valEl = svgEl(
+      'text',
+      { x: compact ? 286 : 180, y: compact ? gy0 + 48 : gy0 + 10 * cell + 30, 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' },
+      heroVal
+    );
+
+    for (let i = 0; i < 100; i += 1) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const isLit = i < pct;
+      const dot = svgEl('circle', {
+        cx: gx0 + col * cell,
+        cy: gy0 + row * cell,
+        r: dotR,
+        class: isLit ? 'tekia-dot tekia-dot--lit' : 'tekia-dot',
+        style: isLit ? `--dot-d: ${Math.round(i * 11)}ms` : ''
+      });
+      gridG.appendChild(dot);
+    }
+
+    if (!compact && resolveBrandLogoUrl(mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain)) {
+      appendBrandLogo(gridG, 44, gy0 + 88, 38, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
+    }
+
+    gridG.appendChild(valEl);
+    if (!compact && !voiceSynced) animateNumberText(valEl, heroVal, 920, 0);
+
+    if (!compact) {
+      appendMultilineText(gridG, 180, gy0 + 10 * cell + 56, mainEl.label, {
+        maxChars: 30,
+        maxLines: 2,
+        lineHeight: 16,
+        cls: 'diag-node-label'
+      });
+    }
+
+    attachInteractive(gridG, mainEl);
+    contentLayer.appendChild(gridG);
+    registerStep(gridG, mainEl, { fallbackAt: 0.04, numEl: valEl, numTarget: heroVal, startNum: 0 });
+
+    if (subEl && !compact) {
+      const sy = gy0 + 10 * cell + 76;
+      const sg = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 360ms' });
+      sg.appendChild(svgEl('rect', { x: 24, y: sy, width: 312, height: 38, rx: 14, class: 'diag-callout-box' }));
+      sg.appendChild(svgEl('text', { x: 40, y: sy + 24, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 25)));
+      if (subEl.value) {
+        sg.appendChild(svgEl('text', { x: 320, y: sy + 24, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 12)));
+      }
+      attachInteractive(sg, subEl);
+      contentLayer.appendChild(sg);
+      registerStep(sg, subEl, { fallbackAt: 0.48, kind: 'callout' });
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 8j) PILAS-MONEDAS: Animated 3D coin stacks for prices, budgets & money
+  // ------------------------------------------------------------------------
+  else if (type === 'pilas-monedas') {
+    const items = elements.slice(0, 3);
+    const maxNum = Math.max(...items.map((e) => Math.max(0.1, Number(e.num) || 1)), 1);
+    const baseY = compact ? 168 : topOffset + 220;
+    const coinRx = items.length === 1 ? 48 : items.length === 2 ? 42 : 34;
+    const coinRy = items.length === 1 ? 13 : 11;
+    const coinStep = compact ? 9 : 13;
+    const maxCoins = compact ? 7 : 12;
+
+    // Subtle ground baseline
+    contentLayer.appendChild(
+      svgEl('line', { x1: 28, y1: baseY + coinRy + 4, x2: 332, y2: baseY + coinRy + 4, class: 'diag-axis-line' })
+    );
+
+    items.forEach((el, idx) => {
+      const isFocus = el.id === focusId || el.highlight || items.length === 1;
+      const count = items.length === 1
+        ? (compact ? 6 : 10)
+        : Math.max(2, Math.round(((Number(el.num) || 0) / maxNum) * maxCoins));
+      const cx = items.length === 1 ? 180 : items.length === 2 ? (idx === 0 ? 112 : 248) : 76 + idx * 104;
+
+      const stackG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'}${isFocus ? ' is-focus' : ''}` });
+      for (let c = 0; c < count; c += 1) {
+        const cy = baseY - c * coinStep;
+        const coinG = svgEl('g', { class: 'tekia-coin', style: `--coin-i: ${c}` });
+        coinG.appendChild(
+          svgEl('path', {
+            d: `M ${cx - coinRx} ${cy} L ${cx - coinRx} ${cy + coinStep - 2} A ${coinRx} ${coinRy} 0 0 0 ${cx + coinRx} ${cy + coinStep - 2} L ${cx + coinRx} ${cy} Z`,
+            fill: isFocus ? `url(#coinSide-${uid})` : `url(#coinMutedSide-${uid})`
+          })
+        );
+        coinG.appendChild(
+          svgEl('ellipse', {
+            cx,
+            cy,
+            rx: coinRx,
+            ry: coinRy,
+            fill: isFocus ? `url(#coinTop-${uid})` : `url(#coinMutedTop-${uid})`,
+            stroke: isFocus ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.16)',
+            'stroke-width': 1
+          })
+        );
+        stackG.appendChild(coinG);
+      }
+
+      const topY = baseY - (count - 1) * coinStep;
+      const valText = String(el.value || (el.num !== null ? String(el.num) : '')).slice(0, 14);
+      const valEl = svgEl(
+        'text',
+        { x: cx, y: topY - coinRy - 12, 'text-anchor': 'middle', class: isFocus ? 'tekia-coin-stat' : 'tekia-coin-stat tekia-coin-stat--muted' },
+        valText
+      );
+      stackG.appendChild(valEl);
+      if (!compact && !voiceSynced) animateNumberText(valEl, valText, 820, 0);
+
+      // Brand logo medallion floating cleanly above stack value
+      if (!compact && resolveBrandLogoUrl(el.logo || (items.length === 1 ? sceneLogo : ''), el.logo_domain || (items.length === 1 ? sceneLogoDomain : ''))) {
+        appendBrandLogo(stackG, cx, topY - coinRy - 50, 34, el.logo || sceneLogo, el.logo_domain || sceneLogoDomain, uid, { highlight: isFocus });
+      }
+
+      // Label under baseline
+      appendMultilineText(stackG, cx, baseY + coinRy + 22, el.label, {
+        maxChars: items.length === 1 ? 28 : 14,
+        maxLines: 2,
+        lineHeight: 14,
+        cls: isFocus ? 'diag-node-label' : 'diag-axis-label'
+      });
+
+      attachInteractive(stackG, el);
+      contentLayer.appendChild(stackG);
+      registerStep(stackG, el, {
+        fallbackAt: idx === 0 ? 0.04 : Math.min(0.68, idx * 0.34),
+        numEl: valEl,
+        numTarget: valText,
+        startNum: 0
+      });
+    });
+
+    if (scene.callout && !compact) {
+      const cyCall = baseY + coinRy + 52;
+      const cg = svgEl('g', { class: voiceSynced ? '' : 'diag-fade-in', style: '--d: 420ms' });
+      cg.appendChild(svgEl('rect', { x: 24, y: cyCall, width: 312, height: 34, rx: 12, class: 'diag-callout-box' }));
+      cg.appendChild(svgEl('text', { x: 180, y: cyCall + 21, 'text-anchor': 'middle', class: 'diag-callout-text' }, String(scene.callout).slice(0, 42)));
+      contentLayer.appendChild(cg);
+      registerStep(cg, null, { fallbackAt: 0.66, kind: 'callout' });
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 9) CIERRE: Big key takeaway / sticky question visual card
   // ------------------------------------------------------------------------
   else {
     const mainEl = elements[0] || { id: 'key', label: scene.callout || scene.subtitle, value: 'IDEA CLAVE', detail: scene.voice_text };
-    const cardY = topOffset + (compact ? 16 : 36);
-    const cardH = compact ? 132 : 210;
-    const g = svgEl('g', { class: 'diag-zoom-in is-focus', style: '--d: 60ms' });
+    const cardY = topOffset + (compact ? 16 : 24);
+    const cardH = compact ? 132 : tekia ? 228 : 210;
+    const g = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 60ms' });
 
     g.appendChild(
       svgEl('rect', {
-        x: 24,
+        x: 22,
         y: cardY,
-        width: 312,
+        width: 316,
         height: cardH,
         rx: 24,
         class: 'diag-closing-card'
       })
     );
 
-    // Top accent bar
+    // Top accent bar (pulsing gently on Tekia dark cinema!)
     g.appendChild(
       svgEl('rect', {
-        x: 132,
-        y: cardY + 18,
-        width: 96,
+        x: 124,
+        y: cardY + 20,
+        width: 112,
         height: 5,
         rx: 3,
-        fill: `url(#swipeGrad-${uid})`
+        fill: `url(#swipeGrad-${uid})`,
+        class: tekia ? 'tekia-closing-pulse' : ''
       })
     );
 
+    const closeLogos = [
+      { key: mainEl.logo || sceneLogo, dom: mainEl.logo_domain || sceneLogoDomain },
+      elements[1] ? { key: elements[1].logo, dom: elements[1].logo_domain } : null
+    ].filter((x) => x && resolveBrandLogoUrl(x.key, x.dom));
+
+    if (!compact && closeLogos.length > 0) {
+      closeLogos.forEach((lg, idx) => {
+        const lx = closeLogos.length === 1 ? 180 : 156 + idx * 48;
+        appendBrandLogo(g, lx, cardY + 56, 36, lg.key, lg.dom, uid, { highlight: true });
+      });
+    }
+
+    const labelTop = !compact && closeLogos.length > 0 ? cardY + 96 : cardY + 48;
     g.appendChild(
-      svgEl('text', { x: 180, y: cardY + 46, 'text-anchor': 'middle', class: 'diag-val-accent' }, mainEl.value || 'QUÉDATE CON ESTO')
+      svgEl('text', { x: 180, y: labelTop, 'text-anchor': 'middle', class: 'diag-val-accent' }, mainEl.value || 'QUÉDATE CON ESTO')
     );
 
-    appendMultilineText(g, 180, cardY + (compact ? 82 : 108), mainEl.label || scene.callout || scene.subtitle, {
+    appendMultilineText(g, 180, labelTop + (compact ? 38 : 58), mainEl.label || scene.callout || scene.subtitle, {
       maxChars: 22,
       maxLines: 4,
       lineHeight: 22,
@@ -1379,6 +1811,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     attachInteractive(g, mainEl);
     contentLayer.appendChild(g);
+    registerStep(g, mainEl, { fallbackAt: 0.04 });
   }
 
   return elGroups;
@@ -1390,19 +1823,31 @@ let uidSeq = 1;
  * Renders a full-stage static preview of scene 0 for preloading upcoming feed cards
  * so swiping shows the 2D diagram instantaneously on frame 0 (ZERO blank/image flash!).
  */
-export function renderPreviewDiagram(scene, container) {
+export function renderPreviewDiagram(scene, container, explainer = null) {
   if (!container || !scene) return null;
+  const isTekia = explainer?.style === 'tekia-short';
   const uid = `p${uidSeq++}`;
   const svg = svgEl('svg', {
-    viewBox: '0 0 360 390',
-    class: 'diag-svg diag-svg--stage is-paused',
+    viewBox: isTekia ? '0 0 360 410' : '0 0 360 390',
+    class: `diag-svg diag-svg--stage is-paused${isTekia ? ' is-tekia-short' : ''}`,
     'data-diagram-type': scene.diagram_type || 'flujo',
     role: 'img',
     'aria-label': scene.title || 'Vista previa de gráfica'
   });
   svg.appendChild(createDefs(uid));
-  svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 360, height: 390, fill: `url(#dotGrid-${uid})`, class: 'diag-bg-dots' }));
-  drawSceneContent(svg, scene, uid, { interactive: false, compact: false });
+  if (isTekia) {
+    drawTekiaAmbientBackdrop(svg, uid);
+    const hasHook = Boolean(explainer?.hook_banner);
+    if (hasHook) {
+      drawTekiaHookBanner(svg, explainer.hook_banner, uid);
+    }
+    const cam = svgEl('g', { class: 'tekia-camera' });
+    drawSceneContent(cam, scene, uid, { interactive: false, compact: false, tekia: true, hasHookBanner: hasHook });
+    svg.appendChild(cam);
+  } else {
+    svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 360, height: 390, fill: `url(#dotGrid-${uid})`, class: 'diag-bg-dots' }));
+    drawSceneContent(svg, scene, uid, { interactive: false, compact: false });
+  }
   container.replaceChildren(svg);
   return svg;
 }
@@ -1433,6 +1878,9 @@ export class DiagramEngine {
     this.container = null;
     this.explainer = null;
     this.svg = null;
+    this._tekiaCamera = null;
+    this._tekiaHookEl = null;
+    this._tekiaSceneLayer = null;
     this.detailPill = null;
     this.elGroups = new Map();
     this.voiceSteps = [];
@@ -1483,6 +1931,72 @@ export class DiagramEngine {
   renderScene(scene, sceneIndex = 0) {
     if (!this.mounted || !this.container || !scene) return;
     this.clearSelection();
+
+    const isTekia = this.explainer?.style === 'tekia-short';
+    if (isTekia) {
+      // Persistent single-SVG continuous cinema stage: ZERO hard slide cuts or blank frames!
+      if (!this.svg || !this._tekiaCamera) {
+        const shellUid = `tk${uidSeq++}`;
+        const svg = svgEl('svg', {
+          viewBox: '0 0 360 410',
+          class: `diag-svg diag-svg--stage is-tekia-short${this.isPaused ? ' is-paused' : ''}`,
+          'data-scene-index': String(sceneIndex),
+          'data-diagram-type': scene.diagram_type || 'flujo',
+          role: 'img',
+          'aria-label': scene.title || 'Short animado de Swipe'
+        });
+        svg.appendChild(createDefs(shellUid));
+        drawTekiaAmbientBackdrop(svg, shellUid);
+        this._tekiaHookEl = this.explainer?.hook_banner
+          ? drawTekiaHookBanner(svg, this.explainer.hook_banner, shellUid)
+          : null;
+        this._tekiaCamera = svgEl('g', { class: 'tekia-camera' });
+        svg.appendChild(this._tekiaCamera);
+        this.container.insertBefore(svg, this.detailPill);
+        this.svg = svg;
+        this._tekiaSceneLayer = null;
+      }
+
+      this.svg.setAttribute('data-scene-index', String(sceneIndex));
+      this.svg.setAttribute('data-diagram-type', scene.diagram_type || 'flujo');
+      this.svg.style.setProperty('--swipe-speed', String(this.playbackSpeed || 1));
+
+      if (this._tekiaHookEl) {
+        this._tekiaHookEl.classList.toggle('is-hidden', sceneIndex > 0);
+      }
+
+      // Cross-morph old scene out while new scene springs in inside the SAME living SVG
+      const prevLayer = this._tekiaSceneLayer;
+      if (prevLayer && prevLayer.parentNode === this._tekiaCamera) {
+        prevLayer.classList.remove('is-entering');
+        prevLayer.classList.add('is-exiting');
+        setTimeout(() => {
+          if (prevLayer.parentNode) prevLayer.parentNode.removeChild(prevLayer);
+        }, 280);
+      }
+
+      const sceneUid = `d${uidSeq++}`;
+      const sceneLayer = svgEl('g', { class: 'tekia-scene-layer is-entering' });
+      const sceneDefs = createDefs(sceneUid);
+      sceneLayer.appendChild(sceneDefs);
+
+      this.voiceSteps = [];
+      this.timelineMeta = { moverEl: null, startY: 0, endY: 0 };
+      this.elGroups = drawSceneContent(sceneLayer, scene, sceneUid, {
+        interactive: true,
+        compact: false,
+        voiceSynced: true,
+        voiceSteps: this.voiceSteps,
+        timelineMeta: this.timelineMeta,
+        tekia: true,
+        hasHookBanner: Boolean(this._tekiaHookEl && sceneIndex === 0),
+        onSelect: (elObj) => this.selectElement(elObj)
+      });
+
+      this._tekiaCamera.appendChild(sceneLayer);
+      this._tekiaSceneLayer = sceneLayer;
+      return;
+    }
 
     const uid = `d${uidSeq++}`;
     const svg = svgEl('svg', {
@@ -1586,7 +2100,12 @@ export class DiagramEngine {
         step.revealed = true;
         step.node.classList.add('is-revealed');
         if (step.numEl && step.numTarget) {
-          animateNumberText(step.numEl, step.numTarget, Math.max(110, Math.round(680 / Math.max(0.25, this.playbackSpeed || 1))));
+          animateNumberText(
+            step.numEl,
+            step.numTarget,
+            Math.max(110, Math.round(740 / Math.max(0.25, this.playbackSpeed || 1))),
+            step.startNum !== undefined && step.startNum !== null ? step.startNum : null
+          );
         }
       } else if (!shouldShow && step.revealed) {
         step.revealed = false;
@@ -1607,6 +2126,15 @@ export class DiagramEngine {
       const spanY = Math.max(0, (this.timelineMeta.endY || 0) - (this.timelineMeta.startY || 0));
       const eased = Math.min(1, Math.max(0, p / 0.86));
       this.timelineMeta.moverEl.setAttribute('transform', `translate(0, ${(spanY * eased).toFixed(1)})`);
+    }
+
+    // Continuous subtle camera drift for Tekia cinema shorts (something ALWAYS moving!)
+    if (this._tekiaCamera) {
+      const scale = 1.0 + p * 0.032;
+      const driftY = Math.sin(p * Math.PI) * -4.5;
+      const tx = (180 * (1 - scale)).toFixed(2);
+      const ty = (205 * (1 - scale) + driftY).toFixed(2);
+      this._tekiaCamera.setAttribute('transform', `translate(${tx}, ${ty}) scale(${scale.toFixed(4)})`);
     }
   }
 
@@ -1740,6 +2268,9 @@ export class DiagramEngine {
       this.container.replaceChildren();
     }
     this.svg = null;
+    this._tekiaCamera = null;
+    this._tekiaHookEl = null;
+    this._tekiaSceneLayer = null;
     this.detailPill = null;
     this.elGroups.clear();
     this.voiceSteps = [];

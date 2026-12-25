@@ -75,6 +75,7 @@ const VOICE_PREVIEW_PHRASES = {
 const VOICE_CATALOG_MAP = Object.fromEntries(VOICE_CATALOG.map((v) => [v.id, v]));
 const SHOWCASE_VOICE_PINS = {
   "ia-gemini-helium-antigravity": "Puck",
+  "actualizacion-de-swipe-1-6-4-mejoras-en-la-exper-23f475c5": "Kore",
   "hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f": "Sulafat",
   "dunesday-avengers-doomsday-dune-3-taquilla": "Fenrir",
   "las-estrellas-bailan-y-cantan-con-gaia-c2190fce": "Aoede",
@@ -141,6 +142,9 @@ const VALID_DIAGRAM_2D_TYPES = new Set([
   "anillo-progreso",
   "capas-corte",
   "antes-despues-visual",
+  "pilas-monedas",
+  "rejilla-puntos",
+  "medidor",
   "cierre",
 ]);
 const EXPLAINER_BACKFILL_PER_CRON = 8;
@@ -821,10 +825,12 @@ async function ensureDbInitialized(env, origin) {
         if (!existingRow) continue;
         const curExp = safeJsonParse(existingRow.explainer_data, null);
         if (Number(curExp?.revision || 0) < Number(showcasePayload.explainer.revision || 6)) {
-          await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
+          const nextScript = buildFullExplainerScript(showcasePayload.explainer);
+          await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ?, voice_script = ? WHERE id = ?")
             .bind(
               JSON.stringify(showcasePayload.explainer),
               JSON.stringify(showcasePayload.study),
+              nextScript,
               showcaseId
             )
             .run();
@@ -1563,8 +1569,10 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-gemini-helium-antigravity": {
     "explainer": {
       "version": 3,
-      "revision": 8,
+      "revision": 9,
       "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "2× MÁS RÁPIDO · 40 % MENOS TOKENS",
       "level": "normal",
       "total_duration": 15.6,
       "hook_question": "¿Y si tu agente terminara el doble de rápido gastando 40 % menos tokens?",
@@ -1573,45 +1581,47 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc1",
           "role": "hook",
           "duration": 3.8,
-          "diagram_type": "escala-visual",
+          "diagram_type": "medidor",
           "is_qualitative": false,
-          "badge": "1 · Qué pasó",
+          "badge": "Velocidad real",
           "logo": "google",
-          "title": "Gemini Helium ejecuta 2× más rápido",
-          "teaches_visually": "Compara con logos reales de Google y Gemini Helium cuánto tarda una tarea de código: la mitad de pista.",
+          "title": "Gemini Helium acelera hasta 2×",
+          "teaches_visually": "Medidor de velocidad con aguja subiendo a 2× junto a logos reales de Google y Gemini.",
           "voice_text": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta dos veces más rápido que un modelo pesado.",
           "subtitle": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta dos veces más rápido que un modelo pesado.",
           "trigger_word": "dos",
-          "focus_id": "s2",
-          "callout": "Fuente: Google Antigravity Blog",
+          "focus_id": "m1",
+          "callout": "Hasta 2× más rápido en flujos de código",
           "elements": [
             {
-              "id": "s1",
-              "label": "Modelo pesado (base)",
-              "value": "100 % tiempo",
-              "num": 100,
-              "detail": "Referencia de tiempo de un modelo grande ejecutando pasos repetitivos de código.",
-              "group": "left",
-              "date": "",
-              "x": 50,
-              "y": 40,
-              "highlight": false,
-              "logo": "google",
-              "cue_word": "pesado"
-            },
-            {
-              "id": "s2",
-              "label": "Gemini Helium",
-              "value": "2× más rápido",
-              "num": 50,
-              "detail": "Ejecuta código hasta el doble de rápido manteniendo puntuaciones punteras de calidad.",
+              "id": "m1",
+              "label": "Velocidad frente a un modelo pesado",
+              "value": "2×",
+              "num": 88,
+              "max_num": 100,
+              "from_num": 0,
+              "detail": "Ejecuta tareas repetitivas de código hasta el doble de rápido dentro de Antigravity.",
               "group": "right",
               "date": "",
               "x": 50,
-              "y": 70,
+              "y": 50,
               "highlight": true,
               "logo": "gemini",
-              "cue_word": "Helium"
+              "cue_word": "Gemini"
+            },
+            {
+              "id": "m2",
+              "label": "Disponible en Antigravity",
+              "value": "EN VIVO",
+              "num": null,
+              "detail": "Diseñado para enjambres de subagentes rápidos sin sacrificar precisión.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 85,
+              "highlight": false,
+              "logo": "antigravity",
+              "cue_word": "Antigravity"
             }
           ],
           "links": []
@@ -1619,45 +1629,45 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "id": "sc2",
           "role": "build",
-          "duration": 4.0,
-          "diagram_type": "anillo-progreso",
+          "duration": 4.2,
+          "diagram_type": "rejilla-puntos",
           "is_qualitative": false,
-          "badge": "2 · Por qué importa",
+          "badge": "Ahorro real",
           "logo": "gemini",
-          "title": "Recorta 54 % relecturas y 40 % tokens",
-          "teaches_visually": "El anillo circular animado con logo de Gemini muestra el 54 % menos de relecturas y abajo el ahorro de 40 % en tokens.",
+          "title": "54 de cada 100 relecturas fuera",
+          "teaches_visually": "Rejilla de 100 puntos donde se iluminan 54 en coral, más el ahorro del 40 % en tokens de salida.",
           "voice_text": "Importa por el ahorro real: baja un 54% las relecturas inútiles de archivos y gasta más de un 40% menos tokens de salida.",
           "subtitle": "Importa por el ahorro real: baja un 54% las relecturas inútiles de archivos y gasta más de un 40% menos tokens de salida.",
           "trigger_word": "54%",
-          "focus_id": "r1",
-          "callout": "Menos latencia y menos consumo de cuota",
+          "focus_id": "g1",
+          "callout": "Más de 40 % menos tokens de salida",
           "elements": [
             {
-              "id": "r1",
-              "label": "menos relecturas de archivos",
-              "value": "-54 %",
+              "id": "g1",
+              "label": "relecturas inútiles de archivos eliminadas",
+              "value": "54 %",
               "num": 54,
-              "detail": "Reduce un 54 % las lecturas repetidas del mismo archivo mientras el agente edita.",
-              "group": "left",
+              "detail": "Recorta un 54 % las lecturas repetidas de archivos cuando el agente edita código.",
+              "group": "right",
               "date": "",
               "x": 50,
               "y": 50,
               "highlight": true,
               "logo": "gemini",
-              "cue_word": "relecturas"
+              "cue_word": "54%"
             },
             {
-              "id": "r2",
+              "id": "g2",
               "label": "Tokens de salida",
               "value": "-40 %",
               "num": 40,
-              "detail": "Iguala puntuaciones punteras con más de un 40 % menos de tokens generados.",
+              "detail": "Iguala puntuaciones punteras gastando más de un 40 % menos tokens de salida.",
               "group": "right",
               "date": "",
               "x": 50,
               "y": 85,
               "highlight": false,
-              "logo": "google",
+              "logo": "",
               "cue_word": "tokens"
             }
           ],
@@ -1666,46 +1676,47 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "id": "sc3",
           "role": "compare",
-          "duration": 3.9,
+          "duration": 3.8,
           "diagram_type": "antes-despues-visual",
           "is_qualitative": true,
-          "badge": "3 · Si programas con IA",
+          "badge": "Control",
           "logo": "antigravity",
-          "title": "De potencia fija a 4 niveles ajustables",
-          "teaches_visually": "Contrasta el bloque rígido anterior frente a Antigravity con 4 niveles regulables de razonamiento.",
+          "title": "De potencia fija a 4 niveles",
+          "teaches_visually": "Tacha la potencia fija antigua y destaca los 4 niveles ajustables de pensamiento en Antigravity.",
           "voice_text": "Si construyes con IA, ya no vas a potencia fija: Antigravity ofrece cuatro niveles ajustables de pensamiento según la tarea.",
           "subtitle": "Si construyes con IA, ya no vas a potencia fija: Antigravity ofrece cuatro niveles ajustables de pensamiento según la tarea.",
           "trigger_word": "cuatro",
           "focus_id": "a1",
-          "callout": "Ajustas esfuerzo solo cuando la tarea lo pide",
+          "callout": "Escala el esfuerzo solo cuando hace falta",
           "elements": [
             {
               "id": "b1",
-              "label": "Potencia fija incluso en cambios simples",
+              "label": "Potencia fija para todo",
               "value": "ANTES",
-              "num": null,
-              "detail": "Misma latencia y consumo para tareas mecánicas que para arquitectura compleja.",
+              "num": 1,
+              "detail": "Antes pagabas latencia y tokens máximos incluso en cambios sencillos.",
               "group": "left",
               "date": "",
               "x": 50,
               "y": 30,
               "highlight": false,
-              "logo": "google",
+              "logo": "",
               "cue_word": "fija"
             },
             {
               "id": "a1",
-              "label": "4 niveles ajustables de pensamiento",
-              "value": "ANTIGRAVITY",
+              "label": "niveles ajustables de pensamiento",
+              "value": "AHORA · HELIUM",
               "num": 4,
-              "detail": "Regula el nivel de esfuerzo para equilibrar rapidez y precisión en cada paso.",
+              "from_num": 1,
+              "detail": "Antigravity te deja elegir entre cuatro niveles de razonamiento según la dificultad.",
               "group": "right",
               "date": "",
               "x": 50,
               "y": 72,
               "highlight": true,
               "logo": "antigravity",
-              "cue_word": "cuatro"
+              "cue_word": "Antigravity"
             }
           ],
           "links": []
@@ -1713,74 +1724,49 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "id": "sc4",
           "role": "closing",
-          "duration": 3.9,
-          "diagram_type": "flujo",
-          "is_qualitative": true,
-          "badge": "4 · Qué hacer hoy",
-          "logo": "antigravity",
-          "title": "Planifica arriba, ejecuta con Helium",
-          "teaches_visually": "Flujo práctico con logos oficiales: el modelo grande diseña, Helium ejecuta en subagentes y ahorras tiempo y cuota.",
+          "duration": 3.8,
+          "diagram_type": "cierre",
+          "is_qualitative": false,
+          "badge": "La pregunta",
+          "logo": "gemini",
+          "title": "¿Usas el modelo correcto?",
+          "teaches_visually": "Cierre de impacto con logos de Gemini y Antigravity y la pregunta clave para tus subagentes.",
           "voice_text": "Qué hacer hoy: deja la arquitectura al modelo grande, asigna Helium a tus subagentes de código y ahorra ese 40% de tokens.",
           "subtitle": "Qué hacer hoy: deja la arquitectura al modelo grande, asigna Helium a tus subagentes de código y ahorra ese 40% de tokens.",
           "trigger_word": "subagentes",
-          "focus_id": "f2",
-          "callout": "Arquitectura grande + subagentes rápidos",
+          "focus_id": "k1",
+          "callout": "Arquitectura arriba, velocidad abajo",
           "elements": [
             {
-              "id": "f1",
-              "label": "Modelo grande planifica",
-              "value": "Diseño",
-              "num": null,
-              "detail": "Resérvalo para decisiones de diseño, depuración compleja y revisión final.",
-              "group": "left",
-              "date": "",
-              "x": 18,
-              "y": 50,
-              "highlight": false,
-              "logo": "google",
-              "cue_word": "arquitectura"
-            },
-            {
-              "id": "f2",
-              "label": "Helium en subagentes",
-              "value": "2×",
-              "num": null,
-              "detail": "Ediciones, pruebas y tareas frecuentes con ejecución 2× más ágil.",
+              "id": "k1",
+              "label": "¿Sigues usando un modelo gigante para tareas que Helium hace 2× más rápido?",
+              "value": "AHORRA 40 % TOKENS",
+              "num": 40,
+              "detail": "Asigna Helium a subagentes de ejecución y deja el modelo grande para diseñar.",
               "group": "right",
               "date": "",
               "x": 50,
               "y": 50,
               "highlight": true,
               "logo": "gemini",
-              "cue_word": "subagentes"
+              "cue_word": "Helium"
             },
             {
-              "id": "f3",
-              "label": "Menos espera y cuota",
-              "value": "-40 %",
-              "num": null,
-              "detail": "Terminas flujos de Antigravity gastando más de un 40 % menos de tokens de salida.",
+              "id": "k2",
+              "label": "Antigravity",
+              "value": "4 NIVELES",
+              "num": 4,
+              "detail": "Configura tus subagentes hoy en Antigravity.",
               "group": "right",
               "date": "",
-              "x": 82,
+              "x": 50,
               "y": 50,
               "highlight": false,
               "logo": "antigravity",
-              "cue_word": "40%"
+              "cue_word": "subagentes"
             }
           ],
-          "links": [
-            {
-              "from": "f1",
-              "to": "f2",
-              "label": ""
-            },
-            {
-              "from": "f2",
-              "to": "f3",
-              "label": ""
-            }
-          ]
+          "links": []
         }
       ]
     },
@@ -1788,46 +1774,35 @@ const CURATED_SHOWCASE_DUAL_MODE = {
       "version": 1,
       "level": "normal",
       "summary_sentences": [
-        "Qué pasó: Google lanzó Gemini Helium en Antigravity para ejecutar flujos de código con agentes hasta 2× más rápido que un modelo pesado.",
-        "Por qué importa: iguala puntuaciones punteras reduciendo un 54 % las relecturas innecesarias de archivos y más de un 40 % los tokens de salida.",
-        "Qué cambia si construyes con IA: en vez de usar potencia fija para todo, Antigravity ofrece 4 niveles ajustables de pensamiento según la dificultad de la tarea.",
-        "Qué puedes hacer hoy: deja la arquitectura y planificación en el modelo grande y asigna Helium a tus subagentes de ejecución, pruebas y ediciones."
+        "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta 2× más rápido que un modelo pesado.",
+        "Recorta un 54 % las relecturas inútiles de archivos y gasta más de un 40 % menos tokens de salida manteniendo la calidad.",
+        "Antigravity permite elegir entre cuatro niveles ajustables de pensamiento en vez de usar siempre potencia fija.",
+        "Qué puedes hacer hoy: deja la arquitectura al modelo grande y asigna Helium a tus subagentes de ejecución."
       ],
       "simple_summary": [
-        "Google sacó Gemini Helium dentro de Antigravity: programa el doble de rápido que un modelo grande.",
-        "Lee un 54 % menos de archivos repetidos y gasta más de un 40 % menos de texto (tokens).",
-        "Incluye 4 niveles de esfuerzo: úsalo hoy en subagentes para tareas repetitivas y deja el plan al modelo grande."
+        "Helium es un modelo rápido de Gemini hecho para programar sin esperar tanto.",
+        "Ahorra un 54 % de relecturas de archivos y más de un 40 % de tokens.",
+        "Úsalo en tareas repetitivas y deja el modelo grande para pensar la estrategia."
       ],
       "steps": [
         {
           "scene_id": "sc1",
-          "title": "Gemini Helium ejecuta 2× más rápido",
-          "body": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta 2× más rápido sin perder calidad.",
-          "diagram_type": "escala-visual",
+          "title": "Gemini Helium acelera hasta 2×",
+          "body": "Ejecuta flujos de código hasta el doble de rápido dentro de Antigravity.",
+          "diagram_type": "medidor",
           "is_qualitative": false,
-          "logo": "google",
+          "logo": "gemini",
           "elements": [
             {
-              "id": "s1",
-              "label": "Modelo pesado (base)",
-              "value": "100 % tiempo",
-              "num": 100,
-              "detail": "Referencia base.",
-              "group": "left",
-              "x": 50,
-              "y": 40,
-              "highlight": false,
-              "logo": "google"
-            },
-            {
-              "id": "s2",
-              "label": "Gemini Helium",
-              "value": "2× más rápido",
-              "num": 50,
-              "detail": "Velocidad hasta 2×.",
+              "id": "m1",
+              "label": "Velocidad Helium",
+              "value": "2×",
+              "num": 88,
+              "max_num": 100,
+              "detail": "2× más rápido.",
               "group": "right",
               "x": 50,
-              "y": 70,
+              "y": 50,
               "highlight": true,
               "logo": "gemini"
             }
@@ -1836,43 +1811,31 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         },
         {
           "scene_id": "sc2",
-          "title": "Recorta 54 % relecturas y 40 % tokens",
-          "body": "Baja un 54 % las relecturas innecesarias de archivos y ahorra más de un 40 % en tokens de salida.",
-          "diagram_type": "anillo-progreso",
+          "title": "54 de cada 100 relecturas fuera",
+          "body": "Baja un 54 % las relecturas innecesarias y un 40 % los tokens de salida.",
+          "diagram_type": "rejilla-puntos",
           "is_qualitative": false,
           "logo": "gemini",
           "elements": [
             {
-              "id": "r1",
-              "label": "menos relecturas",
-              "value": "-54 %",
+              "id": "g1",
+              "label": "Relecturas eliminadas",
+              "value": "54 %",
               "num": 54,
-              "detail": "54% menos relecturas.",
-              "group": "left",
+              "detail": "-54 % relecturas.",
+              "group": "right",
               "x": 50,
               "y": 50,
               "highlight": true,
               "logo": "gemini"
-            },
-            {
-              "id": "r2",
-              "label": "Tokens de salida",
-              "value": "-40 %",
-              "num": 40,
-              "detail": "Más de 40% menos tokens.",
-              "group": "right",
-              "x": 50,
-              "y": 85,
-              "highlight": false,
-              "logo": "google"
             }
           ],
           "links": []
         },
         {
           "scene_id": "sc3",
-          "title": "De potencia fija a 4 niveles ajustables",
-          "body": "Antigravity permite regular 4 niveles de pensamiento para no pagar latencia alta en cambios simples.",
+          "title": "4 niveles ajustables",
+          "body": "Cambia de potencia fija a cuatro niveles de pensamiento según la dificultad.",
           "diagram_type": "antes-despues-visual",
           "is_qualitative": true,
           "logo": "antigravity",
@@ -1881,20 +1844,304 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "id": "b1",
               "label": "Potencia fija",
               "value": "ANTES",
-              "num": null,
-              "detail": "Latencia rígida.",
+              "num": 1,
+              "detail": "Esfuerzo único.",
               "group": "left",
               "x": 50,
               "y": 30,
-              "highlight": false,
-              "logo": "google"
+              "highlight": false
             },
             {
               "id": "a1",
               "label": "4 niveles ajustables",
-              "value": "ANTIGRAVITY",
+              "value": "AHORA",
               "num": 4,
-              "detail": "Esfuerzo adaptable.",
+              "from_num": 1,
+              "detail": "Escala según tarea.",
+              "group": "right",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "antigravity"
+            }
+          ],
+          "links": []
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Velocidad",
+          "front": "¿Cuánto acelera Gemini Helium en flujos con agentes?",
+          "back": "Hasta 2× más rápido en ejecución de código dentro de Antigravity."
+        },
+        {
+          "id": "fc2",
+          "tag": "Ahorro",
+          "front": "¿Qué dos métricas reduce Helium?",
+          "back": "54 % menos relecturas inútiles de archivos y más de un 40 % menos tokens de salida."
+        },
+        {
+          "id": "fc3",
+          "tag": "Control",
+          "front": "¿Cuántos niveles de pensamiento ofrece?",
+          "back": "Cuatro niveles ajustables según la complejidad de la tarea."
+        },
+        {
+          "id": "fc4",
+          "tag": "Qué hacer hoy",
+          "front": "¿Cómo combinar Helium con un modelo grande?",
+          "back": "Deja la arquitectura al modelo grande y asigna Helium a tus subagentes de código."
+        }
+      ]
+    }
+  },
+  "actualizacion-de-swipe-1-6-4-mejoras-en-la-exper-23f475c5": {
+    "explainer": {
+      "version": 3,
+      "revision": 9,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "SUBAGENTES: DE 10 A 5 NIVELES",
+      "level": "normal",
+      "total_duration": 15.2,
+      "hook_question": "¿Tus subagentes locales superan ahora el nuevo límite de 5 niveles?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 3.8,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": false,
+          "badge": "Cambio clave",
+          "logo": "antigravity",
+          "title": "Límite de subagentes: a la mitad",
+          "teaches_visually": "Tacha el antiguo límite de 10 niveles y baja en vivo el contador hasta 5 niveles locales.",
+          "voice_text": "Antigravity CLI 1.6.4 baja a la mitad el máximo de subagentes locales anidados: pasa de diez niveles a solo cinco.",
+          "subtitle": "Antigravity CLI 1.6.4 baja a la mitad el máximo de subagentes locales anidados: pasa de diez niveles a solo cinco.",
+          "trigger_word": "cinco",
+          "focus_id": "a1",
+          "callout": "Llamadas más profundas dan error de límite",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "niveles de subagentes locales",
+              "value": "ANTES · MÁXIMO",
+              "num": 10,
+              "detail": "Antes un agente local podía lanzar subagentes hasta 10 niveles de profundidad.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "logo": "antigravity",
+              "cue_word": "diez"
+            },
+            {
+              "id": "a1",
+              "label": "niveles de subagentes locales",
+              "value": "AHORA · CLI 1.6.4",
+              "num": 5,
+              "from_num": 10,
+              "detail": "A partir de 1.6.4 las llamadas desde un agente en nivel 5 fallan por límite de anidamiento.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 72,
+              "highlight": true,
+              "logo": "antigravity",
+              "cue_word": "cinco"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc2",
+          "role": "build",
+          "duration": 3.8,
+          "diagram_type": "medidor",
+          "is_qualitative": false,
+          "badge": "Seguridad",
+          "logo": "antigravity",
+          "title": "Hooks de /plugin exigen tecla Y",
+          "teaches_visually": "Medidor de protección subiendo al confirmar plugins explícitamente con la tecla Y en vez de Enter.",
+          "voice_text": "También refuerza permisos: para activar hooks de un plugin ya no vale pulsar Enter, ahora exige confirmar pulsando la tecla Y.",
+          "subtitle": "También refuerza permisos: para activar hooks de un plugin ya no vale pulsar Enter, ahora exige confirmar pulsando la tecla Y.",
+          "trigger_word": "tecla",
+          "focus_id": "m1",
+          "callout": "Bloquea además enlaces simbólicos en reglas",
+          "elements": [
+            {
+              "id": "m1",
+              "label": "Confirmación explícita en hooks /plugin",
+              "value": "TECLA Y",
+              "num": 92,
+              "max_num": 100,
+              "from_num": 40,
+              "detail": "Evita instalar o habilitar plugins por un Enter accidental repetido.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "antigravity",
+              "cue_word": "plugin"
+            },
+            {
+              "id": "m2",
+              "label": "Rutas symlink bloqueadas",
+              "value": "AISLADO",
+              "num": null,
+              "detail": "Las reglas y plugins quedan confinados al workspace actual.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 85,
+              "highlight": false,
+              "logo": "github",
+              "cue_word": "permisos"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "compare",
+          "duration": 3.8,
+          "diagram_type": "barras",
+          "is_qualitative": false,
+          "badge": "Presupuesto",
+          "logo": "antigravity",
+          "title": "Protege herramientas MCP del recorte",
+          "teaches_visually": "Compara el tope de 20.000 tokens de personalizaciones y qué se recorta primero.",
+          "voice_text": "Y si pasas del presupuesto de 20.000 tokens, primero recorta resúmenes de skills y subagentes antes que tus herramientas MCP.",
+          "subtitle": "Y si pasas del presupuesto de 20.000 tokens, primero recorta resúmenes de skills y subagentes antes que tus herramientas MCP.",
+          "trigger_word": "20.000",
+          "focus_id": "b1",
+          "callout": "Tus MCP tools aguantan más tiempo activas",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Tope presupuesto",
+              "value": "20k tok",
+              "num": 20,
+              "detail": "Límite de 20.000 tokens para personalizaciones en el mismo ámbito.",
+              "group": "right",
+              "highlight": true,
+              "logo": "antigravity",
+              "cue_word": "20.000"
+            },
+            {
+              "id": "b2",
+              "label": "Skills / workflows",
+              "value": "1º recorta",
+              "num": 12,
+              "detail": "Se desalojan primero para liberar contexto.",
+              "group": "left",
+              "highlight": false
+            },
+            {
+              "id": "b3",
+              "label": "Herramientas MCP",
+              "value": "Al final",
+              "num": 18,
+              "detail": "Se conservan prioritariamente dentro del presupuesto.",
+              "group": "right",
+              "highlight": false
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc4",
+          "role": "closing",
+          "duration": 3.8,
+          "diagram_type": "cierre",
+          "is_qualitative": false,
+          "badge": "La pregunta",
+          "logo": "antigravity",
+          "title": "Revisa antes de actualizar",
+          "teaches_visually": "Pregunta directa final sobre la profundidad de tus flujos locales.",
+          "voice_text": "Antes de actualizar hoy a 1.6.4, comprueba si algún script encadena más de cinco subagentes o depende de pulsar Enter en plugins.",
+          "subtitle": "Antes de actualizar hoy a 1.6.4, comprueba si algún script encadena más de cinco subagentes o depende de pulsar Enter en plugins.",
+          "trigger_word": "cinco",
+          "focus_id": "k1",
+          "callout": "Fuente oficial: GitHub Releases 1.6.4",
+          "elements": [
+            {
+              "id": "k1",
+              "label": "¿Tus subagentes pasan de 5 niveles? Revísalos hoy antes de subir a 1.6.4.",
+              "value": "LÍMITE 10 → 5",
+              "num": 5,
+              "detail": "Evita errores de profundidad de anidamiento y revisa los permisos de /plugin.",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": true,
+              "logo": "antigravity",
+              "cue_word": "1.6.4"
+            },
+            {
+              "id": "k2",
+              "label": "GitHub Releases",
+              "value": "OFICIAL",
+              "num": null,
+              "detail": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.4",
+              "group": "right",
+              "date": "",
+              "x": 50,
+              "y": 50,
+              "highlight": false,
+              "logo": "github",
+              "cue_word": "script"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "level": "normal",
+      "summary_sentences": [
+        "Google Antigravity CLI 1.6.4 reduce a la mitad la profundidad máxima de subagentes locales anidados: de 10 a 5 niveles.",
+        "En la revisión de hooks de /plugin ya no basta pulsar Enter: ahora exige confirmar explícitamente con la tecla Y.",
+        "Además bloquea enlaces simbólicos de reglas fuera del workspace y recorta skills/subagentes antes que herramientas MCP al superar 20.000 tokens.",
+        "Qué puedes hacer hoy: revisa tus scripts y enjambres locales para asegurar que no encadenen más de 5 niveles antes de actualizar."
+      ],
+      "simple_summary": [
+        "Antigravity CLI 1.6.4 baja el máximo de subagentes anidados de 10 a 5.",
+        "Para activar hooks de plugins ahora tienes que pulsar Y (no sirve Enter).",
+        "Protege mejor tus herramientas MCP cuando superas 20.000 tokens."
+      ],
+      "steps": [
+        {
+          "scene_id": "sc1",
+          "title": "Límite de subagentes: 10 → 5",
+          "body": "Las llamadas invoke_subagent en nivel 5 fallan por límite de anidamiento.",
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": false,
+          "logo": "antigravity",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "10 niveles",
+              "value": "ANTES",
+              "num": 10,
+              "detail": "Antiguo límite.",
+              "group": "left",
+              "x": 50,
+              "y": 30,
+              "highlight": false
+            },
+            {
+              "id": "a1",
+              "label": "5 niveles",
+              "value": "AHORA",
+              "num": 5,
+              "from_num": 10,
+              "detail": "Nuevo límite.",
               "group": "right",
               "x": 50,
               "y": 72,
@@ -1905,88 +2152,54 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "links": []
         },
         {
-          "scene_id": "sc4",
-          "title": "Planifica arriba, ejecuta con Helium",
-          "body": "Usa hoy el modelo grande para diseñar la arquitectura y delega en Helium los subagentes de código y tests.",
-          "diagram_type": "flujo",
-          "is_qualitative": true,
+          "scene_id": "sc2",
+          "title": "Hooks de /plugin exigen Y",
+          "body": "Evita confirmaciones accidentales con Enter o atajos de envío.",
+          "diagram_type": "medidor",
+          "is_qualitative": false,
           "logo": "antigravity",
           "elements": [
             {
-              "id": "f1",
-              "label": "Modelo grande",
-              "value": "Diseño",
-              "num": null,
-              "detail": "Arquitectura.",
-              "group": "left",
-              "x": 18,
-              "y": 50,
-              "highlight": false,
-              "logo": "google"
-            },
-            {
-              "id": "f2",
-              "label": "Helium subagentes",
-              "value": "2×",
-              "num": null,
-              "detail": "Ejecución rápida.",
+              "id": "m1",
+              "label": "Confirmación con Y",
+              "value": "TECLA Y",
+              "num": 92,
+              "max_num": 100,
+              "detail": "Mayor seguridad.",
               "group": "right",
               "x": 50,
               "y": 50,
               "highlight": true,
-              "logo": "gemini"
-            },
-            {
-              "id": "f3",
-              "label": "Menos cuota",
-              "value": "-40 %",
-              "num": null,
-              "detail": "Ahorro real.",
-              "group": "right",
-              "x": 82,
-              "y": 50,
-              "highlight": false,
               "logo": "antigravity"
             }
           ],
-          "links": [
-            {
-              "from": "f1",
-              "to": "f2",
-              "label": ""
-            },
-            {
-              "from": "f2",
-              "to": "f3",
-              "label": ""
-            }
-          ]
+          "links": []
         }
       ],
       "flashcards": [
         {
           "id": "fc1",
-          "tag": "Qué pasó",
-          "front": "¿Cuánto acelera Gemini Helium la ejecución de código en Antigravity?",
-          "back": "Hasta 2× más rápido que un modelo pesado manteniendo calidad puntera."
+          "tag": "Límite",
+          "front": "¿Cuál es el nuevo máximo de subagentes locales en CLI 1.6.4?",
+          "back": "5 niveles de profundidad (antes eran 10)."
         },
         {
           "id": "fc2",
-          "tag": "Por qué importa",
-          "front": "¿Qué dos ahorros concretos consigue?",
-          "back": "Un 54 % menos de relecturas innecesarias de archivos y más de un 40 % menos de tokens de salida."
+          "tag": "Permisos",
+          "front": "¿Qué tecla exige ahora /plugin para confirmar hooks?",
+          "back": "La tecla y (o Y); ya no acepta Enter ni Ctrl+S."
         },
         {
           "id": "fc3",
-          "tag": "Para devs/IA",
-          "front": "¿Cuántos niveles ajustables de pensamiento incorpora?",
-          "back": "4 niveles ajustables para adaptar esfuerzo y latencia a cada tarea."
+          "tag": "Tokens",
+          "front": "¿Qué recorta primero al superar 20.000 tokens de personalizaciones?",
+          "back": "Resúmenes de skills, workflows y subagentes antes que las herramientas MCP."
         },
         {
           "id": "fc4",
-          "tag": "Acción hoy",
-          "front": "¿Cómo deberías repartir trabajo entre modelos en tu proyecto?",
-          "back": "Planificación y arquitectura en el modelo grande; subagentes de código y tests en Helium."
+          "tag": "Acción",
+          "front": "¿Qué debes comprobar antes de actualizar?",
+          "back": "Que tus flujos locales no encadenen más de 5 subagentes seguidos."
         }
       ]
     }
@@ -2466,134 +2679,138 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "dunesday-avengers-doomsday-dune-3-taquilla": {
     "explainer": {
       "version": 3,
-      "revision": 8,
+      "revision": 9,
       "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "75 M$ VS 20 M$ EN UN SOLO DÍA",
       "level": "normal",
-      "total_duration": 15.6,
-      "hook_question": "¿75 M$ en una noche sin IMAX o 3 semanas exclusivas en IMAX?",
+      "total_duration": 15.2,
+      "hook_question": "¿Cómo movió Dunesday 95 M$ en preestrenos con una sala exclusiva en juego?",
       "scenes": [
         {
           "id": "sc1",
           "role": "hook",
-          "duration": 3.7,
-          "diagram_type": "dato-clave",
+          "duration": 3.8,
+          "diagram_type": "pilas-monedas",
           "is_qualitative": false,
-          "badge": "1 · Qué pasó",
+          "badge": "Taquilla real",
           "logo": "marvel",
-          "title": "75 M$ en preestrenos del 18 dic",
-          "teaches_visually": "Logo oficial de Marvel sobre el contador animado de 75 millones de dólares logrados en preestrenos del jueves en EE. UU.",
+          "title": "Avengers Doomsday abrió con 75 M$",
+          "teaches_visually": "Pila de monedas animada cayendo hasta alcanzar los 75 millones de dólares de preestrenos en EE. UU.",
           "voice_text": "El 18 de diciembre de 2026, Avengers Doomsday de Marvel logró 75 millones de dólares solo en preestrenos del jueves en Estados Unidos.",
           "subtitle": "El 18 de diciembre de 2026, Avengers Doomsday de Marvel logró 75 millones de dólares solo en preestrenos del jueves en Estados Unidos.",
           "trigger_word": "75",
-          "focus_id": "d1",
-          "callout": "Récord histórico de preestreno en EE. UU.",
+          "focus_id": "c1",
+          "callout": "Preestrenos del jueves 18 dic 2026 (EE. UU.)",
           "elements": [
             {
-              "id": "d1",
-              "label": "preestrenos jueves EE. UU.",
+              "id": "c1",
+              "label": "Avengers Doomsday (preestrenos jueves)",
               "value": "75 M$",
               "num": 75,
-              "detail": "Avengers: Doomsday batió el récord histórico de recaudación en preestrenos del jueves.",
-              "group": "left",
-              "date": "18 dic 2026",
+              "detail": "Recaudación real en preestrenos del jueves 18 de diciembre de 2026 en EE. UU.",
+              "group": "right",
+              "date": "",
               "x": 50,
               "y": 50,
               "highlight": true,
               "logo": "marvel",
-              "cue_word": "75"
+              "cue_word": "Marvel"
             }
           ],
           "links": []
         },
         {
           "id": "sc2",
-          "role": "build",
-          "duration": 3.9,
-          "diagram_type": "escala-visual",
+          "role": "compare",
+          "duration": 4.0,
+          "diagram_type": "pilas-monedas",
           "is_qualitative": false,
-          "badge": "2 · Por qué importa",
-          "logo": "amc",
-          "title": "Casi 4× la taquilla de Dune 3 ese día",
-          "teaches_visually": "Logos oficiales de Marvel y Warner Bros enfrentados con barras proporcionales reales: 75 M$ frente a 20 M$ el mismo día.",
+          "badge": "Cara a cara",
+          "logo": "warnerbros",
+          "title": "75 M$ frente a 20 M$ el mismo día",
+          "teaches_visually": "Dos pilas proporcionales de monedas enfrentadas (Marvel 75 M$ vs Warner Bros 20 M$) con récord diario en AMC.",
           "voice_text": "Ese mismo día, llamado Dunesday, Dune Parte Tres de Warner Bros sumó 20 millones: casi cuatro veces menos, pero AMC batió récord diario.",
           "subtitle": "Ese mismo día, llamado Dunesday, Dune Parte Tres de Warner Bros sumó 20 millones: casi cuatro veces menos, pero AMC batió récord diario.",
           "trigger_word": "20",
-          "focus_id": "s1",
-          "callout": "El doble estreno disparó ingresos diarios de AMC",
+          "focus_id": "c1",
+          "callout": "Récord histórico diario en cines AMC",
           "elements": [
             {
-              "id": "s1",
-              "label": "Avengers: Doomsday",
+              "id": "c1",
+              "label": "Avengers Doomsday",
               "value": "75 M$",
               "num": 75,
-              "detail": "75 millones de dólares en preestrenos del jueves (Marvel / Disney).",
-              "group": "right",
+              "detail": "Casi 3,75 veces más recaudación inicial que Dune Parte Tres.",
+              "group": "left",
               "date": "",
-              "x": 50,
-              "y": 40,
+              "x": 30,
+              "y": 50,
               "highlight": true,
               "logo": "marvel",
               "cue_word": "Dunesday"
             },
             {
-              "id": "s2",
-              "label": "Dune: Parte Tres",
+              "id": "c2",
+              "label": "Dune Parte Tres",
               "value": "20 M$",
               "num": 20,
-              "detail": "20 millones de dólares en preestrenos el mismo 18 de diciembre (Warner Bros).",
-              "group": "left",
+              "detail": "Warner Bros sumó 20 millones en el mismo jueves de preestrenos.",
+              "group": "right",
               "date": "",
-              "x": 50,
-              "y": 70,
+              "x": 70,
+              "y": 50,
               "highlight": false,
               "logo": "warnerbros",
-              "cue_word": "20"
+              "cue_word": "Warner"
             }
           ],
           "links": []
         },
         {
           "id": "sc3",
-          "role": "compare",
-          "duration": 4.0,
-          "diagram_type": "comparativa",
+          "role": "build",
+          "duration": 3.8,
+          "diagram_type": "antes-despues-visual",
           "is_qualitative": false,
-          "badge": "3 · Estrategia de canal",
-          "title": "Dune blindó 3 semanas de IMAX",
-          "teaches_visually": "Dos columnas enfrentadas con logos reales de Marvel e IMAX: alcance masivo sin IMAX frente a exclusividad premium de 3 semanas.",
+          "badge": "La jugada",
+          "logo": "imax",
+          "title": "El truco fue IMAX exclusivo",
+          "teaches_visually": "Tacha las 0 semanas IMAX de Avengers y destaca las 3 semanas exclusivas aseguradas por Warner Bros para Dune Tres.",
           "voice_text": "La clave estratégica: Avengers salió sin salas IMAX, mientras Warner Bros aseguró tres semanas exclusivas en IMAX para Dune Tres.",
           "subtitle": "La clave estratégica: Avengers salió sin salas IMAX, mientras Warner Bros aseguró tres semanas exclusivas en IMAX para Dune Tres.",
-          "trigger_word": "IMAX",
-          "focus_id": "c2",
-          "callout": "Volumen masivo vs canal premium exclusivo",
+          "trigger_word": "tres",
+          "focus_id": "a1",
+          "callout": "Canal exclusivo = ventaja competitiva",
           "elements": [
             {
-              "id": "c1",
-              "label": "75 M$ en otros formatos sin IMAX",
-              "value": "MARVEL",
-              "num": 75,
-              "detail": "Tuvo que apoyarse en formatos alternativos al no contar con salas IMAX.",
+              "id": "b1",
+              "label": "semanas en salas IMAX (Avengers)",
+              "value": "MARVEL · SIN IMAX",
+              "num": 0,
+              "detail": "Avengers Doomsday se estrenó sin acceso a pantallas IMAX.",
               "group": "left",
               "date": "",
-              "x": 28,
-              "y": 50,
+              "x": 50,
+              "y": 30,
               "highlight": false,
               "logo": "marvel",
               "cue_word": "Avengers"
             },
             {
-              "id": "c2",
-              "label": "3 semanas exclusivas en salas IMAX",
-              "value": "DUNE 3 · IMAX",
+              "id": "a1",
+              "label": "semanas exclusivas en IMAX (Dune 3)",
+              "value": "WARNER · IMAX",
               "num": 3,
-              "detail": "Warner Bros y Denis Villeneuve retuvieron el formato premium más rentable.",
+              "from_num": 0,
+              "detail": "Warner Bros aseguró tres semanas exclusivas en pantallas IMAX para Dune Parte Tres.",
               "group": "right",
               "date": "",
-              "x": 72,
-              "y": 50,
+              "x": 50,
+              "y": 72,
               "highlight": true,
               "logo": "imax",
-              "cue_word": "tres"
+              "cue_word": "IMAX"
             }
           ],
           "links": []
@@ -2601,74 +2818,49 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "id": "sc4",
           "role": "closing",
-          "duration": 4.0,
-          "diagram_type": "flujo",
-          "is_qualitative": true,
-          "badge": "4 · Qué hacer hoy",
-          "logo": "amc",
-          "title": "Distribución y diferenciación > hype",
-          "teaches_visually": "Tres bloques con logos reales de IMAX, Warner Bros y AMC traduciendo el caso a una lección de producto aplicable hoy.",
+          "duration": 3.6,
+          "diagram_type": "cierre",
+          "is_qualitative": false,
+          "badge": "La pregunta",
+          "logo": "imax",
+          "title": "¿Tráfico o canal exclusivo?",
+          "teaches_visually": "Cierre directo con logos de IMAX y Warner Bros y la lección aplicable a productos e IA.",
           "voice_text": "Si lanzas un producto o app de IA, recuerda Dunesday: ganar el canal exclusivo pesa tanto como tener el mayor público inicial.",
           "subtitle": "Si lanzas un producto o app de IA, recuerda Dunesday: ganar el canal exclusivo pesa tanto como tener el mayor público inicial.",
           "trigger_word": "exclusivo",
-          "focus_id": "f2",
-          "callout": "Asegura tu ventaja de distribución antes de lanzar",
+          "focus_id": "k1",
+          "callout": "Distribución > ruido inicial",
           "elements": [
             {
-              "id": "f1",
-              "label": "Ventaja de formato",
-              "value": "IMAX",
+              "id": "k1",
+              "label": "¿Audiencia gigante o canal exclusivo? En productos e IA, la distribución pesa tanto como el tráfico.",
+              "value": "LECCIÓN DUNESDAY",
               "num": null,
-              "detail": "No compitas solo en volumen: asegúrate un formato o experiencia difícil de copiar.",
-              "group": "left",
-              "date": "",
-              "x": 18,
-              "y": 50,
-              "highlight": false,
-              "logo": "imax",
-              "cue_word": "Dunesday"
-            },
-            {
-              "id": "f2",
-              "label": "Canal exclusivo",
-              "value": "3 sem.",
-              "num": null,
-              "detail": "Bloquear un canal de distribución protege ingresos frente a rivales más grandes.",
+              "detail": "Incluso ante un rival casi 4× mayor en volumen, asegurar el formato premium gana margen.",
               "group": "right",
               "date": "",
               "x": 50,
               "y": 50,
               "highlight": true,
-              "logo": "warnerbros",
-              "cue_word": "exclusivo"
+              "logo": "imax",
+              "cue_word": "canal"
             },
             {
-              "id": "f3",
-              "label": "Demanda compartida",
-              "value": "Récord",
-              "num": null,
-              "detail": "Dos lanzamientos fuertes pueden agrandar el pastel entero, como vivió AMC.",
+              "id": "k2",
+              "label": "AMC récord",
+              "value": "95 M$ JUNTOS",
+              "num": 95,
+              "detail": "Sumando ambas cintas AMC batió récord diario.",
               "group": "right",
               "date": "",
-              "x": 82,
+              "x": 50,
               "y": 50,
               "highlight": false,
               "logo": "amc",
               "cue_word": "público"
             }
           ],
-          "links": [
-            {
-              "from": "f1",
-              "to": "f2",
-              "label": ""
-            },
-            {
-              "from": "f2",
-              "to": "f3",
-              "label": ""
-            }
-          ]
+          "links": []
         }
       ]
     },
@@ -2676,192 +2868,104 @@ const CURATED_SHOWCASE_DUAL_MODE = {
       "version": 1,
       "level": "normal",
       "summary_sentences": [
-        "Qué pasó: el 18 de diciembre de 2026 coincidieron en cines «Avengers: Doomsday» (Marvel, 75 M$ en preestrenos del jueves en EE. UU., récord histórico) y «Dune: Parte Tres» (Warner Bros, 20 M$).",
-        "Por qué importa: el fenómeno «Dunesday» llevó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando el tirón del cine-evento frente al streaming.",
-        "Estrategia clave (aplicable a producto/tech): Avengers compitió por volumen sin salas IMAX, mientras Warner Bros blindó 3 semanas exclusivas en el formato IMAX más rentable.",
-        "Qué puedes hacer hoy: al diseñar tu app o proyecto de IA, define qué ventaja de experiencia o canal exclusivo te diferencia en vez de competir solo por ruido inicial."
+        "El 18 de diciembre de 2026, Avengers Doomsday (Marvel) recaudó 75 M$ en preestrenos del jueves en EE. UU.",
+        "Ese mismo día («Dunesday»), Dune Parte Tres (Warner Bros) sumó 20 M$ —casi cuatro veces menos—, pero AMC batió récord diario.",
+        "La clave estratégica estuvo en la distribución: Avengers salió sin IMAX y Dune Tres aseguró 3 semanas exclusivas en esas salas.",
+        "Qué puedes aplicar: al lanzar una app o producto de IA, asegurar un canal exclusivo pesa tanto como el volumen inicial."
       ],
       "simple_summary": [
-        "Avengers (Marvel) y Dune 3 (Warner Bros) se estrenaron el mismo 18 de diciembre de 2026 y llenaron los cines.",
-        "Avengers batió récord con 75 M$ en preestrenos (sin IMAX), y Dune 3 sumó 20 M$ quedándose 3 semanas exclusivas en IMAX.",
-        "Lección útil: asegurar un canal o formato exclusivo te protege incluso frente a un rival casi 4 veces más grande."
+        "Avengers Doomsday hizo 75 M$ y Dune Parte Tres 20 M$ el mismo jueves.",
+        "Sumados batieron récord diario en los cines AMC.",
+        "Dune Tres jugó la carta IMAX exclusiva durante 3 semanas."
       ],
       "steps": [
         {
           "scene_id": "sc1",
-          "title": "75 M$ en preestrenos del 18 dic",
-          "body": "Avengers: Doomsday (Marvel) logró 75 M$ en preestrenos del jueves en EE. UU., récord histórico.",
-          "diagram_type": "dato-clave",
+          "title": "75 M$ vs 20 M$",
+          "body": "Comparativa de preestrenos en el mismo jueves de diciembre.",
+          "diagram_type": "pilas-monedas",
           "is_qualitative": false,
           "logo": "marvel",
           "elements": [
             {
-              "id": "d1",
-              "label": "preestrenos jueves EE. UU.",
+              "id": "c1",
+              "label": "Avengers",
               "value": "75 M$",
               "num": 75,
-              "detail": "Récord histórico.",
+              "detail": "Marvel.",
               "group": "left",
-              "x": 50,
-              "y": 50,
               "highlight": true,
               "logo": "marvel"
+            },
+            {
+              "id": "c2",
+              "label": "Dune 3",
+              "value": "20 M$",
+              "num": 20,
+              "detail": "Warner Bros.",
+              "group": "right",
+              "highlight": false,
+              "logo": "warnerbros"
             }
           ],
           "links": []
         },
         {
           "scene_id": "sc2",
-          "title": "Casi 4× la taquilla de Dune 3 ese día",
-          "body": "Marvel sumó 75 M$ frente a los 20 M$ de Dune 3 (Warner Bros), y AMC registró récord diario.",
-          "diagram_type": "escala-visual",
+          "title": "3 semanas exclusivas IMAX",
+          "body": "Distribución premium asegurada por Warner Bros.",
+          "diagram_type": "antes-despues-visual",
           "is_qualitative": false,
-          "logo": "amc",
+          "logo": "imax",
           "elements": [
             {
-              "id": "s1",
-              "label": "Avengers: Doomsday",
-              "value": "75 M$",
-              "num": 75,
-              "detail": "Marvel.",
-              "group": "right",
-              "x": 50,
-              "y": 40,
-              "highlight": true,
-              "logo": "marvel"
+              "id": "b1",
+              "label": "0 semanas IMAX",
+              "value": "AVENGERS",
+              "num": 0,
+              "detail": "Sin IMAX.",
+              "group": "left",
+              "highlight": false
             },
             {
-              "id": "s2",
-              "label": "Dune: Parte Tres",
-              "value": "20 M$",
-              "num": 20,
-              "detail": "Warner Bros.",
-              "group": "left",
-              "x": 50,
-              "y": 70,
-              "highlight": false,
-              "logo": "warnerbros"
-            }
-          ],
-          "links": []
-        },
-        {
-          "scene_id": "sc3",
-          "title": "Dune blindó 3 semanas de IMAX",
-          "body": "Avengers salió sin IMAX mientras Warner Bros aseguró 3 semanas exclusivas de salas IMAX.",
-          "diagram_type": "comparativa",
-          "is_qualitative": false,
-          "elements": [
-            {
-              "id": "c1",
-              "label": "75 M$ sin IMAX",
-              "value": "MARVEL",
-              "num": 75,
-              "detail": "Otros formatos.",
-              "group": "left",
-              "x": 28,
-              "y": 50,
-              "highlight": false,
-              "logo": "marvel"
-            },
-            {
-              "id": "c2",
-              "label": "3 semanas exclusivas IMAX",
-              "value": "DUNE 3 · IMAX",
+              "id": "a1",
+              "label": "3 semanas IMAX",
+              "value": "DUNE 3",
               "num": 3,
-              "detail": "Ventaja premium.",
+              "from_num": 0,
+              "detail": "Exclusiva IMAX.",
               "group": "right",
-              "x": 72,
-              "y": 50,
               "highlight": true,
               "logo": "imax"
             }
           ],
           "links": []
-        },
-        {
-          "scene_id": "sc4",
-          "title": "Distribución y diferenciación > hype",
-          "body": "En producto y apps de IA, controlar un canal o experiencia exclusiva protege tanto como tener el mayor alcance.",
-          "diagram_type": "flujo",
-          "is_qualitative": true,
-          "logo": "amc",
-          "elements": [
-            {
-              "id": "f1",
-              "label": "Formato único",
-              "value": "IMAX",
-              "num": null,
-              "detail": "Diferenciación.",
-              "group": "left",
-              "x": 18,
-              "y": 50,
-              "highlight": false,
-              "logo": "imax"
-            },
-            {
-              "id": "f2",
-              "label": "Canal exclusivo",
-              "value": "3 sem.",
-              "num": null,
-              "detail": "Distribución.",
-              "group": "right",
-              "x": 50,
-              "y": 50,
-              "highlight": true,
-              "logo": "warnerbros"
-            },
-            {
-              "id": "f3",
-              "label": "Récord mercado",
-              "value": "AMC",
-              "num": null,
-              "detail": "Más demanda.",
-              "group": "right",
-              "x": 82,
-              "y": 50,
-              "highlight": false,
-              "logo": "amc"
-            }
-          ],
-          "links": [
-            {
-              "from": "f1",
-              "to": "f2",
-              "label": ""
-            },
-            {
-              "from": "f2",
-              "to": "f3",
-              "label": ""
-            }
-          ]
         }
       ],
       "flashcards": [
         {
           "id": "fc1",
-          "tag": "Qué pasó",
-          "front": "¿Cuánto recaudaron Avengers y Dune 3 en los preestrenos del 18 dic 2026?",
-          "back": "Avengers: Doomsday (Marvel) 75 M$ y Dune: Parte Tres (Warner Bros) 20 M$ en EE. UU."
+          "tag": "Taquilla",
+          "front": "¿Cuánto recaudó Avengers Doomsday en preestrenos el 18 dic 2026?",
+          "back": "75 millones de dólares en EE. UU."
         },
         {
           "id": "fc2",
-          "tag": "Por qué importa",
-          "front": "¿Qué impacto tuvo Dunesday en AMC?",
-          "back": "Disparó los ingresos diarios de cadenas como AMC a máximos históricos."
+          "tag": "Comparativa",
+          "front": "¿Cuánto sumó Dune Parte Tres ese mismo jueves?",
+          "back": "20 millones de dólares (casi cuatro veces menos)."
         },
         {
           "id": "fc3",
           "tag": "Estrategia",
-          "front": "¿Qué ventaja retuvo Dune 3 frente al récord de Avengers?",
-          "back": "3 semanas de exclusividad en salas IMAX, mientras Avengers salió sin ellas."
+          "front": "¿Qué canal exclusivo aseguró Warner Bros para Dune Tres?",
+          "back": "3 semanas exclusivas en salas IMAX."
         },
         {
           "id": "fc4",
-          "tag": "Acción hoy",
-          "front": "¿Qué lección de producto te llevas para lanzar una app?",
-          "back": "Proteger un formato o canal exclusivo pesa tanto como maximizar el alcance inicial."
+          "tag": "Lección",
+          "front": "¿Qué enseñanza deja Dunesday para productos digitales e IA?",
+          "back": "Asegurar un canal de distribución exclusivo pesa tanto como el tamaño del lanzamiento."
         }
       ]
     }

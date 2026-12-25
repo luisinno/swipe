@@ -5972,3 +5972,294 @@ input[type="search"]::-webkit-search-decoration {
   font-size: 12px !important;
   max-width: calc(100% - 88px) !important;
 }
+
+/* ==========================================================================
+   Swipe v8.4 — Tekia-Style Continuous Motion-Graphics Cinema Mode
+   Strictly scoped to `.swipe-card.is-tekia-short` (soft black + coral/orange,
+   ZERO blues/neons, Text Mode & other pieces untouched).
+   ========================================================================== */
+.swipe-card.is-tekia-short,
+.swipe-card.is-tekia-short.is-diagram-2d-active {
+  background: #111011;
+  --diag-bg: #111011;
+  --diag-ink: #faf7f4;
+  --diag-muted: #a9a29c;
+  --diag-surface: rgba(28, 24, 25, 0.92);
+  --diag-surface-soft: rgba(36, 28, 29, 0.9);
+  --diag-border: rgba(250, 247, 244, 0.14);
+  --diag-pill: rgba(250, 247, 244, 0.1);
+  --diag-grid: rgba(250, 247, 244, 0.08);
+  --diag-bar-muted: rgba(250, 247, 244, 0.22);
+}
+
+.swipe-card.is-tekia-short .diagram-2d-stage {
+  background: #111011;
+  padding: calc(var(--safe-top) + 52px) 54px 190px 10px;
+}
+
+.swipe-card.is-tekia-short .card-content {
+  background: linear-gradient(180deg, rgba(17, 16, 17, 0) 0%, rgba(17, 16, 17, 0) 52%, rgba(17, 16, 17, 0.94) 76%, #111011 100%) !important;
+  color: #faf7f4;
+}
+
+.swipe-card.is-tekia-short .card-headline {
+  color: #faf7f4 !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) !important;
+}
+
+.swipe-card.is-tekia-short .card-date,
+.swipe-card.is-tekia-short .card-why {
+  color: #a9a29c !important;
+}
+
+.swipe-card.is-tekia-short .source-chip {
+  background: rgba(28, 24, 25, 0.85) !important;
+  border-color: rgba(250, 247, 244, 0.16) !important;
+  color: #faf7f4 !important;
+}
+
+.swipe-card.is-tekia-short .acted-subtitle-line {
+  color: #faf7f4 !important;
+  font-weight: 800;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65) !important;
+}
+
+.swipe-card.is-tekia-short .acted-word {
+  color: rgba(250, 247, 244, 0.52) !important;
+}
+
+.swipe-card.is-tekia-short .acted-word.is-spoken-word {
+  color: #faf7f4 !important;
+}
+
+.swipe-card.is-tekia-short .acted-word.is-active-word {
+  color: #ff6b5b !important;
+  text-shadow: 0 0 12px rgba(239, 90, 111, 0.45) !important;
+}
+
+.swipe-card.is-tekia-short .card-action-rail .rail-btn {
+  background: rgba(26, 22, 23, 0.78) !important;
+  border-color: rgba(250, 247, 244, 0.16) !important;
+  color: #faf7f4 !important;
+}
+
+.swipe-card.is-tekia-short .card-action-rail .rail-label {
+  color: rgba(250, 247, 244, 0.76) !important;
+}
+
+.swipe-card.is-tekia-short .card-play-overlay__btn {
+  background: linear-gradient(135deg, #ef5a6f, #f58529);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 30px rgba(239, 90, 111, 0.4);
+}
+
+/* Tekia SVG Typography & Elements */
+.diag-svg.is-tekia-short {
+  max-width: 400px;
+  border-radius: 18px;
+}
+
+.tekia-hook-banner {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 320ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tekia-hook-banner.is-hidden {
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
+}
+
+.tekia-hook-text {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 900;
+  fill: #faf7f4;
+  letter-spacing: 0.02em;
+}
+
+.tekia-hook-accent {
+  transform-origin: left center;
+  animation: tekiaHookBar calc(3.2s / var(--swipe-speed, 1)) ease-out forwards;
+}
+
+.diag-scene-title--compact {
+  font-size: 14.5px !important;
+  fill: rgba(250, 247, 244, 0.88) !important;
+}
+
+.tekia-before-num {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 900;
+  fill: rgba(250, 247, 244, 0.35);
+}
+
+.tekia-after-num {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 900;
+  fill: #ff6b5b;
+}
+
+.tekia-coin-stat {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  fill: #ff7e67;
+  letter-spacing: -0.02em;
+}
+
+.tekia-coin-stat--muted {
+  fill: #cfc7c1;
+  font-size: 21px;
+}
+
+/* Continuous Ambient Living Backdrop */
+@keyframes tekiaOrbFloatA {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(26px, 32px) scale(1.16); }
+}
+@keyframes tekiaOrbFloatB {
+  0%, 100% { transform: translate(0, 0) scale(1.05); }
+  50% { transform: translate(-24px, -28px) scale(0.92); }
+}
+@keyframes tekiaGridDrift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(20px, 20px); }
+}
+@keyframes tekiaHookBar {
+  from { transform: scaleX(0.08); }
+  to { transform: scaleX(1); }
+}
+@keyframes tekiaSceneIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes tekiaSceneOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-10px) scale(1.03); }
+}
+@keyframes tekiaClosingPulse {
+  0%, 100% { opacity: 1; transform: scaleX(1); }
+  50% { opacity: 0.72; transform: scaleX(1.14); }
+}
+
+.tekia-orb-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tekiaOrbFloatA calc(9s / var(--swipe-speed, 1)) ease-in-out infinite;
+}
+.tekia-orb-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tekiaOrbFloatB calc(11s / var(--swipe-speed, 1)) ease-in-out infinite;
+}
+.tekia-grid-drift {
+  animation: tekiaGridDrift calc(10s / var(--swipe-speed, 1)) linear infinite;
+}
+.tekia-closing-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tekiaClosingPulse calc(2.1s / var(--swipe-speed, 1)) ease-in-out infinite;
+}
+
+.tekia-scene-layer.is-entering {
+  transform-box: view-box;
+  transform-origin: 180px 210px;
+  animation: tekiaSceneIn calc(380ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.tekia-scene-layer.is-exiting {
+  transform-box: view-box;
+  transform-origin: 180px 210px;
+  animation: tekiaSceneOut 260ms ease forwards;
+  pointer-events: none;
+}
+
+/* Gauge, Dot Grid, Coin Stack & Strikethrough Reveal Transitions */
+.tekia-gauge-arc {
+  stroke-dashoffset: var(--gauge-len, 326px);
+  transition: stroke-dashoffset calc(900ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(80ms / var(--swipe-speed, 1));
+}
+.diag-voice-step.is-revealed .tekia-gauge-arc,
+.diag-svg.is-paused .tekia-gauge-arc {
+  stroke-dashoffset: var(--gauge-end, 80px);
+}
+
+.tekia-gauge-needle {
+  transform: rotate(-90deg);
+  transition: transform calc(940ms / var(--swipe-speed, 1)) cubic-bezier(0.18, 1.08, 0.34, 1) calc(80ms / var(--swipe-speed, 1));
+}
+.diag-voice-step.is-revealed .tekia-gauge-needle,
+.diag-svg.is-paused .tekia-gauge-needle {
+  transform: rotate(var(--needle-deg, 30deg));
+}
+
+.tekia-dot {
+  fill: rgba(250, 247, 244, 0.14);
+  transition: fill 260ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.diag-voice-step.is-revealed .tekia-dot--lit,
+.diag-svg.is-paused .tekia-dot--lit {
+  fill: #ef5a6f;
+  transform: scale(1.16);
+  transition-delay: calc(var(--dot-d, 0ms) / var(--swipe-speed, 1));
+}
+
+.tekia-coin {
+  opacity: 0;
+  transform: translateY(-24px);
+  transition: opacity 240ms ease, transform 340ms cubic-bezier(0.18, 1.15, 0.32, 1);
+}
+.diag-voice-step.is-revealed .tekia-coin,
+.diag-svg.is-paused .tekia-coin {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: calc(var(--coin-i, 0) * 58ms / var(--swipe-speed, 1));
+}
+
+.tekia-strike-line {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  transition: stroke-dashoffset calc(480ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) calc(260ms / var(--swipe-speed, 1));
+}
+.diag-voice-step.is-revealed .tekia-strike-line,
+.diag-svg.is-paused .tekia-strike-line {
+  stroke-dashoffset: 0;
+}
+
+/* Pause & Reduced Motion */
+.diag-svg.is-paused .tekia-orb-a,
+.diag-svg.is-paused .tekia-orb-b,
+.diag-svg.is-paused .tekia-grid-drift,
+.diag-svg.is-paused .tekia-closing-pulse,
+.diag-svg.is-paused .tekia-hook-accent {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tekia-orb-a,
+  .tekia-orb-b,
+  .tekia-grid-drift,
+  .tekia-closing-pulse,
+  .tekia-hook-accent,
+  .tekia-scene-layer.is-entering,
+  .tekia-scene-layer.is-exiting {
+    animation: none !important;
+  }
+  .tekia-gauge-arc,
+  .tekia-gauge-needle,
+  .tekia-dot,
+  .tekia-coin,
+  .tekia-strike-line {
+    transition: none !important;
+  }
+  .tekia-gauge-arc { stroke-dashoffset: var(--gauge-end, 80px) !important; }
+  .tekia-gauge-needle { transform: rotate(var(--needle-deg, 30deg)) !important; }
+  .tekia-dot--lit { fill: #ef5a6f !important; }
+  .tekia-coin { opacity: 1 !important; transform: none !important; }
+  .tekia-strike-line { stroke-dashoffset: 0 !important; }
+}

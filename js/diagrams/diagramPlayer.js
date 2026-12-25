@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=8.3';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=8.3';
+import { DiagramEngine } from './diagramEngine.js?v=8.4';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=8.4';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -236,9 +236,11 @@ export class DiagramVideoPlayer {
     if (!ok) return false;
 
     this.isActive = true;
+    const isTekia = explainer.style === 'tekia-short';
     const awaitingTap = !this.audio.hasUserStarted;
     this.isPaused = awaitingTap;
     cardEl.classList.add('is-diagram-2d-active');
+    cardEl.classList.toggle('is-tekia-short', isTekia);
     cardEl.classList.toggle('is-awaiting-play', awaitingTap);
     cardEl.classList.toggle('is-paused', awaitingTap);
     if (awaitingTap) {
@@ -340,7 +342,7 @@ export class DiagramVideoPlayer {
     this.engine.renderScene(scene, bounded);
     this._renderSubtitle(scene);
     this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
-    this.engine.syncToProgress(stayPaused ? 0.55 : Math.max(0.05, startLocalFrac));
+    this.engine.syncToProgress(stayPaused ? 0.85 : Math.max(0.05, startLocalFrac));
     this.onSceneChange(bounded, scene);
   }
 

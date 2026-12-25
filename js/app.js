@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=8.3';
+} from './utils.js?v=8.4';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=8.3';
-import { VoiceEngine } from './voice.js?v=8.3';
-import { CardVideoPlayer } from './videoPlayer.js?v=8.3';
+} from './algorithm.js?v=8.4';
+import { VoiceEngine } from './voice.js?v=8.4';
+import { CardVideoPlayer } from './videoPlayer.js?v=8.4';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=8.3';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.3';
-import { createAuthService } from './services/authService.js?v=8.3';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.3';
-import { createFlashcardStore } from './study/flashcardStore.js?v=8.3';
-import { buildStudySurface } from './study/studyView.js?v=8.3';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.3';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.3';
-import { ChatService } from './chat/chatService.js?v=8.3';
-import { ChatView } from './chat/chatView.js?v=8.3';
+} from './interactiveMedia.js?v=8.4';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.4';
+import { createAuthService } from './services/authService.js?v=8.4';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.4';
+import { createFlashcardStore } from './study/flashcardStore.js?v=8.4';
+import { buildStudySurface } from './study/studyView.js?v=8.4';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.4';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.4';
+import { ChatService } from './chat/chatService.js?v=8.4';
+import { ChatView } from './chat/chatView.js?v=8.4';
 
 let chatService = null;
 let chatView = null;
@@ -575,6 +575,9 @@ function buildSwipeCard(item, index) {
   article.dataset.kind = item.kind || 'news';
   article.dataset.itemId = item.id;
   article.dataset.index = String(index);
+  if (hasExplainer && item.explainer?.style === 'tekia-short') {
+    article.classList.add('is-tekia-short');
+  }
 
   // 1. Clean 2D Animated Diagram Stage (ZERO legacy AI image in Video mode — no flash!)
   let diagramStage = null;
@@ -586,7 +589,7 @@ function buildSwipeCard(item, index) {
     diagramStage.className = 'diagram-2d-stage';
     diagramStage.hidden = false;
     // Immediately pre-paint Scene 0 so swiping shows the 2D graphic on frame 0
-    renderPreviewDiagram(item.explainer.scenes[0], diagramStage);
+    renderPreviewDiagram(item.explainer.scenes[0], diagramStage, item.explainer);
 
     edgePrev = document.createElement('button');
     edgePrev.type = 'button';
@@ -3185,8 +3188,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v22') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v22');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v23') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v23');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3492,7 +3495,7 @@ function preloadAdjacentCardPreviews(activeIdx) {
     const stage = neighborCard.querySelector('.diagram-2d-stage');
     if (stage && stage.children.length === 0) {
       stage.hidden = false;
-      renderPreviewDiagram(neighborItem.explainer.scenes[0], stage);
+      renderPreviewDiagram(neighborItem.explainer.scenes[0], stage, neighborItem.explainer);
     }
     // Warm up next 2 cards' single continuous `full` audio so rapid swiping feels instant
     if (neighborIdx > activeIdx && neighborItem.explainer.scenes.length >= 3 && videoPlayer?.diagramPlayer?.audio) {

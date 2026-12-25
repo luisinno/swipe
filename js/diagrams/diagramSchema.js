@@ -22,6 +22,9 @@ export const SUPPORTED_DIAGRAM_TYPES = new Set([
   'anillo-progreso',
   'capas-corte',
   'antes-despues-visual',
+  'pilas-monedas',
+  'rejilla-puntos',
+  'medidor',
   'cierre'
 ]);
 
@@ -82,6 +85,9 @@ function validateElements(rawElements, diagramType) {
       label,
       value: cleanStr(el.value ?? (num !== null ? String(num) : ''), 28),
       num,
+      max_num: el.max_num !== undefined && el.max_num !== null && el.max_num !== '' && Number.isFinite(Number(el.max_num)) ? Number(el.max_num) : null,
+      from_num: el.from_num !== undefined && el.from_num !== null && el.from_num !== '' && Number.isFinite(Number(el.from_num)) ? Number(el.from_num) : null,
+      unit: cleanStr(el.unit || '', 12),
       detail: cleanStr(el.detail || el.note || label, 180),
       group: cleanStr(el.group || (i % 2 === 0 ? 'left' : 'right'), 16).toLowerCase(),
       date: cleanStr(el.date || el.step || '', 18),
@@ -218,9 +224,15 @@ export function validateExplainer(raw) {
 
   const levelRaw = cleanStr(raw.level || 'normal', 16).toLowerCase();
 
+  const styleRaw = cleanStr(raw.style || '', 24).toLowerCase();
+  const hookBanner = cleanStr(raw.hook_banner || '', 72);
+
   return {
     version: 3,
+    revision: Number.isFinite(Number(raw.revision)) ? Number(raw.revision) : undefined,
     format: 'diagram-2d',
+    style: styleRaw === 'tekia-short' ? 'tekia-short' : '',
+    hook_banner: hookBanner,
     level: SUPPORTED_LEVELS.has(levelRaw) ? levelRaw : 'normal',
     total_duration: Math.round(sumDur * 10) / 10,
     hook_question: cleanStr(raw.hook_question || scenes[0]?.voice_text || '', 140),
