@@ -146,10 +146,9 @@ const VALID_DIAGRAM_2D_TYPES = new Set([
 const EXPLAINER_BACKFILL_PER_CRON = 8;
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const GEMINI_FALLBACK_MODELS = [
-  "gemini-3.8-flash",
-  "gemini-3.6-flash",
   "gemini-3.5-flash-lite",
-  "gemini-2.5-flash",
+  "gemini-3.6-flash",
+  "gemini-3.8-flash",
 ];
 
 const USER_AGENT = "SwipeWorkerBot/3.0 (+https://github.com/swipe-app; RSS/Atom Reader)";
@@ -1467,6 +1466,51 @@ function parseHtmlChangelogEntries(htmlText, source) {
   return entries;
 }
 
+function extractHighSignalExcerpt(rawInput, maxChars = 1600) {
+  const decoded = String(rawInput || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<(?:li|br|p|\/p|\/li|h[1-6]|\/h[1-6]|tr|\/tr)[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\r/g, "");
+  const cleanLines = decoded
+    .split(/\n+|\s+-\s+(?=[A-Z`])/)
+    .map((l) => l.replace(/\s+/g, " ").replace(/^[-*•]\s*/, "").trim())
+    .filter((l) => l.length >= 16);
+  const full = cleanLines.join("\n").trim();
+  if (!full) return "";
+  if (full.length <= maxChars) return full;
+
+  const SIGNAL_RE = /(subagent|depth|hook|confirm|permission|limit|quota|security|breaking|deprecated|pricing|default|changed|removed|model|nested|worktree)/i;
+  const chosen = [];
+  const used = new Set();
+  let len = 0;
+  // First pass: highest-impact breaking/limit/security/hook/subagent lines
+  for (let i = 0; i < cleanLines.length; i += 1) {
+    const line = cleanLines[i];
+    if (!SIGNAL_RE.test(line)) continue;
+    if (len + line.length + 2 > Math.floor(maxChars * 0.72) && chosen.length >= 3) break;
+    chosen.push(`- ${line}`);
+    used.add(i);
+    len += line.length + 3;
+  }
+  // Second pass: top opening bullets for overall context
+  for (let i = 0; i < cleanLines.length && len < maxChars; i += 1) {
+    if (used.has(i)) continue;
+    const line = cleanLines[i];
+    if (len + line.length + 3 > maxChars) break;
+    chosen.push(`- ${line}`);
+    len += line.length + 3;
+  }
+  return chosen.join("\n").slice(0, maxChars).trim();
+}
+
 function parseRssOrAtomEntries(xmlText, source) {
   if (source?.parser === "html-changelog" && !/<(item|entry)[\s>]/i.test(xmlText)) {
     return parseHtmlChangelogEntries(xmlText, source);
@@ -1493,10 +1537,10 @@ function parseRssOrAtomEntries(xmlText, source) {
       rawTitle = `${cleanSourceName}: ${rawTitle}`.slice(0, 200);
     }
 
-    const excerpt = stripXmlText(
-      extractXmlTag(block, ["content:encoded", "summary", "description", "content"]),
-      1200
-    );
+    const rawExcerptTag = extractXmlTag(block, ["content:encoded", "summary", "description", "content"]);
+    const excerpt = rawExcerptTag.length > 1500
+      ? extractHighSignalExcerpt(rawExcerptTag, 1600)
+      : stripXmlText(rawExcerptTag, 1400);
     const pubDate = parsePubDateIso(extractXmlTag(block, ["pubDate", "published", "updated", "dc:date"]));
     entries.push({
       raw_title: rawTitle,
@@ -3944,7 +3988,7 @@ function sanitizeSpeechText(raw) {
   // Remove fake hesitations / filler words / staged stutters
   s = s
     .replace(/\u2026|\.{2,}/g, ". ")
-    .replace(/\b(?:eh+|em+|mmm+|o\s+sea|bueno,|pues\s+nada,|digamos\s+que|la\s+verdad\s+es\s+que,)\s*/gi, "")
+    .replace(/\b(?:eh+|em+|mmm+|o\s+sea|bueno|pues\s+nada|digamos\s+que|la\s+verdad\s+es\s+que)\b[,\s]*/gi, "")
     .replace(/\b([a-záéíóúüñ]{2,})\s+\1\b/gi, "$1")
     .replace(/\s+([,.;:!?])/g, "$1")
     .replace(/([.!?])\s*[.!?]+/g, "$1")
@@ -5283,18 +5327,15 @@ async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker,
     "Devuelve EXCLUSIVAMENTE este JSON válido (sustituye TODOS los valores por datos reales de la noticia):\n" +
     '{"pass_quality":true,"reject_reason":"","headline":"titular concreto max 75 chars","summary_beats":["fr1 llana","fr2 por que importa","fr3 impacto devs/IA","fr4 que hacer hoy"],"takeaway":"Qué puedes hacer hoy: ...","voice_script":"resumen fluido completo","tags":["tag1","tag2","tag3"],"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.8,"diagram_type":"antes-despues-visual","is_qualitative":false,"badge":"1 · Qué pasó","logo":"","title":"título concreto","teaches_visually":"qué enseña la gráfica","voice_text":"frase completa en español llano","trigger_word":"palabra","focus_id":"e1","callout":"dato breve","elements":[{"id":"e1","label":"texto real","value":"valor real","num":null,"detail":"explicación","group":"left","logo":"","cue_word":"palabra"}],"links":[]}],"summary_sentences":["fr1","fr2","fr3","fr4"],"simple_summary":["fácil 1","fácil 2","fácil 3"],"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"pregunta","back":"respuesta"}]}';
 
-  // 1) Fast Gemini call first (gemini-2.5-flash with thinkingBudget=0 avoids 524 timeouts!)
+  // 1) Fast Gemini call first (gemini-3.5-flash-lite is verified fast & live on v1beta!)
   if (env.GEMINI_API_KEY && fatalTracker.consecutiveFatal < 2 && (!subreq || subreq.count < subreq.limit - 2)) {
-    const modelsToTry = [env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-3.5-flash-lite"].filter(
+    const modelsToTry = [env.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.6-flash"].filter(
       (m, idx, arr) => m && arr.indexOf(m) === idx
     );
     for (const model of modelsToTry) {
       if (subreq && subreq.count >= subreq.limit - 1) break;
       try {
         const generationConfig = { temperature: 0.3, responseMimeType: "application/json" };
-        if (/gemini-2\.5-flash/i.test(model)) {
-          generationConfig.thinkingConfig = { thinkingBudget: 0 };
-        }
         const res = await countedFetch(
           `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`,
           {
@@ -5782,35 +5823,72 @@ async function handleRegenerateRecent(request, env) {
 
     let rawTitle = art.headline;
     let excerpt = `${(art.summary_beats || []).join(" ")} ${art.takeaway || ""}`;
+    let ghSource = "stored";
     const ghMatch = String(art.source_url || "").match(
       /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/tag\/([^/?#]+)$/i
     );
     if (ghMatch && subreq.count < subreq.limit - 3) {
       const [, owner, repo, tag] = ghMatch;
+      const cleanSrc = String(art.source_name || repo).replace(/\s*\(Releases\)\s*/i, "").trim();
+      // 1) Try releases.atom first (no GitHub REST API rate limit on Cloudflare Workers IPs!)
       try {
-        const ghRes = await countedFetch(
-          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/tags/${encodeURIComponent(tag)}`,
+        const atomRes = await countedFetch(
+          `https://github.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases.atom`,
           {
-            headers: {
-              Accept: "application/vnd.github+json",
-              "User-Agent": USER_AGENT,
-            },
+            headers: { Accept: "application/atom+xml,application/xml,*/*", "User-Agent": USER_AGENT },
             signal: AbortSignal.timeout(8_000),
           },
           subreq
         );
-        if (ghRes.ok) {
-          const rel = await ghRes.json();
-          const cleanSrc = String(art.source_name || repo).replace(/\s*\(Releases\)\s*/i, "").trim();
-          const relName = String(rel?.name || rel?.tag_name || tag).trim();
-          rawTitle = normalizeText(relName).includes(normalizeText(cleanSrc))
-            ? relName
-            : `${cleanSrc} ${relName}`;
-          const relBody = String(rel?.body || "").replace(/\r/g, "").replace(/\s{2,}/g, " ").trim().slice(0, 1600);
-          if (relBody) excerpt = relBody;
+        if (atomRes.ok) {
+          const atomXml = await atomRes.text();
+          const entries = atomXml.match(/<entry[\s>][\s\S]*?<\/entry>/gi) || [];
+          const targetSuffix = `/releases/tag/${tag.toLowerCase()}`;
+          for (const block of entries) {
+            const href = extractAtomHref(block).toLowerCase();
+            if (!href.endsWith(targetSuffix)) continue;
+            const entryTitle = stripXmlText(extractXmlTag(block, ["title"]), 160) || tag;
+            rawTitle = normalizeText(entryTitle).includes(normalizeText(cleanSrc))
+              ? entryTitle
+              : `${cleanSrc} ${entryTitle}`;
+            const rawBody = extractXmlTag(block, ["content", "summary"]);
+            const highSignal = extractHighSignalExcerpt(rawBody, 1600);
+            if (highSignal) {
+              excerpt = highSignal;
+              ghSource = "atom";
+            }
+            break;
+          }
         }
       } catch {
-        // Keep stored text if GitHub API is unreachable
+        // Fall through to GitHub REST API
+      }
+      // 2) Fallback: GitHub REST API if tag wasn't in latest 10 Atom entries
+      if (ghSource === "stored" && subreq.count < subreq.limit - 3) {
+        try {
+          const ghRes = await countedFetch(
+            `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/tags/${encodeURIComponent(tag)}`,
+            {
+              headers: { Accept: "application/vnd.github+json", "User-Agent": USER_AGENT },
+              signal: AbortSignal.timeout(8_000),
+            },
+            subreq
+          );
+          if (ghRes.ok) {
+            const rel = await ghRes.json();
+            const relName = String(rel?.name || rel?.tag_name || tag).trim();
+            rawTitle = normalizeText(relName).includes(normalizeText(cleanSrc))
+              ? relName
+              : `${cleanSrc} ${relName}`;
+            const highSignal = extractHighSignalExcerpt(rel?.body || "", 1600);
+            if (highSignal) {
+              excerpt = highSignal;
+              ghSource = "api";
+            }
+          }
+        } catch {
+          // Keep stored text if GitHub API is unreachable
+        }
       }
     }
 
@@ -5853,6 +5931,7 @@ async function handleRegenerateRecent(request, env) {
     updated.push({
       id: art.id,
       model: modelUsed,
+      gh_source: ghSource,
       headline: nextHeadline,
       beats: nextBeats,
       beat0: nextBeats[0],
