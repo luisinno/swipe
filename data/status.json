@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-24T14:14:09Z",
+  "timestamp": "2026-12-25T14:10:50Z",
   "status": "ok",
   "trigger": "schedule",
-  "added_count": 2,
-  "total_items": 73,
+  "added_count": 5,
+  "total_items": 78,
   "blocks_count": 8,
-  "sources_loaded": 61,
-  "failed_sources": 2,
+  "sources_loaded": 70,
+  "failed_sources": 0,
   "fast_aborted": false,
-  "error_summary": "2/61 fuentes RSS fallaron"
+  "error_summary": ""
 }

@@ -3,6 +3,193 @@
   "count": 10,
   "items": [
     {
+      "id": "google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "canonical_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "title_hash": "ae38798fe0d77d70812e50ad03930cd5",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google presenta EmbeddingGemma para Biomedicine",
+      "summary_beats": [
+        "Google ha anunciado el lanzamiento de EmbeddingGemma for Biomedicine.",
+        "La iniciativa busca impulsar soluciones tecnológicas en el ámbito de la salud.",
+        "Forma parte de los avances recientes compartidos en el blog oficial de IA."
+      ],
+      "takeaway": "Quédate con esto: EmbeddingGemma for Biomedicine es la nueva apuesta de Google centrada en el sector biomédico.",
+      "voice_script": "Google ha presentado EmbeddingGemma for Biomedicine, una nueva herramienta enfocada en el sector biomédico anunciada en su blog oficial de inteligencia artificial. Esta tecnología busca aportar soluciones innovadoras al ámbito de la salud y la tecnología.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
+      "published_at": "2026-12-17",
+      "tags": [
+        "google",
+        "biomedicina",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Google Blog",
+          "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Biomedicina",
+          "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuál es el enfoque principal de este nuevo lanzamiento?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Está centrado en la biomedicina y la tecnología de Google."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "thumb_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
+        "alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Google Blog",
+            "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Biomedicina",
+            "detail": "Ámbito de aplicación principal de esta nueva tecnología."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T15:49:30Z"
+    },
+    {
+      "id": "sep-existencialismo-revision-invierno-2026",
+      "canonical_url": "https://plato.stanford.edu/entries/existentialism",
+      "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "Existencialismo revisado en 2026: elegir sin guion previo",
+      "summary_beats": [
+        "La Enciclopedia de Filosofía de Stanford publicó el 15 de diciembre de 2026 su edición revisada sobre el existencialismo, renovando un debate más vigente que nunca.",
+        "Frente a la idea de una esencia fija que dicta quién eres, pensadores como Kierkegaard, Sartre y Beauvoir sostienen que primero existimos y luego nos definimos actuando.",
+        "La célebre angustia existencial no es mero pesimismo, sino el vértigo lúcido de descubrir que ninguna etiqueta, costumbre o algoritmo decide por nosotros.",
+        "Vivir con autenticidad exige asumir la responsabilidad de nuestras elecciones sin refugiarnos en la excusa cómoda de «yo soy así»."
+      ],
+      "takeaway": "Quédate con esto: según el existencialismo, tu identidad no es un molde heredado sino el resultado continuo de las decisiones que tomas cada día.",
+      "voice_script": "El 15 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford actualizó su entrada sobre el existencialismo, y sus ideas suenan más actuales que nunca. Para Sartre, Beauvoir o Kierkegaard, la existencia precede a la esencia: primero llegamos al mundo y luego nos definimos eligiendo. Esa libertad da vértigo, pero quita excusas. En una era llena de perfiles y algoritmos, la autenticidad sigue consistiendo en decidir tu propio guion.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/existentialism/",
+      "published_at": "2026-12-15",
+      "tags": [
+        "filosofia",
+        "existencialismo",
+        "libertad",
+        "stanford"
+      ],
+      "image_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+      "image_prompt": "A lone minimalist marble human silhouette standing at the edge of a floating dark obsidian crossroads suspended in starry mist, holding a glowing antique gold compass lantern illuminating multiple diverging stone paths, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué resume el lema existencialista «la existencia precede a la esencia»?",
+        "options": [
+          "Nos definimos mediante nuestras elecciones",
+          "Nacemos con un destino cerrado de antemano"
+        ],
+        "correct_index": 0,
+        "answer": "A diferencia de una herramienta diseñada para un fin previo, el ser humano se construye a través de sus actos libres."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "thumb_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "cal-newport-internet-muriendo-atencion",
+      "canonical_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay",
+      "title_hash": "d0dd8bfac0c80447129cacfc36ab5c18",
+      "kind": "news",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "headline": "Cal Newport: ¿y si el cansancio de internet salvara tu atención?",
+      "summary_beats": [
+        "En un ensayo del 14 de diciembre de 2026, Cal Newport analiza el hartazgo creciente ante un internet saturado de ruido sintético, enlaces rotos y feeds adictivos.",
+        "Lejos de verlo solo como una tragedia, sugiere que una red menos fascinante podría reducir por fin el magnetismo que secuestra horas de foco cada día.",
+        "Inspirándose en el ensayista Wendell Berry, propone usar esa decepción digital para recuperar prácticas lentas: leer libros completos, escribir sin prisa y cuidar el entorno local.",
+        "Cuando las plataformas dejan de sentirse indispensables, volver a elegir dónde pones tu atención resulta mucho más fácil."
+      ],
+      "takeaway": "Quédate con esto: el desencanto con el ruido infinito de las redes es una oportunidad perfecta para recuperar tiempo de foco profundo y vida analógica.",
+      "voice_script": "El 14 de diciembre de 2026 Cal Newport lanzó una reflexión provocadora: quizá que internet se vuelva cada vez más ruidoso y artificial acabe siendo una buena noticia para nuestra atención. Durante quince años las redes fueron demasiado irresistibles. Si hoy los feeds se llenan de contenido sintético que nos aburre, puede que por fin soltemos el teléfono y volvamos a leer libros, conversar sin prisa y trabajar con foco real. A veces el desencanto libera.",
+      "source_name": "Cal Newport",
+      "source_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay/",
+      "published_at": "2026-12-14",
+      "tags": [
+        "productividad",
+        "atencion",
+        "cal-newport",
+        "enfoque"
+      ],
+      "image_url": "/api/image/cal-newport-internet-muriendo-atencion",
+      "image_prompt": "A calm minimalist dark walnut desk illuminated by a single warm amber brass reading lamp, an open physical clothbound notebook and fountain pen in sharp focus while a faded glass smartphone lies face-down in deep shadow at the edge, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿A qué escritor rural cita Cal Newport para defender una vida más intencional?",
+        "options": [
+          "Wendell Berry",
+          "Isaac Asimov"
+        ],
+        "correct_index": 0,
+        "answer": "Newport recurre a Wendell Berry para recordar que rechazar herramientas que degradan la atención abre espacio a una vida más rica."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/cal-newport-internet-muriendo-atencion",
+        "thumb_url": "/api/image/cal-newport-internet-muriendo-atencion",
+        "alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "deporte-creatina-fuerza-adultos-45-65",
       "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
       "title_hash": "477311ec44357cab574478a54d5ca238",
@@ -445,229 +632,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "sep-arte-y-valor-etico-invierno-2026",
-      "canonical_url": "https://plato.stanford.edu/entries/art-ethical-value",
-      "title_hash": "df98783ae268150c215aa8f0e577e255",
-      "kind": "news",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "¿Puede ser gran arte una obra moralmente cuestionable?",
-      "summary_beats": [
-        "El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó «Art and Ethical Value», un mapa riguroso sobre el choque entre estética y moral.",
-        "El autonomismo defiende que el mérito artístico y el juicio ético son esferas independientes: una obra cruel o inmoral podría seguir siendo estéticamente brillante.",
-        "En el extremo opuesto, el eticismo sostiene que si una película o novela te invita a aprobar actitudes crueles, falla en su objetivo emocional y pierde valor artístico.",
-        "Entre ambos surge el inmoralismo moderado: a veces explorar perspectivas oscuras enriquece la obra justamente porque incomoda y expande nuestra comprensión."
-      ],
-      "takeaway": "Quédate con esto: distinguir si juzgas el valor estético, el impacto moral o la intención de una obra aclara uno de los debates culturales más intensos de hoy.",
-      "voice_script": "¿Una obra moralmente reprobable puede seguir siendo una obra maestra? El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó una entrada dedicada a este dilema: Arte y valor ético. Los autonomistas separan belleza y moral por completo; los eticistas responden que si una obra te pide celebrar la crueldad, también fracasa artísticamente. Y una tercera postura recuerda que a veces el arte nos sacude precisamente porque se atreve a mirar zonas incómodas.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/art-ethical-value/",
-      "published_at": "2026-12-05",
-      "tags": [
-        "filosofia",
-        "estetica",
-        "etica",
-        "arte"
-      ],
-      "image_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-      "image_prompt": "An ornate antique brass balance scale resting on dark slate, weighing a glowing classical marble mask on one pan against a luminous faceted amethyst prism on the other, subtle chiaroscuro beams cutting through velvet darkness, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm gold amethyst rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué problema bautizó Hume en este debate",
-        "options": [],
-        "correct_index": 0,
-        "answer": "David Hume señaló la «resistencia imaginativa»: aceptamos mundos con dragones sin esfuerzo, pero nuestra mente se rebela cuando una ficción pide aprobar algo inmoral."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-        "thumb_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-        "alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "psicologia-resiliencia-red-de-apoyo",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "title_hash": "289cbc43fed98fe7784e2ff520055436",
-      "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
-      "summary_beats": [
-        "Investigadores citados por Greater Good desmontan el mito de que la resiliencia depende únicamente de aguantar en silencio.",
-        "Al estudiar a personas mayores de 50 años ante problemas de salud prolongados, el entorno resultó decisivo para recuperarse.",
-        "Estabilidad económica, acceso a cuidados y amistades que escuchan pesan más que la pura fuerza de voluntad individual.",
-        "Entenderlo reduce la autoculpa en etapas difíciles y nos invita a construir lazos antes de que llegue la tormenta."
-      ],
-      "takeaway": "Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
-      "voice_script": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo. Investigaciones recogidas por Greater Good muestran que la estabilidad, el acceso a cuidados y las relaciones cercanas pesan mucho más que el aguante individual aislado. Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "published_at": "2026-12-04",
-      "tags": [
-        "resiliencia",
-        "apoyo-social",
-        "emociones",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-      "image_prompt": "Interlocking illuminated geometric bridges supporting a glowing glass sphere across a misty dark canyon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and indigo rose rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 46,
-          "label": "Vínculos cercanos",
-          "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
-        },
-        {
-          "x": 70,
-          "y": 54,
-          "label": "Soporte material",
-          "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué grupo analizó la investigación",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El estudio siguió a adultos mayores de 50 años afrontando procesos prolongados como el COVID persistente."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-        "thumb_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-        "alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 46,
-            "label": "Vínculos cercanos",
-            "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
-          },
-          {
-            "x": 70,
-            "y": 54,
-            "label": "Soporte material",
-            "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-medgemma-2-salud-abierta",
-      "canonical_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
-      "title_hash": "3229d5683d123aba8517cdd4135ff630",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google lanza MedGemma 2, su modelo abierto más capaz para IA médica",
-      "summary_beats": [
-        "Google Research presentó MedGemma 2, basado en la arquitectura abierta Gemma 4 y especializado en aplicaciones sanitarias.",
-        "Integra uso nativo de herramientas clínicas y fundamentación en evidencia médica para reducir respuestas imprecisas.",
-        "Se ofrece en varios tamaños para ejecutarse en servidores hospitalarios o en equipos locales preservando privacidad.",
-        "Su distribución abierta acelera herramientas de documentación, triaje y apoyo clínico sin depender de sistemas cerrados."
-      ],
-      "takeaway": "Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil en entornos sensibles sin sacar los datos de casa.",
-      "voice_script": "Google lanza MedGemma dos, su modelo abierto más capaz para inteligencia artificial médica. Basado en Gemma cuatro, incorpora herramientas clínicas nativas y tamaños compactos que pueden ejecutarse de forma privada dentro de hospitales. Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil protegiendo datos sensibles.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-      "published_at": "2026-12-03",
-      "tags": [
-        "medgemma",
-        "gemma",
-        "salud-digital",
-        "ia"
-      ],
-      "image_url": "/api/image/ia-medgemma-2-salud-abierta",
-      "image_prompt": "Holographic translucent medical caduceus and glowing neural microchip hovering above sleek dark obsidian glass, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 36,
-          "label": "Base Gemma 4",
-          "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Tool-calling médico",
-          "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
-        },
-        {
-          "x": 74,
-          "y": 68,
-          "label": "Despliegue privado",
-          "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Sobre qué familia abierta de Google se construye MedGemma 2?",
-        "options": [
-          "Gemma 4",
-          "Imagen 2"
-        ],
-        "correct_index": 0,
-        "answer": "MedGemma 2 se apoya en la familia abierta Gemma 4 con capacidades médicas especializadas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ia-medgemma-2-salud-abierta",
-        "thumb_url": "/api/image/ia-medgemma-2-salud-abierta",
-        "alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 36,
-            "label": "Base Gemma 4",
-            "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Tool-calling médico",
-            "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
-          },
-          {
-            "x": 74,
-            "y": 68,
-            "label": "Despliegue privado",
-            "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"

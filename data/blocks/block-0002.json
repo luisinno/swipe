@@ -3,6 +3,1143 @@
   "count": 10,
   "items": [
     {
+      "id": "ciencia-erupciones-volcanicas-enfriamiento-holoceno",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
+      "title_hash": "0040ba48b36377cb564b159fc1a9a31d",
+      "kind": "news",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "Una sola erupción volcánica puede enfriar el planeta durante siglos",
+      "summary_beats": [
+        "Un estudio publicado en Nature Communications explica qué desencadenó unos 22 enfriamientos abruptos del Holoceno.",
+        "Una erupción volcánica masiva actúa como chispa inicial que expande el hielo ártico y altera corrientes del Atlántico Norte.",
+        "Ese efecto dominó desplaza cinturones de lluvia tropicales y hace crecer glaciares mucho después de disiparse la ceniza.",
+        "Entender estas cascadas climáticas ayuda a afinar los modelos actuales sobre puntos de inflexión del sistema terrestre."
+      ],
+      "takeaway": "Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
+      "voice_script": "Una sola erupción volcánica puede enfriar el planeta durante siglos. Una investigación publicada en Nature Communications revela que grandes erupciones activaron un efecto dominó en el hielo ártico y las corrientes del Atlántico Norte, prolongando el frío mucho después de disiparse las cenizas. Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
+      "published_at": "2026-12-19",
+      "tags": [
+        "clima",
+        "volcanes",
+        "oceanos",
+        "ciencia"
+      ],
+      "image_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
+      "image_prompt": "Dramatic towering volcanic plume erupting beneath polar aurora and expanding arctic sea ice over swirling dark North Atlantic ocean currents, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and quantum emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
+      "image_status": "ready",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 34,
+          "y": 32,
+          "label": "Chispa volcánica",
+          "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
+        },
+        {
+          "x": 68,
+          "y": 46,
+          "label": "Hielo ártico",
+          "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
+        },
+        {
+          "x": 50,
+          "y": 72,
+          "label": "Corrientes oceánicas",
+          "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué el frío persiste tras desaparecer la ceniza volcánica?",
+        "options": [
+          "Porque altera el hielo marino y corrientes oceánicas",
+          "Porque la ceniza tarda 300 años en caer al suelo"
+        ],
+        "correct_index": 0,
+        "answer": "El enfriamiento inicial desencadena retroalimentaciones de hielo y corrientes oceánicas que duran siglos."
+      },
+      "story": {
+        "version": 2,
+        "revision": 3,
+        "format": "acted-3d",
+        "scene": "laboratorio",
+        "total_duration": 31.2,
+        "speakers": {
+          "cora": {
+            "name": "Cora",
+            "voice": "celeste",
+            "color": "#EF5A6F"
+          },
+          "naro": {
+            "name": "Naro",
+            "voice": "nestor",
+            "color": "#F58529"
+          }
+        },
+        "shots": [
+          {
+            "id": "s1",
+            "role": "hook",
+            "duration": 2.8,
+            "scene": "laboratorio",
+            "speaker": "naro",
+            "dialogue": "¡Para el carro! ¿Un solo volcán puede congelar medio planeta durante siglos?!",
+            "camera_shot": "primer_plano",
+            "trigger_word": "siglos",
+            "sfx": "boing",
+            "voice_style": "shocked playful Spanish friend interrupting in disbelief",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "guino",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.15
+                ],
+                "facing": "cora",
+                "expression": "sorpresa",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "volcan",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¿SIGLOS?!",
+              "target": "naro",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s2",
+            "role": "banter",
+            "duration": 3.2,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "¡Y no fue una vez! Nature Communications analizó unos veintidós enfriamientos bruscos del Holoceno.",
+            "camera_shot": "medio",
+            "trigger_word": "veintidós",
+            "sfx": "pop",
+            "voice_style": "lively enthusiastic Spanish storyteller",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.85,
+                  0,
+                  0.14
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.94,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "volcan",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "22 VECES",
+              "target": "cora",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s3",
+            "role": "banter",
+            "duration": 2.4,
+            "scene": "laboratorio",
+            "speaker": "naro",
+            "dialogue": "Espera... la ceniza se va en pocos años, ¿por qué sigue el frío?",
+            "camera_shot": "primer_plano",
+            "trigger_word": "ceniza",
+            "sfx": "pop",
+            "voice_style": "curious quick Spanish question",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "normal",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.88,
+                  0,
+                  0.14
+                ],
+                "facing": "cora",
+                "expression": "duda",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "volcan",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¿CÓMO?",
+              "target": "naro",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s4",
+            "role": "demo",
+            "duration": 3.4,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Porque el volcán solo es la chispa: sus aerosoles enfrían el aire y disparan el hielo ártico.",
+            "camera_shot": "medio",
+            "trigger_word": "chispa",
+            "sfx": "ding",
+            "voice_style": "energetic clear Spanish explainer",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.84,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "alegria",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "artico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡CHISPA!",
+              "target": "cora",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s5",
+            "role": "demo",
+            "duration": 3.3,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Ese hielo blanco actúa como un espejo gigante: rebota el sol y enfría todavía más.",
+            "camera_shot": "general",
+            "trigger_word": "espejo",
+            "sfx": "ding",
+            "voice_style": "animated vivid Spanish analogy",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.88,
+                  0,
+                  0.14
+                ],
+                "facing": "prop",
+                "expression": "guino",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.92,
+                  0,
+                  0.18
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "artico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡ESPEJO!",
+              "target": "cora",
+              "color": "#F7F3EE"
+            }
+          },
+          {
+            "id": "s6",
+            "role": "banter",
+            "duration": 2.6,
+            "scene": "laboratorio",
+            "speaker": "naro",
+            "dialogue": "¡Ah, entra en bucle! Como dejar la nevera abierta pero a escala planeta.",
+            "camera_shot": "primer_plano",
+            "trigger_word": "bucle",
+            "sfx": "pop",
+            "voice_style": "amused eureka Spanish friend",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "naro",
+                "expression": "alegria",
+                "gesture": "saludar"
+              },
+              "naro": {
+                "pos": [
+                  0.86,
+                  0,
+                  0.14
+                ],
+                "facing": "cora",
+                "expression": "alegria",
+                "gesture": "sujetar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "artico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡BUCLE!",
+              "target": "naro",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s7",
+            "role": "demo",
+            "duration": 3.5,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Peor aún: tanto hielo frena y altera las corrientes profundas del Atlántico Norte.",
+            "camera_shot": "medio",
+            "trigger_word": "Atlántico",
+            "sfx": "ding",
+            "voice_style": "dramatic engaging Spanish science host",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.84,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "senalar"
+              },
+              "naro": {
+                "pos": [
+                  0.95,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "encoger_hombros"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "atlantico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "OCÉANO",
+              "target": "cora",
+              "color": "#F58529"
+            }
+          },
+          {
+            "id": "s8",
+            "role": "demo",
+            "duration": 3.5,
+            "scene": "laboratorio",
+            "speaker": "naro",
+            "dialogue": "¡Efecto dominó! Desplaza las lluvias tropicales y hace crecer glaciares sin ceniza en el cielo.",
+            "camera_shot": "general",
+            "trigger_word": "lluvias",
+            "sfx": "pop",
+            "voice_style": "excited rapid Spanish realization",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.94,
+                  0,
+                  0.2
+                ],
+                "facing": "prop",
+                "expression": "normal",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.85,
+                  0,
+                  0.12
+                ],
+                "facing": "prop",
+                "expression": "sorpresa",
+                "gesture": "senalar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "tropicos",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "marker",
+                  "id": "tropicos",
+                  "label": "Lluvias tropicales",
+                  "lat": 8,
+                  "lon": -40,
+                  "value": "~22 eventos",
+                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
+                  "color": "#E59A3C"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-atlantico-tropicos",
+                  "from_id": "atlantico",
+                  "to_id": "tropicos",
+                  "label": "Cascada climática",
+                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡DOMINÓ!",
+              "target": "naro",
+              "color": "#EF5A6F"
+            }
+          },
+          {
+            "id": "s9",
+            "role": "banter",
+            "duration": 3.1,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Por eso importa hoy: ayuda a prever puntos de inflexión reales en el clima actual.",
+            "camera_shot": "medio",
+            "trigger_word": "inflexión",
+            "sfx": "ding",
+            "voice_style": "crisp engaging Spanish insight",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.86,
+                  0,
+                  0.14
+                ],
+                "facing": "camera",
+                "expression": "normal",
+                "gesture": "sujetar"
+              },
+              "naro": {
+                "pos": [
+                  0.92,
+                  0,
+                  0.18
+                ],
+                "facing": "cora",
+                "expression": "alegria",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "atlantico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "marker",
+                  "id": "tropicos",
+                  "label": "Lluvias tropicales",
+                  "lat": 8,
+                  "lon": -40,
+                  "value": "~22 eventos",
+                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
+                  "color": "#E59A3C"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-atlantico-tropicos",
+                  "from_id": "atlantico",
+                  "to_id": "tropicos",
+                  "label": "Cascada climática",
+                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "¡CLAVE!",
+              "target": "cora",
+              "color": "#E59A3C"
+            }
+          },
+          {
+            "id": "s10",
+            "role": "closing",
+            "duration": 3.4,
+            "scene": "laboratorio",
+            "speaker": "cora",
+            "dialogue": "Un empujón pequeño, efecto de siglos. ¡Toca el globo o responde el quiz!",
+            "camera_shot": "general",
+            "trigger_word": "globo",
+            "sfx": "ding",
+            "voice_style": "warm upbeat Spanish outro",
+            "characters": {
+              "cora": {
+                "pos": [
+                  -0.9,
+                  0,
+                  0.18
+                ],
+                "facing": "camera",
+                "expression": "guino",
+                "gesture": "celebrar"
+              },
+              "naro": {
+                "pos": [
+                  0.9,
+                  0,
+                  0.18
+                ],
+                "facing": "camera",
+                "expression": "alegria",
+                "gesture": "saludar"
+              }
+            },
+            "prop": {
+              "type": "globo",
+              "focus_id": "atlantico",
+              "data": [
+                {
+                  "kind": "marker",
+                  "id": "volcan",
+                  "label": "Cinturón volcánico",
+                  "lat": -8,
+                  "lon": 118,
+                  "value": "Chispa inicial",
+                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "marker",
+                  "id": "artico",
+                  "label": "Ártico",
+                  "lat": 78,
+                  "lon": -15,
+                  "value": "Hielo espejo",
+                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
+                  "color": "#F7F3EE"
+                },
+                {
+                  "kind": "marker",
+                  "id": "atlantico",
+                  "label": "Atlántico Norte",
+                  "lat": 58,
+                  "lon": -32,
+                  "value": "Corrientes",
+                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "marker",
+                  "id": "tropicos",
+                  "label": "Lluvias tropicales",
+                  "lat": 8,
+                  "lon": -40,
+                  "value": "~22 eventos",
+                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
+                  "color": "#E59A3C"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-volcan-artico",
+                  "from_id": "volcan",
+                  "to_id": "artico",
+                  "label": "Enfriamiento inicial",
+                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
+                  "color": "#EF5A6F"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-artico-atlantico",
+                  "from_id": "artico",
+                  "to_id": "atlantico",
+                  "label": "Alteración oceánica",
+                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
+                  "color": "#F58529"
+                },
+                {
+                  "kind": "arc",
+                  "id": "arc-atlantico-tropicos",
+                  "from_id": "atlantico",
+                  "to_id": "tropicos",
+                  "label": "Cascada climática",
+                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
+                  "color": "#E59A3C"
+                }
+              ]
+            },
+            "comic_fx": {
+              "text": "★",
+              "target": "cora",
+              "color": "#E59A3C"
+            }
+          }
+        ]
+      },
+      "image": {
+        "url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
+        "thumb_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
+        "alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "ready",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 34,
+            "y": 32,
+            "label": "Chispa volcánica",
+            "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
+          },
+          {
+            "x": 68,
+            "y": 46,
+            "label": "Hielo ártico",
+            "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
+          },
+          {
+            "x": 50,
+            "y": 72,
+            "label": "Corrientes oceánicas",
+            "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "llega-gemini-helium-bbc9f70e",
+      "canonical_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
+      "title_hash": "3a8f3d1fc30d7a43fa88dc6fa6131f9d",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Llega Gemini Helium",
+      "summary_beats": [
+        "Google Blog anuncia la novedad tecnológica Gemini Helium.",
+        "El lanzamiento incluye una imagen principal oficial de presentación.",
+        "La compañía expande así su ecosistema de inteligencia artificial."
+      ],
+      "takeaway": "Quédate con esto: Google ha presentado Gemini Helium como parte de sus avances en IA.",
+      "voice_script": "Google Blog ha anunciado el lanzamiento de Gemini Helium, una nueva propuesta dentro del ecosistema de inteligencia artificial de la compañía. Aunque los detalles son muy específicos por ahora, la marca ya ha mostrado su imagen principal oficial. Con esta novedad, Google sigue ampliando su gama de tecnologías basadas en Gemini.",
+      "source_name": "Google Blog — Gemini",
+      "source_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
+      "published_at": "2026-12-18",
+      "tags": [
+        "ia",
+        "google",
+        "gemini",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/llega-gemini-helium-bbc9f70e",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 40,
+          "label": "Gemini Helium",
+          "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
+        },
+        {
+          "x": 50,
+          "y": 70,
+          "label": "Imagen principal",
+          "detail": "El elemento visual destacado que acompaña al lanzamiento."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Quién ha anunciado el lanzamiento de Gemini Helium?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Google Blog ha sido la fuente oficial encargada de presentar esta novedad."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/llega-gemini-helium-bbc9f70e",
+        "thumb_url": "/api/image/llega-gemini-helium-bbc9f70e",
+        "alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 40,
+            "label": "Gemini Helium",
+            "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
+          },
+          {
+            "x": 50,
+            "y": 70,
+            "label": "Imagen principal",
+            "detail": "El elemento visual destacado que acompaña al lanzamiento."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-25T14:04:36Z"
+    },
+    {
+      "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
+      "canonical_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218",
+      "title_hash": "d9ddc04aeec97eeff4a0fafa7bc9fe9a",
+      "kind": "news",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "headline": "¿Por qué la naturaleza rima? Las mismas fórmulas en todo",
+      "summary_beats": [
+        "Un ensayo publicado por Natalie Wolchover en Quanta Magazine el 18 de diciembre de 2026 explora un misterio central: por qué fenómenos físicos sin relación comparten ecuaciones casi idénticas.",
+        "La difusión del calor, el movimiento errático de partículas microscópicas e incluso ciertos modelos financieros obedecen estructuras matemáticas gemelas.",
+        "Los físicos debaten si estas rimas revelan leyes profundas de simetría universal o si también reflejan el modo en que la mente humana simplifica sistemas complejos.",
+        "Cuando una ecuación reaparece en otro campo, los científicos pueden importar soluciones ya probadas y descubrir conexiones ocultas en la realidad."
+      ],
+      "takeaway": "Quédate con esto: las matemáticas actúan como un traductor universal porque patrones muy distintos del cosmos obedecen las mismas reglas de simetría.",
+      "voice_script": "¿Te has fijado en que la física parece repetir sus propias fórmulas? Un ensayo de Quanta Magazine del 18 de diciembre de 2026 examina por qué fenómenos tan distintos como el flujo del calor, las ondas cuánticas y el azar financiero obedecen ecuaciones casi calcadas. Los científicos debaten cuánto se debe a simetrías profundas del universo y cuánto a nuestra manera de modelarlo. Lo seguro es que dominar una buena ecuación abre puertas en diez ciencias a la vez.",
+      "source_name": "Quanta Magazine",
+      "source_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/",
+      "published_at": "2026-12-18",
+      "tags": [
+        "matematicas",
+        "fisica",
+        "ecuaciones",
+        "simetria"
+      ],
+      "image_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+      "image_prompt": "Two symmetrical translucent glass spheres mirroring each other in dark void, one containing glowing ocean wave ripples and the other containing glowing starry orbital harmonics, connected by luminous cyan geometric resonance curves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué ayuda encontrar la misma ecuación en dos campos distintos?",
+        "options": [
+          "Permite trasladar soluciones ya demostradas",
+          "Significa que una de las dos teorías es falsa"
+        ],
+        "correct_index": 0,
+        "answer": "Las analogías matemáticas permiten reutilizar herramientas ya probadas en un área para resolver problemas abiertos en otra."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+        "thumb_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
+        "alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "ia-google-research-pruebas-matematicas",
       "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
       "title_hash": "44aa1f707cd135e117da19a56f878e6d",
@@ -2443,193 +3580,6 @@
         "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
         "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
         "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-      "canonical_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
-      "title_hash": "ae38798fe0d77d70812e50ad03930cd5",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google presenta EmbeddingGemma para Biomedicine",
-      "summary_beats": [
-        "Google ha anunciado el lanzamiento de EmbeddingGemma for Biomedicine.",
-        "La iniciativa busca impulsar soluciones tecnológicas en el ámbito de la salud.",
-        "Forma parte de los avances recientes compartidos en el blog oficial de IA."
-      ],
-      "takeaway": "Quédate con esto: EmbeddingGemma for Biomedicine es la nueva apuesta de Google centrada en el sector biomédico.",
-      "voice_script": "Google ha presentado EmbeddingGemma for Biomedicine, una nueva herramienta enfocada en el sector biomédico anunciada en su blog oficial de inteligencia artificial. Esta tecnología busca aportar soluciones innovadoras al ámbito de la salud y la tecnología.",
-      "source_name": "Google Blog — AI",
-      "source_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
-      "published_at": "2026-12-17",
-      "tags": [
-        "google",
-        "biomedicina",
-        "ia",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Google Blog",
-          "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Biomedicina",
-          "detail": "Ámbito de aplicación principal de esta nueva tecnología."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuál es el enfoque principal de este nuevo lanzamiento?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Está centrado en la biomedicina y la tecnología de Google."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-        "thumb_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-        "alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Google Blog",
-            "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Biomedicina",
-            "detail": "Ámbito de aplicación principal de esta nueva tecnología."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T15:49:30Z"
-    },
-    {
-      "id": "sep-existencialismo-revision-invierno-2026",
-      "canonical_url": "https://plato.stanford.edu/entries/existentialism",
-      "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
-      "kind": "news",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "Existencialismo revisado en 2026: elegir sin guion previo",
-      "summary_beats": [
-        "La Enciclopedia de Filosofía de Stanford publicó el 15 de diciembre de 2026 su edición revisada sobre el existencialismo, renovando un debate más vigente que nunca.",
-        "Frente a la idea de una esencia fija que dicta quién eres, pensadores como Kierkegaard, Sartre y Beauvoir sostienen que primero existimos y luego nos definimos actuando.",
-        "La célebre angustia existencial no es mero pesimismo, sino el vértigo lúcido de descubrir que ninguna etiqueta, costumbre o algoritmo decide por nosotros.",
-        "Vivir con autenticidad exige asumir la responsabilidad de nuestras elecciones sin refugiarnos en la excusa cómoda de «yo soy así»."
-      ],
-      "takeaway": "Quédate con esto: según el existencialismo, tu identidad no es un molde heredado sino el resultado continuo de las decisiones que tomas cada día.",
-      "voice_script": "El 15 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford actualizó su entrada sobre el existencialismo, y sus ideas suenan más actuales que nunca. Para Sartre, Beauvoir o Kierkegaard, la existencia precede a la esencia: primero llegamos al mundo y luego nos definimos eligiendo. Esa libertad da vértigo, pero quita excusas. En una era llena de perfiles y algoritmos, la autenticidad sigue consistiendo en decidir tu propio guion.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/existentialism/",
-      "published_at": "2026-12-15",
-      "tags": [
-        "filosofia",
-        "existencialismo",
-        "libertad",
-        "stanford"
-      ],
-      "image_url": "/api/image/sep-existencialismo-revision-invierno-2026",
-      "image_prompt": "A lone minimalist marble human silhouette standing at the edge of a floating dark obsidian crossroads suspended in starry mist, holding a glowing antique gold compass lantern illuminating multiple diverging stone paths, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué resume el lema existencialista «la existencia precede a la esencia»?",
-        "options": [
-          "Nos definimos mediante nuestras elecciones",
-          "Nacemos con un destino cerrado de antemano"
-        ],
-        "correct_index": 0,
-        "answer": "A diferencia de una herramienta diseñada para un fin previo, el ser humano se construye a través de sus actos libres."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-existencialismo-revision-invierno-2026",
-        "thumb_url": "/api/image/sep-existencialismo-revision-invierno-2026",
-        "alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "cal-newport-internet-muriendo-atencion",
-      "canonical_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay",
-      "title_hash": "d0dd8bfac0c80447129cacfc36ab5c18",
-      "kind": "news",
-      "category": "productividad",
-      "category_label": "Productividad",
-      "headline": "Cal Newport: ¿y si el cansancio de internet salvara tu atención?",
-      "summary_beats": [
-        "En un ensayo del 14 de diciembre de 2026, Cal Newport analiza el hartazgo creciente ante un internet saturado de ruido sintético, enlaces rotos y feeds adictivos.",
-        "Lejos de verlo solo como una tragedia, sugiere que una red menos fascinante podría reducir por fin el magnetismo que secuestra horas de foco cada día.",
-        "Inspirándose en el ensayista Wendell Berry, propone usar esa decepción digital para recuperar prácticas lentas: leer libros completos, escribir sin prisa y cuidar el entorno local.",
-        "Cuando las plataformas dejan de sentirse indispensables, volver a elegir dónde pones tu atención resulta mucho más fácil."
-      ],
-      "takeaway": "Quédate con esto: el desencanto con el ruido infinito de las redes es una oportunidad perfecta para recuperar tiempo de foco profundo y vida analógica.",
-      "voice_script": "El 14 de diciembre de 2026 Cal Newport lanzó una reflexión provocadora: quizá que internet se vuelva cada vez más ruidoso y artificial acabe siendo una buena noticia para nuestra atención. Durante quince años las redes fueron demasiado irresistibles. Si hoy los feeds se llenan de contenido sintético que nos aburre, puede que por fin soltemos el teléfono y volvamos a leer libros, conversar sin prisa y trabajar con foco real. A veces el desencanto libera.",
-      "source_name": "Cal Newport",
-      "source_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay/",
-      "published_at": "2026-12-14",
-      "tags": [
-        "productividad",
-        "atencion",
-        "cal-newport",
-        "enfoque"
-      ],
-      "image_url": "/api/image/cal-newport-internet-muriendo-atencion",
-      "image_prompt": "A calm minimalist dark walnut desk illuminated by a single warm amber brass reading lamp, an open physical clothbound notebook and fountain pen in sharp focus while a faded glass smartphone lies face-down in deep shadow at the edge, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿A qué escritor rural cita Cal Newport para defender una vida más intencional?",
-        "options": [
-          "Wendell Berry",
-          "Isaac Asimov"
-        ],
-        "correct_index": 0,
-        "answer": "Newport recurre a Wendell Berry para recordar que rechazar herramientas que degradan la atención abre espacio a una vida más rica."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/cal-newport-internet-muriendo-atencion",
-        "thumb_url": "/api/image/cal-newport-internet-muriendo-atencion",
-        "alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "parallax",

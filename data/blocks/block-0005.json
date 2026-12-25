@@ -3,6 +3,347 @@
   "count": 10,
   "items": [
     {
+      "id": "historia-piedra-rosetta-jeroglificos",
+      "canonical_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "title_hash": "efd24daa80d416091d9a409b949db26d",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto",
+      "summary_beats": [
+        "Durante siglos, los jeroglíficos egipcios fueron un código indescifrable que mantenía muda a una civilización milenaria.",
+        "La Piedra de Rosetta conservó el mismo decreto oficial grabado en tres escrituras: jeroglífica, demótica y griego antiguo.",
+        "Al poder leer el griego y comparar nombres reales repetidos, los estudiosos descifraron el sistema fonético y simbólico.",
+        "Una sola estela trilingüe abrió el acceso directo a tres mil años de historia, ciencia, leyes y literatura egipcia."
+      ],
+      "takeaway": "Quédate con esto: encontrar un punto de referencia compartido puede desbloquear problemas que parecían imposibles durante siglos.",
+      "voice_script": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto. Esta estela conservó un mismo decreto grabado en jeroglíficos, demótico y griego antiguo, ofreciendo la clave comparativa que permitió descifrar miles de años de historia egipcia. Quédate con esto: un punto de referencia compartido puede desbloquear problemas que parecían imposibles.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "published_at": "2026-08-18",
+      "tags": [
+        "egipto",
+        "arqueologia",
+        "escritura",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+      "image_prompt": "Ancient dark granodiorite carved stele tablet illuminated by three subtle distinct bands of warm bronze amber and cyan light in a museum spotlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 28,
+          "label": "Franja jeroglífica",
+          "detail": "Escritura sagrada reservada a templos y monumentos reales."
+        },
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Escritura demótica",
+          "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
+        },
+        {
+          "x": 50,
+          "y": 72,
+          "label": "Griego antiguo",
+          "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántas escrituras distintas contiene la Piedra de Rosetta?",
+        "options": [
+          "Tres: jeroglífica, demótica y griega",
+          "Dos: jeroglífica y latín clásico"
+        ],
+        "correct_index": 0,
+        "answer": "El decreto aparece en tres escrituras distintas, siendo el griego antiguo la clave inicial para descifrarlo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "thumb_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 28,
+            "label": "Franja jeroglífica",
+            "detail": "Escritura sagrada reservada a templos y monumentos reales."
+          },
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Escritura demótica",
+            "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
+          },
+          {
+            "x": 50,
+            "y": 72,
+            "label": "Griego antiguo",
+            "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "geografia-cinturon-de-fuego-pacifico",
+      "canonical_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "title_hash": "c29287b2b55485b445c3aec0db272510",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "headline": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos",
+      "summary_beats": [
+        "El Cinturón de Fuego forma un gigantesco arco en herradura alrededor de la cuenca del océano Pacífico.",
+        "Allí convergen múltiples placas tectónicas que chocan, se deslizan o se hunden bajo la corteza oceánica.",
+        "Esa fricción constante origina la gran mayoría de los terremotos más potentes y volcanes activos del planeta.",
+        "Estudiar sus zonas de subducción permite mejorar sistemas de alerta temprana de tsunamis en costas de todo el Pacífico."
+      ],
+      "takeaway": "Quédate con esto: los mapas de placas tectónicas explican por qué los grandes terremotos y volcanes se agrupan en bordes concretos.",
+      "voice_script": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos de la Tierra. Este arco gigante bordea el océano Pacífico donde chocan y se hunden varias placas tectónicas, generando la mayor actividad sísmica del planeta. Quédate con esto: conocer los bordes tectónicos permite diseñar alertas tempranas que salvan vidas.",
+      "source_name": "NOAA Ocean Exploration",
+      "source_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "published_at": "2026-08-05",
+      "tags": [
+        "volcanes",
+        "terremotos",
+        "pacifico",
+        "geografia"
+      ],
+      "image_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+      "image_prompt": "Dark orbital relief view of the Pacific Ocean rim glowing with a delicate turquoise tectonic plate horseshoe and warm amber volcanic hotspots, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 42,
+          "label": "Arco asiático",
+          "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
+        },
+        {
+          "x": 74,
+          "y": 56,
+          "label": "Cordillera andina",
+          "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
+        },
+        {
+          "x": 50,
+          "y": 26,
+          "label": "Trincheras oceánicas",
+          "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer la forma exacta del Cinturón de Fuego",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Más que un círculo cerrado, dibuja una gran herradura tectónica que bordea casi todo el océano Pacífico."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "thumb_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 42,
+            "label": "Arco asiático",
+            "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
+          },
+          {
+            "x": 74,
+            "y": 56,
+            "label": "Cordillera andina",
+            "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
+          },
+          {
+            "x": 50,
+            "y": 26,
+            "label": "Trincheras oceánicas",
+            "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+      "canonical_url": "https://ai.meta.com/blog/assistive-robotics-university-of-pittsburgh-sam-dino",
+      "title_hash": "39bf5feec19f89edc7b7b3c9e2dd6722",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "IA de Meta ayuda en robótica asistencial",
+      "summary_beats": [
+        "Meta AI Blog informa sobre el uso de modelos de IA en robótica.",
+        "La iniciativa se desarrolla junto a la Universidad de Pittsburgh.",
+        "Busca transformar la robótica asistencial para mejorar la independencia."
+      ],
+      "takeaway": "Quédate con esto: Los modelos de inteligencia artificial de Meta colaboran con la Universidad de Pittsburgh para avanzar en robótica asistencial.",
+      "voice_script": "Los modelos de inteligencia artificial de Meta están ayudando a la Universidad de Pittsburgh a transformar la robótica asistencial. Esta iniciativa busca reimaginar la independencia mediante tecnología avanzada basada en la investigación oficial compartida por Meta.",
+      "source_name": "Meta AI Blog",
+      "source_url": "https://ai.meta.com/blog/assistive-robotics-university-of-pittsburgh-sam-dino",
+      "published_at": "2026-07-27",
+      "tags": [
+        "ia",
+        "meta",
+        "robotica",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representacion conceptual de robotica asistencial impulsada por inteligencia artificial",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "IA de Meta",
+          "detail": "Modelos avanzados que impulsan la tecnologia asistencial."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Universidad de Pittsburgh",
+          "detail": "Institucion que aplica estos modelos en robotica."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Quien colabora con Meta en este proyecto de robotica?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La Universidad de Pittsburgh trabaja junto a Meta utilizando sus modelos de IA para transformar la robotica asistencial."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+        "thumb_url": "/api/image/ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+        "alt": "Representacion conceptual de robotica asistencial impulsada por inteligencia artificial",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "IA de Meta",
+            "detail": "Modelos avanzados que impulsan la tecnologia asistencial."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Universidad de Pittsburgh",
+            "detail": "Institucion que aplica estos modelos en robotica."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-25T14:10:02Z"
+    },
+    {
+      "id": "salud-ritmo-circadiano-reloj-biologico",
+      "canonical_url": "https://www.britannica.com/science/circadian-rhythm",
+      "title_hash": "59a8b68d47a5517463332cee324db16e",
+      "kind": "evergreen",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "Tu reloj circadiano de 24 horas dirige sueño, hormonas y energía",
+      "summary_beats": [
+        "El ritmo circadiano es un reloj biológico interno de unas 24 horas que regula funciones clave en casi todo el organismo.",
+        "Está coordinado por el núcleo supraquiasmático del cerebro, que usa la luz natural como señal principal de sincronización.",
+        "Marca cuándo sube el cortisol para activarte, cuándo baja tu temperatura corporal y cuándo empieza a liberarse melatonina.",
+        "Exponerte a luz natural por la mañana y atenuar pantallas de noche mantiene alineados tu descanso y tu metabolismo."
+      ],
+      "takeaway": "Quédate con esto: diez minutos de luz solar al despertar y menos luz brillante por la noche reajustan tu reloj biológico gratis.",
+      "voice_script": "Tu reloj circadiano de veinticuatro horas dirige el sueño, las hormonas y la energía diaria. Coordinado desde el cerebro, se sincroniza sobre todo con la luz natural para decidir cuándo activarte y cuándo preparar el descanso. Quédate con esto: diez minutos de luz natural al despertar y menos brillo nocturno reajustan tu descanso gratis.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/circadian-rhythm",
+      "published_at": "2026-07-21",
+      "tags": [
+        "ritmo-circadiano",
+        "sueno",
+        "luz-natural",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+      "image_prompt": "Minimalist luminous 24-hour celestial dial transitioning smoothly from warm golden sunrise arc to deep tranquil midnight indigo with emerald pulse ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 38,
+          "label": "Luz matinal",
+          "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
+        },
+        {
+          "x": 72,
+          "y": 60,
+          "label": "Señal nocturna",
+          "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuál es la señal externa más potente para sincronizar el reloj circadiano?",
+        "options": [
+          "La exposición a la luz",
+          "La presión atmosférica"
+        ],
+        "correct_index": 0,
+        "answer": "La luz captada por los ojos es el principal sincronizador del reloj maestro en el núcleo supraquiasmático."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+        "thumb_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+        "alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 38,
+            "label": "Luz matinal",
+            "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
+          },
+          {
+            "x": 72,
+            "y": 60,
+            "label": "Señal nocturna",
+            "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "ciencia-telescopio-james-webb-infrarrojo",
       "canonical_url": "https://science.nasa.gov/mission/webb",
       "title_hash": "0a2c5244cb778e5620ee1645001ebfa7",
@@ -373,309 +714,6 @@
           }
         ],
         "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "psicologia-sesgo-de-confirmacion-decisiones",
-      "canonical_url": "https://www.britannica.com/science/confirmation-bias",
-      "title_hash": "9e7b75db2eea61040af6a9ff5189ebd7",
-      "kind": "evergreen",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor",
-      "summary_beats": [
-        "El sesgo de confirmación es la tendencia automática a buscar, interpretar y recordar datos que respaldan lo que ya crees.",
-        "Opera casi siempre sin darte cuenta, haciéndote descartar evidencia incómoda y exagerar cualquier señal que te da la razón.",
-        "Amplificado por algoritmos y grupos homogéneos, genera cámaras de eco, polarización y errores costosos al decidir.",
-        "Una vacuna sencilla consiste en buscar activamente un buen argumento en contra antes de cerrar una decisión importante."
-      ],
-      "takeaway": "Quédate con esto: antes de dar por buena una idea importante, pregúntate qué dato concreto te haría cambiar de opinión.",
-      "voice_script": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor de lo que ya crees. Funciona de forma inconsciente, descarta evidencia incómoda y alimenta cámaras de eco y errores de juicio. Quédate con esto: antes de cerrar una decisión importante, pregúntate qué dato concreto te haría cambiar de opinión.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/confirmation-bias",
-      "published_at": "2026-06-02",
-      "tags": [
-        "sesgos",
-        "pensamiento-critico",
-        "decisiones",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-      "image_prompt": "Sculptural optical prism lens filtering scattered light beams so only a single narrow glowing indigo ray passes through into a mirror chamber, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 46,
-          "label": "Búsqueda selectiva",
-          "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Filtro de interpretación",
-          "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
-        },
-        {
-          "x": 76,
-          "y": 40,
-          "label": "Cámara de eco",
-          "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuál es la mejor defensa práctica contra el sesgo de confirmación?",
-        "options": [
-          "Buscar activamente evidencia que pueda refutar tu idea",
-          "Confiar en tu primera intuición sin leer más"
-        ],
-        "correct_index": 0,
-        "answer": "Intentar falsar tu propia hipótesis obliga al cerebro a valorar datos que normalmente pasaría por alto."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-        "thumb_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-        "alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 46,
-            "label": "Búsqueda selectiva",
-            "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Filtro de interpretación",
-            "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
-          },
-          {
-            "x": 76,
-            "y": 40,
-            "label": "Cámara de eco",
-            "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ciencia-crispr-edicion-genetica-precision",
-      "canonical_url": "https://www.britannica.com/science/CRISPR",
-      "title_hash": "9b81a28a99ca4a0a7372683127e29701",
-      "kind": "evergreen",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "headline": "CRISPR nació como defensa bacteriana y hoy edita el ADN con precisión",
-      "summary_beats": [
-        "CRISPR es una tecnología de edición genética adaptada de un sistema inmunitario natural que usan las bacterias contra virus.",
-        "Emplea un ARN guía que conduce a una enzima como Cas9 hasta una secuencia exacta del ADN para cortarla o corregirla.",
-        "Su rapidez y versatilidad han transformado la biomedicina, desde terapias para enfermedades genéticas hasta cultivos resistentes.",
-        "A la vez, su enorme poder mantiene abierto un debate ético internacional sobre los límites de editar genes humanos."
-      ],
-      "takeaway": "Quédate con esto: grandes revoluciones médicas surgen al estudiar mecanismos sencillos de la naturaleza como las defensas bacterianas.",
-      "voice_script": "CRISPR nació como una defensa natural de las bacterias y hoy permite editar el ADN con precisión molecular. Mediante un ARN guía y enzimas como Cas nueve, localiza secuencias exactas para corregir errores genéticos e impulsar nuevas terapias. Quédate con esto: observar mecanismos simples de la naturaleza ha originado grandes revoluciones médicas.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/CRISPR",
-      "published_at": "2026-05-20",
-      "tags": [
-        "genetica",
-        "crispr",
-        "biomedicina",
-        "ciencia"
-      ],
-      "image_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-      "image_prompt": "Luminous translucent DNA double helix illuminated at one precise glowing emerald molecular editing point with delicate crystalline guide strand, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 44,
-          "label": "ARN guía",
-          "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Enzima Cas9",
-          "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
-        },
-        {
-          "x": 74,
-          "y": 38,
-          "label": "Reparación genética",
-          "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber de qué organismo proviene CRISPR",
-        "options": [],
-        "correct_index": 0,
-        "answer": "CRISPR procede del sistema natural de defensa que usan muchas bacterias para recordar y cortar ADN de virus invasores."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-        "thumb_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-        "alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 44,
-            "label": "ARN guía",
-            "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Enzima Cas9",
-            "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
-          },
-          {
-            "x": 74,
-            "y": 38,
-            "label": "Reparación genética",
-            "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "historia-ruta-de-la-seda-intercambio",
-      "canonical_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
-      "title_hash": "100528a995aa2e935ecfffe703d886a0",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "headline": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas",
-      "summary_beats": [
-        "Lejos de ser un único camino, la Ruta de la Seda fue una red de unos 6.400 kilómetros de rutas caravaneras entre China y Occidente.",
-        "Por ella circularon seda, especias, lana, oro y vidrio, conectando imperios que apenas se conocían directamente.",
-        "Junto a los comerciantes viajaron conocimientos científicos, técnicas como el papel, religiones y corrientes filosóficas.",
-        "Aquel tejido comercial demostró hace más de dos mil años que el intercambio abierto acelera la innovación cultural."
-      ],
-      "takeaway": "Quédate con esto: las redes que conectan mundos distintos multiplican tanto el intercambio de ideas como el comercio.",
-      "voice_script": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas durante siglos. Esta red de más de seis mil kilómetros unió China con el Mediterráneo transportando seda, especias, inventos, filosofías y religiones. Quédate con esto: las redes que conectan mundos distintos multiplican tanto el comercio como la innovación.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
-      "published_at": "2026-05-14",
-      "tags": [
-        "ruta-de-la-seda",
-        "comercio",
-        "cultura",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-ruta-de-la-seda-intercambio",
-      "image_prompt": "Flowing iridescent silk ribbon curving across stylized dark desert dunes beneath a luminous golden compass constellation, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm terracotta bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Era la Ruta de la Seda una sola carretera continua?",
-        "options": [
-          "No, era una red interconectada de rutas caravaneras",
-          "Sí, una calzada única construida en un solo año"
-        ],
-        "correct_index": 0,
-        "answer": "Comprendía múltiples ramales terrestres y marítimos que enlazaban ciudades oasis entre Asia oriental y el Mediterráneo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/historia-ruta-de-la-seda-intercambio",
-        "thumb_url": "/api/image/historia-ruta-de-la-seda-intercambio",
-        "alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "economia-interes-compuesto-crecimiento-exponencial",
-      "canonical_url": "https://www.britannica.com/money/compound-interest",
-      "title_hash": "84dda345dbbeb1b51dd4a7f35a4d69b2",
-      "kind": "evergreen",
-      "category": "economia",
-      "category_label": "Economía y dinero",
-      "headline": "El interés compuesto: por qué empezar pronto vence a aportar más tarde",
-      "summary_beats": [
-        "El interés compuesto consiste en generar intereses no solo sobre el capital inicial, sino también sobre los intereses ya acumulados.",
-        "A diferencia del interés simple que crece en línea recta, el compuesto despega de forma exponencial con el paso de los años.",
-        "Por eso el tiempo es el ingrediente más valioso al ahorrar o invertir: unos años de ventaja pesan más que grandes aportes tardíos.",
-        "Ojo con su cara opuesta: en tarjetas o préstamos caros, el mismo efecto multiplica rápidamente la deuda si no se amortiza."
-      ],
-      "takeaway": "Quédate con esto: pon el interés compuesto a trabajar a tu favor empezando cuanto antes y evita que juegue en tu contra en deudas.",
-      "voice_script": "El interés compuesto explica por qué empezar pronto suele vencer a aportar mucho más tarde. Al generar intereses sobre los intereses previos, el crecimiento se vuelve exponencial con el tiempo, tanto a favor del ahorro como en contra si acumulas deuda cara. Quédate con esto: empieza cuanto antes y evita que el interés compuesto juegue en tu contra.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/money/compound-interest",
-      "published_at": "2026-05-08",
-      "tags": [
-        "finanzas-personales",
-        "ahorro",
-        "interes-compuesto",
-        "economia"
-      ],
-      "image_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
-      "image_prompt": "Sleek glowing exponential ascending crystalline staircase of translucent emerald and gold coins curving upward in dark studio space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Interés simple",
-        "after_label": "Compuesto",
-        "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
-        "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué diferencia clave define al interés compuesto frente al simple?",
-        "options": [
-          "Calcula intereses sobre capital e intereses acumulados",
-          "Solo se aplica a depósitos menores de un año"
-        ],
-        "correct_index": 0,
-        "answer": "Al reinvertir los intereses generados en cada periodo, la base crece y acelera el rendimiento futuro."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
-        "thumb_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
-        "alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Interés simple",
-          "after_label": "Compuesto",
-          "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
-          "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
-        }
       },
       "created_at": "2026-12-21T22:44:10Z"
     }

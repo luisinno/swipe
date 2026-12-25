@@ -3,6 +3,309 @@
   "count": 10,
   "items": [
     {
+      "id": "psicologia-sesgo-de-confirmacion-decisiones",
+      "canonical_url": "https://www.britannica.com/science/confirmation-bias",
+      "title_hash": "9e7b75db2eea61040af6a9ff5189ebd7",
+      "kind": "evergreen",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor",
+      "summary_beats": [
+        "El sesgo de confirmación es la tendencia automática a buscar, interpretar y recordar datos que respaldan lo que ya crees.",
+        "Opera casi siempre sin darte cuenta, haciéndote descartar evidencia incómoda y exagerar cualquier señal que te da la razón.",
+        "Amplificado por algoritmos y grupos homogéneos, genera cámaras de eco, polarización y errores costosos al decidir.",
+        "Una vacuna sencilla consiste en buscar activamente un buen argumento en contra antes de cerrar una decisión importante."
+      ],
+      "takeaway": "Quédate con esto: antes de dar por buena una idea importante, pregúntate qué dato concreto te haría cambiar de opinión.",
+      "voice_script": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor de lo que ya crees. Funciona de forma inconsciente, descarta evidencia incómoda y alimenta cámaras de eco y errores de juicio. Quédate con esto: antes de cerrar una decisión importante, pregúntate qué dato concreto te haría cambiar de opinión.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/confirmation-bias",
+      "published_at": "2026-06-02",
+      "tags": [
+        "sesgos",
+        "pensamiento-critico",
+        "decisiones",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+      "image_prompt": "Sculptural optical prism lens filtering scattered light beams so only a single narrow glowing indigo ray passes through into a mirror chamber, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 46,
+          "label": "Búsqueda selectiva",
+          "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Filtro de interpretación",
+          "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
+        },
+        {
+          "x": 76,
+          "y": 40,
+          "label": "Cámara de eco",
+          "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuál es la mejor defensa práctica contra el sesgo de confirmación?",
+        "options": [
+          "Buscar activamente evidencia que pueda refutar tu idea",
+          "Confiar en tu primera intuición sin leer más"
+        ],
+        "correct_index": 0,
+        "answer": "Intentar falsar tu propia hipótesis obliga al cerebro a valorar datos que normalmente pasaría por alto."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+        "thumb_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
+        "alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 46,
+            "label": "Búsqueda selectiva",
+            "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Filtro de interpretación",
+            "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
+          },
+          {
+            "x": 76,
+            "y": 40,
+            "label": "Cámara de eco",
+            "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ciencia-crispr-edicion-genetica-precision",
+      "canonical_url": "https://www.britannica.com/science/CRISPR",
+      "title_hash": "9b81a28a99ca4a0a7372683127e29701",
+      "kind": "evergreen",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "headline": "CRISPR nació como defensa bacteriana y hoy edita el ADN con precisión",
+      "summary_beats": [
+        "CRISPR es una tecnología de edición genética adaptada de un sistema inmunitario natural que usan las bacterias contra virus.",
+        "Emplea un ARN guía que conduce a una enzima como Cas9 hasta una secuencia exacta del ADN para cortarla o corregirla.",
+        "Su rapidez y versatilidad han transformado la biomedicina, desde terapias para enfermedades genéticas hasta cultivos resistentes.",
+        "A la vez, su enorme poder mantiene abierto un debate ético internacional sobre los límites de editar genes humanos."
+      ],
+      "takeaway": "Quédate con esto: grandes revoluciones médicas surgen al estudiar mecanismos sencillos de la naturaleza como las defensas bacterianas.",
+      "voice_script": "CRISPR nació como una defensa natural de las bacterias y hoy permite editar el ADN con precisión molecular. Mediante un ARN guía y enzimas como Cas nueve, localiza secuencias exactas para corregir errores genéticos e impulsar nuevas terapias. Quédate con esto: observar mecanismos simples de la naturaleza ha originado grandes revoluciones médicas.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/CRISPR",
+      "published_at": "2026-05-20",
+      "tags": [
+        "genetica",
+        "crispr",
+        "biomedicina",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+      "image_prompt": "Luminous translucent DNA double helix illuminated at one precise glowing emerald molecular editing point with delicate crystalline guide strand, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 44,
+          "label": "ARN guía",
+          "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Enzima Cas9",
+          "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
+        },
+        {
+          "x": 74,
+          "y": 38,
+          "label": "Reparación genética",
+          "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber de qué organismo proviene CRISPR",
+        "options": [],
+        "correct_index": 0,
+        "answer": "CRISPR procede del sistema natural de defensa que usan muchas bacterias para recordar y cortar ADN de virus invasores."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+        "thumb_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
+        "alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 44,
+            "label": "ARN guía",
+            "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Enzima Cas9",
+            "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
+          },
+          {
+            "x": 74,
+            "y": 38,
+            "label": "Reparación genética",
+            "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "historia-ruta-de-la-seda-intercambio",
+      "canonical_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
+      "title_hash": "100528a995aa2e935ecfffe703d886a0",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas",
+      "summary_beats": [
+        "Lejos de ser un único camino, la Ruta de la Seda fue una red de unos 6.400 kilómetros de rutas caravaneras entre China y Occidente.",
+        "Por ella circularon seda, especias, lana, oro y vidrio, conectando imperios que apenas se conocían directamente.",
+        "Junto a los comerciantes viajaron conocimientos científicos, técnicas como el papel, religiones y corrientes filosóficas.",
+        "Aquel tejido comercial demostró hace más de dos mil años que el intercambio abierto acelera la innovación cultural."
+      ],
+      "takeaway": "Quédate con esto: las redes que conectan mundos distintos multiplican tanto el intercambio de ideas como el comercio.",
+      "voice_script": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas durante siglos. Esta red de más de seis mil kilómetros unió China con el Mediterráneo transportando seda, especias, inventos, filosofías y religiones. Quédate con esto: las redes que conectan mundos distintos multiplican tanto el comercio como la innovación.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
+      "published_at": "2026-05-14",
+      "tags": [
+        "ruta-de-la-seda",
+        "comercio",
+        "cultura",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-ruta-de-la-seda-intercambio",
+      "image_prompt": "Flowing iridescent silk ribbon curving across stylized dark desert dunes beneath a luminous golden compass constellation, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm terracotta bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Era la Ruta de la Seda una sola carretera continua?",
+        "options": [
+          "No, era una red interconectada de rutas caravaneras",
+          "Sí, una calzada única construida en un solo año"
+        ],
+        "correct_index": 0,
+        "answer": "Comprendía múltiples ramales terrestres y marítimos que enlazaban ciudades oasis entre Asia oriental y el Mediterráneo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/historia-ruta-de-la-seda-intercambio",
+        "thumb_url": "/api/image/historia-ruta-de-la-seda-intercambio",
+        "alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "economia-interes-compuesto-crecimiento-exponencial",
+      "canonical_url": "https://www.britannica.com/money/compound-interest",
+      "title_hash": "84dda345dbbeb1b51dd4a7f35a4d69b2",
+      "kind": "evergreen",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "El interés compuesto: por qué empezar pronto vence a aportar más tarde",
+      "summary_beats": [
+        "El interés compuesto consiste en generar intereses no solo sobre el capital inicial, sino también sobre los intereses ya acumulados.",
+        "A diferencia del interés simple que crece en línea recta, el compuesto despega de forma exponencial con el paso de los años.",
+        "Por eso el tiempo es el ingrediente más valioso al ahorrar o invertir: unos años de ventaja pesan más que grandes aportes tardíos.",
+        "Ojo con su cara opuesta: en tarjetas o préstamos caros, el mismo efecto multiplica rápidamente la deuda si no se amortiza."
+      ],
+      "takeaway": "Quédate con esto: pon el interés compuesto a trabajar a tu favor empezando cuanto antes y evita que juegue en tu contra en deudas.",
+      "voice_script": "El interés compuesto explica por qué empezar pronto suele vencer a aportar mucho más tarde. Al generar intereses sobre los intereses previos, el crecimiento se vuelve exponencial con el tiempo, tanto a favor del ahorro como en contra si acumulas deuda cara. Quédate con esto: empieza cuanto antes y evita que el interés compuesto juegue en tu contra.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/money/compound-interest",
+      "published_at": "2026-05-08",
+      "tags": [
+        "finanzas-personales",
+        "ahorro",
+        "interes-compuesto",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
+      "image_prompt": "Sleek glowing exponential ascending crystalline staircase of translucent emerald and gold coins curving upward in dark studio space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Interés simple",
+        "after_label": "Compuesto",
+        "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
+        "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué diferencia clave define al interés compuesto frente al simple?",
+        "options": [
+          "Calcula intereses sobre capital e intereses acumulados",
+          "Solo se aplica a depósitos menores de un año"
+        ],
+        "correct_index": 0,
+        "answer": "Al reinvertir los intereses generados en cada periodo, la base crece y acelera el rendimiento futuro."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
+        "thumb_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
+        "alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Interés simple",
+          "after_label": "Compuesto",
+          "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
+          "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "geografia-rio-amazonas-cuenca-planeta",
       "canonical_url": "https://www.britannica.com/place/Amazon-River",
       "title_hash": "c000e0264341824c032552a292111258",
@@ -397,331 +700,6 @@
           "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
           "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
         }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-efecto-kuleshov-montaje-cine",
-      "canonical_url": "https://www.britannica.com/topic/Kuleshov-effect",
-      "title_hash": "0082b70423654cde0fec96b6bef9aa5b",
-      "kind": "evergreen",
-      "category": "cine",
-      "category_label": "Cine",
-      "headline": "El efecto Kuleshov: por qué el montaje inventa emociones",
-      "summary_beats": [
-        "En los años veinte, el cineasta soviético Lev Kuleshov demostró que el significado en el cine nace del choque entre dos planos consecutivos, no de uno solo.",
-        "Intercaló exactamente la misma toma neutra del actor Iván Mozzhujin con un plato de sopa, una niña en un ataúd y una mujer recostada en un diván.",
-        "El público elogió la supuesta sutileza interpretativa del actor, jurando haber visto hambre, tristeza profunda y deseo en un rostro que nunca cambió.",
-        "El experimento fundó la gramática moderna del montaje: el espectador completa en su cerebro la emoción que la edición le sugiere."
-      ],
-      "takeaway": "Quédate con esto: en el lenguaje audiovisual, el contexto que rodea una imagen transforma por completo lo que creemos ver en ella.",
-      "voice_script": "En los años veinte, el director ruso Lev Kuleshov hizo un truco que cambió el cine para siempre. Tomó el mismo primer plano inexpresivo de un actor y lo montó junto a tres imágenes distintas: un plato de sopa, un ataúd y una mujer en un sofá. El público salió maravillado por cómo el actor expresaba hambre, duelo y deseo, aunque su rostro jamás se movió un milímetro. Así nació el efecto Kuleshov: en el cine, la emoción no está en el plano, sino en el corte.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Kuleshov-effect",
-      "published_at": "2024-06-15",
-      "tags": [
-        "cine",
-        "montaje",
-        "kuleshov",
-        "narrativa"
-      ],
-      "image_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-      "image_prompt": "A classic sculpted neutral theatrical face illuminated in a dark editing suite, flanked by three floating translucent 35mm film frames depicting a steaming bowl, a quiet rose, and a warm lamp, vintage film splicer below, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 45,
-          "label": "Plano neutro",
-          "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
-        },
-        {
-          "x": 24,
-          "y": 38,
-          "label": "Plano de contexto",
-          "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
-        },
-        {
-          "x": 76,
-          "y": 64,
-          "label": "Regla del corte",
-          "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántas expresiones distintas grabó el actor en el experimento?",
-        "options": [
-          "Tres expresiones sutiles",
-          "Solo una expresión neutra"
-        ],
-        "correct_index": 1,
-        "answer": "Solo una: Kuleshov reutilizó exactamente el mismo metraje neutro y dejó que la mente del espectador inventara el resto."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-        "thumb_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-        "alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 45,
-            "label": "Plano neutro",
-            "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
-          },
-          {
-            "x": 24,
-            "y": 38,
-            "label": "Plano de contexto",
-            "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
-          },
-          {
-            "x": 76,
-            "y": 64,
-            "label": "Regla del corte",
-            "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-sucesion-fibonacci-proporcion-aurea",
-      "canonical_url": "https://www.britannica.com/science/Fibonacci-number",
-      "title_hash": "3af43d9b4eb30dc76134e9b3662f6ef3",
-      "kind": "evergreen",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
-      "headline": "Fibonacci y el número áureo: por qué los girasoles cuentan",
-      "summary_beats": [
-        "La sucesión de Fibonacci arranca con 1 y 1, y cada nuevo número nace sumando los dos anteriores: 2, 3, 5, 8, 13, 21, 34 y así hasta el infinito.",
-        "Al dividir cualquier término por el anterior, el cociente se acerca cada vez más a la proporción áurea φ, aproximadamente 1,618.",
-        "Esa relación aparece en las espirales de pipas de girasol, escamas de piñas y disposición de hojas porque optimiza el espacio y la luz sin solapamientos.",
-        "No es misticismo, sino eficiencia geométrica: crecer siguiendo ángulos ligados al número áureo evita que los brotes se tapen unos a otros."
-      ],
-      "takeaway": "Quédate con esto: la famosa espiral de Fibonacci aparece en la naturaleza porque es la solución matemática más eficiente para empaquetar semillas y hojas.",
-      "voice_script": "Si cuentas las espirales de un girasol o de una piña casi siempre obtendrás números de Fibonacci: trece en un sentido, veintiuno en el otro, o treinta y cuatro y cincuenta y cinco. En esta serie, cada número es la suma de los dos anteriores y su cociente se acerca a 1,618, el célebre número áureo. ¿Por qué les gusta tanto a las plantas? Nada de magia: es pura geometría eficiente. Ese ángulo irracional permite empaquetar más semillas y captar más luz sin solaparse.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/Fibonacci-number",
-      "published_at": "2024-05-01",
-      "tags": [
-        "matematicas",
-        "fibonacci",
-        "geometria",
-        "naturaleza"
-      ],
-      "image_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-      "image_prompt": "A macro dark editorial sculpture of a metallic obsidian and glowing cyan sunflower seed head displaying immaculate intersecting Fibonacci logarithmic spirals radiating from the center, fine golden geometric arcs hovering delicately above, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Ángulo áureo",
-          "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
-        },
-        {
-          "x": 28,
-          "y": 42,
-          "label": "Espirales opuestas",
-          "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
-        },
-        {
-          "x": 74,
-          "y": 64,
-          "label": "Límite φ ≈ 1,618",
-          "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el origen real del problema de Fibonacci",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Leonardo de Pisa popularizó la serie en 1202 en su «Liber Abaci» usando un acertijo sobre parejas de conejos, aunque matemáticos indios ya la estudiaban siglos antes."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-        "thumb_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-        "alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 50,
-            "label": "Ángulo áureo",
-            "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
-          },
-          {
-            "x": 28,
-            "y": 42,
-            "label": "Espirales opuestas",
-            "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
-          },
-          {
-            "x": 74,
-            "y": 64,
-            "label": "Límite φ ≈ 1,618",
-            "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "sep-barco-teseo-identidad-en-el-tiempo",
-      "canonical_url": "https://plato.stanford.edu/entries/identity-time",
-      "title_hash": "2ecbd18ea304a51fd95441fa466c5f49",
-      "kind": "evergreen",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "El barco de Teseo: si cambias todas sus piezas, ¿sigue siendo él?",
-      "summary_beats": [
-        "Recogido por Plutarco y analizado en la metafísica contemporánea de la identidad, el barco de Teseo plantea un enigma engañosamente simple.",
-        "Si reemplazamos una por una todas las tablas podridas de un barco histórico hasta que no queda ni una astilla original, ¿sigue siendo el mismo barco?",
-        "Thomas Hobbes complicó el acertijo siglos después: ¿qué pasa si alguien guarda las tablas viejas y arma con ellas un segundo barco idéntico?",
-        "El dilema nos obliga a decidir si nuestra propia identidad depende de la materia física —que también se renueva— o de la continuidad de nuestra forma y memoria."
-      ],
-      "takeaway": "Quédate con esto: el barco de Teseo revela que ser «el mismo» a lo largo del tiempo tiene menos que ver con no cambiar que con mantener una continuidad viva.",
-      "voice_script": "Imagina el legendario barco de Teseo en un museo. Con los años, cada tabla podrida se cambia por una nueva hasta que no queda ni un trozo de la madera original. ¿Sigue siendo el mismo barco? Y peor aún, como añadió Hobbes: si alguien recoge todas las tablas viejas y monta un segundo barco, ¿cuál es el auténtico? Este clásico acertijo filosófico nos toca de cerca: nuestras células y recuerdos también cambian, pero seguimos sintiendo que somos la misma persona.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/identity-time/",
-      "published_at": "2024-04-12",
-      "tags": [
-        "filosofia",
-        "identidad",
-        "metafisica",
-        "paradojas"
-      ],
-      "image_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-      "image_prompt": "A majestic ancient wooden trireme ship floating in dark mirror-calm water, half built from weathered antique dark oak planks and seamlessly transitioning mid-hull into luminous translucent golden glass planks hovering into place, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 54,
-          "label": "Continuidad formal",
-          "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
-        },
-        {
-          "x": 70,
-          "y": 48,
-          "label": "Identidad material",
-          "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
-        },
-        {
-          "x": 50,
-          "y": 32,
-          "label": "Eco humano",
-          "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber qué filósofo añadió el segundo barco al enigma",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Fue Thomas Hobbes en el siglo XVII quien introdujo el escenario del segundo barco reconstruido con las tablas viejas, haciendo el dilema aún más incisivo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-        "thumb_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-        "alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 54,
-            "label": "Continuidad formal",
-            "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
-          },
-          {
-            "x": 70,
-            "y": 48,
-            "label": "Identidad material",
-            "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
-          },
-          {
-            "x": 50,
-            "y": 32,
-            "label": "Eco humano",
-            "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-arte-foley-sonido-cine",
-      "canonical_url": "https://www.britannica.com/technology/foley-technique",
-      "title_hash": "7ee0f778d41bbe61f222d0ce060b2f1b",
-      "kind": "evergreen",
-      "category": "cine",
-      "category_label": "Cine",
-      "headline": "El arte Foley: cómo una lechuga crea el sonido del cine",
-      "summary_beats": [
-        "Casi todos los pasos, roces de ropa y golpes que escuchas en una película no se graban en el rodaje, sino después en un estudio llamado sala Foley.",
-        "La técnica debe su nombre a Jack Foley, pionero de Universal en los años treinta que interpretaba efectos en vivo mirando la proyección para sincronizarlos.",
-        "Los artistas Foley recurren a objetos insólitos porque suenan más creíbles que los reales: lechuga congelada para hielo quebrándose o conos de helado para huevos de dinosaurio.",
-        "Sin esa capa artesanal, las escenas perderían textura física y nos parecerían planas, aunque la imagen sea fotorrealista."
-      ],
-      "takeaway": "Quédate con esto: en el cine, la realidad suele sonar más convincente cuando un artesano la recrea a medida con ingenio acústico.",
-      "voice_script": "La próxima vez que oigas pasos sobre grava o hielo crujiendo en una película, desconfía: casi nunca se grabaron en el rodaje. En los años treinta, Jack Foley inventó en Universal el arte de recrear cada sonido cotidiano en estudio mirando la pantalla. Desde entonces, los artistas Foley parten lechuga congelada para simular hielo resquebrajándose o rompen conos de helado para imitar huevos de dinosaurio. El sonido artesanal hace creíble la imagen.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/technology/foley-technique",
-      "published_at": "2024-03-10",
-      "tags": [
-        "cine",
-        "sonido",
-        "foley",
-        "postproduccion"
-      ],
-      "image_url": "/api/image/britannica-arte-foley-sonido-cine",
-      "image_prompt": "A dramatic studio condenser microphone suspended over a surreal Foley sound stage table with crisp frozen lettuce leaves, vintage leather boots on gravel pit, and metallic props catching subtle soundwave rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Micrófono de estudio suspendido sobre botas, grava y objetos cotidianos en una sala Foley",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el truco Foley de «Parque Jurásico»",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Para recrear el sonido de los huevos de velociraptor rompiéndose al nacer, el equipo rompió conos de helado crujientes frente al micrófono."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-arte-foley-sonido-cine",
-        "thumb_url": "/api/image/britannica-arte-foley-sonido-cine",
-        "alt": "Micrófono de estudio suspendido sobre botas, grava y objetos cotidianos en una sala Foley",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
     }

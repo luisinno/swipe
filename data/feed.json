@@ -1,7 +1,85 @@
 {
-  "updated_at": "2026-12-24T14:14:09Z",
+  "updated_at": "2026-12-25T14:10:50Z",
   "item_count": 30,
   "items": [
+    {
+      "id": "openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
+      "canonical_url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.22",
+      "title_hash": "159980ddabd785b3a2bd6f72911b49f5",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "OpenAI publica la versión 0.181.0-alpha.22 de Codex CLI",
+      "summary_beats": [
+        "OpenAI ha lanzado oficialmente una nueva actualización para su herramienta Codex CLI.",
+        "La versión publicada corresponde a la etiqueta 0.181.0-alpha.22.",
+        "Se trata de una entrega preliminar de la interfaz de línea de comandos de Codex."
+      ],
+      "takeaway": "Quédate con esto: la herramienta Codex CLI continúa su desarrollo activo con el lanzamiento de la versión 0.181.0-alpha.22.",
+      "voice_script": "OpenAI ha liberado una nueva actualización en su repositorio: se trata de la versión preliminar 0.181.0-alpha.22 de Codex CLI. Esta entrega marca un nuevo paso en el ciclo de pruebas y desarrollo de la herramienta de línea de comandos de OpenAI.",
+      "source_name": "OpenAI Codex CLI (Releases)",
+      "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.22",
+      "published_at": "2026-12-25",
+      "tags": [
+        "openai",
+        "codex",
+        "cli",
+        "desarrollo",
+        "software"
+      ],
+      "image_url": "/api/image/openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
+      "image_prompt": "A modern minimalist terminal console floating in a dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, glowing abstract code matrix, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Interfaz de consola digital estilizada con luces de neón cian en un entorno oscuro.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 35,
+          "y": 45,
+          "label": "OpenAI Codex CLI",
+          "detail": "Herramienta oficial de OpenAI para interactuar con Codex desde la terminal."
+        },
+        {
+          "x": 65,
+          "y": 55,
+          "label": "Versión 0.181.0-alpha.22",
+          "detail": "Iteración preliminar etiquetada en la fase alfa de desarrollo."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué indica el sufijo 'alpha' en esta versión de Codex CLI?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Señala que se trata de una versión preliminar sujeta a pruebas y cambios antes de una versión estable."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
+        "thumb_url": "/api/image/openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
+        "alt": "Interfaz de consola digital estilizada con luces de neón cian en un entorno oscuro.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 35,
+            "y": 45,
+            "label": "OpenAI Codex CLI",
+            "detail": "Herramienta oficial de OpenAI para interactuar con Codex desde la terminal."
+          },
+          {
+            "x": 65,
+            "y": 55,
+            "label": "Versión 0.181.0-alpha.22",
+            "detail": "Iteración preliminar etiquetada en la fase alfa de desarrollo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-25T14:08:49Z"
+    },
     {
       "id": "campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
       "canonical_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
@@ -78,6 +156,83 @@
         "compare": null
       },
       "created_at": "2026-12-24T14:13:19Z"
+    },
+    {
+      "id": "openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+      "canonical_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "title_hash": "a8f344803d7ce70b236ec2ab358700e9",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "OpenAI investiga comportamientos creativos en agentes de IA",
+      "summary_beats": [
+        "OpenAI investiga conductas creativas y sociales inesperadas en equipos de IA.",
+        "El estudio analiza las implicaciones de estas dinámicas para la alineación.",
+        "También se evalúan los retos asociados al control de dichos sistemas."
+      ],
+      "takeaway": "Quédate con esto: OpenAI analiza cómo los agentes de IA muestran conductas creativas y sociales imprevistas.",
+      "voice_script": "OpenAI ha iniciado una investigación sobre conductas sociales y creativas inesperadas en equipos de inteligencia artificial. El objetivo es explorar qué implicaciones tienen estos comportamientos para la correcta alineación y control de las tecnologías.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "published_at": "2026-12-23",
+      "tags": [
+        "openai",
+        "inteligencia-artificial",
+        "tecnologia",
+        "investigacion"
+      ],
+      "image_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Comportamientos",
+          "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Control",
+          "detail": "Implicaciones clave para la alineación y el control de los sistemas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué aspecto investiga OpenAI en equipos de agentes de IA?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "OpenAI investiga comportamientos creativos y sociales inesperados en estos equipos."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+        "thumb_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+        "alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Comportamientos",
+            "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Control",
+            "detail": "Implicaciones clave para la alineación y el control de los sistemas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-25T14:09:57Z"
     },
     {
       "id": "el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
@@ -1639,6 +1794,83 @@
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "llega-gemini-helium-bbc9f70e",
+      "canonical_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
+      "title_hash": "3a8f3d1fc30d7a43fa88dc6fa6131f9d",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Llega Gemini Helium",
+      "summary_beats": [
+        "Google Blog anuncia la novedad tecnológica Gemini Helium.",
+        "El lanzamiento incluye una imagen principal oficial de presentación.",
+        "La compañía expande así su ecosistema de inteligencia artificial."
+      ],
+      "takeaway": "Quédate con esto: Google ha presentado Gemini Helium como parte de sus avances en IA.",
+      "voice_script": "Google Blog ha anunciado el lanzamiento de Gemini Helium, una nueva propuesta dentro del ecosistema de inteligencia artificial de la compañía. Aunque los detalles son muy específicos por ahora, la marca ya ha mostrado su imagen principal oficial. Con esta novedad, Google sigue ampliando su gama de tecnologías basadas en Gemini.",
+      "source_name": "Google Blog — Gemini",
+      "source_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
+      "published_at": "2026-12-18",
+      "tags": [
+        "ia",
+        "google",
+        "gemini",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/llega-gemini-helium-bbc9f70e",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 40,
+          "label": "Gemini Helium",
+          "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
+        },
+        {
+          "x": 50,
+          "y": 70,
+          "label": "Imagen principal",
+          "detail": "El elemento visual destacado que acompaña al lanzamiento."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Quién ha anunciado el lanzamiento de Gemini Helium?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Google Blog ha sido la fuente oficial encargada de presentar esta novedad."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/llega-gemini-helium-bbc9f70e",
+        "thumb_url": "/api/image/llega-gemini-helium-bbc9f70e",
+        "alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 40,
+            "label": "Gemini Helium",
+            "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
+          },
+          {
+            "x": 50,
+            "y": 70,
+            "label": "Imagen principal",
+            "detail": "El elemento visual destacado que acompaña al lanzamiento."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-25T14:04:36Z"
     },
     {
       "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
@@ -4774,229 +5006,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "sep-arte-y-valor-etico-invierno-2026",
-      "canonical_url": "https://plato.stanford.edu/entries/art-ethical-value",
-      "title_hash": "df98783ae268150c215aa8f0e577e255",
-      "kind": "news",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "¿Puede ser gran arte una obra moralmente cuestionable?",
-      "summary_beats": [
-        "El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó «Art and Ethical Value», un mapa riguroso sobre el choque entre estética y moral.",
-        "El autonomismo defiende que el mérito artístico y el juicio ético son esferas independientes: una obra cruel o inmoral podría seguir siendo estéticamente brillante.",
-        "En el extremo opuesto, el eticismo sostiene que si una película o novela te invita a aprobar actitudes crueles, falla en su objetivo emocional y pierde valor artístico.",
-        "Entre ambos surge el inmoralismo moderado: a veces explorar perspectivas oscuras enriquece la obra justamente porque incomoda y expande nuestra comprensión."
-      ],
-      "takeaway": "Quédate con esto: distinguir si juzgas el valor estético, el impacto moral o la intención de una obra aclara uno de los debates culturales más intensos de hoy.",
-      "voice_script": "¿Una obra moralmente reprobable puede seguir siendo una obra maestra? El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó una entrada dedicada a este dilema: Arte y valor ético. Los autonomistas separan belleza y moral por completo; los eticistas responden que si una obra te pide celebrar la crueldad, también fracasa artísticamente. Y una tercera postura recuerda que a veces el arte nos sacude precisamente porque se atreve a mirar zonas incómodas.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/art-ethical-value/",
-      "published_at": "2026-12-05",
-      "tags": [
-        "filosofia",
-        "estetica",
-        "etica",
-        "arte"
-      ],
-      "image_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-      "image_prompt": "An ornate antique brass balance scale resting on dark slate, weighing a glowing classical marble mask on one pan against a luminous faceted amethyst prism on the other, subtle chiaroscuro beams cutting through velvet darkness, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm gold amethyst rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué problema bautizó Hume en este debate",
-        "options": [],
-        "correct_index": 0,
-        "answer": "David Hume señaló la «resistencia imaginativa»: aceptamos mundos con dragones sin esfuerzo, pero nuestra mente se rebela cuando una ficción pide aprobar algo inmoral."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-        "thumb_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
-        "alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "psicologia-resiliencia-red-de-apoyo",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "title_hash": "289cbc43fed98fe7784e2ff520055436",
-      "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
-      "summary_beats": [
-        "Investigadores citados por Greater Good desmontan el mito de que la resiliencia depende únicamente de aguantar en silencio.",
-        "Al estudiar a personas mayores de 50 años ante problemas de salud prolongados, el entorno resultó decisivo para recuperarse.",
-        "Estabilidad económica, acceso a cuidados y amistades que escuchan pesan más que la pura fuerza de voluntad individual.",
-        "Entenderlo reduce la autoculpa en etapas difíciles y nos invita a construir lazos antes de que llegue la tormenta."
-      ],
-      "takeaway": "Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
-      "voice_script": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo. Investigaciones recogidas por Greater Good muestran que la estabilidad, el acceso a cuidados y las relaciones cercanas pesan mucho más que el aguante individual aislado. Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
-      "published_at": "2026-12-04",
-      "tags": [
-        "resiliencia",
-        "apoyo-social",
-        "emociones",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-      "image_prompt": "Interlocking illuminated geometric bridges supporting a glowing glass sphere across a misty dark canyon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and indigo rose rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 46,
-          "label": "Vínculos cercanos",
-          "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
-        },
-        {
-          "x": 70,
-          "y": 54,
-          "label": "Soporte material",
-          "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué grupo analizó la investigación",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El estudio siguió a adultos mayores de 50 años afrontando procesos prolongados como el COVID persistente."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-        "thumb_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
-        "alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 46,
-            "label": "Vínculos cercanos",
-            "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
-          },
-          {
-            "x": 70,
-            "y": 54,
-            "label": "Soporte material",
-            "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-medgemma-2-salud-abierta",
-      "canonical_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
-      "title_hash": "3229d5683d123aba8517cdd4135ff630",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google lanza MedGemma 2, su modelo abierto más capaz para IA médica",
-      "summary_beats": [
-        "Google Research presentó MedGemma 2, basado en la arquitectura abierta Gemma 4 y especializado en aplicaciones sanitarias.",
-        "Integra uso nativo de herramientas clínicas y fundamentación en evidencia médica para reducir respuestas imprecisas.",
-        "Se ofrece en varios tamaños para ejecutarse en servidores hospitalarios o en equipos locales preservando privacidad.",
-        "Su distribución abierta acelera herramientas de documentación, triaje y apoyo clínico sin depender de sistemas cerrados."
-      ],
-      "takeaway": "Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil en entornos sensibles sin sacar los datos de casa.",
-      "voice_script": "Google lanza MedGemma dos, su modelo abierto más capaz para inteligencia artificial médica. Basado en Gemma cuatro, incorpora herramientas clínicas nativas y tamaños compactos que pueden ejecutarse de forma privada dentro de hospitales. Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil protegiendo datos sensibles.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-      "published_at": "2026-12-03",
-      "tags": [
-        "medgemma",
-        "gemma",
-        "salud-digital",
-        "ia"
-      ],
-      "image_url": "/api/image/ia-medgemma-2-salud-abierta",
-      "image_prompt": "Holographic translucent medical caduceus and glowing neural microchip hovering above sleek dark obsidian glass, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 36,
-          "label": "Base Gemma 4",
-          "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Tool-calling médico",
-          "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
-        },
-        {
-          "x": 74,
-          "y": 68,
-          "label": "Despliegue privado",
-          "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Sobre qué familia abierta de Google se construye MedGemma 2?",
-        "options": [
-          "Gemma 4",
-          "Imagen 2"
-        ],
-        "correct_index": 0,
-        "answer": "MedGemma 2 se apoya en la familia abierta Gemma 4 con capacidades médicas especializadas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ia-medgemma-2-salud-abierta",
-        "thumb_url": "/api/image/ia-medgemma-2-salud-abierta",
-        "alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 36,
-            "label": "Base Gemma 4",
-            "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Tool-calling médico",
-            "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
-          },
-          {
-            "x": 74,
-            "y": 68,
-            "label": "Despliegue privado",
-            "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"

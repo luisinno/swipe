@@ -3,6 +3,229 @@
   "count": 10,
   "items": [
     {
+      "id": "sep-arte-y-valor-etico-invierno-2026",
+      "canonical_url": "https://plato.stanford.edu/entries/art-ethical-value",
+      "title_hash": "df98783ae268150c215aa8f0e577e255",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "¿Puede ser gran arte una obra moralmente cuestionable?",
+      "summary_beats": [
+        "El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó «Art and Ethical Value», un mapa riguroso sobre el choque entre estética y moral.",
+        "El autonomismo defiende que el mérito artístico y el juicio ético son esferas independientes: una obra cruel o inmoral podría seguir siendo estéticamente brillante.",
+        "En el extremo opuesto, el eticismo sostiene que si una película o novela te invita a aprobar actitudes crueles, falla en su objetivo emocional y pierde valor artístico.",
+        "Entre ambos surge el inmoralismo moderado: a veces explorar perspectivas oscuras enriquece la obra justamente porque incomoda y expande nuestra comprensión."
+      ],
+      "takeaway": "Quédate con esto: distinguir si juzgas el valor estético, el impacto moral o la intención de una obra aclara uno de los debates culturales más intensos de hoy.",
+      "voice_script": "¿Una obra moralmente reprobable puede seguir siendo una obra maestra? El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó una entrada dedicada a este dilema: Arte y valor ético. Los autonomistas separan belleza y moral por completo; los eticistas responden que si una obra te pide celebrar la crueldad, también fracasa artísticamente. Y una tercera postura recuerda que a veces el arte nos sacude precisamente porque se atreve a mirar zonas incómodas.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/art-ethical-value/",
+      "published_at": "2026-12-05",
+      "tags": [
+        "filosofia",
+        "estetica",
+        "etica",
+        "arte"
+      ],
+      "image_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+      "image_prompt": "An ornate antique brass balance scale resting on dark slate, weighing a glowing classical marble mask on one pan against a luminous faceted amethyst prism on the other, subtle chiaroscuro beams cutting through velvet darkness, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm gold amethyst rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué problema bautizó Hume en este debate",
+        "options": [],
+        "correct_index": 0,
+        "answer": "David Hume señaló la «resistencia imaginativa»: aceptamos mundos con dragones sin esfuerzo, pero nuestra mente se rebela cuando una ficción pide aprobar algo inmoral."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+        "thumb_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+        "alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "psicologia-resiliencia-red-de-apoyo",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "title_hash": "289cbc43fed98fe7784e2ff520055436",
+      "kind": "news",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
+      "summary_beats": [
+        "Investigadores citados por Greater Good desmontan el mito de que la resiliencia depende únicamente de aguantar en silencio.",
+        "Al estudiar a personas mayores de 50 años ante problemas de salud prolongados, el entorno resultó decisivo para recuperarse.",
+        "Estabilidad económica, acceso a cuidados y amistades que escuchan pesan más que la pura fuerza de voluntad individual.",
+        "Entenderlo reduce la autoculpa en etapas difíciles y nos invita a construir lazos antes de que llegue la tormenta."
+      ],
+      "takeaway": "Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
+      "voice_script": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo. Investigaciones recogidas por Greater Good muestran que la estabilidad, el acceso a cuidados y las relaciones cercanas pesan mucho más que el aguante individual aislado. Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "published_at": "2026-12-04",
+      "tags": [
+        "resiliencia",
+        "apoyo-social",
+        "emociones",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+      "image_prompt": "Interlocking illuminated geometric bridges supporting a glowing glass sphere across a misty dark canyon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and indigo rose rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 46,
+          "label": "Vínculos cercanos",
+          "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
+        },
+        {
+          "x": 70,
+          "y": 54,
+          "label": "Soporte material",
+          "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué grupo analizó la investigación",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El estudio siguió a adultos mayores de 50 años afrontando procesos prolongados como el COVID persistente."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+        "thumb_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+        "alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 46,
+            "label": "Vínculos cercanos",
+            "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
+          },
+          {
+            "x": 70,
+            "y": 54,
+            "label": "Soporte material",
+            "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ia-medgemma-2-salud-abierta",
+      "canonical_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
+      "title_hash": "3229d5683d123aba8517cdd4135ff630",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google lanza MedGemma 2, su modelo abierto más capaz para IA médica",
+      "summary_beats": [
+        "Google Research presentó MedGemma 2, basado en la arquitectura abierta Gemma 4 y especializado en aplicaciones sanitarias.",
+        "Integra uso nativo de herramientas clínicas y fundamentación en evidencia médica para reducir respuestas imprecisas.",
+        "Se ofrece en varios tamaños para ejecutarse en servidores hospitalarios o en equipos locales preservando privacidad.",
+        "Su distribución abierta acelera herramientas de documentación, triaje y apoyo clínico sin depender de sistemas cerrados."
+      ],
+      "takeaway": "Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil en entornos sensibles sin sacar los datos de casa.",
+      "voice_script": "Google lanza MedGemma dos, su modelo abierto más capaz para inteligencia artificial médica. Basado en Gemma cuatro, incorpora herramientas clínicas nativas y tamaños compactos que pueden ejecutarse de forma privada dentro de hospitales. Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil protegiendo datos sensibles.",
+      "source_name": "Google Research Blog",
+      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+      "published_at": "2026-12-03",
+      "tags": [
+        "medgemma",
+        "gemma",
+        "salud-digital",
+        "ia"
+      ],
+      "image_url": "/api/image/ia-medgemma-2-salud-abierta",
+      "image_prompt": "Holographic translucent medical caduceus and glowing neural microchip hovering above sleek dark obsidian glass, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 36,
+          "label": "Base Gemma 4",
+          "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Tool-calling médico",
+          "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
+        },
+        {
+          "x": 74,
+          "y": 68,
+          "label": "Despliegue privado",
+          "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Sobre qué familia abierta de Google se construye MedGemma 2?",
+        "options": [
+          "Gemma 4",
+          "Imagen 2"
+        ],
+        "correct_index": 0,
+        "answer": "MedGemma 2 se apoya en la familia abierta Gemma 4 con capacidades médicas especializadas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ia-medgemma-2-salud-abierta",
+        "thumb_url": "/api/image/ia-medgemma-2-salud-abierta",
+        "alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 36,
+            "label": "Base Gemma 4",
+            "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Tool-calling médico",
+            "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
+          },
+          {
+            "x": 74,
+            "y": 68,
+            "label": "Despliegue privado",
+            "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "spotify-wrapped-2026-identidad-sonora",
       "canonical_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience",
       "title_hash": "742c3e7a79ee45bc1c05cc62fc3a7c1d",
@@ -493,270 +716,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "historia-piedra-rosetta-jeroglificos",
-      "canonical_url": "https://www.britannica.com/topic/Rosetta-Stone",
-      "title_hash": "efd24daa80d416091d9a409b949db26d",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "headline": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto",
-      "summary_beats": [
-        "Durante siglos, los jeroglíficos egipcios fueron un código indescifrable que mantenía muda a una civilización milenaria.",
-        "La Piedra de Rosetta conservó el mismo decreto oficial grabado en tres escrituras: jeroglífica, demótica y griego antiguo.",
-        "Al poder leer el griego y comparar nombres reales repetidos, los estudiosos descifraron el sistema fonético y simbólico.",
-        "Una sola estela trilingüe abrió el acceso directo a tres mil años de historia, ciencia, leyes y literatura egipcia."
-      ],
-      "takeaway": "Quédate con esto: encontrar un punto de referencia compartido puede desbloquear problemas que parecían imposibles durante siglos.",
-      "voice_script": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto. Esta estela conservó un mismo decreto grabado en jeroglíficos, demótico y griego antiguo, ofreciendo la clave comparativa que permitió descifrar miles de años de historia egipcia. Quédate con esto: un punto de referencia compartido puede desbloquear problemas que parecían imposibles.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Rosetta-Stone",
-      "published_at": "2026-08-18",
-      "tags": [
-        "egipto",
-        "arqueologia",
-        "escritura",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-piedra-rosetta-jeroglificos",
-      "image_prompt": "Ancient dark granodiorite carved stele tablet illuminated by three subtle distinct bands of warm bronze amber and cyan light in a museum spotlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 28,
-          "label": "Franja jeroglífica",
-          "detail": "Escritura sagrada reservada a templos y monumentos reales."
-        },
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Escritura demótica",
-          "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
-        },
-        {
-          "x": 50,
-          "y": 72,
-          "label": "Griego antiguo",
-          "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántas escrituras distintas contiene la Piedra de Rosetta?",
-        "options": [
-          "Tres: jeroglífica, demótica y griega",
-          "Dos: jeroglífica y latín clásico"
-        ],
-        "correct_index": 0,
-        "answer": "El decreto aparece en tres escrituras distintas, siendo el griego antiguo la clave inicial para descifrarlo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/historia-piedra-rosetta-jeroglificos",
-        "thumb_url": "/api/image/historia-piedra-rosetta-jeroglificos",
-        "alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 28,
-            "label": "Franja jeroglífica",
-            "detail": "Escritura sagrada reservada a templos y monumentos reales."
-          },
-          {
-            "x": 50,
-            "y": 50,
-            "label": "Escritura demótica",
-            "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
-          },
-          {
-            "x": 50,
-            "y": 72,
-            "label": "Griego antiguo",
-            "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "geografia-cinturon-de-fuego-pacifico",
-      "canonical_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
-      "title_hash": "c29287b2b55485b445c3aec0db272510",
-      "kind": "evergreen",
-      "category": "geografia",
-      "category_label": "Geografía",
-      "headline": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos",
-      "summary_beats": [
-        "El Cinturón de Fuego forma un gigantesco arco en herradura alrededor de la cuenca del océano Pacífico.",
-        "Allí convergen múltiples placas tectónicas que chocan, se deslizan o se hunden bajo la corteza oceánica.",
-        "Esa fricción constante origina la gran mayoría de los terremotos más potentes y volcanes activos del planeta.",
-        "Estudiar sus zonas de subducción permite mejorar sistemas de alerta temprana de tsunamis en costas de todo el Pacífico."
-      ],
-      "takeaway": "Quédate con esto: los mapas de placas tectónicas explican por qué los grandes terremotos y volcanes se agrupan en bordes concretos.",
-      "voice_script": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos de la Tierra. Este arco gigante bordea el océano Pacífico donde chocan y se hunden varias placas tectónicas, generando la mayor actividad sísmica del planeta. Quédate con esto: conocer los bordes tectónicos permite diseñar alertas tempranas que salvan vidas.",
-      "source_name": "NOAA Ocean Exploration",
-      "source_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
-      "published_at": "2026-08-05",
-      "tags": [
-        "volcanes",
-        "terremotos",
-        "pacifico",
-        "geografia"
-      ],
-      "image_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
-      "image_prompt": "Dark orbital relief view of the Pacific Ocean rim glowing with a delicate turquoise tectonic plate horseshoe and warm amber volcanic hotspots, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 42,
-          "label": "Arco asiático",
-          "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
-        },
-        {
-          "x": 74,
-          "y": 56,
-          "label": "Cordillera andina",
-          "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
-        },
-        {
-          "x": 50,
-          "y": 26,
-          "label": "Trincheras oceánicas",
-          "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer la forma exacta del Cinturón de Fuego",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Más que un círculo cerrado, dibuja una gran herradura tectónica que bordea casi todo el océano Pacífico."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/geografia-cinturon-de-fuego-pacifico",
-        "thumb_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
-        "alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 42,
-            "label": "Arco asiático",
-            "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
-          },
-          {
-            "x": 74,
-            "y": 56,
-            "label": "Cordillera andina",
-            "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
-          },
-          {
-            "x": 50,
-            "y": 26,
-            "label": "Trincheras oceánicas",
-            "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "salud-ritmo-circadiano-reloj-biologico",
-      "canonical_url": "https://www.britannica.com/science/circadian-rhythm",
-      "title_hash": "59a8b68d47a5517463332cee324db16e",
-      "kind": "evergreen",
-      "category": "salud",
-      "category_label": "Salud y hábitos",
-      "headline": "Tu reloj circadiano de 24 horas dirige sueño, hormonas y energía",
-      "summary_beats": [
-        "El ritmo circadiano es un reloj biológico interno de unas 24 horas que regula funciones clave en casi todo el organismo.",
-        "Está coordinado por el núcleo supraquiasmático del cerebro, que usa la luz natural como señal principal de sincronización.",
-        "Marca cuándo sube el cortisol para activarte, cuándo baja tu temperatura corporal y cuándo empieza a liberarse melatonina.",
-        "Exponerte a luz natural por la mañana y atenuar pantallas de noche mantiene alineados tu descanso y tu metabolismo."
-      ],
-      "takeaway": "Quédate con esto: diez minutos de luz solar al despertar y menos luz brillante por la noche reajustan tu reloj biológico gratis.",
-      "voice_script": "Tu reloj circadiano de veinticuatro horas dirige el sueño, las hormonas y la energía diaria. Coordinado desde el cerebro, se sincroniza sobre todo con la luz natural para decidir cuándo activarte y cuándo preparar el descanso. Quédate con esto: diez minutos de luz natural al despertar y menos brillo nocturno reajustan tu descanso gratis.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/circadian-rhythm",
-      "published_at": "2026-07-21",
-      "tags": [
-        "ritmo-circadiano",
-        "sueno",
-        "luz-natural",
-        "salud"
-      ],
-      "image_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
-      "image_prompt": "Minimalist luminous 24-hour celestial dial transitioning smoothly from warm golden sunrise arc to deep tranquil midnight indigo with emerald pulse ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 38,
-          "label": "Luz matinal",
-          "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
-        },
-        {
-          "x": 72,
-          "y": 60,
-          "label": "Señal nocturna",
-          "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuál es la señal externa más potente para sincronizar el reloj circadiano?",
-        "options": [
-          "La exposición a la luz",
-          "La presión atmosférica"
-        ],
-        "correct_index": 0,
-        "answer": "La luz captada por los ojos es el principal sincronizador del reloj maestro en el núcleo supraquiasmático."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
-        "thumb_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
-        "alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 38,
-            "label": "Luz matinal",
-            "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
-          },
-          {
-            "x": 72,
-            "y": 60,
-            "label": "Señal nocturna",
-            "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
