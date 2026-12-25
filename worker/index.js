@@ -1466,7 +1466,7 @@ function parseHtmlChangelogEntries(htmlText, source) {
   return entries;
 }
 
-function extractHighSignalExcerpt(rawInput, maxChars = 1600) {
+function extractHighSignalExcerpt(rawInput, maxChars = 1800) {
   const decoded = String(rawInput || "")
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&lt;/g, "<")
@@ -1487,26 +1487,30 @@ function extractHighSignalExcerpt(rawInput, maxChars = 1600) {
   if (!full) return "";
   if (full.length <= maxChars) return full;
 
-  const SIGNAL_RE = /(subagent|depth|hook|confirm|permission|limit|quota|security|breaking|deprecated|pricing|default|changed|removed|model|nested|worktree)/i;
+  const TIER1_RE = /(subagent|nesting|depth|hook|confirm|permission|security|breaking|limit|maximum|quota|pricing|price|cost|token-budget|rate.?limit|sandbox|block|deprecated|removed|require)/gi;
+  const TIER2_RE = /(model|api|cli|sdk|agent|tool|mcp|plugin|workflow|remote|diff|session)/gi;
+  const UI_MINOR_RE = /(terminal title|mouse click|hover highlight|scroll overflow|color|theme|font|icon|display label|show headless|opt-in.*setting)/i;
+
+  const ranked = cleanLines.map((line, idx) => {
+    const t1Matches = new Set((line.match(TIER1_RE) || []).map((m) => m.toLowerCase()));
+    const t2Matches = line.match(TIER2_RE) || [];
+    let score = t1Matches.size * 10 + Math.min(t2Matches.length * 3, 9);
+    if (UI_MINOR_RE.test(line) && t1Matches.size === 0) {
+      score -= 8;
+    }
+    return { line, idx, score };
+  });
+
+  ranked.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx));
+
   const chosen = [];
-  const used = new Set();
   let len = 0;
-  // First pass: highest-impact breaking/limit/security/hook/subagent lines
-  for (let i = 0; i < cleanLines.length; i += 1) {
-    const line = cleanLines[i];
-    if (!SIGNAL_RE.test(line)) continue;
-    if (len + line.length + 2 > Math.floor(maxChars * 0.72) && chosen.length >= 3) break;
-    chosen.push(`- ${line}`);
-    used.add(i);
-    len += line.length + 3;
-  }
-  // Second pass: top opening bullets for overall context
-  for (let i = 0; i < cleanLines.length && len < maxChars; i += 1) {
-    if (used.has(i)) continue;
-    const line = cleanLines[i];
-    if (len + line.length + 3 > maxChars) break;
-    chosen.push(`- ${line}`);
-    len += line.length + 3;
+  for (const item of ranked) {
+    const addition = item.line.length + 3;
+    if (len + addition > maxChars && chosen.length >= 2) break;
+    if (len + addition > maxChars) continue;
+    chosen.push(`- ${item.line}`);
+    len += addition;
   }
   return chosen.join("\n").slice(0, maxChars).trim();
 }
@@ -1539,7 +1543,7 @@ function parseRssOrAtomEntries(xmlText, source) {
 
     const rawExcerptTag = extractXmlTag(block, ["content:encoded", "summary", "description", "content"]);
     const excerpt = rawExcerptTag.length > 1500
-      ? extractHighSignalExcerpt(rawExcerptTag, 1600)
+      ? extractHighSignalExcerpt(rawExcerptTag, 1800)
       : stripXmlText(rawExcerptTag, 1400);
     const pubDate = parsePubDateIso(extractXmlTag(block, ["pubDate", "published", "updated", "dc:date"]));
     entries.push({
@@ -3301,6 +3305,7 @@ function buildSummaryPrompt(entry, lane = "general") {
     qualityGateText +
     "REGLAS DE CLARIDAD (obligatorias — si no puedes cumplirlas, pon pass_quality=false):\n" +
     "0. Usa siempre el nombre exacto del producto o proyecto de la fuente; NUNCA escribas 'Swipe' como nombre del producto de la noticia.\n" +
+    "PRIORIDAD EN HERRAMIENTAS Y RELEASES (CLI, API, SDK, plugins, modelos): cuenta SIEMPRE primero los cambios que afectan a cómo trabajas (límites, profundidad de subagentes, permisos, confirmaciones de seguridad, hooks, cuotas, modelos, precios o breaking changes) con sus cifras exactas. Deja fuera o al final novedades menores de interfaz (títulos de terminal, ratón, colores, iconos o avisos visuales).\n" +
     "1. summary_beats[0] = QUÉ HA PASADO en lenguaje llano. Si la fuente usa un tecnicismo o sigla, explícalo en 3-5 palabras la primera vez; NUNCA añadas siglas que no aparezcan en la fuente.\n" +
     "2. summary_beats[1] = POR QUÉ IMPORTA con datos concretos reales de la fuente (cifras, fechas, nombres, cuotas o límites).\n" +
     "3. summary_beats[2] = QUÉ CAMBIA si estudias informática o construyes con IA (impacto práctico real, sin exagerar).\n" +
@@ -5316,6 +5321,7 @@ async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker,
     "Eres redactor de divulgación tecnológica y científica en español. En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
     "ESTILO OBLIGATORIO (si no se puede explicar claro, devuelve pass_quality=false):\n" +
     "- Usa siempre el nombre exacto del producto o proyecto de la fuente; NUNCA escribas 'Swipe' como nombre del producto de la noticia.\n" +
+    "- PRIORIDAD EN HERRAMIENTAS Y RELEASES (CLI, API, SDK, plugins, modelos): cuenta SIEMPRE primero los cambios que afectan a cómo trabajas (límites, profundidad de subagentes, permisos, confirmaciones de seguridad, hooks, cuotas, modelos, precios o breaking changes) con sus cifras exactas. Deja fuera o al final novedades menores de interfaz (títulos de terminal, ratón, colores, iconos o avisos visuales).\n" +
     "- Primera frase (summary_beats[0] y sc1.voice_text): QUÉ HA PASADO en lenguaje llano, como a un amigo. Si la fuente usa un tecnicismo o sigla, explícalo en 3-5 palabras la primera vez; NUNCA añadas siglas que no aparezcan en la fuente.\n" +
     "- Después: POR QUÉ IMPORTA y QUÉ CAMBIA para alguien que estudia informática y construye con IA.\n" +
     "- Cierre: QUÉ PUEDES HACER HOY con datos concretos (cifras, fechas, nombres, límites reales).\n" +
@@ -5323,7 +5329,7 @@ async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker,
     "- Logos permitidos (opcional, solo si encaja con la fuente real): google, gemini, antigravity, nasa, arxiv, marvel, warnerbros, imax, amc, github, anthropic, claude, openai, huggingface, cloudflare, meta, nvidia, apple.\n" +
     `CARRIL: ${lane} | Categoría: ${entry.category_label} | Fuente: ${entry.source_name} | Fecha: ${entry.published_at}\n` +
     `TITULAR ORIGINAL: ${entry.raw_title}\n` +
-    `EXTRACTO:\n${(entry.excerpt || "(sin extracto)").slice(0, 1600)}\n\n` +
+    `EXTRACTO:\n${(entry.excerpt || "(sin extracto)").slice(0, 1800)}\n\n` +
     "Devuelve EXCLUSIVAMENTE este JSON válido (sustituye TODOS los valores por datos reales de la noticia):\n" +
     '{"pass_quality":true,"reject_reason":"","headline":"titular concreto max 75 chars","summary_beats":["fr1 llana","fr2 por que importa","fr3 impacto devs/IA","fr4 que hacer hoy"],"takeaway":"Qué puedes hacer hoy: ...","voice_script":"resumen fluido completo","tags":["tag1","tag2","tag3"],"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.8,"diagram_type":"antes-despues-visual","is_qualitative":false,"badge":"1 · Qué pasó","logo":"","title":"título concreto","teaches_visually":"qué enseña la gráfica","voice_text":"frase completa en español llano","trigger_word":"palabra","focus_id":"e1","callout":"dato breve","elements":[{"id":"e1","label":"texto real","value":"valor real","num":null,"detail":"explicación","group":"left","logo":"","cue_word":"palabra"}],"links":[]}],"summary_sentences":["fr1","fr2","fr3","fr4"],"simple_summary":["fácil 1","fácil 2","fácil 3"],"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"pregunta","back":"respuesta"}]}';
 
@@ -5852,7 +5858,7 @@ async function handleRegenerateRecent(request, env) {
               ? entryTitle
               : `${cleanSrc} ${entryTitle}`;
             const rawBody = extractXmlTag(block, ["content", "summary"]);
-            const highSignal = extractHighSignalExcerpt(rawBody, 1600);
+            const highSignal = extractHighSignalExcerpt(rawBody, 1800);
             if (highSignal) {
               excerpt = highSignal;
               ghSource = "atom";
@@ -5880,7 +5886,7 @@ async function handleRegenerateRecent(request, env) {
             rawTitle = normalizeText(relName).includes(normalizeText(cleanSrc))
               ? relName
               : `${cleanSrc} ${relName}`;
-            const highSignal = extractHighSignalExcerpt(rel?.body || "", 1600);
+            const highSignal = extractHighSignalExcerpt(rel?.body || "", 1800);
             if (highSignal) {
               excerpt = highSignal;
               ghSource = "api";
