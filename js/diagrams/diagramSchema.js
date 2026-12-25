@@ -201,7 +201,7 @@ export function validateExplainer(raw) {
     const teachesVisually = cleanStr(sc.teaches_visually || sc.visual_goal || '', 120);
 
     const rawImg = cleanStr(sc.image_url || '', 220);
-    const safeImg = /^(\/assets\/|https:\/\/)/i.test(rawImg) ? rawImg : '';
+    const safeImg = /^(\/assets\/|\/api\/image\/|https:\/\/)/i.test(rawImg) ? rawImg : '';
     const rawLogos = Array.isArray(sc.logos) ? sc.logos : [];
     const safeLogos = rawLogos
       .map((lg) => {

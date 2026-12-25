@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=8.8';
+} from './utils.js?v=8.9';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=8.8';
-import { VoiceEngine } from './voice.js?v=8.8';
-import { CardVideoPlayer } from './videoPlayer.js?v=8.8';
+} from './algorithm.js?v=8.9';
+import { VoiceEngine } from './voice.js?v=8.9';
+import { CardVideoPlayer } from './videoPlayer.js?v=8.9';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=8.8';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.8';
-import { createAuthService } from './services/authService.js?v=8.8';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.8';
-import { createFlashcardStore } from './study/flashcardStore.js?v=8.8';
-import { buildStudySurface } from './study/studyView.js?v=8.8';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.8';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.8';
-import { ChatService } from './chat/chatService.js?v=8.8';
-import { ChatView } from './chat/chatView.js?v=8.8';
+} from './interactiveMedia.js?v=8.9';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.9';
+import { createAuthService } from './services/authService.js?v=8.9';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.9';
+import { createFlashcardStore } from './study/flashcardStore.js?v=8.9';
+import { buildStudySurface } from './study/studyView.js?v=8.9';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.9';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.9';
+import { ChatService } from './chat/chatService.js?v=8.9';
+import { ChatView } from './chat/chatView.js?v=8.9';
 
 let chatService = null;
 let chatView = null;
@@ -3975,7 +3975,7 @@ function bindOnboardingControls() {
    Clean Full-Screen Black Simple Summary Overlay (v8.0)
    ========================================================================== */
 
-let simpleOverlayReturnState = { wasPlaying: false };
+let simpleOverlayReturnState = { wasPlaying: false, cardEl: null, itemId: '' };
 
 function isSimpleOverlayOpen() {
   const overlay = document.getElementById('simple-summary-overlay');
@@ -3986,12 +3986,13 @@ function openSimpleOverlay(item) {
   const overlay = document.getElementById('simple-summary-overlay');
   if (!overlay || !item) return;
 
-  // Pause active video/audio immediately at exact current frame
+  // Pause active video/audio immediately & clear any selected diagram pill so zero layers linger
   const wasPlaying =
     Boolean(videoPlayer.activeCard) &&
     !videoPlayer.isPaused &&
     (Boolean(videoPlayer.diagramPlayer?.isActive) || Boolean(videoPlayer.isPlaying) || !videoPlayer.isFinished);
-  simpleOverlayReturnState = { wasPlaying };
+  simpleOverlayReturnState = { wasPlaying, cardEl: videoPlayer.activeCard || null, itemId: item.id || '' };
+  videoPlayer.diagramPlayer?.engine?.clearSelection?.();
   if (videoPlayer.activeCard && !videoPlayer.isPaused) {
     videoPlayer.pause();
   }
@@ -4044,20 +4045,34 @@ function openSimpleOverlay(item) {
     sourceEl.textContent = dateLabel ? `Fuente: ${srcLabel} · ${dateLabel}` : `Fuente: ${srcLabel}`;
   }
 
+  document.body.classList.add('is-simple-overlay-open');
+  overlay.setAttribute('aria-hidden', 'false');
   overlay.hidden = false;
   const closeBtn = document.getElementById('btn-close-simple-bottom');
   if (closeBtn) closeBtn.focus({ preventScroll: true });
 }
 
-function closeSimpleOverlay() {
+function closeSimpleOverlay(ev) {
+  if (ev && typeof ev.stopPropagation === 'function') {
+    ev.stopPropagation();
+  }
   const overlay = document.getElementById('simple-summary-overlay');
   if (!overlay || overlay.hidden) return;
   overlay.hidden = true;
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('is-simple-overlay-open');
 
-  if (simpleOverlayReturnState.wasPlaying && videoPlayer.activeCard && videoPlayer.isPaused) {
+  // Ensure the active card stage has zero stray selection pill or mixed layers
+  videoPlayer.diagramPlayer?.engine?.clearSelection?.();
+  if (
+    simpleOverlayReturnState.wasPlaying &&
+    videoPlayer.activeCard &&
+    videoPlayer.isPaused &&
+    (!simpleOverlayReturnState.itemId || videoPlayer.activeItem?.id === simpleOverlayReturnState.itemId)
+  ) {
     videoPlayer.resume();
   }
-  simpleOverlayReturnState = { wasPlaying: false };
+  simpleOverlayReturnState = { wasPlaying: false, cardEl: null, itemId: '' };
 }
 
 function bindSimpleOverlayControls() {

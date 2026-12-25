@@ -80,6 +80,13 @@ const SHOWCASE_VOICE_PINS = {
   "dunesday-avengers-doomsday-dune-3-taquilla": "Fenrir",
   "las-estrellas-bailan-y-cantan-con-gaia-c2190fce": "Aoede",
   "villeneuve-dune-3-sin-ia-generativa": "Charon",
+  "github-disena-un-agente-de-datos-que-aprende-ent-a4b0cfc6": "Aoede",
+  "ciencia-tardigrados-supervivencia-marte": "Sulafat",
+  "historia-piedra-rosetta-jeroglificos": "Charon",
+  "britannica-piedra-rosetta-decreto-egipcio": "Kore",
+  "control-agente-de-microduck-en-isaac-sim-y-nvidi-52890464": "Fenrir",
+  "economia-interes-compuesto-crecimiento-exponencial": "Puck",
+  "lfm3-se-ejecuta-hasta-4-5-veces-mas-rapido-en-la-67626c11": "Aoede",
 };
 const STORY_CATEGORY_SCENE = {
   ia: "oficina-tech",
@@ -752,6 +759,7 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE articles ADD COLUMN explainer_data TEXT",
       "ALTER TABLE articles ADD COLUMN study_data TEXT",
       "ALTER TABLE articles ADD COLUMN voice_name TEXT",
+      "ALTER TABLE articles ADD COLUMN audio_priority_at TEXT",
       "ALTER TABLE story_audio ADD COLUMN provider TEXT DEFAULT ''",
       "ALTER TABLE chat_users ADD COLUMN recovery_code_hash TEXT",
       "ALTER TABLE chat_users ADD COLUMN recovery_code_confirmed INTEGER NOT NULL DEFAULT 0",
@@ -815,7 +823,7 @@ async function ensureDbInitialized(env, origin) {
       }
     }
 
-    // Actualización no destructiva de las 3 piezas muestra con gramática visual 2D (revisión 6)
+    // Actualización no destructiva de las piezas muestra Tekia (revisión 11)
     for (const [showcaseId, showcasePayload] of Object.entries(CURATED_SHOWCASE_DUAL_MODE)) {
       try {
         const existingRow = await env.DB.prepare(
@@ -827,14 +835,30 @@ async function ensureDbInitialized(env, origin) {
         const curExp = safeJsonParse(existingRow.explainer_data, null);
         if (Number(curExp?.revision || 0) < Number(showcasePayload.explainer.revision || 6)) {
           const nextScript = buildFullExplainerScript(showcasePayload.explainer);
-          await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ?, voice_script = ? WHERE id = ?")
-            .bind(
-              JSON.stringify(showcasePayload.explainer),
-              JSON.stringify(showcasePayload.study),
-              nextScript,
-              showcaseId
+          const upgradedFromLegacy = curExp?.style !== "tekia-short" && showcasePayload.explainer.style === "tekia-short";
+          if (upgradedFromLegacy) {
+            await env.DB.prepare(
+              "UPDATE articles SET explainer_data = ?, study_data = ?, voice_script = ?, audio_priority_at = ? WHERE id = ?"
             )
-            .run();
+              .bind(
+                JSON.stringify(showcasePayload.explainer),
+                JSON.stringify(showcasePayload.study),
+                nextScript,
+                new Date().toISOString(),
+                showcaseId
+              )
+              .run();
+            await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(showcaseId).run();
+          } else {
+            await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ?, voice_script = ? WHERE id = ?")
+              .bind(
+                JSON.stringify(showcasePayload.explainer),
+                JSON.stringify(showcasePayload.study),
+                nextScript,
+                showcaseId
+              )
+              .run();
+          }
         }
       } catch {
         // No interrumpir el arranque si una fila falla
@@ -1296,6 +1320,7 @@ async function handleGetStatus(request, env) {
     full_audio_ready: 0,
     full_audio_gemini: 0,
     full_audio_workers_ai: 0,
+    priority_queue_count: 0,
     mixed_audio_articles: 0,
     voice_previews_ready: 0,
     password_reset_email: getEmailProviderInfo(env),
@@ -1352,7 +1377,7 @@ async function handleGetStatus(request, env) {
     baseStatus.stories_ready = Number(totals?.stories_ready || 0);
     baseStatus.stories_pending = Math.max(0, baseStatus.total_articles - baseStatus.stories_ready);
     try {
-      const [fullRow, mixedRow, prevRow] = await Promise.all([
+      const [fullRow, mixedRow, prevRow, prioRow] = await Promise.all([
         env.DB.prepare(
           `SELECT
              COUNT(DISTINCT article_id) AS full_ready,
@@ -1375,11 +1400,15 @@ async function handleGetStatus(request, env) {
         env.DB.prepare(
           "SELECT COUNT(*) AS cnt FROM story_audio WHERE article_id = '__voice_preview__'"
         ).first(),
+        env.DB.prepare(
+          "SELECT COUNT(*) AS cnt FROM articles WHERE audio_priority_at IS NOT NULL AND audio_priority_at != ''"
+        ).first(),
       ]);
       baseStatus.full_audio_ready = Number(fullRow?.full_ready || 0);
       baseStatus.full_audio_gemini = Number(fullRow?.full_gemini || 0);
       baseStatus.full_audio_workers_ai = Number(fullRow?.full_workers || 0);
       baseStatus.gemini_audio_pending = Math.max(0, baseStatus.total_articles - baseStatus.full_audio_gemini);
+      baseStatus.priority_queue_count = Number(prioRow?.cnt || 0);
       baseStatus.workers_ai_removed = true;
       baseStatus.mixed_audio_articles = Number(mixedRow?.cnt || 0);
       baseStatus.voice_previews_ready = Number(prevRow?.cnt || 0);
@@ -1581,7 +1610,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-gemini-helium-antigravity": {
     "explainer": {
       "version": 3,
-      "revision": 10,
+      "revision": 11,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "2× MÁS RÁPIDO · 40 % MENOS TOKENS",
@@ -1930,7 +1959,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "actualizacion-de-swipe-1-6-4-mejoras-en-la-exper-23f475c5": {
     "explainer": {
       "version": 3,
-      "revision": 10,
+      "revision": 11,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "SUBAGENTES: DE 10 A 5 NIVELES",
@@ -2755,7 +2784,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "dunesday-avengers-doomsday-dune-3-taquilla": {
     "explainer": {
       "version": 3,
-      "revision": 10,
+      "revision": 11,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "75 M$ VS 20 M$ EN UN SOLO DÍA",
@@ -3478,6 +3507,1348 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "tag": "Acción hoy",
           "front": "¿Qué patrón práctico puedes copiar en tus propios agentes?",
           "back": "Dividir decisión/ejecución en dos capas y obligar al modelo a citar la regla en JSON antes de actuar."
+        }
+      ]
+    }
+  },
+  "github-disena-un-agente-de-datos-que-aprende-ent-a4b0cfc6": {
+    "explainer": {
+      "version": 3,
+      "revision": 11,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "ESTE AGENTE APRENDE DE SUS ERRORES",
+      "level": "normal",
+      "total_duration": 14.8,
+      "hook_question": "¿Cómo logra Qubot responder antes sin rebuscar meses de historial cada vez?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.8,
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "badge": "Arquitectura",
+          "title": "Qubot procesa errores fuera de la consulta",
+          "teaches_visually": "Flujo paso a paso desde la pregunta hasta el contexto reutilizable con el logo de GitHub.",
+          "voice_text": "GitHub creó Qubot, un agente de datos basado en Copilot que revisa sus propios errores en un ciclo aparte y guarda contexto reutilizable.",
+          "subtitle": "GitHub creó Qubot, un agente de datos basado en Copilot que revisa sus propios errores en un ciclo aparte y guarda contexto reutilizable.",
+          "trigger_word": "Qubot",
+          "focus_id": "f2",
+          "callout": "Fuente: GitHub Blog — AI & ML",
+          "logo": "github",
+          "elements": [
+            {
+              "id": "f1",
+              "label": "Consulta de datos",
+              "value": "",
+              "num": null,
+              "detail": "Un empleado pide información sobre el almacén de datos de GitHub.",
+              "highlight": false,
+              "logo": "github",
+              "cue_word": "GitHub"
+            },
+            {
+              "id": "f2",
+              "label": "Qubot (Copilot)",
+              "value": "",
+              "num": null,
+              "detail": "Agente interno basado en GitHub Copilot que responde con SQL y contexto.",
+              "highlight": true,
+              "logo": "github",
+              "cue_word": "Qubot"
+            },
+            {
+              "id": "f3",
+              "label": "Bucle de errores",
+              "value": "",
+              "num": null,
+              "detail": "Revisa logs y fallos fuera de la petición del usuario.",
+              "highlight": false,
+              "cue_word": "errores"
+            },
+            {
+              "id": "f4",
+              "label": "Contexto útil",
+              "value": "",
+              "num": null,
+              "detail": "Genera artefactos reutilizables para futuras preguntas.",
+              "highlight": false,
+              "cue_word": "contexto"
+            }
+          ],
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2"
+            },
+            {
+              "from": "f2",
+              "to": "f3"
+            },
+            {
+              "from": "f3",
+              "to": "f4"
+            }
+          ]
+        },
+        {
+          "id": "sc2",
+          "role": "compare",
+          "duration": 5.0,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "badge": "Antes / Ahora",
+          "title": "Sin rebuscar meses en cada petición",
+          "teaches_visually": "Contraste visual entre rastrear todo el historial cada vez y reutilizar el aprendizaje previo.",
+          "voice_text": "Antes cada consulta repetida volvía a rastrear meses de historial. Ahora aprende en segundo plano y reduce demoras y costes.",
+          "subtitle": "Antes cada consulta repetida volvía a rastrear meses de historial. Ahora aprende en segundo plano y reduce demoras y costes.",
+          "trigger_word": "costes",
+          "focus_id": "a1",
+          "callout": "Menos latencia y menos tokens repetidos",
+          "logo": "github",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Rebuscar meses de historial en cada petición",
+              "value": "ANTES",
+              "num": null,
+              "detail": "Más espera y mayor coste en cada pregunta parecida.",
+              "group": "left",
+              "highlight": false,
+              "cue_word": "meses"
+            },
+            {
+              "id": "a1",
+              "label": "Aprende de logs aparte y responde antes",
+              "value": "AHORA",
+              "num": null,
+              "detail": "Usa artefactos de contexto generados de forma asíncrona.",
+              "group": "right",
+              "highlight": true,
+              "logo": "github",
+              "cue_word": "segundo"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 5.0,
+          "diagram_type": "cierre",
+          "is_qualitative": true,
+          "badge": "Úsalo hoy",
+          "title": "Saca el análisis de logs de tu bucle principal",
+          "teaches_visually": "Idea práctica final con el logo oficial de GitHub.",
+          "voice_text": "Si construyes agentes, copia esa idea hoy: procesa los registros y errores en un proceso asíncrono para que tu agente mejore sin hacerse lento.",
+          "subtitle": "Si construyes agentes, copia esa idea hoy: procesa los registros y errores en un proceso asíncrono para que tu agente mejore sin hacerse lento.",
+          "trigger_word": "asíncrono",
+          "focus_id": "k1",
+          "callout": "Procesa logs fuera de la inferencia principal",
+          "logo": "github",
+          "elements": [
+            {
+              "id": "k1",
+              "label": "Saca los logs a un bucle asíncrono y reutiliza el contexto generado",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: GitHub Blog — AI & ML (22 dic 2026).",
+              "highlight": true,
+              "logo": "github",
+              "cue_word": "asíncrono"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "simple_summary": [
+        "GitHub presentó Qubot, un agente interno de datos basado en Copilot.",
+        "En lugar de revisar meses de historial en cada pregunta, analiza sus fallos en un proceso aparte.",
+        "Ese proceso crea contexto reutilizable para responder más rápido y barato.",
+        "La idea sirve para cualquier agente de IA que construyas hoy."
+      ],
+      "summary_sentences": [
+        "Qubot es el agente de analítica de GitHub basado en Copilot que responde preguntas sobre su almacén de datos.",
+        "Su clave técnica está en aprender de errores pasados mediante un bucle secundario que corre fuera de cada consulta.",
+        "Así evita repetir búsquedas largas sobre meses de historial y baja tanto la latencia como el coste por petición.",
+        "Para quienes estudian informática o crean agentes, el patrón es directo: guarda resúmenes de fallos como contexto reutilizable."
+      ],
+      "steps": [
+        {
+          "title": "Qubot procesa errores fuera de la consulta",
+          "text": "Separa la respuesta en tiempo real del análisis de logs y fallos.",
+          "diagram_type": "flujo"
+        },
+        {
+          "title": "Sin rebuscar meses en cada petición",
+          "text": "Aprender en segundo plano reduce esperas y costes repetidos.",
+          "diagram_type": "antes-despues-visual"
+        },
+        {
+          "title": "Qué puedes copiar hoy",
+          "text": "Diseña una tarea asíncrona que resuma errores y actualice el contexto de tu agente.",
+          "diagram_type": "cierre"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Qué es Qubot?",
+          "back": "El agente interno de datos de GitHub basado en Copilot que aprende de errores entre peticiones."
+        },
+        {
+          "id": "fc2",
+          "tag": "Por qué importa",
+          "front": "¿Qué problema evita?",
+          "back": "Volver a rastrear meses de historial en cada consulta repetida, ahorrando tiempo y coste."
+        },
+        {
+          "id": "fc3",
+          "tag": "Acción hoy",
+          "front": "¿Qué patrón puedes aplicar en tus agentes?",
+          "back": "Analizar logs y errores en un bucle asíncrono fuera de la inferencia principal."
+        }
+      ]
+    }
+  },
+  "ciencia-tardigrados-supervivencia-marte": {
+    "explainer": {
+      "version": 3,
+      "revision": 11,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "1.000 AÑOS VIVOS EN MARTE",
+      "level": "normal",
+      "total_duration": 14.4,
+      "hook_question": "¿Cómo puede un animal microscópico aguantar más de un milenio en Marte?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.6,
+          "diagram_type": "dato-clave",
+          "is_qualitative": false,
+          "badge": "Estudio Astrobiology",
+          "title": "Más de 1.000 años en estado latente",
+          "teaches_visually": "Contador en vivo subiendo hasta 1.000 años según el estudio de Penn State.",
+          "voice_text": "Un estudio de Penn State calcula que los tardígrados podrían sobrevivir más de 1.000 años en Marte en estado latente si quedan protegidos.",
+          "subtitle": "Un estudio de Penn State calcula que los tardígrados podrían sobrevivir más de 1.000 años en Marte en estado latente si quedan protegidos.",
+          "trigger_word": "1.000",
+          "focus_id": "d1",
+          "callout": "Fuente: Penn State / Astrobiology",
+          "elements": [
+            {
+              "id": "d1",
+              "label": "Supervivencia estimada bajo protección",
+              "value": "1.000 años",
+              "num": 1000,
+              "detail": "Estimación del estudio publicado en Astrobiology (ScienceDaily, 18 dic 2026).",
+              "highlight": true,
+              "cue_word": "1.000"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc2",
+          "role": "compare",
+          "duration": 5.0,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "badge": "Factor clave",
+          "title": "La luz UV decide si resisten o mueren",
+          "teaches_visually": "Comparativa directa entre exposición solar ultravioleta y refugio bajo el suelo marciano.",
+          "voice_text": "Pero hay una condición crítica: sin escudo frente a la luz ultravioleta y los minerales reactivos del suelo, su supervivencia cae en picado.",
+          "subtitle": "Pero hay una condición crítica: sin escudo frente a la luz ultravioleta y los minerales reactivos del suelo, su supervivencia cae en picado.",
+          "trigger_word": "ultravioleta",
+          "focus_id": "a1",
+          "callout": "El suelo bloquea la radiación UV",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Expuestos a luz UV y suelo reactivo",
+              "value": "SIN ESCUDO",
+              "num": null,
+              "detail": "La radiación ultravioleta y el suelo reducen drásticamente su supervivencia.",
+              "group": "left",
+              "highlight": false,
+              "cue_word": "ultravioleta"
+            },
+            {
+              "id": "a1",
+              "label": "Protegidos: más de 1.000 años latentes",
+              "value": "CON ESCUDO",
+              "num": null,
+              "detail": "En estado latente podrían aguantar siglos a salvo de la UV.",
+              "group": "right",
+              "highlight": true,
+              "cue_word": "supervivencia"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 4.8,
+          "diagram_type": "escena-imagen",
+          "is_qualitative": true,
+          "badge": "Protección planetaria",
+          "title": "Por qué esterilizan cada sonda espacial",
+          "teaches_visually": "Imagen verificada de tardígrados en Marte con la conclusión sobre protección planetaria.",
+          "voice_text": "Por eso cada sonda que viaja a Marte se esteriliza a fondo: un organismo diminuto de la Tierra podría contaminar el planeta durante siglos.",
+          "subtitle": "Por eso cada sonda que viaja a Marte se esteriliza a fondo: un organismo diminuto de la Tierra podría contaminar el planeta durante siglos.",
+          "trigger_word": "sonda",
+          "focus_id": "img1",
+          "image_url": "/api/image/ciencia-tardigrados-supervivencia-marte",
+          "callout": "Esterilizar naves evita contaminar Marte",
+          "elements": [
+            {
+              "id": "img1",
+              "label": "Esterilizar cada sonda evita llevar vida terrestre que resista siglos en Marte.",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: ScienceDaily / Penn State (Astrobiology, 18 dic 2026).",
+              "highlight": true,
+              "cue_word": "sonda"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "simple_summary": [
+        "Científicos de Penn State estudiaron cuánto aguantarían los tardígrados en Marte.",
+        "Si están protegidos de la radiación ultravioleta, podrían superar 1.000 años en estado latente.",
+        "En la superficie expuesta a la luz UV y minerales reactivos mueren mucho antes.",
+        "Por eso es obligatorio esterilizar las sondas espaciales para no contaminar Marte."
+      ],
+      "summary_sentences": [
+        "Un estudio de Penn State en la revista Astrobiology analizó la resistencia de los tardígrados en condiciones marcianas.",
+        "Protegidos de la radiación ultravioleta, estos animales microscópicos podrían sobrevivir más de 1.000 años latentes.",
+        "Sin ese escudo, la luz UV y los minerales reactivos del suelo reducen su supervivencia drásticamente.",
+        "Esto refuerza los protocolos de protección planetaria y esterilización en cada misión espacial."
+      ],
+      "steps": [
+        {
+          "title": "Más de 1.000 años en estado latente",
+          "text": "Cifra estimada por Penn State si quedan resguardados de la radiación.",
+          "diagram_type": "dato-clave"
+        },
+        {
+          "title": "La luz UV decide si resisten o mueren",
+          "text": "Expuestos a la UV y minerales reactivos su resistencia cae rápido.",
+          "diagram_type": "antes-despues-visual"
+        },
+        {
+          "title": "Protección planetaria",
+          "text": "Las naves espaciales se esterilizan para no alterar futuros estudios de vida marciana.",
+          "diagram_type": "escena-imagen"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Dato clave",
+          "front": "¿Cuánto podrían sobrevivir los tardígrados en Marte según Penn State?",
+          "back": "Más de 1.000 años en estado latente si están protegidos de la radiación UV."
+        },
+        {
+          "id": "fc2",
+          "tag": "Límite",
+          "front": "¿Qué destruye su supervivencia en Marte?",
+          "back": "La radiación ultravioleta y los minerales reactivos del suelo marciano."
+        },
+        {
+          "id": "fc3",
+          "tag": "Por qué importa",
+          "front": "¿Qué obliga a hacer este hallazgo en las misiones espaciales?",
+          "back": "Extremar la esterilización de sondas para evitar contaminar Marte con vida terrestre."
+        }
+      ]
+    }
+  },
+  "historia-piedra-rosetta-jeroglificos": {
+    "explainer": {
+      "version": 3,
+      "revision": 11,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "UNA PIEDRA DESBLOQUEÓ 3.000 AÑOS",
+      "level": "normal",
+      "total_duration": 14.4,
+      "hook_question": "¿Cómo se descifró un idioma que nadie entendía desde hacía siglos?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.8,
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "badge": "3 escrituras",
+          "title": "El griego abrió los jeroglíficos egipcios",
+          "teaches_visually": "Cadena desde el griego antiguo legible hasta descifrar los jeroglíficos.",
+          "voice_text": "La Piedra de Rosetta repite el mismo decreto en tres escrituras: griego antiguo, demótico y jeroglíficos. El griego fue la llave.",
+          "subtitle": "La Piedra de Rosetta repite el mismo decreto en tres escrituras: griego antiguo, demótico y jeroglíficos. El griego fue la llave.",
+          "trigger_word": "griego",
+          "focus_id": "r1",
+          "callout": "Fuente: Encyclopædia Britannica",
+          "elements": [
+            {
+              "id": "r1",
+              "label": "Griego antiguo (legible)",
+              "value": "",
+              "num": null,
+              "detail": "Los estudiosos ya sabían leer griego antiguo.",
+              "highlight": true,
+              "cue_word": "griego"
+            },
+            {
+              "id": "r2",
+              "label": "Nombres reales repetidos",
+              "value": "",
+              "num": null,
+              "detail": "Comparar nombres como Ptolomeo reveló signos fonéticos.",
+              "highlight": false,
+              "cue_word": "decreto"
+            },
+            {
+              "id": "r3",
+              "label": "Escritura demótica",
+              "value": "",
+              "num": null,
+              "detail": "Versión cotidiana intermedia del antiguo Egipto.",
+              "highlight": false,
+              "cue_word": "demótico"
+            },
+            {
+              "id": "r4",
+              "label": "Jeroglíficos descifrados",
+              "value": "",
+              "num": null,
+              "detail": "El sistema completo volvió a poder leerse.",
+              "highlight": false,
+              "cue_word": "jeroglíficos"
+            }
+          ],
+          "links": [
+            {
+              "from": "r1",
+              "to": "r2"
+            },
+            {
+              "from": "r2",
+              "to": "r3"
+            },
+            {
+              "from": "r3",
+              "to": "r4"
+            }
+          ]
+        },
+        {
+          "id": "sc2",
+          "role": "build",
+          "duration": 4.6,
+          "diagram_type": "dato-clave",
+          "is_qualitative": false,
+          "badge": "Impacto histórico",
+          "title": "Tres milenios de historia de vuelta",
+          "teaches_visually": "Contador subiendo hasta 3.000 años de textos egipcios recuperados.",
+          "voice_text": "Al cruzar nombres reales entre las tres versiones, los investigadores abrieron de golpe 3.000 años de historia, leyes y literatura egipcia.",
+          "subtitle": "Al cruzar nombres reales entre las tres versiones, los investigadores abrieron de golpe 3.000 años de historia, leyes y literatura egipcia.",
+          "trigger_word": "3.000",
+          "focus_id": "d1",
+          "callout": "Un mismo texto en 3 escrituras",
+          "elements": [
+            {
+              "id": "d1",
+              "label": "Años de civilización que volvieron a leerse",
+              "value": "3.000 años",
+              "num": 3000,
+              "detail": "Historia, ciencia, leyes y literatura del Antiguo Egipto.",
+              "highlight": true,
+              "cue_word": "3.000"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 5.0,
+          "diagram_type": "escena-imagen",
+          "is_qualitative": true,
+          "badge": "Idea clave",
+          "title": "Un punto en común desbloquea códigos",
+          "teaches_visually": "Imagen verificada de la Piedra de Rosetta con la conclusión final.",
+          "voice_text": "La lección sigue viva: incluso en informática o ciencia, encontrar una referencia compartida permite descifrar sistemas que parecían cerrados.",
+          "subtitle": "La lección sigue viva: incluso en informática o ciencia, encontrar una referencia compartida permite descifrar sistemas que parecían cerrados.",
+          "trigger_word": "referencia",
+          "focus_id": "img1",
+          "image_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+          "callout": "Una referencia común abre problemas complejos",
+          "elements": [
+            {
+              "id": "img1",
+              "label": "Encontrar una referencia compartida desbloquea problemas que parecían imposibles durante siglos.",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: Encyclopædia Britannica — Rosetta Stone.",
+              "highlight": true,
+              "cue_word": "referencia"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "simple_summary": [
+        "Durante siglos nadie podía leer los jeroglíficos egipcios.",
+        "La Piedra de Rosetta contenía el mismo decreto en tres escrituras distintas.",
+        "Como el griego antiguo sí se entendía, sirvió para comparar nombres reales y signos.",
+        "Así se recuperaron 3.000 años de historia, leyes y literatura egipcia."
+      ],
+      "summary_sentences": [
+        "Los jeroglíficos permanecieron indescifrables durante siglos hasta el hallazgo de la Piedra de Rosetta.",
+        "La estela grabó un mismo decreto oficial en jeroglífico, demótico y griego antiguo.",
+        "Al leer el griego y emparejar nombres reales repetidos, los expertos descifraron su valor fonético y simbólico.",
+        "El método permitió acceder directamente a 3.000 años de cultura egipcia."
+      ],
+      "steps": [
+        {
+          "title": "El griego abrió los jeroglíficos",
+          "text": "El texto trilingüe permitió comparar signos conocidos y desconocidos.",
+          "diagram_type": "flujo"
+        },
+        {
+          "title": "3.000 años de historia",
+          "text": "La traducción abrió leyes, ciencia y literatura del Antiguo Egipto.",
+          "diagram_type": "dato-clave"
+        },
+        {
+          "title": "Idea clave",
+          "text": "Una referencia compartida permite resolver problemas que parecían imposibles.",
+          "diagram_type": "escena-imagen"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Qué tres escrituras tiene la Piedra de Rosetta?",
+          "back": "Jeroglífico, demótico y griego antiguo."
+        },
+        {
+          "id": "fc2",
+          "tag": "Método",
+          "front": "¿Por qué el griego permitió descifrar los jeroglíficos?",
+          "back": "Porque sí se sabía leer y repetía el mismo decreto y los mismos nombres reales."
+        },
+        {
+          "id": "fc3",
+          "tag": "Impacto",
+          "front": "¿Cuántos años de historia egipcia ayudó a descifrar?",
+          "back": "Unos 3.000 años de textos, leyes y literatura."
+        }
+      ]
+    }
+  },
+  "britannica-piedra-rosetta-decreto-egipcio": {
+    "explainer": {
+      "version": 3,
+      "revision": 11,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "NO ERA PROFECÍA: ERAN IMPUESTOS",
+      "level": "normal",
+      "total_duration": 14.8,
+      "hook_question": "¿Qué dice realmente el famoso texto de la Piedra Rosetta?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 5.0,
+          "diagram_type": "linea-tiempo",
+          "is_qualitative": false,
+          "badge": "Cronología real",
+          "title": "De un decreto fiscal al desciframiento",
+          "teaches_visually": "Línea de tiempo real: 196 a. C., 1799 y años 1820.",
+          "voice_text": "No era una profecía sagrada. En 196 antes de Cristo se grabó un decreto fiscal. En 1799 apareció en Egipto y en 1822 Champollion lo descifró.",
+          "subtitle": "No era una profecía sagrada. En 196 antes de Cristo se grabó un decreto fiscal. En 1799 apareció en Egipto y en 1822 Champollion lo descifró.",
+          "trigger_word": "1799",
+          "focus_id": "t3",
+          "callout": "Fuente: Encyclopædia Britannica",
+          "elements": [
+            {
+              "id": "t1",
+              "label": "Decreto fiscal de Ptolomeo V",
+              "value": "196 a. C.",
+              "date": "196 a. C.",
+              "num": null,
+              "detail": "Exenciones de impuestos y privilegios sacerdotales.",
+              "highlight": false,
+              "cue_word": "196"
+            },
+            {
+              "id": "t2",
+              "label": "Hallada en la expedición de Napoleón",
+              "value": "1799",
+              "date": "1799",
+              "num": null,
+              "detail": "Descubierta en Egipto cerca de Rosetta.",
+              "highlight": false,
+              "cue_word": "1799"
+            },
+            {
+              "id": "t3",
+              "label": "Descifrada en los años 1820",
+              "value": "1820s",
+              "date": "1822",
+              "num": null,
+              "detail": "Thomas Young y Jean-François Champollion resolvieron la escritura.",
+              "highlight": true,
+              "cue_word": "Champollion"
+            }
+          ],
+          "links": [
+            {
+              "from": "t1",
+              "to": "t2"
+            },
+            {
+              "from": "t2",
+              "to": "t3"
+            }
+          ]
+        },
+        {
+          "id": "sc2",
+          "role": "build",
+          "duration": 4.8,
+          "diagram_type": "mapa",
+          "is_qualitative": true,
+          "badge": "Ruta histórica",
+          "title": "De Rosetta en Egipto al estudio europeo",
+          "teaches_visually": "Mapa 2D mostrando el viaje desde Rosetta en Egipto hacia Europa.",
+          "voice_text": "La estela salió de Rosetta, en Egipto, rumbo a Europa. Allí Young y Champollion compararon sus tres versiones hasta leer los jeroglíficos.",
+          "subtitle": "La estela salió de Rosetta, en Egipto, rumbo a Europa. Allí Young y Champollion compararon sus tres versiones hasta leer los jeroglíficos.",
+          "trigger_word": "Rosetta",
+          "focus_id": "m1",
+          "callout": "Egipto → Europa",
+          "elements": [
+            {
+              "id": "m1",
+              "label": "Rosetta, Egipto",
+              "value": "",
+              "num": null,
+              "detail": "Lugar donde se encontró la piedra en 1799.",
+              "x": 61,
+              "y": 46,
+              "highlight": true,
+              "cue_word": "Rosetta"
+            },
+            {
+              "id": "m2",
+              "label": "Estudio en Europa",
+              "value": "",
+              "num": null,
+              "detail": "Estudiada en Londres y París en los años 1820.",
+              "x": 45,
+              "y": 24,
+              "highlight": false,
+              "cue_word": "Europa"
+            }
+          ],
+          "links": [
+            {
+              "from": "m1",
+              "to": "m2"
+            }
+          ]
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 5.0,
+          "diagram_type": "escena-imagen",
+          "is_qualitative": true,
+          "badge": "Dato curioso",
+          "title": "Un trámite fiscal salvó una civilización",
+          "teaches_visually": "Imagen verificada del decreto egipcio de la Piedra Rosetta con el cierre.",
+          "voice_text": "Lo más curioso es que el documento que devolvió la voz a 3.000 años de Egipto era un trámite de impuestos y estatuas reales.",
+          "subtitle": "Lo más curioso es que el documento que devolvió la voz a 3.000 años de Egipto era un trámite de impuestos y estatuas reales.",
+          "trigger_word": "impuestos",
+          "focus_id": "img1",
+          "image_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
+          "callout": "Un decreto burocrático repetido en 3 escrituras",
+          "elements": [
+            {
+              "id": "img1",
+              "label": "El texto que devolvió la voz a Egipto no era una profecía, sino un decreto fiscal en tres escrituras.",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: Encyclopædia Britannica (14 sep 2023).",
+              "highlight": true,
+              "cue_word": "impuestos"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "simple_summary": [
+        "La Piedra Rosetta no guarda un poema sagrado, sino un decreto de impuestos.",
+        "Se talló en 196 a. C. en honor del joven faraón Ptolomeo V.",
+        "Fue hallada en 1799 y descifrada en los años 1820 por Young y Champollion.",
+        "Su valor nació de repetir exactamente el mismo trámite en tres escrituras."
+      ],
+      "summary_sentences": [
+        "Tallada en 196 a. C., la Piedra Rosetta detalla exenciones fiscales, privilegios sacerdotales y estatuas reales de Ptolomeo V.",
+        "Se encontró en 1799 durante la expedición de Napoleón en Egipto.",
+        "Thomas Young y Jean-François Champollion usaron el griego para descifrar los jeroglíficos en los años 1820.",
+        "A veces un trámite administrativo repetido en varios idiomas basta para rescatar milenios de cultura."
+      ],
+      "steps": [
+        {
+          "title": "De un decreto fiscal al desciframiento",
+          "text": "196 a. C. (tallada) → 1799 (hallada) → años 1820 (descifrada).",
+          "diagram_type": "linea-tiempo"
+        },
+        {
+          "title": "De Rosetta al estudio europeo",
+          "text": "Viajó desde Egipto hasta Europa, donde se estudiaron las tres escrituras.",
+          "diagram_type": "mapa"
+        },
+        {
+          "title": "Un trámite que resucitó Egipto",
+          "text": "Su importancia no está en el contenido burocrático sino en la triple copia.",
+          "diagram_type": "escena-imagen"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Fecha",
+          "front": "¿En qué año se talló la Piedra Rosetta y para quién?",
+          "back": "En 196 a. C., en honor del faraón Ptolomeo V."
+        },
+        {
+          "id": "fc2",
+          "tag": "Mito vs realidad",
+          "front": "¿Qué contenía realmente la piedra?",
+          "back": "Un decreto administrativo con exenciones fiscales, privilegios y órdenes de estatuas."
+        },
+        {
+          "id": "fc3",
+          "tag": "Protagonistas",
+          "front": "¿Quiénes lograron descifrar los jeroglíficos en los años 1820?",
+          "back": "Thomas Young y Jean-François Champollion."
+        }
+      ]
+    }
+  },
+  "control-agente-de-microduck-en-isaac-sim-y-nvidi-52890464": {
+    "explainer": {
+      "version": 3,
+      "revision": 11,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "DE UN PROMPT A UN ROBOT REAL",
+      "level": "normal",
+      "total_duration": 14.8,
+      "hook_question": "¿Cómo pasa una orden en texto a mover un robot físico en pocos pasos?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 5.0,
+          "diagram_type": "flujo",
+          "is_qualitative": true,
+          "badge": "Sim2Real",
+          "title": "De lenguaje natural a NVIDIA Jetson",
+          "teaches_visually": "Pipeline desde el prompt hasta Isaac Sim y Jetson Orin Nano con logos oficiales de Hugging Face y NVIDIA.",
+          "voice_text": "Hugging Face publicó un flujo para controlar el robot Microduck: un modelo traduce texto en comandos de Python y ROS, se prueba en Isaac Sim y pasa a una NVIDIA Jetson.",
+          "subtitle": "Hugging Face publicó un flujo para controlar el robot Microduck: un modelo traduce texto en comandos de Python y ROS, se prueba en Isaac Sim y pasa a una NVIDIA Jetson.",
+          "trigger_word": "Isaac",
+          "focus_id": "m3",
+          "callout": "Fuente: Hugging Face Blog",
+          "logos": [
+            {
+              "key": "huggingface",
+              "cue_word": "Hugging"
+            },
+            {
+              "key": "nvidia",
+              "cue_word": "NVIDIA"
+            }
+          ],
+          "elements": [
+            {
+              "id": "m1",
+              "label": "Orden en texto natural",
+              "value": "",
+              "num": null,
+              "detail": "El usuario describe qué acción quiere que haga Microduck.",
+              "highlight": false,
+              "logo": "huggingface",
+              "cue_word": "Hugging"
+            },
+            {
+              "id": "m2",
+              "label": "LLM → Python y ROS",
+              "value": "",
+              "num": null,
+              "detail": "Un modelo de lenguaje y visión traduce la orden a código robótico.",
+              "highlight": false,
+              "cue_word": "Python"
+            },
+            {
+              "id": "m3",
+              "label": "Prueba en Isaac Sim",
+              "value": "",
+              "num": null,
+              "detail": "Se valida primero en el simulador de NVIDIA sin riesgo físico.",
+              "highlight": true,
+              "logo": "nvidia",
+              "cue_word": "Isaac"
+            },
+            {
+              "id": "m4",
+              "label": "Jetson Orin Nano",
+              "value": "",
+              "num": null,
+              "detail": "Se ejecuta finalmente en hardware real.",
+              "highlight": false,
+              "logo": "nvidia",
+              "cue_word": "Jetson"
+            }
+          ],
+          "links": [
+            {
+              "from": "m1",
+              "to": "m2"
+            },
+            {
+              "from": "m2",
+              "to": "m3"
+            },
+            {
+              "from": "m3",
+              "to": "m4"
+            }
+          ]
+        },
+        {
+          "id": "sc2",
+          "role": "compare",
+          "duration": 4.8,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "badge": "Sim2Real",
+          "title": "Primero simular, luego mover hardware real",
+          "teaches_visually": "Paso de Isaac Sim al robot Microduck físico mediante Sim2Real.",
+          "voice_text": "Ese puente se llama Sim2Real: pruebas las órdenes en simulación y luego las transfieres al robot Microduck sin programar cada movimiento a mano.",
+          "subtitle": "Ese puente se llama Sim2Real: pruebas las órdenes en simulación y luego las transfieres al robot Microduck sin programar cada movimiento a mano.",
+          "trigger_word": "Sim2Real",
+          "focus_id": "a1",
+          "callout": "Menos riesgo al probar agentes robóticos",
+          "logos": [
+            {
+              "key": "nvidia",
+              "cue_word": "simulación"
+            }
+          ],
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Probar y ajustar en Isaac Sim",
+              "value": "SIMULADOR",
+              "num": null,
+              "detail": "Entorno virtual para detectar fallos de navegación.",
+              "group": "left",
+              "highlight": false,
+              "logo": "nvidia",
+              "cue_word": "simulación"
+            },
+            {
+              "id": "a1",
+              "label": "Ejecutar en robot Microduck real",
+              "value": "HARDWARE",
+              "num": null,
+              "detail": "Despliegue directo en placa NVIDIA Jetson Orin Nano.",
+              "group": "right",
+              "highlight": true,
+              "logo": "huggingface",
+              "cue_word": "Microduck"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 5.0,
+          "diagram_type": "cierre",
+          "is_qualitative": true,
+          "badge": "Pruébalo hoy",
+          "title": "Repositorio abierto para experimentar en ROS",
+          "teaches_visually": "Cierre práctico con los logos oficiales de Hugging Face y NVIDIA.",
+          "voice_text": "Si estudias informática o robótica, ya puedes clonar el repositorio de Hugging Face y probar estos flujos de visión y lenguaje en una Jetson Orin Nano.",
+          "subtitle": "Si estudias informática o robótica, ya puedes clonar el repositorio de Hugging Face y probar estos flujos de visión y lenguaje en una Jetson Orin Nano.",
+          "trigger_word": "repositorio",
+          "focus_id": "k1",
+          "callout": "Python + ROS + Isaac Sim + Jetson Orin Nano",
+          "elements": [
+            {
+              "id": "k1",
+              "label": "Clona el repo de Hugging Face y prueba control por texto en ROS",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: Hugging Face Blog (21 dic 2026).",
+              "highlight": true,
+              "logo": "huggingface",
+              "cue_word": "Hugging"
+            },
+            {
+              "id": "k2",
+              "label": "NVIDIA Jetson Orin Nano",
+              "value": "",
+              "num": null,
+              "detail": "Hardware objetivo para el despliegue Sim2Real.",
+              "highlight": false,
+              "logo": "nvidia",
+              "cue_word": "Jetson"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "simple_summary": [
+        "Hugging Face publicó cómo controlar el robot Microduck con IA usando lenguaje natural.",
+        "Un modelo traduce texto a comandos de Python y ROS.",
+        "Todo se valida primero en Isaac Sim antes de pasar al robot físico (Sim2Real).",
+        "Puedes clonar el repositorio oficial y probarlo en una NVIDIA Jetson Orin Nano."
+      ],
+      "summary_sentences": [
+        "El flujo publicado en Hugging Face une modelos de lenguaje y visión con robótica real mediante Sim2Real.",
+        "La orden escrita se convierte en instrucciones de Python y ROS para navegación autónoma.",
+        "Antes de tocar hardware real, las acciones se comprueban dentro de NVIDIA Isaac Sim.",
+        "El repositorio oficial permite experimentar en una NVIDIA Jetson Orin Nano."
+      ],
+      "steps": [
+        {
+          "title": "De lenguaje natural a NVIDIA Jetson",
+          "text": "Prompt → LLM (Python/ROS) → Isaac Sim → Jetson Orin Nano.",
+          "diagram_type": "flujo"
+        },
+        {
+          "title": "Sim2Real",
+          "text": "Valida en simulación antes de mover el robot Microduck físico.",
+          "diagram_type": "antes-despues-visual"
+        },
+        {
+          "title": "Acción hoy",
+          "text": "Clona el repositorio de Hugging Face y adapta el flujo en ROS.",
+          "diagram_type": "cierre"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Concepto",
+          "front": "¿Qué es Sim2Real en el flujo de Microduck?",
+          "back": "Probar las órdenes de IA primero en Isaac Sim y luego llevarlas al robot físico."
+        },
+        {
+          "id": "fc2",
+          "tag": "Stack",
+          "front": "¿A qué lenguajes traduce el LLM la orden en texto?",
+          "back": "A comandos de Python y ROS para navegación autónoma."
+        },
+        {
+          "id": "fc3",
+          "tag": "Hardware",
+          "front": "¿En qué placa recomienda probarlo la guía?",
+          "back": "En una NVIDIA Jetson Orin Nano."
+        }
+      ]
+    }
+  },
+  "economia-interes-compuesto-crecimiento-exponencial": {
+    "explainer": {
+      "version": 3,
+      "revision": 11,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "EMPEZAR PRONTO GANA A PONER MÁS",
+      "level": "normal",
+      "total_duration": 14.4,
+      "hook_question": "¿Por qué unos años de ventaja pesan tanto al ahorrar o en una deuda?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.8,
+          "diagram_type": "lineas",
+          "is_qualitative": true,
+          "badge": "Esquema",
+          "title": "El interés sobre intereses acelera la curva",
+          "teaches_visually": "Curva cualitativa mostrando crecimiento acelerado con el tiempo frente a una línea recta.",
+          "voice_text": "El interés compuesto suma intereses sobre intereses ya acumulados. Al principio parece lento, pero con los años la curva se acelera sola.",
+          "subtitle": "El interés compuesto suma intereses sobre intereses ya acumulados. Al principio parece lento, pero con los años la curva se acelera sola.",
+          "trigger_word": "acelera",
+          "focus_id": "l4",
+          "callout": "Curva ilustrativa (no son importes reales)",
+          "elements": [
+            {
+              "id": "l1",
+              "label": "Inicio",
+              "value": "",
+              "num": null,
+              "detail": "Los primeros periodos crecen despacio.",
+              "highlight": false,
+              "cue_word": "principio"
+            },
+            {
+              "id": "l2",
+              "label": "Medio",
+              "value": "",
+              "num": null,
+              "detail": "Los intereses ya generan nuevos intereses.",
+              "highlight": false,
+              "cue_word": "intereses"
+            },
+            {
+              "id": "l3",
+              "label": "Años",
+              "value": "",
+              "num": null,
+              "detail": "La diferencia frente al interés simple se ensancha.",
+              "highlight": false,
+              "cue_word": "años"
+            },
+            {
+              "id": "l4",
+              "label": "Largo plazo",
+              "value": "",
+              "num": null,
+              "detail": "El tiempo multiplica el efecto exponencial.",
+              "highlight": true,
+              "cue_word": "acelera"
+            }
+          ],
+          "links": [
+            {
+              "from": "l1",
+              "to": "l2"
+            },
+            {
+              "from": "l2",
+              "to": "l3"
+            },
+            {
+              "from": "l3",
+              "to": "l4"
+            }
+          ]
+        },
+        {
+          "id": "sc2",
+          "role": "compare",
+          "duration": 4.8,
+          "diagram_type": "pilas-monedas",
+          "is_qualitative": true,
+          "badge": "Esquema",
+          "title": "Más tiempo suele ganar a aportar tarde",
+          "teaches_visually": "Dos pilas cualitativas de monedas: empezar pronto (alta) vs empezar tarde (baja).",
+          "voice_text": "Por eso en ahorro el ingrediente clave es el tiempo: empezar pronto suele pesar más que intentar compensar tarde poniendo más dinero.",
+          "subtitle": "Por eso en ahorro el ingrediente clave es el tiempo: empezar pronto suele pesar más que intentar compensar tarde poniendo más dinero.",
+          "trigger_word": "tiempo",
+          "focus_id": "c1",
+          "callout": "Comparación conceptual · sin cifras inventadas",
+          "elements": [
+            {
+              "id": "c1",
+              "label": "Empezar pronto (más años)",
+              "value": "Más efecto",
+              "num": 10,
+              "detail": "Cada año extra permite que los intereses se acumulen sobre una base mayor.",
+              "group": "left",
+              "highlight": true,
+              "cue_word": "pronto"
+            },
+            {
+              "id": "c2",
+              "label": "Empezar tarde (menos tiempo)",
+              "value": "Menos efecto",
+              "num": 4,
+              "detail": "Menos años dejan menos margen para el crecimiento exponencial.",
+              "group": "right",
+              "highlight": false,
+              "cue_word": "tarde"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 4.8,
+          "diagram_type": "escena-imagen",
+          "is_qualitative": true,
+          "badge": "Ojo con deudas",
+          "title": "El mismo efecto multiplica deudas caras",
+          "teaches_visually": "Imagen verificada sobre interés compuesto con aviso final de tarjetas y préstamos.",
+          "voice_text": "Cuidado con su cara opuesta: en tarjetas o préstamos caros, el interés compuesto juega en tu contra y dispara la deuda si no amortizas.",
+          "subtitle": "Cuidado con su cara opuesta: en tarjetas o préstamos caros, el interés compuesto juega en tu contra y dispara la deuda si no amortizas.",
+          "trigger_word": "deuda",
+          "focus_id": "img1",
+          "image_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
+          "callout": "Pon el tiempo a tu favor, nunca en deudas caras",
+          "elements": [
+            {
+              "id": "img1",
+              "label": "Úsalo a tu favor empezando pronto y evítalo en tarjetas o préstamos con interés alto.",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: Encyclopædia Britannica — Compound interest.",
+              "highlight": true,
+              "cue_word": "deuda"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "simple_summary": [
+        "El interés compuesto genera intereses sobre el capital y sobre intereses anteriores.",
+        "A diferencia del interés simple, crece en curva exponencial con el paso de los años.",
+        "Empezar pronto suele pesar más que hacer grandes aportes tardíos.",
+        "En tarjetas o préstamos caros ocurre igual, pero jugando en tu contra."
+      ],
+      "summary_sentences": [
+        "El interés compuesto suma intereses no solo sobre el dinero inicial sino sobre los intereses ya ganados.",
+        "Frente al crecimiento en línea recta del interés simple, despega de forma exponencial a largo plazo.",
+        "El tiempo es la variable más fuerte: unos años de ventaja pesan más que aportar tarde.",
+        "En deudas caras, ese mismo mecanismo hace crecer lo que debes rápidamente."
+      ],
+      "steps": [
+        {
+          "title": "Interés sobre intereses",
+          "text": "La curva arranca despacio y se acelera con los años.",
+          "diagram_type": "lineas"
+        },
+        {
+          "title": "Empezar pronto pesa más",
+          "text": "Más años de acumulación multiplican el resultado conceptual.",
+          "diagram_type": "pilas-monedas"
+        },
+        {
+          "title": "Cara opuesta: la deuda",
+          "text": "Evita que el interés compuesto trabaje en tu contra en tarjetas caras.",
+          "diagram_type": "escena-imagen"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Definición",
+          "front": "¿En qué se diferencia el interés compuesto del simple?",
+          "back": "El compuesto calcula intereses también sobre los intereses ya acumulados."
+        },
+        {
+          "id": "fc2",
+          "tag": "Clave",
+          "front": "¿Qué factor pesa más a largo plazo?",
+          "back": "El tiempo: empezar pronto da más ventaja que compensar más tarde."
+        },
+        {
+          "id": "fc3",
+          "tag": "Riesgo",
+          "front": "¿Cuándo juega en tu contra?",
+          "back": "En tarjetas o préstamos caros que no se amortizan a tiempo."
+        }
+      ]
+    }
+  },
+  "lfm3-se-ejecuta-hasta-4-5-veces-mas-rapido-en-la-67626c11": {
+    "explainer": {
+      "version": 3,
+      "revision": 11,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "IA LOCAL 4,5× MÁS RÁPIDA EN MÓVIL",
+      "level": "normal",
+      "total_duration": 14.4,
+      "hook_question": "¿Cuánta velocidad extra gana LFM3 en portátil o móvil con DFlash2?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.8,
+          "diagram_type": "medidor",
+          "is_qualitative": false,
+          "badge": "Velocidad real",
+          "title": "LFM3 acelera hasta 4,5× con DFlash2",
+          "teaches_visually": "Medidor subiendo hasta 4,5× con el logo oficial de Hugging Face.",
+          "voice_text": "Hugging Face publicó un borrador de DFlash2 que acelera el modelo LFM3 hasta 4,5 veces directamente en portátiles y teléfonos móviles.",
+          "subtitle": "Hugging Face publicó un borrador de DFlash2 que acelera el modelo LFM3 hasta 4,5 veces directamente en portátiles y teléfonos móviles.",
+          "trigger_word": "4,5",
+          "focus_id": "g1",
+          "callout": "Fuente: Hugging Face Blog · LiquidAI",
+          "logo": "huggingface",
+          "elements": [
+            {
+              "id": "g1",
+              "label": "Aceleración con DFlash2",
+              "value": "4,5×",
+              "num": 4.5,
+              "max_num": 5,
+              "detail": "Hasta 4,5 veces más rápido en local según Hugging Face Blog (21 dic 2026).",
+              "highlight": true,
+              "logo": "huggingface",
+              "cue_word": "4,5"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc2",
+          "role": "compare",
+          "duration": 4.8,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": false,
+          "badge": "Local vs Nube",
+          "title": "Más IA en tu dispositivo, menos latencia",
+          "teaches_visually": "Antes 1× o dependiendo de servidores vs ahora 4,5× ejecutado en local.",
+          "voice_text": "Frente a ejecutarlo sin acelerador o depender siempre de servidores externos, LFM3 hasta 4,5 veces más rápido baja la latencia y el coste.",
+          "subtitle": "Frente a ejecutarlo sin acelerador o depender siempre de servidores externos, LFM3 hasta 4,5 veces más rápido baja la latencia y el coste.",
+          "trigger_word": "latencia",
+          "focus_id": "a1",
+          "callout": "Ideal para apps móviles en local",
+          "logo": "huggingface",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Sin borrador DFlash2 o en la nube",
+              "value": "1×",
+              "num": 1,
+              "detail": "Referencia base antes de acelerar con DFlash2.",
+              "group": "left",
+              "highlight": false,
+              "cue_word": "servidores"
+            },
+            {
+              "id": "a1",
+              "label": "LFM3 + DFlash2 en portátil o móvil",
+              "value": "4,5×",
+              "num": 4.5,
+              "detail": "Menor latencia y menor coste en inferencia local.",
+              "group": "right",
+              "highlight": true,
+              "logo": "huggingface",
+              "cue_word": "4,5"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 4.8,
+          "diagram_type": "cierre",
+          "is_qualitative": true,
+          "badge": "Acción hoy",
+          "title": "Descárgalo y pruébalo en tus apps",
+          "teaches_visually": "Cierre práctico con el logo oficial de Hugging Face.",
+          "voice_text": "Si desarrollas apps móviles o herramientas locales con IA, ya puedes descargar el borrador DFlash2 en Hugging Face y medir la mejora en tu propio equipo.",
+          "subtitle": "Si desarrollas apps móviles o herramientas locales con IA, ya puedes descargar el borrador DFlash2 en Hugging Face y medir la mejora en tu propio equipo.",
+          "trigger_word": "descargar",
+          "focus_id": "k1",
+          "callout": "LFM3 + DFlash2 en Hugging Face",
+          "logo": "huggingface",
+          "elements": [
+            {
+              "id": "k1",
+              "label": "Prueba el borrador DFlash2 con LFM3 en local para bajar latencia y coste",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: Hugging Face Blog / LiquidAI (21 dic 2026).",
+              "highlight": true,
+              "logo": "huggingface",
+              "cue_word": "Hugging"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "simple_summary": [
+        "Hugging Face publicó un borrador de DFlash2 para el modelo LFM3.",
+        "Acelera LFM3 hasta 4,5 veces en portátiles y teléfonos móviles.",
+        "Permite usar IA local con menos latencia y sin depender siempre de la nube.",
+        "Puedes descargarlo hoy para probarlo en tus propias apps."
+      ],
+      "summary_sentences": [
+        "El borrador DFlash2 publicado en Hugging Face acelera el modelo LFM3 hasta 4,5 veces en hardware local.",
+        "Esto facilita correr modelos de IA directamente en móviles y portátiles.",
+        "Para desarrolladores, significa menor latencia y ahorro en servidores externos.",
+        "El borrador ya está disponible para probarlo e integrarlo en aplicaciones propias."
+      ],
+      "steps": [
+        {
+          "title": "LFM3 acelera hasta 4,5×",
+          "text": "DFlash2 multiplica la velocidad de ejecución local hasta 4,5 veces.",
+          "diagram_type": "medidor"
+        },
+        {
+          "title": "Menos latencia en local",
+          "text": "Reduce la dependencia de servidores externos para apps móviles.",
+          "diagram_type": "antes-despues-visual"
+        },
+        {
+          "title": "Pruébalo hoy",
+          "text": "Descarga el borrador en Hugging Face y mídelo en tu dispositivo.",
+          "diagram_type": "cierre"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Dato clave",
+          "front": "¿Cuánto acelera DFlash2 al modelo LFM3?",
+          "back": "Hasta 4,5 veces en portátiles y teléfonos móviles."
+        },
+        {
+          "id": "fc2",
+          "tag": "Ventaja",
+          "front": "¿Qué mejora ofrece ejecutar IA en local?",
+          "back": "Menor latencia y menor coste al no depender siempre de servidores externos."
+        },
+        {
+          "id": "fc3",
+          "tag": "Acción hoy",
+          "front": "¿Dónde se puede probar el borrador?",
+          "back": "En el blog y repositorio oficial de Hugging Face (LiquidAI)."
         }
       ]
     }
@@ -5288,9 +6659,16 @@ function buildFullExplainerScript(explainer, story = null) {
 
 const D1_AUDIO_CHUNK_SIZE = 780_000;
 const TEKIA_SHOWCASE_IDS = [
+  "github-disena-un-agente-de-datos-que-aprende-ent-a4b0cfc6",
+  "ciencia-tardigrados-supervivencia-marte",
+  "historia-piedra-rosetta-jeroglificos",
+  "britannica-piedra-rosetta-decreto-egipcio",
+  "control-agente-de-microduck-en-isaac-sim-y-nvidi-52890464",
   "ia-gemini-helium-antigravity",
   "actualizacion-de-swipe-1-6-4-mejoras-en-la-exper-23f475c5",
   "dunesday-avengers-doomsday-dune-3-taquilla",
+  "economia-interes-compuesto-crecimiento-exponencial",
+  "lfm3-se-ejecuta-hasta-4-5-veces-mas-rapido-en-la-67626c11",
 ];
 
 function getWavSampleRate(bytes) {
@@ -6613,6 +7991,15 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       audioRow.data instanceof Uint8Array
         ? audioRow.data
         : new Uint8Array(Array.isArray(audioRow.data) ? audioRow.data : audioRow.data);
+    const sr = getWavSampleRate(bytes);
+    if (isFullArticle && env.DB && sr > 0 && sr < 20000) {
+      ctx.waitUntil(
+        env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
+          .bind(new Date().toISOString(), articleId)
+          .run()
+          .catch(() => {})
+      );
+    }
     const voiceUsed = audioRow.speaker || resolvedVoice;
     const providerUsed =
       audioRow.provider || (String(audioRow.content_type || "").includes("wav") ? "gemini" : "workers-ai");
@@ -6627,6 +8014,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "X-Swipe-Audio-Source": sourceTag,
         "X-Swipe-Audio-Provider": providerUsed,
         "X-Swipe-Audio-Voice": voiceUsed,
+        "X-Swipe-Audio-Sample-Rate": String(sr || 0),
       },
     });
     ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
@@ -6738,13 +8126,22 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     if (!generated || generated.provider !== "gemini" || !generated.bytes || generated.bytes.length < 128) {
       if (fallbackCachedRow?.data && !strictVoice) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
       const hitQuota = diagErrors.some((e) => /429|4006|quota|limit/i.test(e));
+      if (isFullArticle && env.DB) {
+        ctx.waitUntil(
+          env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
+            .bind(new Date().toISOString(), articleId)
+            .run()
+            .catch(() => {})
+        );
+      }
       return jsonResponse(
         {
           error: hitQuota ? "quota_exhausted" : "audio_generation_empty",
           pending_gemini: true,
+          priority_queued: Boolean(isFullArticle && env.DB),
           message: hitQuota
-            ? "Voz Gemini en cola · próxima tanda gratuita."
-            : `Voz Gemini (${resolvedVoice}) no disponible ahora. Reintento automático.`,
+            ? "Voz Gemini en cola prioritaria · próxima tanda gratuita."
+            : `Voz Gemini (${resolvedVoice}) en cola prioritaria.`,
           retry: true,
           voice: resolvedVoice,
           provider_errors: diagErrors.slice(0, 4),
@@ -6764,6 +8161,9 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
             await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
           }
           await writeD1AudioChunked(env.DB, cacheKey, articleId, shotId, resolvedVoice, providerUsed, generated.contentType, generated.bytes, nowIso);
+          if (isFullArticle && providerUsed === "gemini" && getWavSampleRate(generated.bytes) >= 20000) {
+            await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(articleId).run();
+          }
         })()
       );
     }
@@ -6983,31 +8383,58 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
   let upgraded24k = 0;
   let quotaExhausted = false;
 
-  // Priority 1: the 3 Tekia showcase pieces (missing Gemini OR still old <20kHz WAV)
   const queueIds = [];
   const seen = new Set();
-  for (const id of TEKIA_SHOWCASE_IDS) {
+
+  const inspectAudioNeed = async (id, missingTag) => {
     const row = await env.DB.prepare(
       "SELECT cache_key, data, provider FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' LIMIT 1"
     ).bind(id).first();
-    if (!row?.data) {
-      queueIds.push({ id, reason: "missing" });
-      seen.add(id);
-    } else {
-      const b = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data);
-      const sr = getWavSampleRate(b);
-      const pfx = `${row.cache_key}#c`;
-      const hasChunks = await env.DB.prepare(
-        "SELECT 1 AS ok FROM story_audio WHERE cache_key >= ? AND cache_key < ? LIMIT 1"
-      ).bind(pfx, `${pfx}\uffff`).first();
-      if (!hasChunks?.ok && sr > 0 && sr < 20000) {
-        queueIds.push({ id, reason: `upgrade_${sr}hz` });
-        seen.add(id);
+    if (!row?.data) return missingTag;
+    const b = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data);
+    const sr = getWavSampleRate(b);
+    const pfx = `${row.cache_key}#c`;
+    const hasChunks = await env.DB.prepare(
+      "SELECT 1 AS ok FROM story_audio WHERE cache_key >= ? AND cache_key < ? LIMIT 1"
+    ).bind(pfx, `${pfx}\uffff`).first();
+    if (!hasChunks?.ok && sr > 0 && sr < 20000) return `upgrade_${sr}hz`;
+    return "";
+  };
+
+  // Priority 1: Pieces the user actually opened (`audio_priority_at DESC`)
+  try {
+    const userPrioRes = await env.DB.prepare(
+      `SELECT id FROM articles
+       WHERE audio_priority_at IS NOT NULL AND audio_priority_at != ''
+         AND explainer_data IS NOT NULL AND length(explainer_data) > 20
+       ORDER BY audio_priority_at DESC
+       LIMIT ?`
+    ).bind(Math.max(12, maxCount * 2)).all();
+    for (const r of userPrioRes.results || []) {
+      if (queueIds.length >= maxCount || seen.has(r.id)) continue;
+      const reason = await inspectAudioNeed(r.id, "user_priority_missing");
+      if (reason) {
+        queueIds.push({ id: r.id, reason: reason.startsWith("upgrade_") ? `user_priority_${reason}` : reason });
+        seen.add(r.id);
+      } else {
+        await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(r.id).run();
       }
+    }
+  } catch {
+    // Column migration safety
+  }
+
+  // Priority 2: the 10 curated Tekia QA pieces (missing Gemini OR still old <20kHz WAV)
+  for (const id of TEKIA_SHOWCASE_IDS) {
+    if (queueIds.length >= maxCount || seen.has(id)) continue;
+    const reason = await inspectAudioNeed(id, "showcase_missing");
+    if (reason) {
+      queueIds.push({ id, reason });
+      seen.add(id);
     }
   }
 
-  // Priority 2: newest articles without Gemini full audio
+  // Priority 3: newest articles without Gemini full audio
   if (queueIds.length < maxCount) {
     const remRes = await env.DB.prepare(
       `SELECT a.id FROM articles a
@@ -7017,7 +8444,7 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
          )
        ORDER BY a.published_at DESC, a.created_at DESC
        LIMIT ?`
-    ).bind(maxCount).all();
+    ).bind(maxCount * 2).all();
     for (const r of remRes.results || []) {
       if (queueIds.length >= maxCount) break;
       if (seen.has(r.id)) continue;
@@ -7037,7 +8464,8 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     const res = await precacheFullArticleAudio(env, art.id, exp, voice, { forceRegenerate: true, diagErrors: errs });
     if (res.cached && res.provider === "gemini") {
       generated += 1;
-      if (item.reason.startsWith("upgrade_")) upgraded24k += 1;
+      if (item.reason.includes("upgrade_")) upgraded24k += 1;
+      await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(art.id).run();
       details.push({ id: art.id, voice, reason: item.reason, bytes: res.bytes, sample_rate: res.sample_rate });
     } else {
       details.push({ id: art.id, voice, reason: item.reason, error: res.error });

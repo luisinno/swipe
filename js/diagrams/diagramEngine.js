@@ -242,18 +242,29 @@ function createDefs(uid) {
   return defs;
 }
 
+function formatThousandsEs(intStr) {
+  return String(intStr).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
 function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride = null) {
   if (!textEl || typeof requestAnimationFrame !== 'function') return;
   const raw = String(targetStr || '').trim();
-  const match = raw.match(/^([^\d\-+]*)([\-+]?\d+(?:[.,]\d+)?)(.*)$/);
+  const match = raw.match(/^([^\d\-+]*)([\-+]?\d{1,3}(?:\.\d{3})+(?:,\d+)?|[\-+]?\d+(?:[.,]\d+)?)(.*)$/);
   if (!match) return;
   const [, prefix, numPart, suffix] = match;
-  const targetNum = parseFloat(numPart.replace(',', '.'));
-  if (!Number.isFinite(targetNum)) return;
+  const sign = numPart.startsWith('-') ? '-' : numPart.startsWith('+') ? '+' : '';
+  const absPart = sign ? numPart.slice(1) : numPart;
+  const usesEsThousands = /^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(absPart);
+  const normalized = usesEsThousands
+    ? absPart.replace(/\./g, '').replace(',', '.')
+    : absPart.replace(',', '.');
+  const parsed = parseFloat(normalized);
+  if (!Number.isFinite(parsed)) return;
+  const targetNum = sign === '-' ? -parsed : parsed;
   const startNum = startNumOverride !== null && Number.isFinite(Number(startNumOverride)) ? Number(startNumOverride) : 0;
   if (targetNum === startNum) return;
-  const hasDecimals = /[.,]\d+/.test(numPart);
-  const useComma = numPart.includes(',');
+  const hasDecimals = usesEsThousands ? /,\d+/.test(absPart) : /[.,]\d+/.test(absPart);
+  const useComma = absPart.includes(',');
 
   const start = performance.now();
   const tick = (now) => {
@@ -261,8 +272,17 @@ function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride
     const t = Math.min(1, (now - start) / durationMs);
     const eased = 1 - Math.pow(1 - t, 3);
     const cur = startNum + (targetNum - startNum) * eased;
-    let formatted = hasDecimals ? cur.toFixed(1) : String(Math.round(cur));
-    if (useComma) formatted = formatted.replace('.', ',');
+    const neg = cur < 0 ? '-' : '';
+    const absCur = Math.abs(cur);
+    let formatted;
+    if (hasDecimals) {
+      const [intPart, decPart] = absCur.toFixed(1).split('.');
+      const grouped = usesEsThousands ? formatThousandsEs(intPart) : intPart;
+      formatted = `${neg}${grouped}${useComma ? ',' : '.'}${decPart}`;
+    } else {
+      const intPart = String(Math.round(absCur));
+      formatted = `${neg}${usesEsThousands ? formatThousandsEs(intPart) : intPart}`;
+    }
     textEl.textContent = `${prefix}${formatted}${suffix}`;
     if (t < 1) requestAnimationFrame(tick);
     else textEl.textContent = raw;
@@ -1043,8 +1063,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   else if (type === 'dato-clave') {
     const mainEl = elements[0] || { id: 'e1', label: scene.title || scene.subtitle, value: scene.callout || 'CLAVE', detail: scene.voice_text };
     const subEl = elements[1] || null;
-    const cardY = topOffset + (compact ? 12 : 24);
-    const cardH = compact ? 142 : 226;
+    const cardY = topOffset + (compact ? 12 : 18);
+    const cardH = compact ? 142 : 224;
     const g = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 40ms' });
 
     g.appendChild(
@@ -1060,32 +1080,32 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     const hasHeroLogo = Boolean(resolveBrandLogoUrl(mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain));
     if (hasHeroLogo) {
-      appendBrandLogo(g, 180, cardY + (compact ? 26 : 36), compact ? 32 : 42, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
+      appendBrandLogo(g, 180, cardY + (compact ? 26 : 34), compact ? 32 : 40, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
     }
 
     const heroVal = String(mainEl.value || mainEl.label || '').slice(0, 14);
     const heroFontCls = heroVal.length > 7 ? 'diag-hero-stat diag-hero-stat--md' : 'diag-hero-stat';
     const heroTextEl = svgEl(
       'text',
-      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasHeroLogo ? 104 : 94)), 'text-anchor': 'middle', class: heroFontCls },
+      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasHeroLogo ? 96 : 80)), 'text-anchor': 'middle', class: heroFontCls },
       heroVal
     );
     g.appendChild(heroTextEl);
     if (!compact && !voiceSynced) animateNumberText(heroTextEl, heroVal, 780);
 
-    appendMultilineText(g, 180, cardY + (compact ? 102 : 146), mainEl.label || scene.callout || '', {
+    appendMultilineText(g, 180, cardY + (compact ? 102 : 132), mainEl.label || scene.callout || '', {
       maxChars: 24,
       maxLines: 2,
-      lineHeight: 20,
+      lineHeight: 19,
       cls: 'diag-zoom-title'
     });
 
     const pillText = subEl ? `${subEl.value ? `${subEl.value} · ` : ''}${subEl.label}` : scene.callout;
     if (pillText) {
-      const py = cardY + cardH - (compact ? 36 : 50);
+      const py = cardY + cardH - (compact ? 36 : 46);
       const pillG = svgEl('g', { class: voiceSynced ? '' : 'diag-fade-in' });
-      pillG.appendChild(svgEl('rect', { x: 28, y: py, width: 304, height: compact ? 28 : 38, rx: 14, class: 'diag-callout-box' }));
-      appendMultilineText(pillG, 180, py + (compact ? 18 : 22), String(pillText), {
+      pillG.appendChild(svgEl('rect', { x: 28, y: py, width: 304, height: compact ? 28 : 36, rx: 14, class: 'diag-callout-box' }));
+      appendMultilineText(pillG, 180, py + (compact ? 18 : 21), String(pillText), {
         maxChars: 34,
         maxLines: 2,
         lineHeight: 13,
@@ -1105,10 +1125,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   else if (type === 'pregunta-respuesta') {
     const qEl = elements[0] || { id: 'q1', label: scene.title || '¿Qué cambia?', value: 'PREGUNTA', detail: scene.subtitle };
     const aEl = elements[1] || { id: 'a1', label: scene.callout || scene.subtitle, value: 'RESPUESTA', detail: scene.voice_text };
-    const qY = topOffset + (compact ? 10 : 20);
-    const qH = compact ? 58 : 88;
-    const aY = qY + qH + (compact ? 22 : 38);
-    const aH = compact ? 68 : 112;
+    const qY = topOffset + (compact ? 10 : 14);
+    const qH = compact ? 58 : 80;
+    const aY = qY + qH + (compact ? 22 : 28);
+    const aH = compact ? 68 : 104;
 
     const qG = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 40ms' });
     qG.appendChild(svgEl('rect', { x: 24, y: qY, width: 312, height: qH, rx: 18, class: 'diag-card-box' }));
@@ -2119,10 +2139,10 @@ export class DiagramEngine {
       onSelect: (elObj) => this.selectElement(elObj)
     });
 
-    if (this.svg && this.svg.parentNode === this.container) {
-      this.container.replaceChild(svg, this.svg);
+    if (this.detailPill) {
+      this.container.replaceChildren(svg, this.detailPill);
     } else {
-      this.container.insertBefore(svg, this.detailPill);
+      this.container.replaceChildren(svg);
     }
     this.svg = svg;
     this.svg.style.setProperty('--swipe-speed', String(this.playbackSpeed || 1));
