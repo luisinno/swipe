@@ -1394,14 +1394,15 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     bG.appendChild(svgEl('text', { x: bxText, y: topY + 24, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 20)));
     const bLabel = appendMultilineText(bG, bxText, topY + (compact ? 45 : 60), beforeEl.label, { maxChars: hasBLogo ? 19 : 22, maxLines: 2, lineHeight: 16, cls: 'diag-node-label', anchor: 'start' });
     if (tekia && !compact) {
-      const strikeX1 = bxText - 2;
-      const strikeX2 = hasBLogo ? 242 : 238;
-      const strikeY = topY + 58;
-      bG.appendChild(svgEl('line', { x1: strikeX1, y1: strikeY, x2: strikeX2, y2: strikeY, stroke: '#EF5A6F', 'stroke-width': 2.6, 'stroke-linecap': 'round', class: 'tekia-strike-line' }));
       if (beforeEl.num !== null) {
         bG.appendChild(svgEl('text', { x: 318, y: topY + boxH / 2 + 12, 'text-anchor': 'end', class: 'tekia-before-num' }, String(beforeEl.num)));
+        // Strike ONLY across the old muted figure, NEVER across the readable label text!
+        const nStrLen = String(beforeEl.num).length;
+        const strikeLeft = Math.max(256, 318 - Math.max(36, nStrLen * 24 + 8));
+        bG.appendChild(svgEl('line', { x1: strikeLeft, y1: topY + boxH / 2 + 2, x2: 324, y2: topY + boxH / 2 - 4, stroke: '#EF5A6F', 'stroke-width': 3.2, 'stroke-linecap': 'round', class: 'tekia-strike-line' }));
       } else {
-        bG.appendChild(svgEl('rect', { x: 262, y: topY + 28, width: 54, height: 40, rx: 8, fill: 'var(--diag-bar-muted)' }));
+        bG.appendChild(svgEl('rect', { x: 262, y: topY + 28, width: 56, height: 40, rx: 10, fill: 'var(--diag-bar-muted)' }));
+        bG.appendChild(svgEl('line', { x1: 268, y1: topY + 62, x2: 312, y2: topY + 34, stroke: '#EF5A6F', 'stroke-width': 3.0, 'stroke-linecap': 'round', class: 'tekia-strike-line' }));
       }
     } else {
       bG.appendChild(svgEl('rect', { x: 264, y: topY + (compact ? 18 : 28), width: 54, height: compact ? 28 : 40, rx: 8, fill: 'var(--diag-bar-muted)' }));
@@ -1758,6 +1759,80 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   }
 
   // ------------------------------------------------------------------------
+  // 8k) ESCENA-IMAGEN: Verified editorial image + Ken Burns + cue-synced logos
+  // ------------------------------------------------------------------------
+  else if (type === 'escena-imagen') {
+    const mainEl = elements[0] || { id: 'img1', label: scene.callout || scene.subtitle, value: scene.badge || 'CLAVE', detail: scene.voice_text };
+    const imgY = topOffset + (compact ? 6 : 8);
+    const imgH = compact ? 112 : 162;
+    const imgUrl = String(scene.image_url || '').trim();
+    const imgClipId = `imgFrame-${uid}`;
+
+    const frameG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus` });
+    const defs = svgEl('defs');
+    const cp = svgEl('clipPath', { id: imgClipId });
+    cp.appendChild(svgEl('rect', { x: 18, y: imgY, width: 324, height: imgH, rx: 18 }));
+    defs.appendChild(cp);
+    frameG.appendChild(defs);
+
+    frameG.appendChild(svgEl('rect', { x: 18, y: imgY, width: 324, height: imgH, rx: 18, fill: '#1c1819', stroke: 'rgba(239,90,111,0.5)', 'stroke-width': 2 }));
+    if (imgUrl) {
+      const imgNode = svgEl('image', {
+        href: imgUrl,
+        x: 18,
+        y: imgY,
+        width: 324,
+        height: imgH,
+        preserveAspectRatio: 'xMidYMid slice',
+        'clip-path': `url(#${imgClipId})`,
+        class: compact ? '' : 'tekia-ken-burns'
+      });
+      frameG.appendChild(imgNode);
+    }
+    // Subtle dark gradient sheen at bottom of image so corner logos stay crisp
+    frameG.appendChild(svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.45)', 'clip-path': `url(#${imgClipId})` }));
+    contentLayer.appendChild(frameG);
+    registerStep(frameG, mainEl, { fallbackAt: 0.02 });
+
+    // Cue-synced official logos positioned along the bottom of the image frame
+    const imgLogos = Array.isArray(scene.logos) && scene.logos.length > 0
+      ? scene.logos.slice(0, 3)
+      : elements
+          .filter((e) => resolveBrandLogoUrl(e.logo, e.logo_domain))
+          .slice(0, 3)
+          .map((e) => ({ key: e.logo, domain: e.logo_domain, cue_word: e.cue_word || '' }));
+
+    if (!compact && imgLogos.length > 0) {
+      imgLogos.forEach((lg, idx) => {
+        const lx = 50 + idx * 46;
+        const ly = imgY + imgH - 22;
+        const lgWrap = svgEl('g', { class: 'tekia-cue-logo' });
+        appendBrandLogo(lgWrap, lx, ly, 34, lg.key, lg.domain, uid, { highlight: true });
+        contentLayer.appendChild(lgWrap);
+        registerStep(lgWrap, { id: `cue-img-logo-${idx}`, cue_word: lg.cue_word || '', label: lg.key || '' }, { fallbackAt: Math.min(0.68, 0.14 + idx * 0.24) });
+      });
+    }
+
+    // Crisp bottom closing question / takeaway card (full text, zero truncation!)
+    if (!compact) {
+      const cardY = imgY + imgH + 14;
+      const cardH = 104;
+      const cardG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'} is-focus` });
+      cardG.appendChild(svgEl('rect', { x: 18, y: cardY, width: 324, height: cardH, rx: 18, class: 'diag-closing-card' }));
+      cardG.appendChild(svgEl('text', { x: 180, y: cardY + 22, 'text-anchor': 'middle', class: 'diag-val-accent' }, String(mainEl.value || 'QUÉDATE CON ESTO').slice(0, 26)));
+      appendMultilineText(cardG, 180, cardY + 60, mainEl.label || scene.callout || scene.subtitle, {
+        maxChars: 30,
+        maxLines: 3,
+        lineHeight: 17.5,
+        cls: 'diag-callout-text'
+      });
+      attachInteractive(cardG, mainEl);
+      contentLayer.appendChild(cardG);
+      registerStep(cardG, mainEl, { fallbackAt: 0.2 });
+    }
+  }
+
+  // ------------------------------------------------------------------------
   // 9) CIERRE: Big key takeaway / sticky question visual card
   // ------------------------------------------------------------------------
   else {
@@ -1970,23 +2045,15 @@ export class DiagramEngine {
         this._tekiaHookEl.classList.toggle('is-hidden', sceneIndex > 0);
       }
 
-      // Cross-morph old scene out while new scene springs in inside the SAME living SVG
-      const prevLayer = this._tekiaSceneLayer;
-      if (prevLayer && prevLayer.parentNode === this._tekiaCamera) {
-        prevLayer.classList.remove('is-entering');
-        prevLayer.classList.add('is-exiting');
-        setTimeout(() => {
-          if (prevLayer.parentNode) prevLayer.parentNode.removeChild(prevLayer);
-        }, 280);
-      }
+      // CLEAR previous scene IMMEDIATELY inside the SAME living SVG — ZERO overlapping cards/text!
+      this.voiceSteps = [];
+      this.timelineMeta = { moverEl: null, startY: 0, endY: 0 };
 
       const sceneUid = `d${uidSeq++}`;
       const sceneLayer = svgEl('g', { class: 'tekia-scene-layer is-entering' });
       const sceneDefs = createDefs(sceneUid);
       sceneLayer.appendChild(sceneDefs);
 
-      this.voiceSteps = [];
-      this.timelineMeta = { moverEl: null, startY: 0, endY: 0 };
       this.elGroups = drawSceneContent(sceneLayer, scene, sceneUid, {
         interactive: true,
         compact: false,
@@ -1998,7 +2065,31 @@ export class DiagramEngine {
         onSelect: (elObj) => this.selectElement(elObj)
       });
 
-      this._tekiaCamera.appendChild(sceneLayer);
+      // Cue-synced floating brand logos declared on scene.logos (independent from diagram cards!)
+      const extraLogos = scene.diagram_type !== 'escena-imagen' && Array.isArray(scene.logos) ? scene.logos.slice(0, 3) : [];
+      if (extraLogos.length > 0) {
+        const isHookZero = sceneIndex === 0 && Boolean(this._tekiaHookEl);
+        extraLogos.forEach((lg, idx) => {
+          if (!resolveBrandLogoUrl(lg.key, lg.domain)) return;
+          const lx = isHookZero ? (idx === 0 ? 34 : idx === 1 ? 326 : 326) : 330 - idx * 36;
+          const ly = isHookZero ? (idx < 2 ? 120 : 158) : 22;
+          const lgWrap = svgEl('g', { class: 'tekia-cue-logo' });
+          appendBrandLogo(lgWrap, lx, ly, 30, lg.key, lg.domain, sceneUid, { highlight: true });
+          sceneLayer.appendChild(lgWrap);
+          this.voiceSteps.push({
+            node: lgWrap,
+            elObj: { id: `sc-logo-${idx}`, cue_word: lg.cue_word || '', label: lg.key || '' },
+            fallbackAt: Math.min(0.7, 0.08 + idx * 0.24),
+            revealAt: Math.min(0.7, 0.08 + idx * 0.24),
+            revealed: false,
+            numEl: null,
+            numTarget: '',
+            kind: 'logo'
+          });
+        });
+      }
+
+      this._tekiaCamera.replaceChildren(sceneLayer);
       this._tekiaSceneLayer = sceneLayer;
       return;
     }

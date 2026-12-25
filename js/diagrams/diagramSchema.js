@@ -25,6 +25,7 @@ export const SUPPORTED_DIAGRAM_TYPES = new Set([
   'pilas-monedas',
   'rejilla-puntos',
   'medidor',
+  'escena-imagen',
   'cierre'
 ]);
 
@@ -67,7 +68,7 @@ function validateElements(rawElements, diagramType) {
   const out = [];
   const seen = new Set();
 
-  const maxLabelLen = diagramType === 'cierre' ? 120 : 48;
+  const maxLabelLen = diagramType === 'cierre' || diagramType === 'escena-imagen' ? 120 : 48;
   for (let i = 0; i < rawElements.length && out.length < 4; i += 1) {
     const el = rawElements[i];
     if (!el || typeof el !== 'object') continue;
@@ -199,6 +200,20 @@ export function validateExplainer(raw) {
     const title = rawTitle;
     const teachesVisually = cleanStr(sc.teaches_visually || sc.visual_goal || '', 120);
 
+    const rawImg = cleanStr(sc.image_url || '', 220);
+    const safeImg = /^(\/assets\/|https:\/\/)/i.test(rawImg) ? rawImg : '';
+    const rawLogos = Array.isArray(sc.logos) ? sc.logos : [];
+    const safeLogos = rawLogos
+      .map((lg) => {
+        if (!lg || typeof lg !== 'object') return null;
+        const key = cleanStr(lg.key || lg.logo || '', 32).toLowerCase();
+        const domain = cleanStr(lg.domain || lg.logo_domain || '', 80).toLowerCase();
+        if (!key && !domain) return null;
+        return { key, domain, cue_word: cleanStr(lg.cue_word || '', 36) };
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+
     scenes.push({
       id: cleanStr(sc.id, 20) || `sc${scenes.length + 1}`,
       role,
@@ -216,6 +231,8 @@ export function validateExplainer(raw) {
       callout: cleanStr(sc.callout || '', 84),
       logo: cleanStr(sc.logo || sc.brand_logo || '', 32).toLowerCase(),
       logo_domain: cleanStr(sc.logo_domain || '', 80).toLowerCase(),
+      logos: safeLogos,
+      image_url: safeImg,
       elements,
       links
     });

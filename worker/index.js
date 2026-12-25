@@ -145,6 +145,7 @@ const VALID_DIAGRAM_2D_TYPES = new Set([
   "pilas-monedas",
   "rejilla-puntos",
   "medidor",
+  "escena-imagen",
   "cierre",
 ]);
 const EXPLAINER_BACKFILL_PER_CRON = 8;
@@ -866,6 +867,15 @@ async function ensureDbInitialized(env, origin) {
       // No interrumpir si falla el backfill de voz
     }
 
+    // Purgar audios robóticos antiguos de Workers AI en artículos (los saludos de Ajustes siguen intactos)
+    try {
+      await env.DB.prepare(
+        "DELETE FROM story_audio WHERE article_id != '__voice_preview__' AND (provider = 'workers-ai' OR content_type = 'audio/mpeg')"
+      ).run();
+    } catch {
+      // No interrumpir el arranque
+    }
+
     dbBootstrapped = true;
   }
   return true;
@@ -1369,6 +1379,8 @@ async function handleGetStatus(request, env) {
       baseStatus.full_audio_ready = Number(fullRow?.full_ready || 0);
       baseStatus.full_audio_gemini = Number(fullRow?.full_gemini || 0);
       baseStatus.full_audio_workers_ai = Number(fullRow?.full_workers || 0);
+      baseStatus.gemini_audio_pending = Math.max(0, baseStatus.total_articles - baseStatus.full_audio_gemini);
+      baseStatus.workers_ai_removed = true;
       baseStatus.mixed_audio_articles = Number(mixedRow?.cnt || 0);
       baseStatus.voice_previews_ready = Number(prevRow?.cnt || 0);
     } catch {
@@ -1569,7 +1581,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-gemini-helium-antigravity": {
     "explainer": {
       "version": 3,
-      "revision": 9,
+      "revision": 10,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "2× MÁS RÁPIDO · 40 % MENOS TOKENS",
@@ -1584,14 +1596,27 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "diagram_type": "medidor",
           "is_qualitative": false,
           "badge": "Velocidad real",
-          "logo": "google",
           "title": "Gemini Helium acelera hasta 2×",
-          "teaches_visually": "Medidor de velocidad con aguja subiendo a 2× junto a logos reales de Google y Gemini.",
+          "teaches_visually": "Medidor subiendo a 2× cuando la voz dice 'dos', con logos reales de Google, Gemini y Antigravity apareciendo al nombrarlos.",
           "voice_text": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta dos veces más rápido que un modelo pesado.",
           "subtitle": "Google lanzó Gemini Helium dentro de Antigravity para ejecutar código hasta dos veces más rápido que un modelo pesado.",
           "trigger_word": "dos",
           "focus_id": "m1",
-          "callout": "Hasta 2× más rápido en flujos de código",
+          "callout": "Hasta 2× más rápido ejecutando código",
+          "logos": [
+            {
+              "key": "google",
+              "cue_word": "Google"
+            },
+            {
+              "key": "gemini",
+              "cue_word": "Gemini"
+            },
+            {
+              "key": "antigravity",
+              "cue_word": "Antigravity"
+            }
+          ],
           "elements": [
             {
               "id": "m1",
@@ -1600,27 +1625,27 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "num": 88,
               "max_num": 100,
               "from_num": 0,
-              "detail": "Ejecuta tareas repetitivas de código hasta el doble de rápido dentro de Antigravity.",
+              "detail": "Ejecuta código hasta el doble de rápido dentro de Antigravity.",
               "group": "right",
               "date": "",
               "x": 50,
               "y": 50,
               "highlight": true,
-              "logo": "gemini",
-              "cue_word": "Gemini"
+              "logo": "",
+              "cue_word": "dos"
             },
             {
               "id": "m2",
-              "label": "Disponible en Antigravity",
+              "label": "Activo en Antigravity",
               "value": "EN VIVO",
               "num": null,
-              "detail": "Diseñado para enjambres de subagentes rápidos sin sacrificar precisión.",
+              "detail": "Optimizado para subagentes rápidos sin perder calidad.",
               "group": "right",
               "date": "",
               "x": 50,
               "y": 85,
               "highlight": false,
-              "logo": "antigravity",
+              "logo": "",
               "cue_word": "Antigravity"
             }
           ],
@@ -1633,27 +1658,32 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "diagram_type": "rejilla-puntos",
           "is_qualitative": false,
           "badge": "Ahorro real",
-          "logo": "gemini",
           "title": "54 de cada 100 relecturas fuera",
-          "teaches_visually": "Rejilla de 100 puntos donde se iluminan 54 en coral, más el ahorro del 40 % en tokens de salida.",
+          "teaches_visually": "Rejilla 10×10 iluminando 54 puntos en coral al decir '54%' y badge '-40 % tokens' al decir '40%'.",
           "voice_text": "Importa por el ahorro real: baja un 54% las relecturas inútiles de archivos y gasta más de un 40% menos tokens de salida.",
           "subtitle": "Importa por el ahorro real: baja un 54% las relecturas inútiles de archivos y gasta más de un 40% menos tokens de salida.",
           "trigger_word": "54%",
           "focus_id": "g1",
-          "callout": "Más de 40 % menos tokens de salida",
+          "callout": "-40 % tokens de salida",
+          "logos": [
+            {
+              "key": "gemini",
+              "cue_word": "ahorro"
+            }
+          ],
           "elements": [
             {
               "id": "g1",
               "label": "relecturas inútiles de archivos eliminadas",
               "value": "54 %",
               "num": 54,
-              "detail": "Recorta un 54 % las lecturas repetidas de archivos cuando el agente edita código.",
+              "detail": "Recorta un 54 % las lecturas repetidas de archivos al editar código.",
               "group": "right",
               "date": "",
               "x": 50,
               "y": 50,
               "highlight": true,
-              "logo": "gemini",
+              "logo": "",
               "cue_word": "54%"
             },
             {
@@ -1668,7 +1698,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "y": 85,
               "highlight": false,
               "logo": "",
-              "cue_word": "tokens"
+              "cue_word": "40%"
             }
           ],
           "links": []
@@ -1678,16 +1708,21 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "role": "compare",
           "duration": 3.8,
           "diagram_type": "antes-despues-visual",
-          "is_qualitative": true,
+          "is_qualitative": false,
           "badge": "Control",
-          "logo": "antigravity",
           "title": "De potencia fija a 4 niveles",
-          "teaches_visually": "Tacha la potencia fija antigua y destaca los 4 niveles ajustables de pensamiento en Antigravity.",
+          "teaches_visually": "Tacha el 1 (potencia fija) y sube el contador a 4 niveles ajustables en Antigravity.",
           "voice_text": "Si construyes con IA, ya no vas a potencia fija: Antigravity ofrece cuatro niveles ajustables de pensamiento según la tarea.",
           "subtitle": "Si construyes con IA, ya no vas a potencia fija: Antigravity ofrece cuatro niveles ajustables de pensamiento según la tarea.",
           "trigger_word": "cuatro",
           "focus_id": "a1",
-          "callout": "Escala el esfuerzo solo cuando hace falta",
+          "callout": "Subes el esfuerzo solo cuando hace falta",
+          "logos": [
+            {
+              "key": "antigravity",
+              "cue_word": "Antigravity"
+            }
+          ],
           "elements": [
             {
               "id": "b1",
@@ -1716,7 +1751,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "y": 72,
               "highlight": true,
               "logo": "antigravity",
-              "cue_word": "Antigravity"
+              "cue_word": "cuatro"
             }
           ],
           "links": []
@@ -1725,17 +1760,27 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc4",
           "role": "closing",
           "duration": 3.8,
-          "diagram_type": "cierre",
+          "diagram_type": "escena-imagen",
           "is_qualitative": false,
           "badge": "La pregunta",
-          "logo": "gemini",
+          "image_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
           "title": "¿Usas el modelo correcto?",
-          "teaches_visually": "Cierre de impacto con logos de Gemini y Antigravity y la pregunta clave para tus subagentes.",
+          "teaches_visually": "Imagen editorial verificada de Gemini Helium con zoom suave, logos Gemini y Antigravity al nombrarlos, y pregunta de cierre completa.",
           "voice_text": "Qué hacer hoy: deja la arquitectura al modelo grande, asigna Helium a tus subagentes de código y ahorra ese 40% de tokens.",
           "subtitle": "Qué hacer hoy: deja la arquitectura al modelo grande, asigna Helium a tus subagentes de código y ahorra ese 40% de tokens.",
           "trigger_word": "subagentes",
           "focus_id": "k1",
-          "callout": "Arquitectura arriba, velocidad abajo",
+          "callout": "Ahorra 40 % tokens en subagentes",
+          "logos": [
+            {
+              "key": "gemini",
+              "cue_word": "Helium"
+            },
+            {
+              "key": "antigravity",
+              "cue_word": "subagentes"
+            }
+          ],
           "elements": [
             {
               "id": "k1",
@@ -1748,22 +1793,8 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "x": 50,
               "y": 50,
               "highlight": true,
-              "logo": "gemini",
+              "logo": "",
               "cue_word": "Helium"
-            },
-            {
-              "id": "k2",
-              "label": "Antigravity",
-              "value": "4 NIVELES",
-              "num": 4,
-              "detail": "Configura tus subagentes hoy en Antigravity.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 50,
-              "highlight": false,
-              "logo": "antigravity",
-              "cue_word": "subagentes"
             }
           ],
           "links": []
@@ -1837,7 +1868,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "title": "4 niveles ajustables",
           "body": "Cambia de potencia fija a cuatro niveles de pensamiento según la dificultad.",
           "diagram_type": "antes-despues-visual",
-          "is_qualitative": true,
+          "is_qualitative": false,
           "logo": "antigravity",
           "elements": [
             {
@@ -1899,7 +1930,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "actualizacion-de-swipe-1-6-4-mejoras-en-la-exper-23f475c5": {
     "explainer": {
       "version": 3,
-      "revision": 9,
+      "revision": 10,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "SUBAGENTES: DE 10 A 5 NIVELES",
@@ -1914,14 +1945,19 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "diagram_type": "antes-despues-visual",
           "is_qualitative": false,
           "badge": "Cambio clave",
-          "logo": "antigravity",
           "title": "Límite de subagentes: a la mitad",
-          "teaches_visually": "Tacha el antiguo límite de 10 niveles y baja en vivo el contador hasta 5 niveles locales.",
+          "teaches_visually": "Tacha únicamente el número 10 antiguo y baja en vivo el contador hasta 5 niveles locales con logo Antigravity.",
           "voice_text": "Antigravity CLI 1.6.4 baja a la mitad el máximo de subagentes locales anidados: pasa de diez niveles a solo cinco.",
           "subtitle": "Antigravity CLI 1.6.4 baja a la mitad el máximo de subagentes locales anidados: pasa de diez niveles a solo cinco.",
           "trigger_word": "cinco",
           "focus_id": "a1",
-          "callout": "Llamadas más profundas dan error de límite",
+          "callout": "Llamadas desde nivel 5 fallan por límite",
+          "logos": [
+            {
+              "key": "antigravity",
+              "cue_word": "Antigravity"
+            }
+          ],
           "elements": [
             {
               "id": "b1",
@@ -1943,7 +1979,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "value": "AHORA · CLI 1.6.4",
               "num": 5,
               "from_num": 10,
-              "detail": "A partir de 1.6.4 las llamadas desde un agente en nivel 5 fallan por límite de anidamiento.",
+              "detail": "A partir de 1.6.4 las llamadas desde nivel 5 fallan por límite de anidamiento.",
               "group": "right",
               "date": "",
               "x": 50,
@@ -1959,47 +1995,54 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc2",
           "role": "build",
           "duration": 3.8,
-          "diagram_type": "medidor",
+          "diagram_type": "antes-despues-visual",
           "is_qualitative": false,
-          "badge": "Seguridad",
-          "logo": "antigravity",
-          "title": "Hooks de /plugin exigen tecla Y",
-          "teaches_visually": "Medidor de protección subiendo al confirmar plugins explícitamente con la tecla Y en vez de Enter.",
+          "badge": "Seguridad /plugin",
+          "title": "Ya no basta Enter: exige tecla Y",
+          "teaches_visually": "Compara antes/ahora real sin cifras inventadas: pulsar Enter tachado -> confirmar explícitamente con tecla Y.",
           "voice_text": "También refuerza permisos: para activar hooks de un plugin ya no vale pulsar Enter, ahora exige confirmar pulsando la tecla Y.",
           "subtitle": "También refuerza permisos: para activar hooks de un plugin ya no vale pulsar Enter, ahora exige confirmar pulsando la tecla Y.",
           "trigger_word": "tecla",
-          "focus_id": "m1",
-          "callout": "Bloquea además enlaces simbólicos en reglas",
-          "elements": [
+          "focus_id": "a1",
+          "callout": "Bloquea además symlinks fuera del workspace",
+          "logos": [
             {
-              "id": "m1",
-              "label": "Confirmación explícita en hooks /plugin",
-              "value": "TECLA Y",
-              "num": 92,
-              "max_num": 100,
-              "from_num": 40,
-              "detail": "Evita instalar o habilitar plugins por un Enter accidental repetido.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 50,
-              "highlight": true,
-              "logo": "antigravity",
+              "key": "antigravity",
               "cue_word": "plugin"
             },
             {
-              "id": "m2",
-              "label": "Rutas symlink bloqueadas",
-              "value": "AISLADO",
+              "key": "github",
+              "cue_word": "permisos"
+            }
+          ],
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Enter o Ctrl+S accidental",
+              "value": "ANTES · RIESGO",
               "num": null,
-              "detail": "Las reglas y plugins quedan confinados al workspace actual.",
+              "detail": "Un Enter repetido podía confirmar e instalar un plugin con hooks sin querer.",
+              "group": "left",
+              "date": "",
+              "x": 50,
+              "y": 30,
+              "highlight": false,
+              "logo": "",
+              "cue_word": "Enter"
+            },
+            {
+              "id": "a1",
+              "label": "Confirmar pulsando tecla Y",
+              "value": "AHORA · SEGURO",
+              "num": null,
+              "detail": "El paso de revisión /plugin hooks exige pulsar y/Y explícitamente.",
               "group": "right",
               "date": "",
               "x": 50,
-              "y": 85,
-              "highlight": false,
-              "logo": "github",
-              "cue_word": "permisos"
+              "y": 72,
+              "highlight": true,
+              "logo": "antigravity",
+              "cue_word": "tecla"
             }
           ],
           "links": []
@@ -2008,49 +2051,67 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc3",
           "role": "compare",
           "duration": 3.8,
-          "diagram_type": "barras",
+          "diagram_type": "flujo",
           "is_qualitative": false,
-          "badge": "Presupuesto",
-          "logo": "antigravity",
-          "title": "Protege herramientas MCP del recorte",
-          "teaches_visually": "Compara el tope de 20.000 tokens de personalizaciones y qué se recorta primero.",
+          "badge": "Presupuesto real",
+          "title": "Qué se recorta al pasar de 20.000",
+          "teaches_visually": "Flujo real con el tope exacto de 20.000 tokens sin barras inventadas: qué sale primero y qué herramientas MCP se protegen.",
           "voice_text": "Y si pasas del presupuesto de 20.000 tokens, primero recorta resúmenes de skills y subagentes antes que tus herramientas MCP.",
           "subtitle": "Y si pasas del presupuesto de 20.000 tokens, primero recorta resúmenes de skills y subagentes antes que tus herramientas MCP.",
           "trigger_word": "20.000",
-          "focus_id": "b1",
-          "callout": "Tus MCP tools aguantan más tiempo activas",
+          "focus_id": "f3",
+          "callout": "Tus herramientas MCP permanecen activas",
+          "logos": [
+            {
+              "key": "antigravity",
+              "cue_word": "20.000"
+            }
+          ],
           "elements": [
             {
-              "id": "b1",
-              "label": "Tope presupuesto",
-              "value": "20k tok",
-              "num": 20,
-              "detail": "Límite de 20.000 tokens para personalizaciones en el mismo ámbito.",
-              "group": "right",
-              "highlight": true,
+              "id": "f1",
+              "label": "Presupuesto de contexto",
+              "value": "20.000 tok",
+              "num": 20000,
+              "detail": "Límite de tokens para personalizaciones en el mismo ámbito.",
+              "group": "left",
+              "highlight": false,
               "logo": "antigravity",
               "cue_word": "20.000"
             },
             {
-              "id": "b2",
-              "label": "Skills / workflows",
-              "value": "1º recorta",
-              "num": 12,
-              "detail": "Se desalojan primero para liberar contexto.",
+              "id": "f2",
+              "label": "1º recorta skills y subagentes",
+              "value": "SALE ANTES",
+              "num": null,
+              "detail": "Se desalojan resúmenes de skills, workflows y subagentes primero.",
               "group": "left",
-              "highlight": false
+              "highlight": false,
+              "cue_word": "skills"
             },
             {
-              "id": "b3",
-              "label": "Herramientas MCP",
-              "value": "Al final",
-              "num": 18,
-              "detail": "Se conservan prioritariamente dentro del presupuesto.",
+              "id": "f3",
+              "label": "Herramientas MCP protegidas",
+              "value": "SE MANTIENEN",
+              "num": null,
+              "detail": "Las herramientas MCP se conservan prioritariamente en el ámbito.",
               "group": "right",
-              "highlight": false
+              "highlight": true,
+              "cue_word": "MCP"
             }
           ],
-          "links": []
+          "links": [
+            {
+              "from": "f1",
+              "to": "f2",
+              "label": ""
+            },
+            {
+              "from": "f2",
+              "to": "f3",
+              "label": ""
+            }
+          ]
         },
         {
           "id": "sc4",
@@ -2059,14 +2120,23 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "diagram_type": "cierre",
           "is_qualitative": false,
           "badge": "La pregunta",
-          "logo": "antigravity",
           "title": "Revisa antes de actualizar",
-          "teaches_visually": "Pregunta directa final sobre la profundidad de tus flujos locales.",
+          "teaches_visually": "Pregunta directa final sobre la profundidad de tus flujos locales con logos oficiales.",
           "voice_text": "Antes de actualizar hoy a 1.6.4, comprueba si algún script encadena más de cinco subagentes o depende de pulsar Enter en plugins.",
           "subtitle": "Antes de actualizar hoy a 1.6.4, comprueba si algún script encadena más de cinco subagentes o depende de pulsar Enter en plugins.",
           "trigger_word": "cinco",
           "focus_id": "k1",
           "callout": "Fuente oficial: GitHub Releases 1.6.4",
+          "logos": [
+            {
+              "key": "antigravity",
+              "cue_word": "1.6.4"
+            },
+            {
+              "key": "github",
+              "cue_word": "plugins"
+            }
+          ],
           "elements": [
             {
               "id": "k1",
@@ -2094,7 +2164,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "y": 50,
               "highlight": false,
               "logo": "github",
-              "cue_word": "script"
+              "cue_word": "plugins"
             }
           ],
           "links": []
@@ -2155,20 +2225,26 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "scene_id": "sc2",
           "title": "Hooks de /plugin exigen Y",
           "body": "Evita confirmaciones accidentales con Enter o atajos de envío.",
-          "diagram_type": "medidor",
+          "diagram_type": "antes-despues-visual",
           "is_qualitative": false,
           "logo": "antigravity",
           "elements": [
             {
-              "id": "m1",
-              "label": "Confirmación con Y",
-              "value": "TECLA Y",
-              "num": 92,
-              "max_num": 100,
-              "detail": "Mayor seguridad.",
+              "id": "b1",
+              "label": "Enter accidental",
+              "value": "ANTES",
+              "num": null,
+              "detail": "Permitía Enter.",
+              "group": "left",
+              "highlight": false
+            },
+            {
+              "id": "a1",
+              "label": "Confirmar con Y",
+              "value": "AHORA",
+              "num": null,
+              "detail": "Exige Y.",
               "group": "right",
-              "x": 50,
-              "y": 50,
               "highlight": true,
               "logo": "antigravity"
             }
@@ -2679,7 +2755,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "dunesday-avengers-doomsday-dune-3-taquilla": {
     "explainer": {
       "version": 3,
-      "revision": 9,
+      "revision": 10,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "75 M$ VS 20 M$ EN UN SOLO DÍA",
@@ -2694,18 +2770,23 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "diagram_type": "pilas-monedas",
           "is_qualitative": false,
           "badge": "Taquilla real",
-          "logo": "marvel",
           "title": "Avengers Doomsday abrió con 75 M$",
-          "teaches_visually": "Pila de monedas animada cayendo hasta alcanzar los 75 millones de dólares de preestrenos en EE. UU.",
+          "teaches_visually": "Pila de monedas cayendo hasta 75 M$ en la palabra '75' con logo Marvel en la palabra 'Marvel'.",
           "voice_text": "El 18 de diciembre de 2026, Avengers Doomsday de Marvel logró 75 millones de dólares solo en preestrenos del jueves en Estados Unidos.",
           "subtitle": "El 18 de diciembre de 2026, Avengers Doomsday de Marvel logró 75 millones de dólares solo en preestrenos del jueves en Estados Unidos.",
           "trigger_word": "75",
           "focus_id": "c1",
           "callout": "Preestrenos del jueves 18 dic 2026 (EE. UU.)",
+          "logos": [
+            {
+              "key": "marvel",
+              "cue_word": "Marvel"
+            }
+          ],
           "elements": [
             {
               "id": "c1",
-              "label": "Avengers Doomsday (preestrenos jueves)",
+              "label": "Avengers Doomsday (jueves)",
               "value": "75 M$",
               "num": 75,
               "detail": "Recaudación real en preestrenos del jueves 18 de diciembre de 2026 en EE. UU.",
@@ -2715,7 +2796,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "y": 50,
               "highlight": true,
               "logo": "marvel",
-              "cue_word": "Marvel"
+              "cue_word": "75"
             }
           ],
           "links": []
@@ -2727,14 +2808,19 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "diagram_type": "pilas-monedas",
           "is_qualitative": false,
           "badge": "Cara a cara",
-          "logo": "warnerbros",
           "title": "75 M$ frente a 20 M$ el mismo día",
-          "teaches_visually": "Dos pilas proporcionales de monedas enfrentadas (Marvel 75 M$ vs Warner Bros 20 M$) con récord diario en AMC.",
+          "teaches_visually": "Dos pilas proporcionales (75 M$ Marvel vs 20 M$ Warner Bros) y logo AMC al nombrar el récord diario.",
           "voice_text": "Ese mismo día, llamado Dunesday, Dune Parte Tres de Warner Bros sumó 20 millones: casi cuatro veces menos, pero AMC batió récord diario.",
           "subtitle": "Ese mismo día, llamado Dunesday, Dune Parte Tres de Warner Bros sumó 20 millones: casi cuatro veces menos, pero AMC batió récord diario.",
           "trigger_word": "20",
           "focus_id": "c1",
           "callout": "Récord histórico diario en cines AMC",
+          "logos": [
+            {
+              "key": "amc",
+              "cue_word": "AMC"
+            }
+          ],
           "elements": [
             {
               "id": "c1",
@@ -2774,14 +2860,23 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "diagram_type": "antes-despues-visual",
           "is_qualitative": false,
           "badge": "La jugada",
-          "logo": "imax",
           "title": "El truco fue IMAX exclusivo",
-          "teaches_visually": "Tacha las 0 semanas IMAX de Avengers y destaca las 3 semanas exclusivas aseguradas por Warner Bros para Dune Tres.",
+          "teaches_visually": "Tacha el 0 (Avengers sin IMAX) y sube a 3 semanas exclusivas IMAX de Dune 3 al decir 'tres'.",
           "voice_text": "La clave estratégica: Avengers salió sin salas IMAX, mientras Warner Bros aseguró tres semanas exclusivas en IMAX para Dune Tres.",
           "subtitle": "La clave estratégica: Avengers salió sin salas IMAX, mientras Warner Bros aseguró tres semanas exclusivas en IMAX para Dune Tres.",
           "trigger_word": "tres",
           "focus_id": "a1",
           "callout": "Canal exclusivo = ventaja competitiva",
+          "logos": [
+            {
+              "key": "warnerbros",
+              "cue_word": "Warner"
+            },
+            {
+              "key": "imax",
+              "cue_word": "IMAX"
+            }
+          ],
           "elements": [
             {
               "id": "b1",
@@ -2810,7 +2905,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "y": 72,
               "highlight": true,
               "logo": "imax",
-              "cue_word": "IMAX"
+              "cue_word": "tres"
             }
           ],
           "links": []
@@ -2819,17 +2914,27 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc4",
           "role": "closing",
           "duration": 3.6,
-          "diagram_type": "cierre",
+          "diagram_type": "escena-imagen",
           "is_qualitative": false,
           "badge": "La pregunta",
-          "logo": "imax",
+          "image_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
           "title": "¿Tráfico o canal exclusivo?",
-          "teaches_visually": "Cierre directo con logos de IMAX y Warner Bros y la lección aplicable a productos e IA.",
+          "teaches_visually": "Imagen editorial verificada de Dunesday con zoom suave, logos IMAX y AMC al nombrarlos, y pregunta de cierre completa.",
           "voice_text": "Si lanzas un producto o app de IA, recuerda Dunesday: ganar el canal exclusivo pesa tanto como tener el mayor público inicial.",
           "subtitle": "Si lanzas un producto o app de IA, recuerda Dunesday: ganar el canal exclusivo pesa tanto como tener el mayor público inicial.",
           "trigger_word": "exclusivo",
           "focus_id": "k1",
           "callout": "Distribución > ruido inicial",
+          "logos": [
+            {
+              "key": "imax",
+              "cue_word": "canal"
+            },
+            {
+              "key": "amc",
+              "cue_word": "público"
+            }
+          ],
           "elements": [
             {
               "id": "k1",
@@ -2842,22 +2947,8 @@ const CURATED_SHOWCASE_DUAL_MODE = {
               "x": 50,
               "y": 50,
               "highlight": true,
-              "logo": "imax",
-              "cue_word": "canal"
-            },
-            {
-              "id": "k2",
-              "label": "AMC récord",
-              "value": "95 M$ JUNTOS",
-              "num": 95,
-              "detail": "Sumando ambas cintas AMC batió récord diario.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 50,
-              "highlight": false,
-              "logo": "amc",
-              "cue_word": "público"
+              "logo": "",
+              "cue_word": "Dunesday"
             }
           ],
           "links": []
@@ -4190,9 +4281,9 @@ function downsamplePcmWavIfNeeded(wavBytes, maxBytes = 880000) {
 
 function ensurePlayableAudioBytes(bytes, mimeType = "audio/wav") {
   if (!bytes || bytes.length < 32) return null;
-  // RIFF WAV ya completo -> comprimir si supera 880 KB (límite BLOB D1 = 1 MB)
+  // RIFF WAV nativo (24 kHz Gemini sin compresión ni aliasing; se trocea en D1 si >800 KB)
   if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46) {
-    return { bytes: downsamplePcmWavIfNeeded(bytes), contentType: "audio/wav" };
+    return { bytes, contentType: "audio/wav" };
   }
   // MP3 (ID3 o frame sync MPEG)
   if (
@@ -4208,7 +4299,7 @@ function ensurePlayableAudioBytes(bytes, mimeType = "audio/wav") {
   const out = new Uint8Array(44 + bytes.length);
   out.set(header, 0);
   out.set(bytes, 44);
-  return { bytes: downsamplePcmWavIfNeeded(out), contentType: "audio/wav" };
+  return { bytes: out, contentType: "audio/wav" };
 }
 
 function extractAudioPartFromInteractionsBody(body) {
@@ -4489,14 +4580,12 @@ async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKe
     if (elAudio) return { ...elAudio, provider: "elevenlabs" };
   }
 
-  if ((provider === "gemini" || env.GEMINI_API_KEY) && provider !== "workers-ai") {
+  if (env.GEMINI_API_KEY) {
     const gAudio = await synthesizeWithGeminiTts(env.GEMINI_API_KEY, text, speakerKey, voiceStyle, diagErrors, explicitVoiceName);
     if (gAudio) return { ...gAudio, provider: "gemini" };
-    if (forcedProvider === "gemini") return null;
   }
-
-  const wa = await synthesizeWithWorkersAiTts(env, text, speakerKey, diagErrors, catalogEntry?.aura2 || "");
-  return wa ? { ...wa, provider: "workers-ai" } : null;
+  // Never silently drop to robotic Workers AI voiceover for Swipe articles!
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -5196,6 +5285,95 @@ function buildFullExplainerScript(explainer, story = null) {
     .join(" ");
 }
 
+
+const D1_AUDIO_CHUNK_SIZE = 780_000;
+const TEKIA_SHOWCASE_IDS = [
+  "ia-gemini-helium-antigravity",
+  "actualizacion-de-swipe-1-6-4-mejoras-en-la-exper-23f475c5",
+  "dunesday-avengers-doomsday-dune-3-taquilla",
+];
+
+function getWavSampleRate(bytes) {
+  if (!bytes || bytes.byteLength < 28) return 0;
+  if (bytes[0] !== 0x52 || bytes[1] !== 0x49 || bytes[2] !== 0x46 || bytes[3] !== 0x46) return 0;
+  try {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return view.getUint32(24, true);
+  } catch {
+    return 0;
+  }
+}
+
+async function writeD1AudioChunked(db, cacheKey, articleId, shotId, speaker, provider, contentType, bytes, nowIso) {
+  if (!db || !bytes || bytes.byteLength === 0) return;
+  if (bytes.byteLength <= D1_AUDIO_CHUNK_SIZE) {
+    await db.prepare(
+      `INSERT OR REPLACE INTO story_audio (
+        cache_key, article_id, shot_id, speaker, provider, content_type, data, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+      .bind(cacheKey, articleId, shotId, speaker, provider, contentType, bytes, nowIso)
+      .run();
+    return;
+  }
+  const stmts = [];
+  let partIdx = 0;
+  for (let off = 0; off < bytes.byteLength; off += D1_AUDIO_CHUNK_SIZE) {
+    const slice = bytes.slice(off, Math.min(bytes.byteLength, off + D1_AUDIO_CHUNK_SIZE));
+    const ck = partIdx === 0 ? cacheKey : `${cacheKey}#c${partIdx}`;
+    const sid = partIdx === 0 ? shotId : `${shotId}#c${partIdx}`;
+    stmts.push(
+      db.prepare(
+        `INSERT OR REPLACE INTO story_audio (
+          cache_key, article_id, shot_id, speaker, provider, content_type, data, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      ).bind(ck, articleId, sid, speaker, provider, contentType, slice, nowIso)
+    );
+    partIdx += 1;
+  }
+  for (const stmt of stmts) {
+    await stmt.run();
+  }
+}
+
+async function readD1AudioChunked(db, cacheKey) {
+  if (!db || !cacheKey) return null;
+  const rowsRes = await db.prepare(
+    `SELECT cache_key, content_type, data, speaker, provider
+     FROM story_audio
+     WHERE cache_key = ? OR cache_key LIKE ?
+     ORDER BY cache_key ASC`
+  )
+    .bind(cacheKey, `${cacheKey}#c%`)
+    .all();
+  const rows = (rowsRes.results || []).filter((r) => r && r.data);
+  if (rows.length === 0) return null;
+  // Sort numerically by chunk index so #c10 never sorts before #c2
+  rows.sort((a, b) => {
+    const ai = a.cache_key.includes('#c') ? Number.parseInt(a.cache_key.split('#c')[1], 10) || 0 : 0;
+    const bi = b.cache_key.includes('#c') ? Number.parseInt(b.cache_key.split('#c')[1], 10) || 0 : 0;
+    return ai - bi;
+  });
+  const first = rows[0];
+  if (rows.length === 1) {
+    const bytes = first.data instanceof Uint8Array
+      ? first.data
+      : new Uint8Array(Array.isArray(first.data) ? first.data : first.data);
+    return { content_type: first.content_type, data: bytes, speaker: first.speaker, provider: first.provider };
+  }
+  const parts = rows.map((r) =>
+    r.data instanceof Uint8Array ? r.data : new Uint8Array(Array.isArray(r.data) ? r.data : r.data)
+  );
+  const totalLen = parts.reduce((sum, u) => sum + u.byteLength, 0);
+  const merged = new Uint8Array(totalLen);
+  let pos = 0;
+  for (const part of parts) {
+    merged.set(part, pos);
+    pos += part.byteLength;
+  }
+  return { content_type: first.content_type, data: merged, speaker: first.speaker, provider: first.provider };
+}
+
 async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "Kore", { forceRegenerate = false, diagErrors = null } = {}) {
   if (!env.DB || !explainer?.scenes?.length) return { cached: 0, provider: "", error: "" };
   const safeVoice = VOICE_CATALOG_MAP[voiceName]?.id || "Kore";
@@ -5218,30 +5396,26 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
   if (!fullScript) return { cached: 0, provider: "", error: "empty_script" };
 
   const localErrs = diagErrors || [];
-  // Generate ENTIRE piece with ONE single voice & ONE single provider (Gemini first; Workers AI ONLY if all Gemini models fail)
+  // STRICT: Gemini-only natural 24 kHz audio (ZERO robotic Workers AI fallback!)
   const audio = await synthesizeVoiceForScene(
     env,
     fullScript,
     VOICE_CATALOG_MAP[safeVoice]?.style || "clear, fluent, confident Spanish narrator with zero hesitations",
     "cora",
     localErrs,
-    safeVoice
+    safeVoice,
+    { forcedProvider: "gemini" }
   );
-  if (!audio) return { cached: 0, provider: "", error: localErrs.slice(0, 2).join(" | ") || "audio_failed" };
+  if (!audio || audio.provider !== "gemini") {
+    return { cached: 0, provider: "", error: localErrs.slice(0, 2).join(" | ") || "gemini_quota_exhausted" };
+  }
 
   const nowIso = new Date().toISOString();
-  const providerTag = audio.provider || (audio.contentType === "audio/wav" ? "gemini" : "workers-ai");
   try {
-    // Delete any old mixed per-scene clips so the piece strictly has ONE voice & ONE provider
+    // Replace old rows ONLY AFTER new 24 kHz Gemini WAV succeeds!
     await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
-    await env.DB.prepare(
-      `INSERT OR REPLACE INTO story_audio (
-        cache_key, article_id, shot_id, speaker, provider, content_type, data, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-      .bind(cacheKey, articleId, "full", safeVoice, providerTag, audio.contentType, audio.bytes, nowIso)
-      .run();
-    return { cached: 1, provider: providerTag, bytes: audio.bytes.byteLength };
+    await writeD1AudioChunked(env.DB, cacheKey, articleId, "full", safeVoice, "gemini", audio.contentType, audio.bytes, nowIso);
+    return { cached: 1, provider: "gemini", bytes: audio.bytes.byteLength, sample_rate: getWavSampleRate(audio.bytes) };
   } catch (err) {
     return { cached: 0, provider: "", error: sanitizeDiagMsg(err?.message || err) };
   }
@@ -5782,6 +5956,18 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   if (diag.fluxErrors.length > 0 && imagesGenerated === 0) notes.push(`Imágenes: ${uniqueSample(diag.fluxErrors)}`);
   if (duplicateIgnored > 0) notes.push(`duplicadas_D1=${duplicateIgnored}`);
   if (failedSources > 0) notes.push(`fuentes_caidas=${failedSources}/${selectedSources.length}`);
+
+  // Priority Gemini 24 kHz audio backfill for showcases & newest pieces whenever free quota permits
+  if (subreq.count < 40 && env.GEMINI_API_KEY) {
+    try {
+      const bf = await runGeminiAudioPriorityBackfill(env, 4);
+      if (bf.generated > 0 || bf.quota_exhausted) {
+        notes.push(`gemini_audio_bf=${bf.generated}${bf.upgraded_24k ? `(24k:${bf.upgraded_24k})` : ""}${bf.quota_exhausted ? " quota=429" : ""}`);
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
 
   const [pendingImgRow, pendingStoryRow] = await Promise.all([
     env.DB.prepare(`SELECT COUNT(*) AS cnt FROM articles WHERE image_status != 'ready'`).first(),
@@ -6450,25 +6636,24 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   let existingArticleProvider = "";
   if (env.DB) {
     try {
-      const audioRow = await env.DB.prepare(
-        "SELECT content_type, data, speaker, provider FROM story_audio WHERE cache_key = ?"
-      )
-        .bind(cacheKey)
-        .first();
-      if (audioRow?.data) {
+      const audioRow = await readD1AudioChunked(env.DB, cacheKey);
+      if (audioRow?.data && (audioRow.provider === "gemini" || String(audioRow.content_type || "").includes("wav"))) {
         return serveD1AudioRow(audioRow, "d1");
       }
       if (isFullArticle) {
-        const reusedFull = await env.DB.prepare(
-          "SELECT content_type, data, speaker, provider FROM story_audio WHERE article_id = ? AND shot_id = 'full' ORDER BY created_at DESC LIMIT 1"
+        const reusedMeta = await env.DB.prepare(
+          "SELECT cache_key, speaker, provider, content_type FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' ORDER BY created_at DESC LIMIT 1"
         )
           .bind(articleId)
           .first();
-        if (reusedFull?.data && !strictVoice) {
-          if (!reqVoiceRaw) {
-            return serveD1AudioRow(reusedFull, "d1-reused");
+        if (reusedMeta?.cache_key && !strictVoice) {
+          const reusedFull = await readD1AudioChunked(env.DB, reusedMeta.cache_key);
+          if (reusedFull?.data) {
+            if (!reqVoiceRaw) {
+              return serveD1AudioRow(reusedFull, "d1-reused");
+            }
+            fallbackCachedRow = reusedFull;
           }
-          fallbackCachedRow = reusedFull;
         }
       } else {
         const reusedRow = await env.DB.prepare(
@@ -6547,17 +6732,18 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       speakerKey,
       diagErrors,
       resolvedVoice,
-      { forcedProvider: isFullArticle ? "" : existingArticleProvider }
+      { forcedProvider: "gemini" }
     );
-    if (!generated || !generated.bytes || generated.bytes.length < 128) {
+    if (!generated || generated.provider !== "gemini" || !generated.bytes || generated.bytes.length < 128) {
       if (fallbackCachedRow?.data && !strictVoice) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
       const hitQuota = diagErrors.some((e) => /429|4006|quota|limit/i.test(e));
       return jsonResponse(
         {
           error: hitQuota ? "quota_exhausted" : "audio_generation_empty",
+          pending_gemini: true,
           message: hitQuota
-            ? `Cuota diaria agotada para la voz ${resolvedVoice}. Se reinicia mañana.`
-            : `No se pudo generar el audio con la voz ${resolvedVoice}. Toca para reintentar.`,
+            ? "Voz Gemini en cola · próxima tanda gratuita."
+            : `Voz Gemini (${resolvedVoice}) no disponible ahora. Reintento automático.`,
           retry: true,
           voice: resolvedVoice,
           provider_errors: diagErrors.slice(0, 4),
@@ -6576,13 +6762,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
           if (isFullArticle && !reqVoiceRaw) {
             await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
           }
-          await env.DB.prepare(
-            `INSERT OR REPLACE INTO story_audio (
-              cache_key, article_id, shot_id, speaker, provider, content_type, data, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-          )
-            .bind(cacheKey, articleId, shotId, resolvedVoice, providerUsed, generated.contentType, generated.bytes, nowIso)
-            .run();
+          await writeD1AudioChunked(env.DB, cacheKey, articleId, shotId, resolvedVoice, providerUsed, generated.contentType, generated.bytes, nowIso);
         })()
       );
     }
@@ -6792,6 +6972,97 @@ async function handlePrewarmVoicePreviews(request, env) {
     failed,
     errors: errors.slice(0, 6),
   });
+}
+
+
+async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
+  if (!env.DB || !env.GEMINI_API_KEY) return { generated: 0, upgraded_24k: 0, quota_exhausted: false, details: [] };
+  const details = [];
+  let generated = 0;
+  let upgraded24k = 0;
+  let quotaExhausted = false;
+
+  // Priority 1: the 3 Tekia showcase pieces (missing Gemini OR still old <20kHz WAV)
+  const queueIds = [];
+  const seen = new Set();
+  for (const id of TEKIA_SHOWCASE_IDS) {
+    const row = await env.DB.prepare(
+      "SELECT cache_key, data, provider FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' LIMIT 1"
+    ).bind(id).first();
+    if (!row?.data) {
+      queueIds.push({ id, reason: "missing" });
+      seen.add(id);
+    } else {
+      const b = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data);
+      const sr = getWavSampleRate(b);
+      const hasChunks = await env.DB.prepare("SELECT 1 AS ok FROM story_audio WHERE cache_key LIKE ? LIMIT 1").bind(`${row.cache_key}#c%`).first();
+      if (!hasChunks?.ok && sr > 0 && sr < 20000) {
+        queueIds.push({ id, reason: `upgrade_${sr}hz` });
+        seen.add(id);
+      }
+    }
+  }
+
+  // Priority 2: newest articles without Gemini full audio
+  if (queueIds.length < maxCount) {
+    const remRes = await env.DB.prepare(
+      `SELECT a.id FROM articles a
+       WHERE a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
+         AND NOT EXISTS (
+           SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini'
+         )
+       ORDER BY a.published_at DESC, a.created_at DESC
+       LIMIT ?`
+    ).bind(maxCount).all();
+    for (const r of remRes.results || []) {
+      if (queueIds.length >= maxCount) break;
+      if (seen.has(r.id)) continue;
+      queueIds.push({ id: r.id, reason: "missing_recent" });
+      seen.add(r.id);
+    }
+  }
+
+  for (const item of queueIds) {
+    if (quotaExhausted) break;
+    const art = await env.DB.prepare("SELECT id, explainer_data, voice_name FROM articles WHERE id = ?").bind(item.id).first();
+    if (!art) continue;
+    const exp = safeJsonParse(art.explainer_data, null);
+    if (!exp?.scenes?.length) continue;
+    const voice = VOICE_CATALOG_MAP[art.voice_name]?.id || SHOWCASE_VOICE_PINS[art.id] || "Kore";
+    const errs = [];
+    const res = await precacheFullArticleAudio(env, art.id, exp, voice, { forceRegenerate: true, diagErrors: errs });
+    if (res.cached && res.provider === "gemini") {
+      generated += 1;
+      if (item.reason.startsWith("upgrade_")) upgraded24k += 1;
+      details.push({ id: art.id, voice, reason: item.reason, bytes: res.bytes, sample_rate: res.sample_rate });
+    } else {
+      details.push({ id: art.id, voice, reason: item.reason, error: res.error });
+      if (/429|quota|limit/i.test(res.error || errs.join(" "))) {
+        quotaExhausted = true;
+      }
+    }
+  }
+  return { generated, upgraded_24k: upgraded24k, quota_exhausted: quotaExhausted, details };
+}
+
+async function handleGeminiAudioBackfill(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!constantTimeEqual(authHeader, `Bearer ${env.CRON_SECRET}`)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+  if (!env.DB) return jsonResponse({ error: "db_not_connected" }, 503);
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "6", 10);
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(12, rawLimit)) : 6;
+  const result = await runGeminiAudioPriorityBackfill(env, limit);
+  const pendingRow = await env.DB.prepare(
+    `SELECT COUNT(*) AS cnt FROM articles a
+     WHERE NOT EXISTS (SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini')`
+  ).first();
+  return jsonResponse({ ok: true, ...result, gemini_audio_pending: Number(pendingRow?.cnt || 0) });
 }
 
 async function handleFixMixedAudio(request, env) {
@@ -7047,6 +7318,10 @@ export default {
 
       if (pathname === "/api/audio/fix-mixed" && request.method === "POST") {
         return await handleFixMixedAudio(request, env);
+      }
+
+      if (pathname === "/api/audio/gemini-backfill" && request.method === "POST") {
+        return await handleGeminiAudioBackfill(request, env);
       }
 
       if (pathname === "/api/articles/regenerate-recent" && request.method === "POST") {

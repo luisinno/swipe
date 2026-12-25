@@ -5967,18 +5967,20 @@ input[type="search"]::-webkit-search-decoration {
   color: #dc2626;
 }
 .acted-sound-pill {
-  top: auto !important;
-  bottom: 248px !important;
+  top: calc(var(--safe-top) + 48px) !important;
+  bottom: auto !important;
   left: 12px !important;
-  right: 74px !important;
+  right: 12px !important;
   transform: none !important;
   max-width: none !important;
   width: auto !important;
   white-space: normal !important;
-  text-align: left !important;
-  line-height: 1.28 !important;
-  padding: 7px 12px !important;
-  font-size: 12px !important;
+  text-align: center !important;
+  line-height: 1.25 !important;
+  padding: 4px 10px !important;
+  font-size: 11px !important;
+  border-radius: 999px !important;
+  z-index: 35 !important;
 }
 
 /* ==========================================================================
@@ -6007,7 +6009,7 @@ body.is-tekia-stage-active .feed-top-bar__name {
 
 .swipe-card.is-tekia-short .diagram-2d-stage {
   background: #111011;
-  padding: calc(var(--safe-top) + 52px) 54px 190px 10px;
+  padding: calc(var(--safe-top) + 74px) 54px 190px 10px;
 }
 
 .swipe-card.is-tekia-short .card-content {
@@ -6178,16 +6180,29 @@ body.is-tekia-stage-active .feed-top-bar__name {
   animation: tekiaClosingPulse calc(2.1s / var(--swipe-speed, 1)) ease-in-out infinite;
 }
 
+@keyframes tekiaKenBurns {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.08) translate(-4px, -4px); }
+}
+.tekia-ken-burns {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tekiaKenBurns calc(4.8s / var(--swipe-speed, 1)) ease-out forwards;
+}
+.diag-svg.is-paused .tekia-ken-burns {
+  animation-play-state: paused !important;
+}
 .tekia-scene-layer.is-entering {
   transform-box: view-box;
   transform-origin: 180px 210px;
-  animation: tekiaSceneIn calc(380ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: tekiaSceneIn calc(220ms / var(--swipe-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.tekia-scene-layer.is-exiting {
-  transform-box: view-box;
-  transform-origin: 180px 210px;
-  animation: tekiaSceneOut 260ms ease forwards;
-  pointer-events: none;
+.tekia-cue-logo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tekia-cue-logo.is-revealed {
+  filter: drop-shadow(0 4px 12px rgba(239, 90, 111, 0.35));
 }
 
 /* Gauge, Dot Grid, Coin Stack & Strikethrough Reveal Transitions */

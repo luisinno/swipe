@@ -75,6 +75,18 @@ export class StoryAudioEngine {
     if ('preservesPitch' in el) el.preservesPitch = true;
     if ('mozPreservesPitch' in el) el.mozPreservesPitch = true;
     if ('webkitPreservesPitch' in el) el.webkitPreservesPitch = true;
+    el.addEventListener('loadedmetadata', () => {
+      if (!this.isPlaying || this.isPaused || !this.usingRealAudio) return;
+      if (Number.isFinite(el.duration) && el.duration > 0.5) {
+        const realMs = Math.round(el.duration * 1000);
+        if (realMs > this.shotDurationMs) this.shotDurationMs = realMs;
+        this._clearFallbackTimer();
+        const remainingMs = Math.max(0, (el.duration - el.currentTime) * 1000);
+        const safetyMs = Math.max(Math.round(remainingMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 12000);
+        const reqId = this.currentRequestId;
+        this._scheduleRealSafetyTimer(reqId, safetyMs);
+      }
+    });
     el.addEventListener('ended', () => {
       if (!this.isPlaying || this.isPaused) return;
       this.usingRealAudio = false;
@@ -217,7 +229,8 @@ export class StoryAudioEngine {
           this.currentRequestId,
           this.getProgress(),
           false,
-          this.currentVoiceName
+          this.currentVoiceName,
+          this.currentStrictVoice
         );
       }
     }
@@ -358,7 +371,8 @@ export class StoryAudioEngine {
       this.currentRequestId,
       this.getProgress(),
       true,
-      this.currentVoiceName
+      this.currentVoiceName,
+      this.currentStrictVoice
     );
     this.onStateChange(this.getStatus());
   }
@@ -377,6 +391,31 @@ export class StoryAudioEngine {
     } else if (this.isPlaying && !this.isPaused) {
       this._scheduleFallbackRemaining();
     }
+  }
+
+  _scheduleRealSafetyTimer(reqId, delayMs) {
+    this._clearFallbackTimer();
+    this.fallbackTimerId = setTimeout(() => {
+      if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused) return;
+      // NEVER cut off real Gemini audio mid-sentence!
+      if (
+        this.usingRealAudio &&
+        this.audioEl &&
+        !this.audioEl.ended &&
+        !this.audioEl.paused &&
+        Number.isFinite(this.audioEl.duration) &&
+        this.audioEl.duration > 0.5 &&
+        this.audioEl.currentTime < this.audioEl.duration - 0.35
+      ) {
+        const remMs = Math.max(0, (this.audioEl.duration - this.audioEl.currentTime) * 1000);
+        const nextDelay = Math.max(2500, Math.round(remMs / Math.max(0.25, this.playbackSpeed || 1)) + 2000);
+        this._scheduleRealSafetyTimer(reqId, nextDelay);
+        return;
+      }
+      const cb = this.onEnded;
+      this.onEnded = null;
+      if (typeof cb === 'function') cb();
+    }, delayMs);
   }
 
   _clearFallbackTimer() {
@@ -671,15 +710,13 @@ export class StoryAudioEngine {
       this.retrying = false;
       this._clearRetryTimer();
       this._clearFallbackTimer();
-      // Safety timer in case `ended` event is ever dropped on mobile Safari
-      const safetyMs = Math.max(Math.round(this.shotDurationMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 14000);
-      this.fallbackTimerId = setTimeout(() => {
-        if (reqId === this.currentRequestId && this.isPlaying && !this.isPaused) {
-          const cb = this.onEnded;
-          this.onEnded = null;
-          if (typeof cb === 'function') cb();
-        }
-      }, safetyMs);
+      // Safety timer driven by REAL `<audio>` duration when available (never cuts off mid-piece!)
+      const knownDurMs =
+        this.audioEl && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.5
+          ? Math.round((this.audioEl.duration - Math.max(0, this.audioEl.currentTime || 0)) * 1000)
+          : Math.max(this.shotDurationMs, 38000);
+      const safetyMs = Math.max(Math.round(knownDurMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 14000);
+      this._scheduleRealSafetyTimer(reqId, safetyMs);
       this.onStateChange(this.getStatus());
     } catch (err) {
       if (reqId !== this.currentRequestId || !this.hasUserStarted || this.isPaused) return;
@@ -788,7 +825,8 @@ export class StoryAudioEngine {
         this.currentRequestId,
         this.getProgress(),
         false,
-        this.currentVoiceName
+        this.currentVoiceName,
+        this.currentStrictVoice
       );
     } else {
       this._scheduleFallbackRemaining();
