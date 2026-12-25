@@ -749,6 +749,8 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE articles ADD COLUMN study_data TEXT",
       "ALTER TABLE articles ADD COLUMN voice_name TEXT",
       "ALTER TABLE story_audio ADD COLUMN provider TEXT DEFAULT ''",
+      "ALTER TABLE chat_users ADD COLUMN recovery_code_hash TEXT",
+      "ALTER TABLE chat_users ADD COLUMN recovery_code_confirmed INTEGER NOT NULL DEFAULT 0",
     ]) {
       try {
         await env.DB.prepare(alterSql).run();
@@ -895,6 +897,18 @@ function parseWeightsParam(raw) {
   return weights;
 }
 
+function seededUnitFloat(seedNum, keyStr) {
+  let h = (Number(seedNum) | 0) ^ 0x9e3779b9;
+  const s = String(keyStr || "");
+  for (let i = 0; i < s.length; i += 1) {
+    h = Math.imul(h ^ s.charCodeAt(i), 0x85ebca6b);
+    h ^= h >>> 13;
+  }
+  h = Math.imul(h ^ (h >>> 16), 0xc2b2ae35);
+  h ^= h >>> 16;
+  return ((h >>> 0) + 1) / 4294967298; // strictly inside (0, 1)
+}
+
 function rankAndFilterArticles(allItems, params) {
   const weights = parseWeightsParam(params.get("weights"));
   const customTopics = parseListParam(params.get("custom")).map(normalizeText).filter(Boolean);
@@ -902,6 +916,10 @@ function rankAndFilterArticles(allItems, params) {
   const excludeIds = new Set(parseListParam(params.get("exclude")));
   const dislikedIds = new Set(parseListParam(params.get("disliked")));
   const likedSet = new Set(parseListParam(params.get("liked")));
+  const seenSet = new Set(parseListParam(params.get("seen")));
+  const seedRaw = Number.parseInt(params.get("seed") || "", 10);
+  const useRandomSeed = Number.isFinite(seedRaw) && seedRaw > 0;
+  const lastFirstId = String(params.get("last_first") || "").trim();
 
   const eligible = allItems.filter((item) => {
     if (excludeIds.has(item.id) || dislikedIds.has(item.id)) return false;
@@ -920,10 +938,11 @@ function rankAndFilterArticles(allItems, params) {
     .sort()
     .reverse();
   const latestDate = newsDates[0] || eligible[0]?.published_at || "";
+  const latestTs = latestDate ? Date.parse(`${latestDate}T00:00:00Z`) : Date.now();
 
   const scoreItem = (item, isNew) => {
     const w = weights[item.category] ?? 65;
-    let score = w;
+    let score = Math.max(8, w);
     let reason = `Tu interés en ${item.category_label} (${Math.round(w)} %)`;
 
     const haystack = normalizeText(
@@ -938,55 +957,67 @@ function rankAndFilterArticles(allItems, params) {
     }
 
     if (likedSet.has(item.category) || likedSet.has(item.id)) {
-      score += 10;
+      score += 12;
     }
+
+    const itemTs = Date.parse(`${item.published_at}T00:00:00Z`);
+    const ageDays = Number.isFinite(itemTs) ? Math.max(0, (latestTs - itemTs) / 86_400_000) : 5;
+    const isFresh = isNew || (item.kind === "news" && ageDays <= 2);
 
     if (isNew) {
       reason = `Novedad de hoy · ${reason}`;
     } else if (item.kind === "evergreen") {
-      score += 4; // Conocimiento atemporal mantiene interés vivo en scroll profundo
+      score += 4;
       reason = `Conocimiento clave · ${reason}`;
-    } else {
-      // Suave bonificación por recencia relativa
-      const ageDays = Math.max(
-        0,
-        (Date.now() - Date.parse(`${item.published_at}T00:00:00Z`)) / 86_400_000
-      );
-      if (Number.isFinite(ageDays)) score += Math.max(0, 12 - ageDays * 0.4);
+    } else if (Number.isFinite(ageDays)) {
+      score += Math.max(0, 14 - ageDays * 0.6);
     }
+
+    const wasSeenBefore = seenSet.has(item.id);
+    let effectiveWeight = score;
+    if (isFresh && !wasSeenBefore) effectiveWeight *= 2.1;
+    if (wasSeenBefore) effectiveWeight *= 0.26;
+    effectiveWeight = Math.max(2, effectiveWeight);
+
+    // Efraimidis-Spirakis weighted random sampling without replacement (deterministic per session seed)
+    const randKey = useRandomSeed
+      ? Math.pow(seededUnitFloat(seedRaw, item.id), 1 / effectiveWeight)
+      : score;
 
     return {
       ...item,
       is_new: isNew,
+      was_seen: wasSeenBefore,
       score: Math.round(score * 10) / 10,
+      _randKey: randKey,
       reason,
     };
   };
 
-  const latestBucket = [];
-  const restBucket = [];
-  for (const item of eligible) {
+  const combined = eligible.map((item) => {
     const isNew = Boolean(latestDate && item.kind === "news" && item.published_at >= latestDate);
-    if (isNew) latestBucket.push(scoreItem(item, true));
-    else restBucket.push(scoreItem(item, false));
+    return scoreItem(item, isNew);
+  });
+
+  if (useRandomSeed) {
+    combined.sort((a, b) => b._randKey - a._randKey || a.id.localeCompare(b.id));
+    if (lastFirstId && combined.length >= 2 && combined[0].id === lastFirstId) {
+      const tmp = combined[0];
+      combined[0] = combined[1];
+      combined[1] = tmp;
+    }
+  } else {
+    combined.sort((a, b) => {
+      if (Boolean(a.is_new) !== Boolean(b.is_new)) return a.is_new ? -1 : 1;
+      return b.score - a.score || b.published_at.localeCompare(a.published_at) || a.id.localeCompare(b.id);
+    });
   }
 
-  const byScoreDesc = (a, b) =>
-    b.score - a.score || b.published_at.localeCompare(a.published_at) || a.id.localeCompare(b.id);
-
-  latestBucket.sort(byScoreDesc);
-  restBucket.sort(byScoreDesc);
-
   // Decluster adjacent voices so 2 consecutive feed cards NEVER share the same voice
-  // while keeping each article's own assigned voice_name permanently fixed.
-  const combined = [...latestBucket, ...restBucket];
   for (let i = 1; i < combined.length; i += 1) {
     if (combined[i].voice_name && combined[i].voice_name === combined[i - 1].voice_name) {
       for (let j = i + 1; j < Math.min(i + 5, combined.length); j += 1) {
-        if (
-          combined[j].voice_name !== combined[i - 1].voice_name &&
-          Math.abs((combined[i].score || 0) - (combined[j].score || 0)) <= 12
-        ) {
+        if (combined[j].voice_name !== combined[i - 1].voice_name) {
           const tmp = combined[i];
           combined[i] = combined[j];
           combined[j] = tmp;
@@ -997,7 +1028,7 @@ function rankAndFilterArticles(allItems, params) {
   }
 
   return {
-    ordered: combined,
+    ordered: combined.map(({ _randKey, ...rest }) => rest),
     latestDate,
   };
 }
@@ -1404,7 +1435,42 @@ function parsePubDateIso(raw) {
   return Number.isFinite(ts) ? new Date(ts).toISOString().slice(0, 10) : today;
 }
 
+function parseHtmlChangelogEntries(htmlText, source) {
+  const entries = [];
+  const category = normalizeCategory(source.category);
+  const sourceName = String(source.name || source.id || "Changelog oficial").trim();
+  const baseUrl = String(source.site_url || source.rss_url || "").trim();
+  const cleaned = String(htmlText || "")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ");
+  const headingRe = /<(h2|h3)[^>]*>([\s\S]*?)<\/\1>([\s\S]{0,900}?)(?=<(?:h2|h3)[^>]*>|$)/gi;
+  let m;
+  while ((m = headingRe.exec(cleaned)) && entries.length < 4) {
+    const title = stripXmlText(m[2], 140);
+    const snippet = stripXmlText(m[3], 900);
+    if (!title || title.length < 6 || snippet.length < 30) continue;
+    if (/^(table of contents|on this page|navigation|changelog|release notes)$/i.test(title)) continue;
+    const pubDate = parsePubDateIso(title + " " + snippet);
+    const slug = normalizeText(title).replace(/\s+/g, "-").slice(0, 48);
+    const canonical = normalizeUrl(`${baseUrl}#${slug}`);
+    entries.push({
+      raw_title: `${sourceName}: ${title}`.slice(0, 180),
+      canonical_url: canonical,
+      excerpt: snippet,
+      published_at: pubDate,
+      source_name: sourceName,
+      category,
+      category_label: CATEGORY_LABELS[category],
+      language: source.language || "en",
+    });
+  }
+  return entries;
+}
+
 function parseRssOrAtomEntries(xmlText, source) {
+  if (source?.parser === "html-changelog" && !/<(item|entry)[\s>]/i.test(xmlText)) {
+    return parseHtmlChangelogEntries(xmlText, source);
+  }
   const entries = [];
   const isAtom = /<feed[\s>]/i.test(xmlText) && /<entry[\s>]/i.test(xmlText);
   const blockRe = isAtom ? /<entry[\s>][\s\S]*?<\/entry>/gi : /<item[\s>][\s\S]*?<\/item>/gi;
@@ -3171,24 +3237,23 @@ const CURATED_SHOWCASE_DUAL_MODE = {
 function buildSummaryPrompt(entry, lane = "general") {
   const isAiLane = lane === "ia";
   const qualityGateText = isAiLane
-    ? "FILTRO DE CALIDAD OBLIGATORIO (CARRIL SOLO IA):\n" +
-      'Pregúntate: "¿Esto le sirve de verdad hoy a alguien que estudia informática y construye con IA?"\n' +
-      "- APRUEBA (pass_quality=true) SOLO si trata sobre modelos nuevos, agentes, herramientas prácticas usables, cambios en Gemini/Antigravity/Claude/OpenAI/HuggingFace/GitHub, papers con aplicación práctica o seguridad IA relevante.\n" +
-      "- DESCARTA (pass_quality=false) si es humo corporativo, rumor sin fuente clara, nota comercial vacía, política genérica o refrito sin valor técnico.\n"
-    : "FILTRO DE CALIDAD OBLIGATORIO (CARRIL GENERAL):\n" +
-      "- APRUEBA (pass_quality=true) SOLO si aporta datos concretos verificables (cifras, fechas, nombres, precios o límites reales) y una lección práctica aplicable.\n" +
-      "- DESCARTA (pass_quality=false) si es clickbait, rumor sin fuente, autopromoción comercial o texto vago sin sustancia.\n";
+    ? "FILTRO DE UTILIDAD (CARRIL IA):\n" +
+      'Pregúntate: "¿Esto cambia cómo trabaja hoy en España alguien que estudia informática y construye con IA (límites, permisos, modelos, cuotas, funciones CLI/API/SDK)?"\n' +
+      "- APRUEBA (pass_quality=true) lanzamientos/cambios usables de Antigravity, Gemini, Claude, OpenAI, Meta AI, xAI, Hugging Face, GitHub, seguridad IA o papers prácticos.\n" +
+      "- DESCARTA (pass_quality=false) si requiere invitación cerrada, cuenta enterprise aprobada, hardware enorme imposible o es puro anuncio vacío.\n"
+    : "FILTRO DE UTILIDAD (CARRIL GENERAL):\n" +
+      "- APRUEBA (pass_quality=true) SOLO si aporta hechos concretos verificables (cifras, fechas, nombres o límites reales) y se puede explicar de forma clara y útil.\n" +
+      "- DESCARTA (pass_quality=false) si es clickbait, anuncio comercial vacío o no contiene datos concretos.\n";
 
   return (
-    "Eres editor senior de Swipe (resúmenes técnicos y útiles en español, cero relleno).\n" +
+    "Eres editor de Swipe en español. Escribe claro, llano y directo, como explicándole la noticia a un amigo listo.\n" +
     qualityGateText +
-    "LISTÓN EDITORIAL OBLIGATORIO (si la fuente no da para estos 4 puntos concretos, pon pass_quality=false):\n" +
-    "1. summary_beats[0] = QUÉ HA PASADO EXACTAMENTE (hecho concreto, nombres, fechas o cifras reales de la fuente).\n" +
-    "2. summary_beats[1] = POR QUÉ IMPORTA (consecuencia real, métricas, precios, ahorros o límites verificados).\n" +
-    "3. summary_beats[2] = QUÉ CAMBIA PARA ALGUIEN QUE ESTUDIA INFORMÁTICA Y CONSTRUYE CON IA (impacto técnico o patrón aplicable).\n" +
-    "4. summary_beats[3] = QUÉ PUEDES HACER HOY CON ESTO (acción concreta y verificable).\n" +
-    "PROHIBIDO frases vagas tipo: 'esto podría cambiar el futuro', 'revolucionará el mundo', 'marca un antes y un después', 'promete transformar', 'un paso hacia el futuro'.\n" +
-    "PROHIBIDO inventar datos. PROHIBIDO muletillas ('eh', 'o sea', 'bueno', 'pues nada'), repeticiones o pausas fingidas ('...'). Frases directas, fluidas y al grano. El voice_script y summary_beats deben tener LA MISMA profundidad y cifras.\n" +
+    "REGLAS DE CLARIDAD (obligatorias — si no puedes cumplirlas, pon pass_quality=false):\n" +
+    "1. summary_beats[0] = QUÉ HA PASADO en lenguaje llano. Cualquier tecnicismo (MoE, TPU, hook, subagente, SDK, etc.) explícalo en 3-5 palabras al nombrarlo.\n" +
+    "2. summary_beats[1] = POR QUÉ IMPORTA con datos concretos reales de la fuente (cifras, fechas, nombres, cuotas o límites).\n" +
+    "3. summary_beats[2] = QUÉ CAMBIA si estudias informática o construyes con IA (impacto práctico real, sin exagerar).\n" +
+    "4. summary_beats[3] = QUÉ PUEDES HACER HOY (acción concreta y verificable).\n" +
+    "PROHIBIDO: relleno, metáforas forzadas, repetir el titular literal, frases vagas ('esto podría cambiar el futuro', 'revolucionará el mundo', 'marca un antes y un después'), muletillas ('eh', 'o sea', 'bueno'), pausas fingidas ('...') o inventar datos que la fuente no dice.\n" +
     `Categoría: ${entry.category_label} (${entry.category})\n` +
     `Fuente: ${entry.source_name}\n` +
     `Fecha: ${entry.published_at}\n` +
@@ -3197,11 +3262,11 @@ function buildSummaryPrompt(entry, lane = "general") {
     "Devuelve EXCLUSIVAMENTE un JSON válido con:\n" +
     '- "pass_quality": true o false\n' +
     '- "reject_reason": motivo breve en español si pass_quality=false (si no, "")\n' +
-    '- "headline": titular concreto en español con el dato principal (máx 75 caracteres)\n' +
-    '- "summary_beats": array de EXACTAMENTE 4 frases concretas en el orden indicado arriba\n' +
-    '- "takeaway": 1 frase accionable empezando por "Qué puedes hacer con esto: "\n' +
-    '- "action_tip": 1 línea práctica empezando por "Qué puedes hacer con esto: "\n' +
-    '- "voice_script": guion natural en español con la misma profundidad y datos que summary_beats (máx 560 caracteres)\n' +
+    '- "headline": titular claro en español con el dato principal (máx 75 caracteres)\n' +
+    '- "summary_beats": array de EXACTAMENTE 4 frases completas y claras (terminan en punto)\n' +
+    '- "takeaway": 1 frase accionable empezando por "Qué puedes hacer hoy: "\n' +
+    '- "action_tip": 1 línea práctica empezando por "Qué puedes hacer hoy: "\n' +
+    '- "voice_script": guion fluido en español con la misma claridad y cifras que summary_beats (máx 580 caracteres)\n' +
     '- "tags": array de 3 a 5 etiquetas en minúsculas sin #\n' +
     '- "image_prompt": prompt breve en inglés\n' +
     '- "image_alt": descripción accesible en español (máx 110 caracteres)\n' +
@@ -4335,10 +4400,20 @@ function validateDualModeWorker(parsed, article, level = "normal") {
     const sc = rawScenes[i];
     if (!sc || typeof sc !== "object") continue;
 
+    const PLACEHOLDER_ECHO_RE = /(frase natural hablada|idea concreta|etiqueta corta|dato breve|explicaci[oó]n al tocar|qu[eé] enseña la imagen sin subt[ií]tulo)/i;
     const voiceRaw = sanitizeSpeechText(sc.voice_text || sc.subtitle || sc.dialogue || "");
+    if (!voiceRaw || PLACEHOLDER_ECHO_RE.test(voiceRaw)) continue;
     const words = voiceRaw.split(/\s+/).filter(Boolean);
-    if (words.length < 3) continue;
-    const voiceText = (words.length > 24 ? words.slice(0, 24) : words).join(" ");
+    if (words.length < 4) continue;
+    let voiceText = words.length > 36 ? words.slice(0, 36).join(" ") : voiceRaw;
+    if (words.length > 36) {
+      const lastEnd = Math.max(voiceText.lastIndexOf("."), voiceText.lastIndexOf("!"), voiceText.lastIndexOf("?"));
+      if (lastEnd > 32) voiceText = voiceText.slice(0, lastEnd + 1);
+    }
+    // Trim dangling trailing prepositions/articles caused by LLM cutoff
+    if (/\s+(de|del|la|el|los|las|un|una|como|para|por|con|sin|que|y|o)$/i.test(voiceText) && Array.isArray(article.summary_beats) && article.summary_beats[scenes.length]) {
+      voiceText = sanitizeSpeechText(article.summary_beats[scenes.length]);
+    }
 
     const rawType = String(sc.diagram_type || sc.type || (i === rawScenes.length - 1 ? "cierre" : "flujo"))
       .trim()
@@ -4446,7 +4521,7 @@ function validateDualModeWorker(parsed, article, level = "normal") {
     }
 
     const rawTitle = String(sc.title || "").replace(/\s+/g, " ").trim().slice(0, 52);
-    if (BANNED_TITLES_RE.test(rawTitle)) {
+    if (BANNED_TITLES_RE.test(rawTitle) || /(idea concreta|etiqueta corta|t[ií]tulo de escena)/i.test(rawTitle)) {
       continue;
     }
     const cleanTitle = rawTitle;
@@ -5077,10 +5152,162 @@ function isArticleFreshEnough(publishedAtIso, maxAgeDays = 7) {
   return ageDays <= maxAgeDays && ageDays >= -2;
 }
 
-async function executeScheduledPipeline(env, { triggerSource, scheduledCron, origin }) {
+async function countedFetch(url, options, subreq) {
+  if (subreq) {
+    if (subreq.count >= subreq.limit) {
+      throw new Error(`subrequest_budget_reached (${subreq.count}/${subreq.limit})`);
+    }
+    subreq.count += 1;
+  }
+  return fetch(url, options);
+}
+
+async function classifyLaneCandidatesBatch(entries, lane, env, fatalTracker, subreq) {
+  if (!entries.length) return { selected: [], rejected: [] };
+  if (!env.GEMINI_API_KEY || fatalTracker.consecutiveFatal >= 2 || (subreq && subreq.count >= subreq.limit - 4)) {
+    return { selected: entries, rejected: [] };
+  }
+  const listText = entries
+    .map((e, i) => `[${i}] ${e.published_at} | ${e.source_name} | ${e.raw_title} — ${(e.excerpt || "").slice(0, 260)}`)
+    .join("\n");
+  const isAi = lane === "ia";
+  const prompt = isAi
+    ? "Filtra estas candidatas para el carril IA de Swipe (usuario en España que estudia informática y construye con IA).\n" +
+      "PRIORIDAD: Antigravity, Gemini, cambios de producto que afectan al trabajo diario (límites, permisos, modelos, precios/cuotas, CLI/SDK/API).\n" +
+      "DESCARTA: listas de espera por invitación, cuentas enterprise aprobadas, anuncios comerciales vacíos, modelos enormes no usables en un plan normal o notas sin datos concretos.\n" +
+      `CANDIDATAS:\n${listText}\n\n` +
+      'Devuelve EXCLUSIVAMENTE JSON: {"selected":[0,2],"rejected":[{"idx":1,"reason":"motivo corto en español"}]}'
+    : "Filtra estas candidatas para el carril General de Swipe (noticias útiles con datos concretos, explicables en español llano).\n" +
+      "DESCARTA: autopromoción, avisos vacíos, clickbait o extractos sin datos concretos.\n" +
+      `CANDIDATAS:\n${listText}\n\n` +
+      'Devuelve EXCLUSIVAMENTE JSON: {"selected":[0,1],"rejected":[{"idx":2,"reason":"motivo corto en español"}]}';
+
+  const model = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
+  try {
+    const res = await countedFetch(
+      `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.15, responseMimeType: "application/json" },
+        }),
+        signal: AbortSignal.timeout(12_000),
+      },
+      subreq
+    );
+    if (!res.ok) {
+      fatalTracker.lastError = `Batch ${model} HTTP ${res.status}`;
+      if (res.status === 401 || res.status === 403) fatalTracker.consecutiveFatal = 2;
+      return { selected: entries, rejected: [] };
+    }
+    const body = await res.json();
+    const txt = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+    const parsed = extractJsonObjectFromText(txt);
+    if (!parsed || !Array.isArray(parsed.selected)) return { selected: entries, rejected: [] };
+    const selSet = new Set(parsed.selected.map((x) => Number(x)).filter((n) => Number.isInteger(n) && n >= 0 && n < entries.length));
+    const selected = [];
+    const rejMap = new Map();
+    if (Array.isArray(parsed.rejected)) {
+      parsed.rejected.forEach((r) => {
+        if (r && Number.isInteger(Number(r.idx))) rejMap.set(Number(r.idx), String(r.reason || "baja utilidad").slice(0, 60));
+      });
+    }
+    const rejected = [];
+    entries.forEach((entry, idx) => {
+      if (selSet.has(idx)) selected.push(entry);
+      else rejected.push({ title: entry.raw_title, reason: rejMap.get(idx) || "no priorizada en filtro batch" });
+    });
+    return { selected, rejected };
+  } catch (err) {
+    fatalTracker.lastError = `Batch err: ${String(err?.message || err).slice(0, 70)}`;
+    return { selected: entries, rejected: [] };
+  }
+}
+
+async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, lane, subreq) {
+  const prompt =
+    "Eres editor de Swipe en español. En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
+    "ESTILO OBLIGATORIO (si no se puede explicar claro, devuelve pass_quality=false):\n" +
+    "- Primera frase (summary_beats[0] y sc1.voice_text): QUÉ HA PASADO en lenguaje llano, como a un amigo. Explica cualquier tecnicismo (hook, subagente, MoE, TPU, SDK) en 3-5 palabras.\n" +
+    "- Después: POR QUÉ IMPORTA y QUÉ CAMBIA para alguien que estudia informática y construye con IA.\n" +
+    "- Cierre: QUÉ PUEDES HACER HOY con datos concretos (cifras, fechas, nombres, límites reales).\n" +
+    "- PROHIBIDO: relleno, metáforas forzadas, repetir el titular literal, frases vagas ('cambiará el futuro'), muletillas ('eh', 'o sea'), pausas fingidas ('...'), truncar frases o copiar textos de ejemplo literalmente.\n" +
+    "- Logos permitidos (opcional, solo si encaja con la fuente real): google, gemini, antigravity, nasa, arxiv, marvel, warnerbros, imax, amc, github, anthropic, claude, openai, huggingface, cloudflare, meta, nvidia, apple.\n" +
+    `CARRIL: ${lane} | Categoría: ${entry.category_label} | Fuente: ${entry.source_name} | Fecha: ${entry.published_at}\n` +
+    `TITULAR ORIGINAL: ${entry.raw_title}\n` +
+    `EXTRACTO:\n${(entry.excerpt || "(sin extracto)").slice(0, 1400)}\n\n` +
+    "Devuelve EXCLUSIVAMENTE este JSON válido (sustituye TODOS los valores por datos reales de la noticia):\n" +
+    '{"pass_quality":true,"reject_reason":"","headline":"titular concreto max 75 chars","summary_beats":["fr1 llana","fr2 por que importa","fr3 impacto devs/IA","fr4 que hacer hoy"],"takeaway":"Qué puedes hacer hoy: ...","voice_script":"resumen fluido completo","tags":["tag1","tag2","tag3"],"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.8,"diagram_type":"antes-despues-visual","is_qualitative":false,"badge":"1 · Qué pasó","logo":"","title":"título concreto","teaches_visually":"qué enseña la gráfica","voice_text":"frase completa en español llano","trigger_word":"palabra","focus_id":"e1","callout":"dato breve","elements":[{"id":"e1","label":"texto real","value":"valor real","num":null,"detail":"explicación","group":"left","logo":"","cue_word":"palabra"}],"links":[]}],"summary_sentences":["fr1","fr2","fr3","fr4"],"simple_summary":["fácil 1","fácil 2","fácil 3"],"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"pregunta","back":"respuesta"}]}';
+
+  // 1) 1 single Gemini call (saves 50% subrequests vs summary + dual-mode separately!)
+  if (env.GEMINI_API_KEY && fatalTracker.consecutiveFatal < 2 && (!subreq || subreq.count < subreq.limit - 2)) {
+    const model = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
+    try {
+      const res = await countedFetch(
+        `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8", "x-goog-api-key": env.GEMINI_API_KEY },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.35, responseMimeType: "application/json" },
+          }),
+          signal: AbortSignal.timeout(16_000),
+        },
+        subreq
+      );
+      if (res.ok) {
+        const body = await res.json();
+        const txt = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+        const parsed = extractJsonObjectFromText(txt);
+        if (parsed) {
+          fatalTracker.consecutiveFatal = 0;
+          return parsed;
+        }
+      } else {
+        fatalTracker.lastError = `Unified ${model} HTTP ${res.status}`;
+        if (res.status === 401 || res.status === 403 || res.status === 429) fatalTracker.consecutiveFatal += 1;
+      }
+    } catch (err) {
+      fatalTracker.lastError = `Unified err: ${String(err?.message || err).slice(0, 70)}`;
+    }
+  }
+
+  // 2) Fallback: Cloudflare Workers AI (0 external HTTP subrequests!)
+  if (env.AI) {
+    for (const model of WORKERS_AI_TEXT_MODELS) {
+      try {
+        const response = await env.AI.run(model, {
+          messages: [
+            { role: "system", content: "Eres editor claro de Swipe en español. Responde SOLO con un objeto JSON válido." },
+            { role: "user", content: prompt },
+          ],
+          max_tokens: 1850,
+          temperature: 0.3,
+        });
+        const raw =
+          response && typeof response === "object" && "response" in response
+            ? response.response
+            : response?.choices?.[0]?.message?.content ?? response;
+        const parsed = extractJsonObjectFromText(raw);
+        if (parsed) {
+          if (diag) diag.aiModelUsed = model;
+          return parsed;
+        }
+      } catch (err) {
+        if (diag) diag.aiErrors.push(`${model.split("/").pop()}: ${String(err?.message || err).slice(0, 60)}`);
+      }
+    }
+  }
+  return null;
+}
+
+async function executeScheduledPipeline(env, { triggerSource, scheduledCron, origin, prioritySourceId = "" }) {
   const startedMs = Date.now();
   const startedAt = new Date(startedMs).toISOString();
-  const gate = shouldRunCronInSpain(scheduledCron);
+  const gate = triggerSource === "manual" ? { run: true, reason: `Ejecución manual${prioritySourceId ? ` (prioridad: ${prioritySourceId})` : ""}` } : shouldRunCronInSpain(scheduledCron);
   if (!gate.run) {
     return {
       status: "skipped_dst",
@@ -5101,11 +5328,12 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
 
   await ensureDbInitialized(env, origin);
 
-  // Objetivo diario: 10 generales (5 mañana 07:25 + 5 tarde 18:25) + 5 solo IA (3 mañana + 2 tarde)
-  // SIN RELLENO: si menos candidatas pasan el filtro de calidad, se publican menos (incluso 0) y se registra por qué.
+  // Strict Cloudflare Free Tier subrequest budget guard (limit = 50 external fetches per invocation)
+  const subreq = { count: 0, limit: 40 };
+
   const isEveningRun = scheduledCron === "25 17 * * *";
-  const targetGeneral = 5;
-  const targetAi = isEveningRun ? 2 : 3;
+  const targetGeneral = prioritySourceId ? 0 : 4;
+  const targetAi = prioritySourceId ? 2 : isEveningRun ? 2 : 3;
 
   let addedGeneral = 0;
   let addedAi = 0;
@@ -5129,7 +5357,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   };
   const notes = [gate.reason];
 
-  // 1) Cargar fuentes separadas por carril (`ia` dedicado vs `general`) respetando límite 50 subrequests Free
+  // 1) Cargar fuentes: 2 fijas prioritarias (Antigravity CLI + Gemini Blog) + 2 rotativas IA + 4 generales = 8 fetches máx
   const sourcesJson = await fetchAssetJson(env, origin, "/config/sources.json");
   const allSources = (Array.isArray(sourcesJson) ? sourcesJson : sourcesJson?.sources || []).filter(
     (s) => s && s.rss_url && s.enabled !== false
@@ -5150,12 +5378,21 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     return out;
   };
 
-  // 4 fuentes IA + 6 fuentes generales = 10 subrequests RSS (deja 40 subrequests para IA/TTS dentro del límite Free de 50)
-  const selectedAiSources = pickRotating(aiSources, 4);
-  const selectedGeneralSources = pickRotating(generalSources, 6);
+  let selectedAiSources = [];
+  let selectedGeneralSources = [];
+  if (prioritySourceId) {
+    const exact = allSources.filter((s) => s.id === prioritySourceId);
+    selectedAiSources = exact.length ? exact : aiSources.slice(0, 2);
+  } else {
+    const pinnedAi = aiSources.filter((s) => s.always_fetch).slice(0, 2);
+    const pinnedIds = new Set(pinnedAi.map((s) => s.id));
+    const rotatingAi = pickRotating(aiSources.filter((s) => !pinnedIds.has(s.id)), 2);
+    selectedAiSources = [...pinnedAi, ...rotatingAi];
+    selectedGeneralSources = pickRotating(generalSources, 4);
+  }
   const selectedSources = [...selectedAiSources, ...selectedGeneralSources];
 
-  // Índice de deduplicación real (URL canónica + title_hash + similitud de titulares entre carriles y días previos)
+  // Índice de deduplicación ANTES de generar (URL canónica + title_hash + similitud de titular)
   const existingRows = await env.DB.prepare(
     `SELECT canonical_url, title_hash, headline FROM articles ORDER BY published_at DESC LIMIT 1500`
   ).all();
@@ -5167,15 +5404,20 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     const list = [];
     for (const src of sources) {
       try {
-        const resp = await fetch(src.rss_url, {
-          headers: {
-            "User-Agent": USER_AGENT,
-            Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9",
+        const resp = await countedFetch(
+          src.rss_url,
+          {
+            headers: {
+              "User-Agent": USER_AGENT,
+              Accept: "application/rss+xml, application/atom+xml, application/xml, text/html, text/xml;q=0.9",
+            },
+            signal: AbortSignal.timeout(9_000),
           },
-          signal: AbortSignal.timeout(9_000),
-        });
+          subreq
+        );
         if (!resp.ok) {
           failedSources += 1;
+          if (lane === "ia") discardReasonsAi.push(`fuente_caida:${src.id}(${resp.status})`);
           continue;
         }
         const xmlText = await resp.text();
@@ -5186,7 +5428,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
           if (!isArticleFreshEnough(entry.published_at, 7)) {
             if (lane === "ia") {
               discardedAi += 1;
-              discardReasonsAi.push("antigua(>7d)");
+              discardReasonsAi.push(`antigua:${src.id}`);
             } else {
               discardedGeneral += 1;
               discardReasonsGeneral.push("antigua(>7d)");
@@ -5208,23 +5450,38 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
           list.push({ ...entry, _lane: lane });
           perSource += 1;
         }
-      } catch {
+      } catch (err) {
         failedSources += 1;
+        if (lane === "ia") discardReasonsAi.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
       }
     }
     return list;
   };
 
-  const [aiCandidates, generalCandidates] = await Promise.all([
-    collectLaneCandidates(selectedAiSources, "ia"),
-    collectLaneCandidates(selectedGeneralSources, "general"),
-  ]);
+  const aiCandidates = await collectLaneCandidates(selectedAiSources, "ia");
+  const generalCandidates = await collectLaneCandidates(selectedGeneralSources, "general");
   const candidates = [...aiCandidates, ...generalCandidates];
 
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
-  const preferredModel = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
 
-  // Rotación inteligente de voz: nunca la misma voz en dos piezas nuevas consecutivas
+  // 1 llamada batch por carril para filtrar ANTES de gastar subrequests en generación
+  const aiFiltered = prioritySourceId
+    ? { selected: aiCandidates, rejected: [] }
+    : await classifyLaneCandidatesBatch(aiCandidates, "ia", env, fatalTracker, subreq);
+  aiFiltered.rejected.forEach((r) => {
+    discardedAi += 1;
+    discardReasonsAi.push(`${String(r.title || "").slice(0, 26)}: ${r.reason}`);
+  });
+
+  const genFiltered = targetGeneral > 0
+    ? await classifyLaneCandidatesBatch(generalCandidates, "general", env, fatalTracker, subreq)
+    : { selected: [], rejected: [] };
+  genFiltered.rejected.forEach((r) => {
+    discardedGeneral += 1;
+    discardReasonsGeneral.push(r.reason);
+  });
+
+  // Rotación inteligente de voz fija
   const lastVoiceRow = await env.DB.prepare(
     "SELECT voice_name FROM articles WHERE voice_name IS NOT NULL AND voice_name != '' ORDER BY created_at DESC LIMIT 1"
   ).first();
@@ -5236,28 +5493,17 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
 
   const processLane = async (laneEntries, lane, maxPublish) => {
     let published = 0;
-    const maxAttempts = Math.min(laneEntries.length, maxPublish + 2);
+    const maxAttempts = Math.min(laneEntries.length, maxPublish + 1);
     for (let i = 0; i < maxAttempts && published < maxPublish; i += 1) {
       const entry = laneEntries[i];
-      let summaryObj = await summarizeWithGeminiWorker(entry, env.GEMINI_API_KEY, preferredModel, fatalTracker, lane);
-      if (!summaryObj && env.AI) {
-        summaryObj = await summarizeWithWorkersAiLlama(entry, env, diag, lane);
-      }
-      if (!summaryObj) continue;
+      const unified = await generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, lane, subreq);
+      if (!unified) continue;
 
-      // Filtro de calidad estricto: prohibido rellenar si no aporta valor real o abusa de clichés vagos
-      const VAGUE_CLICHE_RE = /(esto podr[ií]a cambiar el futuro|revolucionar[aá] el mundo|marca un antes y un despu[eé]s|promete transformar|un paso hacia el futuro|cambiar[aá] para siempre)/i;
-      const joinedBeats = Array.isArray(summaryObj.summary_beats) ? summaryObj.summary_beats.join(" ") : "";
-      const hasCliche = VAGUE_CLICHE_RE.test(joinedBeats) || VAGUE_CLICHE_RE.test(String(summaryObj.takeaway || ""));
-      const hasConcreteFact = /(\d|202\d|v\d|arXiv|API|SDK|GPU|LLM|NASA|Google|Gemini|Claude|OpenAI|GitHub|IMAX|AMC|€|\$|%)/i.test(joinedBeats);
-      if (summaryObj.pass_quality === false || (hasCliche && !hasConcreteFact)) {
-        const reason =
-          summaryObj.pass_quality === false
-            ? String(summaryObj.reject_reason || "baja utilidad").slice(0, 48)
-            : "frases vagas sin datos concretos";
+      if (unified.pass_quality === false) {
+        const reason = String(unified.reject_reason || "baja utilidad").slice(0, 48);
         if (lane === "ia") {
           discardedAi += 1;
-          discardReasonsAi.push(reason);
+          discardReasonsAi.push(`${entry.raw_title.slice(0, 24)}: ${reason}`);
         } else {
           discardedGeneral += 1;
           discardReasonsGeneral.push(reason);
@@ -5265,29 +5511,20 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         continue;
       }
 
-      // En carril IA, integrar "Qué puedes hacer con esto" en 1 línea si aplica
-      if (lane === "ia" && summaryObj.action_tip && String(summaryObj.action_tip).trim().length >= 12) {
-        const tip = String(summaryObj.action_tip).trim();
-        const formattedTip = /^qu[eé]\s+puedes\s+hacer/i.test(tip) ? tip : `Qué puedes hacer con esto: ${tip}`;
-        summaryObj.takeaway = formattedTip;
-      }
-
-      const article = await assembleWorkerArticle(entry, summaryObj, diag);
+      const article = await assembleWorkerArticle(entry, unified, diag);
       if (!article) continue;
       if (lane === "ia") {
         article.category = "ia";
         article.category_label = CATEGORY_LABELS.ia;
       }
 
-      // Generar ambos modos (Gráficas 2D útiles + Texto con Flashcards)
-      const dual = await generateDualModeForArticle(article, env, diag);
+      const dual = validateDualModeWorker(unified, article, "normal") || buildDeterministicDualMode(article, "normal");
       if (dual) {
         article.explainer = dual.explainer;
         article.study = dual.study;
         storiesGenerated += 1;
       }
 
-      // Asignar voz fija en rotación (no cambia al reabrirla y no repite en piezas consecutivas)
       const assignedVoice = VOICE_CATALOG[nextVoiceIdx % VOICE_CATALOG.length].id;
       nextVoiceIdx = (nextVoiceIdx + 1) % VOICE_CATALOG.length;
       article.voice_name = assignedVoice;
@@ -5306,64 +5543,19 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         continue;
       }
 
-      // Pre-cachear TODAS las escenas de audio con su voz fija antes de que el usuario llegue
-      if (dual?.explainer && audioPrecached < 40) {
-        audioPrecached += await precacheInitialExplainerAudio(env, article.id, dual.explainer, 6, assignedVoice);
+      // Solo 1 audio continuo `full` por pieza nueva mientras quede margen de subrequests (< 36)
+      if (dual?.explainer && subreq.count < 36) {
+        subreq.count += 1;
+        const aRes = await precacheFullArticleAudio(env, article.id, dual.explainer, assignedVoice);
+        audioPrecached += aRes.cached ? 1 : 0;
       }
     }
     return published;
   };
 
-  addedAi = await processLane(aiCandidates, "ia", targetAi);
-  addedGeneral = await processLane(generalCandidates, "general", targetGeneral);
+  addedAi = await processLane(aiFiltered.selected, "ia", targetAi);
+  addedGeneral = await processLane(genFiltered.selected, "general", targetGeneral);
   const addedCount = addedAi + addedGeneral;
-
-  // 4) Conversión automática de piezas antiguas sin Vídeo 2D o Texto+Flashcards (si quedara alguna pendiente)
-  if (env.AI || env.GEMINI_API_KEY) {
-    const legacyRows = await env.DB.prepare(
-      `SELECT * FROM articles
-       WHERE explainer_data IS NULL OR length(explainer_data) <= 20
-          OR study_data IS NULL OR length(study_data) <= 20
-       ORDER BY published_at DESC, created_at DESC LIMIT ?`
-    )
-      .bind(EXPLAINER_BACKFILL_PER_CRON)
-      .all();
-
-    for (const rawRow of legacyRows.results || []) {
-      const legacyArticle = normalizeArticleRecord(rawRow);
-      if (!legacyArticle) continue;
-      const dual = await generateDualModeForArticle(legacyArticle, env, diag);
-      if (!dual) continue;
-      try {
-        await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
-          .bind(JSON.stringify(dual.explainer), JSON.stringify(dual.study), legacyArticle.id)
-          .run();
-        storiesBackfilled += 1;
-      } catch (err) {
-        diag.insertErrors.push(`D1 dual backfill: ${String(err?.message || err).slice(0, 80)}`);
-      }
-    }
-  }
-
-  // 4b) Precalentar audios faltantes en piezas recientes (hasta 40 clips por tanda)
-  if ((env.AI || env.GEMINI_API_KEY) && audioPrecached < 40) {
-    try {
-      const recentRows = await env.DB.prepare(
-        `SELECT id, explainer_data, voice_name FROM articles
-         WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20
-         ORDER BY published_at DESC, created_at DESC LIMIT 12`
-      ).all();
-      for (const r of recentRows.results || []) {
-        if (audioPrecached >= 40) break;
-        const exp = safeJsonParse(r.explainer_data, null);
-        if (!exp?.scenes?.length) continue;
-        const vName = VOICE_CATALOG_MAP[r.voice_name]?.id || "Kore";
-        audioPrecached += await precacheInitialExplainerAudio(env, r.id, exp, 6, vName);
-      }
-    } catch {
-      // No interrumpir cron
-    }
-  }
 
   const uniqueSample = (arr) => [...new Set(arr)].slice(0, 3).join("; ");
   notes.push(`Carril IA=${addedAi}/${targetAi} (descartadas=${discardedAi}${discardReasonsAi.length ? `: ${uniqueSample(discardReasonsAi)}` : ""})`);
@@ -5424,7 +5616,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     notes.push("Sin artículos nuevos en las 5 fuentes de esta tanda (ya estaban en D1)");
   }
 
-  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length} · pendientes_dual=${storiesPending}`;
+  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length} · subrequests=${subreq.count}/50 · pendientes_dual=${storiesPending}`;
 
   await env.DB.prepare(
     `INSERT INTO pipeline_runs (
@@ -5471,12 +5663,90 @@ async function handleManualCronRun(request, env) {
   }
 
   const url = new URL(request.url);
+  const prioritySourceId = String(url.searchParams.get("priority_source") || "").trim();
   const result = await executeScheduledPipeline(env, {
     triggerSource: "manual",
     scheduledCron: null,
     origin: url.origin,
+    prioritySourceId,
   });
   return jsonResponse(result, 200);
+}
+
+async function handleRegenerateRecent(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!constantTimeEqual(authHeader, `Bearer ${env.CRON_SECRET}`)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+  if (!env.DB) return jsonResponse({ error: "db_not_connected" }, 503);
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "5", 10);
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(8, rawLimit)) : 5;
+  const showcaseIds = new Set(Object.keys(CURATED_SHOWCASE_DUAL_MODE));
+  const subreq = { count: 0, limit: 20 };
+  const fatalTracker = { consecutiveFatal: 0, lastError: "" };
+
+  const rowsRes = await env.DB.prepare(
+    `SELECT * FROM articles ORDER BY published_at DESC, created_at DESC LIMIT ?`
+  )
+    .bind(limit + 8)
+    .all();
+
+  // Prioritize broken placeholder echoes or recent items (never overwrite curated rev-8 showcases)
+  const candidates = (rowsRes.results || [])
+    .filter((r) => !showcaseIds.has(r.id))
+    .slice(0, limit);
+
+  const updated = [];
+  for (const row of candidates) {
+    const art = normalizeArticleRecord(row);
+    if (!art) continue;
+    const entry = {
+      raw_title: art.headline,
+      canonical_url: art.canonical_url,
+      excerpt: `${(art.summary_beats || []).join(" ")} ${art.takeaway || ""}`,
+      published_at: art.published_at,
+      source_name: art.source_name,
+      category: art.category,
+      category_label: art.category_label,
+    };
+    const unified = await generateUnifiedArticleAndDualMode(entry, env, null, fatalTracker, art.category === "ia" ? "ia" : "general", subreq);
+    if (!unified) continue;
+    const nextBeats = Array.isArray(unified.summary_beats) && unified.summary_beats.length >= 3
+      ? unified.summary_beats.map((b) => sanitizeSpeechText(b)).filter(Boolean).slice(0, 4)
+      : art.summary_beats;
+    const nextHeadline = String(unified.headline || art.headline).trim().slice(0, 78);
+    const nextTakeaway = String(unified.takeaway || art.takeaway).trim();
+    const nextArt = { ...art, headline: nextHeadline, summary_beats: nextBeats, takeaway: nextTakeaway };
+    const dual = validateDualModeWorker(unified, nextArt, "normal") || buildDeterministicDualMode(nextArt, "normal");
+    if (!dual) continue;
+
+    await env.DB.prepare(
+      `UPDATE articles SET headline = ?, summary_beats = ?, takeaway = ?, voice_script = ?, explainer_data = ?, study_data = ? WHERE id = ?`
+    )
+      .bind(
+        nextHeadline,
+        JSON.stringify(nextBeats),
+        nextTakeaway,
+        buildFullExplainerScript(dual.explainer),
+        JSON.stringify(dual.explainer),
+        JSON.stringify(dual.study),
+        art.id
+      )
+      .run();
+    updated.push({
+      id: art.id,
+      headline: nextHeadline,
+      beat0: nextBeats[0],
+      voice0: dual.explainer.scenes[0]?.voice_text,
+      source_url: art.source_url,
+    });
+  }
+
+  return jsonResponse({ ok: true, count: updated.length, subrequests: subreq.count, updated });
 }
 
 async function handleExplainerBackfill(request, env) {
@@ -5748,6 +6018,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   const rawVer = (url.searchParams.get("v") || "v7").trim();
   const audioVersion = /^[a-zA-Z0-9._-]{1,12}$/.test(rawVer) ? rawVer : "v7";
   const reqVoiceRaw = (url.searchParams.get("voice") || "").trim();
+  const strictVoice = url.searchParams.get("strict_voice") === "1" && Boolean(VOICE_CATALOG_MAP[reqVoiceRaw]?.id);
   const isFullArticle = shotId === "full";
 
   // Resolver voz fija de la pieza o voz favorita explícita solicitada por el usuario
@@ -5882,7 +6153,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         )
           .bind(articleId)
           .first();
-        if (reusedFull?.data) {
+        if (reusedFull?.data && !strictVoice) {
           if (!reqVoiceRaw) {
             return serveD1AudioRow(reusedFull, "d1-reused");
           }
@@ -5968,10 +6239,14 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       { forcedProvider: isFullArticle ? "" : existingArticleProvider }
     );
     if (!generated || !generated.bytes || generated.bytes.length < 128) {
-      if (fallbackCachedRow?.data) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
+      if (fallbackCachedRow?.data && !strictVoice) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
+      const hitQuota = diagErrors.some((e) => /429|4006|quota|limit/i.test(e));
       return jsonResponse(
         {
-          error: "audio_generation_empty",
+          error: hitQuota ? "quota_exhausted" : "audio_generation_empty",
+          message: hitQuota
+            ? `Cuota diaria agotada para la voz ${resolvedVoice}. Se reinicia mañana.`
+            : `No se pudo generar el audio con la voz ${resolvedVoice}. Toca para reintentar.`,
           retry: true,
           voice: resolvedVoice,
           provider_errors: diagErrors.slice(0, 4),
@@ -6461,6 +6736,10 @@ export default {
 
       if (pathname === "/api/audio/fix-mixed" && request.method === "POST") {
         return await handleFixMixedAudio(request, env);
+      }
+
+      if (pathname === "/api/articles/regenerate-recent" && request.method === "POST") {
+        return await handleRegenerateRecent(request, env);
       }
 
       if (pathname.startsWith("/api/")) {

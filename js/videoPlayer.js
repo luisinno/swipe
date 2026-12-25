@@ -6,8 +6,8 @@
      has not yet generated its `explainer` (NEVER loads 3D characters).
    ========================================================================== */
 
-import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=8.2';
-import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=8.2';
+import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=8.3';
+import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=8.3';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')
@@ -213,7 +213,7 @@ export class CardVideoPlayer {
     this.onStateChange({ paused: false, finished: false, itemId: item.id, diagram2d: false });
   }
 
-  playCard(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '' } = {}) {
+  playCard(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '', strictVoice = false } = {}) {
     if (!cardEl || !item) return;
 
     if (this.activeCard === cardEl && this.activeItem?.id === item.id) {
@@ -238,7 +238,8 @@ export class CardVideoPlayer {
       const mounted2D = this.diagramPlayer.mount(cardEl, item, {
         startSceneIndex,
         nextItem,
-        voiceOverride
+        voiceOverride,
+        strictVoice
       });
       if (mounted2D) {
         this.isStoryMode = true;

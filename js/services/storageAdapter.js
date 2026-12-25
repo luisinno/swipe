@@ -12,12 +12,12 @@ import {
   extractDatePart,
   getNextScheduledSpainFallback,
   normalizeFeedItem
-} from '../utils.js?v=8.2';
+} from '../utils.js?v=8.3';
 import {
   DEFAULT_PREFERENCES,
   migratePreferences,
   rankFeed
-} from '../algorithm.js?v=8.2';
+} from '../algorithm.js?v=8.3';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',
@@ -342,7 +342,10 @@ export function createStorageAdapter(authService) {
     cursor = null,
     preferences = DEFAULT_PREFERENCES,
     interactions = {},
-    excludeIds = null
+    excludeIds = null,
+    seed = null,
+    seenIds = null,
+    lastFirstId = ''
   } = {}) {
     const cleanPrefs = migratePreferences(preferences);
 
@@ -353,6 +356,20 @@ export function createStorageAdapter(authService) {
         params.set('limit', String(limit));
         if (cursor && typeof cursor === 'string' && !cursor.startsWith('block:')) {
           params.set('cursor', cursor);
+        }
+        if (Number.isFinite(Number(seed)) && Number(seed) > 0) {
+          params.set('seed', String(Math.floor(Number(seed))));
+        }
+        if (lastFirstId && typeof lastFirstId === 'string' && !cursor) {
+          params.set('last_first', lastFirstId.trim());
+        }
+        const seenList = seenIds instanceof Set
+          ? Array.from(seenIds)
+          : Array.isArray(seenIds)
+            ? seenIds
+            : [];
+        if (seenList.length > 0) {
+          params.set('seen', seenList.slice(-120).join(','));
         }
         params.set('weights', JSON.stringify(cleanPrefs.weights));
         if (cleanPrefs.custom_topics.length > 0) {

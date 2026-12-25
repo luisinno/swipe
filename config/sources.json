@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "updated_at": "2026-12-20",
+  "version": 4,
+  "updated_at": "2026-12-25",
   "categories": [
     { "id": "ia", "label": "IA y tecnología" },
     { "id": "ciencia", "label": "Ciencia" },
@@ -21,18 +21,42 @@
   ],
   "sources": [
     {
+      "id": "google-antigravity-cli",
+      "name": "Google Antigravity CLI (Releases)",
+      "category": "ia",
+      "lane": "ia",
+      "always_fetch": true,
+      "rss_url": "https://github.com/google-antigravity/antigravity-cli/releases.atom",
+      "site_url": "https://github.com/google-antigravity/antigravity-cli/releases",
+      "language": "en",
+      "priority": 100
+    },
+    {
       "id": "google-gemini-blog",
       "name": "Google Blog — Gemini",
       "category": "ia",
+      "lane": "ia",
+      "always_fetch": true,
       "rss_url": "https://blog.google/products-and-platforms/products/gemini/rss/",
       "site_url": "https://blog.google/products-and-platforms/products/gemini/",
       "language": "en",
       "priority": 100
     },
     {
+      "id": "google-gemini-cli",
+      "name": "Google Gemini CLI (Releases)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://github.com/google-gemini/gemini-cli/releases.atom",
+      "site_url": "https://github.com/google-gemini/gemini-cli/releases",
+      "language": "en",
+      "priority": 98
+    },
+    {
       "id": "google-ai-blog",
       "name": "Google Blog — AI",
       "category": "ia",
+      "lane": "ia",
       "rss_url": "https://blog.google/technology/ai/rss/",
       "site_url": "https://blog.google/technology/ai/",
       "language": "en",
@@ -42,6 +66,7 @@
       "id": "google-deepmind-blog",
       "name": "Google DeepMind Blog",
       "category": "ia",
+      "lane": "ia",
       "rss_url": "https://deepmind.google/blog/rss.xml",
       "site_url": "https://deepmind.google/blog/",
       "language": "en",
@@ -51,15 +76,17 @@
       "id": "google-antigravity-blog",
       "name": "Google Antigravity Blog",
       "category": "ia",
+      "lane": "ia",
       "rss_url": "https://antigravity.google/blog/rss.xml",
       "site_url": "https://antigravity.google/blog/",
       "language": "en",
-      "priority": 94
+      "priority": 97
     },
     {
       "id": "google-developers-blog",
       "name": "Google Developers Blog",
       "category": "ia",
+      "lane": "ia",
       "rss_url": "https://developers.googleblog.com/feeds/posts/default/?alt=rss",
       "site_url": "https://developers.googleblog.com/",
       "language": "en",
@@ -69,10 +96,41 @@
       "id": "google-research-blog",
       "name": "Google Research Blog",
       "category": "ia",
+      "lane": "ia",
       "rss_url": "https://research.google/blog/rss/",
       "site_url": "https://research.google/blog/",
       "language": "en",
       "priority": 89
+    },
+    {
+      "id": "anthropic-claude-code",
+      "name": "Anthropic Claude Code (Releases)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://github.com/anthropics/claude-code/releases.atom",
+      "site_url": "https://github.com/anthropics/claude-code/releases",
+      "language": "en",
+      "priority": 96
+    },
+    {
+      "id": "anthropic-news",
+      "name": "Anthropic News",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml",
+      "site_url": "https://www.anthropic.com/news",
+      "language": "en",
+      "priority": 95
+    },
+    {
+      "id": "openai-codex",
+      "name": "OpenAI Codex CLI (Releases)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://github.com/openai/codex/releases.atom",
+      "site_url": "https://github.com/openai/codex/releases",
+      "language": "en",
+      "priority": 95
     },
     {
       "id": "openai-news",
@@ -83,6 +141,47 @@
       "site_url": "https://openai.com/news/",
       "language": "en",
       "priority": 92
+    },
+    {
+      "id": "meta-ai-blog",
+      "name": "Meta AI Blog",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_meta_ai.xml",
+      "site_url": "https://ai.meta.com/blog/",
+      "language": "en",
+      "priority": 92
+    },
+    {
+      "id": "meta-llama-releases",
+      "name": "Meta Llama Models (Releases)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://github.com/meta-llama/llama-models/releases.atom",
+      "site_url": "https://github.com/meta-llama/llama-models/releases",
+      "language": "en",
+      "priority": 91
+    },
+    {
+      "id": "xai-release-notes",
+      "name": "xAI API Release Notes",
+      "category": "ia",
+      "lane": "ia",
+      "parser": "html-changelog",
+      "rss_url": "https://docs.x.ai/docs/release-notes",
+      "site_url": "https://docs.x.ai/docs/release-notes",
+      "language": "en",
+      "priority": 90
+    },
+    {
+      "id": "huggingface-transformers",
+      "name": "Hugging Face Transformers (Releases)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://github.com/huggingface/transformers/releases.atom",
+      "site_url": "https://github.com/huggingface/transformers/releases",
+      "language": "en",
+      "priority": 91
     },
     {
       "id": "huggingface-blog",

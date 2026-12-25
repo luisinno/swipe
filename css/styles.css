@@ -5930,3 +5930,45 @@ input[type="search"]::-webkit-search-decoration {
   font-size: 13px;
   line-height: 1.42;
 }
+
+
+/* ==========================================================================
+   Swipe v8.3 — Recovery Code Screen & Voice Preview Status
+   ========================================================================== */
+.chat-recovery-card {
+  gap: 12px;
+}
+.chat-recovery-code-box {
+  padding: 16px 14px;
+  border-radius: 14px;
+  border: 2px dashed #ef5a6f;
+  background: rgba(239, 90, 111, 0.08);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.chat-code-input {
+  font-family: var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.voice-preview-status {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.voice-preview-status.is-error {
+  color: #dc2626;
+}
+.acted-sound-pill {
+  top: auto !important;
+  bottom: 248px !important;
+  font-size: 12px !important;
+  max-width: calc(100% - 88px) !important;
+}

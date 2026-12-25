@@ -183,6 +183,7 @@ export class ChatService {
   constructor() {
     this.token = readStoredToken();
     this.user = null;
+    this.pendingRecoveryCode = '';
     this.totalUnread = 0;
     this.authListeners = new Set();
     this.unreadListeners = new Set();
@@ -291,6 +292,9 @@ export class ChatService {
     try {
       const data = await this._request('/api/chat/me');
       this.user = data.user || null;
+      if (data.pending_recovery_code) {
+        this.pendingRecoveryCode = data.pending_recovery_code;
+      }
       this._emitAuth();
       this.refreshUnreadCount().catch(() => {});
       return this.user;
@@ -308,6 +312,7 @@ export class ChatService {
     });
     this.token = data.token || '';
     this.user = data.user || null;
+    if (data.recovery_code) this.pendingRecoveryCode = data.recovery_code;
     writeStoredToken(this.token);
     this._emitAuth();
     this._syncPolling();
@@ -322,11 +327,34 @@ export class ChatService {
     });
     this.token = data.token || '';
     this.user = data.user || null;
+    if (data.pending_recovery_code) this.pendingRecoveryCode = data.pending_recovery_code;
     writeStoredToken(this.token);
     this._emitAuth();
     this.refreshUnreadCount().catch(() => {});
     this._syncPolling();
     return this.user;
+  }
+
+  async confirmRecoveryCode() {
+    await this._request('/api/chat/auth/confirm-recovery-code', { method: 'POST', body: {} });
+    this.pendingRecoveryCode = '';
+    return true;
+  }
+
+  async recoverWithCode({ identifier, recovery_code, new_password }) {
+    const data = await this._request('/api/chat/auth/recover-with-code', {
+      method: 'POST',
+      auth: false,
+      body: { identifier, recovery_code, new_password },
+    });
+    this.token = data.token || '';
+    this.user = data.user || null;
+    this.pendingRecoveryCode = data.recovery_code || '';
+    writeStoredToken(this.token);
+    this._emitAuth();
+    this.refreshUnreadCount().catch(() => {});
+    this._syncPolling();
+    return data;
   }
 
   async forgotPassword(email) {

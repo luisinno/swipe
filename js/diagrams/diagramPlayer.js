@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=8.2';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=8.2';
+import { DiagramEngine } from './diagramEngine.js?v=8.3';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=8.3';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -73,6 +73,7 @@ export class DiagramVideoPlayer {
     this.activeCard = null;
     this.activeItem = null;
     this.activeVoiceName = '';
+    this.activeStrictVoice = false;
     this.scenes = [];
     this.sceneDurations = [];
     this.sceneStartFractions = [];
@@ -156,11 +157,11 @@ export class DiagramVideoPlayer {
     this._applyEffectiveSpeed();
   }
 
-  preloadNextArticle(nextItem, voiceOverride = '') {
+  preloadNextArticle(nextItem, voiceOverride = '', strictVoice = false) {
     const scenes = nextItem?.explainer?.scenes;
     if (!nextItem?.id || !Array.isArray(scenes) || !scenes.length) return;
     const v = voiceOverride || nextItem.voice_name || '';
-    this.audio.preloadArticleFull(nextItem.id, v);
+    this.audio.preloadArticleFull(nextItem.id, v, strictVoice);
   }
 
   startFromUserTap() {
@@ -183,7 +184,7 @@ export class DiagramVideoPlayer {
     this._updateAudioHintUI(this.audio.getStatus());
   }
 
-  mount(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '', onTapBackground } = {}) {
+  mount(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '', strictVoice = false, onTapBackground } = {}) {
     this.unmount();
     const explainer = item?.explainer;
     if (!cardEl || !explainer?.scenes?.length) return false;
@@ -194,6 +195,7 @@ export class DiagramVideoPlayer {
     this.activeCard = cardEl;
     this.activeItem = item;
     this.activeVoiceName = voiceOverride || item.voice_name || '';
+    this.activeStrictVoice = Boolean(strictVoice && voiceOverride);
     this.scenes = explainer.scenes;
     // Compute scene boundaries proportionally by actual speech text weight (words + punctuation pauses)
     // so all 2D scenes and word highlights track the ONE continuous Gemini audio track accurately!
@@ -252,7 +254,7 @@ export class DiagramVideoPlayer {
     }
 
     if (nextItem) {
-      this.preloadNextArticle(nextItem, voiceOverride);
+      this.preloadNextArticle(nextItem, voiceOverride, this.activeStrictVoice);
     }
 
     const boundedStart = Math.max(0, Math.min(this.scenes.length - 1, Number(startSceneIndex) || 0));
@@ -263,6 +265,7 @@ export class DiagramVideoPlayer {
       totalDurationSec: this.totalDurationSec,
       startFrac: startTotalFrac,
       voiceName: this.activeVoiceName,
+      strictVoice: this.activeStrictVoice,
       onEnded: () => {
         if (!this.isActive || this.isPaused || this.isScrubbing) return;
         this._setProgress(1);
@@ -286,7 +289,7 @@ export class DiagramVideoPlayer {
       pill.hidden = false;
       pill.textContent = status.retrying
         ? 'Audio temporalmente no disponible · Reintentando…'
-        : 'Audio no disponible · Toca para reintentar';
+        : status.audioErrorMessage || 'Audio no disponible · Toca para reintentar';
       pill.classList.add('is-error');
     } else if (!status.hasUserStarted) {
       // Cold-start Play overlay is already displayed cleanly — no duplicate pill
@@ -470,6 +473,7 @@ export class DiagramVideoPlayer {
         totalDurationSec: this.totalDurationSec,
         startFrac: targetTotalFrac,
         voiceName: this.activeVoiceName,
+        strictVoice: this.activeStrictVoice,
         onEnded: () => {
           if (!this.isActive || this.isPaused || this.isScrubbing) return;
           this._setProgress(1);

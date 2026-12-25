@@ -52,7 +52,9 @@ export class StoryAudioEngine {
     this.currentArticleId = '';
     this.currentShotId = '';
     this.currentVoiceName = '';
+    this.currentStrictVoice = false;
     this.audioError = false;
+    this.audioErrorMessage = '';
     this.retrying = false;
     this.retryTimerId = null;
     this.playbackSpeed = DEFAULT_PLAYBACK_RATE;
@@ -282,6 +284,7 @@ export class StoryAudioEngine {
       muted: this.muted,
       usingRealAudio: this.usingRealAudio,
       audioError: this.audioError,
+      audioErrorMessage: this.audioErrorMessage || '',
       retrying: this.retrying,
       playing: this.isPlaying && !this.isPaused
     };
@@ -311,11 +314,26 @@ export class StoryAudioEngine {
       this.onStateChange(this.getStatus());
       this.retryTimerId = setTimeout(() => {
         if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.muted || !this.hasUserStarted) return;
-        this._tryPlayMp3(targetArt, targetShot, reqId, 0, true, targetVoice);
+        this._tryPlayMp3(targetArt, targetShot, reqId, 0, true, targetVoice, this.currentStrictVoice);
       }, 1800);
     } else {
       this.retrying = false;
       this.audioError = true;
+      // Probe JSON error body once so user always sees the REAL reason (e.g. quota exhausted for fixed voice)
+      if (typeof fetch === 'function' && this.currentArticleId && this.currentShotId) {
+        const probeUrl = this._buildAudioUrl(this.currentArticleId, this.currentShotId, this.currentVoiceName, false, this.currentStrictVoice);
+        fetch(probeUrl, { method: 'GET', cache: 'no-store' })
+          .then(async (r) => {
+            if (!r.ok && (r.headers.get('content-type') || '').includes('json')) {
+              const j = await r.json().catch(() => null);
+              if (j?.message && reqId === this.currentRequestId) {
+                this.audioErrorMessage = String(j.message).slice(0, 110);
+                this.onStateChange(this.getStatus());
+              }
+            }
+          })
+          .catch(() => {});
+      }
       this.onStateChange(this.getStatus());
     }
   }
@@ -388,18 +406,19 @@ export class StoryAudioEngine {
     }
   }
 
-  _buildAudioUrl(articleId, shotId, voiceName = '', bustCache = false) {
+  _buildAudioUrl(articleId, shotId, voiceName = '', bustCache = false, strictVoice = false) {
     const vParam = voiceName ? `&voice=${encodeURIComponent(voiceName)}` : '';
+    const sParam = strictVoice && voiceName ? '&strict_voice=1' : '';
     const rParam = bustCache ? `&r=${Date.now()}` : '';
-    return `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}${vParam}${rParam}`;
+    return `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}${vParam}${sParam}${rParam}`;
   }
 
-  preloadShot(articleId, shotId, voiceName = '') {
+  preloadShot(articleId, shotId, voiceName = '', strictVoice = false) {
     if (!articleId || !shotId || typeof fetch !== 'function') return;
-    const key = `${articleId}:${shotId}:${voiceName || 'auto'}:${AUDIO_CACHE_VERSION}`;
+    const key = `${articleId}:${shotId}:${voiceName || 'auto'}:${strictVoice ? 's' : 'v'}:${AUDIO_CACHE_VERSION}`;
     if (this.preloadedKeys.has(key)) return;
     this.preloadedKeys.add(key);
-    const url = this._buildAudioUrl(articleId, shotId, voiceName, false);
+    const url = this._buildAudioUrl(articleId, shotId, voiceName, false, strictVoice);
     fetch(url, { method: 'GET', cache: 'default' })
       .then((res) => {
         const ct = res?.headers?.get('content-type') || '';
@@ -593,7 +612,7 @@ export class StoryAudioEngine {
     }
   }
 
-  async _tryPlayMp3(articleId, shotId, reqId, startFrac = 0, bustCache = false, voiceName = '') {
+  async _tryPlayMp3(articleId, shotId, reqId, startFrac = 0, bustCache = false, voiceName = '', strictVoice = false) {
     const isUnfocused =
       typeof document !== 'undefined' &&
       (document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()));
@@ -602,7 +621,7 @@ export class StoryAudioEngine {
       return;
     }
     if (reqId !== this.currentRequestId) return;
-    const url = this._buildAudioUrl(articleId, shotId, voiceName, bustCache);
+    const url = this._buildAudioUrl(articleId, shotId, voiceName, bustCache, strictVoice);
 
     try {
       this.audioEl.muted = false;
@@ -678,7 +697,7 @@ export class StoryAudioEngine {
     }
   }
 
-  playShot({ articleId, shotId, nextShotId = null, durationSec = 5.0, startFrac = 0, voiceName = '', onEnded } = {}) {
+  playShot({ articleId, shotId, nextShotId = null, durationSec = 5.0, startFrac = 0, voiceName = '', strictVoice = false, onEnded } = {}) {
     this.stop();
 
     this.currentRequestId += 1;
@@ -686,6 +705,8 @@ export class StoryAudioEngine {
     this.currentArticleId = articleId || '';
     this.currentShotId = shotId || '';
     this.currentVoiceName = voiceName || '';
+    this.currentStrictVoice = Boolean(strictVoice && voiceName);
+    this.audioErrorMessage = '';
     this.shotDurationMs = Math.max(1400, Math.round(Number(durationSec || 3.2) * 1000));
     const safeFrac = Math.min(0.95, Math.max(0, Number(startFrac) || 0));
     this.elapsedMs = Math.round(safeFrac * this.shotDurationMs);
@@ -714,14 +735,14 @@ export class StoryAudioEngine {
     }
 
     this._scheduleFallbackRemaining();
-    this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false, voiceName);
+    this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false, voiceName, this.currentStrictVoice);
   }
 
-  preloadArticleFull(articleId, voiceName = '') {
-    this.preloadShot(articleId, 'full', voiceName);
+  preloadArticleFull(articleId, voiceName = '', strictVoice = false) {
+    this.preloadShot(articleId, 'full', voiceName, strictVoice);
   }
 
-  playFullArticle({ articleId, totalDurationSec = 14.0, startFrac = 0, voiceName = '', onEnded } = {}) {
+  playFullArticle({ articleId, totalDurationSec = 14.0, startFrac = 0, voiceName = '', strictVoice = false, onEnded } = {}) {
     this.playShot({
       articleId,
       shotId: 'full',
@@ -729,6 +750,7 @@ export class StoryAudioEngine {
       durationSec: Math.max(4, Number(totalDurationSec) || 14),
       startFrac,
       voiceName,
+      strictVoice,
       onEnded
     });
   }

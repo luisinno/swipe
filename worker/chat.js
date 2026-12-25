@@ -24,6 +24,8 @@ export const CHAT_INIT_STATEMENTS = [
     avatar_data BLOB,
     avatar_type TEXT,
     allow_strangers INTEGER NOT NULL DEFAULT 0,
+    recovery_code_hash TEXT,
+    recovery_code_confirmed INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
   )`,
   `CREATE TABLE IF NOT EXISTS chat_sessions (
@@ -837,13 +839,44 @@ function extractToken(request, url) {
   return '';
 }
 
+const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function generateRecoveryCode() {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  let raw = '';
+  for (let i = 0; i < 12; i += 1) {
+    raw += RECOVERY_ALPHABET[bytes[i] % RECOVERY_ALPHABET.length];
+  }
+  return `SWP-${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+}
+
+function normalizeRecoveryCode(raw) {
+  const cleaned = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return cleaned.startsWith('SWP') ? cleaned : `SWP${cleaned}`;
+}
+
+async function hashRecoveryCode(rawCode) {
+  return sha256Hex(`swipe-rc:${normalizeRecoveryCode(rawCode)}`);
+}
+
+async function issueNewRecoveryCode(db, userId) {
+  const code = generateRecoveryCode();
+  const codeHash = await hashRecoveryCode(code);
+  await db
+    .prepare('UPDATE chat_users SET recovery_code_hash = ?, recovery_code_confirmed = 0 WHERE id = ?')
+    .bind(codeHash, userId)
+    .run();
+  return code;
+}
+
 async function requireAuth(request, db, url) {
   const rawToken = extractToken(request, url);
   if (!rawToken || rawToken.length < 24) return null;
   const tokenHash = await sha256Hex(rawToken);
   const row = await db
     .prepare(
-      `SELECT u.id, u.username, u.display_name, u.email, u.avatar_type, u.allow_strangers, u.created_at,
+      `SELECT u.id, u.username, u.display_name, u.email, u.avatar_type, u.allow_strangers,
+              u.recovery_code_hash, u.recovery_code_confirmed, u.created_at,
               s.expires_at, s.token_hash
        FROM chat_sessions s
        JOIN chat_users u ON u.id = s.user_id
@@ -915,13 +948,15 @@ async function handleChatRegister(request, db) {
   const userId = randomId('usr');
   const { saltHex, hashHex } = await hashPassword(password);
   const nowIso = new Date().toISOString();
+  const recoveryCode = generateRecoveryCode();
+  const recoveryHash = await hashRecoveryCode(recoveryCode);
 
   await db
     .prepare(
-      `INSERT INTO chat_users (id, username, display_name, email, password_hash, password_salt, allow_strangers, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, 0, ?)`
+      `INSERT INTO chat_users (id, username, display_name, email, password_hash, password_salt, allow_strangers, recovery_code_hash, recovery_code_confirmed, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, 0, ?)`
     )
-    .bind(userId, username, displayName, email, hashHex, saltHex, nowIso)
+    .bind(userId, username, displayName, email, hashHex, saltHex, recoveryHash, nowIso)
     .run();
 
   const session = await createSession(db, userId);
@@ -929,6 +964,7 @@ async function handleChatRegister(request, db) {
     {
       token: session.token,
       expires_at: session.expires_at,
+      recovery_code: recoveryCode,
       user: selfUserDto({ id: userId, username, display_name: displayName, email, avatar_type: null, allow_strangers: 0, created_at: nowIso }),
     },
     201
@@ -947,7 +983,8 @@ async function handleChatLogin(request, db) {
 
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, email, password_hash, password_salt, avatar_type, allow_strangers, created_at
+      `SELECT id, username, display_name, email, password_hash, password_salt, avatar_type, allow_strangers,
+              recovery_code_hash, recovery_code_confirmed, created_at
        FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
     )
     .bind(identifier, identifier)
@@ -961,10 +998,102 @@ async function handleChatLogin(request, db) {
     return chatJson({ error: 'credenciales_invalidas', message: 'Usuario o contraseña incorrectos.' }, 401);
   }
 
+  // Generate a new recovery code if the legacy account has none or never pressed "Ya lo he guardado"
+  let pendingRecoveryCode = null;
+  if (!user.recovery_code_hash || Number(user.recovery_code_confirmed || 0) !== 1) {
+    pendingRecoveryCode = await issueNewRecoveryCode(db, user.id);
+  }
+
   const session = await createSession(db, user.id);
   return chatJson({
     token: session.token,
     expires_at: session.expires_at,
+    ...(pendingRecoveryCode ? { pending_recovery_code: pendingRecoveryCode } : {}),
+    user: selfUserDto(user),
+  });
+}
+
+async function handleConfirmRecoveryCode(db, me) {
+  await db
+    .prepare('UPDATE chat_users SET recovery_code_confirmed = 1 WHERE id = ? AND recovery_code_hash IS NOT NULL')
+    .bind(me.id)
+    .run();
+  return chatJson({ ok: true });
+}
+
+async function handleRecoverWithCode(request, db) {
+  const ip = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'unknown';
+  const ipKey = `rc-ip:${(await sha256Hex(`swipe-rc-ip:${ip}`)).slice(0, 24)}`;
+  if (!(await checkAndBumpResetRateLimit(db, ipKey, 6))) {
+    return chatJson(
+      { error: 'rate_limited', message: 'Demasiados intentos desde tu conexión. Espera una hora y vuelve a probar.' },
+      429
+    );
+  }
+
+  const body = await readJsonBody(request);
+  if (!body) return chatJson({ error: 'json_invalido' }, 400);
+
+  const identifier = String(body.identifier || body.username || body.email || '').trim().toLowerCase().replace(/^@+/, '');
+  const rawCode = String(body.recovery_code || '').trim();
+  const newPassword = String(body.new_password || '');
+  if (!identifier || !rawCode) {
+    return chatJson({ error: 'datos_incompletos', message: 'Introduce usuario y código de recuperación.' }, 400);
+  }
+  if (newPassword.length < 8) {
+    return chatJson({ error: 'password_corta', message: 'La nueva contraseña debe tener al menos 8 caracteres.' }, 400);
+  }
+
+  const idKey = `rc-id:${(await sha256Hex(`swipe-rc-id:${identifier}`)).slice(0, 24)}`;
+  if (!(await checkAndBumpResetRateLimit(db, idKey, 5))) {
+    return chatJson(
+      { error: 'rate_limited', message: 'Demasiados intentos para esa cuenta. Espera una hora y vuelve a probar.' },
+      429
+    );
+  }
+
+  const uniformErr = 'Usuario o código de recuperación incorrectos.';
+  const user = await db
+    .prepare(
+      `SELECT id, username, display_name, email, avatar_type, allow_strangers, recovery_code_hash, created_at
+       FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
+    )
+    .bind(identifier, identifier)
+    .first();
+  if (!user || !user.recovery_code_hash) {
+    return chatJson({ error: 'codigo_invalido', message: uniformErr }, 401);
+  }
+
+  const codeHash = await hashRecoveryCode(rawCode);
+  if (!constantTimeEq(codeHash, user.recovery_code_hash)) {
+    return chatJson({ error: 'codigo_invalido', message: uniformErr }, 401);
+  }
+
+  // Burn old code, generate a NEW one (unconfirmed until user clicks "Ya lo he guardado"), update password & revoke ALL old sessions
+  const newRecoveryCode = generateRecoveryCode();
+  const newRecoveryHash = await hashRecoveryCode(newRecoveryCode);
+  const { saltHex, hashHex } = await hashPassword(newPassword);
+
+  const upd = await db
+    .prepare(
+      `UPDATE chat_users
+       SET password_hash = ?, password_salt = ?, recovery_code_hash = ?, recovery_code_confirmed = 0
+       WHERE id = ? AND recovery_code_hash = ?`
+    )
+    .bind(hashHex, saltHex, newRecoveryHash, user.id, user.recovery_code_hash)
+    .run();
+  if (Number(upd?.meta?.changes || 0) !== 1) {
+    return chatJson({ error: 'codigo_invalido', message: uniformErr }, 401);
+  }
+
+  await db.prepare('DELETE FROM chat_sessions WHERE user_id = ?').bind(user.id).run();
+  const session = await createSession(db, user.id);
+
+  return chatJson({
+    ok: true,
+    token: session.token,
+    expires_at: session.expires_at,
+    recovery_code: newRecoveryCode,
     user: selfUserDto(user),
   });
 }
@@ -1700,6 +1829,7 @@ export async function handleChatRequest(request, env, ctx, url) {
   if (path === '/api/chat/auth/login' && method === 'POST') return handleChatLogin(request, db);
   if (path === '/api/chat/auth/forgot-password' && method === 'POST') return handleForgotPassword(request, env, db, url);
   if (path === '/api/chat/auth/reset-password' && method === 'POST') return handleResetPassword(request, db);
+  if (path === '/api/chat/auth/recover-with-code' && method === 'POST') return handleRecoverWithCode(request, db);
 
   // Pinned AI Assistant endpoints (accessible WITH account: 20/day OR guest: 5/day)
   if (path === '/api/chat/ai/messages' && method === 'GET') return handleAiGetMessages(request, db, url);
@@ -1731,8 +1861,19 @@ export async function handleChatRequest(request, env, ctx, url) {
     return chatJson({ ok: true });
   }
 
+  if (path === '/api/chat/auth/confirm-recovery-code' && method === 'POST') {
+    return handleConfirmRecoveryCode(db, me);
+  }
+
   if (path === '/api/chat/me' && method === 'GET') {
-    return chatJson({ user: selfUserDto(me) });
+    let pendingRecoveryCode = null;
+    if (!me.recovery_code_hash || Number(me.recovery_code_confirmed || 0) !== 1) {
+      pendingRecoveryCode = await issueNewRecoveryCode(db, me.id);
+    }
+    return chatJson({
+      user: selfUserDto(me),
+      ...(pendingRecoveryCode ? { pending_recovery_code: pendingRecoveryCode } : {}),
+    });
   }
 
   if (path === '/api/chat/me' && method === 'PATCH') {

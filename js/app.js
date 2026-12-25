@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=8.2';
+} from './utils.js?v=8.3';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=8.2';
-import { VoiceEngine } from './voice.js?v=8.2';
-import { CardVideoPlayer } from './videoPlayer.js?v=8.2';
+} from './algorithm.js?v=8.3';
+import { VoiceEngine } from './voice.js?v=8.3';
+import { CardVideoPlayer } from './videoPlayer.js?v=8.3';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=8.2';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.2';
-import { createAuthService } from './services/authService.js?v=8.2';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.2';
-import { createFlashcardStore } from './study/flashcardStore.js?v=8.2';
-import { buildStudySurface } from './study/studyView.js?v=8.2';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.2';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.2';
-import { ChatService } from './chat/chatService.js?v=8.2';
-import { ChatView } from './chat/chatView.js?v=8.2';
+} from './interactiveMedia.js?v=8.3';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.3';
+import { createAuthService } from './services/authService.js?v=8.3';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.3';
+import { createFlashcardStore } from './study/flashcardStore.js?v=8.3';
+import { buildStudySurface } from './study/studyView.js?v=8.3';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.3';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.3';
+import { ChatService } from './chat/chatService.js?v=8.3';
+import { ChatView } from './chat/chatView.js?v=8.3';
 
 let chatService = null;
 let chatView = null;
@@ -1147,6 +1147,35 @@ function renderEmptyFeedState() {
   dom.feedViewport.appendChild(empty);
 }
 
+const SEEN_HISTORY_KEY = 'swipe_seen_history_v1';
+const LAST_FIRST_KEY = 'swipe_last_first_id_v1';
+const sessionSeed = Math.floor(Math.random() * 2147483640) + 1;
+
+function readSeenHistoryIds() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SEEN_HISTORY_KEY) || '{}');
+    if (parsed && typeof parsed === 'object') {
+      return new Set(Object.keys(parsed));
+    }
+  } catch {
+    // ignore
+  }
+  return new Set();
+}
+
+function recordSeenHistoryId(id) {
+  if (!id) return;
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SEEN_HISTORY_KEY) || '{}');
+    const obj = parsed && typeof parsed === 'object' ? parsed : {};
+    obj[id] = Date.now();
+    const entries = Object.entries(obj).sort((a, b) => Number(b[1]) - Number(a[1])).slice(0, 400);
+    localStorage.setItem(SEEN_HISTORY_KEY, JSON.stringify(Object.fromEntries(entries)));
+  } catch {
+    // ignore storage limits
+  }
+}
+
 async function reloadFeedFromStart({ preserveItemId = null } = {}) {
   const seq = ++feedQuerySeq;
   state.isLoadingPage = true;
@@ -1155,12 +1184,23 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
   state.hasEndCard = false;
   state.blockedCount = 0;
 
+  let lastFirstId = '';
+  try {
+    lastFirstId = localStorage.getItem(LAST_FIRST_KEY) || '';
+  } catch {
+    lastFirstId = '';
+  }
+  const seenIds = readSeenHistoryIds();
+
   try {
     const page = await storage.fetchFeedPage({
       limit: 10,
       cursor: null,
       preferences: state.preferences,
-      interactions: state.interactions
+      interactions: state.interactions,
+      seed: sessionSeed,
+      seenIds,
+      lastFirstId
     });
 
     if (seq !== feedQuerySeq) return;
@@ -1175,6 +1215,14 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
 
     registerLoadedItems(page.items);
     state.rankedItems = [...page.items];
+    if (page.items[0]?.id) {
+      try {
+        localStorage.setItem(LAST_FIRST_KEY, page.items[0].id);
+      } catch {
+        // ignore
+      }
+      recordSeenHistoryId(page.items[0].id);
+    }
 
     videoPlayer.stop();
     dom.feedViewport.replaceChildren();
@@ -1245,7 +1293,9 @@ async function maybeLoadNextPage() {
         cursor: state.nextCursor,
         preferences: state.preferences,
         interactions: state.interactions,
-        excludeIds: alreadyShownOrSeen
+        excludeIds: alreadyShownOrSeen,
+        seed: sessionSeed,
+        seenIds: readSeenHistoryIds()
       });
 
       if (seq !== feedQuerySeq) return false;
@@ -1720,7 +1770,8 @@ function bindFeedInteractions() {
           videoPlayer.playCard(cardEl, item, {
             startSceneIndex: state.cardStepMemory.get(item.id) || 0,
             nextItem,
-            voiceOverride
+            voiceOverride,
+            strictVoice: Boolean(voiceOverride)
           });
         }
         videoPlayer.resume();
@@ -1766,7 +1817,8 @@ function bindFeedInteractions() {
 
     // 5. Center tap anywhere else -> pause / resume
     if (videoPlayer.activeCard !== cardEl) {
-      videoPlayer.playCard(cardEl, item);
+      const vo = getActiveVoiceOverride();
+      videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
       return;
     }
     const paused = videoPlayer.togglePause();
@@ -3133,8 +3185,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v21') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v21');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v22') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v22');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3477,9 +3529,17 @@ function activateCardForMode(cardEl, item, idx) {
 
   const surface = state.studySurfaces.get(cardEl);
   if (surface) surface.root.hidden = true;
+  // Record seen history so subsequent sessions lower priority while keeping content rediscoverable
+  recordSeenHistoryId(item.id);
   const startStep = state.cardStepMemory.get(item.id) || 0;
   const nextItem = state.rankedItems[idx + 1] || null;
-  videoPlayer.playCard(cardEl, item, { startSceneIndex: startStep, nextItem, voiceOverride: getActiveVoiceOverride() });
+  const voiceOverride = getActiveVoiceOverride();
+  videoPlayer.playCard(cardEl, item, {
+    startSceneIndex: startStep,
+    nextItem,
+    voiceOverride,
+    strictVoice: Boolean(voiceOverride)
+  });
   preloadAdjacentCardPreviews(idx);
 }
 
@@ -4089,11 +4149,52 @@ function stopVoicePreview() {
   });
 }
 
+const voicePreviewBlobCache = new Map();
+const voicePreviewErrorCache = new Map();
+
+function setVoicePreviewStatus(msg, isError = false) {
+  const el = document.getElementById('voice-preview-status');
+  if (!el) return;
+  if (!msg) {
+    el.hidden = true;
+    el.textContent = '';
+    el.classList.remove('is-error');
+    return;
+  }
+  el.hidden = false;
+  el.textContent = msg;
+  el.classList.toggle('is-error', Boolean(isError));
+}
+
 function preloadVoicePreviewAudio() {
-  if (voicePreviewState.preloaded || typeof fetch !== 'function') return;
+  if (typeof fetch !== 'function') return;
+  if (voicePreviewState.preloaded) return;
   voicePreviewState.preloaded = true;
+  // Preload phrase=0 for all 6 voices as Blob URLs so tapping Play on iPhone is 100% synchronous & instant!
   VOICE_CATALOG.forEach((v) => {
-    fetch(`/api/audio/preview/${encodeURIComponent(v.id)}?phrase=0`, { method: 'GET', cache: 'default' }).catch(() => {});
+    [0, 1].forEach((pIdx) => {
+      const key = `${v.id}:${pIdx}`;
+      if (voicePreviewBlobCache.has(key)) return;
+      const url = `/api/audio/preview/${encodeURIComponent(v.id)}?phrase=${pIdx}`;
+      fetch(url, { method: 'GET', cache: 'default' })
+        .then(async (res) => {
+          const ct = res.headers.get('content-type') || '';
+          if (res.ok && ct.startsWith('audio/')) {
+            const blob = await res.blob();
+            if (blob && blob.size > 128) {
+              voicePreviewBlobCache.set(key, URL.createObjectURL(blob));
+              voicePreviewErrorCache.delete(key);
+            }
+          } else {
+            const errJson = await res.json().catch(() => null);
+            const reason = errJson?.message || (res.status === 503 ? 'Cuota diaria de voz agotada' : `HTTP ${res.status}`);
+            voicePreviewErrorCache.set(key, reason);
+          }
+        })
+        .catch(() => {
+          voicePreviewErrorCache.set(key, 'Sin conexión para cargar el saludo');
+        });
+    });
   });
 }
 
@@ -4101,6 +4202,7 @@ async function playVoicePreview(voiceId, btnEl) {
   if (!voiceId) return;
   if (voicePreviewState.playingVoiceId === voiceId) {
     stopVoicePreview();
+    setVoicePreviewStatus('');
     return;
   }
   stopVoicePreview();
@@ -4109,6 +4211,7 @@ async function playVoicePreview(voiceId, btnEl) {
   }
   const nextIdx = ((voicePreviewState.phraseCursor[voiceId] ?? -1) + 1) % 3;
   voicePreviewState.phraseCursor[voiceId] = nextIdx;
+  const cacheKey = `${voiceId}:${nextIdx}`;
 
   if (!voicePreviewState.audioEl) {
     const a = document.createElement('audio');
@@ -4116,10 +4219,15 @@ async function playVoicePreview(voiceId, btnEl) {
     a.setAttribute('playsinline', '');
     a.setAttribute('webkit-playsinline', '');
     a.preload = 'auto';
-    a.addEventListener('ended', () => stopVoicePreview());
-    a.addEventListener('error', () => {
+    a.addEventListener('ended', () => {
       stopVoicePreview();
-      showToast('Vista previa temporalmente no disponible');
+      setVoicePreviewStatus('');
+    });
+    a.addEventListener('error', () => {
+      const reason = voicePreviewErrorCache.get(cacheKey) || 'No se pudo reproducir el saludo (cuota diaria o red).';
+      stopVoicePreview();
+      setVoicePreviewStatus(`${voiceId}: ${reason}`, true);
+      showToast(reason);
     });
     voicePreviewState.audioEl = a;
   }
@@ -4130,14 +4238,47 @@ async function playVoicePreview(voiceId, btnEl) {
     btnEl.setAttribute('aria-pressed', 'true');
     btnEl.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
   }
+
+  const cachedBlobUrl = voicePreviewBlobCache.get(cacheKey) || voicePreviewBlobCache.get(`${voiceId}:0`);
+  if (cachedBlobUrl) {
+    // Synchronous Blob play inside user gesture -> works on first tap on iPhone!
+    voicePreviewState.audioEl.src = cachedBlobUrl;
+    setVoicePreviewStatus(`Escuchando a ${voiceId} (saludo ${voicePreviewBlobCache.has(cacheKey) ? nextIdx + 1 : 1}/3)`);
+    try {
+      await voicePreviewState.audioEl.play();
+    } catch {
+      stopVoicePreview();
+      setVoicePreviewStatus(`${voiceId}: toca otra vez para activar el sonido en iPhone.`, true);
+    }
+    return;
+  }
+
   const previewUrl = `/api/audio/preview/${encodeURIComponent(voiceId)}?phrase=${nextIdx}`;
-  voicePreviewState.audioEl.src = previewUrl;
+  setVoicePreviewStatus(`Cargando saludo de ${voiceId}…`);
   try {
+    const res = await fetch(previewUrl, { method: 'GET', cache: 'default' });
+    const ct = res.headers.get('content-type') || '';
+    if (!res.ok || !ct.startsWith('audio/')) {
+      const errJson = await res.json().catch(() => null);
+      const reason = errJson?.message || (res.status === 503 ? 'Cuota diaria de voz agotada hasta mañana' : `Error HTTP ${res.status}`);
+      voicePreviewErrorCache.set(cacheKey, reason);
+      stopVoicePreview();
+      setVoicePreviewStatus(`${voiceId}: ${reason}`, true);
+      showToast(reason);
+      return;
+    }
+    const blob = await res.blob();
+    const bUrl = URL.createObjectURL(blob);
+    voicePreviewBlobCache.set(cacheKey, bUrl);
+    if (voicePreviewState.playingVoiceId !== voiceId) return;
+    voicePreviewState.audioEl.src = bUrl;
     await voicePreviewState.audioEl.play();
-    showToast(`Escuchando a ${voiceId} (saludo ${nextIdx + 1}/3)`);
+    setVoicePreviewStatus(`Escuchando a ${voiceId} (saludo ${nextIdx + 1}/3)`);
   } catch {
     stopVoicePreview();
-    showToast('Vista previa temporalmente no disponible');
+    const msg = 'No se pudo cargar el saludo (revisa conexión o cuota).';
+    setVoicePreviewStatus(`${voiceId}: ${msg}`, true);
+    showToast(msg);
   }
 }
 
@@ -4247,6 +4388,11 @@ function bindVoicePreferencesControls() {
     state.preferences = { ...state.preferences, voice_preference: nextPref };
     renderVoicePreferencesUI();
     await storage.savePreferences(state.preferences);
+    // Clear audio preload cache & stop active card so new fixed voice takes effect immediately on next play!
+    if (videoPlayer?.diagramPlayer?.audio?.preloadedKeys) {
+      videoPlayer.diagramPlayer.audio.preloadedKeys.clear();
+    }
+    videoPlayer.stop();
     showToast(toastMsg);
     if (state.currentView === 'feed' && state.rankedItems[state.activeCardIndex]) {
       const cardEl = dom.feedViewport?.querySelector(`.swipe-card[data-index="${state.activeCardIndex}"]`);

@@ -10,7 +10,7 @@
    - Profile privacy (`allow_strangers`) & avatar upload (<= 120 KB)
    ========================================================================== */
 
-import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=8.2';
+import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=8.3';
 
 function esc(str) {
   return String(str ?? '')
@@ -240,6 +240,10 @@ export class ChatView {
       this.root.innerHTML = this._renderAuthView();
       return;
     }
+    if (this.service.pendingRecoveryCode) {
+      this.root.innerHTML = this._renderRecoveryCodeGate();
+      return;
+    }
     if (this.screen === 'profile') {
       this.root.innerHTML = this._renderProfileView();
       return;
@@ -364,6 +368,34 @@ export class ChatView {
     `;
   }
 
+  _renderRecoveryCodeGate() {
+    const code = this.service.pendingRecoveryCode || '';
+    return `
+      <div class="chat-auth-wrap">
+        <div class="panel-card chat-auth-card chat-recovery-card">
+          <div class="chat-auth-brand">
+            <img src="assets/icons/swipe-icon.svg" alt="Swipe" width="42" height="42" />
+            <div>
+              <span class="panel-eyebrow">Paso importante de seguridad</span>
+              <h1 class="chat-auth-title">Guarda tu código</h1>
+            </div>
+          </div>
+          <p class="panel-card__desc">
+            Este código de recuperación se muestra <strong>una sola vez</strong>. Si olvidas tu contraseña, lo necesitarás junto con tu usuario para entrar sin correo.
+          </p>
+          <div class="chat-recovery-code-box" id="chat-recovery-code-text">${esc(code)}</div>
+          <button type="button" class="btn btn-ghost" data-chat-action="copy-recovery-code">Copiar código</button>
+          <button type="button" class="btn btn-primary chat-submit-btn" data-chat-action="confirm-recovery-code">
+            Ya lo he guardado
+          </button>
+          <p class="chat-limits-note">
+            Solo guardamos el hash cifrado de este código en la base de datos. Si cierras la app antes de pulsar «Ya lo he guardado», te generaremos uno nuevo al volver.
+          </p>
+        </div>
+      </div>
+    `;
+  }
+
   _renderAuthView() {
     const isReg = this.authTab === 'register';
     const isForgot = this.authTab === 'forgot';
@@ -371,19 +403,32 @@ export class ChatView {
 
     let bodyHtml = '';
     if (isForgot) {
+      // Recovery via unique code (email screen kept in code but hidden while email service is inactive)
       bodyHtml = `
-        <h2 class="chat-auth-subtitle">Recuperar contraseña</h2>
+        <h2 class="chat-auth-subtitle">Recuperar con código</h2>
         <p class="panel-card__desc">
-          Escribe el correo de tu cuenta. Te enviaremos un enlace de un solo uso válido durante 15 minutos.
+          Introduce tu usuario (o correo) y el código de recuperación que guardaste al crear tu cuenta. Al usarlo se quemará y recibirás uno nuevo.
         </p>
         ${this.errorText ? `<p class="chat-form-error" role="alert">${esc(this.errorText)}</p>` : ''}
         ${this.infoText ? `<p class="chat-form-info" role="status">${esc(this.infoText)}</p>` : ''}
-        <form class="chat-auth-form" id="chat-forgot-form">
+        <form class="chat-auth-form" id="chat-recover-code-form">
           <label class="chat-field">
-            <span>Correo electrónico</span>
-            <input type="email" name="email" class="text-input" placeholder="tu@correo.com" autocomplete="email" required />
+            <span>Usuario o correo</span>
+            <input type="text" name="identifier" class="text-input" placeholder="@usuario o tu@correo.com" autocomplete="username" required />
           </label>
-          <button type="submit" class="btn btn-primary chat-submit-btn">Enviar enlace de recuperación</button>
+          <label class="chat-field">
+            <span>Código de recuperación</span>
+            <input type="text" name="recovery_code" class="text-input chat-code-input" placeholder="SWP-XXXX-XXXX-XXXX" autocomplete="off" required />
+          </label>
+          <label class="chat-field">
+            <span>Nueva contraseña (mín. 8 caracteres)</span>
+            <input type="password" name="new_password" class="text-input" placeholder="••••••••" minlength="8" autocomplete="new-password" required />
+          </label>
+          <label class="chat-field">
+            <span>Repite la nueva contraseña</span>
+            <input type="password" name="confirm_password" class="text-input" placeholder="••••••••" minlength="8" autocomplete="new-password" required />
+          </label>
+          <button type="submit" class="btn btn-primary chat-submit-btn">Cambiar contraseña y entrar</button>
         </form>
         <button type="button" class="chat-forgot-link" data-chat-auth-tab="login">← Volver a iniciar sesión</button>
       `;
@@ -978,7 +1023,23 @@ export class ChatView {
       const act = ev.target.closest('[data-chat-action]')?.dataset?.chatAction;
       if (!act) return;
 
-      if (act === 'open-ai') {
+      if (act === 'copy-recovery-code') {
+        const code = this.service.pendingRecoveryCode || '';
+        if (code && navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(code).catch(() => {});
+        }
+        this.toast('Código copiado. Guárdalo en un sitio seguro.', 'success');
+      } else if (act === 'confirm-recovery-code') {
+        try {
+          await this.service.confirmRecoveryCode();
+          this.screen = 'inbox';
+          await this.loadInbox();
+          this.render();
+          this.toast('Código confirmado. ¡Bienvenido a Swipe!', 'success');
+        } catch (err) {
+          this.toast(err.message || 'No se pudo confirmar el código.', 'error');
+        }
+      } else if (act === 'open-ai') {
         this.aiError = '';
         this.screen = 'ai';
         await this.loadAiMessages();
@@ -1043,6 +1104,36 @@ export class ChatView {
 
     this.root.addEventListener('submit', async (ev) => {
       const form = ev.target;
+      if (form.id === 'chat-recover-code-form') {
+        ev.preventDefault();
+        const fd = new FormData(form);
+        const pw1 = String(fd.get('new_password') || '');
+        const pw2 = String(fd.get('confirm_password') || '');
+        if (pw1 !== pw2) {
+          this.errorText = 'Las contraseñas no coinciden.';
+          this.render();
+          return;
+        }
+        this.errorText = '';
+        try {
+          await this.service.recoverWithCode({
+            identifier: fd.get('identifier'),
+            recovery_code: fd.get('recovery_code'),
+            new_password: pw1,
+          });
+          this.authTab = 'login';
+          this.infoText = '';
+          this.service.setPollingMode('chat', () => this._pollActive());
+          await this.loadInbox();
+          this.render();
+          this.toast('Contraseña cambiada. Guarda tu nuevo código de recuperación.', 'success');
+        } catch (err) {
+          this.errorText = err.message || 'Usuario o código de recuperación incorrectos.';
+          this.render();
+        }
+        return;
+      }
+
       if (form.id === 'chat-forgot-form') {
         ev.preventDefault();
         const fd = new FormData(form);
