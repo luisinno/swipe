@@ -5525,14 +5525,14 @@ input[type="search"]::-webkit-search-decoration {
 
 
 /* ==========================================================================
-   Swipe v8.0 — Clean Full-Screen Black Simple Summary Overlay
+   Swipe v8.9 — Theme-Aware Simple Summary Overlay (Light & Dark!)
    ========================================================================== */
 .simple-overlay {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: #0a0a0b;
-  color: #faf9f7;
+  background: var(--tekia-bg, #faf8f5);
+  color: var(--tekia-ink, #171514);
   display: flex;
   flex-direction: column;
   padding: calc(var(--safe-top) + 14px) 20px calc(var(--safe-bottom) + 18px);
@@ -5546,25 +5546,29 @@ input[type="search"]::-webkit-search-decoration {
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 14px;
-  border-bottom: 1px solid rgba(250, 249, 247, 0.12);
+  border-bottom: 1px solid var(--tekia-border, rgba(23, 21, 20, 0.12));
 }
 .simple-overlay__badge {
   display: inline-flex;
   align-items: center;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(239, 90, 111, 0.16);
-  border: 1px solid rgba(239, 90, 111, 0.45);
-  color: #ff8e9e;
+  background: rgba(239, 90, 111, 0.14);
+  border: 1px solid rgba(239, 90, 111, 0.42);
+  color: #d93f56;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.02em;
 }
+[data-theme="dark"] .simple-overlay__badge {
+  color: #ff8e9e;
+  background: rgba(239, 90, 111, 0.16);
+}
 .simple-overlay__close {
   appearance: none;
-  border: 1px solid rgba(250, 249, 247, 0.2);
-  background: rgba(250, 249, 247, 0.08);
-  color: #faf9f7;
+  border: 1px solid var(--tekia-border, rgba(23, 21, 20, 0.18));
+  background: var(--tekia-pill, rgba(23, 21, 20, 0.06));
+  color: var(--tekia-ink, #171514);
   border-radius: 999px;
   min-height: 44px;
   padding: 0 16px;
@@ -5589,6 +5593,9 @@ input[type="search"]::-webkit-search-decoration {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  color: #e06d1b;
+}
+[data-theme="dark"] .simple-overlay__category {
   color: #f58529;
 }
 .simple-overlay__title {
@@ -5597,7 +5604,7 @@ input[type="search"]::-webkit-search-decoration {
   font-size: clamp(1.38rem, 1.2rem + 0.9vw, 1.85rem);
   font-weight: 800;
   line-height: 1.2;
-  color: #ffffff;
+  color: var(--tekia-ink, #171514);
 }
 .simple-overlay__points {
   margin: 4px 0 0;
@@ -5612,7 +5619,7 @@ input[type="search"]::-webkit-search-decoration {
   padding-left: 18px;
   font-size: 1.04rem;
   line-height: 1.5;
-  color: rgba(250, 249, 247, 0.92);
+  color: var(--tekia-ink, #171514);
 }
 .simple-overlay__points li::before {
   content: '';
@@ -5629,7 +5636,7 @@ input[type="search"]::-webkit-search-decoration {
   padding: 14px 16px;
   border-radius: 16px;
   background: rgba(245, 133, 41, 0.12);
-  border: 1px solid rgba(245, 133, 41, 0.35);
+  border: 1px solid rgba(245, 133, 41, 0.36);
 }
 .simple-overlay__action-label {
   display: block;
@@ -5637,20 +5644,23 @@ input[type="search"]::-webkit-search-decoration {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #ffb169;
+  color: #c85f12;
   margin-bottom: 4px;
+}
+[data-theme="dark"] .simple-overlay__action-label {
+  color: #ffb169;
 }
 .simple-overlay__action-text {
   margin: 0;
   font-size: 0.98rem;
   line-height: 1.45;
-  color: #fff8f0;
+  color: var(--tekia-ink, #171514);
   font-weight: 600;
 }
 .simple-overlay__source {
   margin: 4px 0 0;
   font-size: 12.5px;
-  color: rgba(250, 249, 247, 0.58);
+  color: var(--tekia-muted, #69625b);
 }
 .simple-overlay__foot {
   padding-top: 12px;
@@ -6005,31 +6015,85 @@ body.is-simple-overlay-open .diag-detail-pill {
 }
 
 /* ==========================================================================
-   Swipe v8.4 — Tekia-Style Continuous Motion-Graphics Cinema Mode
-   Strictly scoped to `.swipe-card.is-tekia-short` (soft black + coral/orange,
-   ZERO blues/neons, Text Mode & other pieces untouched).
+   Swipe v8.9 — Tekia Motion-Graphics Cinema Mode (Light & Dark!)
+   Light Mode: warm off-white #faf8f5 + crisp dark ink + coral/orange accents.
+   Dark Mode:  soft black #111011 + warm ivory ink + coral/orange accents.
+   ZERO blues/neons in either theme!
    ========================================================================== */
+:root,
+[data-theme="light"] {
+  --tekia-bg: #faf8f5;
+  --tekia-surface: rgba(255, 255, 255, 0.96);
+  --tekia-surface-soft: #f2ece4;
+  --tekia-hook-bg: rgba(255, 252, 248, 0.96);
+  --tekia-ink: #171514;
+  --tekia-muted: #69625b;
+  --tekia-word-dim: rgba(23, 21, 20, 0.46);
+  --tekia-border: rgba(23, 21, 20, 0.14);
+  --tekia-pill: rgba(23, 21, 20, 0.07);
+  --tekia-grid: rgba(23, 21, 20, 0.09);
+  --tekia-bar-muted: rgba(23, 21, 20, 0.16);
+  --tekia-before-num: rgba(23, 21, 20, 0.34);
+  --tekia-dot-off: rgba(23, 21, 20, 0.14);
+  --tekia-coin-muted: #6c655e;
+  --tekia-gauge-track: rgba(23, 21, 20, 0.12);
+  --tekia-gauge-tick: rgba(23, 21, 20, 0.24);
+  --tekia-needle: #1e1b1a;
+  --tekia-scrim-clear: rgba(250, 248, 245, 0);
+  --tekia-scrim-mid: rgba(250, 248, 245, 0.95);
+  --tekia-scrim-end: #faf8f5;
+  --tekia-rail-bg: rgba(255, 255, 255, 0.9);
+  --tekia-shadow: none;
+  --tekia-active-word: #e04158;
+}
+
+[data-theme="dark"] {
+  --tekia-bg: #111011;
+  --tekia-surface: rgba(28, 24, 25, 0.92);
+  --tekia-surface-soft: rgba(36, 28, 29, 0.9);
+  --tekia-hook-bg: rgba(26, 22, 23, 0.92);
+  --tekia-ink: #faf7f4;
+  --tekia-muted: #a9a29c;
+  --tekia-word-dim: rgba(250, 247, 244, 0.52);
+  --tekia-border: rgba(250, 247, 244, 0.14);
+  --tekia-pill: rgba(250, 247, 244, 0.1);
+  --tekia-grid: rgba(250, 247, 244, 0.08);
+  --tekia-bar-muted: rgba(250, 247, 244, 0.22);
+  --tekia-before-num: rgba(250, 247, 244, 0.35);
+  --tekia-dot-off: rgba(250, 247, 244, 0.14);
+  --tekia-coin-muted: #cfc7c1;
+  --tekia-gauge-track: rgba(255, 255, 255, 0.12);
+  --tekia-gauge-tick: rgba(250, 247, 244, 0.22);
+  --tekia-needle: #faf7f4;
+  --tekia-scrim-clear: rgba(17, 16, 17, 0);
+  --tekia-scrim-mid: rgba(17, 16, 17, 0.94);
+  --tekia-scrim-end: #111011;
+  --tekia-rail-bg: rgba(26, 22, 23, 0.78);
+  --tekia-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  --tekia-active-word: #ff6b5b;
+}
+
 body.is-tekia-stage-active .feed-top-bar__name {
-  color: #faf7f4 !important;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  color: var(--tekia-ink) !important;
+  text-shadow: var(--tekia-shadow);
 }
 
 .swipe-card.is-tekia-short:not(.is-text-mode),
 .swipe-card.is-tekia-short.is-diagram-2d-active:not(.is-text-mode) {
-  background: #111011;
-  --diag-bg: #111011;
-  --diag-ink: #faf7f4;
-  --diag-muted: #a9a29c;
-  --diag-surface: rgba(28, 24, 25, 0.92);
-  --diag-surface-soft: rgba(36, 28, 29, 0.9);
-  --diag-border: rgba(250, 247, 244, 0.14);
-  --diag-pill: rgba(250, 247, 244, 0.1);
-  --diag-grid: rgba(250, 247, 244, 0.08);
-  --diag-bar-muted: rgba(250, 247, 244, 0.22);
+  background: var(--tekia-bg);
+  --diag-bg: var(--tekia-bg);
+  --diag-ink: var(--tekia-ink);
+  --diag-muted: var(--tekia-muted);
+  --diag-surface: var(--tekia-surface);
+  --diag-surface-soft: var(--tekia-surface-soft);
+  --diag-border: var(--tekia-border);
+  --diag-pill: var(--tekia-pill);
+  --diag-grid: var(--tekia-grid);
+  --diag-bar-muted: var(--tekia-bar-muted);
 }
 
 .swipe-card.is-tekia-short .diagram-2d-stage {
-  background: #111011;
+  background: var(--tekia-bg);
   padding: calc(var(--safe-top) + 78px) 54px 256px 10px;
 }
 
@@ -6040,53 +6104,57 @@ body.is-tekia-stage-active .feed-top-bar__name {
 }
 
 .swipe-card.is-tekia-short .card-content {
-  background: linear-gradient(180deg, rgba(17, 16, 17, 0) 0%, rgba(17, 16, 17, 0) 64%, rgba(17, 16, 17, 0.94) 78%, #111011 100%) !important;
-  color: #faf7f4;
+  background: linear-gradient(180deg, var(--tekia-scrim-clear) 0%, var(--tekia-scrim-clear) 64%, var(--tekia-scrim-mid) 78%, var(--tekia-scrim-end) 100%) !important;
+  color: var(--tekia-ink);
 }
 
 .swipe-card.is-tekia-short .card-headline {
-  color: #faf7f4 !important;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55) !important;
+  color: var(--tekia-ink) !important;
+  text-shadow: var(--tekia-shadow) !important;
 }
 
 .swipe-card.is-tekia-short .card-date,
 .swipe-card.is-tekia-short .card-why {
-  color: #a9a29c !important;
+  color: var(--tekia-muted) !important;
 }
 
 .swipe-card.is-tekia-short .source-chip {
-  background: rgba(28, 24, 25, 0.85) !important;
-  border-color: rgba(250, 247, 244, 0.16) !important;
-  color: #faf7f4 !important;
+  background: var(--tekia-surface) !important;
+  border-color: var(--tekia-border) !important;
+  color: var(--tekia-ink) !important;
 }
 
 .swipe-card.is-tekia-short .acted-subtitle-line {
-  color: #faf7f4 !important;
+  color: var(--tekia-ink) !important;
   font-weight: 800;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65) !important;
+  text-shadow: var(--tekia-shadow) !important;
 }
 
 .swipe-card.is-tekia-short .acted-word {
-  color: rgba(250, 247, 244, 0.52) !important;
+  color: var(--tekia-word-dim) !important;
 }
 
 .swipe-card.is-tekia-short .acted-word.is-spoken-word {
-  color: #faf7f4 !important;
+  color: var(--tekia-ink) !important;
 }
 
 .swipe-card.is-tekia-short .acted-word.is-active-word {
-  color: #ff6b5b !important;
+  color: var(--tekia-active-word) !important;
+  text-shadow: none !important;
+}
+
+[data-theme="dark"] .swipe-card.is-tekia-short .acted-word.is-active-word {
   text-shadow: 0 0 12px rgba(239, 90, 111, 0.45) !important;
 }
 
 .swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn {
-  background: rgba(26, 22, 23, 0.78) !important;
-  border-color: rgba(250, 247, 244, 0.16) !important;
-  color: #faf7f4 !important;
+  background: var(--tekia-rail-bg) !important;
+  border-color: var(--tekia-border) !important;
+  color: var(--tekia-ink) !important;
 }
 
 .swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-label {
-  color: rgba(250, 247, 244, 0.76) !important;
+  color: var(--tekia-muted) !important;
 }
 
 .swipe-card.is-tekia-short .card-play-overlay__btn {
@@ -6116,7 +6184,7 @@ body.is-tekia-stage-active .feed-top-bar__name {
   font-family: var(--font-display);
   font-size: 14px;
   font-weight: 900;
-  fill: #faf7f4;
+  fill: var(--tekia-ink);
   letter-spacing: 0.02em;
 }
 
@@ -6127,33 +6195,36 @@ body.is-tekia-stage-active .feed-top-bar__name {
 
 .diag-scene-title--compact {
   font-size: 14.5px !important;
-  fill: rgba(250, 247, 244, 0.88) !important;
+  fill: var(--tekia-ink) !important;
 }
 
 .tekia-before-num {
   font-family: var(--font-display);
   font-size: 38px;
   font-weight: 900;
-  fill: rgba(250, 247, 244, 0.35);
+  fill: var(--tekia-before-num);
 }
 
 .tekia-after-num {
   font-family: var(--font-display);
   font-size: 46px;
   font-weight: 900;
-  fill: #ff6b5b;
+  fill: var(--tekia-active-word);
 }
 
 .tekia-coin-stat {
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 900;
-  fill: #ff7e67;
+  fill: #e04158;
   letter-spacing: -0.02em;
+}
+[data-theme="dark"] .tekia-coin-stat {
+  fill: #ff7e67;
 }
 
 .tekia-coin-stat--muted {
-  fill: #cfc7c1;
+  fill: var(--tekia-coin-muted);
   font-size: 21px;
 }
 
@@ -6251,7 +6322,7 @@ body.is-tekia-stage-active .feed-top-bar__name {
 }
 
 .tekia-dot {
-  fill: rgba(250, 247, 244, 0.14);
+  fill: var(--tekia-dot-off, rgba(250, 247, 244, 0.14));
   transition: fill 260ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
   transform-box: fill-box;
   transform-origin: center;
@@ -6317,3 +6388,165 @@ body.is-tekia-stage-active .feed-top-bar__name {
   .tekia-coin { opacity: 1 !important; transform: none !important; }
   .tekia-strike-line { stroke-dashoffset: 0 !important; }
 }
+
+/* ==========================================================================
+   Swipe v8.9 — OS-Aware Install Guide & Recommendations Form / Owner Inbox
+   ========================================================================== */
+.install-installed-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(22, 163, 74, 0.12);
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.install-step-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--bg-surface-alt, rgba(23, 21, 20, 0.08));
+  color: var(--text-primary);
+  vertical-align: middle;
+  margin: 0 3px;
+}
+.install-others {
+  margin-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+.install-others summary {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.install-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.install-tab-btn {
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.install-tab-btn.is-active {
+  background: var(--brand-gradient);
+  color: #ffffff;
+  border-color: transparent;
+}
+.rec-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.rec-form[hidden] {
+  display: none !important;
+}
+.rec-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rec-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.rec-textarea {
+  min-height: 96px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.45;
+}
+.rec-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rec-feedback {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  background: rgba(22, 163, 74, 0.12);
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  color: var(--text-primary);
+}
+.rec-feedback.is-error {
+  background: rgba(220, 38, 38, 0.1);
+  border-color: rgba(220, 38, 38, 0.35);
+  color: #dc2626;
+}
+.rec-owner-inbox {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+.rec-owner-inbox__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.rec-owner-inbox__title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.rec-owner-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rec-owner-item {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rec-owner-item.is-unread {
+  border-color: #ef5a6f;
+}
+.rec-owner-item__msg {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.rec-owner-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.rec-owner-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+

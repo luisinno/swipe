@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=9.2';
+} from './utils.js?v=9.3';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=9.2';
-import { VoiceEngine } from './voice.js?v=9.2';
-import { CardVideoPlayer } from './videoPlayer.js?v=9.2';
+} from './algorithm.js?v=9.3';
+import { VoiceEngine } from './voice.js?v=9.3';
+import { CardVideoPlayer } from './videoPlayer.js?v=9.3';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=9.2';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=9.2';
-import { createAuthService } from './services/authService.js?v=9.2';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=9.2';
-import { createFlashcardStore } from './study/flashcardStore.js?v=9.2';
-import { buildStudySurface } from './study/studyView.js?v=9.2';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=9.2';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=9.2';
-import { ChatService } from './chat/chatService.js?v=9.2';
-import { ChatView } from './chat/chatView.js?v=9.2';
+} from './interactiveMedia.js?v=9.3';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=9.3';
+import { createAuthService } from './services/authService.js?v=9.3';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=9.3';
+import { createFlashcardStore } from './study/flashcardStore.js?v=9.3';
+import { buildStudySurface } from './study/studyView.js?v=9.3';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=9.3';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=9.3';
+import { ChatService } from './chat/chatService.js?v=9.3';
+import { ChatView } from './chat/chatView.js?v=9.3';
 
 let chatService = null;
 let chatView = null;
@@ -234,6 +234,11 @@ function applyTheme(nextTheme, { persist = true } = {}) {
   const clean = nextTheme === 'dark' ? 'dark' : 'light';
   state.theme = clean;
   document.documentElement.dataset.theme = clean;
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', clean === 'dark' ? '#111011' : '#faf8f5');
+  }
 
   if (persist) {
     try {
@@ -2754,6 +2759,8 @@ function renderPlansGrid() {
 function renderAccountView() {
   syncModeAndLevelUI();
   renderSavedFlashcardsSummary();
+  renderInstallGuide();
+  refreshOwnerRecommendationsInbox();
   const configured = authService.isConfigured();
   const user = authService.getUser();
 
@@ -3084,6 +3091,8 @@ function bindGlobalControls() {
   bindOnboardingControls();
   bindTopicSheetControls();
   bindSimpleOverlayControls();
+  bindRecommendationControls();
+  renderInstallGuide();
 
   // Theme switches (Sidebar + Account Appearance)
   dom.btnSidebarTheme?.addEventListener('click', () => {
@@ -3151,8 +3160,9 @@ function bindGlobalControls() {
     event.preventDefault();
     state.deferredInstallPrompt = event;
     if (dom.btnInstallPwa) {
-      dom.btnInstallPwa.hidden = false;
+      dom.btnInstallPwa.hidden = isAppInstalled();
     }
+    renderInstallGuide();
   });
 
   dom.btnInstallPwa?.addEventListener('click', async () => {
@@ -3165,13 +3175,321 @@ function bindGlobalControls() {
     }
     state.deferredInstallPrompt = null;
     dom.btnInstallPwa.hidden = true;
+    renderInstallGuide();
   });
 
   window.addEventListener('appinstalled', () => {
     state.deferredInstallPrompt = null;
     if (dom.btnInstallPwa) dom.btnInstallPwa.hidden = true;
+    renderInstallGuide();
     showToast('Swipe instalada correctamente');
   });
+}
+
+/* ==========================================================================
+   Smart OS-Aware PWA Install Guide (iOS, iPadOS, macOS, Windows, Android)
+   ========================================================================== */
+
+function isAppInstalled() {
+  try {
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    if (window.navigator && window.navigator.standalone === true) return true;
+  } catch {
+    // Ignore
+  }
+  return false;
+}
+
+function detectInstallPlatform() {
+  const ua = String(navigator.userAgent || '').toLowerCase();
+  const plat = String(navigator.platform || '').toLowerCase();
+  const maxTouch = Number(navigator.maxTouchPoints || 0);
+  if (/ipad/.test(ua) || (plat === 'macintel' && maxTouch > 1)) return 'ios';
+  if (/iphone|ipod/.test(ua)) return 'ios';
+  if (/android/.test(ua)) return 'android';
+  if (/macintosh|mac os x/.test(ua)) return 'macos';
+  if (/win32|win64|windows/.test(ua)) return 'windows';
+  return 'windows';
+}
+
+const INSTALL_ICONS = {
+  share: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>',
+  install: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#16a34a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+};
+
+const INSTALL_GUIDES = {
+  ios: {
+    label: 'iPhone / iPad',
+    title: 'Añadir Swipe en iPhone o iPad (Safari)',
+    steps: [
+      `Abre esta web en <strong>Safari</strong> desde tu iPhone o iPad.`,
+      `Pulsa el botón <strong>Compartir</strong> <span class="install-step-icon">${INSTALL_ICONS.share}</span> en la barra del navegador.`,
+      `Elige <strong>«Añadir a pantalla de inicio»</strong> <span class="install-step-icon">${INSTALL_ICONS.plus}</span> y pulsa <strong>Añadir</strong>.`
+    ]
+  },
+  macos: {
+    label: 'Mac',
+    title: 'Instalar Swipe en Mac (Safari o Chrome)',
+    steps: [
+      `En <strong>Safari</strong>: abre el menú <strong>Archivo</strong> o pulsa <strong>Compartir</strong> <span class="install-step-icon">${INSTALL_ICONS.share}</span> y elige <strong>«Añadir al Dock»</strong>.`,
+      `En <strong>Chrome</strong>: pulsa el icono de instalar <span class="install-step-icon">${INSTALL_ICONS.install}</span> en la barra de direcciones.`,
+      `Confirma <strong>«Instalar Swipe»</strong> para abrirla en su propia ventana sin barra del navegador.`
+    ]
+  },
+  windows: {
+    label: 'Windows',
+    title: 'Instalar Swipe en Windows (Chrome o Edge)',
+    steps: [
+      `Abre Swipe en <strong>Chrome</strong> o <strong>Edge</strong>.`,
+      `Pulsa el icono de instalar <span class="install-step-icon">${INSTALL_ICONS.install}</span> en la barra de direcciones (o abre el menú <span class="install-step-icon">${INSTALL_ICONS.menu}</span> → <strong>Aplicaciones</strong>).`,
+      `Elige <strong>«Instalar Swipe»</strong> y la tendrás en tu menú Inicio y escritorio.`
+    ]
+  },
+  android: {
+    label: 'Android',
+    title: 'Instalar Swipe en Android (Chrome)',
+    steps: [
+      `Abre Swipe en <strong>Chrome</strong> (si ves el botón coral <strong>«Instalar Swipe»</strong> arriba, tócalo directamente).`,
+      `Si no aparece el botón, toca el menú <span class="install-step-icon">${INSTALL_ICONS.menu}</span> arriba a la derecha.`,
+      `Elige <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.`
+    ]
+  }
+};
+
+function renderGuideCard(platformKey) {
+  const g = INSTALL_GUIDES[platformKey] || INSTALL_GUIDES.windows;
+  const wrap = document.createElement('div');
+  wrap.className = 'iphone-guide';
+  const h = document.createElement('h3');
+  h.className = 'iphone-guide__title';
+  h.textContent = g.title;
+  const ol = document.createElement('ol');
+  ol.className = 'iphone-steps';
+  g.steps.forEach((html, idx) => {
+    const li = document.createElement('li');
+    const num = document.createElement('span');
+    num.className = 'step-num';
+    num.textContent = String(idx + 1);
+    const span = document.createElement('span');
+    span.innerHTML = html;
+    li.append(num, span);
+    ol.appendChild(li);
+  });
+  wrap.append(h, ol);
+  return wrap;
+}
+
+function renderInstallGuide(overridePlatform = null) {
+  const body = document.getElementById('install-guide-body');
+  const subtitle = document.getElementById('install-guide-subtitle');
+  if (!body) return;
+  body.replaceChildren();
+
+  if (isAppInstalled()) {
+    if (dom.btnInstallPwa) dom.btnInstallPwa.hidden = true;
+    if (subtitle) subtitle.textContent = 'Swipe se está ejecutando en modo aplicación a pantalla completa.';
+    const badge = document.createElement('div');
+    badge.className = 'install-installed-badge';
+    badge.innerHTML = `${INSTALL_ICONS.check}<span>Swipe ya está instalada en este dispositivo.</span>`;
+    body.appendChild(badge);
+    return;
+  }
+
+  const detected = overridePlatform || detectInstallPlatform();
+  if (dom.btnInstallPwa) {
+    dom.btnInstallPwa.hidden = !state.deferredInstallPrompt;
+  }
+  if (subtitle) {
+    subtitle.textContent = `Pasos para ${INSTALL_GUIDES[detected]?.label || 'tu dispositivo'}: ábrela a pantalla completa como una app.`;
+  }
+
+  body.appendChild(renderGuideCard(detected));
+
+  const details = document.createElement('details');
+  details.className = 'install-others';
+  if (overridePlatform) details.open = true;
+  const summary = document.createElement('summary');
+  summary.textContent = '¿Usas otro dispositivo? Ver otros pasos';
+  const tabs = document.createElement('div');
+  tabs.className = 'install-tabs';
+  Object.entries(INSTALL_GUIDES).forEach(([key, info]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `install-tab-btn${key === detected ? ' is-active' : ''}`;
+    btn.textContent = info.label;
+    btn.addEventListener('click', () => renderInstallGuide(key));
+    tabs.appendChild(btn);
+  });
+  details.append(summary, tabs);
+  body.appendChild(details);
+}
+
+/* ==========================================================================
+   Recommendations Form & Private Owner Inbox (Bottom of Ajustes)
+   ========================================================================== */
+
+function getChatBearerToken() {
+  try {
+    return localStorage.getItem('swipe_chat_token_v1') || '';
+  } catch {
+    return '';
+  }
+}
+
+function bindRecommendationControls() {
+  const openBtn = document.getElementById('btn-open-recommendation');
+  const form = document.getElementById('recommendation-form');
+  const cancelBtn = document.getElementById('btn-cancel-recommendation');
+  const submitBtn = document.getElementById('btn-submit-recommendation');
+  const msgInput = document.getElementById('input-rec-message');
+  const contactInput = document.getElementById('input-rec-contact');
+  const feedback = document.getElementById('recommendation-feedback');
+  if (!openBtn || !form || !msgInput) return;
+
+  const setOpen = (isOpen) => {
+    form.hidden = !isOpen;
+    openBtn.setAttribute('aria-expanded', String(isOpen));
+    if (isOpen) {
+      if (feedback) feedback.hidden = true;
+      msgInput.focus({ preventScroll: false });
+    }
+  };
+
+  openBtn.addEventListener('click', () => setOpen(form.hidden));
+  cancelBtn?.addEventListener('click', () => setOpen(false));
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const message = String(msgInput.value || '').trim();
+    const contact = String(contactInput?.value || '').trim();
+    if (message.length < 3) {
+      if (feedback) {
+        feedback.textContent = 'Escribe al menos unas palabras para tu recomendación.';
+        feedback.classList.add('is-error');
+        feedback.hidden = false;
+      }
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      const token = getChatBearerToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch('/api/recommendations', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          message,
+          contact,
+          platform: detectInstallPlatform()
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        throw new Error(data?.message || 'No se pudo enviar ahora. Inténtalo de nuevo.');
+      }
+      msgInput.value = '';
+      if (contactInput) contactInput.value = '';
+      setOpen(false);
+      if (feedback) {
+        feedback.textContent = 'Recomendación enviada, gracias';
+        feedback.classList.remove('is-error');
+        feedback.hidden = false;
+      }
+      refreshOwnerRecommendationsInbox();
+    } catch (err) {
+      if (feedback) {
+        feedback.textContent = String(err?.message || 'No se pudo enviar ahora.');
+        feedback.classList.add('is-error');
+        feedback.hidden = false;
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
+async function refreshOwnerRecommendationsInbox() {
+  const box = document.getElementById('owner-recommendations-inbox');
+  const list = document.getElementById('owner-rec-list');
+  const badge = document.getElementById('owner-rec-unread-badge');
+  if (!box || !list) return;
+  const token = getChatBearerToken();
+  if (!token) {
+    box.hidden = true;
+    return;
+  }
+  try {
+    const res = await fetch('/api/recommendations', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      box.hidden = true;
+      return;
+    }
+    const data = await res.json().catch(() => null);
+    if (!data?.is_owner) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const items = Array.isArray(data.items) ? data.items : [];
+    const unread = Number(data.unread_count || 0);
+    if (badge) {
+      badge.textContent = unread === 1 ? '1 nueva' : `${unread} nuevas`;
+      badge.classList.toggle('status-pill--success', unread === 0);
+    }
+    list.replaceChildren();
+    if (items.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'rec-owner-empty';
+      empty.textContent = 'Todavía no hay recomendaciones guardadas.';
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach((rec) => {
+      const card = document.createElement('article');
+      card.className = `rec-owner-item${rec.read_at ? '' : ' is-unread'}`;
+      const p = document.createElement('p');
+      p.className = 'rec-owner-item__msg';
+      p.textContent = rec.message || '';
+      const meta = document.createElement('div');
+      meta.className = 'rec-owner-item__meta';
+      const dateStr = rec.created_at
+        ? new Date(rec.created_at).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+        : '';
+      const infoSpan = document.createElement('span');
+      const parts = [dateStr];
+      if (rec.contact) parts.push(rec.contact);
+      if (rec.platform) parts.push(rec.platform);
+      infoSpan.textContent = parts.filter(Boolean).join(' · ');
+      meta.appendChild(infoSpan);
+      if (!rec.read_at) {
+        const readBtn = document.createElement('button');
+        readBtn.type = 'button';
+        readBtn.className = 'btn btn-ghost btn-sm';
+        readBtn.textContent = 'Marcar leída';
+        readBtn.addEventListener('click', async () => {
+          readBtn.disabled = true;
+          await fetch(`/api/recommendations/${encodeURIComponent(rec.id)}/read`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` }
+          }).catch(() => {});
+          refreshOwnerRecommendationsInbox();
+        });
+        meta.appendChild(readBtn);
+      }
+      card.append(p, meta);
+      list.appendChild(card);
+    });
+  } catch {
+    box.hidden = true;
+  }
 }
 
 function registerServiceWorker() {

@@ -10,7 +10,7 @@ import {
   extractDatePart,
   normalizeCategorySlug,
   normalizeText
-} from './utils.js?v=9.2';
+} from './utils.js?v=9.3';
 
 export const DEFAULT_WEIGHTS = Object.fromEntries(
   CATEGORIES.map((c) => [c.slug, c.defaultWeight])

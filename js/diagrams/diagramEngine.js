@@ -292,7 +292,7 @@ function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride
 
 function drawTekiaAmbientBackdrop(svg, uid) {
   const bg = svgEl('g', { class: 'tekia-backdrop' });
-  bg.appendChild(svgEl('rect', { x: 0, y: 0, width: 360, height: 410, fill: '#111011' }));
+  bg.appendChild(svgEl('rect', { x: 0, y: 0, width: 360, height: 410, style: 'fill: var(--tekia-bg, #111011)' }));
   bg.appendChild(svgEl('circle', { cx: 84, cy: 112, r: 165, fill: `url(#tekiaOrbA-${uid})`, class: 'tekia-orb-a' }));
   bg.appendChild(svgEl('circle', { cx: 292, cy: 290, r: 175, fill: `url(#tekiaOrbB-${uid})`, class: 'tekia-orb-b' }));
   bg.appendChild(svgEl('rect', { x: -20, y: -20, width: 400, height: 450, fill: `url(#dotGrid-${uid})`, class: 'tekia-grid-drift' }));
@@ -310,7 +310,7 @@ function drawTekiaHookBanner(parent, hookText, uid) {
       width: 328,
       height: 52,
       rx: 14,
-      fill: 'rgba(26, 22, 23, 0.92)',
+      style: 'fill: var(--tekia-hook-bg, rgba(26, 22, 23, 0.92))',
       stroke: `url(#swipeGrad-${uid})`,
       'stroke-width': 1.8,
       class: 'tekia-hook-pill'
@@ -1505,7 +1505,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       svgEl('path', {
         d: arcD,
         fill: 'none',
-        stroke: tekia ? 'rgba(255,255,255,0.12)' : 'var(--diag-border)',
+        style: tekia ? 'stroke: var(--tekia-gauge-track, rgba(255,255,255,0.12))' : 'stroke: var(--diag-border)',
         'stroke-width': compact ? 14 : 20,
         'stroke-linecap': 'round'
       })
@@ -1523,7 +1523,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
             y1: (cy + Math.sin(ang) * rIn).toFixed(1),
             x2: (cx + Math.cos(ang) * rOut).toFixed(1),
             y2: (cy + Math.sin(ang) * rOut).toFixed(1),
-            stroke: t >= 7 ? '#EF5A6F' : 'rgba(250,247,244,0.22)',
+            style: t >= 7 ? 'stroke: #EF5A6F' : 'stroke: var(--tekia-gauge-tick, rgba(250,247,244,0.22))',
             'stroke-width': t % 5 === 0 ? 2.5 : 1.4,
             'stroke-linecap': 'round'
           })
@@ -1557,12 +1557,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         y1: cy,
         x2: cx,
         y2: cy - r + (compact ? 18 : 26),
-        stroke: tekia ? '#FAF7F4' : '#262321',
+        style: tekia ? 'stroke: var(--tekia-needle, #FAF7F4)' : 'stroke: #262321',
         'stroke-width': 3.5,
         'stroke-linecap': 'round'
       })
     );
-    needleG.appendChild(svgEl('circle', { cx, cy, r: 8, fill: '#EF5A6F', stroke: tekia ? '#111011' : '#FFFFFF', 'stroke-width': 2.5 }));
+    needleG.appendChild(svgEl('circle', { cx, cy, r: 8, fill: '#EF5A6F', style: tekia ? 'stroke: var(--tekia-bg, #111011)' : 'stroke: #FFFFFF', 'stroke-width': 2.5 }));
     gaugeG.appendChild(needleG);
 
     // Live-ticking hero readout below needle hub
@@ -1791,7 +1791,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     defs.appendChild(cp);
     frameG.appendChild(defs);
 
-    frameG.appendChild(svgEl('rect', { x: 18, y: imgY, width: 324, height: imgH, rx: 18, fill: '#1c1819', stroke: 'rgba(239,90,111,0.5)', 'stroke-width': 2 }));
+    frameG.appendChild(svgEl('rect', { x: 18, y: imgY, width: 324, height: imgH, rx: 18, style: 'fill: var(--tekia-surface, #1c1819)', stroke: 'rgba(239,90,111,0.5)', 'stroke-width': 2 }));
     const imgNode = svgEl('image', {
       href: imgUrl,
       x: 18,
@@ -1804,7 +1804,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     });
     frameG.appendChild(imgNode);
     // Subtle dark gradient sheen at bottom of image so corner logos stay crisp
-    frameG.appendChild(svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.45)', 'clip-path': `url(#${imgClipId})` }));
+    frameG.appendChild(svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.34)', 'clip-path': `url(#${imgClipId})` }));
     contentLayer.appendChild(frameG);
     registerStep(frameG, mainEl, { fallbackAt: 0.02 });
 

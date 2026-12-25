@@ -119,6 +119,16 @@ export const CHAT_INIT_STATEMENTS = [
     updated_at TEXT NOT NULL,
     PRIMARY KEY (rl_key, bucket)
   )`,
+  `CREATE TABLE IF NOT EXISTS recommendations (
+    id TEXT PRIMARY KEY,
+    message TEXT NOT NULL,
+    contact TEXT NOT NULL DEFAULT '',
+    platform TEXT NOT NULL DEFAULT '',
+    user_id TEXT,
+    read_at TEXT,
+    created_at TEXT NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_recommendations_created ON recommendations (created_at DESC)`,
 ];
 
 const AI_GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -2076,4 +2086,124 @@ export async function handleChatRequest(request, env, ctx, url) {
   }
 
   return chatJson({ error: 'chat_route_not_found' }, 404);
+}
+
+async function isRecommendationOwner(db, env, user) {
+  if (!user || !user.id) return false;
+  const envOwner = String(env?.OWNER_USERNAME || '').trim().toLowerCase();
+  if (envOwner) {
+    return String(user.username || '').trim().toLowerCase() === envOwner;
+  }
+  const firstUser = await db
+    .prepare('SELECT id FROM chat_users ORDER BY created_at ASC LIMIT 1')
+    .first();
+  return Boolean(firstUser?.id && firstUser.id === user.id);
+}
+
+export async function handleRecommendationsRequest(request, env, ctx, url) {
+  const db = env?.DB;
+  if (!db) return chatJson({ error: 'db_not_configured' }, 503);
+  const path = url.pathname;
+  const method = request.method.toUpperCase();
+
+  // Public submission (saved in D1 + optional webhook email relay if configured later)
+  if (path === '/api/recommendations' && method === 'POST') {
+    const ip =
+      request.headers.get('CF-Connecting-IP') ||
+      request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+      'anon';
+    const allowed = await checkAndBumpResetRateLimit(db, `rec:${ip}`, 12);
+    if (!allowed) {
+      return chatJson({ error: 'rate_limit', message: 'Has enviado varias recomendaciones seguidas. Inténtalo en un rato.' }, 429);
+    }
+
+    const body = await readJsonBody(request);
+    const message = String(body?.message || '').replace(/\s+/g, ' ').trim().slice(0, 1000);
+    if (message.length < 3) {
+      return chatJson({ error: 'mensaje_corto', message: 'Escribe al menos unas palabras para tu recomendación.' }, 400);
+    }
+    const contact = String(body?.contact || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    const platform = String(body?.platform || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+
+    let userId = null;
+    try {
+      const me = await requireAuth(request, db, url);
+      if (me?.id) userId = me.id;
+    } catch {
+      userId = null;
+    }
+
+    const id = randomId('rec');
+    const createdAt = new Date().toISOString();
+    await db
+      .prepare(
+        `INSERT INTO recommendations (id, message, contact, platform, user_id, read_at, created_at)
+         VALUES (?, ?, ?, ?, ?, NULL, ?)`
+      )
+      .bind(id, message, contact, platform, userId, createdAt)
+      .run();
+
+    // Optional webhook forward (e.g. Formspree / Make / Brevo relay set as secret later — 0 € without domain today)
+    const webhookUrl = String(env?.RECOMMENDATION_WEBHOOK_URL || '').trim();
+    if (webhookUrl && /^https:\/\//i.test(webhookUrl) && ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(
+        fetch(webhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, message, contact, platform, user_id: userId, created_at: createdAt, app: 'Swipe' }),
+        }).catch(() => {})
+      );
+    }
+
+    return chatJson(
+      {
+        ok: true,
+        id,
+        created_at: createdAt,
+        delivered_to: webhookUrl ? 'webhook+d1' : 'owner_inbox_d1',
+        message: 'Recomendación enviada, gracias',
+      },
+      201
+    );
+  }
+
+  // Private owner inbox list
+  if (path === '/api/recommendations' && method === 'GET') {
+    const me = await requireAuth(request, db, url);
+    if (!me) {
+      return chatJson({ error: 'unauthorized', is_owner: false }, 401);
+    }
+    const owner = await isRecommendationOwner(db, env, me);
+    if (!owner) {
+      return chatJson({ error: 'forbidden', is_owner: false }, 403);
+    }
+    const rowsRes = await db
+      .prepare(
+        `SELECT id, message, contact, platform, user_id, read_at, created_at
+         FROM recommendations
+         ORDER BY created_at DESC
+         LIMIT 50`
+      )
+      .all();
+    const items = rowsRes.results || [];
+    const unreadCount = items.filter((r) => !r.read_at).length;
+    return chatJson({ ok: true, is_owner: true, unread_count: unreadCount, items });
+  }
+
+  // Private owner mark-as-read
+  const readMatch = path.match(/^\/api\/recommendations\/([^/]+)\/read$/);
+  if (readMatch && method === 'POST') {
+    const me = await requireAuth(request, db, url);
+    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
+    const owner = await isRecommendationOwner(db, env, me);
+    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
+    const recId = decodeURIComponent(readMatch[1]);
+    await db
+      .prepare('UPDATE recommendations SET read_at = ? WHERE id = ?')
+      .bind(new Date().toISOString(), recId)
+      .run();
+    return chatJson({ ok: true, id: recId });
+  }
+
+  return chatJson({ error: 'recommendations_route_not_found' }, 404);
 }

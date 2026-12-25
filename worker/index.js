@@ -13,7 +13,7 @@
  *   *                                 — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
  */
 
-import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest } from "./chat.js";
+import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
@@ -9190,6 +9190,11 @@ export default {
       if (pathname.startsWith("/api/chat/")) {
         await ensureDbInitialized(env, url.origin);
         return await handleChatRequest(request, env, ctx, url);
+      }
+
+      if (pathname === "/api/recommendations" || pathname.startsWith("/api/recommendations/")) {
+        await ensureDbInitialized(env, url.origin);
+        return await handleRecommendationsRequest(request, env, ctx, url);
       }
 
       if (pathname === "/api/feed" && request.method === "GET") {

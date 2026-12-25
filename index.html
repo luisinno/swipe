@@ -33,8 +33,8 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="css/tokens.css?v=9.2" />
-    <link rel="stylesheet" href="css/styles.css?v=9.2" />
+    <link rel="stylesheet" href="css/tokens.css?v=9.3" />
+    <link rel="stylesheet" href="css/styles.css?v=9.3" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -754,13 +754,13 @@
                 <div class="plans-grid" id="plans-grid"></div>
               </section>
 
-              <!-- PWA Install & iPhone Guide -->
-              <section class="panel-card" aria-labelledby="heading-install">
+              <!-- PWA Install Guide (Auto-detects iOS, iPadOS, macOS, Windows, Android) -->
+              <section class="panel-card" id="account-install-card" aria-labelledby="heading-install">
                 <div class="panel-card__head">
                   <div>
-                    <h2 class="panel-card__title" id="heading-install">Instalar Swipe como app</h2>
-                    <p class="panel-card__desc">
-                      Ábrela a pantalla completa en tu iPhone, Android u ordenador sin pasar por tiendas.
+                    <h2 class="panel-card__title" id="heading-install">Instalar Swipe</h2>
+                    <p class="panel-card__desc" id="install-guide-subtitle">
+                      Añádela a tu pantalla de inicio para abrirla a pantalla completa como una app.
                     </p>
                   </div>
                   <button
@@ -772,23 +772,68 @@
                     Instalar Swipe
                   </button>
                 </div>
+                <div id="install-guide-body"></div>
+              </section>
 
-                <div class="iphone-guide">
-                  <h3 class="iphone-guide__title">Añadir Swipe a tu iPhone (Safari)</h3>
-                  <ol class="iphone-steps">
-                    <li>
-                      <span class="step-num">1</span>
-                      <span>Abre esta web en <strong>Safari</strong> desde tu iPhone.</span>
-                    </li>
-                    <li>
-                      <span class="step-num">2</span>
-                      <span>Pulsa el botón <strong>Compartir</strong> (cuadrado con flecha hacia arriba en la barra inferior).</span>
-                    </li>
-                    <li>
-                      <span class="step-num">3</span>
-                      <span>Desliza y elige <strong>«Añadir a pantalla de inicio»</strong> → <strong>Añadir</strong>.</span>
-                    </li>
-                  </ol>
+              <!-- Recommendations Form & Private Owner Inbox (Bottom of Ajustes) -->
+              <section class="panel-card" id="account-recommendations-card" aria-labelledby="heading-recommendations">
+                <div class="panel-card__head">
+                  <div>
+                    <h2 class="panel-card__title" id="heading-recommendations">¿Tienes una idea para Swipe?</h2>
+                    <p class="panel-card__desc">
+                      Cuéntame qué mejorarías, qué tema añadirías o qué fallo has visto.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  id="btn-open-recommendation"
+                  aria-expanded="false"
+                  aria-controls="recommendation-form"
+                >
+                  Enviar una recomendación
+                </button>
+                <form id="recommendation-form" class="rec-form" hidden novalidate>
+                  <label class="rec-field">
+                    <span class="rec-label">Tu recomendación *</span>
+                    <textarea
+                      id="input-rec-message"
+                      class="text-input rec-textarea"
+                      rows="4"
+                      maxlength="1000"
+                      required
+                      placeholder="Escribe qué mejorarías, qué tema te gustaría ver o cualquier fallo…"
+                    ></textarea>
+                  </label>
+                  <label class="rec-field">
+                    <span class="rec-label">Nombre o correo (opcional)</span>
+                    <input
+                      type="text"
+                      id="input-rec-contact"
+                      class="text-input"
+                      maxlength="120"
+                      autocomplete="email"
+                      placeholder="Tu nombre o correo (opcional)"
+                    />
+                  </label>
+                  <div class="rec-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-recommendation">
+                      Enviar
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-recommendation">
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+                <div id="recommendation-feedback" class="rec-feedback" role="status" aria-live="polite" hidden></div>
+
+                <div id="owner-recommendations-inbox" class="rec-owner-inbox" hidden>
+                  <div class="rec-owner-inbox__head">
+                    <h3 class="rec-owner-inbox__title">Bandeja privada de recomendaciones</h3>
+                    <span class="status-pill" id="owner-rec-unread-badge">0 nuevas</span>
+                  </div>
+                  <div id="owner-rec-list" class="rec-owner-list"></div>
                 </div>
               </section>
             </div>
@@ -1006,6 +1051,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=9.2"></script>
+    <script type="module" src="js/app.js?v=9.3"></script>
   </body>
 </html>
