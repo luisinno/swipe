@@ -123,8 +123,8 @@ const VALID_STORY_GESTURES = new Set(["senalar", "encoger_hombros", "saludar", "
 const VALID_STORY_FACINGS = new Set(["camera", "cora", "naro", "prop"]);
 const VALID_STORY_SFX = new Set(["", "pop", "whoosh", "ding", "boing"]);
 const WORKERS_AI_TEXT_MODELS = [
-  "@cf/meta/llama-3.1-8b-instruct-fast",
   "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "@cf/meta/llama-3.1-8b-instruct-fast",
 ];
 const VALID_DIAGRAM_2D_TYPES = new Set([
   "flujo",
@@ -1478,13 +1478,20 @@ function parseRssOrAtomEntries(xmlText, source) {
   const sourceName = String(source.name || source.id || "Fuente oficial").trim();
 
   const matches = xmlText.match(blockRe) || [];
+  const cleanSourceName = sourceName.replace(/\s*\(Releases\)\s*/i, "").trim();
   for (const block of matches.slice(0, 6)) {
-    const rawTitle = stripXmlText(extractXmlTag(block, ["title"]), 200);
+    let rawTitle = stripXmlText(extractXmlTag(block, ["title"]), 200);
     const rawLink = isAtom
       ? extractAtomHref(block)
       : stripXmlText(extractXmlTag(block, ["link", "guid"]), 400);
     const canonical = normalizeUrl(rawLink);
     if (!rawTitle || !canonical) continue;
+
+    // Bare GitHub Release tags like "1.6.4" must carry the product name so the LLM never misattributes them.
+    const looksBareVersion = /^v?\d+\.\d+/i.test(rawTitle) || rawTitle.length < 18;
+    if (looksBareVersion && cleanSourceName && !normalizeText(rawTitle).includes(normalizeText(cleanSourceName))) {
+      rawTitle = `${cleanSourceName}: ${rawTitle}`.slice(0, 200);
+    }
 
     const excerpt = stripXmlText(
       extractXmlTag(block, ["content:encoded", "summary", "description", "content"]),
@@ -3246,10 +3253,11 @@ function buildSummaryPrompt(entry, lane = "general") {
       "- DESCARTA (pass_quality=false) si es clickbait, anuncio comercial vacío o no contiene datos concretos.\n";
 
   return (
-    "Eres editor de Swipe en español. Escribe claro, llano y directo, como explicándole la noticia a un amigo listo.\n" +
+    "Eres redactor de divulgación tecnológica y científica en español. Escribe claro, llano y directo, como explicándole la noticia a un amigo listo.\n" +
     qualityGateText +
     "REGLAS DE CLARIDAD (obligatorias — si no puedes cumplirlas, pon pass_quality=false):\n" +
-    "1. summary_beats[0] = QUÉ HA PASADO en lenguaje llano. Cualquier tecnicismo (MoE, TPU, hook, subagente, SDK, etc.) explícalo en 3-5 palabras al nombrarlo.\n" +
+    "0. Usa siempre el nombre exacto del producto o proyecto de la fuente; NUNCA escribas 'Swipe' como nombre del producto de la noticia.\n" +
+    "1. summary_beats[0] = QUÉ HA PASADO en lenguaje llano. Si la fuente usa un tecnicismo o sigla, explícalo en 3-5 palabras la primera vez; NUNCA añadas siglas que no aparezcan en la fuente.\n" +
     "2. summary_beats[1] = POR QUÉ IMPORTA con datos concretos reales de la fuente (cifras, fechas, nombres, cuotas o límites).\n" +
     "3. summary_beats[2] = QUÉ CAMBIA si estudias informática o construyes con IA (impacto práctico real, sin exagerar).\n" +
     "4. summary_beats[3] = QUÉ PUEDES HACER HOY (acción concreta y verificable).\n" +
@@ -4405,14 +4413,10 @@ function validateDualModeWorker(parsed, article, level = "normal") {
     if (!voiceRaw || PLACEHOLDER_ECHO_RE.test(voiceRaw)) continue;
     const words = voiceRaw.split(/\s+/).filter(Boolean);
     if (words.length < 4) continue;
-    let voiceText = words.length > 36 ? words.slice(0, 36).join(" ") : voiceRaw;
-    if (words.length > 36) {
-      const lastEnd = Math.max(voiceText.lastIndexOf("."), voiceText.lastIndexOf("!"), voiceText.lastIndexOf("?"));
-      if (lastEnd > 32) voiceText = voiceText.slice(0, lastEnd + 1);
-    }
-    // Trim dangling trailing prepositions/articles caused by LLM cutoff
-    if (/\s+(de|del|la|el|los|las|un|una|como|para|por|con|sin|que|y|o)$/i.test(voiceText) && Array.isArray(article.summary_beats) && article.summary_beats[scenes.length]) {
-      voiceText = sanitizeSpeechText(article.summary_beats[scenes.length]);
+    let voiceText = trimAtSentenceBoundary(voiceRaw, 38, 44);
+    // Repair dangling trailing prepositions/articles caused by LLM cutoff
+    if (/\s+(de|del|la|el|los|las|un|una|como|para|por|con|sin|que|y|o|se)$/i.test(voiceText) && Array.isArray(article.summary_beats) && article.summary_beats[scenes.length]) {
+      voiceText = trimAtSentenceBoundary(sanitizeSpeechText(article.summary_beats[scenes.length]), 38, 44);
     }
 
     const rawType = String(sc.diagram_type || sc.type || (i === rawScenes.length - 1 ? "cierre" : "flujo"))
@@ -4689,8 +4693,7 @@ function buildDeterministicDualMode(article, level = "normal") {
     const cleaned = raw
       .replace(/toca\s+(el\s+globo|cualquier\s+nodo|las\s+barras)[^.!?]*/gi, "fíjate en el dato")
       .trim();
-    const words = cleaned.split(/\s+/).filter(Boolean);
-    return (words.length > 22 ? words.slice(0, 22) : words).join(" ") || String(fallback || article.headline).slice(0, 140);
+    return trimAtSentenceBoundary(cleaned || String(fallback || article.headline).trim(), 38, 44);
   };
 
   const firstTrigger = (txt) =>
@@ -5226,66 +5229,119 @@ async function classifyLaneCandidatesBatch(entries, lane, env, fatalTracker, sub
   }
 }
 
+function trimAtSentenceBoundary(text, softMaxWords = 38, singleSentenceMaxWords = 44) {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (!clean) return "";
+  const allWords = clean.split(/\s+/).filter(Boolean);
+  if (allWords.length <= softMaxWords) {
+    return /[.!?…]$/.test(clean) ? clean : `${clean}.`;
+  }
+  const sentences = (clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean])
+    .map((s) => s.trim())
+    .filter(Boolean);
+  let out = "";
+  let totalWords = 0;
+  for (let i = 0; i < sentences.length; i += 1) {
+    const s = sentences[i];
+    const sw = s.split(/\s+/).filter(Boolean).length;
+    if (i === 0 && sw <= singleSentenceMaxWords) {
+      out = s;
+      totalWords = sw;
+      continue;
+    }
+    if (totalWords + sw <= softMaxWords) {
+      out = out ? `${out} ${s}` : s;
+      totalWords += sw;
+    } else {
+      break;
+    }
+  }
+  if (!out) {
+    const slice = allWords.slice(0, softMaxWords).join(" ");
+    const lastClause = Math.max(slice.lastIndexOf(","), slice.lastIndexOf(";"));
+    out = lastClause > 24 ? slice.slice(0, lastClause) : slice;
+    out = out.replace(/[\s,;:-]+(de|del|la|el|los|las|un|una|como|para|por|con|sin|que|y|o|se|en|a|al)?$/i, "").trim();
+  }
+  out = out.replace(/[,;:\s]+$/, "").trim();
+  if (!out) return "";
+  return /[.!?…]$/.test(out) ? out : `${out}.`;
+}
+
 async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, lane, subreq) {
   const prompt =
-    "Eres editor de Swipe en español. En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
+    "Eres redactor de divulgación tecnológica y científica en español. En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
     "ESTILO OBLIGATORIO (si no se puede explicar claro, devuelve pass_quality=false):\n" +
-    "- Primera frase (summary_beats[0] y sc1.voice_text): QUÉ HA PASADO en lenguaje llano, como a un amigo. Explica cualquier tecnicismo (hook, subagente, MoE, TPU, SDK) en 3-5 palabras.\n" +
+    "- Usa siempre el nombre exacto del producto o proyecto de la fuente; NUNCA escribas 'Swipe' como nombre del producto de la noticia.\n" +
+    "- Primera frase (summary_beats[0] y sc1.voice_text): QUÉ HA PASADO en lenguaje llano, como a un amigo. Si la fuente usa un tecnicismo o sigla, explícalo en 3-5 palabras la primera vez; NUNCA añadas siglas que no aparezcan en la fuente.\n" +
     "- Después: POR QUÉ IMPORTA y QUÉ CAMBIA para alguien que estudia informática y construye con IA.\n" +
     "- Cierre: QUÉ PUEDES HACER HOY con datos concretos (cifras, fechas, nombres, límites reales).\n" +
     "- PROHIBIDO: relleno, metáforas forzadas, repetir el titular literal, frases vagas ('cambiará el futuro'), muletillas ('eh', 'o sea'), pausas fingidas ('...'), truncar frases o copiar textos de ejemplo literalmente.\n" +
     "- Logos permitidos (opcional, solo si encaja con la fuente real): google, gemini, antigravity, nasa, arxiv, marvel, warnerbros, imax, amc, github, anthropic, claude, openai, huggingface, cloudflare, meta, nvidia, apple.\n" +
     `CARRIL: ${lane} | Categoría: ${entry.category_label} | Fuente: ${entry.source_name} | Fecha: ${entry.published_at}\n` +
     `TITULAR ORIGINAL: ${entry.raw_title}\n` +
-    `EXTRACTO:\n${(entry.excerpt || "(sin extracto)").slice(0, 1400)}\n\n` +
+    `EXTRACTO:\n${(entry.excerpt || "(sin extracto)").slice(0, 1600)}\n\n` +
     "Devuelve EXCLUSIVAMENTE este JSON válido (sustituye TODOS los valores por datos reales de la noticia):\n" +
     '{"pass_quality":true,"reject_reason":"","headline":"titular concreto max 75 chars","summary_beats":["fr1 llana","fr2 por que importa","fr3 impacto devs/IA","fr4 que hacer hoy"],"takeaway":"Qué puedes hacer hoy: ...","voice_script":"resumen fluido completo","tags":["tag1","tag2","tag3"],"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.8,"diagram_type":"antes-despues-visual","is_qualitative":false,"badge":"1 · Qué pasó","logo":"","title":"título concreto","teaches_visually":"qué enseña la gráfica","voice_text":"frase completa en español llano","trigger_word":"palabra","focus_id":"e1","callout":"dato breve","elements":[{"id":"e1","label":"texto real","value":"valor real","num":null,"detail":"explicación","group":"left","logo":"","cue_word":"palabra"}],"links":[]}],"summary_sentences":["fr1","fr2","fr3","fr4"],"simple_summary":["fácil 1","fácil 2","fácil 3"],"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"pregunta","back":"respuesta"}]}';
 
-  // 1) 1 single Gemini call (saves 50% subrequests vs summary + dual-mode separately!)
+  // 1) Fast Gemini call first (gemini-2.5-flash with thinkingBudget=0 avoids 524 timeouts!)
   if (env.GEMINI_API_KEY && fatalTracker.consecutiveFatal < 2 && (!subreq || subreq.count < subreq.limit - 2)) {
-    const model = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
-    try {
-      const res = await countedFetch(
-        `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json; charset=utf-8", "x-goog-api-key": env.GEMINI_API_KEY },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.35, responseMimeType: "application/json" },
-          }),
-          signal: AbortSignal.timeout(16_000),
-        },
-        subreq
-      );
-      if (res.ok) {
-        const body = await res.json();
-        const txt = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
-        const parsed = extractJsonObjectFromText(txt);
-        if (parsed) {
-          fatalTracker.consecutiveFatal = 0;
-          return parsed;
+    const modelsToTry = [env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-3.5-flash-lite"].filter(
+      (m, idx, arr) => m && arr.indexOf(m) === idx
+    );
+    for (const model of modelsToTry) {
+      if (subreq && subreq.count >= subreq.limit - 1) break;
+      try {
+        const generationConfig = { temperature: 0.3, responseMimeType: "application/json" };
+        if (/gemini-2\.5-flash/i.test(model)) {
+          generationConfig.thinkingConfig = { thinkingBudget: 0 };
         }
-      } else {
-        fatalTracker.lastError = `Unified ${model} HTTP ${res.status}`;
-        if (res.status === 401 || res.status === 403 || res.status === 429) fatalTracker.consecutiveFatal += 1;
+        const res = await countedFetch(
+          `${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json; charset=utf-8", "x-goog-api-key": env.GEMINI_API_KEY },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig,
+            }),
+            signal: AbortSignal.timeout(24_000),
+          },
+          subreq
+        );
+        if (res.ok) {
+          const body = await res.json();
+          const txt = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+          const parsed = extractJsonObjectFromText(txt);
+          if (parsed) {
+            fatalTracker.consecutiveFatal = 0;
+            parsed._model = model;
+            if (diag) diag.aiModelUsed = model;
+            return parsed;
+          }
+        } else {
+          fatalTracker.lastError = `Unified ${model} HTTP ${res.status}`;
+          if (res.status === 401 || res.status === 403 || res.status === 429) {
+            fatalTracker.consecutiveFatal += 1;
+            break;
+          }
+        }
+      } catch (err) {
+        fatalTracker.lastError = `Unified ${model} err: ${String(err?.message || err).slice(0, 70)}`;
       }
-    } catch (err) {
-      fatalTracker.lastError = `Unified err: ${String(err?.message || err).slice(0, 70)}`;
     }
   }
 
-  // 2) Fallback: Cloudflare Workers AI (0 external HTTP subrequests!)
+  // 2) Fallback: Cloudflare Workers AI (0 external HTTP subrequests! 70B first!)
   if (env.AI) {
     for (const model of WORKERS_AI_TEXT_MODELS) {
       try {
         const response = await env.AI.run(model, {
           messages: [
-            { role: "system", content: "Eres editor claro de Swipe en español. Responde SOLO con un objeto JSON válido." },
+            { role: "system", content: "Eres redactor de divulgación tecnológica y científica en español. NUNCA uses 'Swipe' como nombre del producto de la noticia. Responde SOLO con un objeto JSON válido." },
             { role: "user", content: prompt },
           ],
           max_tokens: 1850,
-          temperature: 0.3,
+          temperature: 0.25,
         });
         const raw =
           response && typeof response === "object" && "response" in response
@@ -5293,6 +5349,7 @@ async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker,
             : response?.choices?.[0]?.message?.content ?? response;
         const parsed = extractJsonObjectFromText(raw);
         if (parsed) {
+          parsed._model = model;
           if (diag) diag.aiModelUsed = model;
           return parsed;
         }
@@ -5685,29 +5742,82 @@ async function handleRegenerateRecent(request, env) {
   await ensureDbInitialized(env, url.origin);
   const rawLimit = Number.parseInt(url.searchParams.get("limit") || "5", 10);
   const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(8, rawLimit)) : 5;
+  const idsParam = (url.searchParams.get("ids") || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 8);
   const showcaseIds = new Set(Object.keys(CURATED_SHOWCASE_DUAL_MODE));
-  const subreq = { count: 0, limit: 20 };
+  const subreq = { count: 0, limit: 28 };
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
 
-  const rowsRes = await env.DB.prepare(
-    `SELECT * FROM articles ORDER BY published_at DESC, created_at DESC LIMIT ?`
-  )
-    .bind(limit + 8)
-    .all();
+  let rawRows = [];
+  if (idsParam.length > 0) {
+    const placeholders = idsParam.map(() => "?").join(",");
+    const rowsRes = await env.DB.prepare(
+      `SELECT * FROM articles WHERE id IN (${placeholders})`
+    )
+      .bind(...idsParam)
+      .all();
+    const byId = new Map((rowsRes.results || []).map((r) => [r.id, r]));
+    rawRows = idsParam.map((id) => byId.get(id)).filter(Boolean);
+  } else {
+    const rowsRes = await env.DB.prepare(
+      `SELECT * FROM articles ORDER BY published_at DESC, created_at DESC LIMIT ?`
+    )
+      .bind(limit + 8)
+      .all();
+    rawRows = rowsRes.results || [];
+  }
 
-  // Prioritize broken placeholder echoes or recent items (never overwrite curated rev-8 showcases)
-  const candidates = (rowsRes.results || [])
+  // Never overwrite curated rev-8 showcases
+  const candidates = rawRows
     .filter((r) => !showcaseIds.has(r.id))
-    .slice(0, limit);
+    .slice(0, idsParam.length > 0 ? idsParam.length : limit);
 
   const updated = [];
   for (const row of candidates) {
     const art = normalizeArticleRecord(row);
     if (!art) continue;
+
+    let rawTitle = art.headline;
+    let excerpt = `${(art.summary_beats || []).join(" ")} ${art.takeaway || ""}`;
+    const ghMatch = String(art.source_url || "").match(
+      /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/releases\/tag\/([^/?#]+)$/i
+    );
+    if (ghMatch && subreq.count < subreq.limit - 3) {
+      const [, owner, repo, tag] = ghMatch;
+      try {
+        const ghRes = await countedFetch(
+          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/releases/tags/${encodeURIComponent(tag)}`,
+          {
+            headers: {
+              Accept: "application/vnd.github+json",
+              "User-Agent": USER_AGENT,
+            },
+            signal: AbortSignal.timeout(8_000),
+          },
+          subreq
+        );
+        if (ghRes.ok) {
+          const rel = await ghRes.json();
+          const cleanSrc = String(art.source_name || repo).replace(/\s*\(Releases\)\s*/i, "").trim();
+          const relName = String(rel?.name || rel?.tag_name || tag).trim();
+          rawTitle = normalizeText(relName).includes(normalizeText(cleanSrc))
+            ? relName
+            : `${cleanSrc} ${relName}`;
+          const relBody = String(rel?.body || "").replace(/\r/g, "").replace(/\s{2,}/g, " ").trim().slice(0, 1600);
+          if (relBody) excerpt = relBody;
+        }
+      } catch {
+        // Keep stored text if GitHub API is unreachable
+      }
+    }
+
     const entry = {
-      raw_title: art.headline,
+      raw_title: rawTitle,
       canonical_url: art.canonical_url,
-      excerpt: `${(art.summary_beats || []).join(" ")} ${art.takeaway || ""}`,
+      excerpt,
       published_at: art.published_at,
       source_name: art.source_name,
       category: art.category,
@@ -5715,10 +5825,11 @@ async function handleRegenerateRecent(request, env) {
     };
     const unified = await generateUnifiedArticleAndDualMode(entry, env, null, fatalTracker, art.category === "ia" ? "ia" : "general", subreq);
     if (!unified) continue;
+    const modelUsed = unified._model || "";
     const nextBeats = Array.isArray(unified.summary_beats) && unified.summary_beats.length >= 3
       ? unified.summary_beats.map((b) => sanitizeSpeechText(b)).filter(Boolean).slice(0, 4)
       : art.summary_beats;
-    const nextHeadline = String(unified.headline || art.headline).trim().slice(0, 78);
+    const nextHeadline = String(unified.headline || rawTitle || art.headline).trim().slice(0, 78);
     const nextTakeaway = String(unified.takeaway || art.takeaway).trim();
     const nextArt = { ...art, headline: nextHeadline, summary_beats: nextBeats, takeaway: nextTakeaway };
     const dual = validateDualModeWorker(unified, nextArt, "normal") || buildDeterministicDualMode(nextArt, "normal");
@@ -5737,16 +5848,27 @@ async function handleRegenerateRecent(request, env) {
         art.id
       )
       .run();
+    // Drop stale cached audio so playback always matches the regenerated script.
+    await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(art.id).run();
     updated.push({
       id: art.id,
+      model: modelUsed,
       headline: nextHeadline,
+      beats: nextBeats,
       beat0: nextBeats[0],
       voice0: dual.explainer.scenes[0]?.voice_text,
+      takeaway: nextTakeaway,
       source_url: art.source_url,
     });
   }
 
-  return jsonResponse({ ok: true, count: updated.length, subrequests: subreq.count, updated });
+  return jsonResponse({
+    ok: true,
+    count: updated.length,
+    subrequests: subreq.count,
+    gemini_last_error: fatalTracker.lastError || "",
+    updated,
+  });
 }
 
 async function handleExplainerBackfill(request, env) {
