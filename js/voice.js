@@ -160,15 +160,11 @@ export class VoiceEngine {
 
     this._pickSpanishVoice();
 
-    // Gentle unlock pulse for iOS Safari so subsequent async beats speak reliably
+    // Swipe v9.0: Browser speechSynthesis is permanently disabled (100% Gemini-only voice).
     try {
       window.speechSynthesis.cancel();
-      const warmup = new SpeechSynthesisUtterance(' ');
-      warmup.lang = this._voice?.lang || 'es-ES';
-      warmup.volume = 0;
-      window.speechSynthesis.speak(warmup);
     } catch {
-      // Safe ignore if browser blocks empty utterance
+      // Safe ignore
     }
 
     this._notify();
@@ -208,48 +204,10 @@ export class VoiceEngine {
     }
   }
 
-  speak(text, { onEnd, onError } = {}) {
-    if (!this.isEnabled() || !text || typeof text !== 'string') {
-      return false;
-    }
-
-    const cleanText = text.trim();
-    if (!cleanText) return false;
-
+  speak(_text, { onError } = {}) {
+    // Swipe v9.0: Never speak with robotic browser speechSynthesis; Gemini WAV only.
     this.stop();
-    const seq = this._utteranceSeq;
-
-    try {
-      if (!this._voice) this._pickSpanishVoice();
-
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = this._voice?.lang || 'es-ES';
-      if (this._voice) {
-        utterance.voice = this._voice;
-      }
-      utterance.rate = 1.02;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-
-      utterance.onend = () => {
-        if (seq !== this._utteranceSeq) return;
-        this._currentUtterance = null;
-        if (typeof onEnd === 'function') onEnd();
-      };
-
-      utterance.onerror = () => {
-        if (seq !== this._utteranceSeq) return;
-        this._currentUtterance = null;
-        if (typeof onError === 'function') onError();
-      };
-
-      // Keep strong reference to avoid Chromium GC dropping callbacks
-      this._currentUtterance = utterance;
-      window.speechSynthesis.speak(utterance);
-      return true;
-    } catch {
-      if (typeof onError === 'function') onError();
-      return false;
-    }
+    if (typeof onError === 'function') onError();
+    return false;
   }
 }

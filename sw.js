@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v32';
-const DATA_CACHE = 'swipe-data-v32';
-const AUDIO_CACHE = 'swipe-audio-v32';
+const SHELL_CACHE = 'swipe-shell-v33';
+const DATA_CACHE = 'swipe-data-v33';
+const AUDIO_CACHE = 'swipe-audio-v33';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -16,25 +16,25 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css?v=9.3',
-  './css/styles.css?v=9.3',
-  './js/utils.js?v=9.3',
-  './js/algorithm.js?v=9.3',
-  './js/voice.js?v=9.3',
-  './js/diagrams/diagramSchema.js?v=9.3',
-  './js/diagrams/diagramEngine.js?v=9.3',
-  './js/diagrams/diagramPlayer.js?v=9.3',
-  './js/study/flashcardStore.js?v=9.3',
-  './js/study/studyView.js?v=9.3',
-  './js/chat/chatService.js?v=9.3',
-  './js/chat/chatView.js?v=9.3',
-  './js/story/audioEngine.js?v=9.3',
-  './js/videoPlayer.js?v=9.3',
-  './js/interactiveMedia.js?v=9.3',
-  './js/services/plans.js?v=9.3',
-  './js/services/authService.js?v=9.3',
-  './js/services/storageAdapter.js?v=9.3',
-  './js/app.js?v=9.3',
+  './css/tokens.css?v=9.4',
+  './css/styles.css?v=9.4',
+  './js/utils.js?v=9.4',
+  './js/algorithm.js?v=9.4',
+  './js/voice.js?v=9.4',
+  './js/diagrams/diagramSchema.js?v=9.4',
+  './js/diagrams/diagramEngine.js?v=9.4',
+  './js/diagrams/diagramPlayer.js?v=9.4',
+  './js/study/flashcardStore.js?v=9.4',
+  './js/study/studyView.js?v=9.4',
+  './js/chat/chatService.js?v=9.4',
+  './js/chat/chatView.js?v=9.4',
+  './js/story/audioEngine.js?v=9.4',
+  './js/videoPlayer.js?v=9.4',
+  './js/interactiveMedia.js?v=9.4',
+  './js/services/plans.js?v=9.4',
+  './js/services/authService.js?v=9.4',
+  './js/services/storageAdapter.js?v=9.4',
+  './js/app.js?v=9.4',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',

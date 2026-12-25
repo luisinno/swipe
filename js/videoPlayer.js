@@ -6,8 +6,8 @@
      has not yet generated its `explainer` (NEVER loads 3D characters).
    ========================================================================== */
 
-import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=9.3';
-import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=9.3';
+import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=9.4';
+import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=9.4';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')
@@ -524,49 +524,10 @@ export class CardVideoPlayer {
     }
   }
 
-  _speakCurrentStep(step, allowFullScript = false) {
-    if (this.isActedMode || !this.voice.isEnabled()) {
-      this._waitingForSpeech = false;
-      return;
-    }
-
-    const fluentScript = !this.isStoryMode ? this.activeItem?.voice_script : '';
-    if (allowFullScript && fluentScript) {
-      this._speakingFullScript = true;
-      this._waitingForSpeech = false;
-      const started = this.voice.speak(fluentScript, {
-        onEnd: () => {
-          this._speakingFullScript = false;
-        },
-        onError: () => {
-          this._speakingFullScript = false;
-        }
-      });
-      if (!started) this._speakingFullScript = false;
-      return;
-    }
-
+  _speakCurrentStep(_step, _allowFullScript = false) {
+    // Swipe v9.0: 100% Gemini-only voice via /api/audio/* (never browser speechSynthesis).
     this._speakingFullScript = false;
-    this._waitingForSpeech = true;
-    const started = this.voice.speak(step.speechText, {
-      onEnd: () => {
-        this._waitingForSpeech = false;
-        if (this._timerDone && !this.isPaused && !this.isFinished) {
-          this._clearTimers();
-          this._timerId = setTimeout(() => this._advanceAfterStep(), 320);
-        }
-      },
-      onError: () => {
-        this._waitingForSpeech = false;
-        if (this._timerDone && !this.isPaused && !this.isFinished) {
-          this._advanceAfterStep();
-        }
-      }
-    });
-
-    if (!started) {
-      this._waitingForSpeech = false;
-    }
+    this._waitingForSpeech = false;
   }
 
   _scheduleAdvance(step, durationMs, { speak = true, allowFullScript = false } = {}) {

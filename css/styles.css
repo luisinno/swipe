@@ -1544,7 +1544,7 @@ a {
 
 .card-paused-badge {
   position: absolute;
-  top: calc(var(--safe-top) + 56px);
+  top: calc(var(--safe-top) + 74px);
   left: 50%;
   transform: translateX(-50%);
   z-index: var(--z-progress);
@@ -3222,7 +3222,7 @@ a {
   }
 
   .card-paused-badge {
-    top: 56px;
+    top: 74px;
   }
 
   .swipe-card--end {
@@ -4945,9 +4945,12 @@ a {
   backdrop-filter: blur(8px);
 }
 .card-play-overlay__label {
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(20, 18, 17, 0.84);
+  background: rgba(17, 16, 17, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(8px);
   font-size: 12px;
   font-weight: 700;
   color: #fffaf5;
@@ -6548,5 +6551,22 @@ body.is-tekia-stage-active .feed-top-bar__name {
   margin: 0;
   font-size: 13px;
   color: var(--text-muted);
+}
+
+/* Swipe v9.0 — Real verified subject photos inside Tekia diagrams */
+.diag-photo-credit-pill {
+  fill: rgba(17, 16, 17, 0.72);
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 0.8;
+}
+.diag-photo-credit-text {
+  font-family: var(--font-sans);
+  font-size: 8.5px;
+  font-weight: 600;
+  fill: #fffaf5;
+  letter-spacing: 0.01em;
+}
+.diag-subject-photo-ring {
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.24));
 }
 

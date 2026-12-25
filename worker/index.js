@@ -888,10 +888,10 @@ async function ensureDbInitialized(env, origin) {
       // No interrumpir si falla el backfill de voz
     }
 
-    // Purgar audios robóticos antiguos de Workers AI en artículos (los saludos de Ajustes siguen intactos)
+    // Purgar cualquier audio no-Gemini (sin respaldo robótico en artículos ni en saludos de Ajustes)
     try {
       await env.DB.prepare(
-        "DELETE FROM story_audio WHERE article_id != '__voice_preview__' AND (provider = 'workers-ai' OR content_type = 'audio/mpeg')"
+        "DELETE FROM story_audio WHERE provider != 'gemini' OR content_type NOT LIKE '%wav%'"
       ).run();
     } catch {
       // No interrumpir el arranque
@@ -1324,10 +1324,10 @@ async function handleGetStatus(request, env) {
     voice_previews_ready: 0,
     password_reset_email: getEmailProviderInfo(env),
     audio_quota_plan: {
-      strategy: "1 audio continuo por pieza entera (Gemini TTS primero, respaldo Cloudflare pieza entera solo si falla)",
+      strategy: "Solo voz Gemini TTS (1 audio continuo por pieza, sin respaldo robótico; cola prioritaria si se agota la cuota)",
       pieces_per_day: 15,
       gemini_calls_per_day: 15,
-      gemini_free_rpd_approx: 30,
+      gemini_free_rpd_approx: 20,
       fits_in_free_tier: true,
       monthly_cost_eur: 0,
     },
@@ -1473,6 +1473,56 @@ function extractAtomHref(entryBlock) {
   return anyMatch ? anyMatch[1] : "";
 }
 
+const REAL_PHOTO_ALLOWED_HOSTS = new Set([
+  "upload.wikimedia.org",
+  "thumb.wikimedia.org",
+  "images-assets.nasa.gov",
+  "www.nasa.gov",
+  "science.nasa.gov",
+  "svs.gsfc.nasa.gov",
+  "cdn.britannica.com",
+  "www.sciencedaily.com",
+  "huggingface.co",
+  "github.blog",
+  "blog.google",
+  "storage.googleapis.com",
+]);
+
+function isAllowedRealPhotoUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || "").trim());
+    if (u.protocol !== "https:") return false;
+    const host = u.hostname.toLowerCase();
+    if (!REAL_PHOTO_ALLOWED_HOSTS.has(host)) return false;
+    const lowerPath = u.pathname.toLowerCase();
+    if (/\.(svg|ico|gif)$/i.test(lowerPath)) return false;
+    if (/(?:_logo|logo_|flag_of_|icon_|badge_|placeholder|commons-logo|wikimedia-logo|disambig)/i.test(lowerPath)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function buildRealPhotoProxyPath(rawUrl) {
+  return `/api/real-photo?u=${encodeURIComponent(String(rawUrl || "").trim())}`;
+}
+
+function extractRssImageUrl(block) {
+  const patterns = [
+    /<media:content[^>]*url=["'](https:\/\/[^"']+)["'][^>]*>/i,
+    /<media:thumbnail[^>]*url=["'](https:\/\/[^"']+)["'][^>]*>/i,
+    /<enclosure[^>]*type=["']image\/(?:jpeg|jpg|png|webp)["'][^>]*url=["'](https:\/\/[^"']+)["'][^>]*>/i,
+    /<enclosure[^>]*url=["'](https:\/\/[^"']+)["'][^>]*type=["']image\/(?:jpeg|jpg|png|webp)["'][^>]*>/i,
+  ];
+  for (const re of patterns) {
+    const m = String(block || "").match(re);
+    if (m && m[1] && isAllowedRealPhotoUrl(m[1])) {
+      return m[1].trim();
+    }
+  }
+  return "";
+}
+
 function parsePubDateIso(raw) {
   const today = new Date().toISOString().slice(0, 10);
   if (!raw) return today;
@@ -1595,6 +1645,7 @@ function parseRssOrAtomEntries(xmlText, source) {
       ? extractHighSignalExcerpt(rawExcerptTag, 1800)
       : stripXmlText(rawExcerptTag, 1400);
     const pubDate = parsePubDateIso(extractXmlTag(block, ["pubDate", "published", "updated", "dc:date"]));
+    const rssImageUrl = extractRssImageUrl(block);
     entries.push({
       raw_title: rawTitle,
       canonical_url: canonical,
@@ -1603,6 +1654,7 @@ function parseRssOrAtomEntries(xmlText, source) {
       source_name: sourceName,
       category,
       category_label: CATEGORY_LABELS[category],
+      rss_image_url: rssImageUrl,
     });
   }
   return entries;
@@ -6237,52 +6289,25 @@ async function synthesizeWithElevenLabs(apiKey, voiceId, dialogue) {
 }
 
 function resolveVoiceProviderInfo(env) {
-  const configured = String(env?.VOICE_PROVIDER || "auto").trim().toLowerCase();
-  if (configured === "elevenlabs" && env?.ELEVENLABS_API_KEY) {
-    return {
-      configured: "elevenlabs",
-      active: "elevenlabs",
-      label: "ElevenLabs (eleven_multilingual_v2)",
-      monthlyCostEur: 5,
-    };
-  }
-  if ((configured === "gemini" || configured === "auto") && env?.GEMINI_API_KEY) {
-    return {
-      configured,
-      active: "gemini",
-      label: "Gemini 3.8 Flash-Lite TTS (capa gratuita)",
-      monthlyCostEur: 0,
-    };
-  }
   return {
-    configured: configured || "auto",
-    active: "workers-ai",
-    label: "Cloudflare Workers AI (Deepgram Aura-2 ES · celeste)",
+    configured: "gemini",
+    active: "gemini",
+    label: env?.GEMINI_API_KEY
+      ? "Gemini TTS natural (única voz · capa gratuita)"
+      : "Gemini TTS (pendiente de GEMINI_API_KEY · sin respaldo robótico)",
     monthlyCostEur: 0,
   };
 }
 
-async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKey = "cora", diagErrors = null, explicitVoiceName = "", { forcedProvider = "" } = {}) {
+async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKey = "cora", diagErrors = null, explicitVoiceName = "", _opts = {}) {
   const text = sanitizeSpeechText(dialogue);
   if (!text) return null;
-  const provider = resolveVoiceProviderInfo(env).active;
-  const catalogEntry = explicitVoiceName ? VOICE_CATALOG_MAP[explicitVoiceName] : null;
 
-  if (forcedProvider === "workers-ai") {
-    const wa = await synthesizeWithWorkersAiTts(env, text, speakerKey, diagErrors, catalogEntry?.aura2 || "");
-    return wa ? { ...wa, provider: "workers-ai" } : null;
-  }
-
-  if (provider === "elevenlabs" && env.ELEVENLABS_API_KEY && forcedProvider !== "gemini") {
-    const elAudio = await synthesizeWithElevenLabs(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID, text);
-    if (elAudio) return { ...elAudio, provider: "elevenlabs" };
-  }
-
+  // Swipe v9.0: 100% Gemini-only voice everywhere (no Workers AI / Aura-2 robotic fallback).
   if (env.GEMINI_API_KEY) {
     const gAudio = await synthesizeWithGeminiTts(env.GEMINI_API_KEY, text, speakerKey, voiceStyle, diagErrors, explicitVoiceName);
     if (gAudio) return { ...gAudio, provider: "gemini" };
   }
-  // Never silently drop to robotic Workers AI voiceover for Swipe articles!
   return null;
 }
 
@@ -7699,6 +7724,17 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       if (dual) {
         article.explainer = dual.explainer;
         article.study = dual.study;
+        if (subreq.count < 34) {
+          try {
+            const realPhoto = await fetchRealSubjectPhoto(
+              { ...article, rss_image_url: entry.rss_image_url || "" },
+              subreq
+            );
+            applyRealPhotoToExplainer(article.explainer, realPhoto);
+          } catch {
+            article.explainer.photo_checked = true;
+          }
+        }
         storiesGenerated += 1;
       }
 
@@ -8038,6 +8074,369 @@ async function handleRegenerateRecent(request, env) {
     subrequests: subreq.count,
     gemini_last_error: fatalTracker.lastError || "",
     updated,
+  });
+}
+
+const PHOTO_STOPWORDS = new Set([
+  "como", "para", "sobre", "entre", "desde", "hasta", "contra", "hacia", "segun",
+  "todo", "toda", "todos", "todas", "este", "esta", "estos", "estas", "aqui",
+  "pero", "porque", "cuando", "donde", "quien", "cual", "como", "puede", "pueden",
+  "hace", "hacen", "hecho", "sido", "esta", "estan", "tiene", "tienen", "nuevo",
+  "nueva", "nuevos", "nuevas", "mejor", "peor", "mas", "menos", "solo", "antes",
+  "despues", "ahora", "hoy", "ayer", "anos", "meses", "dias", "horas", "vida",
+  "mundo", "datos", "guia", "clave", "historia", "ciencia", "salud", "estudios",
+  "tecnologia", "explica", "revela", "muestra", "descubre", "ayuda", "llega",
+  "lanza", "presenta", "cambios", "cambia", "cambiar", "funciona", "funcionan",
+  "usar", "crear", "hacer", "ver", "saber", "tener", "parte", "partes", "forma",
+  "paso", "pasos", "nivel", "tipo", "tipos", "real", "reales", "final", "primera",
+  "primer", "segundo", "tercer", "millones", "miles", "ciento", "porciento",
+  "the", "and", "for", "with", "from", "that", "this", "what", "how", "why", "new",
+  "into", "over", "under", "after", "before", "about", "more", "less", "your",
+]);
+
+const PHOTO_SKIP_TOPICS = /\b(antigravity\s+cli|model\s+specializer|qubot|microduck|codex|changelog|release\s+notes|api\s+de\s+gemini|cuota\s+gratuita|tarifas?\s+api)\b/i;
+
+function extractPhotoSubjectQueries(article) {
+  const headline = String(article?.headline || "").trim();
+  const hay = `${headline} ${(Array.isArray(article?.tags) ? article.tags.join(" ") : "")}`.trim();
+
+  // Exact high-signal subjects where Wikipedia titles are unambiguous
+  const exactMap = [
+    [/\b101955\s*bennu\b|\bbennu\b/i, ["101955 Bennu"]],
+    [/\bhaumea\b/i, ["Haumea"]],
+    [/\btard[ií]grado/i, ["Tardigrada"]],
+    [/\bpiedra\s+(?:de\s+)?rosetta\b/i, ["Piedra de Rosetta", "Rosetta Stone"]],
+    [/\bvoynich\b/i, ["Manuscrito Voynich"]],
+    [/\bngc\s*2264\b/i, ["NGC 2264"]],
+    [/\bgaia\b.*(estrell|galax|via\s*lactea|vía\s*láctea)/i, ["Gaia (sonda espacial)"]],
+    [/\bhubble\b/i, ["Telescopio espacial Hubble"]],
+    [/\bjames\s*webb\b|\bwebb\b/i, ["Telescopio espacial James Webb"]],
+    [/\bosiris-?rex\b/i, ["OSIRIS-REx"]],
+    [/\bvolc[aá]n/i, ["Volcán"]],
+    [/\bmarte\b/i, ["Marte (planeta)"]],
+    [/\bj[uú]piter\b/i, ["Júpiter (planeta)"]],
+    [/\bsaturno\b/i, ["Saturno (planeta)"]],
+    [/\bluna\b/i, ["Luna"]],
+    [/\baurora\s+boreal/i, ["Aurora polar"]],
+    [/\bpir[aá]mide/i, ["Pirámides de Egipto"]],
+    [/\badn\b|\bcrispr\b/i, ["ADN"]],
+    [/\bmitocondri/i, ["Mitocondria"]],
+    [/\bneurona/i, ["Neurona"]],
+    [/\bagujero\s+negro/i, ["Agujero negro"]],
+    [/\bsat[eé]lite/i, ["Satélite artificial"]],
+    [/\bcu[aá]ntic[oa]/i, ["Computación cuántica"]],
+    [/\bfusi[oó]n\s+nuclear/i, ["Fusión nuclear"]],
+    [/\bcaf[eé]\b/i, ["Café"]],
+    [/\bsue[nñ]o\b|\bdormir\b/i, ["Sueño"]],
+    [/\bcoraz[oó]n\b/i, ["Corazón humano"]],
+    [/\bcerebro\b/i, ["Cerebro humano"]],
+    [/\bglaciar/i, ["Glaciar"]],
+    [/\boc[eé]ano/i, ["Océano"]],
+    [/\bterremoto|\bsismo/i, ["Terremoto"]],
+    [/\bhurac[aá]n/i, ["Ciclón tropical"]],
+    [/\bbosque|\b[aá]rbol/i, ["Bosque"]],
+    [/\bantibiotic|\bantibi[oó]tico/i, ["Antibiótico"]],
+    [/\bvacuna/i, ["Vacuna"]],
+    [/\bbater[ií]a\s+de\s+litio|\blitio\b/i, ["Batería de ion de litio"]],
+    [/\bdune\b/i, ["Dune (película de 2021)"]],
+    [/\bmarco\s+polo\b/i, ["Marco Polo"]],
+    [/\bcleopatra\b/i, ["Cleopatra VII"]],
+    [/\bleonardo\s+da\s+vinci\b/i, ["Leonardo da Vinci"]],
+    [/\beinstein\b/i, ["Albert Einstein"]],
+    [/\bnewton\b/i, ["Isaac Newton"]],
+    [/\btesla\b/i, ["Nikola Tesla"]],
+    [/\bmarsella\b/i, ["Marsella"]],
+    [/\btokio\b/i, ["Tokio"]],
+    [/\begipto\b/i, ["Egipto"]],
+    [/\bislandia\b/i, ["Islandia"]],
+    [/\bant[aá]rtida\b/i, ["Antártida"]],
+  ];
+  for (const [rx, qs] of exactMap) {
+    if (rx.test(hay)) return qs;
+  }
+
+  // Skip software release/changelog items that already have official brand logos
+  if (PHOTO_SKIP_TOPICS.test(headline)) return [];
+
+  // Extract concrete capitalized entity phrases or rare subject words (skipping pure brand names)
+  const BRAND_ONLY = new Set(["google", "gemini", "openai", "chatgpt", "anthropic", "claude", "meta", "llama", "apple", "iphone", "microsoft", "github", "nvidia", "cloudflare", "huggingface", "amazon", "deepseek"]);
+  const words = headline
+    .replace(/[«»"'“”()[\]:;,.!?¿¡—–]/g, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const properPhrases = [];
+  let buf = [];
+  for (let i = 0; i < words.length; i += 1) {
+    const w = words[i];
+    const norm = normalizeText(w);
+    const isCap = /^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ0-9-]+$/.test(w) || /^[A-Z0-9]{2,}$/.test(w);
+    if (isCap && (i > 0 || !PHOTO_STOPWORDS.has(norm)) && !PHOTO_STOPWORDS.has(norm) && !BRAND_ONLY.has(norm)) {
+      buf.push(w);
+    } else if (buf.length > 0) {
+      properPhrases.push(buf.join(" "));
+      buf = [];
+    }
+  }
+  if (buf.length > 0) properPhrases.push(buf.join(" "));
+
+  const queries = [];
+  for (const ph of properPhrases) {
+    if (ph.length >= 4 && !queries.includes(ph)) {
+      queries.push(ph);
+      if (queries.length >= 2) break;
+    }
+  }
+
+  if (queries.length === 0) {
+    const meaningful = words
+      .map((w) => ({ raw: w, norm: normalizeText(w) }))
+      .filter((x) => x.norm.length >= 5 && !PHOTO_STOPWORDS.has(x.norm) && !BRAND_ONLY.has(x.norm));
+    if (meaningful.length >= 2) {
+      queries.push(`${meaningful[0].raw} ${meaningful[1].raw}`);
+    } else if (meaningful.length === 1) {
+      queries.push(meaningful[0].raw);
+    }
+  }
+  return queries.slice(0, 2);
+}
+
+async function queryWikipediaPhoto(lang, queryText, subreq) {
+  const host = lang === "en" ? "en.wikipedia.org" : "es.wikipedia.org";
+  const apiUrl =
+    `https://${host}/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(queryText)}` +
+    `&gsrnamespace=0&gsrlimit=4&prop=pageimages&piprop=thumbnail&pithumbsize=720&format=json&origin=*`;
+  if (subreq) subreq.count += 1;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4500);
+  try {
+    const res = await fetch(apiUrl, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "SwipeApp/1.0 (https://swipe.lu-cor-ira.workers.dev)",
+        Accept: "application/json",
+      },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const pages = Object.values(data?.query?.pages || {});
+    if (pages.length === 0) return null;
+    pages.sort((a, b) => Number(a?.index || 99) - Number(b?.index || 99));
+
+    const qTokens = normalizeText(queryText)
+      .split(/\s+/)
+      .filter((t) => t.length >= 4 && !PHOTO_STOPWORDS.has(t));
+
+    const BAD_IMG_RE = /(?:_logo|logo_|flag_of_|coat_of_arms|escudo|bandera|icon|map_|_map|mapa_|diagram|chart|graph|stamp|sello|signature|firma|emblem|symbol|disambig|question_book|commons-logo|wikimedia|placeholder|blank)/i;
+
+    for (const pg of pages) {
+      const thumb = pg?.thumbnail;
+      const src = String(thumb?.source || "").trim();
+      const title = String(pg?.title || "").trim();
+      if (!src || !isAllowedRealPhotoUrl(src)) continue;
+      if (BAD_IMG_RE.test(src) || BAD_IMG_RE.test(title)) continue;
+
+      const w = Number(thumb?.width || 0);
+      const h = Number(thumb?.height || 0);
+      if (w < 200 || h < 120) continue;
+      const ratio = w / h;
+      if (ratio < 0.45 || ratio > 2.6) continue;
+
+      // Require title token overlap to guarantee the photo actually matches the subject!
+      const titleNorm = normalizeText(title);
+      const tokenHit =
+        qTokens.length === 0 ||
+        qTokens.some((tok) => titleNorm.includes(tok) || (tok.length >= 5 && titleNorm.includes(tok.slice(0, 5))));
+      if (!tokenHit) continue;
+
+      return {
+        photo_url: buildRealPhotoProxyPath(src),
+        photo_credit: `Wikipedia (${lang.toUpperCase()}) · ${title}`.slice(0, 58),
+        photo_title: title,
+        photo_source: `wikipedia-${lang}`,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchRealSubjectPhoto(article, subreq = null) {
+  const rssImg = String(article?.rss_image_url || "").trim();
+  if (rssImg && isAllowedRealPhotoUrl(rssImg)) {
+    return {
+      photo_url: buildRealPhotoProxyPath(rssImg),
+      photo_credit: `Fuente: ${String(article?.source_name || "Oficial").slice(0, 38)}`,
+      photo_source: "rss",
+    };
+  }
+
+  const queries = extractPhotoSubjectQueries(article);
+  if (queries.length === 0) return null;
+
+  for (const q of queries) {
+    const esHit = await queryWikipediaPhoto("es", q, subreq);
+    if (esHit) return esHit;
+  }
+  const firstQ = queries[0];
+  if (firstQ) {
+    const enHit = await queryWikipediaPhoto("en", firstQ, subreq);
+    if (enHit) return enHit;
+  }
+  return null;
+}
+
+function applyRealPhotoToExplainer(explainer, realPhoto) {
+  if (!explainer || !Array.isArray(explainer.scenes) || explainer.scenes.length === 0) return false;
+  explainer.photo_checked = true;
+  if (!realPhoto?.photo_url) return false;
+
+  const scenes = explainer.scenes;
+  const firstSc = scenes[0];
+  if (firstSc && typeof firstSc === "object") {
+    firstSc.photo_url = realPhoto.photo_url;
+    firstSc.photo_credit = realPhoto.photo_credit || "Wikimedia / Wikipedia";
+  }
+
+  const lastSc = scenes[scenes.length - 1];
+  if (lastSc && typeof lastSc === "object") {
+    lastSc.photo_url = realPhoto.photo_url;
+    lastSc.photo_credit = realPhoto.photo_credit || "Wikimedia / Wikipedia";
+    // Upgrade plain closing card or old AI image scene to the verified real subject photo!
+    if (lastSc.diagram_type === "cierre" || lastSc.diagram_type === "escena-imagen") {
+      lastSc.diagram_type = "escena-imagen";
+      lastSc.image_url = realPhoto.photo_url;
+      lastSc.badge = "Imagen real";
+    }
+  }
+  return true;
+}
+
+async function handleRealPhotoProxy(request, env, ctx, url) {
+  const target = String(url.searchParams.get("u") || "").trim();
+  if (!target || !isAllowedRealPhotoUrl(target)) {
+    return jsonResponse({ error: "photo_host_not_allowed" }, 403);
+  }
+
+  const cache = caches.default;
+  const cacheReq = new Request(url.toString(), { method: "GET" });
+  const cached = await cache.match(cacheReq);
+  if (cached) return cached;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 7000);
+  try {
+    const upstream = await fetch(target, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "SwipeApp/1.0 (https://swipe.lu-cor-ira.workers.dev)",
+        Accept: "image/avif,image/webp,image/jpeg,image/png,*/*;q=0.8",
+      },
+    });
+    if (!upstream.ok) {
+      return jsonResponse({ error: "photo_upstream_failed", status: upstream.status }, 502);
+    }
+    const ct = String(upstream.headers.get("Content-Type") || "").toLowerCase();
+    if (!ct.startsWith("image/") || ct.includes("svg")) {
+      return jsonResponse({ error: "photo_invalid_content_type", content_type: ct }, 415);
+    }
+    const buf = await upstream.arrayBuffer();
+    if (!buf || buf.byteLength < 256 || buf.byteLength > 8 * 1024 * 1024) {
+      return jsonResponse({ error: "photo_invalid_size" }, 415);
+    }
+    const resp = new Response(buf, {
+      status: 200,
+      headers: {
+        "Content-Type": ct.split(";")[0].trim(),
+        "Cache-Control": "public, max-age=604800, immutable",
+        "X-Content-Type-Options": "nosniff",
+        "X-Swipe-Photo-Source": new URL(target).hostname,
+      },
+    });
+    ctx.waitUntil(cache.put(cacheReq, resp.clone()));
+    return resp;
+  } catch (err) {
+    return jsonResponse({ error: "photo_fetch_error", message: String(err?.message || err).slice(0, 120) }, 502);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function handleEnrichPhotos(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!constantTimeEqual(authHeader, `Bearer ${env.CRON_SECRET}`)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+  if (!env.DB) return jsonResponse({ error: "db_not_connected" }, 503);
+
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "8", 10);
+  const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(12, rawLimit)) : 8;
+  const force = url.searchParams.get("force") === "1";
+
+  const rowsRes = await env.DB.prepare(
+    force
+      ? `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 ORDER BY published_at DESC, created_at DESC LIMIT ?`
+      : `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_checked":true%' ORDER BY published_at DESC, created_at DESC LIMIT ?`
+  )
+    .bind(batchLimit)
+    .all();
+
+  const rows = rowsRes.results || [];
+  const subreq = { count: 0 };
+  let checked = 0;
+  let attached = 0;
+  let skippedNoMatch = 0;
+  const samples = [];
+
+  for (const row of rows) {
+    if (subreq.count >= 38) break;
+    const explainer = safeJsonParse(row.explainer_data, null);
+    if (!explainer?.scenes?.length) {
+      continue;
+    }
+    const tags = safeJsonParse(row.tags, []);
+    const realPhoto = await fetchRealSubjectPhoto(
+      { id: row.id, headline: row.headline, tags, source_name: row.source_name },
+      subreq
+    );
+    const didAttach = applyRealPhotoToExplainer(explainer, realPhoto);
+    await env.DB.prepare("UPDATE articles SET explainer_data = ? WHERE id = ?")
+      .bind(JSON.stringify(explainer), row.id)
+      .run();
+    checked += 1;
+    if (didAttach) {
+      attached += 1;
+      samples.push({ id: row.id, credit: realPhoto.photo_credit, source: realPhoto.photo_source });
+    } else {
+      skippedNoMatch += 1;
+    }
+  }
+
+  const [remRow, totalWithPhotoRow] = await Promise.all([
+    env.DB.prepare(
+      `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_checked":true%'`
+    ).first(),
+    env.DB.prepare(
+      `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data LIKE '%/api/real-photo?u=%'`
+    ).first(),
+  ]);
+
+  return jsonResponse({
+    ok: true,
+    checked,
+    attached,
+    skipped_no_match: skippedNoMatch,
+    remaining: Number(remRow?.cnt || 0),
+    total_with_real_photo: Number(totalWithPhotoRow?.cnt || 0),
+    subrequests: subreq.count,
+    samples: samples.slice(0, 6),
   });
 }
 
@@ -8482,7 +8881,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         }
       } else {
         const reusedRow = await env.DB.prepare(
-          "SELECT content_type, data, speaker, provider FROM story_audio WHERE article_id = ? AND shot_id = ? ORDER BY created_at DESC LIMIT 1"
+          "SELECT content_type, data, speaker, provider FROM story_audio WHERE article_id = ? AND shot_id = ? AND provider = 'gemini' ORDER BY created_at DESC LIMIT 1"
         )
           .bind(articleId, shotId)
           .first();
@@ -8492,19 +8891,9 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
           }
           fallbackCachedRow = reusedRow;
         }
-        // Strictly lock legacy per-scene requests to the provider already used on this article (NEVER mix!)
-        const provRow = await env.DB.prepare(
-          "SELECT provider, content_type FROM story_audio WHERE article_id = ? ORDER BY created_at DESC LIMIT 1"
-        )
-          .bind(articleId)
-          .first();
-        if (provRow) {
-          existingArticleProvider =
-            provRow.provider || (String(provRow.content_type || "").includes("wav") ? "gemini" : "workers-ai");
-        }
       }
     } catch {
-      // Continuar hacia generación con TTS expresivo
+      // Continuar hacia generación con TTS Gemini
     }
   }
 
@@ -8543,7 +8932,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     }
   }
 
-  if (!dialogue || (!env.AI && !env.GEMINI_API_KEY && !env.ELEVENLABS_API_KEY)) {
+  if (!dialogue || !env.GEMINI_API_KEY) {
     if (fallbackCachedRow?.data) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
     return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, retry: true }, 503);
   }
@@ -8702,10 +9091,9 @@ async function handleGetVoicePreview(request, env, ctx, rawVoiceId) {
       )
         .bind(cacheKey)
         .first();
-      if (row?.data) {
+      if (row?.data && row.provider === "gemini" && String(row.content_type || "").includes("wav")) {
         const bytes = row.data instanceof Uint8Array ? row.data : new Uint8Array(Array.isArray(row.data) ? row.data : row.data);
-        const prov = row.provider || (String(row.content_type || "").includes("wav") ? "gemini" : "workers-ai");
-        const fullResp = buildResp(bytes, row.content_type || "audio/wav", "d1", prov);
+        const fullResp = buildResp(bytes, row.content_type || "audio/wav", "d1", "gemini");
         ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
         return fullResp;
       }
@@ -8715,11 +9103,24 @@ async function handleGetVoicePreview(request, env, ctx, rawVoiceId) {
   }
 
   const diagErrors = [];
-  const generated = await synthesizeVoiceForScene(env, text, entry.style, "cora", diagErrors, entry.id);
-  if (!generated?.bytes) {
-    return jsonResponse({ error: "preview_unavailable", voice: entry.id, provider_errors: diagErrors.slice(0, 3) }, 503);
+  const generated = await synthesizeVoiceForScene(env, text, entry.style, "cora", diagErrors, entry.id, { forcedProvider: "gemini" });
+  if (!generated?.bytes || generated.provider !== "gemini") {
+    const hitQuota = diagErrors.some((e) => /429|4006|quota|limit/i.test(e));
+    const retryHint = hitQuota ? parseGeminiRetryHint(diagErrors) : null;
+    return jsonResponse(
+      {
+        error: hitQuota ? "quota_exhausted" : "preview_unavailable",
+        voice: entry.id,
+        reset_spain_time: retryHint?.reset_spain_time || "",
+        message: hitQuota
+          ? `Sin cuota Gemini hoy · Reinicio ${retryHint.reset_spain_time}`
+          : "Vista previa Gemini no disponible ahora.",
+        provider_errors: diagErrors.slice(0, 3),
+      },
+      503
+    );
   }
-  const prov = generated.provider || (String(generated.contentType || "").includes("wav") ? "gemini" : "workers-ai");
+  const prov = "gemini";
   if (env.DB) {
     ctx.waitUntil(
       env.DB.prepare(
@@ -8771,7 +9172,7 @@ async function handlePrewarmVoicePreviews(request, env) {
       )
         .bind(cacheKey)
         .first();
-      if (existing && (!upgradeWorkers || existing.provider === "gemini")) {
+      if (existing && existing.provider === "gemini" && String(existing.content_type || "").includes("wav")) {
         skipped += 1;
         continue;
       }
@@ -8783,14 +9184,14 @@ async function handlePrewarmVoicePreviews(request, env) {
         "cora",
         diagErrors,
         voice.id,
-        { forcedProvider: upgradeWorkers ? "gemini" : "" }
+        { forcedProvider: "gemini" }
       );
-      if (!res?.bytes) {
+      if (!res?.bytes || res.provider !== "gemini") {
         failed += 1;
         errors.push(`${voice.id}:${shotId} -> ${diagErrors.slice(0, 1).join("")}`);
         continue;
       }
-      const prov = res.provider || (String(res.contentType || "").includes("wav") ? "gemini" : "workers-ai");
+      const prov = "gemini";
       await env.DB.prepare(
         `INSERT OR REPLACE INTO story_audio (
           cache_key, article_id, shot_id, speaker, provider, content_type, data, created_at
@@ -9229,6 +9630,14 @@ export default {
 
       if (pathname === "/api/stories/backfill" && request.method === "POST") {
         return await handleStoriesBackfill(request, env);
+      }
+
+      if (pathname === "/api/real-photo" && request.method === "GET") {
+        return await handleRealPhotoProxy(request, env, ctx, url);
+      }
+
+      if (pathname === "/api/explainer/enrich-photos" && request.method === "POST") {
+        return await handleEnrichPhotos(request, env);
       }
 
       if (pathname === "/api/explainer/backfill" && request.method === "POST") {

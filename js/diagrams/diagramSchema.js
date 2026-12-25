@@ -200,8 +200,11 @@ export function validateExplainer(raw) {
     const title = rawTitle;
     const teachesVisually = cleanStr(sc.teaches_visually || sc.visual_goal || '', 120);
 
-    const rawImg = cleanStr(sc.image_url || '', 220);
-    const safeImg = /^(\/assets\/|\/api\/image\/|https:\/\/)/i.test(rawImg) ? rawImg : '';
+    const rawImg = cleanStr(sc.image_url || '', 320);
+    const safeImg = /^(\/assets\/|\/api\/image\/|\/api\/real-photo\?u=|https:\/\/)/i.test(rawImg) ? rawImg : '';
+    const rawPhoto = cleanStr(sc.photo_url || '', 360);
+    const safePhoto = /^(\/api\/real-photo\?u=|\/assets\/|https:\/\/)/i.test(rawPhoto) ? rawPhoto : '';
+    const photoCredit = cleanStr(sc.photo_credit || '', 64);
     const rawLogos = Array.isArray(sc.logos) ? sc.logos : [];
     const safeLogos = rawLogos
       .map((lg) => {
@@ -233,6 +236,8 @@ export function validateExplainer(raw) {
       logo_domain: cleanStr(sc.logo_domain || '', 80).toLowerCase(),
       logos: safeLogos,
       image_url: safeImg,
+      photo_url: safePhoto,
+      photo_credit: photoCredit,
       elements,
       links
     });
@@ -251,6 +256,7 @@ export function validateExplainer(raw) {
     format: 'diagram-2d',
     style: styleRaw === 'tekia-short' ? 'tekia-short' : '',
     hook_banner: hookBanner,
+    photo_checked: Boolean(raw.photo_checked),
     level: SUPPORTED_LEVELS.has(levelRaw) ? levelRaw : 'normal',
     total_duration: Math.round(sumDur * 10) / 10,
     hook_question: cleanStr(raw.hook_question || scenes[0]?.voice_text || '', 140),

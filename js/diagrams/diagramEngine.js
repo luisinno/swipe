@@ -82,6 +82,50 @@ function appendBrandLogo(parent, cx, cy, size, logoKey, logoDomain, uid, { highl
     'clip-path': `url(#${clipId})`,
     class: 'diag-brand-img'
   });
+  img.addEventListener('error', () => {
+    g.remove();
+  }, { once: true });
+  g.appendChild(img);
+  parent.appendChild(g);
+  return g;
+}
+
+function appendSubjectPhotoMedallion(parent, cx, cy, size, photoUrl, uid, { highlight = true, cls = '' } = {}) {
+  const href = String(photoUrl || '').trim();
+  if (!href) return null;
+  const r = size / 2;
+  const clipId = `subjClip-${uid}-${Math.round(cx)}-${Math.round(cy)}-${Math.round(size)}`;
+  const g = svgEl('g', { class: `diag-subject-photo-ring${cls ? ` ${cls}` : ''}` });
+
+  const defs = svgEl('defs');
+  const cp = svgEl('clipPath', { id: clipId });
+  cp.appendChild(svgEl('circle', { cx, cy, r: r - 2.5 }));
+  defs.appendChild(cp);
+  g.appendChild(defs);
+
+  g.appendChild(
+    svgEl('circle', {
+      cx,
+      cy,
+      r,
+      style: 'fill: var(--tekia-surface, #1c1819)',
+      stroke: highlight ? `url(#swipeGrad-${uid})` : 'var(--diag-border)',
+      'stroke-width': highlight ? 2.6 : 1.4
+    })
+  );
+
+  const img = svgEl('image', {
+    href,
+    x: cx - r + 2,
+    y: cy - r + 2,
+    width: size - 4,
+    height: size - 4,
+    preserveAspectRatio: 'xMidYMid slice',
+    'clip-path': `url(#${clipId})`
+  });
+  img.addEventListener('error', () => {
+    g.remove();
+  }, { once: true });
   g.appendChild(img);
   parent.appendChild(g);
   return g;
@@ -1084,15 +1128,19 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     );
 
     const hasHeroLogo = Boolean(resolveBrandLogoUrl(mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain));
+    const scenePhotoUrl = !hasHeroLogo && !compact ? String(scene.photo_url || '').trim() : '';
     if (hasHeroLogo) {
       appendBrandLogo(g, 180, cardY + (compact ? 26 : 34), compact ? 32 : 40, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
+    } else if (scenePhotoUrl) {
+      appendSubjectPhotoMedallion(g, 180, cardY + 34, 46, scenePhotoUrl, uid, { highlight: true });
     }
 
     const heroVal = String(mainEl.value || mainEl.label || '').slice(0, 14);
     const heroFontCls = heroVal.length > 7 ? 'diag-hero-stat diag-hero-stat--md' : 'diag-hero-stat';
+    const hasTopBadge = hasHeroLogo || Boolean(scenePhotoUrl);
     const heroTextEl = svgEl(
       'text',
-      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasHeroLogo ? 96 : 80)), 'text-anchor': 'middle', class: heroFontCls },
+      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasTopBadge ? 96 : 80)), 'text-anchor': 'middle', class: heroFontCls },
       heroVal
     );
     g.appendChild(heroTextEl);
@@ -1578,11 +1626,13 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       cls: 'diag-node-label'
     });
 
-    // Side logo medallions popping cleanly around gauge
+    // Side logo medallions (or verified real subject photo) popping cleanly around gauge
     const leftLogo = mainEl.logo || sceneLogo;
     const leftDomain = mainEl.logo_domain || sceneLogoDomain;
     if (!compact && resolveBrandLogoUrl(leftLogo, leftDomain)) {
       appendBrandLogo(gaugeG, cx - r - 2, cy - 58, 34, leftLogo, leftDomain, uid, { highlight: true });
+    } else if (!compact && String(scene.photo_url || '').trim()) {
+      appendSubjectPhotoMedallion(gaugeG, cx - r - 2, cy - 58, 42, scene.photo_url, uid, { highlight: true });
     }
     if (!compact && subEl && resolveBrandLogoUrl(subEl.logo, subEl.logo_domain)) {
       appendBrandLogo(gaugeG, cx + r + 2, cy - 58, 34, subEl.logo, subEl.logo_domain, uid, { highlight: true });
@@ -1775,13 +1825,14 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   }
 
   // ------------------------------------------------------------------------
-  // 8k) ESCENA-IMAGEN: Verified editorial image + Ken Burns + cue-synced logos
+  // 8k) ESCENA-IMAGEN: Verified real subject photo + Ken Burns + credit pill
   // ------------------------------------------------------------------------
-  else if (type === 'escena-imagen' && String(scene.image_url || '').trim()) {
+  else if (type === 'escena-imagen' && String(scene.photo_url || scene.image_url || '').trim()) {
     const mainEl = elements[0] || { id: 'img1', label: scene.callout || scene.subtitle, value: scene.badge || 'CLAVE', detail: scene.voice_text };
     const imgY = topOffset + (compact ? 6 : 8);
     const imgH = compact ? 112 : 162;
-    const imgUrl = String(scene.image_url || '').trim();
+    const imgUrl = String(scene.photo_url || scene.image_url || '').trim();
+    const photoCredit = String(scene.photo_credit || '').trim();
     const imgClipId = `imgFrame-${uid}`;
 
     const frameG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus` });
@@ -1791,7 +1842,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     defs.appendChild(cp);
     frameG.appendChild(defs);
 
-    frameG.appendChild(svgEl('rect', { x: 18, y: imgY, width: 324, height: imgH, rx: 18, style: 'fill: var(--tekia-surface, #1c1819)', stroke: 'rgba(239,90,111,0.5)', 'stroke-width': 2 }));
+    const bgRect = svgEl('rect', { x: 18, y: imgY, width: 324, height: imgH, rx: 18, style: 'fill: var(--tekia-surface, #1c1819)', stroke: 'rgba(239,90,111,0.5)', 'stroke-width': 2 });
+    frameG.appendChild(bgRect);
     const imgNode = svgEl('image', {
       href: imgUrl,
       x: 18,
@@ -1802,9 +1854,25 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       'clip-path': `url(#${imgClipId})`,
       class: compact ? '' : 'tekia-ken-burns'
     });
+    const sheenRect = svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.34)', 'clip-path': `url(#${imgClipId})` });
+    let creditG = null;
+    if (!compact && photoCredit) {
+      const creditLabel = `Foto: ${photoCredit}`.slice(0, 38);
+      const pillW = Math.min(200, Math.max(88, creditLabel.length * 4.8 + 16));
+      const pillX = 334 - pillW;
+      const pillY = imgY + imgH - 26;
+      creditG = svgEl('g', {});
+      creditG.appendChild(svgEl('rect', { x: pillX, y: pillY, width: pillW, height: 18, rx: 9, class: 'diag-photo-credit-pill' }));
+      creditG.appendChild(svgEl('text', { x: pillX + pillW / 2, y: pillY + 12, 'text-anchor': 'middle', class: 'diag-photo-credit-text' }, creditLabel));
+    }
+    imgNode.addEventListener('error', () => {
+      // Remove frame cleanly instead of showing a broken/empty grey box!
+      frameG.remove();
+      if (creditG) creditG.remove();
+    }, { once: true });
     frameG.appendChild(imgNode);
-    // Subtle dark gradient sheen at bottom of image so corner logos stay crisp
-    frameG.appendChild(svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.34)', 'clip-path': `url(#${imgClipId})` }));
+    frameG.appendChild(sheenRect);
+    if (creditG) frameG.appendChild(creditG);
     contentLayer.appendChild(frameG);
     registerStep(frameG, mainEl, { fallbackAt: 0.02 });
 
@@ -2089,7 +2157,33 @@ export class DiagramEngine {
         scene.diagram_type !== 'escena-imagen' && Array.isArray(scene.logos)
           ? scene.logos.filter((lg) => lg && !elLogoKeys.has(String(lg.key || '').trim().toLowerCase())).slice(0, 3)
           : [];
-      if (extraLogos.length > 0) {
+      const hasExtraLogos = extraLogos.length > 0;
+      // Verified real subject photo floating badge on non-image scenes
+      if (
+        scene.diagram_type !== 'escena-imagen' &&
+        scene.diagram_type !== 'dato-clave' &&
+        scene.diagram_type !== 'medidor' &&
+        String(scene.photo_url || '').trim() &&
+        extraLogos.length <= 1
+      ) {
+        const isHookZero = sceneIndex === 0 && Boolean(this._tekiaHookEl);
+        const px = hasExtraLogos ? 34 : 324;
+        const py = isHookZero ? 88 : 26;
+        const pWrap = svgEl('g', { class: 'tekia-cue-logo' });
+        appendSubjectPhotoMedallion(pWrap, px, py, 44, scene.photo_url, sceneUid, { highlight: true });
+        sceneLayer.appendChild(pWrap);
+        this.voiceSteps.push({
+          node: pWrap,
+          elObj: { id: 'sc-subject-photo', cue_word: '', label: scene.photo_credit || 'Foto real' },
+          fallbackAt: 0.06,
+          revealAt: 0.06,
+          revealed: false,
+          numEl: null,
+          numTarget: '',
+          kind: 'logo'
+        });
+      }
+      if (hasExtraLogos) {
         const isHookZero = sceneIndex === 0 && Boolean(this._tekiaHookEl);
         extraLogos.forEach((lg, idx) => {
           if (!resolveBrandLogoUrl(lg.key, lg.domain)) return;
