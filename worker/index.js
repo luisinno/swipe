@@ -8082,8 +8082,8 @@ async function handleRegenerateRecent(request, env) {
 const PHOTO_STOPWORDS = new Set([
   "como", "para", "sobre", "entre", "desde", "hasta", "contra", "hacia", "segun",
   "todo", "toda", "todos", "todas", "este", "esta", "estos", "estas", "aqui",
-  "pero", "porque", "cuando", "donde", "quien", "cual", "como", "puede", "pueden",
-  "hace", "hacen", "hecho", "sido", "esta", "estan", "tiene", "tienen", "nuevo",
+  "pero", "porque", "cuando", "donde", "quien", "cual", "puede", "pueden",
+  "hace", "hacen", "hecho", "sido", "estan", "tiene", "tienen", "nuevo",
   "nueva", "nuevos", "nuevas", "mejor", "peor", "mas", "menos", "solo", "antes",
   "despues", "ahora", "hoy", "ayer", "anos", "meses", "dias", "horas", "vida",
   "mundo", "datos", "guia", "clave", "historia", "ciencia", "salud", "estudios",
@@ -8096,72 +8096,97 @@ const PHOTO_STOPWORDS = new Set([
   "into", "over", "under", "after", "before", "about", "more", "less", "your",
 ]);
 
-const PHOTO_SKIP_TOPICS = /\b(antigravity\s+cli|model\s+specializer|qubot|microduck|codex|changelog|release\s+notes|api\s+de\s+gemini|cuota\s+gratuita|tarifas?\s+api)\b/i;
+const PHOTO_SKIP_TOPICS = /\b(antigravity\s+cli|gemini\s+helium|model\s+specializer|qubot|microduck|codex|changelog|release\s+notes|api\s+de\s+gemini|cuota\s+gratuita|tarifas?\s+api|post-entrenamiento|norma\s+europea|cuidado\s+para\s+cuidadores|a[nñ]o\s+en\s+revisi[oó]n|mejores\s+libros|lo\s+mejor\s+de\s+la\s+m[uú]sica|ron\s+johnson|paradoja\s+del\s+estudio|efecto\s+generaci[oó]n|intercalado|alergia\s+a\s+la\s+carne|supervisi[oó]n\s+humana|avalanche|avalancha\s+de\s+la\s+ia|caminar\s+solo)\b/i;
 
 function extractPhotoSubjectQueries(article) {
   const headline = String(article?.headline || "").trim();
   const hay = `${headline} ${(Array.isArray(article?.tags) ? article.tags.join(" ") : "")}`.trim();
 
-  // Exact high-signal subjects where Wikipedia titles are unambiguous
+  // Skip software release/changelog/abstract items that should use logos/diagrams instead of Wikipedia photos
+  if (PHOTO_SKIP_TOPICS.test(headline)) return [];
+
+  // Exact high-signal subjects where Wikipedia titles are unambiguous (checked BEFORE generic extraction)
   const exactMap = [
     [/\b101955\s*bennu\b|\bbennu\b/i, ["101955 Bennu"]],
-    [/\bhaumea\b/i, ["Haumea"]],
+    [/\bhaumea\b/i, ["Haumea (planeta enano)", "Haumea"]],
     [/\btard[ií]grado/i, ["Tardigrada"]],
     [/\bpiedra\s+(?:de\s+)?rosetta\b/i, ["Piedra de Rosetta", "Rosetta Stone"]],
     [/\bvoynich\b/i, ["Manuscrito Voynich"]],
     [/\bngc\s*2264\b/i, ["NGC 2264"]],
-    [/\bgaia\b.*(estrell|galax|via\s*lactea|vía\s*láctea)/i, ["Gaia (sonda espacial)"]],
+    [/\bgaia\b.*(estrell|galax|misi[oó]n|via\s*lactea|vía\s*láctea)/i, ["Gaia (sonda espacial)"]],
+    [/\bchandra\b/i, ["Observatorio de rayos X Chandra"]],
     [/\bhubble\b/i, ["Telescopio espacial Hubble"]],
     [/\bjames\s*webb\b|\bwebb\b/i, ["Telescopio espacial James Webb"]],
     [/\bosiris-?rex\b/i, ["OSIRIS-REx"]],
-    [/\bvolc[aá]n/i, ["Volcán"]],
-    [/\bmarte\b/i, ["Marte (planeta)"]],
+    [/\bmars\s+odyssey\b|\bcuriosidad\b.*marte|\bmarte\b/i, ["Marte (planeta)"]],
+    [/\balan\s+turing\b/i, ["Alan Turing"]],
+    [/\banticitera\b/i, ["Mecanismo de Anticitera"]],
+    [/\bbiblioteca\s+de\s+alejandr[ií]a\b/i, ["Biblioteca de Alejandría"]],
+    [/\bruta\s+de\s+la\s+seda\b/i, ["Ruta de la Seda"]],
+    [/\bimprenta\b/i, ["Imprenta"]],
+    [/\bfosa\s+de\s+las\s+marianas\b/i, ["Fosa de las Marianas"]],
+    [/\bcintur[oó]n\s+de\s+fuego\b/i, ["Cinturón de Fuego del Pacífico"]],
+    [/\bcorriente\s+del\s+golfo\b/i, ["Corriente del Golfo"]],
+    [/\br[ií]o\s+amazonas\b/i, ["Río Amazonas"]],
+    [/\btour\s+de\s+france\b|\btour\s+de\s+francia\b/i, ["Tour de Francia"]],
+    [/\bmarat[oó]n\b/i, ["Maratón"]],
+    [/\bsilbo\s+gomero\b/i, ["Silbo gomero"]],
+    [/\bg[oö]del\b/i, ["Teoremas de incompletitud de Gödel"]],
+    [/\bfibonacci\b/i, ["Leonardo de Pisa"]],
+    [/\bstradivarius\b/i, ["Stradivarius"]],
+    [/\bkuleshov\b/i, ["Efecto Kuleshov"]],
+    [/\bzeigarnik\b/i, ["Efecto Zeigarnik"]],
+    [/\bbarco\s+de\s+teseo\b/i, ["Barco de Teseo"]],
+    [/\bestoicismo\b/i, ["Estoicismo"]],
+    [/\bexistencialismo\b/i, ["Existencialismo"]],
+    [/\bbanco\s+central\s+europeo\b|\becb\b/i, ["Banco Central Europeo"]],
+    [/\breserva\s+federal\b/i, ["Sistema de la Reserva Federal"]],
+    [/\bfmi\b/i, ["Fondo Monetario Internacional"]],
+    [/\bant[aá]rtida\b|\bant[aá]rtico\b/i, ["Antártida"]],
+    [/\bhexenturm\b/i, ["Torre de las brujas"]],
+    [/\bri[nñ]ones?\b/i, ["Riñón"]],
+    [/\bhuesos?\b/i, ["Hueso"]],
+    [/\bvolc[aá]n|\berupci[oó]n\s+volc[aá]nica/i, ["Volcán"]],
     [/\bj[uú]piter\b/i, ["Júpiter (planeta)"]],
     [/\bsaturno\b/i, ["Saturno (planeta)"]],
     [/\bluna\b/i, ["Luna"]],
     [/\baurora\s+boreal/i, ["Aurora polar"]],
     [/\bpir[aá]mide/i, ["Pirámides de Egipto"]],
-    [/\badn\b|\bcrispr\b/i, ["ADN"]],
+    [/\bcrispr\b/i, ["CRISPR"]],
+    [/\badn\b/i, ["ADN"]],
     [/\bmitocondri/i, ["Mitocondria"]],
-    [/\bneurona/i, ["Neurona"]],
+    [/\bneurona|\bneuronal/i, ["Neurona"]],
+    [/\bcerebro|\bcerebral/i, ["Cerebro humano"]],
     [/\bagujero\s+negro/i, ["Agujero negro"]],
-    [/\bsat[eé]lite/i, ["Satélite artificial"]],
-    [/\bcu[aá]ntic[oa]/i, ["Computación cuántica"]],
-    [/\bfusi[oó]n\s+nuclear/i, ["Fusión nuclear"]],
     [/\bcaf[eé]\b/i, ["Café"]],
-    [/\bsue[nñ]o\b|\bdormir\b/i, ["Sueño"]],
+    [/\bsue[nñ]o\b|\bdormir\b|\bcircadiano|\bmelatonina/i, ["Sueño"]],
     [/\bcoraz[oó]n\b/i, ["Corazón humano"]],
-    [/\bcerebro\b/i, ["Cerebro humano"]],
     [/\bglaciar/i, ["Glaciar"]],
-    [/\boc[eé]ano/i, ["Océano"]],
+    [/\boc[eé]ano\b/i, ["Océano"]],
     [/\bterremoto|\bsismo/i, ["Terremoto"]],
     [/\bhurac[aá]n/i, ["Ciclón tropical"]],
     [/\bbosque|\b[aá]rbol/i, ["Bosque"]],
     [/\bantibiotic|\bantibi[oó]tico/i, ["Antibiótico"]],
     [/\bvacuna/i, ["Vacuna"]],
-    [/\bbater[ií]a\s+de\s+litio|\blitio\b/i, ["Batería de ion de litio"]],
     [/\bdune\b/i, ["Dune (película de 2021)"]],
-    [/\bmarco\s+polo\b/i, ["Marco Polo"]],
-    [/\bcleopatra\b/i, ["Cleopatra VII"]],
-    [/\bleonardo\s+da\s+vinci\b/i, ["Leonardo da Vinci"]],
+    [/\bspotify\b/i, ["Spotify"]],
+    [/\bnature\b/i, ["Nature"]],
+    [/\bguerra\s+fr[ií]a\b/i, ["Guerra Fría"]],
+    [/\bjuego\s+de\s+guerra|\bjuegos\s+de\s+guerra/i, ["Juego de guerra"]],
+    [/\basteroide/i, ["Asteroide"]],
     [/\beinstein\b/i, ["Albert Einstein"]],
     [/\bnewton\b/i, ["Isaac Newton"]],
     [/\btesla\b/i, ["Nikola Tesla"]],
-    [/\bmarsella\b/i, ["Marsella"]],
-    [/\btokio\b/i, ["Tokio"]],
-    [/\begipto\b/i, ["Egipto"]],
-    [/\bislandia\b/i, ["Islandia"]],
-    [/\bant[aá]rtida\b/i, ["Antártida"]],
+    [/\bchina\b/i, ["República Popular China"]],
+    [/\bhollywood\b/i, ["Hollywood"]],
+    [/\bandroid\b/i, ["Android"]],
   ];
   for (const [rx, qs] of exactMap) {
     if (rx.test(hay)) return qs;
   }
 
-  // Skip software release/changelog items that already have official brand logos
-  if (PHOTO_SKIP_TOPICS.test(headline)) return [];
-
-  // Extract concrete capitalized entity phrases or rare subject words (skipping pure brand names)
-  const BRAND_ONLY = new Set(["google", "gemini", "openai", "chatgpt", "anthropic", "claude", "meta", "llama", "apple", "iphone", "microsoft", "github", "nvidia", "cloudflare", "huggingface", "amazon", "deepseek"]);
+  // Fallback: ONLY multi-word capitalized proper noun phrases (strictly avoids random single words/years)
+  const BRAND_ONLY = new Set(["google", "gemini", "openai", "chatgpt", "anthropic", "claude", "meta", "llama", "apple", "iphone", "microsoft", "github", "nvidia", "cloudflare", "huggingface", "amazon", "deepseek", "ee", "uu"]);
   const words = headline
     .replace(/[«»"'“”()[\]:;,.!?¿¡—–]/g, " ")
     .split(/\s+/)
@@ -8172,8 +8197,9 @@ function extractPhotoSubjectQueries(article) {
   for (let i = 0; i < words.length; i += 1) {
     const w = words[i];
     const norm = normalizeText(w);
-    const isCap = /^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ0-9-]+$/.test(w) || /^[A-Z0-9]{2,}$/.test(w);
-    if (isCap && (i > 0 || !PHOTO_STOPWORDS.has(norm)) && !PHOTO_STOPWORDS.has(norm) && !BRAND_ONLY.has(norm)) {
+    const isYearOrNum = /^\d+$/.test(w);
+    const isCap = /^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ0-9-]+$/.test(w);
+    if (isCap && !isYearOrNum && !PHOTO_STOPWORDS.has(norm) && !BRAND_ONLY.has(norm)) {
       buf.push(w);
     } else if (buf.length > 0) {
       properPhrases.push(buf.join(" "));
@@ -8184,23 +8210,12 @@ function extractPhotoSubjectQueries(article) {
 
   const queries = [];
   for (const ph of properPhrases) {
-    if (ph.length >= 4 && !queries.includes(ph)) {
+    if (ph.split(/\s+/).length >= 2 && ph.length >= 8 && !queries.includes(ph)) {
       queries.push(ph);
-      if (queries.length >= 2) break;
+      if (queries.length >= 1) break;
     }
   }
-
-  if (queries.length === 0) {
-    const meaningful = words
-      .map((w) => ({ raw: w, norm: normalizeText(w) }))
-      .filter((x) => x.norm.length >= 5 && !PHOTO_STOPWORDS.has(x.norm) && !BRAND_ONLY.has(x.norm));
-    if (meaningful.length >= 2) {
-      queries.push(`${meaningful[0].raw} ${meaningful[1].raw}`);
-    } else if (meaningful.length === 1) {
-      queries.push(meaningful[0].raw);
-    }
-  }
-  return queries.slice(0, 2);
+  return queries;
 }
 
 async function queryWikipediaPhoto(lang, queryText, subreq) {
@@ -8256,12 +8271,17 @@ async function queryWikipediaPhoto(lang, queryText, subreq) {
       const ratio = w / h;
       if (ratio < 0.45 || ratio > 2.6) continue;
 
-      // Require title OR filename token overlap to guarantee the photo actually matches the subject!
+      // Strict match: reject bare year titles and require ALL meaningful query tokens to appear in title+filename!
+      if (/^\d{4}$/.test(title.trim())) continue;
       const matchHay = normalizeText(`${title} ${fileName}`);
       const tokenHit =
         qTokens.length === 0 ||
-        qTokens.some((tok) => matchHay.includes(tok) || (tok.length >= 5 && matchHay.includes(tok.slice(0, 5))));
+        qTokens.every((tok) => matchHay.includes(tok) || (tok.length >= 5 && matchHay.includes(tok.slice(0, 5))));
       if (!tokenHit) continue;
+      // Avoid accent-mismatch towns like "Chiná" for "China"
+      if (qTokens.length === 1 && normalizeText(title) === qTokens[0] && title.toLowerCase() !== queryText.toLowerCase().trim()) {
+        continue;
+      }
 
       return {
         photo_url: buildRealPhotoProxyPath(src),
@@ -8306,10 +8326,26 @@ async function fetchRealSubjectPhoto(article, subreq = null) {
 function applyRealPhotoToExplainer(explainer, realPhoto) {
   if (!explainer || !Array.isArray(explainer.scenes) || explainer.scenes.length === 0) return false;
   explainer.photo_checked = true;
-  explainer.photo_v = 2;
-  if (!realPhoto?.photo_url) return false;
-
+  explainer.photo_v = 3;
   const scenes = explainer.scenes;
+
+  if (!realPhoto?.photo_url) {
+    // Cleanly remove any stale proxy photo from earlier passes so zero wrong photos remain
+    for (const sc of scenes) {
+      if (!sc || typeof sc !== "object") continue;
+      if (String(sc.photo_url || "").startsWith("/api/real-photo")) {
+        delete sc.photo_url;
+        delete sc.photo_credit;
+      }
+      if (sc.diagram_type === "escena-imagen" && String(sc.image_url || "").startsWith("/api/real-photo")) {
+        sc.diagram_type = "cierre";
+        sc.image_url = "";
+        sc.badge = "Idea clave";
+      }
+    }
+    return false;
+  }
+
   const firstSc = scenes[0];
   if (firstSc && typeof firstSc === "object") {
     firstSc.photo_url = realPhoto.photo_url;
@@ -8398,7 +8434,7 @@ async function handleEnrichPhotos(request, env) {
   const rowsRes = await env.DB.prepare(
     force
       ? `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 ORDER BY published_at DESC, created_at DESC LIMIT ?`
-      : `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_v":2%' ORDER BY published_at DESC, created_at DESC LIMIT ?`
+      : `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_v":3%' ORDER BY published_at DESC, created_at DESC LIMIT ?`
   )
     .bind(batchLimit)
     .all();
@@ -8436,7 +8472,7 @@ async function handleEnrichPhotos(request, env) {
 
   const [remRow, totalWithPhotoRow] = await Promise.all([
     env.DB.prepare(
-      `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_v":2%'`
+      `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_v":3%'`
     ).first(),
     env.DB.prepare(
       `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data LIKE '%/api/real-photo?u=%'`
