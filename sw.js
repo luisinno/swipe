@@ -1,14 +1,14 @@
 /* ==========================================================================
-   Swipe v8.4 — Service Worker (sw-v29)
+   Swipe v8.4 — Service Worker (sw-v30)
    - `swipe-shell-v4`: PWA shell, scripts, styles & flat coral-ring icons
    - `swipe-data-v4`: network-first for `/api/feed`, `/api/status`, `data/index.json`,
                       `data/blocks/*.json` & `data/status.json` (never caches errors)
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v29';
-const DATA_CACHE = 'swipe-data-v29';
-const AUDIO_CACHE = 'swipe-audio-v29';
+const SHELL_CACHE = 'swipe-shell-v30';
+const DATA_CACHE = 'swipe-data-v30';
+const AUDIO_CACHE = 'swipe-audio-v30';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -16,25 +16,25 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css?v=9.0',
-  './css/styles.css?v=9.0',
-  './js/utils.js?v=9.0',
-  './js/algorithm.js?v=9.0',
-  './js/voice.js?v=9.0',
-  './js/diagrams/diagramSchema.js?v=9.0',
-  './js/diagrams/diagramEngine.js?v=9.0',
-  './js/diagrams/diagramPlayer.js?v=9.0',
-  './js/study/flashcardStore.js?v=9.0',
-  './js/study/studyView.js?v=9.0',
-  './js/chat/chatService.js?v=9.0',
-  './js/chat/chatView.js?v=9.0',
-  './js/story/audioEngine.js?v=9.0',
-  './js/videoPlayer.js?v=9.0',
-  './js/interactiveMedia.js?v=9.0',
-  './js/services/plans.js?v=9.0',
-  './js/services/authService.js?v=9.0',
-  './js/services/storageAdapter.js?v=9.0',
-  './js/app.js?v=9.0',
+  './css/tokens.css?v=9.1',
+  './css/styles.css?v=9.1',
+  './js/utils.js?v=9.1',
+  './js/algorithm.js?v=9.1',
+  './js/voice.js?v=9.1',
+  './js/diagrams/diagramSchema.js?v=9.1',
+  './js/diagrams/diagramEngine.js?v=9.1',
+  './js/diagrams/diagramPlayer.js?v=9.1',
+  './js/study/flashcardStore.js?v=9.1',
+  './js/study/studyView.js?v=9.1',
+  './js/chat/chatService.js?v=9.1',
+  './js/chat/chatView.js?v=9.1',
+  './js/story/audioEngine.js?v=9.1',
+  './js/videoPlayer.js?v=9.1',
+  './js/interactiveMedia.js?v=9.1',
+  './js/services/plans.js?v=9.1',
+  './js/services/authService.js?v=9.1',
+  './js/services/storageAdapter.js?v=9.1',
+  './js/app.js?v=9.1',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',

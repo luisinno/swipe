@@ -322,6 +322,7 @@ export class StoryAudioEngine {
 
   _handleAudioFailure(reqId) {
     if (reqId !== this.currentRequestId || this.muted || !this.hasUserStarted || this.isPaused) return;
+    if (this.audioError && !this.usingRealAudio && !this.isLoadingRealAudio) return;
     this.isLoadingRealAudio = false;
     this._clearLoadWaitTimer();
     this._clearRetryTimer();

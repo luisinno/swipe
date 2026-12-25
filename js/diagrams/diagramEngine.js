@@ -2090,8 +2090,16 @@ export class DiagramEngine {
         onSelect: (elObj) => this.selectElement(elObj)
       });
 
-      // Cue-synced floating brand logos declared on scene.logos (independent from diagram cards!)
-      const extraLogos = scene.diagram_type !== 'escena-imagen' && Array.isArray(scene.logos) ? scene.logos.slice(0, 3) : [];
+      // Cue-synced floating brand logos declared on scene.logos (skip duplicates already rendered on diagram nodes!)
+      const elLogoKeys = new Set(
+        (scene.elements || [])
+          .map((e) => String(e?.logo || '').trim().toLowerCase())
+          .filter(Boolean)
+      );
+      const extraLogos =
+        scene.diagram_type !== 'escena-imagen' && Array.isArray(scene.logos)
+          ? scene.logos.filter((lg) => lg && !elLogoKeys.has(String(lg.key || '').trim().toLowerCase())).slice(0, 3)
+          : [];
       if (extraLogos.length > 0) {
         const isHookZero = sceneIndex === 0 && Boolean(this._tekiaHookEl);
         extraLogos.forEach((lg, idx) => {
@@ -2187,11 +2195,16 @@ export class DiagramEngine {
 
     const usedIds = new Map();
     const n = this.voiceSteps.length;
+    let firstNodeAssigned = false;
+
+    // Pass 1: assign reveal times to nodes/logos/callouts (NEVER treat a connector as the first node!)
     this.voiceSteps.forEach((step, idx) => {
+      if (step.kind === 'connector') return;
       let target = step.fallbackAt;
-      if (idx === 0 && step.kind !== 'logo' && step.kind !== 'callout') {
-        // First visual card of every scene appears immediately (NEVER a blank dark stage!)
+      if (step.kind === 'node' && !firstNodeAssigned) {
+        firstNodeAssigned = true;
         target = 0.0;
+        if (step.elObj?.id) usedIds.set(step.elObj.id, 0.0);
       } else if (step.kind === 'callout') {
         target = Math.max(0.32, Math.min(0.68, step.fallbackAt));
       } else if (step.elObj) {
@@ -2200,12 +2213,21 @@ export class DiagramEngine {
           const matched = findCueFrac(step.elObj);
           usedIds.set(key, matched !== null ? matched : step.fallbackAt);
         }
-        const base = usedIds.get(key);
-        target = step.kind === 'connector' ? Math.max(0.04, base - 0.06) : base;
+        target = usedIds.get(key);
       } else {
         target = n > 1 ? Math.min(0.75, (idx / n) * 0.72) : 0.05;
       }
-      step.revealAt = Math.max(0.0, Math.min(0.84, Number(target) || 0.05));
+      step.revealAt = Math.max(0.0, Math.min(0.84, Number(target) || 0.0));
+      step.revealed = false;
+      step.node.classList.remove('is-revealed', 'is-speaking-now');
+    });
+
+    // Pass 2: connectors appear WITH their destination node (NEVER dangling before it exists!)
+    this.voiceSteps.forEach((step) => {
+      if (step.kind !== 'connector') return;
+      const destId = step.elObj?.id;
+      const destReveal = destId && usedIds.has(destId) ? usedIds.get(destId) : step.fallbackAt;
+      step.revealAt = Math.max(0.02, Math.min(0.84, Number(destReveal) || 0.08));
       step.revealed = false;
       step.node.classList.remove('is-revealed', 'is-speaking-now');
     });
