@@ -5338,13 +5338,14 @@ async function writeD1AudioChunked(db, cacheKey, articleId, shotId, speaker, pro
 
 async function readD1AudioChunked(db, cacheKey) {
   if (!db || !cacheKey) return null;
+  const prefix = `${cacheKey}#c`;
   const rowsRes = await db.prepare(
     `SELECT cache_key, content_type, data, speaker, provider
      FROM story_audio
-     WHERE cache_key = ? OR cache_key LIKE ?
+     WHERE cache_key = ? OR (cache_key >= ? AND cache_key < ?)
      ORDER BY cache_key ASC`
   )
-    .bind(cacheKey, `${cacheKey}#c%`)
+    .bind(cacheKey, prefix, `${prefix}\uffff`)
     .all();
   const rows = (rowsRes.results || []).filter((r) => r && r.data);
   if (rows.length === 0) return null;
@@ -6995,7 +6996,10 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     } else {
       const b = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data);
       const sr = getWavSampleRate(b);
-      const hasChunks = await env.DB.prepare("SELECT 1 AS ok FROM story_audio WHERE cache_key LIKE ? LIMIT 1").bind(`${row.cache_key}#c%`).first();
+      const pfx = `${row.cache_key}#c`;
+      const hasChunks = await env.DB.prepare(
+        "SELECT 1 AS ok FROM story_audio WHERE cache_key >= ? AND cache_key < ? LIMIT 1"
+      ).bind(pfx, `${pfx}\uffff`).first();
       if (!hasChunks?.ok && sr > 0 && sr < 20000) {
         queueIds.push({ id, reason: `upgrade_${sr}hz` });
         seen.add(id);
