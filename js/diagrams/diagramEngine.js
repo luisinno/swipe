@@ -105,11 +105,10 @@ function svgEl(tag, attrs = {}, textContent = null) {
 }
 
 function wrapLines(text, maxChars = 16, maxLines = 2) {
-  const words = String(text || '').trim().split(/\s+/).filter(Boolean);
+  const words = String(text || '').replace(/…+$/g, '').trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [''];
   const lines = [];
   let cur = '';
-  let truncated = false;
   for (let i = 0; i < words.length; i += 1) {
     const w = words[i];
     const cand = cur ? `${cur} ${w}` : w;
@@ -117,14 +116,15 @@ function wrapLines(text, maxChars = 16, maxLines = 2) {
       cur = cand;
     } else if (lines.length < maxLines - 1) {
       if (cur) lines.push(cur);
-      cur = w.length > maxChars ? `${w.slice(0, maxChars - 1)}…` : w;
+      cur = w;
     } else {
-      truncated = true;
+      // Fit remaining words cleanly on final line without mid-word ellipsis whenever possible
+      cur = cand;
       break;
     }
   }
   if (cur && lines.length < maxLines) {
-    lines.push(truncated ? (cur.length >= maxChars ? `${cur.slice(0, maxChars - 1)}…` : `${cur}…`) : cur);
+    lines.push(cur.length > maxChars + 6 ? cur.slice(0, maxChars + 6).replace(/\s+\S*$/, '') : cur);
   }
   return lines;
 }
@@ -1099,9 +1099,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     if (!compact && !voiceSynced) animateNumberText(heroTextEl, heroVal, 780);
 
     appendMultilineText(g, 180, cardY + (compact ? 102 : 132), mainEl.label || scene.callout || '', {
-      maxChars: 24,
-      maxLines: 2,
-      lineHeight: 19,
+      maxChars: 28,
+      maxLines: 3,
+      lineHeight: 18,
       cls: 'diag-zoom-title'
     });
 
@@ -1406,9 +1406,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const beforeEl = elements[0] || { id: 'b1', label: 'Antes', value: 'ANTES', detail: '' };
     const afterEl = elements[1] || { id: 'a1', label: 'Ahora', value: 'AHORA', detail: '' };
     const topY = topOffset + (compact ? 6 : 12);
-    const boxH = compact ? 64 : tekia ? 100 : 96;
+    const boxH = compact ? 68 : tekia ? 106 : 102;
 
-    // BEFORE state card with calm muted schematic blocks (+ animated strikethrough in Tekia!)
+    // BEFORE state card (NO empty grey box when beforeEl.num === null — give full width to text!)
     const bG = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 40ms' });
     bG.appendChild(svgEl('rect', { x: 20, y: topY, width: 320, height: boxH, rx: 18, class: 'diag-card-box' }));
     const hasBLogo = Boolean(resolveBrandLogoUrl(beforeEl.logo, beforeEl.logo_domain));
@@ -1416,21 +1416,20 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       appendBrandLogo(bG, 52, topY + boxH / 2, compact ? 28 : 38, beforeEl.logo, beforeEl.logo_domain, uid, { highlight: false });
     }
     const bxText = hasBLogo ? 80 : 36;
+    const hasBNum = beforeEl.num !== null && beforeEl.num !== undefined && Number.isFinite(Number(beforeEl.num));
     bG.appendChild(svgEl('text', { x: bxText, y: topY + 24, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 20)));
-    const bLabel = appendMultilineText(bG, bxText, topY + (compact ? 45 : 60), beforeEl.label, { maxChars: hasBLogo ? 19 : 22, maxLines: 2, lineHeight: 16, cls: 'diag-node-label', anchor: 'start' });
-    if (tekia && !compact) {
-      if (beforeEl.num !== null) {
-        bG.appendChild(svgEl('text', { x: 318, y: topY + boxH / 2 + 12, 'text-anchor': 'end', class: 'tekia-before-num' }, String(beforeEl.num)));
-        // Strike ONLY across the old muted figure, NEVER across the readable label text!
-        const nStrLen = String(beforeEl.num).length;
-        const strikeLeft = Math.max(256, 318 - Math.max(36, nStrLen * 24 + 8));
-        bG.appendChild(svgEl('line', { x1: strikeLeft, y1: topY + boxH / 2 + 2, x2: 324, y2: topY + boxH / 2 - 4, stroke: '#EF5A6F', 'stroke-width': 3.2, 'stroke-linecap': 'round', class: 'tekia-strike-line' }));
-      } else {
-        bG.appendChild(svgEl('rect', { x: 262, y: topY + 28, width: 56, height: 40, rx: 10, fill: 'var(--diag-bar-muted)' }));
-        bG.appendChild(svgEl('line', { x1: 268, y1: topY + 62, x2: 312, y2: topY + 34, stroke: '#EF5A6F', 'stroke-width': 3.0, 'stroke-linecap': 'round', class: 'tekia-strike-line' }));
-      }
-    } else {
-      bG.appendChild(svgEl('rect', { x: 264, y: topY + (compact ? 18 : 28), width: 54, height: compact ? 28 : 40, rx: 8, fill: 'var(--diag-bar-muted)' }));
+    appendMultilineText(bG, bxText, topY + (compact ? 46 : hasBNum ? 60 : 62), beforeEl.label, {
+      maxChars: hasBNum ? (hasBLogo ? 19 : 22) : (hasBLogo ? 27 : 33),
+      maxLines: hasBNum ? 2 : 3,
+      lineHeight: 16,
+      cls: 'diag-node-label',
+      anchor: 'start'
+    });
+    if (tekia && !compact && hasBNum) {
+      bG.appendChild(svgEl('text', { x: 318, y: topY + boxH / 2 + 12, 'text-anchor': 'end', class: 'tekia-before-num' }, String(beforeEl.num)));
+      const nStrLen = String(beforeEl.num).length;
+      const strikeLeft = Math.max(256, 318 - Math.max(36, nStrLen * 24 + 8));
+      bG.appendChild(svgEl('line', { x1: strikeLeft, y1: topY + boxH / 2 + 2, x2: 324, y2: topY + boxH / 2 - 4, stroke: '#EF5A6F', 'stroke-width': 3.2, 'stroke-linecap': 'round', class: 'tekia-strike-line' }));
     }
     attachInteractive(bG, beforeEl);
     contentLayer.appendChild(bG);
@@ -1447,9 +1446,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     contentLayer.appendChild(arrowPath);
     registerStep(arrowPath, afterEl, { fallbackAt: 0.36, kind: 'connector' });
 
-    // AFTER state card with stepped coral bars / countdown stat + logo
+    // AFTER state card (NO decorative placeholder bars when afterEl.num === null — give full width to text!)
     const botY = arrowY2 + 6;
-    const afterH = boxH + (compact ? 4 : tekia ? 18 : 12);
+    const afterH = boxH + (compact ? 4 : tekia ? 16 : 12);
     const aG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 260ms' });
     aG.appendChild(svgEl('rect', { x: 20, y: botY, width: 320, height: afterH, rx: 20, class: 'diag-card-focus' }));
     const hasALogo = Boolean(resolveBrandLogoUrl(afterEl.logo || sceneLogo, afterEl.logo_domain || sceneLogoDomain));
@@ -1457,37 +1456,29 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       appendBrandLogo(aG, 52, botY + afterH / 2, compact ? 30 : 40, afterEl.logo || sceneLogo, afterEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
     }
     const axText = hasALogo ? 82 : 36;
+    const hasANum = afterEl.num !== null && afterEl.num !== undefined && Number.isFinite(Number(afterEl.num));
     aG.appendChild(svgEl('text', { x: axText, y: botY + 26, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 20)));
-    appendMultilineText(aG, axText, botY + (compact ? 48 : 68), afterEl.label, { maxChars: hasALogo ? 18 : 21, maxLines: 2, lineHeight: 17, cls: 'diag-node-label', anchor: 'start' });
+    appendMultilineText(aG, axText, botY + (compact ? 48 : hasANum ? 68 : 70), afterEl.label, {
+      maxChars: hasANum ? (hasALogo ? 18 : 21) : (hasALogo ? 27 : 33),
+      maxLines: hasANum ? 2 : 3,
+      lineHeight: 16.5,
+      cls: 'diag-node-label',
+      anchor: 'start'
+    });
 
     let afterNumEl = null;
-    if (tekia && !compact && afterEl.num !== null && afterEl.from_num !== null) {
+    if (tekia && !compact && hasANum && afterEl.from_num !== null && afterEl.from_num !== undefined) {
       afterNumEl = svgEl('text', { x: 318, y: botY + afterH / 2 + 16, 'text-anchor': 'end', class: 'tekia-after-num' }, String(afterEl.num));
       aG.appendChild(afterNumEl);
       if (!voiceSynced) animateNumberText(afterNumEl, String(afterEl.num), 720, afterEl.from_num);
-    } else {
-      [12, 22, 32, 42].forEach((bh, i) => {
-        aG.appendChild(
-          svgEl('rect', {
-            x: 260 + i * 15,
-            y: botY + (compact ? 54 : 84) - bh * (compact ? 0.7 : 1),
-            width: 10,
-            height: bh * (compact ? 0.7 : 1),
-            rx: 4,
-            fill: i === 3 ? `url(#swipeGrad-${uid})` : 'rgba(239, 90, 111, 0.52)',
-            class: 'diag-bar-grow',
-            style: `transform-origin: ${265 + i * 15}px ${botY + (compact ? 54 : 84)}px; --d: ${300 + i * 90}ms`
-          })
-        );
-      });
     }
     attachInteractive(aG, afterEl);
     contentLayer.appendChild(aG);
     registerStep(aG, afterEl, {
       fallbackAt: 0.44,
       numEl: afterNumEl,
-      numTarget: afterEl.num !== null ? String(afterEl.num) : '',
-      startNum: afterEl.from_num !== null ? afterEl.from_num : 0
+      numTarget: hasANum ? String(afterEl.num) : '',
+      startNum: afterEl.from_num !== null && afterEl.from_num !== undefined ? afterEl.from_num : 0
     });
   }
 
@@ -1786,7 +1777,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   // ------------------------------------------------------------------------
   // 8k) ESCENA-IMAGEN: Verified editorial image + Ken Burns + cue-synced logos
   // ------------------------------------------------------------------------
-  else if (type === 'escena-imagen') {
+  else if (type === 'escena-imagen' && String(scene.image_url || '').trim()) {
     const mainEl = elements[0] || { id: 'img1', label: scene.callout || scene.subtitle, value: scene.badge || 'CLAVE', detail: scene.voice_text };
     const imgY = topOffset + (compact ? 6 : 8);
     const imgH = compact ? 112 : 162;
@@ -1801,19 +1792,17 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     frameG.appendChild(defs);
 
     frameG.appendChild(svgEl('rect', { x: 18, y: imgY, width: 324, height: imgH, rx: 18, fill: '#1c1819', stroke: 'rgba(239,90,111,0.5)', 'stroke-width': 2 }));
-    if (imgUrl) {
-      const imgNode = svgEl('image', {
-        href: imgUrl,
-        x: 18,
-        y: imgY,
-        width: 324,
-        height: imgH,
-        preserveAspectRatio: 'xMidYMid slice',
-        'clip-path': `url(#${imgClipId})`,
-        class: compact ? '' : 'tekia-ken-burns'
-      });
-      frameG.appendChild(imgNode);
-    }
+    const imgNode = svgEl('image', {
+      href: imgUrl,
+      x: 18,
+      y: imgY,
+      width: 324,
+      height: imgH,
+      preserveAspectRatio: 'xMidYMid slice',
+      'clip-path': `url(#${imgClipId})`,
+      class: compact ? '' : 'tekia-ken-burns'
+    });
+    frameG.appendChild(imgNode);
     // Subtle dark gradient sheen at bottom of image so corner logos stay crisp
     frameG.appendChild(svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.45)', 'clip-path': `url(#${imgClipId})` }));
     contentLayer.appendChild(frameG);

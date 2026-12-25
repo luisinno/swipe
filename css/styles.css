@@ -4172,7 +4172,7 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(var(--safe-top) + 78px) 54px 248px 10px;
+  padding: calc(var(--safe-top) + 78px) 54px 256px 10px;
   touch-action: pan-y;
   overflow: hidden;
 }
@@ -4236,16 +4236,13 @@ a {
 .swipe-card.is-diagram-2d-active .acted-subtitle-line {
   color: var(--diag-ink);
   text-shadow: none;
-  font-size: clamp(0.95rem, 0.89rem + 0.3vw, 1.12rem);
+  font-size: clamp(0.9rem, 0.86rem + 0.25vw, 1.06rem);
   font-weight: 700;
-  line-height: 1.28;
+  line-height: 1.24;
   margin: 4px 0 3px;
   background: transparent;
   padding: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  display: block;
 }
 
 .swipe-card.is-diagram-2d-active .acted-word {
@@ -6033,7 +6030,7 @@ body.is-tekia-stage-active .feed-top-bar__name {
 
 .swipe-card.is-tekia-short .diagram-2d-stage {
   background: #111011;
-  padding: calc(var(--safe-top) + 78px) 54px 248px 10px;
+  padding: calc(var(--safe-top) + 78px) 54px 256px 10px;
 }
 
 @media (min-width: 900px) {

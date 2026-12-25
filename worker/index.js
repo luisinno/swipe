@@ -835,20 +835,17 @@ async function ensureDbInitialized(env, origin) {
         const curExp = safeJsonParse(existingRow.explainer_data, null);
         if (Number(curExp?.revision || 0) < Number(showcasePayload.explainer.revision || 6)) {
           const nextScript = buildFullExplainerScript(showcasePayload.explainer);
-          const upgradedFromLegacy = curExp?.style !== "tekia-short" && showcasePayload.explainer.style === "tekia-short";
-          if (upgradedFromLegacy) {
-            await env.DB.prepare(
-              "UPDATE articles SET explainer_data = ?, study_data = ?, voice_script = ?, audio_priority_at = ? WHERE id = ?"
-            )
+          const hasGeminiRow = await env.DB.prepare(
+            "SELECT 1 AS ok FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' LIMIT 1"
+          ).bind(showcaseId).first();
+          if (hasGeminiRow?.ok) {
+            await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
               .bind(
                 JSON.stringify(showcasePayload.explainer),
                 JSON.stringify(showcasePayload.study),
-                nextScript,
-                new Date().toISOString(),
                 showcaseId
               )
               .run();
-            await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(showcaseId).run();
           } else {
             await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ?, voice_script = ? WHERE id = ?")
               .bind(
@@ -1312,6 +1309,8 @@ async function handleGetStatus(request, env) {
     ready_images: 0,
     pending_images: 0,
     video_diagrams_ready: 0,
+    tekia_ready: 0,
+    tekia_pending: 0,
     text_flashcards_ready: 0,
     both_modes_ready: 0,
     pending_conversion: 0,
@@ -1354,6 +1353,7 @@ async function handleGetStatus(request, env) {
            SUM(CASE WHEN image_status = 'ready' THEN 1 ELSE 0 END) AS ready_images,
            SUM(CASE WHEN image_status != 'ready' THEN 1 ELSE 0 END) AS pending_images,
            SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 THEN 1 ELSE 0 END) AS video_diagrams_ready,
+           SUM(CASE WHEN explainer_data LIKE '%"tekia-short"%' AND explainer_data NOT LIKE '%pregunta-respuesta%' AND explainer_data NOT LIKE '%LA CLAVE%' AND explainer_data NOT LIKE '%CONTEXTO%' THEN 1 ELSE 0 END) AS tekia_ready,
            SUM(CASE WHEN study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS text_flashcards_ready,
            SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 AND study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS both_modes_ready,
            SUM(CASE WHEN story_data IS NOT NULL AND length(story_data) > 20 THEN 1 ELSE 0 END) AS stories_ready
@@ -1371,6 +1371,8 @@ async function handleGetStatus(request, env) {
     baseStatus.ready_images = Number(totals?.ready_images || 0);
     baseStatus.pending_images = Number(totals?.pending_images || 0);
     baseStatus.video_diagrams_ready = Number(totals?.video_diagrams_ready || 0);
+    baseStatus.tekia_ready = Number(totals?.tekia_ready || 0);
+    baseStatus.tekia_pending = Math.max(0, baseStatus.total_articles - baseStatus.tekia_ready);
     baseStatus.text_flashcards_ready = Number(totals?.text_flashcards_ready || 0);
     baseStatus.both_modes_ready = Number(totals?.both_modes_ready || 0);
     baseStatus.pending_conversion = Math.max(0, baseStatus.total_articles - baseStatus.both_modes_ready);
@@ -1959,7 +1961,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "actualizacion-de-swipe-1-6-4-mejoras-en-la-exper-23f475c5": {
     "explainer": {
       "version": 3,
-      "revision": 11,
+      "revision": 13,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "SUBAGENTES: DE 10 A 5 NIVELES",
@@ -2078,69 +2080,41 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         },
         {
           "id": "sc3",
-          "role": "compare",
+          "role": "build",
           "duration": 3.8,
-          "diagram_type": "flujo",
+          "diagram_type": "escala-visual",
           "is_qualitative": false,
-          "badge": "Presupuesto real",
-          "title": "Qué se recorta al pasar de 20.000",
-          "teaches_visually": "Flujo real con el tope exacto de 20.000 tokens sin barras inventadas: qué sale primero y qué herramientas MCP se protegen.",
+          "badge": "Límite 20.000 tok",
+          "title": "Qué se recorta primero en contexto",
+          "teaches_visually": "Barras comparando qué parte del contexto se recorta antes al superar 20.000 tokens.",
           "voice_text": "Y si pasas del presupuesto de 20.000 tokens, primero recorta resúmenes de skills y subagentes antes que tus herramientas MCP.",
           "subtitle": "Y si pasas del presupuesto de 20.000 tokens, primero recorta resúmenes de skills y subagentes antes que tus herramientas MCP.",
           "trigger_word": "20.000",
-          "focus_id": "f3",
-          "callout": "Tus herramientas MCP permanecen activas",
-          "logos": [
-            {
-              "key": "antigravity",
-              "cue_word": "20.000"
-            }
-          ],
+          "focus_id": "ctx1",
+          "callout": "Skills y subagentes salen antes al superar 20.000 tok",
+          "logo": "antigravity",
           "elements": [
             {
-              "id": "f1",
-              "label": "Presupuesto de contexto",
-              "value": "20.000 tok",
-              "num": 20000,
-              "detail": "Límite de tokens para personalizaciones en el mismo ámbito.",
-              "group": "left",
-              "highlight": false,
+              "id": "ctx1",
+              "label": "Resúmenes de skills y subagentes",
+              "value": "1º en salir",
+              "num": 100,
+              "detail": "Se recortan primero cuando se supera el presupuesto de 20.000 tokens.",
+              "highlight": true,
               "logo": "antigravity",
-              "cue_word": "20.000"
-            },
-            {
-              "id": "f2",
-              "label": "1º recorta skills y subagentes",
-              "value": "SALE ANTES",
-              "num": null,
-              "detail": "Se desalojan resúmenes de skills, workflows y subagentes primero.",
-              "group": "left",
-              "highlight": false,
               "cue_word": "skills"
             },
             {
-              "id": "f3",
-              "label": "Herramientas MCP protegidas",
-              "value": "SE MANTIENEN",
-              "num": null,
-              "detail": "Las herramientas MCP se conservan prioritariamente en el ámbito.",
-              "group": "right",
-              "highlight": true,
-              "cue_word": "MCP"
+              "id": "ctx2",
+              "label": "Instrucciones principales",
+              "value": "Se conservan",
+              "num": 38,
+              "detail": "Las instrucciones clave permanecen más tiempo en el contexto.",
+              "highlight": false,
+              "cue_word": "tokens"
             }
           ],
-          "links": [
-            {
-              "from": "f1",
-              "to": "f2",
-              "label": ""
-            },
-            {
-              "from": "f2",
-              "to": "f3",
-              "label": ""
-            }
-          ]
+          "links": []
         },
         {
           "id": "sc4",
@@ -2312,109 +2286,36 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f": {
     "explainer": {
       "version": 3,
-      "revision": 8,
+      "revision": 13,
       "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "UN PLANETA ENANO CON FORMA DE BALÓN",
       "level": "normal",
-      "total_duration": 15.6,
-      "hook_question": "¿Cómo es por dentro un planeta ovalado más allá de Neptuno según Hubble?",
+      "total_duration": 14.0,
+      "hook_question": "¿Cómo sabe Hubble qué esconde el interior de Haumea sin viajar hasta allí?",
       "scenes": [
         {
           "id": "sc1",
           "role": "hook",
-          "duration": 4.0,
-          "diagram_type": "capas-corte",
+          "duration": 4.6,
+          "diagram_type": "dato-clave",
           "is_qualitative": true,
-          "badge": "1 · Qué pasó",
+          "badge": "NASA / Hubble",
+          "title": "El telescopio Hubble revela el interior de Haumea",
+          "teaches_visually": "Cifra y capas del planeta enano Haumea con el logo oficial de la NASA.",
+          "voice_text": "El telescopio espacial Hubble ayudó a descifrar cómo es por dentro Haumea, un planeta enano más allá de Neptuno que gira tan rápido que tiene forma alargada.",
+          "subtitle": "El telescopio espacial Hubble ayudó a descifrar cómo es por dentro Haumea, un planeta enano más allá de Neptuno que gira tan rápido que tiene forma alargada.",
+          "trigger_word": "Haumea",
+          "focus_id": "h1",
+          "callout": "Fuente: NASA Science / Hubble",
           "logo": "nasa",
-          "title": "Hubble confirma capas dentro de Haumea",
-          "teaches_visually": "Con el logo oficial de NASA, el corte esquemático revela tres capas (corteza helada, manto y núcleo denso) al nombrarlas.",
-          "voice_text": "La NASA usó datos del telescopio Hubble para confirmar que Haumea, más allá de Neptuno, tiene corteza helada, manto distinto y núcleo denso.",
-          "subtitle": "La NASA usó datos del telescopio Hubble para confirmar que Haumea, más allá de Neptuno, tiene corteza helada, manto distinto y núcleo denso.",
-          "trigger_word": "núcleo",
-          "focus_id": "l3",
-          "callout": "Esquema ilustrativo: interior diferenciado",
           "elements": [
             {
-              "id": "l1",
-              "label": "Corteza helada",
-              "value": "Exterior",
+              "id": "h1",
+              "label": "Planeta enano alargado en el cinturón de Kuiper",
+              "value": "Haumea",
               "num": null,
-              "detail": "Superficie helada del planeta enano ovalado en el cinturón de Kuiper.",
-              "group": "left",
-              "date": "",
-              "x": 35,
-              "y": 40,
-              "highlight": false,
-              "cue_word": "corteza"
-            },
-            {
-              "id": "l2",
-              "label": "Manto distinto",
-              "value": "Intermedio",
-              "num": null,
-              "detail": "Materiales separados por densidad entre superficie e interior.",
-              "group": "left",
-              "date": "",
-              "x": 35,
-              "y": 50,
-              "highlight": false,
-              "cue_word": "manto"
-            },
-            {
-              "id": "l3",
-              "label": "Núcleo denso",
-              "value": "Confirmado",
-              "num": null,
-              "detail": "El análisis con datos del Hubble confirmó una estructura interior diferenciada.",
-              "group": "right",
-              "date": "",
-              "x": 35,
-              "y": 60,
-              "highlight": true,
-              "cue_word": "núcleo"
-            }
-          ],
-          "links": []
-        },
-        {
-          "id": "sc2",
-          "role": "compare",
-          "duration": 3.9,
-          "diagram_type": "antes-despues-visual",
-          "is_qualitative": true,
-          "badge": "2 · Por qué importa",
-          "logo": "nasa",
-          "title": "No era una mezcla: evolucionó por dentro",
-          "teaches_visually": "Contrasta la hipótesis antigua de bola uniforme frente al resultado verificado de la NASA: interior diferenciado por densidad.",
-          "voice_text": "Importa porque antes se asumía una mezcla sin orden de roca y hielo; Hubble demuestra que estos mundos lejanos también evolucionaron por densidad.",
-          "subtitle": "Importa porque antes se asumía una mezcla sin orden de roca y hielo; Hubble demuestra que estos mundos lejanos también evolucionaron por densidad.",
-          "trigger_word": "densidad",
-          "focus_id": "a1",
-          "callout": "Cinturón de Kuiper · Historia geológica real",
-          "elements": [
-            {
-              "id": "b1",
-              "label": "Roca y hielo mezclados al azar",
-              "value": "SE PENSABA",
-              "num": null,
-              "detail": "Hipótesis simple para cuerpos menores helados más allá de Neptuno.",
-              "group": "left",
-              "date": "",
-              "x": 50,
-              "y": 30,
-              "highlight": false,
-              "cue_word": "mezcla"
-            },
-            {
-              "id": "a1",
-              "label": "Interior separado en capas por densidad",
-              "value": "HUBBLE · NASA",
-              "num": null,
-              "detail": "Comportamiento geológico parecido al de mundos más grandes.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 72,
+              "detail": "Estudiado mediante datos y luz reflejada captada por el telescopio Hubble.",
               "highlight": true,
               "logo": "nasa",
               "cue_word": "Hubble"
@@ -2423,134 +2324,107 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "links": []
         },
         {
-          "id": "sc3",
+          "id": "sc2",
           "role": "build",
-          "duration": 3.9,
-          "diagram_type": "linea-tiempo",
+          "duration": 4.6,
+          "diagram_type": "red",
           "is_qualitative": true,
-          "badge": "3 · Si estudias datos/IA",
-          "logo": "nasa",
-          "title": "Inferir lo oculto desde datos indirectos",
-          "teaches_visually": "El logo de la NASA se desliza por la línea de pasos mostrando cómo deducir un interior invisible a partir de observaciones indirectas.",
-          "voice_text": "Para informática e IA, la lección es clave: igual que aquí, combinas observaciones indirectas del Hubble con modelos físicos para deducir lo oculto.",
-          "subtitle": "Para informática e IA, la lección es clave: igual que aquí, combinas observaciones indirectas del Hubble con modelos físicos para deducir lo oculto.",
-          "trigger_word": "modelos",
-          "focus_id": "t3",
-          "callout": "Lección transferible a problemas inversos en IA",
+          "badge": "Estructura",
+          "title": "Cómo se deduce su interior desde la Tierra",
+          "teaches_visually": "Red de observación: luz de Hubble, giro rápido, forma y pistas del interior rocoso.",
+          "voice_text": "Midiendo cómo varía su brillo al girar y comparándolo con modelos físicos, los astrónomos distinguen su corteza helada de un interior mucho más denso.",
+          "subtitle": "Midiendo cómo varía su brillo al girar y comparándolo con modelos físicos, los astrónomos distinguen su corteza helada de un interior mucho más denso.",
+          "trigger_word": "brillo",
+          "focus_id": "n2",
+          "callout": "Datos abiertos de NASA Hubble",
           "elements": [
             {
-              "id": "t1",
-              "label": "Señal óptica lejana de Haumea",
-              "value": "Datos",
-              "date": "Paso 1",
+              "id": "n1",
+              "label": "Luz en Hubble",
+              "value": "",
               "num": null,
-              "detail": "No hay sonda aterrizada: solo mediciones a distancia en el cinturón de Kuiper.",
-              "group": "left",
-              "x": 50,
-              "y": 30,
-              "highlight": false,
-              "cue_word": "observaciones"
-            },
-            {
-              "id": "t2",
-              "label": "Ajustar modelos de densidad interna",
-              "value": "Modelo",
-              "date": "Paso 2",
-              "num": null,
-              "detail": "Se contrastan hipótesis físicas contra las mediciones reales del Hubble.",
-              "group": "right",
-              "x": 50,
-              "y": 55,
+              "detail": "Observaciones del telescopio espacial Hubble.",
               "highlight": false,
               "logo": "nasa",
-              "cue_word": "modelos"
+              "cue_word": "brillo"
             },
             {
-              "id": "t3",
-              "label": "Confirmar capas sin abrir el planeta",
-              "value": "Resultado",
-              "date": "Paso 3",
+              "id": "n2",
+              "label": "Interior denso",
+              "value": "",
               "num": null,
-              "detail": "Mismo patrón que los problemas inversos en ciencia de datos y visión computacional.",
-              "group": "right",
-              "x": 50,
-              "y": 80,
+              "detail": "Las mediciones apuntan a un núcleo mucho más compacto bajo el hielo.",
               "highlight": true,
-              "cue_word": "oculto"
-            }
-          ],
-          "links": []
-        },
-        {
-          "id": "sc4",
-          "role": "closing",
-          "duration": 3.8,
-          "diagram_type": "flujo",
-          "is_qualitative": true,
-          "badge": "4 · Qué hacer hoy",
-          "logo": "nasa",
-          "title": "Usa datasets abiertos de NASA y Hubble",
-          "teaches_visually": "Tres pasos accionables con logo NASA: abre la fuente oficial, consulta archivos públicos y practica modelado de datos reales.",
-          "voice_text": "Qué hacer hoy: abre el artículo de la NASA y aprovecha sus archivos abiertos de Hubble para practicar análisis de datos científicos reales.",
-          "subtitle": "Qué hacer hoy: abre el artículo de la NASA y aprovecha sus archivos abiertos de Hubble para practicar análisis de datos científicos reales.",
-          "trigger_word": "abiertos",
-          "focus_id": "f2",
-          "callout": "Fuente verificada: NASA Science",
-          "elements": [
-            {
-              "id": "f1",
-              "label": "Leer estudio NASA",
-              "value": "Fuente",
-              "num": null,
-              "detail": "Revisa el enlace verificado del hallazgo sobre Haumea.",
-              "group": "left",
-              "date": "",
-              "x": 18,
-              "y": 50,
-              "highlight": false,
-              "logo": "nasa",
-              "cue_word": "artículo"
+              "cue_word": "denso"
             },
             {
-              "id": "f2",
-              "label": "Archivos de Hubble",
-              "value": "Abierto",
+              "id": "n3",
+              "label": "Corteza helada",
+              "value": "",
               "num": null,
-              "detail": "Datasets científicos públicos reales ideales para prácticas de Python e IA.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 50,
-              "highlight": true,
-              "logo": "nasa",
-              "cue_word": "abiertos"
+              "detail": "Capa exterior reflectante detectada en su espectro.",
+              "highlight": false,
+              "cue_word": "helada"
             },
             {
-              "id": "f3",
-              "label": "Practicar inferencia",
-              "value": "Hoy",
+              "id": "n4",
+              "label": "Giro rápido",
+              "value": "",
               "num": null,
-              "detail": "Ejemplo real de cómo validar hipótesis con datos incompletos.",
-              "group": "right",
-              "date": "",
-              "x": 82,
-              "y": 50,
+              "detail": "Su rotación estira la forma del planeta enano.",
               "highlight": false,
-              "cue_word": "análisis"
+              "cue_word": "girar"
             }
           ],
           "links": [
             {
-              "from": "f1",
-              "to": "f2",
-              "label": ""
+              "from": "n1",
+              "to": "n2"
             },
             {
-              "from": "f2",
-              "to": "f3",
-              "label": ""
+              "from": "n2",
+              "to": "n3"
+            },
+            {
+              "from": "n4",
+              "to": "n2"
             }
           ]
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 4.8,
+          "diagram_type": "escena-imagen",
+          "is_qualitative": true,
+          "badge": "Ciencia abierta",
+          "title": "Archivos públicos de Hubble para explorar hoy",
+          "teaches_visually": "Imagen verificada de Haumea con cierre y logo NASA.",
+          "voice_text": "Lo mejor es que los archivos de Hubble son públicos en NASA Science: cualquiera puede consultar estos datos reales desde casa.",
+          "subtitle": "Lo mejor es que los archivos de Hubble son públicos en NASA Science: cualquiera puede consultar estos datos reales desde casa.",
+          "trigger_word": "públicos",
+          "focus_id": "img1",
+          "image_url": "/api/image/hubble-ayuda-a-descifrar-el-interior-de-haumea-fe800b1f",
+          "callout": "Datos abiertos en NASA Science",
+          "logos": [
+            {
+              "key": "nasa",
+              "cue_word": "NASA"
+            }
+          ],
+          "elements": [
+            {
+              "id": "img1",
+              "label": "Explora datos reales del telescopio Hubble en los archivos abiertos de NASA Science.",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: NASA Science / Hubble.",
+              "highlight": true,
+              "logo": "nasa",
+              "cue_word": "NASA"
+            }
+          ],
+          "links": []
         }
       ]
     },
@@ -3093,51 +2967,45 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ia-en-juegos-de-guerra-modelos-de-lenguaje-como--079ee172": {
     "explainer": {
       "version": 3,
-      "revision": 8,
+      "revision": 13,
       "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "UN LLM QUE CITA LA REGLA ANTES DE ACTUAR",
       "level": "normal",
-      "total_duration": 15.6,
+      "total_duration": 14.4,
       "hook_question": "¿Cómo auditas las decisiones de un agente LLM que lee reglas reales?",
       "scenes": [
         {
           "id": "sc1",
           "role": "hook",
-          "duration": 3.9,
+          "duration": 4.8,
           "diagram_type": "antes-despues-visual",
           "is_qualitative": true,
-          "badge": "1 · Qué pasó",
-          "logo": "arxiv",
-          "title": "LLM que lee doctrina y cita cláusulas",
-          "teaches_visually": "Con el logo oficial de arXiv (2612.35591), contrasta fuerzas con guiones rígidos frente a un LLM que cita reglas al decidir.",
-          "voice_text": "El paper arXiv 2612.35591 sustituye guiones rígidos en juegos de guerra por un LLM que lee doctrina en texto y cita cláusulas al mover.",
-          "subtitle": "El paper arXiv 2612.35591 sustituye guiones rígidos en juegos de guerra por un LLM que lee doctrina en texto y cita cláusulas al mover.",
+          "badge": "arXiv 2612.35591",
+          "title": "De guiones rígidos a reglas citadas en texto",
+          "teaches_visually": "Contraste directo entre fuerzas preprogramadas y un LLM que cita cláusulas reales.",
+          "voice_text": "El estudio arXiv 2612.35591 cambia guiones rígidos en juegos de guerra por un modelo de lenguaje que lee doctrina y cita la cláusula antes de mover.",
+          "subtitle": "El estudio arXiv 2612.35591 cambia guiones rígidos en juegos de guerra por un modelo de lenguaje que lee doctrina y cita la cláusula antes de mover.",
           "trigger_word": "doctrina",
           "focus_id": "a1",
           "callout": "Fuente: arXiv cs.AI · 2612.35591",
+          "logo": "arxiv",
           "elements": [
             {
               "id": "b1",
-              "label": "Fuerzas opositoras con guiones rígidos",
+              "label": "Reglas fijas preprogramadas sin razonar",
               "value": "ANTES",
               "num": null,
-              "detail": "Reglas fijas preprogramadas que no razonan sobre nuevos documentos.",
-              "group": "left",
-              "date": "",
-              "x": 50,
-              "y": 30,
+              "detail": "Guiones rígidos que no leen documentos nuevos.",
               "highlight": false,
               "cue_word": "guiones"
             },
             {
               "id": "a1",
-              "label": "Lee doctrina y cita cláusulas al decidir",
-              "value": "ARXIV · LLM",
+              "label": "LLM que lee doctrina y cita cada cláusula",
+              "value": "AHORA",
               "num": null,
-              "detail": "Procesa doctrina e inteligencia en texto plano y justifica cada jugada.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 72,
+              "detail": "Cada acción queda justificada frente a la norma.",
               "highlight": true,
               "logo": "arxiv",
               "cue_word": "doctrina"
@@ -3148,161 +3016,96 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "id": "sc2",
           "role": "build",
-          "duration": 3.9,
-          "diagram_type": "flujo",
+          "duration": 4.8,
+          "diagram_type": "red",
           "is_qualitative": true,
-          "badge": "2 · Cómo funciona",
-          "logo": "arxiv",
-          "title": "Doctrina + mapa real + mando en 2 niveles",
-          "teaches_visually": "Flujo real del paper con logo arXiv: entra texto doctrinal, se cruza con terreno geoespacial y decide una jerarquía en 2 niveles.",
-          "voice_text": "Importa la arquitectura: cruza doctrina en texto plano con terreno geoespacial real usando una estructura de mando en dos niveles.",
-          "subtitle": "Importa la arquitectura: cruza doctrina en texto plano con terreno geoespacial real usando una estructura de mando en dos niveles.",
+          "badge": "Arquitectura",
+          "title": "Mando en dos capas auditables",
+          "teaches_visually": "Red de 4 nodos mostrando decisión, terreno real, cita en JSON y ejecución.",
+          "voice_text": "El sistema divide la tarea en dos niveles: primero razona sobre el terreno real y después emite la orden citando la norma exacta.",
+          "subtitle": "El sistema divide la tarea en dos niveles: primero razona sobre el terreno real y después emite la orden citando la norma exacta.",
           "trigger_word": "niveles",
-          "focus_id": "f3",
-          "callout": "Decisiones explicables sobre reglas escritas",
+          "focus_id": "w2",
+          "callout": "Solo probado a escala de pelotón en banco interno",
           "elements": [
             {
-              "id": "f1",
-              "label": "Doctrina en texto plano",
-              "value": "Reglas",
+              "id": "w1",
+              "label": "Doctrina escrita",
+              "value": "",
               "num": null,
-              "detail": "Documentos e inteligencia en lenguaje natural como entrada.",
-              "group": "left",
-              "date": "",
-              "x": 18,
-              "y": 50,
+              "detail": "Normas en lenguaje natural.",
               "highlight": false,
               "logo": "arxiv",
-              "cue_word": "doctrina"
+              "cue_word": "norma"
             },
             {
-              "id": "f2",
-              "label": "Terreno geoespacial",
-              "value": "Mapa",
+              "id": "w2",
+              "label": "Capa de decisión",
+              "value": "",
               "num": null,
-              "detail": "Razonamiento espacial sobre geografía real.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 50,
-              "highlight": false,
-              "cue_word": "geoespacial"
-            },
-            {
-              "id": "f3",
-              "label": "Mando en 2 niveles",
-              "value": "Jerarquía",
-              "num": null,
-              "detail": "Separación jerárquica entre decisión superior y ejecución táctica.",
-              "group": "right",
-              "date": "",
-              "x": 82,
-              "y": 50,
+              "detail": "Razona sobre terreno y cita la regla aplicable.",
               "highlight": true,
               "cue_word": "niveles"
+            },
+            {
+              "id": "w3",
+              "label": "Terreno real",
+              "value": "",
+              "num": null,
+              "detail": "Contexto geoespacial del escenario.",
+              "highlight": false,
+              "cue_word": "terreno"
+            },
+            {
+              "id": "w4",
+              "label": "Orden auditable",
+              "value": "",
+              "num": null,
+              "detail": "Acción trazable lista para revisar.",
+              "highlight": false,
+              "cue_word": "orden"
             }
           ],
           "links": [
             {
-              "from": "f1",
-              "to": "f2",
-              "label": ""
+              "from": "w1",
+              "to": "w2"
             },
             {
-              "from": "f2",
-              "to": "f3",
-              "label": ""
+              "from": "w3",
+              "to": "w2"
+            },
+            {
+              "from": "w2",
+              "to": "w4"
             }
           ]
         },
         {
           "id": "sc3",
-          "role": "compare",
-          "duration": 3.9,
-          "diagram_type": "comparativa",
-          "is_qualitative": true,
-          "badge": "3 · Si programas agentes",
-          "logo": "arxiv",
-          "title": "Sin citas vs agente auditable en 2 capas",
-          "teaches_visually": "Enfrenta un prompt único sin trazabilidad frente al patrón del paper (arXiv): jerarquía en dos niveles que cita cláusulas.",
-          "voice_text": "Si programas agentes de IA, evita un agente único opaco: dividir en dos capas y exigir citas concretas hace cada decisión auditable.",
-          "subtitle": "Si programas agentes de IA, evita un agente único opaco: dividir en dos capas y exigir citas concretas hace cada decisión auditable.",
-          "trigger_word": "auditable",
-          "focus_id": "c2",
-          "callout": "Patrón reutilizable para cumplimiento y QA",
-          "elements": [
-            {
-              "id": "c1",
-              "label": "Agente único que decide sin citar fuente",
-              "value": "OPACO",
-              "num": null,
-              "detail": "Difícil de depurar cuando falla o contradice una política interna.",
-              "group": "left",
-              "date": "",
-              "x": 28,
-              "y": 50,
-              "highlight": false,
-              "cue_word": "opaco"
-            },
-            {
-              "id": "c2",
-              "label": "2 capas que citan la cláusula exacta",
-              "value": "AUDITABLE",
-              "num": null,
-              "detail": "Separa estrategia y ejecución y deja rastro verificable en cada acción.",
-              "group": "right",
-              "date": "",
-              "x": 72,
-              "y": 50,
-              "highlight": true,
-              "logo": "arxiv",
-              "cue_word": "auditable"
-            }
-          ],
-          "links": []
-        },
-        {
-          "id": "sc4",
           "role": "closing",
-          "duration": 3.9,
-          "diagram_type": "pregunta-respuesta",
+          "duration": 4.8,
+          "diagram_type": "cierre",
           "is_qualitative": true,
-          "badge": "4 · Límite y acción hoy",
+          "badge": "Patrón útil hoy",
+          "title": "Copia este patrón en tus propios agentes",
+          "teaches_visually": "Idea práctica con el logo oficial de arXiv.",
+          "voice_text": "Para tus propios proyectos de IA, copia el patrón: separa decisión y ejecución y obliga al modelo a citar la regla en JSON antes de actuar.",
+          "subtitle": "Para tus propios proyectos de IA, copia el patrón: separa decisión y ejecución y obliga al modelo a citar la regla en JSON antes de actuar.",
+          "trigger_word": "JSON",
+          "focus_id": "k1",
+          "callout": "Separa decisión y ejecución con citas trazables",
           "logo": "arxiv",
-          "title": "Límite real: solo nivel de pelotón",
-          "teaches_visually": "Pregunta y respuesta directa con logo arXiv: aclara el límite real (pelotón en banco interno) y el patrón a copiar hoy.",
-          "voice_text": "¿Sirve ya a gran escala? No: solo se probó a nivel de pelotón interno. Hoy puedes leer arXiv 2612.35591 y exigir citas en tus agentes.",
-          "subtitle": "¿Sirve ya a gran escala? No: solo se probó a nivel de pelotón interno. Hoy puedes leer arXiv 2612.35591 y exigir citas en tus agentes.",
-          "trigger_word": "pelotón",
-          "focus_id": "a1",
-          "callout": "Acción hoy: exige cláusula citada en JSON",
           "elements": [
             {
-              "id": "q1",
-              "label": "¿Hasta qué escala se ha validado este paper?",
-              "value": "LÍMITE REAL",
+              "id": "k1",
+              "label": "Obliga a tu agente a citar la regla exacta en JSON antes de ejecutar una acción",
+              "value": "QUÉDATE CON ESTO",
               "num": null,
-              "detail": "Sin pruebas publicadas todavía por encima de nivel de pelotón.",
-              "group": "left",
-              "date": "",
-              "x": 50,
-              "y": 30,
-              "highlight": false,
-              "cue_word": "escala"
-            },
-            {
-              "id": "a1",
-              "label": "Solo nivel pelotón · Copia el patrón de citas",
-              "value": "QUÉ HACER HOY",
-              "num": null,
-              "detail": "Pide a tus agentes devolver la regla o cláusula citada antes de ejecutar.",
-              "group": "right",
-              "date": "",
-              "x": 50,
-              "y": 70,
+              "detail": "Fuente: arXiv cs.AI 2612.35591.",
               "highlight": true,
               "logo": "arxiv",
-              "cue_word": "pelotón"
+              "cue_word": "JSON"
             }
           ],
           "links": []
@@ -3452,7 +3255,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "scene_id": "sc4",
           "title": "Límite real: solo nivel de pelotón",
           "body": "Solo probado a nivel de pelotón en banco interno. Acción hoy: exige citas verificables en el JSON de tus agentes.",
-          "diagram_type": "pregunta-respuesta",
+          "diagram_type": "antes-despues-visual",
           "is_qualitative": true,
           "logo": "arxiv",
           "elements": [
@@ -4778,6 +4581,604 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         }
       ]
     }
+  },
+  "ee-uu-y-china-pactan-prorroga-de-6-meses-a-su-tr-820c6c02": {
+    "explainer": {
+      "version": 3,
+      "revision": 13,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "6 MESES DE RESPIRO EN CHIPS Y SERVIDORES",
+      "level": "normal",
+      "total_duration": 14.4,
+      "hook_question": "¿Cómo afecta la prórroga de 6 meses entre EE. UU. y China a tu hardware de IA?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.8,
+          "diagram_type": "dato-clave",
+          "is_qualitative": false,
+          "badge": "Acuerdo 6 meses",
+          "title": "Prórroga a la tregua comercial tecnológica",
+          "teaches_visually": "Contador en vivo de 0 a 6 meses de aranceles bajos y exportación más estable.",
+          "voice_text": "Estados Unidos y China pactaron prorrogar seis meses su tregua comercial, manteniendo aranceles bajos y relajando límites a la exportación.",
+          "subtitle": "Estados Unidos y China pactaron prorrogar seis meses su tregua comercial, manteniendo aranceles bajos y relajando límites a la exportación.",
+          "trigger_word": "seis",
+          "focus_id": "d1",
+          "callout": "Fuente: NPR Business (24 dic 2026)",
+          "elements": [
+            {
+              "id": "d1",
+              "label": "Meses de prórroga con aranceles bajos",
+              "value": "6 meses",
+              "num": 6,
+              "detail": "Estabilidad temporal en componentes clave y tierras raras.",
+              "highlight": true,
+              "cue_word": "seis"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc2",
+          "role": "build",
+          "duration": 4.8,
+          "diagram_type": "mapa",
+          "is_qualitative": true,
+          "badge": "Cadena global",
+          "title": "Ruta crítica de chips y tierras raras",
+          "teaches_visually": "Mapa mundial conectando EE. UU. y China con el arco de suministro comercial.",
+          "voice_text": "Este puente da aire temporal al precio de servidores, chips y tierras raras que sostienen los sistemas de inteligencia artificial.",
+          "subtitle": "Este puente da aire temporal al precio de servidores, chips y tierras raras que sostienen los sistemas de inteligencia artificial.",
+          "trigger_word": "chips",
+          "focus_id": "p2",
+          "callout": "Suministro predecible a corto plazo",
+          "elements": [
+            {
+              "id": "p1",
+              "label": "EE. UU.",
+              "value": "",
+              "num": null,
+              "detail": "Diseño de chips, servidores y centros de datos.",
+              "x": 22,
+              "y": 34,
+              "highlight": false,
+              "cue_word": "servidores"
+            },
+            {
+              "id": "p2",
+              "label": "China",
+              "value": "",
+              "num": null,
+              "detail": "Producción de componentes y tierras raras.",
+              "x": 79,
+              "y": 38,
+              "highlight": true,
+              "cue_word": "tierras"
+            }
+          ],
+          "links": [
+            {
+              "from": "p1",
+              "to": "p2"
+            }
+          ]
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 4.8,
+          "diagram_type": "cierre",
+          "is_qualitative": true,
+          "badge": "Planifica hoy",
+          "title": "Ventana de seis meses para compras de hardware",
+          "teaches_visually": "Cierre práctico sin imagen falsa ni cuadros vacíos.",
+          "voice_text": "Si estudias informática o compras servidores para IA, aprovecha esta ventana de seis meses para planificar hardware antes de que vuelvan cambios de aranceles.",
+          "subtitle": "Si estudias informática o compras servidores para IA, aprovecha esta ventana de seis meses para planificar hardware antes de que vuelvan cambios de aranceles.",
+          "trigger_word": "hardware",
+          "focus_id": "k1",
+          "callout": "Planifica compras a 6 meses vista",
+          "elements": [
+            {
+              "id": "k1",
+              "label": "Planifica compras de servidores y chips a 6 meses vista aprovechando precios estables",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: NPR Business (24 dic 2026).",
+              "highlight": true,
+              "cue_word": "hardware"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "summary_sentences": [
+        "EE. UU. y China prorrogaron seis meses su tregua comercial manteniendo aranceles bajos.",
+        "También relajan restricciones de exportación en componentes y tierras raras.",
+        "Esto estabiliza temporalmente el coste de chips y servidores para IA.",
+        "Conviene planificar adquisiciones de hardware en esa ventana de seis meses."
+      ],
+      "simple_summary": [
+        "EE. UU. y China alargan seis meses la pausa en aranceles.",
+        "Los chips, servidores y tierras raras tienen precios más estables a corto plazo.",
+        "Buen momento para planificar compras de hardware a seis meses vista."
+      ],
+      "steps": [
+        {
+          "title": "Prórroga de 6 meses",
+          "text": "Mantiene aranceles bajos y relaja límites de exportación.",
+          "diagram_type": "dato-clave"
+        },
+        {
+          "title": "Cadena EE. UU. ↔ China",
+          "text": "Estabiliza temporalmente componentes clave y tierras raras.",
+          "diagram_type": "mapa"
+        },
+        {
+          "title": "Planifica hardware",
+          "text": "Organiza tus compras de servidores a seis meses vista.",
+          "diagram_type": "cierre"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Cifra clave",
+          "front": "¿Cuánto dura la prórroga comercial pactada?",
+          "back": "Seis meses."
+        },
+        {
+          "id": "fc2",
+          "tag": "Impacto IA",
+          "front": "¿Qué hardware se beneficia a corto plazo?",
+          "back": "Servidores, chips, componentes críticos y tierras raras."
+        },
+        {
+          "id": "fc3",
+          "tag": "Acción hoy",
+          "front": "¿Qué recomienda planificar este escenario?",
+          "back": "Compras de hardware y servidores a seis meses vista."
+        }
+      ]
+    }
+  },
+  "rapida-prototipificacion-de-modelos-de-ia-con-mo-ea2f6250": {
+    "explainer": {
+      "version": 3,
+      "revision": 13,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "MODELOS A MEDIDA SIN EMPEZAR DE CERO",
+      "level": "normal",
+      "total_duration": 14.2,
+      "hook_question": "¿Cómo acelera Google Research la creación de modelos de IA especializados?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.8,
+          "diagram_type": "red",
+          "is_qualitative": true,
+          "badge": "Google Research",
+          "title": "Model Specializer optimiza modelos existentes",
+          "teaches_visually": "Red animada conectando modelo base, Model Specializer, tarea concreta y despliegue con logo oficial de Google.",
+          "voice_text": "Google Research creó Model Specializer para acelerar la creación de prototipos de IA adaptando modelos que ya existen a tareas concretas.",
+          "subtitle": "Google Research creó Model Specializer para acelerar la creación de prototipos de IA adaptando modelos que ya existen a tareas concretas.",
+          "trigger_word": "Specializer",
+          "focus_id": "g2",
+          "callout": "Fuente: Google Research Blog (18 dic 2026)",
+          "elements": [
+            {
+              "id": "g1",
+              "label": "Modelo base",
+              "value": "",
+              "num": null,
+              "detail": "Parte de un modelo de IA ya entrenado.",
+              "highlight": false,
+              "logo": "google",
+              "cue_word": "Google"
+            },
+            {
+              "id": "g2",
+              "label": "Model Specializer",
+              "value": "",
+              "num": null,
+              "detail": "Optimiza el modelo para un uso específico.",
+              "highlight": true,
+              "logo": "google",
+              "cue_word": "Specializer"
+            },
+            {
+              "id": "g3",
+              "label": "Prototipo rápido",
+              "value": "",
+              "num": null,
+              "detail": "Menos espera para validar una idea real.",
+              "highlight": false,
+              "cue_word": "prototipos"
+            },
+            {
+              "id": "g4",
+              "label": "Tarea concreta",
+              "value": "",
+              "num": null,
+              "detail": "Mejor ajuste a cada aplicación.",
+              "highlight": false,
+              "cue_word": "tareas"
+            }
+          ],
+          "links": [
+            {
+              "from": "g1",
+              "to": "g2"
+            },
+            {
+              "from": "g2",
+              "to": "g3"
+            },
+            {
+              "from": "g2",
+              "to": "g4"
+            }
+          ]
+        },
+        {
+          "id": "sc2",
+          "role": "compare",
+          "duration": 4.6,
+          "diagram_type": "antes-despues-visual",
+          "is_qualitative": true,
+          "badge": "Enfoque práctico",
+          "title": "Especializar antes que entrenar desde cero",
+          "teaches_visually": "Contraste claro entre entrenar un modelo propio lento y optimizar uno existente.",
+          "voice_text": "En lugar de construir un modelo entero desde cero, este enfoque optimiza uno existente para ganar velocidad y rendimiento en aplicaciones específicas.",
+          "subtitle": "En lugar de construir un modelo entero desde cero, este enfoque optimiza uno existente para ganar velocidad y rendimiento en aplicaciones específicas.",
+          "trigger_word": "optimiza",
+          "focus_id": "a1",
+          "logo": "google",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "Entrenar modelos personalizados desde cero",
+              "value": "ANTES",
+              "num": null,
+              "detail": "Más lento y más costoso al prototipar.",
+              "highlight": false,
+              "cue_word": "cero"
+            },
+            {
+              "id": "a1",
+              "label": "Optimizar un modelo existente para cada caso",
+              "value": "AHORA",
+              "num": null,
+              "detail": "Prototipado más ágil y mejor rendimiento en la tarea.",
+              "highlight": true,
+              "logo": "google",
+              "cue_word": "optimiza"
+            }
+          ],
+          "links": []
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 4.8,
+          "diagram_type": "escena-imagen",
+          "is_qualitative": true,
+          "badge": "Google Research",
+          "title": "Prototipos rápidos para tus proyectos",
+          "teaches_visually": "Imagen verificada de Model Specializer junto al logo oficial de Google.",
+          "voice_text": "La clave práctica: al validar una app con IA, empieza siempre ajustando y optimizando un modelo existente antes de complicarte con entrenamientos largos.",
+          "subtitle": "La clave práctica: al validar una app con IA, empieza siempre ajustando y optimizando un modelo existente antes de complicarte con entrenamientos largos.",
+          "trigger_word": "existente",
+          "focus_id": "img1",
+          "image_url": "/api/image/rapida-prototipificacion-de-modelos-de-ia-con-mo-ea2f6250",
+          "callout": "Ajusta modelos existentes antes de entrenar desde cero",
+          "logos": [
+            {
+              "key": "google",
+              "cue_word": "Google"
+            }
+          ],
+          "elements": [
+            {
+              "id": "img1",
+              "label": "Optimiza modelos existentes para prototipar rápido antes de invertir en entrenamientos largos.",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: Google Research Blog (18 dic 2026).",
+              "highlight": true,
+              "logo": "google",
+              "cue_word": "Google"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "summary_sentences": [
+        "Google Research presentó Model Specializer para acelerar el prototipado de modelos de IA.",
+        "Permite adaptar y optimizar modelos existentes para tareas concretas.",
+        "Evita construir un modelo desde cero durante las primeras pruebas.",
+        "Mejora la velocidad de iteración en aplicaciones específicas."
+      ],
+      "simple_summary": [
+        "Model Specializer de Google adapta modelos de IA que ya existen.",
+        "Acelera crear prototipos para un problema concreto.",
+        "Mejor optimizar un modelo existente que entrenar uno desde cero."
+      ],
+      "steps": [
+        {
+          "title": "Model Specializer en acción",
+          "text": "Optimiza un modelo base para una tarea específica.",
+          "diagram_type": "red"
+        },
+        {
+          "title": "Antes vs Ahora",
+          "text": "De entrenar desde cero a especializar modelos existentes.",
+          "diagram_type": "antes-despues-visual"
+        },
+        {
+          "title": "Idea clave",
+          "text": "Prototipa más rápido adaptando modelos ya entrenados.",
+          "diagram_type": "escena-imagen"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Quién desarrolló Model Specializer?",
+          "back": "Google Research."
+        },
+        {
+          "id": "fc2",
+          "tag": "Objetivo",
+          "front": "¿Para qué sirve principalmente?",
+          "back": "Para acelerar el prototipado optimizando modelos de IA existentes."
+        },
+        {
+          "id": "fc3",
+          "tag": "Consejo",
+          "front": "¿Qué conviene hacer al validar una idea de IA?",
+          "back": "Optimizar un modelo existente en vez de entrenar uno desde cero."
+        }
+      ]
+    }
+  },
+  "nasa-bennu-trifosfato-bloques-vida": {
+    "explainer": {
+      "version": 3,
+      "revision": 13,
+      "format": "diagram-2d",
+      "style": "tekia-short",
+      "hook_banner": "FÓSFORO VITAL EN EL POLVO DE UN ASTEROIDE",
+      "level": "normal",
+      "total_duration": 14.4,
+      "hook_question": "¿Qué halló la NASA en el polvo del asteroide Bennu traído por OSIRIS-REx?",
+      "scenes": [
+        {
+          "id": "sc1",
+          "role": "hook",
+          "duration": 4.8,
+          "diagram_type": "red",
+          "is_qualitative": true,
+          "badge": "NASA OSIRIS-REx",
+          "title": "Trifosfato extraterrestre detectado en Bennu",
+          "teaches_visually": "Red conectando la misión OSIRIS-REx, el polvo de Bennu, el trifosfato y el ATP celular con logo oficial de NASA.",
+          "voice_text": "La NASA detectó por primera vez trifosfato en polvo del asteroide Bennu, la pieza clave de la energía ATP que mueve cada célula viva.",
+          "subtitle": "La NASA detectó por primera vez trifosfato en polvo del asteroide Bennu, la pieza clave de la energía ATP que mueve cada célula viva.",
+          "trigger_word": "trifosfato",
+          "focus_id": "b2",
+          "callout": "Fuente: NASA Science (11 dic 2026)",
+          "elements": [
+            {
+              "id": "b1",
+              "label": "OSIRIS-REx",
+              "value": "",
+              "num": null,
+              "detail": "Misión de la NASA que trajo polvo real de Bennu.",
+              "highlight": false,
+              "logo": "nasa",
+              "cue_word": "NASA"
+            },
+            {
+              "id": "b2",
+              "label": "Trifosfato",
+              "value": "",
+              "num": null,
+              "detail": "Columna vertebral energética del ATP celular.",
+              "highlight": true,
+              "logo": "nasa",
+              "cue_word": "trifosfato"
+            },
+            {
+              "id": "b3",
+              "label": "Enlaces C-O-P",
+              "value": "",
+              "num": null,
+              "detail": "Enlaces carbono-oxígeno-fósforo hallados en la muestra.",
+              "highlight": false,
+              "cue_word": "Bennu"
+            },
+            {
+              "id": "b4",
+              "label": "Energía ATP",
+              "value": "",
+              "num": null,
+              "detail": "Combustible energético de las células vivas.",
+              "highlight": false,
+              "cue_word": "ATP"
+            }
+          ],
+          "links": [
+            {
+              "from": "b1",
+              "to": "b2"
+            },
+            {
+              "from": "b1",
+              "to": "b3"
+            },
+            {
+              "from": "b2",
+              "to": "b4"
+            }
+          ]
+        },
+        {
+          "id": "sc2",
+          "role": "build",
+          "duration": 4.8,
+          "diagram_type": "linea-tiempo",
+          "is_qualitative": true,
+          "badge": "Origen prebiótico",
+          "title": "Del espacio profundo a la Tierra joven",
+          "teaches_visually": "Secuencia desde la formación en el espacio hasta la llegada por asteroides a la Tierra primitiva.",
+          "voice_text": "Esto demuestra que moléculas delicadas para la vida se forman solas en el espacio y pudieron llegar en asteroides como Bennu a la Tierra joven.",
+          "subtitle": "Esto demuestra que moléculas delicadas para la vida se forman solas en el espacio y pudieron llegar en asteroides como Bennu a la Tierra joven.",
+          "trigger_word": "espacio",
+          "focus_id": "t3",
+          "callout": "Anunciado por NASA Science · 11 dic 2026",
+          "logo": "nasa",
+          "elements": [
+            {
+              "id": "t1",
+              "label": "Moléculas creadas en el espacio",
+              "value": "Origen",
+              "date": "Paso 1",
+              "num": null,
+              "detail": "Trifosfato y enlaces C-O-P formados fuera de la Tierra.",
+              "highlight": false,
+              "cue_word": "moléculas"
+            },
+            {
+              "id": "t2",
+              "label": "Impactos en la Tierra primitiva",
+              "value": "Entrega",
+              "date": "Paso 2",
+              "num": null,
+              "detail": "Asteroides primitivos aportaron un kit prebiótico completo.",
+              "highlight": false,
+              "cue_word": "asteroides"
+            },
+            {
+              "id": "t3",
+              "label": "Anuncio oficial con muestras reales",
+              "value": "11 dic 2026",
+              "date": "11 dic 2026",
+              "num": null,
+              "detail": "Hallazgo confirmado en polvo traído por OSIRIS-REx.",
+              "highlight": true,
+              "logo": "nasa",
+              "cue_word": "Bennu"
+            }
+          ],
+          "links": [
+            {
+              "from": "t1",
+              "to": "t2"
+            },
+            {
+              "from": "t2",
+              "to": "t3"
+            }
+          ]
+        },
+        {
+          "id": "sc3",
+          "role": "closing",
+          "duration": 4.8,
+          "diagram_type": "escena-imagen",
+          "is_qualitative": true,
+          "badge": "NASA Science",
+          "title": "Ingredientes de tus células ya flotaban en el espacio",
+          "teaches_visually": "Imagen verificada del asteroide Bennu junto al logo oficial de la NASA.",
+          "voice_text": "Quédate con esa idea: los bloques químicos que hoy dan energía a tus células ya existían en asteroides antes de que naciera la vida en la Tierra.",
+          "subtitle": "Quédate con esa idea: los bloques químicos que hoy dan energía a tus células ya existían en asteroides antes de que naciera la vida en la Tierra.",
+          "trigger_word": "células",
+          "focus_id": "img1",
+          "image_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+          "callout": "Muestra real traída por OSIRIS-REx",
+          "logos": [
+            {
+              "key": "nasa",
+              "cue_word": "NASA"
+            }
+          ],
+          "elements": [
+            {
+              "id": "img1",
+              "label": "Los bloques químicos de la energía celular ya existían en asteroides como Bennu antes de la vida en la Tierra.",
+              "value": "QUÉDATE CON ESTO",
+              "num": null,
+              "detail": "Fuente: NASA Science (11 dic 2026).",
+              "highlight": true,
+              "logo": "nasa",
+              "cue_word": "NASA"
+            }
+          ],
+          "links": []
+        }
+      ]
+    },
+    "study": {
+      "version": 1,
+      "summary_sentences": [
+        "El 11 de diciembre de 2026 la NASA anunció trifosfato en muestras del asteroide Bennu traídas por OSIRIS-REx.",
+        "Es la primera detección en material extraterrestre de la pieza energética del ATP celular y enlaces carbono-oxígeno-fósforo.",
+        "Confirma que ingredientes químicos delicados pueden formarse en el espacio profundo.",
+        "Impactos de asteroides primitivos pudieron enriquecer la Tierra joven con bloques prebióticos."
+      ],
+      "simple_summary": [
+        "La NASA halló trifosfato en polvo real del asteroide Bennu.",
+        "Es la pieza clave del ATP que da energía a tus células.",
+        "Esos ingredientes ya existían en el espacio antes de la vida en la Tierra."
+      ],
+      "steps": [
+        {
+          "title": "Trifosfato en Bennu",
+          "text": "Detectado por primera vez en polvo extraterrestre de OSIRIS-REx.",
+          "diagram_type": "red"
+        },
+        {
+          "title": "Del espacio a la Tierra",
+          "text": "Asteroides primitivos pudieron traer bloques prebióticos.",
+          "diagram_type": "linea-tiempo"
+        },
+        {
+          "title": "Idea clave",
+          "text": "La química energética celular ya existía en asteroides.",
+          "diagram_type": "escena-imagen"
+        }
+      ],
+      "flashcards": [
+        {
+          "id": "fc1",
+          "tag": "Qué pasó",
+          "front": "¿Qué halló la NASA en el polvo del asteroide Bennu?",
+          "back": "Trifosfato y enlaces carbono-oxígeno-fósforo por primera vez en material extraterrestre."
+        },
+        {
+          "id": "fc2",
+          "tag": "Misión",
+          "front": "¿Qué misión trajo las muestras de Bennu?",
+          "back": "OSIRIS-REx de la NASA."
+        },
+        {
+          "id": "fc3",
+          "tag": "Por qué importa",
+          "front": "¿Con qué molécula biológica se relaciona el trifosfato?",
+          "back": "Con el ATP, la columna energética de las células."
+        }
+      ]
+    }
   }
 };
 
@@ -5890,45 +6291,117 @@ async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKe
 // (1 sola llamada Llama/Gemini por pieza -> ~50 Neurons -> caben todas hoy gratis)
 // ---------------------------------------------------------------------------
 
+function detectArticleLogos(article) {
+  const hay = `${article?.headline || ""} ${(article?.summary_beats || []).join(" ")} ${article?.source_name || ""} ${article?.source_url || ""}`.toLowerCase();
+  const rules = [
+    ["antigravity", /\bantigravity\b/i],
+    ["gemini", /\bgemini\b/i],
+    ["google", /\bgoogle\b|\bdeepmind\b|\bironwood\b/i],
+    ["nasa", /\bnasa\b|\bhubble\b|\bosiris-rex\b|\bwebb\b/i],
+    ["arxiv", /\barxiv\b/i],
+    ["github", /\bgithub\b|\bcopilot\b/i],
+    ["huggingface", /\bhugging\s*face\b|\bliquidai\b/i],
+    ["nvidia", /\bnvidia\b|\bjetson\b|\bisaac\s*sim\b/i],
+    ["anthropic", /\banthropic\b/i],
+    ["claude", /\bclaude\b/i],
+    ["openai", /\bopenai\b|\bchatgpt\b|\bcodex\b/i],
+    ["cloudflare", /\bcloudflare\b/i],
+    ["meta", /\bmeta\s*ai\b|\bllama\b|\bmeta\b/i],
+    ["apple", /\bapple\b|\biphone\b|\bsiri\b/i],
+    ["marvel", /\bmarvel\b|\bavengers\b/i],
+    ["warnerbros", /\bwarner\s*bros\b|\bdune\b/i],
+    ["imax", /\bimax\b/i],
+    ["amc", /\bamc\b/i],
+  ];
+  const matched = [];
+  for (const [key, rx] of rules) {
+    if (rx.test(hay) && !matched.includes(key)) {
+      matched.push(key);
+      if (matched.length >= 2) break;
+    }
+  }
+  return matched;
+}
+
+function detectArticlePlaces(article) {
+  const hay = `${article?.headline || ""} ${(article?.summary_beats || []).join(" ")}`;
+  const catalog = [
+    { label: "EE. UU.", rx: /\b(ee\.?\s*uu\.?|estados\s+unidos|nasa|california|pent[aá]gono)\b/i, x: 22, y: 34 },
+    { label: "China", rx: /\bchina\b|\bpek[ií]n\b|\bshanghai\b/i, x: 79, y: 38 },
+    { label: "Europa", rx: /\beuropa\b|\bun[ií][oó]n\s+europea\b|\bue\b/i, x: 48, y: 26 },
+    { label: "España", rx: /\bespa[ñn]a\b|\bmadrid\b|\bbarcelona\b/i, x: 44, y: 33 },
+    { label: "Reino Unido", rx: /\breino\s+unido\b|\blondres\b|\boxford\b|\bcambridge\b/i, x: 45, y: 22 },
+    { label: "Francia", rx: /\bfrancia\b|\bpar[ií]s\b/i, x: 47, y: 27 },
+    { label: "Alemania", rx: /\balemania\b|\bberl[ií]n\b|\bmaguncia\b/i, x: 51, y: 25 },
+    { label: "Egipto", rx: /\begipto\b|\brosetta\b|\bcairo\b/i, x: 58, y: 45 },
+    { label: "Japón", rx: /\bjap[oó]n\b|\btokio\b/i, x: 88, y: 36 },
+    { label: "India", rx: /\bindia\b/i, x: 71, y: 48 },
+    { label: "África", rx: /\b[aá]frica\b/i, x: 52, y: 58 },
+    { label: "Antártida", rx: /\bant[aá]rtida\b/i, x: 52, y: 82 },
+    { label: "América Latina", rx: /\bam[eé]rica\s+latina\b|\blatinoam[eé]rica\b|\bm[eé]xico\b|\bbrasil\b|\bargentina\b/i, x: 28, y: 62 },
+  ];
+  const found = [];
+  for (const p of catalog) {
+    if (p.rx.test(hay) && !found.some((f) => f.label === p.label)) {
+      found.push({ label: p.label, x: p.x, y: p.y });
+      if (found.length >= 3) break;
+    }
+  }
+  return found;
+}
+
+function extractVerifiedDates(text) {
+  const s = String(text || "");
+  const out = [];
+  const bcMatch = s.match(/\b(\d{2,4}\s*a\.?\s*C\.?)/gi) || [];
+  for (const m of bcMatch) {
+    const clean = m.replace(/\s+/g, " ").trim();
+    if (!out.includes(clean)) out.push(clean);
+  }
+  const yrMatches = s.match(/\b(1[4-9]\d{2}|20[0-3]\d)\b/g) || [];
+  for (const y of yrMatches) {
+    if (!out.includes(y)) out.push(y);
+  }
+  return out.slice(0, 3);
+}
+
 function buildDualModePrompt(article, level = "normal") {
   const levelGuide =
     level === "simple"
       ? "Nivel SIMPLE: lenguaje muy cercano, frases muy cortas, cero tecnicismos sin explicar."
       : level === "tecnico"
         ? "Nivel TÉCNICO: precisión conceptual manteniendo claridad y ritmo ágil."
-        : "Nivel NORMAL: explica como un colega listo que hace fácil lo complejo con analogías cotidianas.";
+        : "Nivel NORMAL: explica como un colega listo que hace fácil lo complejo con ejemplos reales.";
 
   return (
-    "Eres director editorial de Swipe (vídeos cortos de gráficas animadas 2D + tarjetas de estudio en español).\n" +
+    "Eres director editorial de Swipe (shorts animados estilo tekia: gráficas que dibujan el dato en vivo + tarjetas de estudio en español).\n" +
     `${levelGuide}\n` +
-    "REGLAS ESTRICTAS DE GRAMÁTICA VISUAL (si quitas el subtítulo, la gráfica sola DEBE enseñar algo):\n" +
+    "REGLAS ESTRICTAS:\n" +
     "1. Usa SOLO hechos verificados de la noticia. JAMÁS inventes cifras, porcentajes ni fechas.\n" +
-    "2. Arco de retención: Gancho visual (1-3 s) → prueba animada → giro a mitad ('pero lo raro/clave...') → cierre inmediato sin relleno.\n" +
-    "3. Título de escena = LA IDEA CLAVE (máx 44 chars). PROHIBIDO: 'El punto de partida', 'Punto de partida', 'Comparativa', 'Esquema', 'Resumen', 'Proceso', 'Cómo encajan las piezas', 'El contraste clave', 'Lupa al detalle clave', 'Cómo se conecta el sistema', 'Diagrama', 'Gráfica'.\n" +
-    "4. OBLIGATORIO: cada escena incluye 'teaches_visually' explicando qué enseña la imagen por sí sola. Si no enseña nada visualmente, NO generes esa escena.\n" +
-    "5. Máximo 4 elementos por escena, un solo destacado en focus_id. PROHIBIDO usar etiquetas vacías como 'Causa', 'Mecanismo', 'Efecto', 'Alcance', 'Punto de partida', 'Qué cambia', 'Resultado', 'Origen' o 'Impacto' (ejemplo prohibido: la norma europea de datos con nodos 'Causa / Mecanismo / Efecto'). Elige el formato visual que mejor enseñe:\n" +
-    "   - escala-visual: barras horizontales proporcionales (ej. 2x más rápido, 75 M$ vs 20 M$).\n" +
-    "   - anillo-progreso: porcentaje que llena un círculo con contador animado (ej. 54% menos).\n" +
-    "   - capas-corte: corte interior por capas con líneas guía (anatomía, estructura interna).\n" +
-    "   - antes-despues-visual: transformación visual real de arriba a abajo con flecha animada.\n" +
-    "   - dato-clave: cifra protagonista que sube con contador animado.\n" +
-    "   - flujo: entrada → mecanismo → salida con flechas animadas (PROHIBIDO cajas abstractas).\n" +
-    "   - barras / lineas: SOLO con cifras reales verificadas. mapa: solo si el lugar importa. red: solo si las conexiones importan.\n" +
-    "6. Modo Vídeo (explainer_scenes): 4 escenas cortas (3.0 a 4.6 s) en este orden editorial exacto: sc1 qué ha pasado exactamente → sc2 por qué importa (cifras/límites reales) → sc3 qué cambia para quien estudia informática y construye con IA → sc4 qué puedes hacer hoy. Paridad total de profundidad entre voice_text y study.summary_sentences. PROHIBIDO muletillas ('eh', 'o sea', 'bueno'), repeticiones o pausas fingidas ('...'). Frases directas, limpias y fluidas.\n" +
-    "7. LOGOS REALES: si la noticia menciona una empresa/app/organización real del catálogo (google, gemini, antigravity, nasa, arxiv, marvel, warnerbros, imax, amc, github, anthropic, claude, openai, huggingface, cloudflare, meta, nvidia, apple), pon su clave en 'logo' (de escena y/o elemento) y una 'cue_word' exacta presente en voice_text para que entre animado al nombrarla. Si no está en el catálogo, deja logo vacío (PROHIBIDO inventar logos).\n" +
-    "8. Modo Texto + Flashcards (study): summary_sentences (4 frases con los mismos datos que la voz), simple_summary (3 frases muy claras), flashcards (4 Q&A).\n\n" +
-    `NOTICIA VERIFICADA:\n` +
-    `- Categoría: ${article.category_label}\n` +
-    `- Titular: ${article.headline}\n` +
-    `- Puntos reales: ${(article.summary_beats || []).join(" | ")}\n` +
-    `- Quédate con esto: ${article.takeaway}\n` +
-    `- Fuente: ${article.source_name}\n\n` +
-    "Devuelve EXCLUSIVAMENTE un JSON válido con esta estructura exacta:\n" +
-    '{"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.2,"diagram_type":"escala-visual","is_qualitative":false,"badge":"Datos reales","title":"Idea concreta","teaches_visually":"Qué enseña la imagen sin subtítulo","voice_text":"Frase natural hablada","trigger_word":"palabra","focus_id":"e1","callout":"Dato breve","elements":[{"id":"e1","label":"Etiqueta corta","value":"2×","num":2,"detail":"Explicación al tocar","group":"left","date":""}],"links":[{"from":"e1","to":"e2","label":""}]}],' +
-    '"summary_sentences":["frase 1","frase 2","frase 3","frase 4"],' +
-    '"simple_summary":["fácil 1","fácil 2","fácil 3"],' +
-    '"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"Pregunta clara","back":"Respuesta clara"}]}'
+    "2. Incluye 'hook_banner' corto en MAYÚSCULAS (máx 34 chars, SIN puntos suspensivos).\n" +
+    "3. Título de escena = LA IDEA CLAVE (máx 44 chars, SIN puntos suspensivos). PROHIBIDO: 'El punto de partida', 'Comparativa', 'Esquema', 'Resumen', 'Proceso', 'Cómo encajan las piezas', 'El contraste clave'.\n" +
+    "4. PROHIBIDO ABSOLUTO usar 'pregunta-respuesta', 'flujo' (cajas con flechas), ni etiquetas 'LA CLAVE', 'RESPUESTA', 'CONTEXTO', 'NOVEDAD', 'Causa', 'Mecanismo', 'Efecto'.\n" +
+    "5. Usa SOLO gráficas visuales reales:\n" +
+    "   - medidor (velocidad/multiplicador ej. 2×, 4,5×)\n" +
+    "   - rejilla-puntos (porcentaje 10×10)\n" +
+    "   - pilas-monedas (precios/dinero)\n" +
+    "   - dato-clave (cifra protagonista verificada)\n" +
+    "   - escala-visual (barras proporcionales comparando)\n" +
+    "   - linea-tiempo (2-3 fechas reales)\n" +
+    "   - mapa (solo si hay lugares reales)\n" +
+    "   - red (3-4 conceptos conectados)\n" +
+    "   - antes-despues-visual (transformación real ANTES/AHORA)\n" +
+    "   - cierre (idea final práctica)\n" +
+    "6. 3-4 escenas de 3.2-4.8 s. Cero muletillas ('eh', 'o sea'). Mismo contenido en voice_text y study.summary_sentences.\n" +
+    "7. LOGOS REALES (solo si aplican del catálogo): google, gemini, antigravity, nasa, arxiv, marvel, warnerbros, imax, amc, github, anthropic, claude, openai, huggingface, cloudflare, meta, nvidia, apple.\n\n" +
+    `NOTICIA VERIFICADA:\n- Categoría: ${article.category_label}\n- Titular: ${article.headline}\n- Puntos reales: ${(article.summary_beats || []).join(" | ")}\n- Quédate con esto: ${article.takeaway}\n- Fuente: ${article.source_name}\n\n` +
+    "Devuelve EXCLUSIVAMENTE un JSON válido:\n" +
+    '{"hook_banner":"GANCHO CORTO","explainer_scenes":[{"id":"sc1","role":"hook","duration":4.2,"diagram_type":"dato-clave","is_qualitative":false,"badge":"Datos reales","title":"Idea concreta","teaches_visually":"Qué enseña la gráfica","voice_text":"Frase natural hablada","trigger_word":"palabra","focus_id":"e1","callout":"Dato breve","logo":"","elements":[{"id":"e1","label":"Etiqueta","value":"6 meses","num":6,"detail":"Explicación","group":"left","date":""}],"links":[]}],"summary_sentences":["frase 1","frase 2","frase 3"],"simple_summary":["fácil 1","fácil 2"],"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"Pregunta","back":"Respuesta"}]}'
   );
+}
+
+function stripEllipsisClean(val) {
+  return String(val || "").replace(/\s*…+\s*/g, " ").replace(/\.{3,}/g, "").replace(/\s+/g, " ").trim();
 }
 
 function validateDualModeWorker(parsed, article, level = "normal") {
@@ -5940,6 +6413,8 @@ function validateDualModeWorker(parsed, article, level = "normal") {
       : [];
   if (rawScenes.length < 3) return null;
 
+  const detectedLogos = detectArticleLogos(article);
+  const primaryLogo = detectedLogos[0] || "";
   const scenes = [];
   let sumDur = 0;
 
@@ -5947,52 +6422,59 @@ function validateDualModeWorker(parsed, article, level = "normal") {
     const sc = rawScenes[i];
     if (!sc || typeof sc !== "object") continue;
 
-    const PLACEHOLDER_ECHO_RE = /(frase natural hablada|idea concreta|etiqueta corta|dato breve|explicaci[oó]n al tocar|qu[eé] enseña la imagen sin subt[ií]tulo)/i;
+    const PLACEHOLDER_ECHO_RE = /(frase natural hablada|idea concreta|etiqueta corta|dato breve|explicaci[oó]n al tocar|qu[eé] enseña la imagen)/i;
     const voiceRaw = sanitizeSpeechText(sc.voice_text || sc.subtitle || sc.dialogue || "");
     if (!voiceRaw || PLACEHOLDER_ECHO_RE.test(voiceRaw)) continue;
     const words = voiceRaw.split(/\s+/).filter(Boolean);
     if (words.length < 4) continue;
     let voiceText = trimAtSentenceBoundary(voiceRaw, 38, 44);
-    // Repair dangling trailing prepositions/articles caused by LLM cutoff
     if (/\s+(de|del|la|el|los|las|un|una|como|para|por|con|sin|que|y|o|se)$/i.test(voiceText) && Array.isArray(article.summary_beats) && article.summary_beats[scenes.length]) {
       voiceText = trimAtSentenceBoundary(sanitizeSpeechText(article.summary_beats[scenes.length]), 38, 44);
     }
 
-    const rawType = String(sc.diagram_type || sc.type || (i === rawScenes.length - 1 ? "cierre" : "flujo"))
+    let diagramType = String(sc.diagram_type || sc.type || (i === rawScenes.length - 1 ? "cierre" : "red"))
       .trim()
       .toLowerCase();
-    const diagramType = VALID_DIAGRAM_2D_TYPES.has(rawType) ? rawType : "flujo";
+    // Strictly eliminate legacy text-box formats in ALL new robot pieces!
+    if (diagramType === "pregunta-respuesta") diagramType = "antes-despues-visual";
+    if (diagramType === "flujo") diagramType = "red";
+    if (!VALID_DIAGRAM_2D_TYPES.has(diagramType)) diagramType = "red";
 
     const roleRaw = String(sc.role || (i === 0 ? "hook" : i === rawScenes.length - 1 ? "closing" : "build"))
       .trim()
       .toLowerCase();
     const role = ["hook", "build", "compare", "zoom", "closing"].includes(roleRaw) ? roleRaw : "build";
 
+    const BANNED_TAG_VALS = /^(la\s+clave|respuesta|contexto|novedad)$/i;
     const rawEls = Array.isArray(sc.elements) ? sc.elements : [];
     const elements = [];
     const seenElIds = new Set();
     for (let j = 0; j < rawEls.length && elements.length < 4; j += 1) {
       const e = rawEls[j];
       if (!e || typeof e !== "object") continue;
-      const label = String(e.label || e.title || "").replace(/\s+/g, " ").trim().slice(0, 46);
+      const label = stripEllipsisClean(e.label || e.title || "").slice(0, 56);
       if (!label) continue;
       const eid = String(e.id || `e${elements.length + 1}`).trim().slice(0, 20);
       if (seenElIds.has(eid)) continue;
       seenElIds.add(eid);
       const numRaw = e.num !== undefined && e.num !== null && e.num !== "" ? Number(e.num) : null;
       const num = numRaw !== null && Number.isFinite(numRaw) ? numRaw : null;
+      let val = stripEllipsisClean(e.value ?? (num !== null ? String(num) : "")).slice(0, 26);
+      if (BANNED_TAG_VALS.test(val)) {
+        val = diagramType === "antes-despues-visual" ? (j === 0 ? "ANTES" : "AHORA") : "";
+      }
       elements.push({
         id: eid,
         label,
-        value: String(e.value ?? (num !== null ? String(num) : "")).trim().slice(0, 26),
+        value: val,
         num,
-        detail: String(e.detail || label).replace(/\s+/g, " ").trim().slice(0, 160),
+        detail: stripEllipsisClean(e.detail || label).slice(0, 160),
         group: String(e.group || (j % 2 === 0 ? "left" : "right")).trim().toLowerCase().slice(0, 12),
         date: String(e.date || "").trim().slice(0, 16),
         x: Number.isFinite(Number(e.x)) ? Math.max(12, Math.min(88, Number(e.x))) : 24 + (elements.length % 3) * 26,
         y: Number.isFinite(Number(e.y)) ? Math.max(18, Math.min(82, Number(e.y))) : 36 + Math.floor(elements.length / 3) * 30,
         highlight: Boolean(e.highlight),
-        logo: String(e.logo || e.logo_key || "").trim().toLowerCase().slice(0, 32),
+        logo: String(e.logo || e.logo_key || (j === 0 && primaryLogo ? primaryLogo : "")).trim().toLowerCase().slice(0, 32),
         logo_domain: String(e.logo_domain || "").trim().toLowerCase().slice(0, 80),
         cue_word: String(e.cue_word || e.reveal_word || "").trim().slice(0, 36),
       });
@@ -6001,8 +6483,8 @@ function validateDualModeWorker(parsed, article, level = "normal") {
     if (elements.length === 0) {
       elements.push({
         id: "e1",
-        label: String(sc.title || article.headline).slice(0, 42),
-        value: diagramType === "cierre" ? "IDEA CLAVE" : "",
+        label: shortenIdea(sc.title || article.headline, 54),
+        value: diagramType === "cierre" ? "QUÉDATE CON ESTO" : "",
         num: null,
         detail: voiceText.slice(0, 150),
         group: "left",
@@ -6010,6 +6492,7 @@ function validateDualModeWorker(parsed, article, level = "normal") {
         x: 50,
         y: 50,
         highlight: true,
+        logo: primaryLogo,
       });
       seenElIds.add("e1");
     }
@@ -6021,7 +6504,7 @@ function validateDualModeWorker(parsed, article, level = "normal") {
             const from = String(l.from || l.from_id || "").trim();
             const to = String(l.to || l.to_id || "").trim();
             if (!from || !to || from === to || !seenElIds.has(from) || !seenElIds.has(to)) return null;
-            return { from, to, label: String(l.label || "").trim().slice(0, 24) };
+            return { from, to, label: stripEllipsisClean(l.label || "").slice(0, 24) };
           })
           .filter(Boolean)
           .slice(0, 6)
@@ -6033,8 +6516,8 @@ function validateDualModeWorker(parsed, article, level = "normal") {
     const badge = isQualitative ? "Esquema" : "Datos reales";
 
     const durRaw = Number(sc.duration);
-    const estDur = Math.max(2.4, Math.min(4.4, Math.round((words.length * 0.27 + 0.65) * 10) / 10));
-    const duration = Number.isFinite(durRaw) ? Math.max(2.2, Math.min(4.8, Math.round(durRaw * 10) / 10)) : estDur;
+    const estDur = Math.max(3.2, Math.min(4.8, Math.round((words.length * 0.27 + 0.85) * 10) / 10));
+    const duration = Number.isFinite(durRaw) ? Math.max(3.0, Math.min(5.0, Math.round(durRaw * 10) / 10)) : estDur;
     sumDur += duration;
 
     const focusRaw = String(sc.focus_id || "").trim();
@@ -6046,28 +6529,15 @@ function validateDualModeWorker(parsed, article, level = "normal") {
         ""
       );
 
-    const teachesVisually = String(sc.teaches_visually || sc.visual_goal || "").trim().slice(0, 120);
-    // Reject filler scenes that don't declare what they visually teach (if AI payload provides the field)
-    if (Object.prototype.hasOwnProperty.call(sc, "teaches_visually") && teachesVisually.length < 8) {
-      continue;
-    }
-
     const BANNED_TITLES_RE = /^(el\s+punto\s+de\s+partida|punto\s+de\s+partida|comparativa|esquema|resumen|diagrama|gr[aá]fica|inicio|proceso|c[oó]mo\s+encajan\s+las\s+piezas|el\s+contraste\s+clave|lupa\s+al\s+detalle\s+clave|c[oó]mo\s+se\s+conecta\s+el\s+sistema)$/i;
     const BANNED_LABELS_RE = /^(causa|mecanismo|efecto|alcance|punto\s+de\s+partida|qu[eé]\s+cambia|resultado|origen|impacto|paso\s*\d+|lo\s+que\s+pasaba|situaci[oó]n\s+previa|inicio|proceso)$/i;
-
-    // Reject filler scenes whose elements are mostly generic placeholders (e.g. Causa -> Mecanismo -> Efecto)
     if (elements.length >= 2) {
       const placeholderHits = elements.filter((el) => BANNED_LABELS_RE.test(String(el.label || "").trim())).length;
-      if (placeholderHits / elements.length >= 0.5) {
-        continue;
-      }
+      if (placeholderHits / elements.length >= 0.5) continue;
     }
 
-    const rawTitle = String(sc.title || "").replace(/\s+/g, " ").trim().slice(0, 52);
-    if (BANNED_TITLES_RE.test(rawTitle) || /(idea concreta|etiqueta corta|t[ií]tulo de escena)/i.test(rawTitle)) {
-      continue;
-    }
-    const cleanTitle = rawTitle;
+    const rawTitle = stripEllipsisClean(sc.title || "").slice(0, 52);
+    if (BANNED_TITLES_RE.test(rawTitle)) continue;
 
     scenes.push({
       id: `sc${scenes.length + 1}`,
@@ -6076,16 +6546,17 @@ function validateDualModeWorker(parsed, article, level = "normal") {
       diagram_type: diagramType,
       is_qualitative: isQualitative,
       badge,
-      title: cleanTitle,
-      teaches_visually: teachesVisually,
+      title: rawTitle || shortenIdea(article.headline, 44),
+      teaches_visually: stripEllipsisClean(sc.teaches_visually || sc.visual_goal || "").slice(0, 120),
       voice_text: voiceText,
       subtitle: voiceText,
       trigger_word: triggerWord,
       focus_id: focusId,
       zoom_target: diagramType === "zoom" ? focusId : "",
-      callout: String(sc.callout || "").replace(/\s+/g, " ").trim().slice(0, 80),
-      logo: String(sc.logo || sc.brand_logo || "").trim().toLowerCase().slice(0, 32),
+      callout: stripEllipsisClean(sc.callout || "").slice(0, 80),
+      logo: String(sc.logo || sc.brand_logo || primaryLogo).trim().toLowerCase().slice(0, 32),
       logo_domain: String(sc.logo_domain || "").trim().toLowerCase().slice(0, 80),
+      image_url: "",
       elements,
       links,
     });
@@ -6093,19 +6564,32 @@ function validateDualModeWorker(parsed, article, level = "normal") {
 
   if (scenes.length < 3) return null;
 
+  // Upgrade closing scene to escena-imagen ONLY when a real verified image is ready!
+  if (article?.image_status === "ready" && article?.id) {
+    const lastSc = scenes[scenes.length - 1];
+    lastSc.diagram_type = "escena-imagen";
+    lastSc.image_url = `/api/image/${article.id}`;
+    if (primaryLogo) {
+      lastSc.logos = detectedLogos.map((k) => ({ key: k, cue_word: "" }));
+    }
+  }
+
+  const hookBanner = shortenIdea(stripEllipsisClean(parsed.hook_banner || article.headline), 36).toUpperCase();
   const explainer = {
     version: 3,
+    revision: 13,
     format: "diagram-2d",
+    style: "tekia-short",
+    hook_banner: hookBanner,
     level,
     total_duration: Math.round(sumDur * 10) / 10,
     hook_question: scenes[0].voice_text,
     scenes,
   };
 
-  // Validate Study block (4-6 summary sentences + simple_summary + linked steps + 3-5 flashcards)
   const rawSummary = Array.isArray(parsed.summary_sentences) ? parsed.summary_sentences : [];
   let summarySentences = rawSummary
-    .map((s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 210))
+    .map((s) => stripEllipsisClean(s).slice(0, 210))
     .filter((s) => s.length >= 12)
     .slice(0, 6);
   if (summarySentences.length < 3) {
@@ -6114,12 +6598,12 @@ function validateDualModeWorker(parsed, article, level = "normal") {
 
   const rawSimple = Array.isArray(parsed.simple_summary) ? parsed.simple_summary : [];
   let simpleSummary = rawSimple
-    .map((s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 190))
+    .map((s) => stripEllipsisClean(s).slice(0, 190))
     .filter((s) => s.length >= 10)
     .slice(0, 4);
   if (simpleSummary.length < 2) {
     simpleSummary = [
-      `En palabras fáciles: ${summarySentences[0] || article.headline}`,
+      `En pocas palabras: ${summarySentences[0] || article.headline}`,
       summarySentences[summarySentences.length - 1] || article.takeaway,
     ].filter(Boolean);
   }
@@ -6129,8 +6613,8 @@ function validateDualModeWorker(parsed, article, level = "normal") {
   for (let i = 0; i < rawFlashcards.length && flashcards.length < 5; i += 1) {
     const fc = rawFlashcards[i];
     if (!fc || typeof fc !== "object") continue;
-    const front = String(fc.front || fc.question || "").replace(/\s+/g, " ").trim().slice(0, 150);
-    const back = String(fc.back || fc.answer || "").replace(/\s+/g, " ").trim().slice(0, 220);
+    const front = stripEllipsisClean(fc.front || fc.question || "").slice(0, 150);
+    const back = stripEllipsisClean(fc.back || fc.answer || "").slice(0, 220);
     if (!front || !back) continue;
     flashcards.push({
       id: `fc${flashcards.length + 1}`,
@@ -6141,30 +6625,9 @@ function validateDualModeWorker(parsed, article, level = "normal") {
   }
   if (flashcards.length < 3) {
     const beats = article.summary_beats || [];
-    if (beats[0] && flashcards.length < 3) {
-      flashcards.push({
-        id: `fc${flashcards.length + 1}`,
-        tag: "Qué pasó",
-        front: `¿Qué explica principalmente «${String(article.headline || "").slice(0, 65)}»?`,
-        back: beats[0],
-      });
-    }
-    if (beats[1] && flashcards.length < 3) {
-      flashcards.push({
-        id: `fc${flashcards.length + 1}`,
-        tag: "Cómo funciona",
-        front: "¿Qué mecanismo o dato clave sostiene este hallazgo?",
-        back: beats[1],
-      });
-    }
-    if (article.takeaway && flashcards.length < 3) {
-      flashcards.push({
-        id: `fc${flashcards.length + 1}`,
-        tag: "Por qué importa",
-        front: "¿Cuál es la conclusión práctica que conviene recordar?",
-        back: String(article.takeaway).replace(/^qu[eé]date con esto:\s*/i, ""),
-      });
-    }
+    if (beats[0]) flashcards.push({ id: `fc${flashcards.length + 1}`, tag: "Qué pasó", front: `¿Qué explica principalmente «${shortenIdea(article.headline, 60)}»?`, back: beats[0] });
+    if (beats[1]) flashcards.push({ id: `fc${flashcards.length + 1}`, tag: "Por qué importa", front: "¿Qué dato clave sostiene esta noticia?", back: beats[1] });
+    if (article.takeaway) flashcards.push({ id: `fc${flashcards.length + 1}`, tag: "Acción hoy", front: "¿Cuál es la conclusión práctica?", back: String(article.takeaway).replace(/^qu[eé]date con esto:\s*/i, "") });
   }
 
   const steps = scenes.map((sc, idx) => ({
@@ -6177,62 +6640,143 @@ function validateDualModeWorker(parsed, article, level = "normal") {
     links: sc.links,
   }));
 
-  const study = {
-    version: 1,
-    level,
-    summary_sentences: summarySentences,
-    simple_summary: simpleSummary,
-    steps,
-    flashcards,
+  return {
+    explainer,
+    study: { version: 1, level, summary_sentences: summarySentences, simple_summary: simpleSummary, steps, flashcards },
   };
-
-  return { explainer, study };
 }
 
 function extractVerifiedNumber(text) {
   const s = String(text || "");
+  const parseEs = (numStr) => {
+    const clean = String(numStr || "").trim();
+    if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(clean)) {
+      return Number(clean.replace(/\./g, "").replace(",", "."));
+    }
+    return Number(clean.replace(",", "."));
+  };
   const pctMatch = s.match(/(\d+(?:[.,]\d+)?)\s*%/);
   if (pctMatch) {
-    const n = Number(pctMatch[1].replace(",", "."));
+    const n = parseEs(pctMatch[1]);
     if (Number.isFinite(n) && n > 0 && n <= 100) {
-      return { value: `${pctMatch[1]} %`, num: n, isPercent: true };
+      return { value: `${pctMatch[1]} %`, num: n, kind: "percent" };
     }
   }
-  const bigMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(millones|mil\s+millones|M\$|M€|€|\$|veces|x|×|d[ií]as|a[ñn]os|horas|minutos|km|ms)/i);
-  if (bigMatch) {
-    const n = Number(bigMatch[1].replace(",", "."));
+  const speedMatch = s.match(/(\d+(?:[.,]\d+)?)\s*(×|x\b|veces(?:\s+m[aá]s)?|tok\/s|tps)/i);
+  if (speedMatch) {
+    const n = parseEs(speedMatch[1]);
     if (Number.isFinite(n) && n > 0) {
-      const unit = bigMatch[2].replace(/\s+/g, " ");
-      return { value: `${bigMatch[1]} ${unit}`.slice(0, 16), num: n, isPercent: false };
+      const unit = /tok\/s|tps/i.test(speedMatch[2]) ? "tok/s" : "×";
+      return { value: `${speedMatch[1]}${unit === "×" ? "×" : " tok/s"}`, num: n, kind: "speed" };
+    }
+  }
+  const moneyMatch = s.match(/(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*(M\$|M€|€|\$|millones\s+de\s+(?:d[oó]lares|euros)|mil\s+millones\s+de\s+(?:d[oó]lares|euros))/i);
+  if (moneyMatch) {
+    const n = parseEs(moneyMatch[1]);
+    if (Number.isFinite(n) && n > 0) {
+      let unit = moneyMatch[2].replace(/\s+/g, " ");
+      if (/millones\s+de\s+d/i.test(unit)) unit = "M$";
+      else if (/millones\s+de\s+e/i.test(unit)) unit = "M€";
+      return { value: `${moneyMatch[1]} ${unit}`.slice(0, 14), num: n, kind: "money" };
+    }
+  }
+  const unitMatch = s.match(/(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*(meses|semanas|d[ií]as|a[ñn]os|horas|minutos|km\/h|km|ms|GB|MB|GW|MW|°C|ºC|millones)/i);
+  if (unitMatch) {
+    const n = parseEs(unitMatch[1]);
+    if (Number.isFinite(n) && n > 0) {
+      return { value: `${unitMatch[1]} ${unitMatch[2]}`.slice(0, 16), num: n, kind: "stat" };
     }
   }
   return null;
 }
 
-function shortenIdea(text, maxChars = 44) {
-  const clean = String(text || "").replace(/\s+/g, " ").replace(/[.;:,]+$/, "").trim();
+function shortenIdea(text, maxChars = 46) {
+  const clean = stripEllipsisClean(text)
+    .replace(/^\s*qu[eé]\s+(?:puedes\s+hacer\s+hoy|date\s+con\s+esto)\s*:\s*/i, "")
+    .replace(/[.;:,]+$/, "")
+    .trim();
   if (clean.length <= maxChars) return clean;
-  const slice = clean.slice(0, maxChars - 1);
+  // Prefer stopping at a natural clause boundary instead of appending ellipsis
+  const slice = clean.slice(0, maxChars);
+  const clauseIdx = Math.max(slice.lastIndexOf(":"), slice.lastIndexOf(" — "), slice.lastIndexOf(","));
+  if (clauseIdx > 16) return slice.slice(0, clauseIdx).trim();
   const lastSpace = slice.lastIndexOf(" ");
-  return `${(lastSpace > 18 ? slice.slice(0, lastSpace) : slice).trim()}…`;
+  return (lastSpace > 14 ? slice.slice(0, lastSpace) : slice)
+    .replace(/\s+(de|del|la|el|los|las|un|una|en|con|sin|para|por|a|y|o|que)$/i, "")
+    .trim();
 }
 
-function buildDeterministicDualMode(article, level = "normal") {
+function extractConceptNodes(article, primaryLogo = "") {
+  const source = `${article?.headline || ""}. ${(article?.summary_beats || []).slice(0, 2).join(" ")}`;
+  const stop = new Set([
+    "para", "como", "esta", "este", "estos", "estas", "sobre", "desde", "hasta", "entre",
+    "donde", "cuando", "porque", "aunque", "todos", "todas", "mucho", "menos", "mejor",
+    "puede", "pueden", "permite", "permiten", "ahora", "antes", "hacia", "sobre", "según",
+    "haber", "tiene", "tienen", "hacen", "hace", "están", "parte", "FORMA", "cada", "solo",
+    "más", "como", "pero", "tras", "bajo", "años", "días", "meses", "nuevo", "nueva", "nuevos",
+    "nuevas", "mundo", "forma", "datos", "clave", "quienes", "estudian", "informática",
+  ]);
+  const phrases = [];
+  // Pick capitalized entities/terms first (e.g. "Model Specializer", "OSIRIS-REx", "Google Research")
+  const entityHits = source.match(/\b[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ0-9-]+(?:\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ0-9-]+){0,1}\b/g) || [];
+  for (const e of entityHits) {
+    const clean = e.trim();
+    if (clean.length >= 4 && clean.length <= 20 && !stop.has(clean.toLowerCase()) && !/^(Este|Esto|Para|Cómo|Cuando|Donde|Desde|Tras|Pero|Según|Aunque|Quienes|Esta|Estos|Estas|Una|Un|Los|Las|Del|Por|Con|Sin)$/i.test(clean)) {
+      if (!phrases.some((p) => p.toLowerCase() === clean.toLowerCase())) phrases.push(clean);
+    }
+    if (phrases.length >= 4) break;
+  }
+  // Fill remaining slots with clean short noun chunks from beats
+  if (phrases.length < 3) {
+    const words = source.split(/\s+/).map((w) => w.replace(/[^a-záéíóúüñA-ZÁÉÍÓÚÑ0-9-]/g, ""));
+    for (const w of words) {
+      if (w.length >= 6 && w.length <= 18 && !stop.has(w.toLowerCase()) && !phrases.some((p) => p.toLowerCase() === w.toLowerCase())) {
+        phrases.push(w.charAt(0).toUpperCase() + w.slice(1));
+      }
+      if (phrases.length >= 4) break;
+    }
+  }
+  while (phrases.length < 3) {
+    phrases.push(phrases.length === 0 ? shortenIdea(article.headline, 16) : article.category_label || "Resultado");
+  }
+  return phrases.slice(0, 4).map((lbl, idx) => ({
+    id: `n${idx + 1}`,
+    label: lbl.slice(0, 20),
+    value: "",
+    num: null,
+    detail: String((article.summary_beats || [])[idx] || article.headline).slice(0, 160),
+    group: idx % 2 === 0 ? "left" : "right",
+    date: "",
+    x: 50,
+    y: 50,
+    highlight: idx === 1,
+    logo: idx === 0 || idx === 1 ? primaryLogo : "",
+    cue_word: lbl.split(/\s+/)[0] || "",
+  }));
+}
+
+function buildDeterministicDualMode(article, level = "normal", { preserveVoiceTexts = null } = {}) {
   if (!article) return null;
   const beats = Array.isArray(article.summary_beats) ? article.summary_beats.filter(Boolean) : [];
-  const takeawayClean = String(article.takeaway || "")
-    .replace(/^\s*qu[eé]date\s+con\s+esto\s*:\s*/i, "")
-    .trim();
-  const storyShots = Array.isArray(article.story?.shots) ? article.story.shots : [];
+  const takeawayClean = stripEllipsisClean(
+    String(article.takeaway || "").replace(/^\s*qu[eé]date\s+con\s+esto\s*:\s*/i, "")
+  );
   const compare = article.compare && typeof article.compare === "object" ? article.compare : null;
-  const reveal = article.reveal && typeof article.reveal === "object" ? article.reveal : null;
+  const logos = detectArticleLogos(article);
+  const primaryLogo = logos[0] || "";
+  const secondaryLogo = logos[1] || "";
+  const places = detectArticlePlaces(article);
+  const allText = [article.headline || "", ...beats, takeawayClean].join(" ");
+  const realNum = extractVerifiedNumber(allText);
+  const dates = extractVerifiedDates(allText);
+  const hasReadyImage = article.image_status === "ready" && Boolean(article.id);
 
-  const pickDialogue = (idx, fallback) => {
-    const raw = String(storyShots[idx]?.dialogue || fallback || "").replace(/\s+/g, " ").trim();
-    const cleaned = raw
-      .replace(/toca\s+(el\s+globo|cualquier\s+nodo|las\s+barras)[^.!?]*/gi, "fíjate en el dato")
-      .trim();
-    return trimAtSentenceBoundary(cleaned || String(fallback || article.headline).trim(), 38, 44);
+  const pickVoice = (idx, fallback) => {
+    if (Array.isArray(preserveVoiceTexts) && preserveVoiceTexts[idx] && String(preserveVoiceTexts[idx]).trim().length >= 8) {
+      return String(preserveVoiceTexts[idx]).trim();
+    }
+    const raw = sanitizeSpeechText(String(fallback || article.headline || "").trim());
+    return trimAtSentenceBoundary(raw, 38, 44);
   };
 
   const firstTrigger = (txt) =>
@@ -6242,173 +6786,153 @@ function buildDeterministicDualMode(article, level = "normal") {
     );
 
   const scenes = [];
+  let usedMap = false;
+  let usedTimeline = false;
 
-  // Scene 1: Concrete visual hook (real number -> anillo-progreso/dato-clave, else pregunta-respuesta)
-  const allTextForNum = [beats[0] || "", beats[1] || "", article.headline || ""].join(" ");
-  const realNum = extractVerifiedNumber(allTextForNum);
-  const voice1 = pickDialogue(0, beats[0] || article.headline);
-  if (realNum) {
+  // SCENE 1 (Hook): Real Tekia visual matched to actual content — NEVER pregunta-respuesta / LA CLAVE!
+  const v1 = pickVoice(0, beats[0] || article.headline);
+  if (realNum && realNum.kind === "percent") {
     scenes.push({
-      id: "sc1",
-      role: "hook",
-      duration: 3.3,
-      diagram_type: realNum.isPercent ? "anillo-progreso" : "dato-clave",
-      is_qualitative: false,
-      badge: "Datos reales",
-      title: shortenIdea(article.headline, 44),
-      teaches_visually: `Destaca visualmente la cifra verificada (${realNum.value}) junto al hecho concreto de la noticia.`,
-      voice_text: voice1,
-      subtitle: voice1,
-      trigger_word: firstTrigger(voice1),
-      focus_id: "d1",
-      zoom_target: "",
-      callout: shortenIdea(beats[0] || article.headline, 62),
-      elements: [
-        {
-          id: "d1",
-          label: shortenIdea(beats[0] || article.headline, 46),
-          value: realNum.value,
-          num: realNum.num,
-          detail: String(beats[0] || article.headline).slice(0, 160),
-          group: "left",
-          date: "",
-          x: 50,
-          y: 50,
-          highlight: true,
-        },
-      ],
+      id: "sc1", role: "hook", duration: 4.5, diagram_type: "rejilla-puntos", is_qualitative: false,
+      badge: "Porcentaje real", title: shortenIdea(article.headline, 44),
+      teaches_visually: `Rejilla 10×10 iluminando ${realNum.value}.`,
+      voice_text: v1, subtitle: v1, trigger_word: firstTrigger(v1), focus_id: "d1", zoom_target: "",
+      callout: shortenIdea(beats[0] || article.headline, 62), logo: primaryLogo,
+      elements: [{ id: "d1", label: shortenIdea(beats[0] || article.headline, 48), value: realNum.value, num: realNum.num, detail: stripEllipsisClean(beats[0] || article.headline).slice(0, 160), group: "left", date: "", x: 50, y: 50, highlight: true, logo: primaryLogo, cue_word: String(realNum.num) }],
       links: [],
     });
-  } else {
-    const qText = reveal?.prompt
-      ? shortenIdea(reveal.prompt, 46)
-      : `¿Qué cambia con ${shortenIdea(article.headline, 30)}?`;
-    const aText = shortenIdea(reveal?.answer || beats[0] || takeawayClean || article.headline, 46);
+  } else if (realNum && realNum.kind === "speed") {
     scenes.push({
-      id: "sc1",
-      role: "hook",
-      duration: 3.3,
-      diagram_type: "pregunta-respuesta",
-      is_qualitative: true,
-      badge: "Esquema",
+      id: "sc1", role: "hook", duration: 4.5, diagram_type: "medidor", is_qualitative: false,
+      badge: "Velocidad real", title: shortenIdea(article.headline, 44),
+      teaches_visually: `Medidor subiendo hasta ${realNum.value}.`,
+      voice_text: v1, subtitle: v1, trigger_word: firstTrigger(v1), focus_id: "d1", zoom_target: "",
+      callout: shortenIdea(beats[0] || article.headline, 62), logo: primaryLogo,
+      elements: [{ id: "d1", label: shortenIdea(beats[0] || article.headline, 44), value: realNum.value, num: realNum.num, max_num: Math.max(realNum.num * 1.15, 5), detail: stripEllipsisClean(beats[0] || article.headline).slice(0, 160), group: "left", date: "", x: 50, y: 50, highlight: true, logo: primaryLogo, cue_word: firstTrigger(v1) }],
+      links: [],
+    });
+  } else if (realNum && realNum.kind === "money") {
+    scenes.push({
+      id: "sc1", role: "hook", duration: 4.5, diagram_type: "pilas-monedas", is_qualitative: false,
+      badge: "Cifra real", title: shortenIdea(article.headline, 44),
+      teaches_visually: `Pila de monedas animada hasta ${realNum.value}.`,
+      voice_text: v1, subtitle: v1, trigger_word: firstTrigger(v1), focus_id: "d1", zoom_target: "",
+      callout: shortenIdea(beats[0] || article.headline, 62), logo: primaryLogo,
+      elements: [{ id: "d1", label: shortenIdea(beats[0] || article.headline, 42), value: realNum.value, num: realNum.num, detail: stripEllipsisClean(beats[0] || article.headline).slice(0, 160), group: "left", date: "", x: 50, y: 50, highlight: true, logo: primaryLogo, cue_word: firstTrigger(v1) }],
+      links: [],
+    });
+  } else if (realNum) {
+    scenes.push({
+      id: "sc1", role: "hook", duration: 4.5, diagram_type: "dato-clave", is_qualitative: false,
+      badge: "Datos reales", title: shortenIdea(article.headline, 44),
+      teaches_visually: `Contador en vivo hasta ${realNum.value}.`,
+      voice_text: v1, subtitle: v1, trigger_word: firstTrigger(v1), focus_id: "d1", zoom_target: "",
+      callout: `${article.source_name || "Fuente verificada"}`, logo: primaryLogo,
+      elements: [{ id: "d1", label: shortenIdea(beats[0] || article.headline, 52), value: realNum.value, num: realNum.num, detail: stripEllipsisClean(beats[0] || article.headline).slice(0, 160), group: "left", date: "", x: 50, y: 50, highlight: true, logo: primaryLogo, cue_word: firstTrigger(v1) }],
+      links: [],
+    });
+  } else if (places.length >= 2) {
+    usedMap = true;
+    scenes.push({
+      id: "sc1", role: "hook", duration: 4.6, diagram_type: "mapa", is_qualitative: true,
+      badge: "Mapa real", title: shortenIdea(article.headline, 44),
+      teaches_visually: `Mapa mundial conectando ${places[0].label} y ${places[1].label}.`,
+      voice_text: v1, subtitle: v1, trigger_word: places[0].label, focus_id: "p2", zoom_target: "",
+      callout: `${places[0].label} ↔ ${places[1].label}`, logo: primaryLogo,
+      elements: places.slice(0, 3).map((p, idx) => ({ id: `p${idx + 1}`, label: p.label, value: "", num: null, detail: stripEllipsisClean(beats[idx] || beats[0] || article.headline).slice(0, 150), group: idx === 0 ? "left" : "right", date: "", x: p.x, y: p.y, highlight: idx === 1, cue_word: p.label })),
+      links: [{ from: "p1", to: "p2", label: "" }],
+    });
+  } else {
+    const nodes = extractConceptNodes(article, primaryLogo);
+    const links = nodes.slice(1).map((n) => ({ from: nodes[0].id, to: n.id, label: "" }));
+    scenes.push({
+      id: "sc1", role: "hook", duration: 4.6, diagram_type: "red", is_qualitative: true,
+      badge: primaryLogo ? (article.source_name || "Tema clave").slice(0, 22) : "Mapa de ideas",
       title: shortenIdea(article.headline, 44),
-      teaches_visually: "Plantea la pregunta central del titular y la responde con el hecho verificado principal.",
-      voice_text: voice1,
-      subtitle: voice1,
-      trigger_word: firstTrigger(voice1),
-      focus_id: "a1",
-      zoom_target: "",
-      callout: "",
+      teaches_visually: "Red de conceptos clave extraídos de la noticia encendiéndose en cadena.",
+      voice_text: v1, subtitle: v1, trigger_word: firstTrigger(v1), focus_id: nodes[1]?.id || nodes[0].id, zoom_target: "",
+      callout: `${article.source_name || "Fuente verificada"}`, logo: primaryLogo,
+      elements: nodes, links,
+    });
+  }
+
+  // SCENE 2 (Compare / Map / Timeline): ZERO CONTEXTO / NOVEDAD labels!
+  const v2 = pickVoice(1, beats[1] || beats[0] || takeawayClean);
+  if (!usedMap && places.length >= 2) {
+    scenes.push({
+      id: "sc2", role: "build", duration: 4.6, diagram_type: "mapa", is_qualitative: true,
+      badge: "Ubicación real", title: `${places[0].label} y ${places[1].label} en la noticia`,
+      teaches_visually: `Mapa conectando ${places[0].label} y ${places[1].label}.`,
+      voice_text: v2, subtitle: v2, trigger_word: places[1].label, focus_id: "p2", zoom_target: "",
+      callout: `${places[0].label} ↔ ${places[1].label}`, logo: primaryLogo,
+      elements: places.slice(0, 3).map((p, idx) => ({ id: `p${idx + 1}`, label: p.label, value: "", num: null, detail: stripEllipsisClean(beats[idx] || beats[1] || article.headline).slice(0, 150), group: idx === 0 ? "left" : "right", date: "", x: p.x, y: p.y, highlight: idx === 1, cue_word: p.label })),
+      links: [{ from: "p1", to: "p2", label: "" }],
+    });
+  } else if (!usedTimeline && dates.length >= 2) {
+    usedTimeline = true;
+    scenes.push({
+      id: "sc2", role: "build", duration: 4.6, diagram_type: "linea-tiempo", is_qualitative: false,
+      badge: "Cronología", title: shortenIdea(beats[1] || article.headline, 44),
+      teaches_visually: `Línea de tiempo real: ${dates.join(" → ")}.`,
+      voice_text: v2, subtitle: v2, trigger_word: dates[0], focus_id: `t${dates.length}`, zoom_target: "",
+      callout: `${dates.join(" → ")}`, logo: primaryLogo,
+      elements: dates.map((d, idx) => ({ id: `t${idx + 1}`, label: shortenIdea(beats[idx] || article.headline, 36), value: d, date: d, num: null, detail: stripEllipsisClean(beats[idx] || beats[0] || article.headline).slice(0, 150), group: idx === 0 ? "left" : "right", x: 50, y: 50, highlight: idx === dates.length - 1, logo: idx === dates.length - 1 ? primaryLogo : "", cue_word: d })),
+      links: dates.slice(1).map((_, idx) => ({ from: `t${idx + 1}`, to: `t${idx + 2}`, label: "" })),
+    });
+  } else {
+    const beforeTxt = shortenIdea(compare?.before_note || beats[0] || article.headline, 54);
+    const afterTxt = shortenIdea(compare?.after_note || beats[1] || takeawayClean || beats[0], 54);
+    scenes.push({
+      id: "sc2", role: "compare", duration: 4.6, diagram_type: "antes-despues-visual", is_qualitative: true,
+      badge: "Antes / Ahora", title: shortenIdea(afterTxt, 44),
+      teaches_visually: "Contraste directo entre la situación anterior y lo que cambia ahora.",
+      voice_text: v2, subtitle: v2, trigger_word: firstTrigger(v2), focus_id: "a1", zoom_target: "",
+      callout: "", logo: primaryLogo,
       elements: [
-        { id: "q1", label: qText, value: "LA CLAVE", num: null, detail: String(article.headline).slice(0, 160), group: "left", date: "", x: 50, y: 30, highlight: false },
-        { id: "a1", label: aText, value: "RESPUESTA", num: null, detail: String(beats[0] || takeawayClean).slice(0, 160), group: "right", date: "", x: 50, y: 70, highlight: true },
+        { id: "b1", label: beforeTxt, value: "ANTES", num: null, detail: stripEllipsisClean(compare?.before_note || beats[0] || "").slice(0, 160), group: "left", date: "", x: 50, y: 30, highlight: false },
+        { id: "a1", label: afterTxt, value: "AHORA", num: null, detail: stripEllipsisClean(compare?.after_note || beats[1] || takeawayClean).slice(0, 160), group: "right", date: "", x: 50, y: 72, highlight: true, logo: primaryLogo },
       ],
       links: [],
     });
   }
 
-  // Scene 2: Real transformation (`antes-despues-visual`) using real beat content (NEVER generic placeholders)
-  const rawProp = storyShots.find((s) => s?.prop?.data?.length)?.prop || null;
-  const rawPropData = Array.isArray(rawProp?.data) ? rawProp.data : [];
-  const voice2 = pickDialogue(1, beats[1] || beats[0] || takeawayClean);
-  if (String(rawProp?.type || "").toLowerCase() === "grafica" && rawPropData.some((o) => Number.isFinite(Number(o.value)))) {
-    const bars = rawPropData
-      .filter((o) => Number.isFinite(Number(o.value)))
-      .slice(0, 4)
-      .map((o, i) => ({
-        id: String(o.id || `b${i + 1}`),
-        label: shortenIdea(o.label || `Dato ${i + 1}`, 26),
-        value: String(o.display_value || o.value).slice(0, 18),
-        num: Number(o.value),
-        detail: String(o.detail || beats[i] || takeawayClean).slice(0, 160),
-        group: i % 2 === 0 ? "left" : "right",
-        date: "",
-        x: 25 + i * 20,
-        y: 50,
-        highlight: i === 0,
-      }));
+  // SCENE 3 (Closing): Verified real image (`escena-imagen`) ONLY if `image_status === "ready"`, else clean `cierre`!
+  const v3 = pickVoice(2, takeawayClean || beats[beats.length - 1] || article.headline);
+  const closeLabel = shortenIdea(takeawayClean || beats[beats.length - 1] || article.headline, 92);
+  if (hasReadyImage) {
     scenes.push({
-      id: "sc2",
-      role: "build",
-      duration: 3.4,
-      diagram_type: "escala-visual",
-      is_qualitative: false,
-      badge: "Datos reales",
-      title: shortenIdea(beats[0] || article.headline, 44),
-      teaches_visually: "Compara proporcionalmente las cifras reales extraídas de la fuente verificada.",
-      voice_text: voice2,
-      subtitle: voice2,
-      trigger_word: firstTrigger(voice2),
-      focus_id: bars[0]?.id || "b1",
-      zoom_target: "",
-      callout: "",
-      elements: bars,
+      id: "sc3", role: "closing", duration: 4.8, diagram_type: "escena-imagen", is_qualitative: true,
+      badge: article.category_label || "Idea clave", title: shortenIdea(takeawayClean || article.headline, 44),
+      teaches_visually: "Imagen verificada de la pieza junto al dato clave final.",
+      voice_text: v3, subtitle: v3, trigger_word: firstTrigger(v3), focus_id: "img1", zoom_target: "",
+      callout: shortenIdea(takeawayClean || article.headline, 66),
+      image_url: `/api/image/${article.id}`,
+      logos: logos.map((k) => ({ key: k, cue_word: "" })),
+      elements: [{ id: "img1", label: closeLabel, value: "QUÉDATE CON ESTO", num: null, detail: `${takeawayClean} (${article.source_name || ""})`.slice(0, 160), group: "right", date: "", x: 50, y: 50, highlight: true, logo: primaryLogo }],
       links: [],
     });
   } else {
-    const beforeTxt = shortenIdea(compare?.before_note || beats[0] || article.headline, 44);
-    const afterTxt = shortenIdea(compare?.after_note || beats[1] || takeawayClean || beats[0], 44);
     scenes.push({
-      id: "sc2",
-      role: "compare",
-      duration: 3.5,
-      diagram_type: "antes-despues-visual",
-      is_qualitative: true,
-      badge: "Esquema",
-      title: shortenIdea(afterTxt, 44),
-      teaches_visually: "Muestra el cambio concreto entre el contexto previo descrito en la fuente y el dato nuevo.",
-      voice_text: voice2,
-      subtitle: voice2,
-      trigger_word: firstTrigger(voice2),
-      focus_id: "a1",
-      zoom_target: "",
-      callout: "",
+      id: "sc3", role: "closing", duration: 4.8, diagram_type: "cierre", is_qualitative: true,
+      badge: "Idea clave", title: shortenIdea(takeawayClean || article.headline, 44),
+      teaches_visually: "Cierre directo sin recuadros ni imágenes vacías.",
+      voice_text: v3, subtitle: v3, trigger_word: firstTrigger(v3), focus_id: "k1", zoom_target: "",
+      callout: shortenIdea(takeawayClean || article.headline, 66), logo: primaryLogo,
       elements: [
-        { id: "b1", label: beforeTxt, value: String(compare?.before_label || "CONTEXTO").slice(0, 16), num: null, detail: String(compare?.before_note || beats[0] || "").slice(0, 160), group: "left", date: "", x: 50, y: 30, highlight: false },
-        { id: "a1", label: afterTxt, value: String(compare?.after_label || "NOVEDAD").slice(0, 16), num: null, detail: String(compare?.after_note || beats[1] || takeawayClean).slice(0, 160), group: "right", date: "", x: 50, y: 72, highlight: true },
+        { id: "k1", label: closeLabel, value: "QUÉDATE CON ESTO", num: null, detail: `${takeawayClean} (${article.source_name || ""})`.slice(0, 160), group: "right", date: "", x: 50, y: 50, highlight: true, logo: primaryLogo },
+        ...(secondaryLogo ? [{ id: "k2", label: secondaryLogo.toUpperCase(), value: "", num: null, detail: "", group: "right", date: "", x: 50, y: 50, highlight: false, logo: secondaryLogo }] : []),
       ],
       links: [],
     });
   }
 
-  // Scene 3: Immediate closing key takeaway
-  const voice3 = takeawayClean || pickDialogue(storyShots.length - 1, article.headline);
-  scenes.push({
-    id: "sc3",
-    role: "closing",
-    duration: 3.4,
-    diagram_type: "cierre",
-    is_qualitative: true,
-    badge: "Idea clave",
-    title: shortenIdea(takeawayClean || article.headline, 44),
-    teaches_visually: "Resume la consecuencia o enseñanza práctica de la fuente en una frase directa.",
-    voice_text: voice3,
-    subtitle: voice3,
-    trigger_word: firstTrigger(voice3),
-    focus_id: "k1",
-    zoom_target: "",
-    callout: takeawayClean.slice(0, 80),
-    elements: [
-      {
-        id: "k1",
-        label: takeawayClean.slice(0, 88) || article.headline.slice(0, 88),
-        value: "QUÉDATE CON ESTO",
-        num: null,
-        detail: `${takeawayClean} (${article.source_name})`.slice(0, 160),
-        group: "right",
-        date: "",
-        x: 50,
-        y: 50,
-        highlight: true,
-      },
-    ],
-    links: [],
-  });
-
+  const hookBanner = (realNum ? `${realNum.value} · ${shortenIdea(article.headline, 24)}` : shortenIdea(article.headline, 34)).toUpperCase();
   const explainer = {
     version: 3,
-    revision: 6,
+    revision: 13,
     format: "diagram-2d",
+    style: "tekia-short",
+    hook_banner: hookBanner.slice(0, 42),
     level,
     total_duration: Math.round(scenes.reduce((s, x) => s + x.duration, 0) * 10) / 10,
     hook_question: scenes[0].voice_text,
@@ -6424,64 +6948,30 @@ function buildDeterministicDualMode(article, level = "normal") {
 
   const flashcards = [];
   if (beats[0]) {
-    flashcards.push({
-      id: "fc1",
-      tag: "Qué pasó",
-      front: `¿Qué explica principalmente «${String(article.headline || "").slice(0, 68)}»?`,
-      back: beats[0],
-    });
+    flashcards.push({ id: "fc1", tag: "Qué pasó", front: `¿Qué explica principalmente «${shortenIdea(article.headline, 62)}»?`, back: beats[0] });
   }
   if (beats[1]) {
-    flashcards.push({
-      id: "fc2",
-      tag: "Detalle",
-      front: `¿Qué dato o cambio concreto añade la noticia de ${article.source_name}?`,
-      back: beats[1],
-    });
+    flashcards.push({ id: "fc2", tag: "Por qué importa", front: "¿Qué dato clave sostiene esta noticia?", back: beats[1] });
   }
   if (takeawayClean) {
-    flashcards.push({
-      id: "fc3",
-      tag: "Por qué importa",
-      front: "¿Con qué conclusión práctica deberías quedarte?",
-      back: takeawayClean,
-    });
+    flashcards.push({ id: "fc3", tag: "Idea clave", front: "¿Cuál es la conclusión práctica que conviene recordar?", back: takeawayClean });
   }
-  if (reveal?.prompt && reveal?.answer) {
-    flashcards.push({
-      id: "fc4",
-      tag: "Dato clave",
-      front: String(reveal.prompt).slice(0, 140),
-      back: String(reveal.answer).slice(0, 210),
-    });
-  } else if (beats[2]) {
-    flashcards.push({
-      id: "fc4",
-      tag: "Dato clave",
-      front: "¿Qué consecuencia o efecto adicional destaca la fuente?",
-      back: beats[2],
-    });
-  }
+  const steps = scenes.map((sc, idx) => ({
+    scene_id: sc.id,
+    title: sc.title || shortenIdea(sc.voice_text || article.headline, 44) || `Clave ${idx + 1}`,
+    body: sc.voice_text,
+    diagram_type: sc.diagram_type,
+    is_qualitative: sc.is_qualitative,
+    elements: sc.elements,
+    links: sc.links,
+  }));
 
-  const study = {
-    version: 1,
-    level,
-    summary_sentences: summarySentences,
-    simple_summary: simpleSummary,
-    steps: scenes.map((sc, idx) => ({
-      scene_id: sc.id,
-      title: sc.title || `Paso ${idx + 1}`,
-      body: sc.voice_text,
-      diagram_type: sc.diagram_type,
-      is_qualitative: sc.is_qualitative,
-      elements: sc.elements,
-      links: sc.links,
-    })),
-    flashcards: flashcards.slice(0, 5),
+  return {
+    explainer,
+    study: { version: 1, level, summary_sentences: summarySentences, simple_summary: simpleSummary, steps, flashcards },
   };
-
-  return { explainer, study };
 }
+
 
 async function generateDualModeForArticle(article, env, diag = null, level = "normal", { allowDeterministicFallback = true } = {}) {
   if (!article) return null;
@@ -7573,15 +8063,23 @@ async function handleExplainerBackfill(request, env) {
 
   const rawLimit = Number.parseInt(url.searchParams.get("limit") || "12", 10);
   const modeParam = String(url.searchParams.get("mode") || "auto").trim().toLowerCase();
-  const maxBatch = modeParam === "upgrade-legacy" ? 40 : 25;
+  const maxBatch = modeParam === "upgrade-legacy" || modeParam === "upgrade-tekia" ? 45 : 25;
   const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(maxBatch, rawLimit)) : 12;
   const excludeSet = new Set(parseListParam(url.searchParams.get("exclude")));
   const showcaseIds = new Set(Object.keys(CURATED_SHOWCASE_DUAL_MODE));
 
-  const fetchLimit = Math.min(60, batchLimit + excludeSet.size + showcaseIds.size);
+  const fetchLimit = Math.min(120, batchLimit + excludeSet.size + showcaseIds.size);
   const legacyWhere =
-    modeParam === "upgrade-legacy"
+    modeParam === "upgrade-tekia"
       ? `(explainer_data IS NULL OR length(explainer_data) <= 20
+          OR explainer_data NOT LIKE '%"tekia-short"%'
+          OR explainer_data LIKE '%pregunta-respuesta%'
+          OR explainer_data LIKE '%LA CLAVE%'
+          OR explainer_data LIKE '%CONTEXTO%'
+          OR explainer_data LIKE '%NOVEDAD%'
+          OR explainer_data LIKE '%"flujo"%')`
+      : modeParam === "upgrade-legacy"
+        ? `(explainer_data IS NULL OR length(explainer_data) <= 20
           OR study_data IS NULL OR length(study_data) <= 20
           OR lower(explainer_data) LIKE '%punto de partida%'
           OR lower(explainer_data) LIKE '%contraste clave%'
@@ -7602,7 +8100,7 @@ async function handleExplainerBackfill(request, env) {
     .all();
 
   const targets = (rowsRes.results || [])
-    .filter((r) => r?.id && !excludeSet.has(r.id) && !(modeParam === "upgrade-legacy" && showcaseIds.has(r.id)))
+    .filter((r) => r?.id && !excludeSet.has(r.id) && !((modeParam === "upgrade-legacy" || modeParam === "upgrade-tekia") && showcaseIds.has(r.id)))
     .slice(0, batchLimit);
 
   let converted = 0;
@@ -7623,8 +8121,17 @@ async function handleExplainerBackfill(request, env) {
           return;
         }
         let dual = null;
-        if (modeParam === "transform" || modeParam === "upgrade-legacy" || diag.quotaExhausted) {
-          dual = buildDeterministicDualMode(article);
+        if (modeParam === "transform" || modeParam === "upgrade-legacy" || modeParam === "upgrade-tekia" || diag.quotaExhausted) {
+          let preserveVoiceTexts = null;
+          if (modeParam === "upgrade-tekia") {
+            const hasGem = await env.DB.prepare(
+              "SELECT 1 AS ok FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' LIMIT 1"
+            ).bind(article.id).first();
+            if (hasGem?.ok && article.explainer?.scenes?.length) {
+              preserveVoiceTexts = article.explainer.scenes.map((s) => s?.voice_text || s?.subtitle || "");
+            }
+          }
+          dual = buildDeterministicDualMode(article, "normal", { preserveVoiceTexts });
           if (dual) convertedByTransform += 1;
         } else {
           dual = await generateDualModeForArticle(article, env, diag, "normal", {
@@ -7659,7 +8166,8 @@ async function handleExplainerBackfill(request, env) {
        COUNT(*) AS total_articles,
        SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 THEN 1 ELSE 0 END) AS video_diagrams_ready,
        SUM(CASE WHEN study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS text_flashcards_ready,
-       SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 AND study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS both_modes_ready
+       SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 AND study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS both_modes_ready,
+       SUM(CASE WHEN explainer_data LIKE '%"tekia-short"%' AND explainer_data NOT LIKE '%pregunta-respuesta%' AND explainer_data NOT LIKE '%LA CLAVE%' AND explainer_data NOT LIKE '%CONTEXTO%' THEN 1 ELSE 0 END) AS tekia_ready
      FROM articles`
   ).first();
 
@@ -7680,6 +8188,8 @@ async function handleExplainerBackfill(request, env) {
     text_flashcards_ready: Number(totals?.text_flashcards_ready || 0),
     both_modes_ready: bothReady,
     pending_conversion: Math.max(0, totalArticles - bothReady),
+    tekia_ready: Number(totals?.tekia_ready || 0),
+    tekia_pending: Math.max(0, totalArticles - Number(totals?.tekia_ready || 0)),
     duration_sec: durationSec,
     errors: [...new Set(diag.storyErrors)].slice(0, 3),
   });
