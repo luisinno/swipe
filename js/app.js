@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=8.5';
+} from './utils.js?v=8.6';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=8.5';
-import { VoiceEngine } from './voice.js?v=8.5';
-import { CardVideoPlayer } from './videoPlayer.js?v=8.5';
+} from './algorithm.js?v=8.6';
+import { VoiceEngine } from './voice.js?v=8.6';
+import { CardVideoPlayer } from './videoPlayer.js?v=8.6';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=8.5';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.5';
-import { createAuthService } from './services/authService.js?v=8.5';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.5';
-import { createFlashcardStore } from './study/flashcardStore.js?v=8.5';
-import { buildStudySurface } from './study/studyView.js?v=8.5';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.5';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.5';
-import { ChatService } from './chat/chatService.js?v=8.5';
-import { ChatView } from './chat/chatView.js?v=8.5';
+} from './interactiveMedia.js?v=8.6';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.6';
+import { createAuthService } from './services/authService.js?v=8.6';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.6';
+import { createFlashcardStore } from './study/flashcardStore.js?v=8.6';
+import { buildStudySurface } from './study/studyView.js?v=8.6';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.6';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.6';
+import { ChatService } from './chat/chatService.js?v=8.6';
+import { ChatView } from './chat/chatView.js?v=8.6';
 
 let chatService = null;
 let chatView = null;
@@ -3188,8 +3188,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v24') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v24');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v25') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v25');
     } catch {
       // Ignore private-mode storage restrictions
     }

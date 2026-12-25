@@ -1667,7 +1667,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   else if (type === 'pilas-monedas') {
     const items = elements.slice(0, 3);
     const maxNum = Math.max(...items.map((e) => Math.max(0.1, Number(e.num) || 1)), 1);
-    const baseY = compact ? 168 : topOffset + 220;
+    const baseY = compact ? 168 : topOffset + 196;
     const coinRx = items.length === 1 ? 48 : items.length === 2 ? 42 : 34;
     const coinRy = items.length === 1 ? 13 : 11;
     const coinStep = compact ? 9 : 13;
@@ -1807,10 +1807,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       svgEl('text', { x: 180, y: labelTop, 'text-anchor': 'middle', class: 'diag-val-accent' }, mainEl.value || 'QUÉDATE CON ESTO')
     );
 
-    appendMultilineText(g, 180, labelTop + (compact ? 38 : 62), mainEl.label || scene.callout || scene.subtitle, {
-      maxChars: 24,
-      maxLines: 4,
-      lineHeight: 21,
+    appendMultilineText(g, 180, labelTop + (compact ? 38 : 66), mainEl.label || scene.callout || scene.subtitle, {
+      maxChars: 28,
+      maxLines: 5,
+      lineHeight: 19,
       cls: 'diag-closing-headline'
     });
 
@@ -1952,11 +1952,11 @@ export class DiagramEngine {
         });
         svg.appendChild(createDefs(shellUid));
         drawTekiaAmbientBackdrop(svg, shellUid);
+        this._tekiaCamera = svgEl('g', { class: 'tekia-camera' });
+        svg.appendChild(this._tekiaCamera);
         this._tekiaHookEl = this.explainer?.hook_banner
           ? drawTekiaHookBanner(svg, this.explainer.hook_banner, shellUid)
           : null;
-        this._tekiaCamera = svgEl('g', { class: 'tekia-camera' });
-        svg.appendChild(this._tekiaCamera);
         this.container.insertBefore(svg, this.detailPill);
         this.svg = svg;
         this._tekiaSceneLayer = null;
