@@ -1495,8 +1495,10 @@ function isAllowedRealPhotoUrl(rawUrl) {
     const host = u.hostname.toLowerCase();
     if (!REAL_PHOTO_ALLOWED_HOSTS.has(host)) return false;
     const lowerPath = u.pathname.toLowerCase();
-    if (/\.(svg|ico|gif)$/i.test(lowerPath)) return false;
-    if (/(?:_logo|logo_|flag_of_|icon_|badge_|placeholder|commons-logo|wikimedia-logo|disambig)/i.test(lowerPath)) return false;
+    // Reject SVGs (including PNG-rendered SVG thumbnails like foo.svg/960px-foo.svg.png), ICO and GIF
+    if (lowerPath.includes(".svg") || /\.(ico|gif)$/i.test(lowerPath)) return false;
+    // Check filename/path blacklist only (never hostname, so wikimedia.org is allowed!)
+    if (/(?:_logo|logo_|flag_of_|icon_|badge_|placeholder|commons-logo|wikimedia-logo|disambig|gifanimation)/i.test(lowerPath)) return false;
     return true;
   } catch {
     return false;
@@ -8227,14 +8229,26 @@ async function queryWikipediaPhoto(lang, queryText, subreq) {
       .split(/\s+/)
       .filter((t) => t.length >= 4 && !PHOTO_STOPWORDS.has(t));
 
-    const BAD_IMG_RE = /(?:_logo|logo_|flag_of_|coat_of_arms|escudo|bandera|icon|map_|_map|mapa_|diagram|chart|graph|stamp|sello|signature|firma|emblem|symbol|disambig|question_book|commons-logo|wikimedia|placeholder|blank)/i;
+    const BAD_IMG_RE = /(?:_logo|logo_|flag_of_|coat_of_arms|escudo|bandera|icon|map_|_map|mapa_|diagram|chart|graph|stamp|sello|signature|firma|emblem|symbol|disambig|question_book|commons-logo|wikimedia-logo|placeholder|blank|gifanimation)/i;
 
     for (const pg of pages) {
       const thumb = pg?.thumbnail;
-      const src = String(thumb?.source || "").trim();
+      const rawSrc = String(thumb?.source || "").trim();
       const title = String(pg?.title || "").trim();
-      if (!src || !isAllowedRealPhotoUrl(src)) continue;
-      if (BAD_IMG_RE.test(src) || BAD_IMG_RE.test(title)) continue;
+      if (!rawSrc) continue;
+      // Strip Wikipedia tracking query params (?utm_source=...) for cleaner cache keys
+      let src = rawSrc;
+      let fileName = "";
+      try {
+        const parsed = new URL(rawSrc);
+        parsed.search = "";
+        src = parsed.toString();
+        fileName = decodeURIComponent(parsed.pathname.split("/").pop() || "");
+      } catch {
+        continue;
+      }
+      if (!isAllowedRealPhotoUrl(src)) continue;
+      if (BAD_IMG_RE.test(fileName) || BAD_IMG_RE.test(title)) continue;
 
       const w = Number(thumb?.width || 0);
       const h = Number(thumb?.height || 0);
@@ -8242,11 +8256,11 @@ async function queryWikipediaPhoto(lang, queryText, subreq) {
       const ratio = w / h;
       if (ratio < 0.45 || ratio > 2.6) continue;
 
-      // Require title token overlap to guarantee the photo actually matches the subject!
-      const titleNorm = normalizeText(title);
+      // Require title OR filename token overlap to guarantee the photo actually matches the subject!
+      const matchHay = normalizeText(`${title} ${fileName}`);
       const tokenHit =
         qTokens.length === 0 ||
-        qTokens.some((tok) => titleNorm.includes(tok) || (tok.length >= 5 && titleNorm.includes(tok.slice(0, 5))));
+        qTokens.some((tok) => matchHay.includes(tok) || (tok.length >= 5 && matchHay.includes(tok.slice(0, 5))));
       if (!tokenHit) continue;
 
       return {
@@ -8292,6 +8306,7 @@ async function fetchRealSubjectPhoto(article, subreq = null) {
 function applyRealPhotoToExplainer(explainer, realPhoto) {
   if (!explainer || !Array.isArray(explainer.scenes) || explainer.scenes.length === 0) return false;
   explainer.photo_checked = true;
+  explainer.photo_v = 2;
   if (!realPhoto?.photo_url) return false;
 
   const scenes = explainer.scenes;
@@ -8383,7 +8398,7 @@ async function handleEnrichPhotos(request, env) {
   const rowsRes = await env.DB.prepare(
     force
       ? `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 ORDER BY published_at DESC, created_at DESC LIMIT ?`
-      : `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_checked":true%' ORDER BY published_at DESC, created_at DESC LIMIT ?`
+      : `SELECT id, headline, tags, source_name, explainer_data FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_v":2%' ORDER BY published_at DESC, created_at DESC LIMIT ?`
   )
     .bind(batchLimit)
     .all();
@@ -8421,7 +8436,7 @@ async function handleEnrichPhotos(request, env) {
 
   const [remRow, totalWithPhotoRow] = await Promise.all([
     env.DB.prepare(
-      `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_checked":true%'`
+      `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data IS NOT NULL AND length(explainer_data) > 20 AND explainer_data NOT LIKE '%"photo_v":2%'`
     ).first(),
     env.DB.prepare(
       `SELECT COUNT(*) AS cnt FROM articles WHERE explainer_data LIKE '%/api/real-photo?u=%'`
