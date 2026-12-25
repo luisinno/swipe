@@ -5915,7 +5915,7 @@ async function handleRegenerateRecent(request, env) {
       : art.summary_beats;
     const nextHeadline = String(unified.headline || rawTitle || art.headline).trim().slice(0, 78);
     const nextTakeaway = String(unified.takeaway || art.takeaway).trim();
-    const nextArt = { ...art, headline: nextHeadline, summary_beats: nextBeats, takeaway: nextTakeaway };
+    const nextArt = { ...art, story: null, headline: nextHeadline, summary_beats: nextBeats, takeaway: nextTakeaway };
     const dual = validateDualModeWorker(unified, nextArt, "normal") || buildDeterministicDualMode(nextArt, "normal");
     if (!dual) continue;
 
