@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=8.9';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=8.9';
+import { DiagramEngine } from './diagramEngine.js?v=9.0';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=9.0';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -262,7 +262,7 @@ export class DiagramVideoPlayer {
 
     const boundedStart = Math.max(0, Math.min(this.scenes.length - 1, Number(startSceneIndex) || 0));
     const startTotalFrac = this.sceneStartFractions[boundedStart] || 0;
-    this._showSceneVisual(boundedStart, { stayPaused: awaitingTap, startLocalFrac: awaitingTap ? 0.55 : 0 });
+    this._showSceneVisual(boundedStart, { stayPaused: awaitingTap, startLocalFrac: awaitingTap ? 0.02 : 0 });
     this.audio.playFullArticle({
       articleId: this.activeItem?.id,
       totalDurationSec: this.totalDurationSec,
@@ -343,7 +343,7 @@ export class DiagramVideoPlayer {
     this.engine.renderScene(scene, bounded);
     this._renderSubtitle(scene);
     this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
-    this.engine.syncToProgress(stayPaused ? 0.85 : Math.max(0.05, startLocalFrac));
+    this.engine.syncToProgress(stayPaused ? 0.85 : Math.max(0.02, startLocalFrac), { allowRewind: false });
     this.onSceneChange(bounded, scene);
   }
 
@@ -369,7 +369,7 @@ export class DiagramVideoPlayer {
         this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
         this.onSceneChange(sceneIndex, scene);
       }
-      this.engine.syncToProgress(localFrac);
+      this.engine.syncToProgress(localFrac, { allowRewind: true });
       this._highlightWordAtProgress(localFrac);
     };
 
@@ -540,13 +540,13 @@ export class DiagramVideoPlayer {
     const totalProg = this.audio.getProgress();
     const { sceneIndex, localFrac } = this._mapFractionToScene(totalProg);
 
-    if (sceneIndex !== this.currentSceneIndex && !this.isPaused) {
+    if (sceneIndex > this.currentSceneIndex && !this.isPaused) {
       this._showSceneVisual(sceneIndex, { stayPaused: false, startLocalFrac: localFrac });
       if (sceneIndex > 0) this.audio.playSfx('whoosh');
     }
 
     this._setProgress(totalProg);
-    this.engine.syncToProgress(localFrac);
+    this.engine.syncToProgress(localFrac, { allowRewind: false });
 
     if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
       const prevIdx = this.lastActiveWordIdx;

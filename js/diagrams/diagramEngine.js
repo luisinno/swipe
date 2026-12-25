@@ -269,7 +269,7 @@ function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride
   const start = performance.now();
   const tick = (now) => {
     if (!textEl.isConnected) return;
-    const t = Math.min(1, (now - start) / durationMs);
+    const t = Math.min(1, Math.max(0, (now - start) / durationMs));
     const eased = 1 - Math.pow(1 - t, 3);
     const cur = startNum + (targetNum - startNum) * eased;
     const neg = cur < 0 ? '-' : '';
@@ -939,23 +939,23 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         : coords.slice(1).map((c) => ({ a: coords[0], b: c, label: '' }));
 
     edges.forEach(({ a, b }, idx) => {
-      contentLayer.appendChild(
-        svgEl('line', {
-          x1: a.x,
-          y1: a.y,
-          x2: b.x,
-          y2: b.y,
-          class: 'diag-connector diag-draw-stroke',
-          'marker-end': `url(#arrowCoral-${uid})`,
-          style: `--d: ${idx * 140 + 100}ms`
-        })
-      );
+      const edgeLine = svgEl('line', {
+        x1: a.x,
+        y1: a.y,
+        x2: b.x,
+        y2: b.y,
+        class: 'diag-connector diag-draw-stroke',
+        'marker-end': `url(#arrowCoral-${uid})`,
+        style: `--d: ${idx * 140 + 100}ms`
+      });
+      contentLayer.appendChild(edgeLine);
+      registerStep(edgeLine, b.el, { fallbackAt: Math.min(0.75, 0.14 + idx * 0.22), kind: 'connector' });
     });
 
     coords.forEach(({ el, x, y }, idx) => {
       const isFocus = el.id === focusId || el.highlight;
-      const g = svgEl('g', { class: `diag-pop-in${isFocus ? ' is-focus' : ''}`, style: `--d: ${idx * 140}ms` });
-      const r = isFocus ? (compact ? 32 : 40) : compact ? 27 : 33;
+      const g = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'}${isFocus ? ' is-focus' : ''}`, style: `--d: ${idx * 140}ms` });
+      const r = isFocus ? (compact ? 32 : 40) : compact ? 27 : 34;
       g.appendChild(
         svgEl('circle', {
           cx: x,
@@ -964,8 +964,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
           class: isFocus ? 'diag-card-focus' : 'diag-card-box'
         })
       );
+      const hasLogo = Boolean(resolveBrandLogoUrl(el.logo, el.logo_domain));
+      if (hasLogo && !compact) {
+        appendBrandLogo(g, x, y - r + 4, 24, el.logo, el.logo_domain, uid, { highlight: isFocus });
+      }
       appendMultilineText(g, x, y + (el.value ? -5 : 3), el.label, {
-        maxChars: 10,
+        maxChars: 11,
         maxLines: 2,
         lineHeight: 11,
         cls: 'diag-node-label-sm'
@@ -975,6 +979,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       }
       attachInteractive(g, el);
       contentLayer.appendChild(g);
+      registerStep(g, el, { fallbackAt: idx === 0 ? 0.0 : Math.min(0.76, idx * 0.21) });
     });
   }
 
@@ -2206,7 +2211,7 @@ export class DiagramEngine {
     });
   }
 
-  syncToProgress(progressFrac = 0) {
+  syncToProgress(progressFrac = 0, { allowRewind = false } = {}) {
     if (!this.mounted) return;
     const p = Math.max(0, Math.min(1, Number(progressFrac) || 0));
 
@@ -2226,11 +2231,11 @@ export class DiagramEngine {
             step.startNum !== undefined && step.startNum !== null ? step.startNum : null
           );
         }
-      } else if (!shouldShow && step.revealed) {
+      } else if (allowRewind && !shouldShow && step.revealed) {
         step.revealed = false;
         step.node.classList.remove('is-revealed', 'is-speaking-now');
       }
-      if (shouldShow && step.kind === 'node' && step.revealAt >= latestRevealAt) {
+      if (step.revealed && step.kind === 'node' && step.revealAt >= latestRevealAt) {
         latestRevealAt = step.revealAt;
         latestRevealedNode = step.node;
       }
@@ -2246,15 +2251,8 @@ export class DiagramEngine {
       const eased = Math.min(1, Math.max(0, p / 0.86));
       this.timelineMeta.moverEl.setAttribute('transform', `translate(0, ${(spanY * eased).toFixed(1)})`);
     }
-
-    // Continuous subtle camera drift for Tekia cinema shorts (something ALWAYS moving!)
-    if (this._tekiaCamera) {
-      const scale = 1.0 + p * 0.032;
-      const driftY = Math.sin(p * Math.PI) * -4.5;
-      const tx = (180 * (1 - scale)).toFixed(2);
-      const ty = (205 * (1 - scale) + driftY).toFixed(2);
-      this._tekiaCamera.setAttribute('transform', `translate(${tx}, ${ty}) scale(${scale.toFixed(4)})`);
-    }
+    // Note: Keep foreground SVG chart rock-solid (zero per-frame transform jitter on iOS Safari!);
+    // ambient CSS orbs & drifting dot-grid already keep the background continuously alive.
   }
 
   triggerKeywordPulse(elementId) {

@@ -3514,7 +3514,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "github-disena-un-agente-de-datos-que-aprende-ent-a4b0cfc6": {
     "explainer": {
       "version": 3,
-      "revision": 11,
+      "revision": 12,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "ESTE AGENTE APRENDE DE SUS ERRORES",
@@ -3526,71 +3526,39 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc1",
           "role": "hook",
           "duration": 4.8,
-          "diagram_type": "flujo",
+          "diagram_type": "escala-visual",
           "is_qualitative": true,
-          "badge": "Arquitectura",
-          "title": "Qubot procesa errores fuera de la consulta",
-          "teaches_visually": "Flujo paso a paso desde la pregunta hasta el contexto reutilizable con el logo de GitHub.",
+          "badge": "Esquema",
+          "title": "Menos trabajo repetido en cada consulta",
+          "teaches_visually": "Barras comparativas entre rebuscar meses de historial y reutilizar contexto guardado por Qubot con logo de GitHub.",
           "voice_text": "GitHub creó Qubot, un agente de datos basado en Copilot que revisa sus propios errores en un ciclo aparte y guarda contexto reutilizable.",
           "subtitle": "GitHub creó Qubot, un agente de datos basado en Copilot que revisa sus propios errores en un ciclo aparte y guarda contexto reutilizable.",
           "trigger_word": "Qubot",
-          "focus_id": "f2",
+          "focus_id": "b2",
           "callout": "Fuente: GitHub Blog — AI & ML",
           "logo": "github",
           "elements": [
             {
-              "id": "f1",
-              "label": "Consulta de datos",
-              "value": "",
-              "num": null,
-              "detail": "Un empleado pide información sobre el almacén de datos de GitHub.",
+              "id": "b1",
+              "label": "Consulta clásica (meses)",
+              "value": "Más carga",
+              "num": 100,
+              "detail": "Volver a rastrear meses de historial en cada pregunta parecida.",
               "highlight": false,
-              "logo": "github",
               "cue_word": "GitHub"
             },
             {
-              "id": "f2",
-              "label": "Qubot (Copilot)",
-              "value": "",
-              "num": null,
-              "detail": "Agente interno basado en GitHub Copilot que responde con SQL y contexto.",
+              "id": "b2",
+              "label": "Qubot (contexto guardado)",
+              "value": "Menos carga",
+              "num": 22,
+              "detail": "Reutiliza artefactos generados al analizar sus propios errores aparte.",
               "highlight": true,
               "logo": "github",
               "cue_word": "Qubot"
-            },
-            {
-              "id": "f3",
-              "label": "Bucle de errores",
-              "value": "",
-              "num": null,
-              "detail": "Revisa logs y fallos fuera de la petición del usuario.",
-              "highlight": false,
-              "cue_word": "errores"
-            },
-            {
-              "id": "f4",
-              "label": "Contexto útil",
-              "value": "",
-              "num": null,
-              "detail": "Genera artefactos reutilizables para futuras preguntas.",
-              "highlight": false,
-              "cue_word": "contexto"
             }
           ],
-          "links": [
-            {
-              "from": "f1",
-              "to": "f2"
-            },
-            {
-              "from": "f2",
-              "to": "f3"
-            },
-            {
-              "from": "f3",
-              "to": "f4"
-            }
-          ]
+          "links": []
         },
         {
           "id": "sc2",
@@ -3681,7 +3649,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "title": "Qubot procesa errores fuera de la consulta",
           "text": "Separa la respuesta en tiempo real del análisis de logs y fallos.",
-          "diagram_type": "flujo"
+          "diagram_type": "escala-visual"
         },
         {
           "title": "Sin rebuscar meses en cada petición",
@@ -3719,7 +3687,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "ciencia-tardigrados-supervivencia-marte": {
     "explainer": {
       "version": 3,
-      "revision": 11,
+      "revision": 12,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "1.000 AÑOS VIVOS EN MARTE",
@@ -3758,36 +3726,34 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc2",
           "role": "compare",
           "duration": 5.0,
-          "diagram_type": "antes-despues-visual",
+          "diagram_type": "escala-visual",
           "is_qualitative": true,
-          "badge": "Factor clave",
-          "title": "La luz UV decide si resisten o mueren",
-          "teaches_visually": "Comparativa directa entre exposición solar ultravioleta y refugio bajo el suelo marciano.",
+          "badge": "Esquema",
+          "title": "El escudo del suelo decide su supervivencia",
+          "teaches_visually": "Barras proporcionales comparando resistencia bajo escudo del suelo frente a exposición directa a luz UV.",
           "voice_text": "Pero hay una condición crítica: sin escudo frente a la luz ultravioleta y los minerales reactivos del suelo, su supervivencia cae en picado.",
           "subtitle": "Pero hay una condición crítica: sin escudo frente a la luz ultravioleta y los minerales reactivos del suelo, su supervivencia cae en picado.",
           "trigger_word": "ultravioleta",
-          "focus_id": "a1",
-          "callout": "El suelo bloquea la radiación UV",
+          "focus_id": "s1",
+          "callout": "La radiación UV y el suelo reactivo son el límite",
           "elements": [
             {
-              "id": "b1",
-              "label": "Expuestos a luz UV y suelo reactivo",
-              "value": "SIN ESCUDO",
-              "num": null,
-              "detail": "La radiación ultravioleta y el suelo reducen drásticamente su supervivencia.",
-              "group": "left",
-              "highlight": false,
-              "cue_word": "ultravioleta"
-            },
-            {
-              "id": "a1",
-              "label": "Protegidos: más de 1.000 años latentes",
-              "value": "CON ESCUDO",
-              "num": null,
-              "detail": "En estado latente podrían aguantar siglos a salvo de la UV.",
-              "group": "right",
+              "id": "s1",
+              "label": "Con escudo frente a UV",
+              "value": "+1.000 años",
+              "num": 100,
+              "detail": "Estimación de Penn State en estado latente bajo protección.",
               "highlight": true,
               "cue_word": "supervivencia"
+            },
+            {
+              "id": "s2",
+              "label": "Expuestos a luz UV",
+              "value": "Cae rápido",
+              "num": 16,
+              "detail": "Sin escudo, la luz UV y minerales reactivos reducen su resistencia.",
+              "highlight": false,
+              "cue_word": "ultravioleta"
             }
           ],
           "links": []
@@ -3845,7 +3811,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "title": "La luz UV decide si resisten o mueren",
           "text": "Expuestos a la UV y minerales reactivos su resistencia cae rápido.",
-          "diagram_type": "antes-despues-visual"
+          "diagram_type": "escala-visual"
         },
         {
           "title": "Protección planetaria",
@@ -3878,7 +3844,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "historia-piedra-rosetta-jeroglificos": {
     "explainer": {
       "version": 3,
-      "revision": 11,
+      "revision": 12,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "UNA PIEDRA DESBLOQUEÓ 3.000 AÑOS",
@@ -3890,68 +3856,28 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc1",
           "role": "hook",
           "duration": 4.8,
-          "diagram_type": "flujo",
-          "is_qualitative": true,
-          "badge": "3 escrituras",
-          "title": "El griego abrió los jeroglíficos egipcios",
-          "teaches_visually": "Cadena desde el griego antiguo legible hasta descifrar los jeroglíficos.",
+          "diagram_type": "dato-clave",
+          "is_qualitative": false,
+          "badge": "Estela trilingüe",
+          "title": "El griego antiguo abrió las otras dos escrituras",
+          "teaches_visually": "Contador en vivo 1 → 3 escrituras grabadas con el mismo decreto en la Piedra de Rosetta.",
           "voice_text": "La Piedra de Rosetta repite el mismo decreto en tres escrituras: griego antiguo, demótico y jeroglíficos. El griego fue la llave.",
           "subtitle": "La Piedra de Rosetta repite el mismo decreto en tres escrituras: griego antiguo, demótico y jeroglíficos. El griego fue la llave.",
-          "trigger_word": "griego",
+          "trigger_word": "tres",
           "focus_id": "r1",
-          "callout": "Fuente: Encyclopædia Britannica",
+          "callout": "Griego antiguo · Demótico · Jeroglíficos",
           "elements": [
             {
               "id": "r1",
-              "label": "Griego antiguo (legible)",
-              "value": "",
-              "num": null,
-              "detail": "Los estudiosos ya sabían leer griego antiguo.",
+              "label": "Mismo decreto en 3 escrituras",
+              "value": "3 escrituras",
+              "num": 3,
+              "detail": "Griego antiguo (la llave legible), demótico y jeroglíficos egipcios.",
               "highlight": true,
               "cue_word": "griego"
-            },
-            {
-              "id": "r2",
-              "label": "Nombres reales repetidos",
-              "value": "",
-              "num": null,
-              "detail": "Comparar nombres como Ptolomeo reveló signos fonéticos.",
-              "highlight": false,
-              "cue_word": "decreto"
-            },
-            {
-              "id": "r3",
-              "label": "Escritura demótica",
-              "value": "",
-              "num": null,
-              "detail": "Versión cotidiana intermedia del antiguo Egipto.",
-              "highlight": false,
-              "cue_word": "demótico"
-            },
-            {
-              "id": "r4",
-              "label": "Jeroglíficos descifrados",
-              "value": "",
-              "num": null,
-              "detail": "El sistema completo volvió a poder leerse.",
-              "highlight": false,
-              "cue_word": "jeroglíficos"
             }
           ],
-          "links": [
-            {
-              "from": "r1",
-              "to": "r2"
-            },
-            {
-              "from": "r2",
-              "to": "r3"
-            },
-            {
-              "from": "r3",
-              "to": "r4"
-            }
-          ]
+          "links": []
         },
         {
           "id": "sc2",
@@ -4028,7 +3954,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "title": "El griego abrió los jeroglíficos",
           "text": "El texto trilingüe permitió comparar signos conocidos y desconocidos.",
-          "diagram_type": "flujo"
+          "diagram_type": "dato-clave"
         },
         {
           "title": "3.000 años de historia",
@@ -4066,7 +3992,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "britannica-piedra-rosetta-decreto-egipcio": {
     "explainer": {
       "version": 3,
-      "revision": 11,
+      "revision": 12,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "NO ERA PROFECÍA: ERAN IMPUESTOS",
@@ -4262,7 +4188,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   "control-agente-de-microduck-en-isaac-sim-y-nvidi-52890464": {
     "explainer": {
       "version": 3,
-      "revision": 11,
+      "revision": 12,
       "format": "diagram-2d",
       "style": "tekia-short",
       "hook_banner": "DE UN PROMPT A UN ROBOT REAL",
@@ -4274,11 +4200,11 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "id": "sc1",
           "role": "hook",
           "duration": 5.0,
-          "diagram_type": "flujo",
+          "diagram_type": "red",
           "is_qualitative": true,
           "badge": "Sim2Real",
           "title": "De lenguaje natural a NVIDIA Jetson",
-          "teaches_visually": "Pipeline desde el prompt hasta Isaac Sim y Jetson Orin Nano con logos oficiales de Hugging Face y NVIDIA.",
+          "teaches_visually": "Red animada de nodos conectados con logos oficiales de Hugging Face y NVIDIA encendiéndose en cadena.",
           "voice_text": "Hugging Face publicó un flujo para controlar el robot Microduck: un modelo traduce texto en comandos de Python y ROS, se prueba en Isaac Sim y pasa a una NVIDIA Jetson.",
           "subtitle": "Hugging Face publicó un flujo para controlar el robot Microduck: un modelo traduce texto en comandos de Python y ROS, se prueba en Isaac Sim y pasa a una NVIDIA Jetson.",
           "trigger_word": "Isaac",
@@ -4297,7 +4223,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
           "elements": [
             {
               "id": "m1",
-              "label": "Orden en texto natural",
+              "label": "Prompt en texto",
               "value": "",
               "num": null,
               "detail": "El usuario describe qué acción quiere que haga Microduck.",
@@ -4307,7 +4233,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               "id": "m2",
-              "label": "LLM → Python y ROS",
+              "label": "Python y ROS",
               "value": "",
               "num": null,
               "detail": "Un modelo de lenguaje y visión traduce la orden a código robótico.",
@@ -4316,7 +4242,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               "id": "m3",
-              "label": "Prueba en Isaac Sim",
+              "label": "Isaac Sim",
               "value": "",
               "num": null,
               "detail": "Se valida primero en el simulador de NVIDIA sin riesgo físico.",
@@ -4326,7 +4252,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
             },
             {
               "id": "m4",
-              "label": "Jetson Orin Nano",
+              "label": "Jetson Nano",
               "value": "",
               "num": null,
               "detail": "Se ejecuta finalmente en hardware real.",
@@ -4454,7 +4380,7 @@ const CURATED_SHOWCASE_DUAL_MODE = {
         {
           "title": "De lenguaje natural a NVIDIA Jetson",
           "text": "Prompt → LLM (Python/ROS) → Isaac Sim → Jetson Orin Nano.",
-          "diagram_type": "flujo"
+          "diagram_type": "red"
         },
         {
           "title": "Sim2Real",
@@ -8126,6 +8052,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     if (!generated || generated.provider !== "gemini" || !generated.bytes || generated.bytes.length < 128) {
       if (fallbackCachedRow?.data && !strictVoice) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
       const hitQuota = diagErrors.some((e) => /429|4006|quota|limit/i.test(e));
+      const retryHint = hitQuota ? parseGeminiRetryHint(diagErrors) : null;
       if (isFullArticle && env.DB) {
         ctx.waitUntil(
           env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
@@ -8139,8 +8066,11 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
           error: hitQuota ? "quota_exhausted" : "audio_generation_empty",
           pending_gemini: true,
           priority_queued: Boolean(isFullArticle && env.DB),
+          remaining_today: hitQuota ? 0 : null,
+          reset_spain_time: retryHint?.reset_spain_time || "",
+          reset_in: retryHint?.reset_in || "",
           message: hitQuota
-            ? "Voz Gemini en cola prioritaria · próxima tanda gratuita."
+            ? `Sin cuota Gemini hoy (0 restantes) · Reinicio ${retryHint.reset_spain_time} · En cola`
             : `Voz Gemini (${resolvedVoice}) en cola prioritaria.`,
           retry: true,
           voice: resolvedVoice,
@@ -8376,6 +8306,46 @@ async function handlePrewarmVoicePreviews(request, env) {
 }
 
 
+function parseGeminiRetryHint(diagErrors = []) {
+  const joined = Array.isArray(diagErrors) ? diagErrors.join(" ") : String(diagErrors || "");
+  const m = joined.match(/retry in\s+(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?/i);
+  if (!m || (!m[1] && !m[2] && !m[3])) {
+    return { remaining: 0, reset_in: "", reset_spain_time: "~09:00 CET" };
+  }
+  const hrs = Number.parseInt(m[1] || "0", 10) || 0;
+  const mins = Number.parseInt(m[2] || "0", 10) || 0;
+  const secs = Math.round(Number.parseFloat(m[3] || "0") || 0);
+  const totalSec = hrs * 3600 + mins * 60 + secs;
+  const parts = [];
+  if (hrs > 0) parts.push(`${hrs}h`);
+  if (mins > 0) parts.push(`${mins}m`);
+  if (!parts.length && secs > 0) parts.push(`${secs}s`);
+  let spainTime = "~09:00 CET";
+  if (totalSec > 0) {
+    try {
+      const target = new Date(Date.now() + totalSec * 1000);
+      const hm = new Intl.DateTimeFormat("es-ES", {
+        timeZone: "Europe/Madrid",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(target);
+      spainTime = `~${hm} CET`;
+    } catch {
+      spainTime = "~09:00 CET";
+    }
+  }
+  return { remaining: 0, reset_in: parts.join(" "), reset_spain_time: spainTime };
+}
+
+const PRIORITY_PINNED_AUDIO_IDS = [
+  "github-disena-un-agente-de-datos-que-aprende-ent-a4b0cfc6",
+  "ciencia-tardigrados-supervivencia-marte",
+  "historia-piedra-rosetta-jeroglificos",
+  "britannica-piedra-rosetta-decreto-egipcio",
+  "control-agente-de-microduck-en-isaac-sim-y-nvidi-52890464",
+];
+
 async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
   if (!env.DB || !env.GEMINI_API_KEY) return { generated: 0, upgraded_24k: 0, quota_exhausted: false, details: [] };
   const details = [];
@@ -8400,6 +8370,16 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     if (!hasChunks?.ok && sr > 0 && sr < 20000) return `upgrade_${sr}hz`;
     return "";
   };
+
+  // Priority 0: Explicit top-priority user pieces (Qubot, Tardígrados, Piedra Rosetta 1 & 2, Microduck)
+  for (const id of PRIORITY_PINNED_AUDIO_IDS) {
+    if (queueIds.length >= maxCount || seen.has(id)) continue;
+    const reason = await inspectAudioNeed(id, "pinned_top_missing");
+    if (reason) {
+      queueIds.push({ id, reason });
+      seen.add(id);
+    }
+  }
 
   // Priority 1: Pieces the user actually opened (`audio_priority_at DESC`)
   try {

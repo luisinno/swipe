@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=8.9';
+} from './utils.js?v=9.0';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,23 +30,23 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=8.9';
-import { VoiceEngine } from './voice.js?v=8.9';
-import { CardVideoPlayer } from './videoPlayer.js?v=8.9';
+} from './algorithm.js?v=9.0';
+import { VoiceEngine } from './voice.js?v=9.0';
+import { CardVideoPlayer } from './videoPlayer.js?v=9.0';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=8.9';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=8.9';
-import { createAuthService } from './services/authService.js?v=8.9';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=8.9';
-import { createFlashcardStore } from './study/flashcardStore.js?v=8.9';
-import { buildStudySurface } from './study/studyView.js?v=8.9';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=8.9';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=8.9';
-import { ChatService } from './chat/chatService.js?v=8.9';
-import { ChatView } from './chat/chatView.js?v=8.9';
+} from './interactiveMedia.js?v=9.0';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=9.0';
+import { createAuthService } from './services/authService.js?v=9.0';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=9.0';
+import { createFlashcardStore } from './study/flashcardStore.js?v=9.0';
+import { buildStudySurface } from './study/studyView.js?v=9.0';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=9.0';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=9.0';
+import { ChatService } from './chat/chatService.js?v=9.0';
+import { ChatView } from './chat/chatView.js?v=9.0';
 
 let chatService = null;
 let chatView = null;

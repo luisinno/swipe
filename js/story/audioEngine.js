@@ -44,6 +44,9 @@ export class StoryAudioEngine {
     this.isPlaying = false;
     this.isPaused = false;
     this.usingRealAudio = false;
+    this.isLoadingRealAudio = false;
+    this.highWaterFrac = 0;
+    this._loadWaitTimerId = null;
     this.shotDurationMs = 5000;
     this.elapsedMs = 0;
     this.lastTickAt = 0;
@@ -310,45 +313,40 @@ export class StoryAudioEngine {
     }
   }
 
+  _clearLoadWaitTimer() {
+    if (this._loadWaitTimerId) {
+      clearTimeout(this._loadWaitTimerId);
+      this._loadWaitTimerId = null;
+    }
+  }
+
   _handleAudioFailure(reqId) {
     if (reqId !== this.currentRequestId || this.muted || !this.hasUserStarted || this.isPaused) return;
+    this.isLoadingRealAudio = false;
+    this._clearLoadWaitTimer();
+    this._clearRetryTimer();
     this.usingRealAudio = false;
-    const canRetry = !this.retrying && Boolean(this.currentArticleId && this.currentShotId);
+    this.retrying = false;
+    this.audioError = true;
+    this.lastTickAt = performance.now();
     this._enterFallbackTiming();
 
-    if (canRetry) {
-      // Try one silent retry first before showing the error pill to the user
-      this.retrying = true;
-      this.audioError = false;
-      this._clearRetryTimer();
-      const targetArt = this.currentArticleId;
-      const targetShot = this.currentShotId;
-      const targetVoice = this.currentVoiceName;
-      this.onStateChange(this.getStatus());
-      this.retryTimerId = setTimeout(() => {
-        if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.muted || !this.hasUserStarted) return;
-        this._tryPlayMp3(targetArt, targetShot, reqId, 0, true, targetVoice, this.currentStrictVoice);
-      }, 1800);
-    } else {
-      this.retrying = false;
-      this.audioError = true;
-      // Probe JSON error body once so user always sees the REAL reason (e.g. quota exhausted for fixed voice)
-      if (typeof fetch === 'function' && this.currentArticleId && this.currentShotId) {
-        const probeUrl = this._buildAudioUrl(this.currentArticleId, this.currentShotId, this.currentVoiceName, false, this.currentStrictVoice);
-        fetch(probeUrl, { method: 'GET', cache: 'no-store' })
-          .then(async (r) => {
-            if (!r.ok && (r.headers.get('content-type') || '').includes('json')) {
-              const j = await r.json().catch(() => null);
-              if (j?.message && reqId === this.currentRequestId) {
-                this.audioErrorMessage = String(j.message).slice(0, 110);
-                this.onStateChange(this.getStatus());
-              }
+    // Probe JSON error body ONCE immediately so user always sees the REAL reason & reset time (no mid-sentence retry loop!)
+    if (typeof fetch === 'function' && this.currentArticleId && this.currentShotId) {
+      const probeUrl = this._buildAudioUrl(this.currentArticleId, this.currentShotId, this.currentVoiceName, false, this.currentStrictVoice);
+      fetch(probeUrl, { method: 'GET', cache: 'no-store' })
+        .then(async (r) => {
+          if (!r.ok && (r.headers.get('content-type') || '').includes('json')) {
+            const j = await r.json().catch(() => null);
+            if (j?.message && reqId === this.currentRequestId) {
+              this.audioErrorMessage = String(j.message).slice(0, 120);
+              this.onStateChange(this.getStatus());
             }
-          })
-          .catch(() => {});
-      }
-      this.onStateChange(this.getStatus());
+          }
+        })
+        .catch(() => {});
     }
+    this.onStateChange(this.getStatus());
   }
 
   retryCurrentAudio() {
@@ -379,6 +377,7 @@ export class StoryAudioEngine {
 
   seekToFraction(frac) {
     const f = Math.min(0.99, Math.max(0, Number(frac) || 0));
+    this.highWaterFrac = f;
     this.elapsedMs = Math.round(f * this.shotDurationMs);
     this.lastTickAt = performance.now();
 
@@ -705,9 +704,12 @@ export class StoryAudioEngine {
       }
 
       this.unlocked = true;
+      this.isLoadingRealAudio = false;
+      this._clearLoadWaitTimer();
       this.usingRealAudio = true;
       this.audioError = false;
       this.retrying = false;
+      this.highWaterFrac = Math.max(this.highWaterFrac, startFrac);
       this._clearRetryTimer();
       this._clearFallbackTimer();
       // Safety timer driven by REAL `<audio>` duration when available (never cuts off mid-piece!)
@@ -746,10 +748,12 @@ export class StoryAudioEngine {
     this.audioErrorMessage = '';
     this.shotDurationMs = Math.max(1400, Math.round(Number(durationSec || 3.2) * 1000));
     const safeFrac = Math.min(0.95, Math.max(0, Number(startFrac) || 0));
+    this.highWaterFrac = safeFrac;
     this.elapsedMs = Math.round(safeFrac * this.shotDurationMs);
     this.lastTickAt = performance.now();
     this.isPlaying = true;
     this.usingRealAudio = false;
+    this.isLoadingRealAudio = false;
     this.audioError = false;
     this.retrying = false;
     this.onEnded = typeof onEnded === 'function' ? onEnded : null;
@@ -771,7 +775,15 @@ export class StoryAudioEngine {
       return;
     }
 
-    this._scheduleFallbackRemaining();
+    // Hold progress steady while buffering real Gemini WAV so second 0 NEVER jumps or cuts!
+    this.isLoadingRealAudio = true;
+    this._clearLoadWaitTimer();
+    this._loadWaitTimerId = setTimeout(() => {
+      if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.usingRealAudio) return;
+      this.isLoadingRealAudio = false;
+      this.lastTickAt = performance.now();
+      this._scheduleFallbackRemaining();
+    }, 2400);
     this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false, voiceName, this.currentStrictVoice);
   }
 
@@ -818,12 +830,21 @@ export class StoryAudioEngine {
         this._handleAudioFailure(this.currentRequestId);
       });
     } else if (!this.muted && this.currentArticleId && this.currentShotId) {
-      this._scheduleFallbackRemaining();
+      const resumeReqId = this.currentRequestId;
+      const resumeFrac = this.getProgress();
+      this.isLoadingRealAudio = true;
+      this._clearLoadWaitTimer();
+      this._loadWaitTimerId = setTimeout(() => {
+        if (resumeReqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.usingRealAudio) return;
+        this.isLoadingRealAudio = false;
+        this.lastTickAt = performance.now();
+        this._scheduleFallbackRemaining();
+      }, 2400);
       this._tryPlayMp3(
         this.currentArticleId,
         this.currentShotId,
-        this.currentRequestId,
-        this.getProgress(),
+        resumeReqId,
+        resumeFrac,
         false,
         this.currentVoiceName,
         this.currentStrictVoice
@@ -839,11 +860,14 @@ export class StoryAudioEngine {
     this.isPlaying = false;
     this.isPaused = false;
     this.usingRealAudio = false;
+    this.isLoadingRealAudio = false;
+    this.highWaterFrac = 0;
     this.audioError = false;
     this.retrying = false;
     this.onEnded = null;
     this._clearFallbackTimer();
     this._clearRetryTimer();
+    this._clearLoadWaitTimer();
     if (this.audioEl) {
       try {
         this.audioEl.pause();
@@ -863,18 +887,26 @@ export class StoryAudioEngine {
    */
   getProgress() {
     if (!this.isPlaying) return 0;
+    if (this.isLoadingRealAudio && !this.usingRealAudio) {
+      return this.highWaterFrac;
+    }
+    let rawFrac = 0;
     if (
       this.usingRealAudio &&
       this.audioEl &&
       Number.isFinite(this.audioEl.duration) &&
       this.audioEl.duration > 0.25
     ) {
-      return Math.min(1, Math.max(0, this.audioEl.currentTime / this.audioEl.duration));
+      rawFrac = Math.min(1, Math.max(0, this.audioEl.currentTime / this.audioEl.duration));
+    } else {
+      const currentElapsed = this.isPaused
+        ? this.elapsedMs
+        : this.elapsedMs + Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
+      rawFrac = Math.min(1, Math.max(0, currentElapsed / Math.max(1, this.shotDurationMs)));
     }
-    const currentElapsed = this.isPaused
-      ? this.elapsedMs
-      : this.elapsedMs + Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
-    return Math.min(1, Math.max(0, currentElapsed / Math.max(1, this.shotDurationMs)));
+    const next = Math.max(this.highWaterFrac, rawFrac);
+    this.highWaterFrac = next;
+    return next;
   }
 
   /**
