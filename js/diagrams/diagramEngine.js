@@ -391,18 +391,18 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     if (scene.title && !(tekia && hasHookBanner)) {
       const titleG = svgEl('g', { class: 'diag-fade-in', style: '--d: 50ms' });
       appendMultilineText(titleG, 180, 62, scene.title, {
-        maxChars: 30,
+        maxChars: 34,
         maxLines: 2,
-        lineHeight: 19,
+        lineHeight: 18,
         cls: 'diag-scene-title'
       });
       root.appendChild(titleG);
     } else if (scene.title && tekia && hasHookBanner) {
       const titleG = svgEl('g', { class: 'diag-fade-in', style: '--d: 90ms' });
-      appendMultilineText(titleG, 180, 86, scene.title, {
-        maxChars: 32,
+      appendMultilineText(titleG, 180, 84, scene.title, {
+        maxChars: 36,
         maxLines: 1,
-        lineHeight: 17,
+        lineHeight: 16,
         cls: 'diag-scene-title diag-scene-title--compact'
       });
       root.appendChild(titleG);
@@ -421,8 +421,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const items = elements.slice(0, 4);
     const count = Math.max(1, items.length);
     const gapY = compact ? 54 : count <= 3 ? 88 : 70;
-    const boxW = compact ? 236 : 244;
-    const boxH = compact ? 40 : count <= 3 ? 56 : 48;
+    const boxW = compact ? 236 : 300;
+    const boxH = compact ? 40 : count <= 3 ? 58 : 48;
     const startY = topOffset + (compact ? 10 : count <= 3 ? 22 : 6);
 
     items.forEach((el, idx) => {
@@ -486,7 +486,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       }
 
       appendMultilineText(g, x + (hasLogo ? 50 : 44), y + boxH / 2 + 4, el.label, {
-        maxChars: el.value ? 17 : 22,
+        maxChars: el.value ? 15 : 24,
         maxLines: 2,
         lineHeight: 14,
         cls: 'diag-node-label',
@@ -1600,17 +1600,17 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     const gridG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'} is-focus`, style: '--d: 40ms' });
     const cols = 10;
-    const cell = compact ? 14 : 20;
-    const dotR = compact ? 4.4 : 6.4;
+    const cell = compact ? 14 : 16.5;
+    const dotR = compact ? 4.4 : 5.2;
     const gridW = (cols - 1) * cell;
     const gx0 = compact ? 114 : 180 - gridW / 2;
-    const gy0 = topOffset + (compact ? 18 : 22);
+    const gy0 = topOffset + (compact ? 18 : 10);
 
     // Big live-ticking percentage + logo header above grid on full stage
     const heroVal = String(mainEl.value || `${pct} %`).slice(0, 10);
     const valEl = svgEl(
       'text',
-      { x: compact ? 286 : 180, y: compact ? gy0 + 48 : gy0 + 10 * cell + 30, 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' },
+      { x: compact ? 286 : 180, y: compact ? gy0 + 48 : gy0 + 10 * cell + 34, 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' },
       heroVal
     );
 
@@ -1629,7 +1629,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     }
 
     if (!compact && resolveBrandLogoUrl(mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain)) {
-      appendBrandLogo(gridG, 44, gy0 + 88, 38, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
+      appendBrandLogo(gridG, 44, gy0 + 78, 36, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
     }
 
     gridG.appendChild(valEl);
@@ -1637,9 +1637,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     if (!compact) {
       appendMultilineText(gridG, 180, gy0 + 10 * cell + 56, mainEl.label, {
-        maxChars: 30,
+        maxChars: 34,
         maxLines: 2,
-        lineHeight: 16,
+        lineHeight: 15,
         cls: 'diag-node-label'
       });
     }
@@ -1651,10 +1651,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     if (subEl && !compact) {
       const sy = gy0 + 10 * cell + 76;
       const sg = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 360ms' });
-      sg.appendChild(svgEl('rect', { x: 24, y: sy, width: 312, height: 38, rx: 14, class: 'diag-callout-box' }));
-      sg.appendChild(svgEl('text', { x: 40, y: sy + 24, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 25)));
+      sg.appendChild(svgEl('rect', { x: 24, y: sy, width: 312, height: 34, rx: 12, class: 'diag-callout-box' }));
+      sg.appendChild(svgEl('text', { x: 40, y: sy + 22, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 25)));
       if (subEl.value) {
-        sg.appendChild(svgEl('text', { x: 320, y: sy + 24, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 12)));
+        sg.appendChild(svgEl('text', { x: 320, y: sy + 22, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 12)));
       }
       attachInteractive(sg, subEl);
       contentLayer.appendChild(sg);
@@ -1744,8 +1744,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     });
 
     if (scene.callout && !compact) {
-      const cyCall = baseY + coinRy + 48;
-      const cg = svgEl('g', { class: voiceSynced ? '' : 'diag-fade-in', style: '--d: 420ms' });
+      const cyCall = baseY + coinRy + 42;
+      const cg = svgEl('g', { class: voiceSynced ? '' : 'diag-fade-in', style: '--d: 320ms' });
       cg.appendChild(svgEl('rect', { x: 20, y: cyCall, width: 320, height: 38, rx: 12, class: 'diag-callout-box' }));
       appendMultilineText(cg, 180, cyCall + 20, String(scene.callout), {
         maxChars: 34,
@@ -1754,7 +1754,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         cls: 'diag-callout-text'
       });
       contentLayer.appendChild(cg);
-      registerStep(cg, null, { fallbackAt: 0.66, kind: 'callout' });
+      registerStep(cg, null, { fallbackAt: 0.34, kind: 'callout' });
     }
   }
 
@@ -1815,15 +1815,15 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     // Crisp bottom closing question / takeaway card (full text, zero truncation!)
     if (!compact) {
-      const cardY = imgY + imgH + 14;
-      const cardH = 104;
+      const cardY = imgY + imgH + 12;
+      const cardH = 112;
       const cardG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'} is-focus` });
       cardG.appendChild(svgEl('rect', { x: 18, y: cardY, width: 324, height: cardH, rx: 18, class: 'diag-closing-card' }));
       cardG.appendChild(svgEl('text', { x: 180, y: cardY + 22, 'text-anchor': 'middle', class: 'diag-val-accent' }, String(mainEl.value || 'QUÉDATE CON ESTO').slice(0, 26)));
-      appendMultilineText(cardG, 180, cardY + 60, mainEl.label || scene.callout || scene.subtitle, {
-        maxChars: 30,
-        maxLines: 3,
-        lineHeight: 17.5,
+      appendMultilineText(cardG, 180, cardY + 62, mainEl.label || scene.callout || scene.subtitle, {
+        maxChars: 35,
+        maxLines: 4,
+        lineHeight: 16,
         cls: 'diag-callout-text'
       });
       attachInteractive(cardG, mainEl);
@@ -2071,8 +2071,8 @@ export class DiagramEngine {
         const isHookZero = sceneIndex === 0 && Boolean(this._tekiaHookEl);
         extraLogos.forEach((lg, idx) => {
           if (!resolveBrandLogoUrl(lg.key, lg.domain)) return;
-          const lx = isHookZero ? (idx === 0 ? 34 : idx === 1 ? 326 : 326) : 330 - idx * 36;
-          const ly = isHookZero ? (idx < 2 ? 120 : 158) : 22;
+          const lx = isHookZero ? (extraLogos.length === 1 ? 332 : idx === 0 ? 28 : idx === 1 ? 302 : 334) : 330 - idx * 36;
+          const ly = isHookZero ? 84 : 22;
           const lgWrap = svgEl('g', { class: 'tekia-cue-logo' });
           appendBrandLogo(lgWrap, lx, ly, 30, lg.key, lg.domain, sceneUid, { highlight: true });
           sceneLayer.appendChild(lgWrap);
@@ -2164,8 +2164,11 @@ export class DiagramEngine {
     const n = this.voiceSteps.length;
     this.voiceSteps.forEach((step, idx) => {
       let target = step.fallbackAt;
-      if (step.kind === 'callout') {
-        target = Math.max(0.68, Math.min(0.84, step.fallbackAt));
+      if (idx === 0 && step.kind !== 'logo' && step.kind !== 'callout') {
+        // First visual card of every scene appears immediately (NEVER a blank dark stage!)
+        target = 0.0;
+      } else if (step.kind === 'callout') {
+        target = Math.max(0.32, Math.min(0.68, step.fallbackAt));
       } else if (step.elObj) {
         const key = step.elObj.id || `${idx}`;
         if (!usedIds.has(key)) {

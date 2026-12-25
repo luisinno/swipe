@@ -6081,8 +6081,7 @@ body.is-tekia-stage-active .feed-top-bar__name {
 }
 
 .tekia-hook-banner.is-hidden {
-  opacity: 0;
-  transform: translateY(-16px);
+  display: none !important;
   pointer-events: none;
 }
 
