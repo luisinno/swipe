@@ -9,7 +9,8 @@
 
 const CHAT_MAX_AVATAR_BYTES = 120 * 1024;
 const CHAT_MAX_IMAGE_BYTES = 550 * 1024;
-const CHAT_MAX_VIDEO_BYTES = 700 * 1024;
+const CHAT_MAX_VIDEO_BYTES = 750 * 1024;
+const CHAT_MAX_AUDIO_BYTES = 500 * 1024;
 const SESSION_TTL_DAYS = 30;
 const PBKDF2_ITERATIONS = 100000;
 
@@ -61,6 +62,7 @@ export const CHAT_INIT_STATEMENTS = [
     media_id TEXT,
     media_type TEXT,
     shared_article_id TEXT,
+    attachment_json TEXT,
     created_at TEXT NOT NULL,
     deleted_at TEXT
   )`,
@@ -93,6 +95,7 @@ export const CHAT_INIT_STATEMENTS = [
     role TEXT NOT NULL CHECK (role IN ('user', 'assistant')),
     body TEXT NOT NULL,
     article_id TEXT,
+    attachment_json TEXT,
     sources_json TEXT,
     created_at TEXT NOT NULL
   )`,
@@ -151,11 +154,11 @@ const SPANISH_STOPWORDS = new Set([
   'explica', 'explicame', 'resume', 'resumeme', 'noticia', 'pieza', 'video', 'swipe',
 ]);
 
-function getUtcDayKey() {
+export function getUtcDayKey() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function getSpainResetLabel() {
+export function getSpainResetLabel() {
   // 00:00 UTC resets at 01:00 CET (winter) or 02:00 CEST (summer)
   const now = new Date();
   const nextUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0));
@@ -176,7 +179,7 @@ function extractSearchKeywords(text) {
   return [...new Set(clean.split(/\s+/).filter((w) => w.length >= 4 && !SPANISH_STOPWORDS.has(w)))].slice(0, 5);
 }
 
-async function resolveAiIdentity(request, db, url) {
+export async function resolveAiIdentity(request, db, url) {
   const me = await requireAuth(request, db, url);
   if (me) {
     return {
@@ -203,7 +206,7 @@ async function resolveAiIdentity(request, db, url) {
   };
 }
 
-async function getUsageCount(db, usageKey, dayUtc) {
+export async function getUsageCount(db, usageKey, dayUtc) {
   if (!usageKey) return 0;
   const row = await db
     .prepare('SELECT count FROM ai_assistant_usage WHERE usage_key = ? AND day_utc = ?')
@@ -212,7 +215,7 @@ async function getUsageCount(db, usageKey, dayUtc) {
   return Number(row?.count || 0);
 }
 
-async function incrementUsageCount(db, usageKey, dayUtc) {
+export async function incrementUsageCount(db, usageKey, dayUtc) {
   if (!usageKey) return;
   const nowIso = new Date().toISOString();
   await db
@@ -225,7 +228,7 @@ async function incrementUsageCount(db, usageKey, dayUtc) {
     .run();
 }
 
-async function buildUsagePayload(db, identity, dayUtc) {
+export async function buildUsagePayload(db, identity, dayUtc) {
   const used = await getUsageCount(db, identity.usageKey, dayUtc);
   const limit = identity.dailyLimit;
   return {
@@ -237,7 +240,7 @@ async function buildUsagePayload(db, identity, dayUtc) {
   };
 }
 
-async function callGeminiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
+export async function callGeminiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
   const apiKey = env.GEMINI_API_KEY;
   if (!apiKey) return { reply: null, model: null, errors: ['missing_gemini_key'] };
 
@@ -290,7 +293,7 @@ async function callGeminiAssistantText(env, systemInstruction, historyMsgs, user
   return { reply: null, model: null, errors };
 }
 
-async function callWorkersAiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
+export async function callWorkersAiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
   if (!env.AI) return null;
   try {
     const messages = [{ role: 'system', content: systemInstruction }];
@@ -363,7 +366,12 @@ function hydrateAiMessageRow(row, articleMap) {
     body: row.body,
     article_id: row.article_id || null,
     shared_article: row.article_id ? articleMap.get(row.article_id) || null : null,
+    attachment: (() => {
+      if (!row.attachment_json) return null;
+      try { return JSON.parse(row.attachment_json); } catch { return null; }
+    })(),
     sources: Array.isArray(sources) ? sources : [],
+    can_play_audio: row.role === 'assistant',
     created_at: row.created_at,
   };
 }
@@ -373,7 +381,7 @@ async function handleAiGetMessages(request, db, url) {
   const dayUtc = getUtcDayKey();
   const rowsRes = await db
     .prepare(
-      `SELECT id, role, body, article_id, sources_json, created_at
+      `SELECT id, role, body, article_id, attachment_json, sources_json, created_at
        FROM ai_assistant_messages WHERE owner_key = ?
        ORDER BY created_at ASC LIMIT 60`
     )
@@ -407,7 +415,10 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
   if (!body) return chatJson({ error: 'json_invalido' }, 400);
   const text = String(body.message || '').trim().slice(0, 900);
   const articleId = body.article_id ? String(body.article_id).trim().slice(0, 120) : null;
-  if (!text) return chatJson({ error: 'mensaje_vacio', message: 'Escribe una pregunta para el asistente.' }, 400);
+  const userAttachment = body.attachment && typeof body.attachment === 'object' ? body.attachment : null;
+  const userAttJson = userAttachment ? JSON.stringify(userAttachment) : null;
+  const wantAiAudio = Boolean(body.want_audio) || /\b(en\s+audio|nota\s+de\s+voz|l[eé]emelo|d[ií]melo\s+en\s+voz|con\s+voz|escuchar)\b/i.test(text);
+  if (!text && !userAttachment) return chatJson({ error: 'mensaje_vacio', message: 'Escribe una pregunta o adjunta algo.' }, 400);
 
   const used = await getUsageCount(db, identity.usageKey, dayUtc);
   if (used >= identity.dailyLimit) {
@@ -524,6 +535,19 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
       const asstMsgId = randomId('aia');
       const primaryArticleId = articleId || contextArticles[0]?.id || null;
       const sourcesJson = sources.length ? JSON.stringify(sources) : null;
+      let aiAtt = null;
+      if (wantAiAudio) {
+        aiAtt = { kind: 'audio', url: `/api/ai-audio/chat-ai/${asstMsgId}`, label: 'Respuesta con voz Gemini' };
+      } else if (/\b(examen|pregunta|quiz|test|estudiar)\b/i.test(text)) {
+        aiAtt = { kind: 'sticker', url: '/assets/stickers/modo-examen.svg', label: 'Modo examen' };
+      } else if (/\b(brutal|incre[ií]ble|wow|flipo|genial)\b/i.test(text)) {
+        aiAtt = { kind: 'gif', url: '/assets/gifs/brutal.gif', label: '¡Brutal!' };
+      } else if (sources[0]?.url && /^https:\/\//i.test(sources[0].url)) {
+        let dom = 'fuente';
+        try { dom = new URL(sources[0].url).hostname.replace(/^www\./, ''); } catch {}
+        aiAtt = { kind: 'link', url: sources[0].url, domain: dom, title: `${sources[0].name} · ${contextArticles[0]?.headline || 'Fuente verificada'}`.slice(0, 100) };
+      }
+      const aiAttJson = aiAtt ? JSON.stringify(aiAtt) : null;
       const sharedArt = primaryArticleId && contextArticles[0]
         ? {
             id: contextArticles[0].id,
@@ -587,16 +611,16 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
             await db.batch([
               db
                 .prepare(
-                  `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
-                   VALUES (?, ?, 'user', ?, ?, NULL, ?)`
+                  `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, attachment_json, sources_json, created_at)
+                   VALUES (?, ?, 'user', ?, ?, ?, NULL, ?)`
                 )
-                .bind(userMsgId, identity.ownerKey, text, articleId, nowIso),
+                .bind(userMsgId, identity.ownerKey, text, articleId, userAttJson, nowIso),
               db
                 .prepare(
-                  `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
-                   VALUES (?, ?, 'assistant', ?, ?, ?, ?)`
+                  `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, attachment_json, sources_json, created_at)
+                   VALUES (?, ?, 'assistant', ?, ?, ?, ?, ?)`
                 )
-                .bind(asstMsgId, identity.ownerKey, finalReply, primaryArticleId, sourcesJson, assistantIso),
+                .bind(asstMsgId, identity.ownerKey, finalReply, primaryArticleId, aiAttJson, sourcesJson, assistantIso),
             ]);
             await incrementUsageCount(db, identity.usageKey, dayUtc);
             if (identity.isGuest && identity.ipUsageKey) {
@@ -614,6 +638,8 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
               body: finalReply,
               article_id: primaryArticleId,
               shared_article: sharedArt,
+              attachment: aiAtt,
+              can_play_audio: true,
               sources,
               created_at: assistantIso,
             },
@@ -661,20 +687,33 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
   const asstMsgId = randomId('aia');
   const primaryArticleId = articleId || contextArticles[0]?.id || null;
   const sourcesJson = sources.length ? JSON.stringify(sources) : null;
+  let aiAttFallback = null;
+  if (wantAiAudio) {
+    aiAttFallback = { kind: 'audio', url: `/api/ai-audio/chat-ai/${asstMsgId}`, label: 'Respuesta con voz Gemini' };
+  } else if (/\b(examen|pregunta|quiz|test|estudiar)\b/i.test(text)) {
+    aiAttFallback = { kind: 'sticker', url: '/assets/stickers/modo-examen.svg', label: 'Modo examen' };
+  } else if (/\b(brutal|incre[ií]ble|wow|flipo|genial)\b/i.test(text)) {
+    aiAttFallback = { kind: 'gif', url: '/assets/gifs/brutal.gif', label: '¡Brutal!' };
+  } else if (sources[0]?.url && /^https:\/\//i.test(sources[0].url)) {
+    let dom = 'fuente';
+    try { dom = new URL(sources[0].url).hostname.replace(/^www\./, ''); } catch {}
+    aiAttFallback = { kind: 'link', url: sources[0].url, domain: dom, title: `${sources[0].name} · ${contextArticles[0]?.headline || 'Fuente verificada'}`.slice(0, 100) };
+  }
+  const aiAttFallbackJson = aiAttFallback ? JSON.stringify(aiAttFallback) : null;
 
   await db.batch([
     db
       .prepare(
-        `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
-         VALUES (?, ?, 'user', ?, ?, NULL, ?)`
+        `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, attachment_json, sources_json, created_at)
+         VALUES (?, ?, 'user', ?, ?, ?, NULL, ?)`
       )
-      .bind(userMsgId, identity.ownerKey, text, articleId, nowIso),
+      .bind(userMsgId, identity.ownerKey, text, articleId, userAttJson, nowIso),
     db
       .prepare(
-        `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, sources_json, created_at)
-         VALUES (?, ?, 'assistant', ?, ?, ?, ?)`
+        `INSERT INTO ai_assistant_messages (id, owner_key, role, body, article_id, attachment_json, sources_json, created_at)
+         VALUES (?, ?, 'assistant', ?, ?, ?, ?, ?)`
       )
-      .bind(asstMsgId, identity.ownerKey, result.reply, primaryArticleId, sourcesJson, assistantIso),
+      .bind(asstMsgId, identity.ownerKey, result.reply, primaryArticleId, aiAttFallbackJson, sourcesJson, assistantIso),
   ]);
 
   await incrementUsageCount(db, identity.usageKey, dayUtc);
@@ -697,11 +736,11 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
   const usage = await buildUsagePayload(db, identity, dayUtc);
   return chatJson({
     user_message: hydrateAiMessageRow(
-      { id: userMsgId, role: 'user', body: text, article_id: articleId, sources_json: null, created_at: nowIso },
+      { id: userMsgId, role: 'user', body: text, article_id: articleId, attachment_json: userAttJson, sources_json: null, created_at: nowIso },
       artMap
     ),
     assistant_message: hydrateAiMessageRow(
-      { id: asstMsgId, role: 'assistant', body: result.reply, article_id: primaryArticleId, sources_json: sourcesJson, created_at: assistantIso },
+      { id: asstMsgId, role: 'assistant', body: result.reply, article_id: primaryArticleId, attachment_json: aiAttFallbackJson, sources_json: sourcesJson, created_at: assistantIso },
       artMap
     ),
     usage,
@@ -715,7 +754,7 @@ async function handleAiClearHistory(request, db, url) {
   return chatJson({ ok: true });
 }
 
-function chatJson(payload, status = 200) {
+export function chatJson(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
@@ -741,7 +780,7 @@ function hexToBytes(hex) {
   return out;
 }
 
-function decodeBase64(b64) {
+export function decodeBase64(b64) {
   const cleaned = String(b64 || '').replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
   const bin = atob(cleaned);
   const out = new Uint8Array(bin.length);
@@ -783,7 +822,7 @@ async function hashPassword(password, saltHex = null) {
   };
 }
 
-function randomId(prefix) {
+export function randomId(prefix) {
   const rand = crypto.getRandomValues(new Uint8Array(10));
   return `${prefix}-${bytesToHex(rand)}`;
 }
@@ -879,7 +918,7 @@ async function issueNewRecoveryCode(db, userId) {
   return code;
 }
 
-async function requireAuth(request, db, url) {
+export async function requireAuth(request, db, url) {
   const rawToken = extractToken(request, url);
   if (!rawToken || rawToken.length < 24) return null;
   const tokenHash = await sha256Hex(rawToken);
@@ -914,7 +953,7 @@ async function isBlockedBetween(db, userA, userB) {
   return Boolean(row?.hit);
 }
 
-async function readJsonBody(request) {
+export async function readJsonBody(request) {
   try {
     return await request.json();
   } catch {
@@ -1150,7 +1189,7 @@ export function getEmailProviderInfo(env) {
   };
 }
 
-async function checkAndBumpResetRateLimit(db, rlKey, maxPerHour) {
+export async function checkAndBumpResetRateLimit(db, rlKey, maxPerHour) {
   const bucket = new Date().toISOString().slice(0, 13); // YYYY-MM-DDTHH (UTC hour)
   const row = await db
     .prepare('SELECT count FROM chat_reset_rate_limits WHERE rl_key = ? AND bucket = ?')
@@ -1616,7 +1655,7 @@ async function handleGetMessages(db, me, convId, url) {
     ? await db
         .prepare(
           `SELECT m.id, m.conversation_id, m.sender_id, m.body, m.media_id, m.media_type,
-                  m.shared_article_id, m.created_at, m.deleted_at,
+                  m.shared_article_id, m.attachment_json, m.created_at, m.deleted_at,
                   u.username AS sender_username, u.display_name AS sender_display_name, u.avatar_type AS sender_avatar_type
            FROM chat_messages m
            JOIN chat_users u ON u.id = m.sender_id
@@ -1628,7 +1667,7 @@ async function handleGetMessages(db, me, convId, url) {
     : await db
         .prepare(
           `SELECT m.id, m.conversation_id, m.sender_id, m.body, m.media_id, m.media_type,
-                  m.shared_article_id, m.created_at, m.deleted_at,
+                  m.shared_article_id, m.attachment_json, m.created_at, m.deleted_at,
                   u.username AS sender_username, u.display_name AS sender_display_name, u.avatar_type AS sender_avatar_type
            FROM chat_messages m
            JOIN chat_users u ON u.id = m.sender_id
@@ -1683,6 +1722,7 @@ async function handleGetMessages(db, me, convId, url) {
       media_id: m.deleted_at ? null : m.media_id || null,
       media_type: m.deleted_at ? null : m.media_type || null,
       media_url: !m.deleted_at && m.media_id ? `/api/chat/media/${encodeURIComponent(m.media_id)}` : '',
+      attachment: !m.deleted_at && m.attachment_json ? (() => { try { return JSON.parse(m.attachment_json); } catch { return null; } })() : null,
       shared_article: !m.deleted_at && m.shared_article_id ? articleMap.get(m.shared_article_id) || null : null,
       created_at: m.created_at,
       deleted: Boolean(m.deleted_at),
@@ -1737,8 +1777,14 @@ async function handleSendMessage(request, db, me, convId) {
   const mediaId = body.media_id ? String(body.media_id).trim() : null;
   const mediaType = body.media_type ? String(body.media_type).trim() : null;
   const sharedArticleId = body.shared_article_id ? String(body.shared_article_id).trim() : null;
+  const attachmentObj = body.attachment && typeof body.attachment === 'object' ? body.attachment : null;
+  const attachmentJson = attachmentObj ? JSON.stringify(attachmentObj) : null;
 
-  if (!text && !mediaId && !sharedArticleId) {
+  if (/(javascript:|data:text\/html|vbscript:|https?:\/\/[^\s]*\.(?:exe|msi|bat|cmd|sh|ps1|vbs|apk|scr|dll)(?:$|[?#]))/i.test(text)) {
+    return chatJson({ error: 'unsafe_link', message: 'Por seguridad, no se permiten enlaces peligrosos ni ejecutables.' }, 400);
+  }
+
+  if (!text && !mediaId && !sharedArticleId && !attachmentJson) {
     return chatJson({ error: 'mensaje_vacio' }, 400);
   }
 
@@ -1763,10 +1809,10 @@ async function handleSendMessage(request, db, me, convId) {
   await db.batch([
     db
       .prepare(
-        `INSERT INTO chat_messages (id, conversation_id, sender_id, body, media_id, media_type, shared_article_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO chat_messages (id, conversation_id, sender_id, body, media_id, media_type, shared_article_id, attachment_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
-      .bind(msgId, convId, me.id, text || null, mediaId, mediaType, sharedArticleId, nowIso),
+      .bind(msgId, convId, me.id, text || null, mediaId, mediaType, sharedArticleId, attachmentJson, nowIso),
     db.prepare('UPDATE chat_conversations SET updated_at = ? WHERE id = ?').bind(nowIso, convId),
     db
       .prepare('UPDATE chat_members SET last_read_at = ?, status = ? WHERE conversation_id = ? AND user_id = ?')
@@ -1792,8 +1838,9 @@ async function handleUploadMedia(request, db, me) {
 
   const isImg = /^image\/(jpeg|png|webp|gif)$/.test(contentType);
   const isVid = /^video\/(mp4|webm|quicktime)$/.test(contentType);
-  if (!isImg && !isVid) {
-    return chatJson({ error: 'formato_no_soportado', message: 'Usa JPG, PNG, WebP, GIF o vídeo MP4/WebM.' }, 400);
+  const isAud = /^audio\/(webm|mp4|ogg|mpeg|wav)$/.test(contentType);
+  if (!isImg && !isVid && !isAud) {
+    return chatJson({ error: 'formato_no_soportado', message: 'Usa JPG, PNG, WebP, GIF, vídeo MP4/WebM o audio corto.' }, 400);
   }
 
   let bytes;
@@ -1803,7 +1850,7 @@ async function handleUploadMedia(request, db, me) {
     return chatJson({ error: 'base64_invalido' }, 400);
   }
 
-  const maxBytes = isImg ? CHAT_MAX_IMAGE_BYTES : CHAT_MAX_VIDEO_BYTES;
+  const maxBytes = isImg ? CHAT_MAX_IMAGE_BYTES : isAud ? CHAT_MAX_AUDIO_BYTES : CHAT_MAX_VIDEO_BYTES;
   if (!bytes.byteLength || bytes.byteLength > maxBytes) {
     return chatJson(
       {
@@ -2088,7 +2135,7 @@ export async function handleChatRequest(request, env, ctx, url) {
   return chatJson({ error: 'chat_route_not_found' }, 404);
 }
 
-async function isRecommendationOwner(db, env, user) {
+export async function isRecommendationOwner(db, env, user) {
   if (!user || !user.id) return false;
   const envOwner = String(env?.OWNER_USERNAME || '').trim().toLowerCase();
   if (envOwner) {

@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=9.4';
+} from './utils.js?v=10.0';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -30,26 +30,28 @@ import {
   getModeDisplayLabel,
   getTopCategory,
   rankFeed
-} from './algorithm.js?v=9.4';
-import { VoiceEngine } from './voice.js?v=9.4';
-import { CardVideoPlayer } from './videoPlayer.js?v=9.4';
+} from './algorithm.js?v=10.0';
+import { VoiceEngine } from './voice.js?v=10.0';
+import { CardVideoPlayer } from './videoPlayer.js?v=10.0';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=9.4';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=9.4';
-import { createAuthService } from './services/authService.js?v=9.4';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=9.4';
-import { createFlashcardStore } from './study/flashcardStore.js?v=9.4';
-import { buildStudySurface } from './study/studyView.js?v=9.4';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=9.4';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=9.4';
-import { ChatService } from './chat/chatService.js?v=9.4';
-import { ChatView } from './chat/chatView.js?v=9.4';
+} from './interactiveMedia.js?v=10.0';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=10.0';
+import { createAuthService } from './services/authService.js?v=10.0';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=10.0';
+import { createFlashcardStore } from './study/flashcardStore.js?v=10.0';
+import { buildStudySurface } from './study/studyView.js?v=10.0';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=10.0';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=10.0';
+import { ChatService } from './chat/chatService.js?v=10.0';
+import { CommentsSheet } from './comments/commentsSheet.js?v=10.0';
+import { ChatView } from './chat/chatView.js?v=10.0';
 
 let chatService = null;
 let chatView = null;
+let commentsSheet = null;
 let shareSheetItem = null;
 
 const THEME_STORAGE_KEY = 'swipe_theme';
@@ -71,6 +73,8 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
   share:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+  comment:
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
   expand:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
   external:
@@ -809,6 +813,12 @@ function buildSwipeCard(item, index) {
       iconHtml: interaction.liked ? ICONS.heartFilled : ICONS.heart,
       pressed: Boolean(interaction.liked),
       extraClass: interaction.liked ? 'is-liked' : ''
+    }),
+    createRailAction({
+      action: 'comment',
+      label: Number(item.comment_count || 0) > 0 ? String(item.comment_count) : 'Comentar',
+      iconHtml: ICONS.comment,
+      extraClass: 'rail-btn--comment'
     }),
     createRailAction({
       action: 'save',
@@ -1767,6 +1777,10 @@ function bindFeedInteractions() {
       event.stopPropagation();
       const action = actionBtn.dataset.action;
       if (action === 'like') handleLike(cardEl, item, actionBtn);
+      else if (action === 'comment') {
+        if (videoPlayer && typeof videoPlayer.pause === 'function') videoPlayer.pause();
+        if (commentsSheet) commentsSheet.open(item);
+      }
       else if (action === 'dislike') handleDislike(cardEl, item, actionBtn);
       else if (action === 'save') handleSave(item, actionBtn);
       else if (action === 'share') handleShare(item);
@@ -3414,6 +3428,7 @@ function bindRecommendationControls() {
 }
 
 async function refreshOwnerRecommendationsInbox() {
+  refreshOwnerModerationInbox();
   const box = document.getElementById('owner-recommendations-inbox');
   const list = document.getElementById('owner-rec-list');
   const badge = document.getElementById('owner-rec-unread-badge');
@@ -3484,6 +3499,85 @@ async function refreshOwnerRecommendationsInbox() {
         });
         meta.appendChild(readBtn);
       }
+      card.append(p, meta);
+      list.appendChild(card);
+    });
+  } catch {
+    box.hidden = true;
+  }
+}
+
+async function refreshOwnerModerationInbox() {
+  const box = document.getElementById('owner-moderation-inbox');
+  const list = document.getElementById('owner-mod-list');
+  const badge = document.getElementById('owner-mod-badge');
+  if (!box || !list) return;
+  const token = chatService?.getToken?.();
+  if (!token) {
+    box.hidden = true;
+    return;
+  }
+  try {
+    const res = await fetch('/api/comments/moderation/reports', {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store'
+    });
+    if (!res.ok) {
+      box.hidden = true;
+      return;
+    }
+    const data = await res.json().catch(() => null);
+    if (!data?.is_owner) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const reports = Array.isArray(data.reports) ? data.reports : [];
+    if (badge) {
+      badge.textContent = reports.length === 1 ? '1 reporte' : `${reports.length} reportes`;
+      badge.classList.toggle('status-pill--success', reports.length === 0);
+    }
+    list.replaceChildren();
+    if (reports.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'rec-owner-empty';
+      empty.textContent = 'Sin reportes abiertos ahora mismo.';
+      list.appendChild(empty);
+      return;
+    }
+    reports.forEach((rep) => {
+      const card = document.createElement('article');
+      card.className = 'rec-owner-item is-unread';
+      const p = document.createElement('p');
+      p.className = 'rec-owner-item__msg';
+      p.textContent = `«${rep.comment_body || '[adjunto]'}»`;
+      const meta = document.createElement('div');
+      meta.className = 'rec-owner-item__meta';
+      const info = document.createElement('span');
+      info.textContent = `@${rep.author_username || 'usuario'} · reportado por @${rep.reporter_username || 'usuario'} (${rep.reason || 'reporte'})`;
+      const btns = document.createElement('div');
+      btns.style.display = 'flex';
+      btns.style.gap = '6px';
+      const act = async (action, label) => {
+        await fetch(`/api/comments/moderation/reports/${encodeURIComponent(rep.id)}/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ action })
+        }).catch(() => {});
+        showToast(label);
+        refreshOwnerModerationInbox();
+      };
+      const delB = document.createElement('button');
+      delB.type = 'button'; delB.className = 'btn btn-danger-soft btn-sm'; delB.textContent = 'Borrar';
+      delB.addEventListener('click', () => act('delete_comment', 'Comentario borrado'));
+      const blkB = document.createElement('button');
+      blkB.type = 'button'; blkB.className = 'btn btn-ghost btn-sm'; blkB.textContent = 'Bloquear';
+      blkB.addEventListener('click', () => act('block_user', 'Usuario bloqueado'));
+      const disB = document.createElement('button');
+      disB.type = 'button'; disB.className = 'btn btn-ghost btn-sm'; disB.textContent = 'Descartar';
+      disB.addEventListener('click', () => act('dismiss', 'Reporte descartado'));
+      btns.append(delB, blkB, disB);
+      meta.append(info, btns);
       card.append(p, meta);
       list.appendChild(card);
     });
@@ -3626,6 +3720,18 @@ async function init() {
       onToast: (msg) => showToast(msg)
     });
   }
+  commentsSheet = new CommentsSheet(chatService, {
+    onOpenAuth: () => switchView('chat'),
+    onToast: (msg) => showToast(msg),
+    onCountChange: (articleId, nextCount) => {
+      const targetItem = state.loadedItemsMap.get(articleId);
+      if (targetItem) targetItem.comment_count = nextCount;
+      document.querySelectorAll(`.swipe-card[data-item-id="${articleId}"] .rail-btn--comment`).forEach((btn) => {
+        const cap = btn.parentElement?.querySelector('.rail-label');
+        if (cap) cap.textContent = nextCount > 0 ? String(nextCount) : 'Comentar';
+      });
+    }
+  });
 
   // Detect brand-new user BEFORE loading defaults (so existing users never see onboarding unprompted!)
   let hadSavedDataBefore = false;

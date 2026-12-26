@@ -10,7 +10,17 @@
    - Profile privacy (`allow_strangers`) & avatar upload (<= 120 KB)
    ========================================================================== */
 
-import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=9.4';
+import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=10.0';
+import {
+  SWIPE_EMOJIS,
+  SWIPE_GIFS,
+  SWIPE_STICKERS,
+  createVoiceRecorder,
+  openMediaLightbox,
+  renderRichAttachmentHtml,
+  scanTextSafety,
+  validateAndPrepareFile,
+} from '../media/mediaCatalog.js?v=10.0';
 
 function esc(str) {
   return String(str ?? '')
@@ -70,6 +80,26 @@ export class ChatView {
     this.isVisible = false;
     this.lastSearchQuery = '';
     this.pendingMediaFile = null;
+    this.pendingAttachment = null;
+    this.chatPickerTab = '';
+    this.chatPiiWarning = '';
+    this.chatRecSec = 0;
+    this.activeAiAudioEl = null;
+    this.chatRecorder = createVoiceRecorder({
+      onTick: (secs) => {
+        this.chatRecSec = secs;
+        const el = this.root?.querySelector('#chat-rec-timer');
+        if (el) el.textContent = `${secs} s`;
+      },
+      onStop: (clip) => {
+        this.pendingAttachment = clip;
+        this._refreshChatRichUi();
+      },
+      onError: (msg) => {
+        this.toast(msg, 'error');
+        this._refreshChatRichUi();
+      },
+    });
     this.errorText = '';
     this._pollingBusy = false;
 
@@ -281,13 +311,19 @@ export class ChatView {
                   )
                   .join('')}</div>`
               : '';
+            const attHtml = m.attachment ? renderRichAttachmentHtml(m.attachment) : '';
+            const aiAudioBtn = !isUser && m.id && !String(m.id).startsWith('tmp-')
+              ? `<button type="button" class="ai-audio-btn" data-chat-play-ai="${esc(m.id)}">🔊 Escuchar (Gemini)</button>`
+              : '';
             return `
               <div class="chat-msg-row ${isUser ? 'is-mine' : 'is-theirs'}">
                 ${!isUser ? '<span class="chat-msg-sender">Asistente Swipe · IA</span>' : ''}
                 <div class="chat-bubble">
                   ${artCard}
-                  <div class="chat-bubble__text">${isUser ? esc(m.body) : this._formatAiBody(m.body)}</div>
+                  ${m.body ? `<div class="chat-bubble__text">${isUser ? esc(m.body) : this._formatAiBody(m.body)}</div>` : ''}
+                  ${attHtml}
                   ${sourcesHtml}
+                  ${aiAudioBtn}
                   <div class="chat-bubble__meta"><span>${esc(formatTimeShort(m.created_at))}</span></div>
                 </div>
               </div>
@@ -351,21 +387,82 @@ export class ChatView {
             : ''
         }
 
-        <form class="chat-composer" id="chat-ai-form">
-          <input
-            type="text"
-            id="chat-ai-input"
-            class="chat-composer__input"
-            placeholder="Pregúntame cualquier cosa…"
-            maxlength="900"
-            autocomplete="off"
-          />
-          <button type="submit" class="chat-send-btn" ${this.aiBusy ? 'disabled' : ''}>
-            ${this.aiBusy ? '…' : 'Enviar'}
-          </button>
+        ${this._renderRichComposerShell('ai')}
+      </div>
+    `;
+  }
+
+  _renderChatPendingAttHtml() {
+    const p = this.pendingAttachment;
+    if (!p) return '';
+    const thumb = (p.kind === 'image' || p.kind === 'gif' || p.kind === 'sticker')
+      ? `<img src="${esc(p.previewUrl || p.url)}" alt="${esc(p.label || p.kind)}" />`
+      : `<span class="att-prev-chip__ico">${p.kind === 'video' ? '🎬' : p.kind === 'audio' ? '🎤' : '🔗'}</span>`;
+    const sz = p.byteSize ? ` · ${Math.round(p.byteSize / 1024)} KB` : '';
+    return `<div class="att-prev-chip">${thumb}<span class="att-prev-chip__label">${esc(p.label || p.title || p.kind)}${sz}</span><button type="button" class="att-prev-chip__del" data-chat-rich="cancel-att" aria-label="Quitar adjunto">×</button></div>`;
+  }
+
+  _renderChatPickerHtml() {
+    if (this.chatPickerTab === 'gif') {
+      return `<div class="media-picker-grid">${SWIPE_GIFS.map((g) => `<button type="button" class="media-picker-item" data-chat-pick-gif="${esc(g.id)}"><img src="${esc(g.url)}" alt="${esc(g.label)}" loading="lazy" /><span>${esc(g.label)}</span></button>`).join('')}</div>`;
+    }
+    if (this.chatPickerTab === 'sticker') {
+      return `<div class="media-picker-grid">${SWIPE_STICKERS.map((s) => `<button type="button" class="media-picker-item" data-chat-pick-sticker="${esc(s.id)}"><img src="${esc(s.url)}" alt="${esc(s.label)}" loading="lazy" /><span>${esc(s.label)}</span></button>`).join('')}</div>`;
+    }
+    if (this.chatPickerTab === 'emoji') {
+      return `<div class="emoji-picker-grid">${SWIPE_EMOJIS.map((e) => `<button type="button" class="emoji-picker-btn" data-chat-pick-emoji="${esc(e)}">${e}</button>`).join('')}</div>`;
+    }
+    if (this.chatPickerTab === 'link') {
+      return `<div class="link-picker-row"><input type="url" id="chat-link-input" placeholder="https://..." inputmode="url" /><button type="button" class="btn btn-primary btn-sm" data-chat-rich="fetch-link">Vista previa</button></div>`;
+    }
+    return '';
+  }
+
+  _renderRichComposerShell(mode) {
+    const isAi = mode === 'ai';
+    return `
+      <div class="rich-composer-wrap">
+        <div id="chat-pii-warn" class="pii-warning-bar" ${this.chatPiiWarning ? '' : 'hidden'}>${esc(this.chatPiiWarning)}</div>
+        <div id="chat-att-preview">${this._renderChatPendingAttHtml()}</div>
+        <div id="chat-rec-bar" class="voice-rec-bar" ${this.chatRecorder.isRecording() ? '' : 'hidden'}>
+          <span class="voice-rec-dot"></span> Grabando voz (<span id="chat-rec-timer">${this.chatRecSec} s</span> / 30 s)
+          <button type="button" class="btn btn-ghost btn-sm" data-chat-rich="rec-cancel">Cancelar</button>
+          <button type="button" class="btn btn-primary btn-sm" data-chat-rich="rec-stop">Usar</button>
+        </div>
+        <div id="chat-picker-box" class="media-picker-popover" ${this.chatPickerTab ? '' : 'hidden'}>${this._renderChatPickerHtml()}</div>
+        <div class="rich-toolbar">
+          <input type="file" id="chat-rich-file-input" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,audio/*" hidden />
+          <button type="button" class="rich-tool-btn" data-chat-rich="pick-file" title="Foto o vídeo">📷</button>
+          <button type="button" class="rich-tool-btn" data-chat-rich="toggle-rec" title="Grabar audio">🎤</button>
+          <button type="button" class="rich-tool-btn" data-chat-picker="gif" title="GIF">GIF</button>
+          <button type="button" class="rich-tool-btn" data-chat-picker="sticker" title="Sticker">✨</button>
+          <button type="button" class="rich-tool-btn" data-chat-picker="emoji" title="Emoji">😊</button>
+          <button type="button" class="rich-tool-btn" data-chat-picker="link" title="Enlace">🔗</button>
+          ${isAi ? `<button type="button" class="rich-tool-btn rich-tool-btn--ai" data-chat-rich="ai-audio" title="Pedir respuesta en voz Gemini">🔊 Voz</button>` : ''}
+        </div>
+        <form class="chat-composer" id="${isAi ? 'chat-ai-form' : 'chat-composer-form'}">
+          <input type="text" id="${isAi ? 'chat-ai-input' : 'chat-composer-input'}" class="chat-composer__input" placeholder="${isAi ? 'Pregúntame cualquier cosa…' : 'Escribe un mensaje…'}" maxlength="${isAi ? '900' : '1200'}" autocomplete="off" />
+          <button type="submit" class="chat-send-btn" ${(isAi ? this.aiBusy : this.isSending) ? 'disabled' : ''}>${(isAi ? this.aiBusy : this.isSending) ? '…' : 'Enviar'}</button>
         </form>
       </div>
     `;
+  }
+
+  _refreshChatRichUi() {
+    const pBox = this.root?.querySelector('#chat-att-preview');
+    if (pBox) pBox.innerHTML = this._renderChatPendingAttHtml();
+    const pii = this.root?.querySelector('#chat-pii-warn');
+    if (pii) {
+      pii.textContent = this.chatPiiWarning;
+      pii.hidden = !this.chatPiiWarning;
+    }
+    const rec = this.root?.querySelector('#chat-rec-bar');
+    if (rec) rec.hidden = !this.chatRecorder.isRecording();
+    const pk = this.root?.querySelector('#chat-picker-box');
+    if (pk) {
+      pk.innerHTML = this._renderChatPickerHtml();
+      pk.hidden = !this.chatPickerTab;
+    }
   }
 
   _renderRecoveryCodeGate() {
@@ -725,29 +822,7 @@ export class ChatView {
             </div>
           </div>
         `
-            : `
-          <form class="chat-composer" id="chat-composer-form">
-            <label class="chat-attach-btn" title="Adjuntar imagen (<= 550 KB) o vídeo corto (<= 8 s)">
-              <input type="file" id="chat-media-input" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" hidden />
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="3" />
-                <circle cx="8.5" cy="8.5" r="1.5" />
-                <polyline points="21 15 16 10 5 21" />
-              </svg>
-            </label>
-            <input
-              type="text"
-              id="chat-composer-input"
-              class="chat-composer__input"
-              placeholder="Escribe un mensaje…"
-              maxlength="1200"
-              autocomplete="off"
-            />
-            <button type="submit" class="chat-send-btn" ${this.isSending ? 'disabled' : ''}>
-              ${this.isSending ? '…' : 'Enviar'}
-            </button>
-          </form>
-        `
+            : this._renderRichComposerShell('chat')
         }
       </div>
     `;
@@ -804,10 +879,13 @@ export class ChatView {
               ${
                 mediaSrc
                   ? isVideo
-                    ? `<video src="${esc(mediaSrc)}" class="chat-msg-media" controls playsinline preload="metadata"></video>`
-                    : `<img src="${esc(mediaSrc)}" class="chat-msg-media" alt="Imagen compartida" loading="lazy" />`
+                    ? `<div class="rich-att rich-att--video"><video src="${esc(mediaSrc)}" class="chat-msg-media" controls playsinline preload="metadata"></video><button type="button" class="rich-att__fs-btn" data-lightbox-type="video" data-lightbox-src="${esc(mediaSrc)}" aria-label="Ampliar vídeo">⤢</button></div>`
+                    : String(m.media_type || '').startsWith('audio/')
+                      ? `<div class="rich-att rich-att--audio"><audio src="${esc(mediaSrc)}" controls preload="none"></audio></div>`
+                      : `<button type="button" class="rich-att rich-att--image" data-lightbox-type="image" data-lightbox-src="${esc(mediaSrc)}" aria-label="Ampliar imagen"><img src="${esc(mediaSrc)}" class="chat-msg-media" alt="Imagen compartida" loading="lazy" /></button>`
                   : ''
               }
+              ${m.attachment ? renderRichAttachmentHtml(m.attachment) : ''}
               ${
                 art
                   ? `
@@ -931,6 +1009,98 @@ export class ChatView {
           this.render();
         } catch (err) {
           this.toast(err.message || 'No se pudo iniciar el chat.', 'error');
+        }
+        return;
+      }
+
+      const lbEl = ev.target.closest('[data-lightbox-src]');
+      if (lbEl) {
+        ev.preventDefault();
+        openMediaLightbox({
+          type: lbEl.dataset.lightboxType || 'image',
+          src: lbEl.dataset.lightboxSrc,
+          caption: lbEl.dataset.lightboxCaption || '',
+        });
+        return;
+      }
+
+      const playAiBtn = ev.target.closest('[data-chat-play-ai]');
+      if (playAiBtn) {
+        const msgId = playAiBtn.dataset.chatPlayAi;
+        if (this.activeAiAudioEl) {
+          try { this.activeAiAudioEl.pause(); } catch {}
+          this.activeAiAudioEl = null;
+        }
+        const prev = playAiBtn.textContent;
+        playAiBtn.disabled = true;
+        playAiBtn.textContent = 'Cargando voz…';
+        try {
+          const r = await fetch(`/api/ai-audio/chat-ai/${encodeURIComponent(msgId)}`);
+          if (!r.ok) {
+            const d = await r.json().catch(() => ({}));
+            this.toast(d.message || 'Voz Gemini no disponible hoy.', 'error');
+            playAiBtn.textContent = prev;
+            playAiBtn.disabled = false;
+            return;
+          }
+          const url = URL.createObjectURL(await r.blob());
+          const a = new Audio(url);
+          this.activeAiAudioEl = a;
+          playAiBtn.textContent = '⏸ Reproduciendo…';
+          playAiBtn.disabled = false;
+          a.onended = () => { URL.revokeObjectURL(url); playAiBtn.textContent = '🔊 Escuchar (Gemini)'; this.activeAiAudioEl = null; };
+          await a.play();
+        } catch {
+          playAiBtn.textContent = prev;
+          playAiBtn.disabled = false;
+        }
+        return;
+      }
+
+      const chatPickerBtn = ev.target.closest('[data-chat-picker]');
+      if (chatPickerBtn) {
+        const tab = chatPickerBtn.dataset.chatPicker;
+        this.chatPickerTab = this.chatPickerTab === tab ? '' : tab;
+        this._refreshChatRichUi();
+        return;
+      }
+
+      const gifBtn = ev.target.closest('[data-chat-pick-gif]');
+      if (gifBtn) {
+        const g = SWIPE_GIFS.find((x) => x.id === gifBtn.dataset.chatPickGif);
+        if (g) { this.pendingAttachment = { kind: 'gif', url: g.url, label: g.label }; this.chatPickerTab = ''; this._refreshChatRichUi(); }
+        return;
+      }
+      const stkBtn = ev.target.closest('[data-chat-pick-sticker]');
+      if (stkBtn) {
+        const s = SWIPE_STICKERS.find((x) => x.id === stkBtn.dataset.chatPickSticker);
+        if (s) { this.pendingAttachment = { kind: 'sticker', url: s.url, label: s.label }; this.chatPickerTab = ''; this._refreshChatRichUi(); }
+        return;
+      }
+      const emoBtn = ev.target.closest('[data-chat-pick-emoji]');
+      if (emoBtn) {
+        const inp = this.root.querySelector(this.screen === 'ai' ? '#chat-ai-input' : '#chat-composer-input');
+        if (inp) { inp.value = `${inp.value}${emoBtn.dataset.chatPickEmoji}`; inp.focus(); }
+        return;
+      }
+
+      const richAct = ev.target.closest('[data-chat-rich]');
+      if (richAct) {
+        const ra = richAct.dataset.chatRich;
+        if (ra === 'cancel-att') { this.pendingAttachment = null; this._refreshChatRichUi(); }
+        else if (ra === 'pick-file') { this.root.querySelector('#chat-rich-file-input')?.click(); }
+        else if (ra === 'toggle-rec') { if (this.chatRecorder.isRecording()) this.chatRecorder.stop(); else await this.chatRecorder.start(); this._refreshChatRichUi(); }
+        else if (ra === 'rec-stop') { this.chatRecorder.stop(); }
+        else if (ra === 'rec-cancel') { this.chatRecorder.cancel(); this._refreshChatRichUi(); }
+        else if (ra === 'ai-audio') { await this._submitAiPrompt('Resúmelo brevemente en voz.', { wantAudio: true }); }
+        else if (ra === 'fetch-link') {
+          const urlVal = String(this.root.querySelector('#chat-link-input')?.value || '').trim();
+          if (urlVal) {
+            try {
+              const prev = await this.service.fetchLinkPreview(urlVal);
+              if (prev) { this.pendingAttachment = prev; this.chatPickerTab = ''; this._refreshChatRichUi(); }
+            } catch (err) { this.toast(err.message || 'Enlace no permitido.', 'error'); }
+          }
         }
         return;
       }
@@ -1248,7 +1418,9 @@ export class ChatView {
         ev.preventDefault();
         const input = form.querySelector('#chat-ai-input');
         const msg = String(input?.value || '').trim();
-        if (!msg || this.aiBusy) return;
+        if ((!msg && !this.pendingAttachment) || this.aiBusy) return;
+        const safety = scanTextSafety(msg);
+        if (safety.blocked) { this.toast(safety.reason, 'error'); return; }
         if (input) input.value = '';
         await this._submitAiPrompt(msg);
         return;
@@ -1258,14 +1430,34 @@ export class ChatView {
         ev.preventDefault();
         const input = form.querySelector('#chat-composer-input');
         const body = String(input?.value || '').trim();
-        if (!body || this.isSending) return;
+        if ((!body && !this.pendingAttachment) || this.isSending) return;
+        const safety = scanTextSafety(body);
+        if (safety.blocked) { this.toast(safety.reason, 'error'); return; }
         this.isSending = true;
         try {
-          await this.service.sendMessage(this.activeConvId, { body });
+          let attachment = null;
+          if (this.pendingAttachment) {
+            if (this.pendingAttachment.base64) {
+              const up = await this.service.uploadSharedMedia({
+                scope: 'chat',
+                scopeId: this.activeConvId,
+                contentType: this.pendingAttachment.contentType,
+                base64: this.pendingAttachment.base64,
+              });
+              attachment = { kind: this.pendingAttachment.kind, url: up.url, label: this.pendingAttachment.label || '', duration_sec: this.pendingAttachment.durationSec || null };
+            } else {
+              attachment = this.pendingAttachment;
+            }
+          }
+          await this.service.sendMessage(this.activeConvId, { body, attachment });
+          this.pendingAttachment = null;
+          this.chatPickerTab = '';
+          this.chatPiiWarning = '';
           if (input) input.value = '';
           await this.loadMessages(this.activeConvId, { scrollBottom: true });
           await this.loadInbox({ silent: true });
           this._patchDynamicLists();
+          this._refreshChatRichUi();
         } catch (err) {
           this.toast(err.message || 'No se pudo enviar.', 'error');
         } finally {
@@ -1275,6 +1467,16 @@ export class ChatView {
     });
 
     this.root.addEventListener('input', async (ev) => {
+      if (ev.target.id === 'chat-composer-input' || ev.target.id === 'chat-ai-input') {
+        const scan = scanTextSafety(ev.target.value);
+        this.chatPiiWarning = scan.piiWarning;
+        const pii = this.root.querySelector('#chat-pii-warn');
+        if (pii) {
+          pii.textContent = this.chatPiiWarning;
+          pii.hidden = !this.chatPiiWarning;
+        }
+        return;
+      }
       if (ev.target.id === 'chat-user-search') {
         const q = String(ev.target.value || '').trim();
         this.lastSearchQuery = q;
@@ -1324,6 +1526,19 @@ export class ChatView {
         return;
       }
 
+      if (ev.target.id === 'chat-rich-file-input') {
+        const file = ev.target.files?.[0];
+        ev.target.value = '';
+        if (!file) return;
+        try {
+          this.pendingAttachment = await validateAndPrepareFile(file);
+          this._refreshChatRichUi();
+        } catch (err) {
+          this.toast(err.message || 'Archivo no válido.', 'error');
+        }
+        return;
+      }
+
       if (ev.target.id === 'chat-media-input') {
         const file = ev.target.files?.[0];
         ev.target.value = '';
@@ -1350,17 +1565,46 @@ export class ChatView {
     });
   }
 
-  async _submitAiPrompt(text) {
-    if (!text || this.aiBusy) return;
+  async _submitAiPrompt(text, { wantAudio = false } = {}) {
+    if ((!text && !this.pendingAttachment) || this.aiBusy) return;
     this.aiBusy = true;
     this.aiError = '';
     const attached = this.pendingAiArticle;
+    let uploadedAtt = null;
+    if (this.pendingAttachment) {
+      if (this.pendingAttachment.base64) {
+        if (!this.service.isAuthenticated()) {
+          this.aiBusy = false;
+          this.toast('Crea una cuenta gratis para subir archivos al asistente.', 'error');
+          return;
+        }
+        try {
+          const up = await this.service.uploadSharedMedia({
+            scope: 'chat_ai',
+            scopeId: 'global',
+            contentType: this.pendingAttachment.contentType,
+            base64: this.pendingAttachment.base64,
+          });
+          uploadedAtt = { kind: this.pendingAttachment.kind, url: up.url, label: this.pendingAttachment.label || '', duration_sec: this.pendingAttachment.durationSec || null };
+        } catch (err) {
+          this.aiBusy = false;
+          this.toast(err.message || 'No se pudo subir el archivo.', 'error');
+          return;
+        }
+      } else {
+        uploadedAtt = this.pendingAttachment;
+      }
+      this.pendingAttachment = null;
+      this.chatPickerTab = '';
+      this.chatPiiWarning = '';
+    }
     const tempUserId = `tmp-u-${Date.now()}`;
     const tempAsstId = `tmp-a-${Date.now()}`;
     this.aiMessages.push({
       id: tempUserId,
       role: 'user',
       body: text,
+      attachment: uploadedAtt,
       article_id: attached?.id || null,
       shared_article: null,
       sources: [],
@@ -1389,6 +1633,8 @@ export class ChatView {
       const res = await this.service.sendAiMessageStream({
         message: text,
         article_id: attached?.id || null,
+        attachment: uploadedAtt,
+        want_audio: wantAudio,
         onMeta: (ev) => {
           const typing = this.root?.querySelector('.chat-ai-typing');
           if (typing) typing.remove();

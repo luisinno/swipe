@@ -33,8 +33,8 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="css/tokens.css?v=9.4" />
-    <link rel="stylesheet" href="css/styles.css?v=9.4" />
+    <link rel="stylesheet" href="css/tokens.css?v=10.0" />
+    <link rel="stylesheet" href="css/styles.css?v=10.0" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -835,6 +835,14 @@
                   </div>
                   <div id="owner-rec-list" class="rec-owner-list"></div>
                 </div>
+
+                <div id="owner-moderation-inbox" class="rec-owner-inbox" hidden>
+                  <div class="rec-owner-inbox__head">
+                    <h3 class="rec-owner-inbox__title">Reportes de comentarios (solo dueño)</h3>
+                    <span class="status-pill" id="owner-mod-badge">0 reportes</span>
+                  </div>
+                  <div id="owner-mod-list" class="rec-owner-list"></div>
+                </div>
               </section>
             </div>
           </div>
@@ -1042,6 +1050,12 @@
       </div>
     </div>
 
+    <!-- Comments & Per-Piece AI Bottom Sheet -->
+    <div id="comments-sheet-root" class="comments-sheet-root"></div>
+
+    <!-- Fullscreen Media Lightbox (Images & Short Videos) -->
+    <div id="media-lightbox-root" class="swipe-lightbox"></div>
+
     <!-- Toast Notifications -->
     <div
       class="toast-region"
@@ -1051,6 +1065,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=9.4"></script>
+    <script type="module" src="js/app.js?v=10.0"></script>
   </body>
 </html>

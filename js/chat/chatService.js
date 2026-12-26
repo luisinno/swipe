@@ -510,11 +510,32 @@ export class ChatService {
     return this._request('/api/chat/ai/messages', { method: 'GET', auth: Boolean(this.token) });
   }
 
-  async sendAiMessage({ message, article_id = null, quick_action = null }) {
+  async uploadSharedMedia({ scope = 'chat', scopeId = '', contentType, base64 }) {
+    return this._request('/api/media/upload', {
+      method: 'POST',
+      body: {
+        scope,
+        scope_id: scopeId,
+        content_type: contentType,
+        data_base64: base64,
+      },
+    });
+  }
+
+  async fetchLinkPreview(rawUrl) {
+    const res = await this._request('/api/media/link-preview', {
+      method: 'POST',
+      auth: false,
+      body: { url: rawUrl },
+    });
+    return res.preview || null;
+  }
+
+  async sendAiMessage({ message, article_id = null, quick_action = null, attachment = null, want_audio = false }) {
     return this._request('/api/chat/ai/messages', {
       method: 'POST',
       auth: Boolean(this.token),
-      body: { message, article_id, quick_action },
+      body: { message, article_id, quick_action, attachment, want_audio },
     });
   }
 
@@ -522,7 +543,7 @@ export class ChatService {
     return this._request('/api/chat/ai/messages', { method: 'DELETE', auth: Boolean(this.token) });
   }
 
-  async sendAiMessageStream({ message, article_id = null, onMeta, onDelta, onDone } = {}) {
+  async sendAiMessageStream({ message, article_id = null, attachment = null, want_audio = false, onMeta, onDelta, onDone } = {}) {
     const headers = {
       Accept: 'text/event-stream, application/json',
       'Content-Type': 'application/json',
@@ -533,7 +554,7 @@ export class ChatService {
     const res = await fetch('/api/chat/ai/messages?stream=1', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ message, article_id }),
+      body: JSON.stringify({ message, article_id, attachment, want_audio }),
       cache: 'no-store',
     });
 

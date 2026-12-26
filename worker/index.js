@@ -14,6 +14,7 @@
  */
 
 import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
+import { COMMENTS_INIT_STATEMENTS, handleAiAudioRequest, handleCommentsRequest, handleMediaRequest } from "./comments.js";
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
@@ -752,7 +753,7 @@ async function insertArticleIntoD1(db, item) {
 async function ensureDbInitialized(env, origin) {
   if (!env.DB) return false;
   if (!dbBootstrapped) {
-    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
+    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
     for (const alterSql of [
       "ALTER TABLE articles ADD COLUMN story_data TEXT",
@@ -763,6 +764,8 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE story_audio ADD COLUMN provider TEXT DEFAULT ''",
       "ALTER TABLE chat_users ADD COLUMN recovery_code_hash TEXT",
       "ALTER TABLE chat_users ADD COLUMN recovery_code_confirmed INTEGER NOT NULL DEFAULT 0",
+      "ALTER TABLE chat_messages ADD COLUMN attachment_json TEXT",
+      "ALTER TABLE ai_assistant_messages ADD COLUMN attachment_json TEXT",
     ]) {
       try {
         await env.DB.prepare(alterSql).run();
@@ -1099,8 +1102,22 @@ async function handleGetFeed(request, env) {
   }
 
   const { ordered, latestDate } = rankAndFilterArticles(allItems, url.searchParams);
+  const commentCounts = new Map();
+  if (env.DB) {
+    try {
+      const cntRes = await env.DB.prepare(
+        "SELECT article_id, COUNT(*) AS cnt FROM article_comments WHERE deleted_at IS NULL GROUP BY article_id"
+      ).all();
+      for (const r of cntRes.results || []) {
+        commentCounts.set(r.article_id, Number(r.cnt || 0));
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
   const slice = ordered.slice(offset, offset + limit).map((item) => ({
     ...item,
+    comment_count: commentCounts.get(item.id) || 0,
     // 3D characters permanently disabled in feed responses; legacy story_data preserved in D1 without deletion
     story: null,
   }));
@@ -9647,6 +9664,26 @@ export default {
       if (pathname === "/api/recommendations" || pathname.startsWith("/api/recommendations/")) {
         await ensureDbInitialized(env, url.origin);
         return await handleRecommendationsRequest(request, env, ctx, url);
+      }
+
+      if (pathname.startsWith("/api/comments")) {
+        await ensureDbInitialized(env, url.origin);
+        return await handleCommentsRequest(request, env, ctx, url);
+      }
+
+      if (pathname.startsWith("/api/media/")) {
+        await ensureDbInitialized(env, url.origin);
+        return await handleMediaRequest(request, env, ctx, url);
+      }
+
+      if (pathname.startsWith("/api/ai-audio/")) {
+        await ensureDbInitialized(env, url.origin);
+        return await handleAiAudioRequest(request, env, ctx, url, {
+          synthesizeWithGeminiTts,
+          parseGeminiRetryHint,
+          readD1AudioChunked,
+          writeD1AudioChunked,
+        });
       }
 
       if (pathname === "/api/feed" && request.method === "GET") {
