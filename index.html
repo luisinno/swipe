@@ -33,8 +33,8 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="css/tokens.css?v=10.1" />
-    <link rel="stylesheet" href="css/styles.css?v=10.1" />
+    <link rel="stylesheet" href="css/tokens.css?v=11.0" />
+    <link rel="stylesheet" href="css/styles.css?v=11.0" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -79,6 +79,18 @@
               </svg>
             </span>
             <span class="nav-item__label">Inicio</span>
+          </button>
+
+          <button type="button" class="nav-item" data-nav="community">
+            <span class="nav-item__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </span>
+            <span class="nav-item__label">Comunidad</span>
           </button>
 
           <button type="button" class="nav-item" data-nav="search">
@@ -357,6 +369,17 @@
               <div class="search-results-grid" id="search-results-list"></div>
             </div>
           </div>
+        </section>
+
+        <!-- VIEW 1.5: COMUNIDAD (User-created Reels & Flashcards Feed) -->
+        <section
+          class="view-section view-community"
+          id="view-community"
+          data-view="community"
+          aria-label="Comunidad de Swipe"
+          hidden
+        >
+          <div class="community-view-root" id="community-view-root"></div>
         </section>
 
         <!-- VIEW 2.2: CHAT (Instagram Direct-style, 0 €/mes D1, accounts required for chat only) -->
@@ -861,6 +884,14 @@
                   </div>
                   <div id="owner-mod-list" class="rec-owner-list"></div>
                 </div>
+
+                <div id="owner-community-reports-inbox" class="rec-owner-inbox" hidden>
+                  <div class="rec-owner-inbox__head">
+                    <h3 class="rec-owner-inbox__title">Reportes de Comunidad (solo dueño)</h3>
+                    <span class="status-pill" id="owner-comm-mod-badge">0 reportes</span>
+                  </div>
+                  <div id="owner-comm-mod-list" class="rec-owner-list"></div>
+                </div>
               </section>
             </div>
           </div>
@@ -882,6 +913,18 @@
             </svg>
           </span>
           <span class="mobile-nav__label">Inicio</span>
+        </button>
+
+        <button type="button" class="mobile-nav__item" data-nav="community">
+          <span class="mobile-nav__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </span>
+          <span class="mobile-nav__label">Comunidad</span>
         </button>
 
         <button type="button" class="mobile-nav__item" data-nav="search">
@@ -1083,6 +1126,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=10.1"></script>
+    <script type="module" src="js/app.js?v=11.0"></script>
   </body>
 </html>

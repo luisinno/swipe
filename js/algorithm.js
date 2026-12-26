@@ -10,7 +10,7 @@ import {
   extractDatePart,
   normalizeCategorySlug,
   normalizeText
-} from './utils.js?v=10.1';
+} from './utils.js?v=11.0';
 
 function distributeLargestRemainder(keys, rawShares, targetSum = 100) {
   const result = {};

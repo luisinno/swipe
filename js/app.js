@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=10.1';
+} from './utils.js?v=11.0';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -34,28 +34,30 @@ import {
   rankFeed,
   rebalanceWeightsTo100,
   setSingleCategoryWeight
-} from './algorithm.js?v=10.1';
-import { VoiceEngine } from './voice.js?v=10.1';
-import { CardVideoPlayer } from './videoPlayer.js?v=10.1';
+} from './algorithm.js?v=11.0';
+import { VoiceEngine } from './voice.js?v=11.0';
+import { CardVideoPlayer } from './videoPlayer.js?v=11.0';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=10.1';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=10.1';
-import { createAuthService } from './services/authService.js?v=10.1';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=10.1';
-import { createFlashcardStore } from './study/flashcardStore.js?v=10.1';
-import { buildStudySurface } from './study/studyView.js?v=10.1';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=10.1';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=10.1';
-import { ChatService } from './chat/chatService.js?v=10.1';
-import { CommentsSheet } from './comments/commentsSheet.js?v=10.1';
-import { ChatView } from './chat/chatView.js?v=10.1';
+} from './interactiveMedia.js?v=11.0';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=11.0';
+import { createAuthService } from './services/authService.js?v=11.0';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=11.0';
+import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
+import { buildStudySurface } from './study/studyView.js?v=11.0';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=11.0';
+import { ChatService } from './chat/chatService.js?v=11.0';
+import { CommentsSheet } from './comments/commentsSheet.js?v=11.0';
+import { ChatView } from './chat/chatView.js?v=11.0';
+import { CommunityView } from './community/communityView.js?v=11.0';
 
 let chatService = null;
 let chatView = null;
 let commentsSheet = null;
+let communityView = null;
 let shareSheetItem = null;
 
 const THEME_STORAGE_KEY = 'swipe_theme';
@@ -483,7 +485,7 @@ function resetViewportPosition() {
 }
 
 function switchView(nextView, { focusSearch = false } = {}) {
-  if (!['feed', 'search', 'chat', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
+  if (!['feed', 'community', 'search', 'chat', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
   const prevView = state.currentView;
   state.currentView = nextView;
 
@@ -512,6 +514,9 @@ function switchView(nextView, { focusSearch = false } = {}) {
   if (prevView === 'chat' && nextView !== 'chat') {
     chatView?.onLeave();
   }
+  if (prevView === 'community' && nextView !== 'community') {
+    communityView?.onLeave();
+  }
 
   if (nextView !== 'feed') {
     videoPlayer.stop();
@@ -530,6 +535,8 @@ function switchView(nextView, { focusSearch = false } = {}) {
     if (focusSearch) {
       requestAnimationFrame(() => dom.inputSearchQuery?.focus());
     }
+  } else if (nextView === 'community') {
+    communityView?.onEnter();
   } else if (nextView === 'chat') {
     chatView?.onEnter();
   } else if (nextView === 'review') {
@@ -3571,6 +3578,7 @@ function bindRecommendationControls() {
 
 async function refreshOwnerRecommendationsInbox() {
   refreshOwnerModerationInbox();
+  refreshOwnerCommunityReportsInbox();
   const box = document.getElementById('owner-recommendations-inbox');
   const list = document.getElementById('owner-rec-list');
   const badge = document.getElementById('owner-rec-unread-badge');
@@ -3728,6 +3736,85 @@ async function refreshOwnerModerationInbox() {
   }
 }
 
+async function refreshOwnerCommunityReportsInbox() {
+  const box = document.getElementById('owner-community-reports-inbox');
+  const list = document.getElementById('owner-comm-mod-list');
+  const badge = document.getElementById('owner-comm-mod-badge');
+  if (!box || !list) return;
+  const token = chatService?.getToken?.();
+  if (!token) {
+    box.hidden = true;
+    return;
+  }
+  try {
+    const res = await fetch('/api/community/moderation/reports', {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store'
+    });
+    if (!res.ok) {
+      box.hidden = true;
+      return;
+    }
+    const data = await res.json().catch(() => null);
+    if (!data?.is_owner) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const reports = Array.isArray(data.reports) ? data.reports : [];
+    if (badge) {
+      badge.textContent = reports.length === 1 ? '1 reporte' : `${reports.length} reportes`;
+      badge.classList.toggle('status-pill--success', reports.length === 0);
+    }
+    list.replaceChildren();
+    if (reports.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'rec-owner-empty';
+      empty.textContent = 'Sin reportes de Comunidad abiertos.';
+      list.appendChild(empty);
+      return;
+    }
+    reports.forEach((rep) => {
+      const card = document.createElement('article');
+      card.className = 'rec-owner-item is-unread';
+      const p = document.createElement('p');
+      p.className = 'rec-owner-item__msg';
+      p.textContent = `«${rep.post_headline || 'Pieza sin título'}» (${rep.media_kind || 'texto'})`;
+      const meta = document.createElement('div');
+      meta.className = 'rec-owner-item__meta';
+      const info = document.createElement('span');
+      info.textContent = `@${rep.author_username || 'usuario'} · reportado por @${rep.reporter_username || 'usuario'} (${rep.reason || 'reporte'})`;
+      const btns = document.createElement('div');
+      btns.style.display = 'flex';
+      btns.style.gap = '6px';
+      const act = async (action, label) => {
+        await fetch(`/api/community/moderation/reports/${encodeURIComponent(rep.id)}/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ action })
+        }).catch(() => {});
+        showToast(label);
+        refreshOwnerCommunityReportsInbox();
+      };
+      const delB = document.createElement('button');
+      delB.type = 'button'; delB.className = 'btn btn-danger-soft btn-sm'; delB.textContent = 'Borrar';
+      delB.addEventListener('click', () => act('delete_post', 'Pieza borrada'));
+      const blkB = document.createElement('button');
+      blkB.type = 'button'; blkB.className = 'btn btn-ghost btn-sm'; blkB.textContent = 'Bloquear';
+      blkB.addEventListener('click', () => act('block_user', 'Usuario bloqueado'));
+      const disB = document.createElement('button');
+      disB.type = 'button'; disB.className = 'btn btn-ghost btn-sm'; disB.textContent = 'Descartar';
+      disB.addEventListener('click', () => act('dismiss', 'Reporte descartado'));
+      btns.append(delB, blkB, disB);
+      meta.append(info, btns);
+      card.append(p, meta);
+      list.appendChild(card);
+    });
+  } catch {
+    box.hidden = true;
+  }
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (
@@ -3742,8 +3829,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v27') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v27');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v28') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v28');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3872,8 +3959,18 @@ async function init() {
         const cap = btn.parentElement?.querySelector('.rail-label');
         if (cap) cap.textContent = nextCount > 0 ? String(nextCount) : 'Comentar';
       });
+      communityView?.updateCommentCount(articleId, nextCount);
     }
   });
+  const communityRootEl = document.getElementById('community-view-root');
+  if (communityRootEl) {
+    communityView = new CommunityView(communityRootEl, chatService, {
+      onOpenComments: (postItem) => commentsSheet?.open(postItem),
+      onOpenAuth: () => switchView('chat'),
+      onToast: (msg) => showToast(msg),
+      flashcardStore
+    });
+  }
 
   // Detect brand-new user BEFORE loading defaults (so existing users never see onboarding unprompted!)
   let hadSavedDataBefore = false;

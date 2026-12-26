@@ -10,8 +10,8 @@
 export const MEDIA_LIMITS = Object.freeze({
   imageMaxBytes: 450 * 1024,
   gifMaxBytes: 700 * 1024,
-  videoMaxBytes: 750 * 1024,
-  videoMaxSeconds: 10,
+  videoMaxBytes: 1536 * 1024,
+  videoMaxSeconds: 15,
   audioMaxBytes: 500 * 1024,
   audioMaxSeconds: 30,
 });

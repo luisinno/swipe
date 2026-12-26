@@ -18,7 +18,7 @@ import {
   renderRichAttachmentHtml,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=10.1';
+} from '../media/mediaCatalog.js?v=11.0';
 
 function esc(str) {
   return String(str ?? '')

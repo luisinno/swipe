@@ -15,6 +15,7 @@
 
 import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
 import { COMMENTS_INIT_STATEMENTS, handleAiAudioRequest, handleCommentsRequest, handleMediaRequest } from "./comments.js";
+import { COMMUNITY_INIT_STATEMENTS, handleCommunityRequest } from "./community.js";
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
@@ -753,7 +754,7 @@ async function insertArticleIntoD1(db, item) {
 async function ensureDbInitialized(env, origin) {
   if (!env.DB) return false;
   if (!dbBootstrapped) {
-    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
+    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS, ...COMMUNITY_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
     for (const alterSql of [
       "ALTER TABLE articles ADD COLUMN story_data TEXT",
@@ -9734,6 +9735,11 @@ export default {
       if (pathname === "/api/recommendations" || pathname.startsWith("/api/recommendations/")) {
         await ensureDbInitialized(env, url.origin);
         return await handleRecommendationsRequest(request, env, ctx, url);
+      }
+
+      if (pathname === "/api/community" || pathname.startsWith("/api/community/")) {
+        await ensureDbInitialized(env, url.origin);
+        return await handleCommunityRequest(request, env, ctx, url);
       }
 
       if (pathname.startsWith("/api/comments")) {

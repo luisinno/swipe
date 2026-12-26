@@ -31,9 +31,11 @@ import {
 export const SHARED_MEDIA_LIMITS = {
   image: 450 * 1024,
   gif: 700 * 1024,
-  video: 750 * 1024,
+  video: 1536 * 1024,
   audio: 500 * 1024,
 };
+
+const MEDIA_CHUNK_SIZE = 240 * 1024;
 
 export const COMMENTS_INIT_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS article_comments (
@@ -87,6 +89,12 @@ export const COMMENTS_INIT_STATEMENTS = [
     byte_size INTEGER NOT NULL,
     data BLOB NOT NULL,
     created_at TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS shared_media_chunks (
+    media_id TEXT NOT NULL,
+    chunk_index INTEGER NOT NULL,
+    data BLOB NOT NULL,
+    PRIMARY KEY (media_id, chunk_index)
   )`,
 ];
 
@@ -344,7 +352,7 @@ export async function handleMediaRequest(request, env, ctx, url) {
     const body = await readJsonBody(request);
     if (!body) return chatJson({ error: 'json_invalido' }, 400);
 
-    const scope = ['comment', 'chat', 'comment_ai', 'chat_ai'].includes(body.scope) ? body.scope : 'comment';
+    const scope = ['comment', 'chat', 'comment_ai', 'chat_ai', 'community'].includes(body.scope) ? body.scope : 'comment';
     const scopeId = String(body.scope_id || '').trim().slice(0, 120);
     const contentType = String(body.content_type || '').split(';')[0].trim().toLowerCase();
     const dataB64 = String(body.data_base64 || '');
@@ -389,13 +397,37 @@ export async function handleMediaRequest(request, env, ctx, url) {
 
     const mediaId = randomId('smed');
     const nowIso = new Date().toISOString();
-    await db
-      .prepare(
-        `INSERT INTO shared_media (id, uploader_id, scope, scope_id, content_type, byte_size, data, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(mediaId, me.id, scope, scopeId, contentType, bytes.byteLength, bytes, nowIso)
-      .run();
+    if (bytes.byteLength <= MEDIA_CHUNK_SIZE) {
+      await db
+        .prepare(
+          `INSERT INTO shared_media (id, uploader_id, scope, scope_id, content_type, byte_size, data, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(mediaId, me.id, scope, scopeId, contentType, bytes.byteLength, bytes, nowIso)
+        .run();
+    } else {
+      const stmts = [
+        db
+          .prepare(
+            `INSERT INTO shared_media (id, uploader_id, scope, scope_id, content_type, byte_size, data, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+          )
+          .bind(mediaId, me.id, scope, scopeId, contentType, bytes.byteLength, new Uint8Array(0), nowIso),
+      ];
+      let chunkIdx = 0;
+      for (let off = 0; off < bytes.byteLength; off += MEDIA_CHUNK_SIZE) {
+        const slice = bytes.slice(off, Math.min(bytes.byteLength, off + MEDIA_CHUNK_SIZE));
+        stmts.push(
+          db
+            .prepare(
+              'INSERT INTO shared_media_chunks (media_id, chunk_index, data) VALUES (?, ?, ?)'
+            )
+            .bind(mediaId, chunkIdx, slice)
+        );
+        chunkIdx += 1;
+      }
+      await db.batch(stmts);
+    }
 
     return chatJson(
       {
@@ -410,16 +442,34 @@ export async function handleMediaRequest(request, env, ctx, url) {
     );
   }
 
-  // Serve shared media binary (Range-enabled for iOS Safari audio/video)
+  // Serve shared media binary (Range-enabled for iOS Safari audio/video + chunked D1 reassembly)
   if (path.startsWith('/api/media/') && method === 'GET') {
     const mediaId = decodeURIComponent(path.slice('/api/media/'.length)).trim();
     if (!mediaId || mediaId.includes('/')) return chatJson({ error: 'invalid_media_id' }, 400);
     const row = await db
-      .prepare('SELECT content_type, data FROM shared_media WHERE id = ?')
+      .prepare('SELECT content_type, byte_size, data FROM shared_media WHERE id = ?')
       .bind(mediaId)
       .first();
-    if (!row?.data) return chatJson({ error: 'media_not_found' }, 404);
-    const bytes = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data);
+    if (!row) return chatJson({ error: 'media_not_found' }, 404);
+    let bytes = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data || 0);
+    if (!bytes.byteLength && Number(row.byte_size || 0) > 0) {
+      const chRes = await db
+        .prepare('SELECT data FROM shared_media_chunks WHERE media_id = ? ORDER BY chunk_index ASC')
+        .bind(mediaId)
+        .all();
+      const chunks = (chRes.results || [])
+        .map((r) => (r.data instanceof Uint8Array ? r.data : new Uint8Array(r.data || 0)))
+        .filter((u) => u.byteLength > 0);
+      const totalLen = chunks.reduce((acc, u) => acc + u.byteLength, 0);
+      if (!totalLen) return chatJson({ error: 'media_not_found' }, 404);
+      bytes = new Uint8Array(totalLen);
+      let off = 0;
+      for (const ch of chunks) {
+        bytes.set(ch, off);
+        off += ch.byteLength;
+      }
+    }
+    if (!bytes.byteLength) return chatJson({ error: 'media_not_found' }, 404);
     return buildMediaResponse(request, bytes, row.content_type || 'application/octet-stream');
   }
 
@@ -429,6 +479,44 @@ export async function handleMediaRequest(request, env, ctx, url) {
 // ---------------------------------------------------------------------------
 // 2) Comments, Threaded Replies, @ia Mentions, Piece AI Chat & Moderation
 // ---------------------------------------------------------------------------
+
+async function lookupTargetArticleOrPost(db, id) {
+  const art = await db
+    .prepare(
+      'SELECT id, headline, category_label, source_name, source_url, summary_beats, takeaway, explainer_data FROM articles WHERE id = ?'
+    )
+    .bind(id)
+    .first();
+  if (art) return art;
+  try {
+    const cp = await db
+      .prepare(
+        `SELECT p.id, p.headline, p.category_label, p.source_url, p.summary_beats, p.takeaway,
+                u.username
+         FROM community_posts p
+         LEFT JOIN chat_users u ON u.id = p.user_id
+         WHERE p.id = ? AND p.deleted_at IS NULL`
+      )
+      .bind(id)
+      .first();
+    if (cp) {
+      return {
+        id: cp.id,
+        headline: cp.headline,
+        category_label: cp.category_label || 'Comunidad',
+        source_name: cp.username ? `Comunidad · @${cp.username}` : 'Comunidad Swipe',
+        source_url: cp.source_url || '',
+        summary_beats: cp.summary_beats || '[]',
+        takeaway: cp.takeaway || '',
+        explainer_data: null,
+        is_community: true,
+      };
+    }
+  } catch {
+    // community_posts not yet created
+  }
+  return null;
+}
 
 async function hydrateCommentsForArticle(db, articleId, viewer, sort = 'recent') {
   const blockedIds = new Set();
@@ -536,12 +624,13 @@ export async function handleCommentsRequest(request, env, ctx, url) {
         `SELECT r.id, r.comment_id, r.article_id, r.reporter_id, r.reason, r.status, r.created_at,
                 c.body AS comment_body, c.user_id AS author_id, c.deleted_at AS comment_deleted_at,
                 au.username AS author_username, ru.username AS reporter_username,
-                a.headline AS article_headline
+                COALESCE(a.headline, cp.headline) AS article_headline
          FROM comment_reports r
          LEFT JOIN article_comments c ON c.id = r.comment_id
          LEFT JOIN chat_users au ON au.id = c.user_id
          LEFT JOIN chat_users ru ON ru.id = r.reporter_id
          LEFT JOIN articles a ON a.id = r.article_id
+         LEFT JOIN community_posts cp ON cp.id = r.article_id
          WHERE r.status = 'open'
          ORDER BY r.created_at DESC
          LIMIT 50`
@@ -701,12 +790,7 @@ export async function handleCommentsRequest(request, env, ctx, url) {
         );
       }
 
-      const articleRow = await db
-        .prepare(
-          'SELECT id, headline, category_label, source_name, source_url, summary_beats, takeaway, explainer_data FROM articles WHERE id = ?'
-        )
-        .bind(articleId)
-        .first();
+      const articleRow = await lookupTargetArticleOrPost(db, articleId);
       if (!articleRow) return chatJson({ error: 'articulo_no_encontrado' }, 404);
 
       const commRes = await db
@@ -838,10 +922,7 @@ export async function handleCommentsRequest(request, env, ctx, url) {
     const sort = url.searchParams.get('sort') === 'featured' ? 'featured' : 'recent';
     const viewer = await requireAuth(request, db, url);
     const isOwner = viewer ? await isRecommendationOwner(db, env, viewer) : false;
-    const art = await db
-      .prepare('SELECT id, headline, source_name, source_url, category_label FROM articles WHERE id = ?')
-      .bind(articleId)
-      .first();
+    const art = await lookupTargetArticleOrPost(db, articleId);
     if (!art) return chatJson({ error: 'articulo_no_encontrado' }, 404);
     const hydrated = await hydrateCommentsForArticle(db, articleId, viewer, sort);
     return chatJson({
@@ -863,12 +944,7 @@ export async function handleCommentsRequest(request, env, ctx, url) {
       return chatJson({ error: 'rate_limit', message: 'Has comentado muy rápido. Espera un momento.' }, 429);
     }
     const articleId = decodeURIComponent(singleMatch[1]);
-    const articleRow = await db
-      .prepare(
-        'SELECT id, headline, category_label, source_name, source_url, summary_beats, takeaway, explainer_data FROM articles WHERE id = ?'
-      )
-      .bind(articleId)
-      .first();
+    const articleRow = await lookupTargetArticleOrPost(db, articleId);
     if (!articleRow) return chatJson({ error: 'articulo_no_encontrado' }, 404);
 
     const body = await readJsonBody(request);
