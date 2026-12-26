@@ -149,7 +149,7 @@ a {
   height: var(--mobile-nav-total);
   padding: 5px calc(var(--safe-right) + 4px) var(--safe-bottom) calc(var(--safe-left) + 4px);
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: center;
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
@@ -4905,8 +4905,8 @@ a {
    ========================================================================== */
 
 /* Compact 7-tab mobile navigation (Inicio, Comunidad, Buscar, Chat, Repaso, Guardados, Ajustes) */
-.mobile-nav__item { padding: 4px 0; min-width: 0; }
-.mobile-nav__label { font-size: 9.2px; letter-spacing: -0.025em; white-space: nowrap; }
+.mobile-nav__item { padding: 4px 0 6px; min-width: 0; }
+.mobile-nav__label { font-size: 8.8px; letter-spacing: -0.03em; white-space: nowrap; }
 
 /* Centered Play / Resume Overlay (shown ONLY when paused in Video Mode) */
 .card-play-overlay {

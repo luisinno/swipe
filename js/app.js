@@ -3829,8 +3829,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v28') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v28');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v29') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v29');
     } catch {
       // Ignore private-mode storage restrictions
     }

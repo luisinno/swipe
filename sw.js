@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v36';
-const DATA_CACHE = 'swipe-data-v36';
-const AUDIO_CACHE = 'swipe-audio-v36';
+const SHELL_CACHE = 'swipe-shell-v37';
+const DATA_CACHE = 'swipe-data-v37';
+const AUDIO_CACHE = 'swipe-audio-v37';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -17,7 +17,7 @@ const SHELL_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/tokens.css?v=11.0',
-  './css/styles.css?v=11.0',
+  './css/styles.css?v=11.0.1',
   './js/utils.js?v=11.0',
   './js/algorithm.js?v=11.0',
   './js/voice.js?v=11.0',
