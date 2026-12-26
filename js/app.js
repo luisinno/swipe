@@ -18,7 +18,7 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=10.0';
+} from './utils.js?v=10.1';
 import {
   ALGORITHM_MODES,
   DISLIKE_DELTA,
@@ -26,28 +26,32 @@ import {
   applyQuickMode,
   applyWeightDelta,
   createDefaultPreferences,
+  equalizeAllWeights,
   formatWeightAdjustmentToast,
   getModeDisplayLabel,
   getTopCategory,
-  rankFeed
-} from './algorithm.js?v=10.0';
-import { VoiceEngine } from './voice.js?v=10.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=10.0';
+  normalizeWeightsTo100,
+  rankFeed,
+  rebalanceWeightsTo100,
+  setSingleCategoryWeight
+} from './algorithm.js?v=10.1';
+import { VoiceEngine } from './voice.js?v=10.1';
+import { CardVideoPlayer } from './videoPlayer.js?v=10.1';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
-} from './interactiveMedia.js?v=10.0';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=10.0';
-import { createAuthService } from './services/authService.js?v=10.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=10.0';
-import { createFlashcardStore } from './study/flashcardStore.js?v=10.0';
-import { buildStudySurface } from './study/studyView.js?v=10.0';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=10.0';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=10.0';
-import { ChatService } from './chat/chatService.js?v=10.0';
-import { CommentsSheet } from './comments/commentsSheet.js?v=10.0';
-import { ChatView } from './chat/chatView.js?v=10.0';
+} from './interactiveMedia.js?v=10.1';
+import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=10.1';
+import { createAuthService } from './services/authService.js?v=10.1';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=10.1';
+import { createFlashcardStore } from './study/flashcardStore.js?v=10.1';
+import { buildStudySurface } from './study/studyView.js?v=10.1';
+import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=10.1';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=10.1';
+import { ChatService } from './chat/chatService.js?v=10.1';
+import { CommentsSheet } from './comments/commentsSheet.js?v=10.1';
+import { ChatView } from './chat/chatView.js?v=10.1';
 
 let chatService = null;
 let chatView = null;
@@ -977,7 +981,13 @@ function updateEndCardStats() {
 }
 
 function ensureEndCardMounted() {
-  if (state.hasMore || state.rankedItems.length === 0) return;
+  // Swipe v10.1: Infinite multi-round scroll — never block the user with an end card when items exist!
+  if (state.rankedItems.length > 0) {
+    const staleEnd = dom.feedViewport?.querySelector('.swipe-card--end');
+    if (staleEnd) staleEnd.remove();
+    state.hasEndCard = false;
+    return;
+  }
   const existing = dom.feedViewport.querySelector('.swipe-card--end');
   if (existing) {
     existing.dataset.index = String(state.rankedItems.length);
@@ -985,13 +995,10 @@ function ensureEndCardMounted() {
     state.hasEndCard = true;
     return;
   }
-
   const endCard = buildEndOfHistoryCard();
   dom.feedViewport.appendChild(endCard);
   state.hasEndCard = true;
-  if (cardObserver) {
-    cardObserver.observe(endCard);
-  }
+  if (cardObserver) cardObserver.observe(endCard);
   updateDesktopStageControls();
 }
 
@@ -1167,7 +1174,15 @@ function renderEmptyFeedState() {
 
 const SEEN_HISTORY_KEY = 'swipe_seen_history_v1';
 const LAST_FIRST_KEY = 'swipe_last_first_id_v1';
-const sessionSeed = Math.floor(Math.random() * 2147483640) + 1;
+let currentRoundSeed = Math.floor(Math.random() * 2147483640) + 1;
+let roundNumber = 1;
+let currentRoundIds = new Set();
+
+function makeFreshRoundSeed(prevSeed = 0) {
+  let next = Math.floor(Math.random() * 2147483640) + 1;
+  if (next === prevSeed) next = (next % 2147483600) + 7;
+  return next;
+}
 
 function readSeenHistoryIds() {
   try {
@@ -1202,6 +1217,11 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
   state.hasEndCard = false;
   state.blockedCount = 0;
 
+  // Fresh random round seed on every feed reload / weight change
+  currentRoundSeed = makeFreshRoundSeed(currentRoundSeed);
+  roundNumber = 1;
+  currentRoundIds = new Set();
+
   let lastFirstId = '';
   try {
     lastFirstId = localStorage.getItem(LAST_FIRST_KEY) || '';
@@ -1216,7 +1236,7 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
       cursor: null,
       preferences: state.preferences,
       interactions: state.interactions,
-      seed: sessionSeed,
+      seed: currentRoundSeed,
       seenIds,
       lastFirstId
     });
@@ -1233,6 +1253,7 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
 
     registerLoadedItems(page.items);
     state.rankedItems = [...page.items];
+    page.items.forEach((it) => { if (it?.id) currentRoundIds.add(it.id); });
     if (page.items[0]?.id) {
       try {
         localStorage.setItem(LAST_FIRST_KEY, page.items[0].id);
@@ -1259,11 +1280,7 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
       fragment.appendChild(buildSwipeCard(item, idx));
     });
 
-    if (!state.hasMore) {
-      fragment.appendChild(buildEndOfHistoryCard());
-      state.hasEndCard = true;
-    }
-
+    // NEVER mount an end-of-history card when matching items exist (infinite multi-round scroll!)
     dom.feedViewport.appendChild(fragment);
     setupCardObserver();
 
@@ -1289,30 +1306,30 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
       state.isLoadingPage = false;
     }
   }
+
+  // If a narrow chosen feed (e.g. single category = 4 pieces) has < 8 items, pre-queue Round 2 right away!
+  if (seq === feedQuerySeq && state.rankedItems.length > 0 && state.rankedItems.length < 8) {
+    maybeLoadNextPage();
+  }
 }
 
 async function maybeLoadNextPage() {
-  if (state.isLoadingPage || !state.hasMore || !state.nextCursor) {
-    if (!state.hasMore) ensureEndCardMounted();
-    return false;
-  }
+  if (state.isLoadingPage) return false;
+  if (state.rankedItems.length === 0 && !state.hasMore) return false;
 
   const seq = feedQuerySeq;
   state.isLoadingPage = true;
   let appended = 0;
 
   try {
-    while (state.hasMore && state.nextCursor && appended === 0) {
-      const alreadyShownOrSeen = new Set(state.sessionSeenIds);
-      state.rankedItems.forEach((entry) => alreadyShownOrSeen.add(entry.id));
-
+    // 1) Continue current round if cursor remains
+    if (state.hasMore && state.nextCursor) {
       const page = await storage.fetchFeedPage({
         limit: 10,
         cursor: state.nextCursor,
         preferences: state.preferences,
         interactions: state.interactions,
-        excludeIds: alreadyShownOrSeen,
-        seed: sessionSeed,
+        seed: currentRoundSeed,
         seenIds: readSeenHistoryIds()
       });
 
@@ -1324,42 +1341,66 @@ async function maybeLoadNextPage() {
       state.blockedCount += page.blocked_count || 0;
 
       registerLoadedItems(page.items);
-
-      const freshItems = page.items.filter((it) => it?.id && !alreadyShownOrSeen.has(it.id));
-
+      const freshItems = page.items.filter((it) => it?.id && !currentRoundIds.has(it.id));
       if (freshItems.length > 0) {
         const startIdx = state.rankedItems.length;
         const fragment = document.createDocumentFragment();
         const newCardEls = [];
-
         freshItems.forEach((item, offset) => {
+          currentRoundIds.add(item.id);
           const cardIdx = startIdx + offset;
           state.rankedItems.push(item);
           const cardEl = buildSwipeCard(item, cardIdx);
           newCardEls.push(cardEl);
           fragment.appendChild(cardEl);
         });
-
-        const existingEnd = dom.feedViewport.querySelector('.swipe-card--end');
-        if (existingEnd) {
-          dom.feedViewport.insertBefore(fragment, existingEnd);
-          existingEnd.dataset.index = String(state.rankedItems.length);
-        } else {
-          dom.feedViewport.appendChild(fragment);
-        }
-
-        if (cardObserver) {
-          newCardEls.forEach((el) => cardObserver.observe(el));
-        }
-
+        dom.feedViewport.appendChild(fragment);
+        if (cardObserver) newCardEls.forEach((el) => cardObserver.observe(el));
         appended += freshItems.length;
       }
     }
 
-    if (!state.hasMore) {
-      ensureEndCardMounted();
+    // 2) Infinite multi-round wrap: current round exhausted -> start next random round of chosen feed!
+    if (appended === 0 && (!state.hasMore || !state.nextCursor) && state.rankedItems.length > 0) {
+      const prevTailId = state.rankedItems[state.rankedItems.length - 1]?.id || '';
+      currentRoundSeed = makeFreshRoundSeed(currentRoundSeed);
+      roundNumber += 1;
+      currentRoundIds = new Set();
+
+      const nextRoundPage = await storage.fetchFeedPage({
+        limit: 10,
+        cursor: null,
+        preferences: state.preferences,
+        interactions: state.interactions,
+        seed: currentRoundSeed,
+        lastFirstId: prevTailId
+      });
+
+      if (seq !== feedQuerySeq) return false;
+
+      state.nextCursor = nextRoundPage.next_cursor;
+      state.hasMore = Boolean(nextRoundPage.has_more);
+      registerLoadedItems(nextRoundPage.items);
+
+      if (nextRoundPage.items.length > 0) {
+        const startIdx = state.rankedItems.length;
+        const fragment = document.createDocumentFragment();
+        const newCardEls = [];
+        nextRoundPage.items.forEach((item, offset) => {
+          if (item?.id) currentRoundIds.add(item.id);
+          const cardIdx = startIdx + offset;
+          state.rankedItems.push(item);
+          const cardEl = buildSwipeCard(item, cardIdx);
+          newCardEls.push(cardEl);
+          fragment.appendChild(cardEl);
+        });
+        dom.feedViewport.appendChild(fragment);
+        if (cardObserver) newCardEls.forEach((el) => cardObserver.observe(el));
+        appended += nextRoundPage.items.length;
+      }
     }
 
+    state.hasEndCard = false;
     updateDesktopStageControls();
     updateBadgesAndMeta();
     updateAlgorithmSummary();
@@ -1521,7 +1562,7 @@ async function handleDislike(cardEl, item, btn) {
   const nextIdx = state.activeCardIndex + 1;
   if (nextIdx < getTotalRenderedSlots()) {
     scrollToCardIndex(nextIdx, true);
-  } else if (state.hasMore) {
+  } else if (state.rankedItems.length > 0) {
     await maybeLoadNextPage();
     if (nextIdx < getTotalRenderedSlots()) {
       scrollToCardIndex(nextIdx, true);
@@ -2265,6 +2306,166 @@ function renderTagChips(container, items, { blocked = false, onRemove }) {
   });
 }
 
+function syncAllWeightSlidersInPlace(weights) {
+  const sum = Object.values(weights || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+  const totalEl = document.getElementById('feed-picker-total');
+  if (totalEl) totalEl.textContent = `Total: ${Math.round(sum)} %`;
+
+  CATEGORIES.forEach((cat) => {
+    const val = Math.round(clamp(weights?.[cat.slug] ?? 0, 0, 100));
+    document.querySelectorAll(`[data-weight-slider="${cat.slug}"]`).forEach((inp) => {
+      if (Number(inp.value) !== val) inp.value = String(val);
+      inp.style.setProperty('--val-pct', `${val}%`);
+    });
+    document.querySelectorAll(`[data-weight-value="${cat.slug}"]`).forEach((sp) => {
+      sp.textContent = `${val} %`;
+    });
+    document.querySelectorAll(`[data-weight-row="${cat.slug}"]`).forEach((row) => {
+      row.classList.toggle('is-active-field', val > 0);
+      row.classList.toggle('is-zero-field', val === 0);
+    });
+  });
+}
+
+function buildRebalancingSliderRow(cat, val, idPrefix) {
+  const row = document.createElement('div');
+  row.className = `slider-row feed-picker-row cat-${cat.slug}${val > 0 ? ' is-active-field' : ' is-zero-field'}`;
+  row.dataset.category = cat.slug;
+  row.dataset.weightRow = cat.slug;
+
+  const top = document.createElement('div');
+  top.className = 'slider-row__top';
+
+  const label = document.createElement('label');
+  label.className = 'slider-row__label';
+  label.htmlFor = `${idPrefix}-${cat.slug}`;
+
+  const dot = document.createElement('span');
+  dot.className = 'slider-dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  const labelText = document.createElement('span');
+  labelText.textContent = cat.label;
+  label.append(dot, labelText);
+
+  const rightGroup = document.createElement('div');
+  rightGroup.className = 'feed-picker-row__right';
+
+  const valSpan = document.createElement('span');
+  valSpan.className = 'slider-row__value';
+  valSpan.dataset.weightValue = cat.slug;
+  valSpan.textContent = `${val} %`;
+
+  const onlyBtn = document.createElement('button');
+  onlyBtn.type = 'button';
+  onlyBtn.className = 'feed-picker-quick-btn';
+  onlyBtn.textContent = '100 %';
+  onlyBtn.title = `Ver solo ${cat.label} al 100 %`;
+  onlyBtn.addEventListener('click', () => {
+    state.preferences = {
+      ...state.preferences,
+      active_mode: 'personalizado',
+      weights: setSingleCategoryWeight(cat.slug)
+    };
+    syncAllWeightSlidersInPlace(state.preferences.weights);
+    updateAlgorithmSummary();
+    syncSliderChangesDebounced();
+  });
+
+  const zeroBtn = document.createElement('button');
+  zeroBtn.type = 'button';
+  zeroBtn.className = 'feed-picker-quick-btn is-muted';
+  zeroBtn.textContent = '0 %';
+  zeroBtn.title = `Quitar ${cat.label} del feed`;
+  zeroBtn.addEventListener('click', () => {
+    const nextW = rebalanceWeightsTo100(state.preferences.weights, cat.slug, 0);
+    state.preferences = {
+      ...state.preferences,
+      active_mode: 'personalizado',
+      weights: nextW
+    };
+    syncAllWeightSlidersInPlace(state.preferences.weights);
+    updateAlgorithmSummary();
+    syncSliderChangesDebounced();
+  });
+
+  rightGroup.append(valSpan, onlyBtn, zeroBtn);
+  top.append(label, rightGroup);
+
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.id = `${idPrefix}-${cat.slug}`;
+  input.className = 'algo-range';
+  input.dataset.weightSlider = cat.slug;
+  input.min = '0';
+  input.max = '100';
+  input.step = '1';
+  input.value = String(val);
+  input.style.setProperty('--val-pct', `${val}%`);
+
+  input.addEventListener('input', () => {
+    const nextWeights = rebalanceWeightsTo100(state.preferences.weights, cat.slug, Number(input.value));
+    state.preferences = {
+      ...state.preferences,
+      active_mode: 'personalizado',
+      weights: nextWeights
+    };
+    syncAllWeightSlidersInPlace(nextWeights);
+    dom.algoModesGrid?.querySelectorAll('.mode-btn').forEach((b) => {
+      b.classList.remove('is-active');
+      b.setAttribute('aria-pressed', 'false');
+    });
+    updateAlgorithmSummary();
+    syncSliderChangesDebounced();
+  });
+
+  row.append(top, input);
+  return row;
+}
+
+function renderFeedPickerSliders() {
+  const container = document.getElementById('feed-picker-sliders');
+  if (!container) return;
+  const norm = normalizeWeightsTo100(state.preferences.weights);
+  state.preferences.weights = norm;
+  container.replaceChildren();
+  CATEGORIES.forEach((cat) => {
+    container.appendChild(buildRebalancingSliderRow(cat, norm[cat.slug] ?? 0, 'feed-slider'));
+  });
+  const totalEl = document.getElementById('feed-picker-total');
+  if (totalEl) totalEl.textContent = 'Total: 100 %';
+
+  const eqBtn = document.getElementById('btn-feed-equalize');
+  if (eqBtn && !eqBtn.dataset.bound) {
+    eqBtn.dataset.bound = '1';
+    eqBtn.addEventListener('click', () => {
+      state.preferences = {
+        ...state.preferences,
+        active_mode: 'equilibrado',
+        weights: equalizeAllWeights()
+      };
+      syncAllWeightSlidersInPlace(state.preferences.weights);
+      updateAlgorithmSummary();
+      syncSliderChangesDebounced();
+    });
+  }
+  const clearOthersBtn = document.getElementById('btn-feed-clear-others');
+  if (clearOthersBtn && !clearOthersBtn.dataset.bound) {
+    clearOthersBtn.dataset.bound = '1';
+    clearOthersBtn.addEventListener('click', () => {
+      const top = getTopCategory(state.preferences.weights);
+      state.preferences = {
+        ...state.preferences,
+        active_mode: 'personalizado',
+        weights: setSingleCategoryWeight(top.category.slug)
+      };
+      syncAllWeightSlidersInPlace(state.preferences.weights);
+      updateAlgorithmSummary();
+      syncSliderChangesDebounced();
+    });
+  }
+}
+
 function renderCategorySliders() {
   const query = normalizeText(state.categorySearch);
   const filteredCats = query
@@ -2276,6 +2477,8 @@ function renderCategorySliders() {
       )
     : CATEGORIES;
 
+  const norm = normalizeWeightsTo100(state.preferences.weights);
+  state.preferences.weights = norm;
   dom.algoSlidersList.replaceChildren();
 
   if (filteredCats.length === 0) {
@@ -2287,69 +2490,7 @@ function renderCategorySliders() {
   }
 
   filteredCats.forEach((cat) => {
-    const val = Math.round(
-      clamp(state.preferences.weights?.[cat.slug] ?? cat.defaultWeight, 0, 100)
-    );
-
-    const row = document.createElement('div');
-    row.className = `slider-row cat-${cat.slug}`;
-    row.dataset.category = cat.slug;
-
-    const top = document.createElement('div');
-    top.className = 'slider-row__top';
-
-    const label = document.createElement('label');
-    label.className = 'slider-row__label';
-    label.htmlFor = `slider-${cat.slug}`;
-
-    const dot = document.createElement('span');
-    dot.className = 'slider-dot';
-    dot.setAttribute('aria-hidden', 'true');
-
-    const labelText = document.createElement('span');
-    labelText.textContent = cat.label;
-    label.append(dot, labelText);
-
-    const valSpan = document.createElement('span');
-    valSpan.className = 'slider-row__value';
-    valSpan.textContent = `${val} %`;
-
-    top.append(label, valSpan);
-
-    const input = document.createElement('input');
-    input.type = 'range';
-    input.id = `slider-${cat.slug}`;
-    input.className = 'algo-range';
-    input.min = '0';
-    input.max = '100';
-    input.step = '1';
-    input.value = String(val);
-    input.style.setProperty('--val-pct', `${val}%`);
-
-    input.addEventListener('input', () => {
-      const nextVal = Math.round(clamp(input.value, 0, 100));
-      valSpan.textContent = `${nextVal} %`;
-      input.style.setProperty('--val-pct', `${nextVal}%`);
-      state.preferences = {
-        ...state.preferences,
-        active_mode: 'personalizado',
-        weights: {
-          ...state.preferences.weights,
-          [cat.slug]: nextVal
-        }
-      };
-
-      dom.algoModesGrid.querySelectorAll('.mode-btn').forEach((b) => {
-        b.classList.remove('is-active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-
-      updateAlgorithmSummary();
-      syncSliderChangesDebounced();
-    });
-
-    row.append(top, input);
-    dom.algoSlidersList.appendChild(row);
+    dom.algoSlidersList.appendChild(buildRebalancingSliderRow(cat, norm[cat.slug] ?? 0, 'slider'));
   });
 }
 
@@ -2772,6 +2913,7 @@ function renderPlansGrid() {
 
 function renderAccountView() {
   syncModeAndLevelUI();
+  renderFeedPickerSliders();
   renderSavedFlashcardsSummary();
   renderInstallGuide();
   refreshOwnerRecommendationsInbox();
@@ -4362,12 +4504,16 @@ function bindOnboardingControls() {
   });
 
   const finishOnboarding = async ({ skipped = false } = {}) => {
-    const nextWeights = { ...state.preferences.weights };
+    let nextWeights = { ...state.preferences.weights };
     if (!skipped && onboardingSelectedTopics.size > 0) {
+      const raw = {};
       CATEGORIES.forEach((cat) => {
-        nextWeights[cat.slug] = onboardingSelectedTopics.has(cat.slug) ? 95 : 22;
+        raw[cat.slug] = onboardingSelectedTopics.has(cat.slug) ? 1 : 0;
       });
+      nextWeights = normalizeWeightsTo100(raw);
       state.preferences.active_mode = 'personalizado';
+    } else if (skipped) {
+      nextWeights = equalizeAllWeights();
     }
     state.preferences = {
       ...state.preferences,

@@ -10,10 +10,115 @@ import {
   extractDatePart,
   normalizeCategorySlug,
   normalizeText
-} from './utils.js?v=10.0';
+} from './utils.js?v=10.1';
 
-export const DEFAULT_WEIGHTS = Object.fromEntries(
-  CATEGORIES.map((c) => [c.slug, c.defaultWeight])
+function distributeLargestRemainder(keys, rawShares, targetSum = 100) {
+  const result = {};
+  if (!keys.length) return result;
+  const totalRaw = rawShares.reduce((s, v) => s + Math.max(0, Number(v) || 0), 0);
+  const safeTarget = Math.max(0, Math.round(targetSum));
+  const scaled = keys.map((k, i) => {
+    const exact = totalRaw > 0
+      ? (Math.max(0, Number(rawShares[i]) || 0) / totalRaw) * safeTarget
+      : safeTarget / keys.length;
+    const base = Math.floor(exact);
+    return { key: k, base, rem: exact - base };
+  });
+  let used = scaled.reduce((s, x) => s + x.base, 0);
+  let left = safeTarget - used;
+  scaled
+    .slice()
+    .sort((a, b) => b.rem - a.rem || a.key.localeCompare(b.key))
+    .forEach((x) => {
+      if (left > 0) {
+        x.base += 1;
+        left -= 1;
+      }
+    });
+  scaled.forEach((x) => {
+    result[x.key] = x.base;
+  });
+  return result;
+}
+
+export function normalizeWeightsTo100(rawWeights = {}) {
+  const allSlugs = CATEGORIES.map((c) => c.slug);
+  const rawVals = allSlugs.map((slug) => Math.max(0, Number(rawWeights?.[slug]) || 0));
+  const sum = rawVals.reduce((a, b) => a + b, 0);
+  const out = {};
+  if (sum <= 0) {
+    const eq = distributeLargestRemainder(allSlugs, allSlugs.map(() => 1), 100);
+    allSlugs.forEach((s) => { out[s] = eq[s]; });
+    return out;
+  }
+  const activeSlugs = [];
+  const activeVals = [];
+  allSlugs.forEach((s, i) => {
+    if (rawVals[i] > 0) {
+      activeSlugs.push(s);
+      activeVals.push(rawVals[i]);
+    } else {
+      out[s] = 0;
+    }
+  });
+  const dist = distributeLargestRemainder(activeSlugs, activeVals, 100);
+  activeSlugs.forEach((s) => { out[s] = dist[s]; });
+  return out;
+}
+
+export function rebalanceWeightsTo100(currentWeights, changedSlug, rawTargetVal) {
+  const allSlugs = CATEGORIES.map((c) => c.slug);
+  const cur = normalizeWeightsTo100(currentWeights || DEFAULT_WEIGHTS);
+  if (!allSlugs.includes(changedSlug)) return cur;
+
+  const targetVal = Math.round(clamp(Number(rawTargetVal), 0, 100));
+  const next = {};
+  next[changedSlug] = targetVal;
+
+  if (targetVal >= 100) {
+    allSlugs.forEach((s) => {
+      if (s !== changedSlug) next[s] = 0;
+    });
+    return next;
+  }
+
+  const rem = 100 - targetVal;
+  const otherSlugs = allSlugs.filter((s) => s !== changedSlug);
+  const activeOthers = otherSlugs.filter((s) => (cur[s] || 0) > 0);
+  if (activeOthers.length > 0) {
+    otherSlugs.forEach((s) => { next[s] = 0; });
+    const dist = distributeLargestRemainder(
+      activeOthers,
+      activeOthers.map((s) => cur[s]),
+      rem
+    );
+    activeOthers.forEach((s) => { next[s] = dist[s]; });
+  } else {
+    const dist = distributeLargestRemainder(
+      otherSlugs,
+      otherSlugs.map(() => 1),
+      rem
+    );
+    otherSlugs.forEach((s) => { next[s] = dist[s]; });
+  }
+  return next;
+}
+
+export function setSingleCategoryWeight(slug) {
+  const next = {};
+  CATEGORIES.forEach((c) => {
+    next[c.slug] = c.slug === slug ? 100 : 0;
+  });
+  return next;
+}
+
+export function equalizeAllWeights() {
+  const allSlugs = CATEGORIES.map((c) => c.slug);
+  return distributeLargestRemainder(allSlugs, allSlugs.map(() => 1), 100);
+}
+
+export const DEFAULT_WEIGHTS = normalizeWeightsTo100(
+  Object.fromEntries(CATEGORIES.map((c) => [c.slug, c.defaultWeight]))
 );
 
 export const DEFAULT_PREFERENCES = {
@@ -189,8 +294,12 @@ export function migratePreferences(raw) {
     ? Math.min(5, Math.max(0.25, Math.round(rawSpeed * 4) / 4))
     : 1;
 
+  // Normalize saved weights to exact 100 % sum while keeping explicit 0 % fields at 0 %
+  const hasAnyPositive = CATEGORIES.some((cat) => baseWeights[cat.slug] > 0);
+  const normalizedWeights = hasAnyPositive ? normalizeWeightsTo100(baseWeights) : { ...DEFAULT_WEIGHTS };
+
   return {
-    weights: baseWeights,
+    weights: normalizedWeights,
     active_mode: activeMode,
     custom_topics: cleanList(raw?.custom_topics),
     blocked_words: cleanList(raw?.blocked_words),
@@ -208,7 +317,7 @@ export function applyQuickMode(preferences, modeId) {
   return {
     ...preferences,
     active_mode: mode.id,
-    weights: { ...mode.weights }
+    weights: normalizeWeightsTo100(mode.weights)
   };
 }
 
@@ -225,19 +334,27 @@ export function applyWeightDelta(preferences, categorySlug, delta) {
     };
   }
 
-  const oldWeight = Math.round(
-    clamp(preferences.weights?.[normalizedSlug] ?? catMeta.defaultWeight, 0, 100)
-  );
-  const newWeight = Math.round(clamp(oldWeight + delta, 0, 100));
+  const curWeights = normalizeWeightsTo100(preferences.weights || DEFAULT_WEIGHTS);
+  const oldWeight = curWeights[normalizedSlug] ?? 0;
+  // Don't silently revive a 0 % category excluded by user in "Elegir feed"
+  if (oldWeight <= 0 && delta > 0) {
+    return {
+      nextPreferences: { ...preferences, weights: curWeights },
+      oldWeight: 0,
+      newWeight: 0,
+      appliedDelta: 0,
+      categoryLabel: catMeta.label
+    };
+  }
+  const desired = Math.round(clamp(oldWeight + delta, 0, 100));
+  const nextWeights = rebalanceWeightsTo100(curWeights, normalizedSlug, desired);
+  const newWeight = nextWeights[normalizedSlug] ?? oldWeight;
   const appliedDelta = newWeight - oldWeight;
 
   const nextPreferences = {
     ...preferences,
     active_mode: 'personalizado',
-    weights: {
-      ...preferences.weights,
-      [normalizedSlug]: newWeight
-    }
+    weights: nextWeights
   };
 
   return {
@@ -358,8 +475,12 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     }
 
     const catSlug = normalizeCategorySlug(item.category);
+    const hasPositiveFilter = Object.values(weights).some((v) => v > 0);
+    const weight = Math.round(clamp(weights[catSlug] ?? 0, 0, 100));
+    if (hasPositiveFilter && weight <= 0) {
+      return;
+    }
     const catMeta = CATEGORY_MAP[catSlug] || { label: item.category_label || catSlug };
-    const weight = Math.round(clamp(weights[catSlug] ?? 65, 0, 100));
 
     const itemDateNorm = extractDatePart(item.published_at || '');
     const isEvergreen = item.kind === 'evergreen';
@@ -423,14 +544,45 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     });
   });
 
-  scored.sort((a, b) => {
-    if (a._bucket !== b._bucket) return a._bucket - b._bucket;
-    if (b._score !== a._score) return b._score - a._score;
-    return b._timestamp - a._timestamp;
+  // Proportional category interleaving for offline fallback too
+  const activeBuckets = new Map();
+  scored.forEach((it) => {
+    const c = normalizeCategorySlug(it.category);
+    if (!activeBuckets.has(c)) activeBuckets.set(c, []);
+    activeBuckets.get(c).push(it);
   });
+  for (const list of activeBuckets.values()) {
+    list.sort((a, b) => {
+      if (a._bucket !== b._bucket) return a._bucket - b._bucket;
+      return b._timestamp - a._timestamp;
+    });
+  }
+  const interleaved = [];
+  const picked = {};
+  let totalPicked = 0;
+  while (activeBuckets.size > 0) {
+    let wSum = 0;
+    for (const c of activeBuckets.keys()) wSum += Math.max(0.01, weights[c] || 0);
+    let bestCat = null;
+    let bestDef = -1e9;
+    for (const c of activeBuckets.keys()) {
+      const targetRatio = (weights[c] || 0) / wSum;
+      const def = targetRatio * (totalPicked + 1) - (picked[c] || 0);
+      if (def > bestDef) {
+        bestDef = def;
+        bestCat = c;
+      }
+    }
+    const arr = activeBuckets.get(bestCat);
+    const nextItem = arr.shift();
+    if (arr.length === 0) activeBuckets.delete(bestCat);
+    picked[bestCat] = (picked[bestCat] || 0) + 1;
+    totalPicked += 1;
+    interleaved.push(nextItem);
+  }
 
   return {
-    rankedItems: scored,
+    rankedItems: interleaved,
     blockedCount,
     excludedCount
   };

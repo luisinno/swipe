@@ -924,16 +924,32 @@ function parseListParam(raw) {
 }
 
 function parseWeightsParam(raw) {
-  const weights = { ...DEFAULT_WEIGHTS };
-  if (!raw) return weights;
+  if (!raw) return { ...DEFAULT_WEIGHTS };
   const parsed = safeJsonParse(raw, null);
-  if (!parsed || typeof parsed !== "object") return weights;
+  if (!parsed || typeof parsed !== "object") return { ...DEFAULT_WEIGHTS };
+  const explicit = {};
+  let positiveCount = 0;
   for (const [k, v] of Object.entries(parsed)) {
     const cat = normalizeCategory(k);
     const num = Number(v);
-    if (Number.isFinite(num)) weights[cat] = Math.max(0, Math.min(100, num));
+    if (Number.isFinite(num)) {
+      const clamped = Math.max(0, Math.min(100, num));
+      explicit[cat] = clamped;
+      if (clamped > 0) positiveCount += 1;
+    }
   }
-  return weights;
+  if (positiveCount === 0) {
+    return { ...DEFAULT_WEIGHTS };
+  }
+  // Strict mode: any category omitted from `weights` gets 0 (NOT default weight!)
+  const strict = {};
+  for (const k of Object.keys(DEFAULT_WEIGHTS)) {
+    strict[k] = 0;
+  }
+  for (const [cat, val] of Object.entries(explicit)) {
+    strict[cat] = val;
+  }
+  return strict;
 }
 
 function seededUnitFloat(seedNum, keyStr) {
@@ -960,8 +976,13 @@ function rankAndFilterArticles(allItems, params) {
   const useRandomSeed = Number.isFinite(seedRaw) && seedRaw > 0;
   const lastFirstId = String(params.get("last_first") || "").trim();
 
+  const hasPositiveFilter = Object.values(weights).some((v) => v > 0);
+  const totalPositiveWeight = Object.values(weights).reduce((s, v) => s + (v > 0 ? v : 0), 0) || 1;
+
   const eligible = allItems.filter((item) => {
     if (excludeIds.has(item.id) || dislikedIds.has(item.id)) return false;
+    // STRICT category filter: when user chooses fields (> 0 %), NEVER include any 0 % field!
+    if (hasPositiveFilter && (weights[item.category] ?? 0) <= 0) return false;
     if (blockedWords.length > 0) {
       const haystack = normalizeText(
         `${item.headline} ${(item.summary_beats || []).join(" ")} ${item.takeaway} ${(item.tags || []).join(" ")} ${item.category_label}`
@@ -979,84 +1000,133 @@ function rankAndFilterArticles(allItems, params) {
   const latestDate = newsDates[0] || eligible[0]?.published_at || "";
   const latestTs = latestDate ? Date.parse(`${latestDate}T00:00:00Z`) : Date.now();
 
-  const scoreItem = (item, isNew) => {
-    const w = weights[item.category] ?? 65;
-    let score = Math.max(8, w);
-    let reason = `Tu interés en ${item.category_label} (${Math.round(w)} %)`;
+  // Build per-category shuffled queues so proportions match user percentages exactly
+  const buckets = new Map();
+  for (const item of eligible) {
+    const isNew = Boolean(latestDate && item.kind === "news" && item.published_at >= latestDate);
+    const rawW = weights[item.category] ?? 0;
+    const sharePct = Math.round((rawW / totalPositiveWeight) * 100);
+    let reason = `Tu feed: ${item.category_label} (${sharePct} %)`;
 
     const haystack = normalizeText(
       `${item.headline} ${(item.tags || []).join(" ")} ${item.category_label} ${item.takeaway}`
     );
+    let topicBoost = 0;
     for (const topic of customTopics) {
       if (haystack.includes(topic)) {
-        score += 85;
-        reason = `Coincide con tu tema «${topic}»`;
+        topicBoost = 25;
+        reason = `Coincide con tu tema «${topic}» · ${item.category_label} (${sharePct} %)`;
         break;
       }
     }
 
-    if (likedSet.has(item.category) || likedSet.has(item.id)) {
-      score += 12;
-    }
-
     const itemTs = Date.parse(`${item.published_at}T00:00:00Z`);
     const ageDays = Number.isFinite(itemTs) ? Math.max(0, (latestTs - itemTs) / 86_400_000) : 5;
-    const isFresh = isNew || (item.kind === "news" && ageDays <= 2);
-
     if (isNew) {
       reason = `Novedad de hoy · ${reason}`;
     } else if (item.kind === "evergreen") {
-      score += 4;
       reason = `Conocimiento clave · ${reason}`;
-    } else if (Number.isFinite(ageDays)) {
-      score += Math.max(0, 14 - ageDays * 0.6);
     }
 
     const wasSeenBefore = seenSet.has(item.id);
-    let effectiveWeight = score;
-    if (isFresh && !wasSeenBefore) effectiveWeight *= 2.1;
-    if (wasSeenBefore) effectiveWeight *= 0.26;
-    effectiveWeight = Math.max(2, effectiveWeight);
-
-    // Efraimidis-Spirakis weighted random sampling without replacement (deterministic per session seed)
+    const inBucketWeight = Math.max(
+      1,
+      (isNew && !wasSeenBefore ? 2.2 : 1.0) +
+        (likedSet.has(item.id) ? 0.5 : 0) +
+        (topicBoost > 0 ? 1.5 : 0) +
+        (wasSeenBefore ? -0.4 : 0)
+    );
     const randKey = useRandomSeed
-      ? Math.pow(seededUnitFloat(seedRaw, item.id), 1 / effectiveWeight)
-      : score;
+      ? Math.pow(seededUnitFloat(seedRaw, item.id), 1 / inBucketWeight)
+      : Number.isFinite(itemTs)
+        ? itemTs
+        : 0;
 
-    return {
+    const enriched = {
       ...item,
       is_new: isNew,
       was_seen: wasSeenBefore,
-      score: Math.round(score * 10) / 10,
+      score: Math.round((sharePct + topicBoost + Math.max(0, 14 - ageDays * 0.4)) * 10) / 10,
       _randKey: randKey,
       reason,
     };
-  };
-
-  const combined = eligible.map((item) => {
-    const isNew = Boolean(latestDate && item.kind === "news" && item.published_at >= latestDate);
-    return scoreItem(item, isNew);
-  });
-
-  if (useRandomSeed) {
-    combined.sort((a, b) => b._randKey - a._randKey || a.id.localeCompare(b.id));
-    if (lastFirstId && combined.length >= 2 && combined[0].id === lastFirstId) {
-      const tmp = combined[0];
-      combined[0] = combined[1];
-      combined[1] = tmp;
-    }
-  } else {
-    combined.sort((a, b) => {
-      if (Boolean(a.is_new) !== Boolean(b.is_new)) return a.is_new ? -1 : 1;
-      return b.score - a.score || b.published_at.localeCompare(a.published_at) || a.id.localeCompare(b.id);
-    });
+    if (!buckets.has(item.category)) buckets.set(item.category, []);
+    buckets.get(item.category).push(enriched);
   }
 
-  // Decluster adjacent voices so 2 consecutive feed cards NEVER share the same voice
+  for (const list of buckets.values()) {
+    list.sort((a, b) => b._randKey - a._randKey || a.id.localeCompare(b.id));
+  }
+
+  // Proportional random category-slot scheduler (zero repeats within the round!)
+  const combined = [];
+  const pickedPerCat = {};
+  let pickedTotal = 0;
+  while (buckets.size > 0) {
+    const activeCats = Array.from(buckets.keys());
+    let activeWeightSum = 0;
+    for (const c of activeCats) activeWeightSum += Math.max(0.01, weights[c] || 0);
+
+    let maxDef = -1e9;
+    const defs = {};
+    for (const c of activeCats) {
+      const targetRatio = (weights[c] || 0) / activeWeightSum;
+      const def = targetRatio * (pickedTotal + 1) - (pickedPerCat[c] || 0);
+      defs[c] = def;
+      if (def > maxDef) maxDef = def;
+    }
+
+    let chosenCat = activeCats[0];
+    if (useRandomSeed && activeCats.length > 1) {
+      const candidates = activeCats.filter((c) => defs[c] >= maxDef - 0.55);
+      if (candidates.length === 1) {
+        chosenCat = candidates[0];
+      } else {
+        const cWeights = candidates.map((c) => Math.max(0.05, defs[c] + 0.65));
+        const cSum = cWeights.reduce((a, b) => a + b, 0);
+        let roll = seededUnitFloat(seedRaw, `slot:${pickedTotal}`) * cSum;
+        chosenCat = candidates[candidates.length - 1];
+        for (let k = 0; k < candidates.length; k += 1) {
+          roll -= cWeights[k];
+          if (roll <= 0) {
+            chosenCat = candidates[k];
+            break;
+          }
+        }
+      }
+    } else {
+      for (const c of activeCats) {
+        if (defs[c] > defs[chosenCat]) chosenCat = c;
+      }
+    }
+
+    const q = buckets.get(chosenCat);
+    const nextItem = q.shift();
+    if (q.length === 0) buckets.delete(chosenCat);
+    pickedPerCat[chosenCat] = (pickedPerCat[chosenCat] || 0) + 1;
+    pickedTotal += 1;
+    combined.push(nextItem);
+  }
+
+  // Avoid repeating the previous round's last card as this round's first card (preserving category mix if possible)
+  if (lastFirstId && combined.length >= 2 && combined[0].id === lastFirstId) {
+    let swapIdx = combined.findIndex((it, idx) => idx >= 1 && it.id !== lastFirstId && it.category === combined[0].category);
+    if (swapIdx === -1) swapIdx = combined.findIndex((it, idx) => idx >= 1 && it.id !== lastFirstId);
+    if (swapIdx >= 1) {
+      const tmp = combined[0];
+      combined[0] = combined[swapIdx];
+      combined[swapIdx] = tmp;
+    }
+  }
+
+  // Decluster adjacent voices ONLY within the SAME category so category proportions never drift!
   for (let i = 1; i < combined.length; i += 1) {
     if (combined[i].voice_name && combined[i].voice_name === combined[i - 1].voice_name) {
-      for (let j = i + 1; j < Math.min(i + 5, combined.length); j += 1) {
-        if (combined[j].voice_name !== combined[i - 1].voice_name) {
+      for (let j = i + 1; j < Math.min(i + 8, combined.length); j += 1) {
+        if (
+          combined[j].category === combined[i].category &&
+          combined[j].voice_name !== combined[i - 1].voice_name
+        ) {
           const tmp = combined[i];
           combined[i] = combined[j];
           combined[j] = tmp;

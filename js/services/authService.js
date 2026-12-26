@@ -2,7 +2,7 @@
    Swipe — Decoupled Auth Service (Supabase GoTrue REST, zero external CDN)
    ========================================================================== */
 
-import { safeUrl } from '../utils.js?v=10.0';
+import { safeUrl } from '../utils.js?v=10.1';
 
 const SESSION_STORAGE_KEY = 'swipe_auth_session_v1';
 

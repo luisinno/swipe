@@ -33,8 +33,8 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="css/tokens.css?v=10.0" />
-    <link rel="stylesheet" href="css/styles.css?v=10.0" />
+    <link rel="stylesheet" href="css/tokens.css?v=10.1" />
+    <link rel="stylesheet" href="css/styles.css?v=10.1" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -674,15 +674,33 @@
 
                 <div class="settings-algo-shortcuts">
                   <button type="button" class="btn btn-primary btn-sm" id="btn-reopen-onboarding">
-                    Elegir mis campos
+                    Elegir feed (asistente)
                   </button>
                   <button type="button" class="btn btn-ghost btn-sm" id="btn-open-full-algorithm">
-                    Ajustar los 16 pesos (Mi algoritmo)
+                    Ajustar en Mi algoritmo
                   </button>
                   <button type="button" class="btn btn-ghost btn-sm" id="btn-open-saved-flashcards">
                     Ver flashcards guardadas
                   </button>
                 </div>
+              </section>
+
+              <!-- Dedicated "Elegir feed" 100%-Sum Sliders Card -->
+              <section class="panel-card feed-picker-card" id="settings-feed-picker-card" aria-labelledby="heading-feed-picker">
+                <div class="panel-card__head">
+                  <div>
+                    <h2 class="panel-card__title" id="heading-feed-picker">Elegir feed</h2>
+                    <p class="panel-card__desc">
+                      Mueve cada deslizador: los porcentajes siempre suman <strong>100 %</strong> y solo verás vídeos de campos por encima de <strong>0 %</strong>, mezclados al azar en proporción.
+                    </p>
+                  </div>
+                  <span class="status-pill status-pill--success" id="feed-picker-total">Total: 100 %</span>
+                </div>
+                <div class="feed-picker-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-feed-equalize">Repartir igual (16)</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-feed-clear-others" title="Dejar solo el campo más alto al 100%">Solo el principal al 100 %</button>
+                </div>
+                <div class="feed-picker-sliders" id="feed-picker-sliders"></div>
               </section>
 
               <!-- Saved Flashcards Quick Summary in Settings -->
@@ -928,8 +946,8 @@
         </div>
 
         <div id="onboarding-step-1">
-          <h2 class="onboarding-title" id="onboarding-title">¿Qué campos te interesan más?</h2>
-          <p class="onboarding-desc">Elige al menos 1 tema (o salta para ver todos equilibrados). Sin cuenta ni datos personales.</p>
+          <h2 class="onboarding-title" id="onboarding-title">Elegir feed</h2>
+          <p class="onboarding-desc">Elige qué campos ver (se repartirán al 100 % y los demás quedarán al 0 %). Podrás cambiar los porcentajes cuando quieras en Ajustes.</p>
           <div class="onboarding-topics-grid" id="onboarding-topics-grid"></div>
           <div class="onboarding-footer">
             <button type="button" class="btn btn-ghost" id="btn-onboarding-skip">Saltar</button>
@@ -1065,6 +1083,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=10.0"></script>
+    <script type="module" src="js/app.js?v=10.1"></script>
   </body>
 </html>

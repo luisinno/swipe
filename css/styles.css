@@ -7227,3 +7227,63 @@ body.is-comments-open {
   border-color: #3b3438;
 }
 
+/* ==========================================================================
+   Swipe v10.1 — "Elegir feed" 100%-Sum Auto-Rebalancing Sliders
+   ========================================================================== */
+.feed-picker-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.feed-picker-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.feed-picker-row {
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle, #e8e2dc);
+  background: var(--bg-base, #faf8f5);
+  transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+.feed-picker-row.is-active-field {
+  border-color: rgba(239, 90, 111, 0.45);
+  opacity: 1;
+}
+.feed-picker-row.is-zero-field {
+  opacity: 0.62;
+}
+.feed-picker-row__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.feed-picker-quick-btn {
+  appearance: none;
+  border: 1px solid rgba(239, 90, 111, 0.4);
+  background: rgba(239, 90, 111, 0.08);
+  color: var(--text-primary, #181617);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.feed-picker-quick-btn.is-muted {
+  border-color: var(--border-subtle, #d8cfc7);
+  background: transparent;
+  color: var(--text-muted, #7d7570);
+}
+[data-theme="dark"] .feed-picker-row {
+  background: #1f1c1e;
+  border-color: #322c2f;
+}
+[data-theme="dark"] .feed-picker-row.is-active-field {
+  border-color: rgba(239, 90, 111, 0.55);
+}
+[data-theme="dark"] .feed-picker-quick-btn {
+  color: #faf8f5;
+}
+
