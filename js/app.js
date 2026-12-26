@@ -52,7 +52,7 @@ import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=11.0';
 import { ChatService } from './chat/chatService.js?v=11.0';
 import { CommentsSheet } from './comments/commentsSheet.js?v=11.0';
 import { ChatView } from './chat/chatView.js?v=11.0';
-import { CommunityView } from './community/communityView.js?v=11.0';
+import { CommunityView } from './community/communityView.js?v=11.0.2';
 
 let chatService = null;
 let chatView = null;
@@ -3829,8 +3829,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v29') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v29');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v30') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v30');
     } catch {
       // Ignore private-mode storage restrictions
     }

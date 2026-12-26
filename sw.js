@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v37';
-const DATA_CACHE = 'swipe-data-v37';
-const AUDIO_CACHE = 'swipe-audio-v37';
+const SHELL_CACHE = 'swipe-shell-v38';
+const DATA_CACHE = 'swipe-data-v38';
+const AUDIO_CACHE = 'swipe-audio-v38';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -30,14 +30,14 @@ const SHELL_ASSETS = [
   './js/chat/chatView.js?v=11.0',
   './js/media/mediaCatalog.js?v=11.0',
   './js/comments/commentsSheet.js?v=11.0',
-  './js/community/communityView.js?v=11.0',
+  './js/community/communityView.js?v=11.0.2',
   './js/story/audioEngine.js?v=11.0',
   './js/videoPlayer.js?v=11.0',
   './js/interactiveMedia.js?v=11.0',
   './js/services/plans.js?v=11.0',
   './js/services/authService.js?v=11.0',
   './js/services/storageAdapter.js?v=11.0',
-  './js/app.js?v=11.0',
+  './js/app.js?v=11.0.2',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',

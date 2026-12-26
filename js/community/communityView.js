@@ -717,8 +717,8 @@ export class CommunityView {
         return;
       }
 
-      // Close modal
-      if (target.closest('[data-comm-close-modal]') && (target.hasAttribute('data-comm-close-modal') || target.classList.contains('comm-modal-close') || target.tagName === 'BUTTON')) {
+      // Close modal (ONLY backdrop click itself or explicit close/cancel buttons!)
+      if (target.hasAttribute('data-comm-close-modal')) {
         this._closeCreateModal();
         return;
       }
