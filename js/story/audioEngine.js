@@ -720,6 +720,11 @@ export class StoryAudioEngine {
           : Math.max(this.shotDurationMs, 38000);
       const safetyMs = Math.max(Math.round(knownDurMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 14000);
       this._scheduleRealSafetyTimer(reqId, safetyMs);
+      if (typeof this.onAudioReadyCb === 'function') {
+        const cb = this.onAudioReadyCb;
+        this.onAudioReadyCb = null;
+        try { cb({ articleId, durationSec: this.getRealDurationSec() }); } catch {}
+      }
       this.onStateChange(this.getStatus());
     } catch (err) {
       if (reqId !== this.currentRequestId || !this.hasUserStarted || this.isPaused) return;
@@ -792,7 +797,41 @@ export class StoryAudioEngine {
     this.preloadShot(articleId, 'full', voiceName, strictVoice);
   }
 
-  playFullArticle({ articleId, totalDurationSec = 14.0, startFrac = 0, voiceName = '', strictVoice = false, onEnded } = {}) {
+  getRealDurationSec() {
+    if (this.audioEl && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+      return this.audioEl.duration;
+    }
+    return 0;
+  }
+
+  getCurrentTimeSec() {
+    if (this.usingRealAudio && this.audioEl && Number.isFinite(this.audioEl.currentTime)) {
+      return Math.max(0, this.audioEl.currentTime);
+    }
+    const currentElapsed = this.isPaused
+      ? this.elapsedMs
+      : this.elapsedMs + Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
+    return Math.max(0, currentElapsed / 1000);
+  }
+
+  seekToTimeSec(sec) {
+    const t = Math.max(0, Number(sec) || 0);
+    const dur = this.getRealDurationSec() || (this.shotDurationMs / 1000) || 1;
+    const f = Math.min(0.995, Math.max(0, t / Math.max(0.25, dur)));
+    this.highWaterFrac = f;
+    this.elapsedMs = Math.round(t * 1000);
+    this.lastTickAt = performance.now();
+    if (this.audioEl && this.usingRealAudio && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+      try {
+        this.audioEl.currentTime = Math.min(this.audioEl.duration - 0.05, t);
+      } catch {
+        // Ignore seek errors while loading
+      }
+    }
+  }
+
+  playFullArticle({ articleId, totalDurationSec = 14.0, startFrac = 0, voiceName = '', strictVoice = false, onEnded, onAudioReady } = {}) {
+    this.onAudioReadyCb = typeof onAudioReady === 'function' ? onAudioReady : null;
     this.playShot({
       articleId,
       shotId: 'full',

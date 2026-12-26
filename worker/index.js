@@ -16,6 +16,14 @@
 import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
 import { COMMENTS_INIT_STATEMENTS, handleAiAudioRequest, handleCommentsRequest, handleMediaRequest } from "./comments.js";
 import { COMMUNITY_INIT_STATEMENTS, handleCommunityRequest } from "./community.js";
+import {
+  SYNC_INIT_STATEMENTS,
+  buildCanonicalScript,
+  extractRealWordTimingsFromWav,
+  formatAlignmentRow,
+  readAudioAlignment,
+  saveAudioAlignment,
+} from "./audioSync.js";
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
@@ -754,7 +762,7 @@ async function insertArticleIntoD1(db, item) {
 async function ensureDbInitialized(env, origin) {
   if (!env.DB) return false;
   if (!dbBootstrapped) {
-    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS, ...COMMUNITY_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
+    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS, ...COMMUNITY_INIT_STATEMENTS, ...SYNC_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
     for (const alterSql of [
       "ALTER TABLE articles ADD COLUMN story_data TEXT",
@@ -1174,24 +1182,44 @@ async function handleGetFeed(request, env) {
 
   const { ordered, latestDate } = rankAndFilterArticles(allItems, url.searchParams);
   const commentCounts = new Map();
+  const alignmentMap = new Map();
   if (env.DB) {
     try {
-      const cntRes = await env.DB.prepare(
-        "SELECT article_id, COUNT(*) AS cnt FROM article_comments WHERE deleted_at IS NULL GROUP BY article_id"
-      ).all();
+      const [cntRes, alignRes] = await Promise.all([
+        env.DB.prepare(
+          "SELECT article_id, COUNT(*) AS cnt FROM article_comments WHERE deleted_at IS NULL GROUP BY article_id"
+        ).all(),
+        env.DB.prepare(
+          "SELECT article_id, voice_name, script_hash, duration_sec, aligner, match_ratio, scenes_json, words_json FROM audio_alignments"
+        ).all(),
+      ]);
       for (const r of cntRes.results || []) {
         commentCounts.set(r.article_id, Number(r.cnt || 0));
+      }
+      for (const r of alignRes.results || []) {
+        const formatted = formatAlignmentRow(r);
+        if (formatted) alignmentMap.set(r.article_id, formatted);
       }
     } catch {
       // Non-fatal
     }
   }
-  const slice = ordered.slice(offset, offset + limit).map((item) => ({
-    ...item,
-    comment_count: commentCounts.get(item.id) || 0,
-    // 3D characters permanently disabled in feed responses; legacy story_data preserved in D1 without deletion
-    story: null,
-  }));
+  const slice = ordered.slice(offset, offset + limit).map((item) => {
+    const canon = item.explainer ? buildCanonicalScript(item.explainer, item.story) : null;
+    const aligned = alignmentMap.get(item.id);
+    const validSync = canon && aligned && aligned.script_hash === canon.scriptHash ? aligned : null;
+    const normalizedExplainer = canon && canon.scenes.length > 0
+      ? { ...item.explainer, scenes: canon.scenes }
+      : item.explainer;
+    return {
+      ...item,
+      explainer: normalizedExplainer,
+      audio_sync: validSync,
+      comment_count: commentCounts.get(item.id) || 0,
+      // 3D characters permanently disabled in feed responses; legacy story_data preserved in D1 without deletion
+      story: null,
+    };
+  });
   const nextOffset = offset + slice.length;
   const hasMore = nextOffset < ordered.length;
   const nextCursor = hasMore ? encodeCursor({ offset: nextOffset, v: 1 }) : null;
@@ -1502,6 +1530,19 @@ async function handleGetStatus(request, env) {
       baseStatus.workers_ai_removed = true;
       baseStatus.mixed_audio_articles = Number(mixedRow?.cnt || 0);
       baseStatus.voice_previews_ready = Number(prevRow?.cnt || 0);
+      baseStatus.gemini_reset_spain_time = "~09:00 hora de España";
+      try {
+        const alignStatRow = await env.DB.prepare(
+          "SELECT COUNT(*) AS synced FROM audio_alignments"
+        ).first();
+        baseStatus.audio_synced_count = Number(alignStatRow?.synced || 0);
+        baseStatus.audio_sync_pending = Math.max(0, baseStatus.total_articles - baseStatus.audio_synced_count);
+        baseStatus.audio_unaligned_existing = Math.max(0, baseStatus.full_audio_gemini - baseStatus.audio_synced_count);
+      } catch {
+        baseStatus.audio_synced_count = 0;
+        baseStatus.audio_sync_pending = baseStatus.total_articles;
+        baseStatus.audio_unaligned_existing = baseStatus.full_audio_gemini;
+      }
     } catch {
       // Non-fatal audio stats
     }
@@ -7173,18 +7214,7 @@ async function generateDualModeForArticle(article, env, diag = null, level = "no
 }
 
 function buildFullExplainerScript(explainer, story = null) {
-  const expScenes = Array.isArray(explainer?.scenes) ? explainer.scenes : [];
-  if (expScenes.length > 0) {
-    return expScenes
-      .map((s) => sanitizeSpeechText(s?.voice_text || s?.subtitle || ""))
-      .filter(Boolean)
-      .join(" ");
-  }
-  const shots = Array.isArray(story?.shots) ? story.shots : [];
-  return shots
-    .map((s) => sanitizeSpeechText(s?.dialogue || ""))
-    .filter(Boolean)
-    .join(" ");
+  return buildCanonicalScript(explainer, story).fullText;
 }
 
 
@@ -7302,8 +7332,20 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     }
   }
 
-  const fullScript = buildFullExplainerScript(explainer);
+  const canonical = buildCanonicalScript(explainer);
+  const fullScript = canonical.fullText;
   if (!fullScript) return { cached: 0, provider: "", error: "empty_script" };
+
+  if (canonical.changed && canonical.scenes.length > 0) {
+    try {
+      const updatedExp = { ...explainer, scenes: canonical.scenes };
+      await env.DB.prepare("UPDATE articles SET explainer_data = ? WHERE id = ?")
+        .bind(JSON.stringify(updatedExp), articleId)
+        .run();
+    } catch {
+      // Non-fatal
+    }
+  }
 
   const localErrs = diagErrors || [];
   // STRICT: Gemini-only natural 24 kHz audio (ZERO robotic Workers AI fallback!)
@@ -7317,7 +7359,14 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     { forcedProvider: "gemini" }
   );
   if (!audio || audio.provider !== "gemini") {
-    return { cached: 0, provider: "", error: localErrs.slice(0, 2).join(" | ") || "gemini_quota_exhausted" };
+    try {
+      await env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
+        .bind(new Date().toISOString(), articleId)
+        .run();
+    } catch {
+      // Non-fatal
+    }
+    return { cached: 0, provider: "", queued: true, error: localErrs.slice(0, 2).join(" | ") || "gemini_quota_exhausted" };
   }
 
   const nowIso = new Date().toISOString();
@@ -7325,7 +7374,30 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     // Replace old rows ONLY AFTER new 24 kHz Gemini WAV succeeds!
     await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
     await writeD1AudioChunked(env.DB, cacheKey, articleId, "full", safeVoice, "gemini", audio.contentType, audio.bytes, nowIso);
-    return { cached: 1, provider: "gemini", bytes: audio.bytes.byteLength, sample_rate: getWavSampleRate(audio.bytes) };
+    // Extract REAL word-level timestamps directly from the Gemini WAV audio (0 Gemini calls!)
+    let synced = false;
+    let aligner = "";
+    let matchRatio = 0;
+    try {
+      const alignment = await extractRealWordTimingsFromWav(env, audio.bytes, canonical);
+      if (alignment.ok) {
+        await saveAudioAlignment(env.DB, articleId, safeVoice, alignment);
+        synced = true;
+        aligner = alignment.aligner;
+        matchRatio = alignment.match_ratio;
+      }
+    } catch {
+      // Audio stays cached; cron/backfill can align later
+    }
+    return {
+      cached: 1,
+      provider: "gemini",
+      bytes: audio.bytes.byteLength,
+      sample_rate: getWavSampleRate(audio.bytes),
+      synced,
+      aligner,
+      match_ratio: matchRatio,
+    };
   } catch (err) {
     return { cached: 0, provider: "", error: sanitizeDiagMsg(err?.message || err) };
   }
@@ -8943,9 +9015,29 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     });
   };
 
-  // 1) Edge CDN Cache (solo para peticiones completas o extrayendo bytes para Range)
+  // 1) Resolve explainer/story early so we know the canonical scriptHash for real-word alignment verification
+  let explainerObj = safeJsonParse(articleRowForVoice?.explainer_data, null);
+  let storyObj = safeJsonParse(articleRowForVoice?.story_data, null);
+  if (!explainerObj && !storyObj && env.ASSETS) {
+    for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
+      const blk = await fetchAssetJson(env, url.origin, blkPath);
+      const hit = (blk?.items || []).find((it) => it?.id === articleId);
+      if (hit?.explainer || hit?.story) {
+        explainerObj = hit.explainer || null;
+        storyObj = hit.story || null;
+        break;
+      }
+    }
+  }
+  const canonicalData = isFullArticle ? buildCanonicalScript(explainerObj, storyObj) : null;
+  let existingAlignment = null;
+  if (isFullArticle && env.DB && canonicalData?.scriptHash) {
+    existingAlignment = await readAudioAlignment(env.DB, articleId, canonicalData.scriptHash);
+  }
+
+  // 2) Edge CDN Cache (solo para peticiones completas o extrayendo bytes para Range)
   const cached = await cache.match(cacheReq);
-  if (cached) {
+  if (cached && (!isFullArticle || existingAlignment)) {
     const rangeHeader = request.headers.get("Range") || request.headers.get("range");
     if (!rangeHeader) return cached;
     const cachedBytes = new Uint8Array(await cached.arrayBuffer());
@@ -8959,8 +9051,8 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
 
   const cacheKey = `${articleId}:${shotId}:${resolvedVoice}:${audioVersion}`;
 
-  // 2) Cloudflare D1 (`story_audio`) — exact cache_key first, then any cached `full` clip for `(article_id)` when no fixed voice override
-  const serveD1AudioRow = (audioRow, sourceTag) => {
+  // 3) Cloudflare D1 (`story_audio`) — exact cache_key first, verify real-word alignment against canonical text
+  const serveD1AudioRow = (audioRow, sourceTag, syncedFlag = false) => {
     const bytes =
       audioRow.data instanceof Uint8Array
         ? audioRow.data
@@ -8989,6 +9081,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "X-Swipe-Audio-Provider": providerUsed,
         "X-Swipe-Audio-Voice": voiceUsed,
         "X-Swipe-Audio-Sample-Rate": String(sr || 0),
+        "X-Swipe-Audio-Synced": syncedFlag ? "1" : "0",
       },
     });
     ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
@@ -8996,12 +9089,39 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   };
 
   let fallbackCachedRow = null;
-  let existingArticleProvider = "";
   if (env.DB) {
     try {
+      const maybeVerifyCachedRow = async (row, tag) => {
+        if (!isFullArticle || !canonicalData?.words?.length) {
+          return serveD1AudioRow(row, tag, false);
+        }
+        if (existingAlignment) {
+          return serveD1AudioRow(row, tag, true);
+        }
+        const rawBytes = row.data instanceof Uint8Array
+          ? row.data
+          : new Uint8Array(Array.isArray(row.data) ? row.data : row.data);
+        const alignRes = await extractRealWordTimingsFromWav(env, rawBytes, canonicalData);
+        if (alignRes.ok) {
+          await saveAudioAlignment(env.DB, articleId, row.speaker || resolvedVoice, alignRes);
+          return serveD1AudioRow(row, tag, true);
+        }
+        if (alignRes.mismatched) {
+          // Stale audio speaks outdated text -> purge so Gemini regenerates matching voice + subtitles!
+          await env.DB.batch([
+            env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId),
+            env.DB.prepare("DELETE FROM audio_alignments WHERE article_id = ?").bind(articleId),
+          ]);
+          return null;
+        }
+        // Transient ASR error -> serve audio cleanly without deleting
+        return serveD1AudioRow(row, tag, false);
+      };
+
       const audioRow = await readD1AudioChunked(env.DB, cacheKey);
       if (audioRow?.data && (audioRow.provider === "gemini" || String(audioRow.content_type || "").includes("wav"))) {
-        return serveD1AudioRow(audioRow, "d1");
+        const resp = await maybeVerifyCachedRow(audioRow, "d1");
+        if (resp) return resp;
       }
       if (isFullArticle) {
         const reusedMeta = await env.DB.prepare(
@@ -9013,7 +9133,8 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
           const reusedFull = await readD1AudioChunked(env.DB, reusedMeta.cache_key);
           if (reusedFull?.data) {
             if (!reqVoiceRaw) {
-              return serveD1AudioRow(reusedFull, "d1-reused");
+              const resp = await maybeVerifyCachedRow(reusedFull, "d1-reused");
+              if (resp) return resp;
             }
             fallbackCachedRow = reusedFull;
           }
@@ -9036,27 +9157,12 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     }
   }
 
-  // 3) Localizar guion completo (`shotId === 'full'`) o escena individual legacy
-  let explainerObj = safeJsonParse(articleRowForVoice?.explainer_data, null);
-  let storyObj = safeJsonParse(articleRowForVoice?.story_data, null);
-  if (!explainerObj && !storyObj && env.ASSETS) {
-    for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
-      const blk = await fetchAssetJson(env, url.origin, blkPath);
-      const hit = (blk?.items || []).find((it) => it?.id === articleId);
-      if (hit?.explainer || hit?.story) {
-        explainerObj = hit.explainer || null;
-        storyObj = hit.story || null;
-        break;
-      }
-    }
-  }
-
   let dialogue = "";
   let voiceStyle = "clear, articulate, confident Spanish narrator with zero hesitations or filler words";
   let speakerKey = "cora";
 
   if (isFullArticle) {
-    dialogue = buildFullExplainerScript(explainerObj, storyObj);
+    dialogue = canonicalData?.fullText || "";
   } else {
     const expScenes = Array.isArray(explainerObj?.scenes) ? explainerObj.scenes : [];
     const expScene = expScenes.find((s) => s && s.id === shotId);
@@ -9121,19 +9227,27 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     const providerUsed =
       generated.provider || (String(generated.contentType || "").includes("wav") ? "gemini" : "workers-ai");
 
+    let syncedNow = false;
     if (env.DB) {
       const nowIso = new Date().toISOString();
-      ctx.waitUntil(
-        (async () => {
-          if (isFullArticle && !reqVoiceRaw) {
-            await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
+      if (isFullArticle && !reqVoiceRaw) {
+        await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
+      }
+      await writeD1AudioChunked(env.DB, cacheKey, articleId, shotId, resolvedVoice, providerUsed, generated.contentType, generated.bytes, nowIso);
+      if (isFullArticle && providerUsed === "gemini" && canonicalData?.words?.length) {
+        try {
+          const alignment = await extractRealWordTimingsFromWav(env, generated.bytes, canonicalData);
+          if (alignment.ok) {
+            await saveAudioAlignment(env.DB, articleId, resolvedVoice, alignment);
+            syncedNow = true;
           }
-          await writeD1AudioChunked(env.DB, cacheKey, articleId, shotId, resolvedVoice, providerUsed, generated.contentType, generated.bytes, nowIso);
-          if (isFullArticle && providerUsed === "gemini" && getWavSampleRate(generated.bytes) >= 20000) {
-            await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(articleId).run();
-          }
-        })()
-      );
+        } catch {
+          // Non-fatal
+        }
+      }
+      if (isFullArticle && providerUsed === "gemini" && getWavSampleRate(generated.bytes) >= 20000) {
+        await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(articleId).run();
+      }
     }
 
     const fullResp = new Response(generated.bytes, {
@@ -9147,6 +9261,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "X-Swipe-Audio-Source": generated.sourceTag,
         "X-Swipe-Audio-Provider": providerUsed,
         "X-Swipe-Audio-Voice": resolvedVoice,
+        "X-Swipe-Audio-Synced": syncedNow ? "1" : "0",
       },
     });
     ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
@@ -9507,6 +9622,136 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
   return { generated, upgraded_24k: upgraded24k, quota_exhausted: quotaExhausted, details };
 }
 
+async function handleGetAudioSync(request, env, rawArticleId) {
+  const articleId = decodeURIComponent(String(rawArticleId || "")).trim();
+  if (!articleId || !env.DB) return jsonResponse({ ok: false, synced: false }, 404);
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+  const art = await env.DB.prepare("SELECT explainer_data, story_data FROM articles WHERE id = ?").bind(articleId).first();
+  if (!art) return jsonResponse({ ok: false, synced: false, error: "not_found" }, 404);
+  const exp = safeJsonParse(art.explainer_data, null);
+  const st = safeJsonParse(art.story_data, null);
+  const canonical = buildCanonicalScript(exp, st);
+  const alignment = await readAudioAlignment(env.DB, articleId, canonical.scriptHash);
+  if (!alignment) {
+    return jsonResponse({ ok: true, synced: false, script_hash: canonical.scriptHash, words: [], scenes: [] });
+  }
+  return jsonResponse({ ok: true, synced: true, ...alignment });
+}
+
+async function handleAudioSyncBackfill(request, env) {
+  if (env.CRON_SECRET) {
+    const authHeader = request.headers.get("Authorization") || "";
+    if (!constantTimeEqual(authHeader, `Bearer ${env.CRON_SECRET}`)) {
+      return jsonResponse({ error: "unauthorized" }, 401);
+    }
+  }
+  if (!env.DB) return jsonResponse({ error: "db_not_connected" }, 503);
+  const url = new URL(request.url);
+  await ensureDbInitialized(env, url.origin);
+  const mode = (url.searchParams.get("mode") || "align_existing").trim();
+  const rawLimit = Number.parseInt(url.searchParams.get("limit") || "5", 10);
+  const limit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(10, rawLimit)) : 5;
+
+  const aligned = [];
+  const mismatchedPurged = [];
+  const regenerated = [];
+  const errors = [];
+  let quotaExhausted = false;
+  let resetHint = null;
+
+  if (mode === "align_existing") {
+    const rowsRes = await env.DB.prepare(
+      `SELECT DISTINCT a.id, a.voice_name, a.explainer_data, a.story_data,
+              (SELECT s.cache_key FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' ORDER BY s.created_at DESC LIMIT 1) AS audio_key
+       FROM articles a
+       WHERE EXISTS (SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini')
+         AND NOT EXISTS (SELECT 1 FROM audio_alignments al WHERE al.article_id = a.id)
+       ORDER BY (CASE WHEN a.audio_priority_at IS NOT NULL THEN 0 ELSE 1 END), a.published_at DESC
+       LIMIT ?`
+    ).bind(limit).all();
+
+    for (const row of rowsRes.results || []) {
+      if (!row.audio_key) continue;
+      const exp = safeJsonParse(row.explainer_data, null);
+      const st = safeJsonParse(row.story_data, null);
+      const canonical = buildCanonicalScript(exp, st);
+      if (!canonical.words.length) continue;
+
+      const audioRow = await readD1AudioChunked(env.DB, row.audio_key);
+      if (!audioRow?.data) continue;
+      const wavBytes = audioRow.data instanceof Uint8Array
+        ? audioRow.data
+        : new Uint8Array(Array.isArray(audioRow.data) ? audioRow.data : audioRow.data);
+
+      const res = await extractRealWordTimingsFromWav(env, wavBytes, canonical);
+      if (res.ok) {
+        if (canonical.changed && canonical.scenes.length > 0 && exp) {
+          await env.DB.prepare("UPDATE articles SET explainer_data = ? WHERE id = ?")
+            .bind(JSON.stringify({ ...exp, scenes: canonical.scenes }), row.id)
+            .run();
+        }
+        await saveAudioAlignment(env.DB, row.id, audioRow.speaker || row.voice_name || "Kore", res);
+        await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(row.id).run();
+        aligned.push({ id: row.id, aligner: res.aligner, match_ratio: res.match_ratio, duration_sec: res.duration_sec, words: res.words.length });
+      } else if (res.mismatched) {
+        await env.DB.batch([
+          env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(row.id),
+          env.DB.prepare("DELETE FROM audio_alignments WHERE article_id = ?").bind(row.id),
+          env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?").bind(new Date().toISOString(), row.id),
+        ]);
+        mismatchedPurged.push({ id: row.id, match_ratio: res.matchRatio, aligner: res.aligner, asr_sample: res.asrSample });
+      } else {
+        errors.push({ id: row.id, error: res.error });
+      }
+    }
+  } else if (mode === "regen_gemini") {
+    const bf = await runGeminiAudioPriorityBackfill(env, limit);
+    regenerated.push(...(bf.details || []));
+    quotaExhausted = Boolean(bf.quota_exhausted);
+    if (quotaExhausted) {
+      resetHint = parseGeminiRetryHint(
+        (bf.details || []).map((d) => String(d.error || ""))
+      );
+    }
+  }
+
+  const [totRow, syncRow, gemRow, prioRow, unalRow] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles").first(),
+    env.DB.prepare("SELECT COUNT(*) AS cnt FROM audio_alignments").first(),
+    env.DB.prepare("SELECT COUNT(DISTINCT article_id) AS cnt FROM story_audio WHERE shot_id = 'full' AND provider = 'gemini'").first(),
+    env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE audio_priority_at IS NOT NULL AND audio_priority_at != ''").first(),
+    env.DB.prepare(
+      `SELECT COUNT(*) AS cnt FROM articles a
+       WHERE EXISTS (SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini')
+         AND NOT EXISTS (SELECT 1 FROM audio_alignments al WHERE al.article_id = a.id)`
+    ).first(),
+  ]);
+
+  const totalArticles = Number(totRow?.cnt || 0);
+  const syncedTotal = Number(syncRow?.cnt || 0);
+
+  return jsonResponse({
+    ok: true,
+    mode,
+    aligned_count: aligned.length,
+    aligned,
+    mismatched_purged_count: mismatchedPurged.length,
+    mismatched_purged: mismatchedPurged,
+    regenerated_count: regenerated.length,
+    regenerated,
+    errors,
+    quota_exhausted: quotaExhausted,
+    reset_spain_time: resetHint?.reset_spain_time || "~09:00 hora de España",
+    total_articles: totalArticles,
+    full_audio_gemini: Number(gemRow?.cnt || 0),
+    synced_total: syncedTotal,
+    pending_total: Math.max(0, totalArticles - syncedTotal),
+    unaligned_existing: Number(unalRow?.cnt || 0),
+    priority_queue_count: Number(prioRow?.cnt || 0),
+  });
+}
+
 async function handleGeminiAudioBackfill(request, env) {
   if (env.CRON_SECRET) {
     const authHeader = request.headers.get("Authorization") || "";
@@ -9774,6 +10019,15 @@ export default {
       if (pathname.startsWith("/api/audio/preview/") && request.method === "GET") {
         const rawVoiceId = pathname.slice("/api/audio/preview/".length);
         return await handleGetVoicePreview(request, env, ctx, rawVoiceId);
+      }
+
+      if (pathname.startsWith("/api/audio/") && pathname.endsWith("/sync") && request.method === "GET") {
+        const rawArtId = pathname.slice("/api/audio/".length, -"/sync".length);
+        return await handleGetAudioSync(request, env, rawArtId);
+      }
+
+      if (pathname === "/api/audio/sync-backfill" && request.method === "POST") {
+        return await handleAudioSyncBackfill(request, env);
       }
 
       if (pathname.startsWith("/api/audio/") && request.method === "GET") {

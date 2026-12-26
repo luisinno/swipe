@@ -36,7 +36,7 @@ import {
   setSingleCategoryWeight
 } from './algorithm.js?v=11.0';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=11.0';
+import { CardVideoPlayer } from './videoPlayer.js?v=11.1';
 import {
   createCardMediaElement,
   createMediaLightbox,
@@ -3829,8 +3829,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v30') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v30');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v31') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v31');
     } catch {
       // Ignore private-mode storage restrictions
     }
