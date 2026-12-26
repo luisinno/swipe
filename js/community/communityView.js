@@ -14,8 +14,9 @@ import {
   MEDIA_LIMITS,
   openMediaLightbox,
   scanTextSafety,
+  spawnDoubleTapHeart,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=11.0';
+} from '../media/mediaCatalog.js?v=12.0';
 
 const SAVED_STORAGE_KEY = 'swipe_community_saved_v1';
 
@@ -70,15 +71,23 @@ function writeSavedSet(set) {
 }
 
 export class CommunityView {
-  constructor(root, chatService, { onOpenComments, onOpenAuth, onToast, flashcardStore } = {}) {
+  constructor(root, chatService, { onOpenComments, onOpenAuth, onToast, onOpenProfile, onOpenStory, onAddStory, flashcardStore } = {}) {
     this.root = root;
     this.chatService = chatService;
     this.onOpenComments = typeof onOpenComments === 'function' ? onOpenComments : () => {};
     this.onOpenAuth = typeof onOpenAuth === 'function' ? onOpenAuth : () => {};
     this.onToast = typeof onToast === 'function' ? onToast : () => {};
+    this.onOpenProfile = typeof onOpenProfile === 'function' ? onOpenProfile : () => {};
+    this.onOpenStory = typeof onOpenStory === 'function' ? onOpenStory : () => {};
+    this.onAddStory = typeof onAddStory === 'function' ? onAddStory : () => {};
     this.flashcardStore = flashcardStore || null;
 
     this.items = [];
+    this.creators = [];
+    this.storyGroups = [];
+    this.feedTab = 'videos'; // 'videos' | 'following' | 'creators'
+    this.lastTapInfo = { id: '', time: 0 };
+    this.singleTapTimer = null;
     this.nextCursor = null;
     this.hasMore = false;
     this.loading = false;
@@ -121,7 +130,53 @@ export class CommunityView {
 
   async onEnter() {
     this.isActive = true;
-    await this.loadFeed({ reset: this.items.length === 0 });
+    await Promise.all([
+      this.loadStoriesBar(),
+      this.feedTab === 'creators' ? this.loadCreators() : this.loadFeed({ reset: this.items.length === 0 }),
+    ]);
+    this._syncActiveVideoPlayback();
+  }
+
+  async loadStoriesBar() {
+    try {
+      const res = await fetch('/api/social/stories/feed', { headers: this._authHeaders(), cache: 'no-store' });
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      this.storyGroups = Array.isArray(data?.groups) ? data.groups : [];
+      this._renderStoriesBar();
+    } catch {
+      // non-fatal
+    }
+  }
+
+  async loadCreators() {
+    try {
+      const res = await fetch('/api/social/users', { headers: this._authHeaders(), cache: 'no-store' });
+      const data = res.ok ? await res.json().catch(() => null) : null;
+      this.creators = Array.isArray(data?.users) ? data.users : [];
+    } catch {
+      this.creators = [];
+    }
+    this._renderFeedList();
+  }
+
+  openCreateModal() {
+    this._openCreateModal();
+  }
+
+  switchToCreatorsTab() {
+    this.feedTab = 'creators';
+    this._renderFeedTabs();
+    this.loadCreators();
+  }
+
+  jumpToPost(postObj) {
+    if (!postObj?.id) return;
+    this.feedTab = 'videos';
+    this.items = [postObj, ...this.items.filter((x) => x.id !== postObj.id)];
+    this._renderFeedTabs();
+    this._renderFeedList();
+    const vp = this.root?.querySelector('#comm-viewport');
+    if (vp) vp.scrollTop = 0;
     this._syncActiveVideoPlayback();
   }
 
@@ -150,6 +205,7 @@ export class CommunityView {
     }
     try {
       const qs = new URLSearchParams({ limit: '10' });
+      if (this.feedTab === 'following') qs.set('filter', 'following');
       if (!reset && this.nextCursor) qs.set('cursor', this.nextCursor);
       const res = await fetch(`/api/community/feed?${qs.toString()}`, {
         headers: this._authHeaders(),
@@ -189,16 +245,60 @@ export class CommunityView {
             <button type="button" class="comm-mode-btn is-active" data-comm-mode="video" aria-pressed="true">Vídeo</button>
             <button type="button" class="comm-mode-btn" data-comm-mode="text" aria-pressed="false">Texto</button>
           </div>
-          <button type="button" class="comm-publish-btn" id="btn-comm-open-create" aria-label="Publicar nueva pieza">
-            ${ICONS.plus}
-            <span>Publicar</span>
-          </button>
+          <div class="comm-topbar__actions">
+            <button type="button" class="comm-publish-btn" id="btn-comm-open-create" aria-label="Crear vídeo o pieza">
+              ${ICONS.plus}
+              <span>Crear</span>
+            </button>
+            <button type="button" class="comm-profile-btn" id="btn-comm-open-profile" aria-label="Mi perfil">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </button>
+          </div>
         </header>
+
+        <div class="comm-subbar">
+          <div class="comm-feed-tabs" role="tablist" aria-label="Explorar Comunidad">
+            <button type="button" class="comm-feed-tab is-active" data-comm-tab="videos" role="tab">Vídeos</button>
+            <button type="button" class="comm-feed-tab" data-comm-tab="following" role="tab">Siguiendo</button>
+            <button type="button" class="comm-feed-tab" data-comm-tab="creators" role="tab">Creadores</button>
+          </div>
+          <div class="comm-stories-bar" id="comm-stories-bar" aria-label="Historias activas 24 h"></div>
+        </div>
 
         <div class="comm-viewport" id="comm-viewport" role="feed" aria-label="Piezas de la comunidad"></div>
       </div>
       <div id="comm-modal-host"></div>
     `;
+    this._renderStoriesBar();
+  }
+
+  _renderFeedTabs() {
+    this.root.querySelectorAll('[data-comm-tab]').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.commTab === this.feedTab);
+    });
+  }
+
+  _renderStoriesBar() {
+    const bar = this.root?.querySelector('#comm-stories-bar');
+    if (!bar) return;
+    const addBtn = `
+      <button type="button" class="comm-story-pill is-add" data-comm-add-story="1" aria-label="Subir historia">
+        <span class="comm-story-ring is-add">＋</span>
+        <span class="comm-story-name">Historia</span>
+      </button>
+    `;
+    const groupsHtml = (this.storyGroups || [])
+      .map(
+        (g) => `
+        <button type="button" class="comm-story-pill" data-comm-open-story="${esc(g.user.id)}" aria-label="Historia de @${esc(g.user.username)}">
+          <span class="comm-story-ring has-story">
+            ${g.user.avatar_url ? `<img src="${esc(g.user.avatar_url)}" alt="@${esc(g.user.username)}" />` : `<span>${esc((g.user.username || 'U').slice(0, 1).toUpperCase())}</span>`}
+          </span>
+          <span class="comm-story-name">${esc(g.is_me ? 'Tú' : g.user.username)}</span>
+        </button>`
+      )
+      .join('');
+    bar.innerHTML = addBtn + groupsHtml;
   }
 
   _renderFeedList() {
@@ -210,6 +310,33 @@ export class CommunityView {
       btn.classList.toggle('is-active', act);
       btn.setAttribute('aria-pressed', String(act));
     });
+
+    this._renderFeedTabs();
+
+    if (this.feedTab === 'creators') {
+      vp.innerHTML = this.creators.length
+        ? `<div class="comm-creators-list">
+            ${this.creators
+              .map(
+                (u) => `
+                <article class="comm-creator-card">
+                  <button type="button" class="comm-creator-main" data-comm-open-profile="${esc(u.username)}">
+                    <span class="comm-story-ring${u.has_active_stories ? ' has-story' : ''}">
+                      ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="@${esc(u.username)}" />` : `<span>${esc((u.username || 'U').slice(0, 1).toUpperCase())}</span>`}
+                    </span>
+                    <div class="comm-creator-info">
+                      <strong>${esc(u.display_name)}</strong>
+                      <span>@${esc(u.username)} · ${u.posts_count} posts · ${u.followers_count} seg.</span>
+                    </div>
+                  </button>
+                  ${u.is_me ? '' : `<button type="button" class="btn ${u.is_following ? 'btn-ghost' : 'btn-primary'} btn-sm" data-comm-follow-user="${esc(u.id)}">${u.is_following ? 'Siguiendo' : 'Seguir'}</button>`}
+                </article>`
+              )
+              .join('')}
+           </div>`
+        : `<div class="comm-empty"><p>Todavía no hay creadores registrados.</p></div>`;
+      return;
+    }
 
     if (this.loading && this.items.length === 0) {
       vp.innerHTML = `
@@ -339,8 +466,10 @@ export class CommunityView {
               <div class="comm-scrim" aria-hidden="true"></div>
               <div class="comm-overlay-info">
                 <div class="comm-author-row">
-                  ${avatarHtml}
-                  <span class="comm-author-handle">${handle}</span>
+                  <button type="button" class="comm-author-btn" data-comm-open-profile="${esc(author.username || author.id || '')}" aria-label="Ver perfil de ${handle}">
+                    ${avatarHtml}
+                    <span class="comm-author-handle">${handle}</span>
+                  </button>
                   <span class="comm-time">· ${esc(relativeTimeEs(item.created_at))}</span>
                   <span class="comm-cat-pill">${esc(item.category_label || 'Comunidad')}</span>
                 </div>
@@ -711,6 +840,67 @@ export class CommunityView {
         return;
       }
 
+      // Open own Profile
+      if (target.closest('#btn-comm-open-profile')) {
+        this.onOpenProfile('me');
+        return;
+      }
+
+      // Open author or creator Profile
+      const profLink = target.closest('[data-comm-open-profile]');
+      if (profLink) {
+        const key = profLink.dataset.commOpenProfile;
+        if (key) this.onOpenProfile(key);
+        return;
+      }
+
+      // Stories bar actions
+      if (target.closest('[data-comm-add-story]')) {
+        this.onAddStory();
+        return;
+      }
+      const stoBtn = target.closest('[data-comm-open-story]');
+      if (stoBtn) {
+        const g = this.storyGroups.find((x) => x.user.id === stoBtn.dataset.commOpenStory);
+        if (g) this.onOpenStory(g);
+        return;
+      }
+
+      // Comunidad feed tabs (Vídeos / Siguiendo / Creadores)
+      const tabBtn = target.closest('[data-comm-tab]');
+      if (tabBtn) {
+        const nextTab = tabBtn.dataset.commTab;
+        if (nextTab === this.feedTab && nextTab !== 'creators') return;
+        this.feedTab = nextTab;
+        this._renderFeedTabs();
+        if (nextTab === 'creators') this.loadCreators();
+        else this.loadFeed({ reset: true });
+        return;
+      }
+
+      // Follow button inside Creators list
+      const flwBtn = target.closest('[data-comm-follow-user]');
+      if (flwBtn) {
+        if (!this._isLoggedIn()) {
+          this.onToast('Inicia sesión para seguir a usuarios.');
+          this.onOpenAuth();
+          return;
+        }
+        const uid = flwBtn.dataset.commFollowUser;
+        const res = await fetch(`/api/social/follow/${encodeURIComponent(uid)}`, {
+          method: 'POST',
+          headers: this._authHeaders(),
+        }).catch(() => null);
+        const data = res?.ok ? await res.json().catch(() => null) : null;
+        if (data?.ok) {
+          const u = this.creators.find((x) => x.id === uid);
+          if (u) { u.is_following = Boolean(data.following); u.followers_count = Number(data.followers_count || 0); }
+          this._renderFeedList();
+          this.onToast(data.following ? 'Siguiendo al creador' : 'Dejaste de seguir');
+        }
+        return;
+      }
+
       // Open create modal
       if (target.closest('#btn-comm-open-create') || target.closest('[data-comm-trigger-create]')) {
         this._openCreateModal();
@@ -796,10 +986,58 @@ export class CommunityView {
         return;
       }
 
-      // Tap video to toggle play/pause
-      if (target.classList?.contains('comm-video-el')) {
-        if (target.paused) target.play().catch(() => {});
-        else target.pause();
+      // Tap / Double-Tap on Comunidad video or media card (double-tap gives LIKE with animated heart & NEVER unlikes!)
+      const cardEl = target.closest('.comm-card');
+      if (
+        cardEl &&
+        !cardEl.classList.contains('is-text-mode') &&
+        !target.closest('button') &&
+        !target.closest('a') &&
+        !target.closest('.comm-rail') &&
+        !target.closest('.comm-popover') &&
+        !target.closest('[data-comm-lightbox]')
+      ) {
+        const id = cardEl.dataset.commId;
+        const now = Date.now();
+        if (this.lastTapInfo.id === id && now - this.lastTapInfo.time < 320) {
+          clearTimeout(this.singleTapTimer);
+          this.singleTapTimer = null;
+          this.lastTapInfo = { id: '', time: 0 };
+          spawnDoubleTapHeart(cardEl, ev.clientX, ev.clientY);
+          if (!this._isLoggedIn()) {
+            this.onToast('Crea una cuenta gratis para dar me gusta.');
+            return;
+          }
+          const it = this.items.find((x) => x.id === id);
+          if (it && !it.liked_by_me) {
+            const res = await fetch(`/api/community/posts/${encodeURIComponent(id)}/like`, {
+              method: 'POST',
+              headers: this._authHeaders(),
+            }).catch(() => null);
+            const data = res?.ok ? await res.json().catch(() => null) : null;
+            if (data?.ok) {
+              it.liked_by_me = Boolean(data.liked);
+              it.likes_count = Number(data.likes_count || 0);
+              const likeBtn = cardEl.querySelector(`[data-comm-like="${CSS.escape(id)}"]`);
+              if (likeBtn) {
+                likeBtn.classList.toggle('is-liked', Boolean(data.liked));
+                likeBtn.setAttribute('aria-pressed', String(Boolean(data.liked)));
+                likeBtn.innerHTML = `${data.liked ? ICONS.heartFilled : ICONS.heart}<span class="comm-rail-label">${Number(data.likes_count || 0)}</span>`;
+              }
+            }
+          }
+          return;
+        }
+        this.lastTapInfo = { id, time: now };
+        clearTimeout(this.singleTapTimer);
+        const videoEl = target.classList?.contains('comm-video-el') ? target : null;
+        if (videoEl) {
+          this.singleTapTimer = setTimeout(() => {
+            this.singleTapTimer = null;
+            if (videoEl.paused) videoEl.play().catch(() => {});
+            else videoEl.pause();
+          }, 240);
+        }
         return;
       }
 

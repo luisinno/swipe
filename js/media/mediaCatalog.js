@@ -427,3 +427,51 @@ export function openMediaLightbox({ type = 'image', src = '', caption = '' } = {
   document.addEventListener('keydown', onKey);
   root.querySelectorAll('[data-lb-close]').forEach((el) => el.addEventListener('click', close));
 }
+
+export function spawnDoubleTapHeart(containerEl, clientX, clientY) {
+  if (!containerEl || typeof document === 'undefined') return;
+  const rect = containerEl.getBoundingClientRect();
+  const x = Number.isFinite(clientX) ? clientX - rect.left : rect.width / 2;
+  const y = Number.isFinite(clientY) ? clientY - rect.top : rect.height / 2;
+  const el = document.createElement('span');
+  el.className = 'swipe-dbltap-heart';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.left = `${Math.max(24, Math.min(rect.width - 24, x))}px`;
+  el.style.top = `${Math.max(24, Math.min(rect.height - 24, y))}px`;
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+  containerEl.appendChild(el);
+  setTimeout(() => {
+    try { el.remove(); } catch {}
+  }, 760);
+}
+
+export async function compressAvatarImage(file) {
+  if (!file) throw new Error('Selecciona una imagen.');
+  const name = String(file.name || '').trim();
+  const type = String(file.type || '').toLowerCase();
+  if (FORBIDDEN_EXT_RE.test(name) || !/^image\/(jpeg|jpg|png|webp)$/i.test(type)) {
+    throw new Error('Usa una imagen JPG, PNG o WebP válida para tu perfil.');
+  }
+  const img = await loadImageElement(file);
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No se pudo comprimir la foto.');
+  const minSide = Math.min(img.naturalWidth || 1, img.naturalHeight || 1);
+  const sx = ((img.naturalWidth || 1) - minSide) / 2;
+  const sy = ((img.naturalHeight || 1) - minSide) / 2;
+  ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+  for (const q of [0.84, 0.68, 0.52]) {
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', q));
+    if (blob && blob.size <= 115 * 1024) {
+      return { contentType: 'image/webp', base64: await blobToBase64(blob), byteSize: blob.size, previewUrl: URL.createObjectURL(blob) };
+    }
+    const jpg = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
+    if (jpg && jpg.size <= 115 * 1024) {
+      return { contentType: 'image/jpeg', base64: await blobToBase64(jpg), byteSize: jpg.size, previewUrl: URL.createObjectURL(jpg) };
+    }
+  }
+  throw new Error('La foto de perfil supera 120 KB.');
+}

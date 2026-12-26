@@ -352,7 +352,7 @@ export async function handleMediaRequest(request, env, ctx, url) {
     const body = await readJsonBody(request);
     if (!body) return chatJson({ error: 'json_invalido' }, 400);
 
-    const scope = ['comment', 'chat', 'comment_ai', 'chat_ai', 'community'].includes(body.scope) ? body.scope : 'comment';
+    const scope = ['comment', 'chat', 'comment_ai', 'chat_ai', 'community', 'story', 'profile'].includes(body.scope) ? body.scope : 'comment';
     const scopeId = String(body.scope_id || '').trim().slice(0, 120);
     const contentType = String(body.content_type || '').split(';')[0].trim().toLowerCase();
     const dataB64 = String(body.data_base64 || '');

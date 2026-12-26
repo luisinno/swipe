@@ -238,35 +238,50 @@ export async function handleCommunityRequest(request, env, ctx, url) {
     const limit = Math.min(30, Math.max(1, Number.parseInt(url.searchParams.get('limit') || '10', 10) || 10));
     const offset = Math.max(0, Number.parseInt(url.searchParams.get('cursor') || '0', 10) || 0);
     const category = String(url.searchParams.get('category') || '').trim().toLowerCase();
+    const filter = String(url.searchParams.get('filter') || '').trim().toLowerCase();
+    const authorId = String(url.searchParams.get('author_id') || '').trim();
 
     const blockedIds = new Set();
+    const followingIds = new Set();
     if (viewer?.id) {
-      const blk = await db
-        .prepare('SELECT blocked_id FROM chat_blocks WHERE blocker_id = ?')
-        .bind(viewer.id)
-        .all();
+      const [blk, flw] = await Promise.all([
+        db.prepare('SELECT blocked_id FROM chat_blocks WHERE blocker_id = ?').bind(viewer.id).all(),
+        filter === 'following'
+          ? db.prepare('SELECT following_id FROM user_follows WHERE follower_id = ?').bind(viewer.id).all()
+          : Promise.resolve({ results: [] }),
+      ]);
       (blk.results || []).forEach((r) => blockedIds.add(r.blocked_id));
+      (flw.results || []).forEach((r) => followingIds.add(r.following_id));
     }
 
-    const filterCat = category && COMMUNITY_CATEGORIES[category] ? category : '';
-    const sql = filterCat
-      ? `SELECT p.*, u.username, u.display_name, u.avatar_type
-         FROM community_posts p
-         LEFT JOIN chat_users u ON u.id = p.user_id
-         WHERE p.deleted_at IS NULL AND p.category = ?
-         ORDER BY p.created_at DESC
-         LIMIT ? OFFSET ?`
-      : `SELECT p.*, u.username, u.display_name, u.avatar_type
-         FROM community_posts p
-         LEFT JOIN chat_users u ON u.id = p.user_id
-         WHERE p.deleted_at IS NULL
-         ORDER BY p.created_at DESC
-         LIMIT ? OFFSET ?`;
+    if (filter === 'following' && (!viewer?.id || followingIds.size === 0)) {
+      return chatJson({ ok: true, items: [], next_cursor: null, has_more: false, total_count: 0 });
+    }
 
-    const stmt = filterCat
-      ? db.prepare(sql).bind(filterCat, limit + 10, offset)
-      : db.prepare(sql).bind(limit + 10, offset);
-    const rowsRes = await stmt.all();
+    const where = ['p.deleted_at IS NULL'];
+    const binds = [];
+    if (category && COMMUNITY_CATEGORIES[category]) {
+      where.push('p.category = ?');
+      binds.push(category);
+    }
+    if (authorId) {
+      where.push('p.user_id = ?');
+      binds.push(authorId);
+    }
+    if (filter === 'following' && followingIds.size > 0) {
+      const ids = [...followingIds];
+      where.push(`p.user_id IN (${ids.map(() => '?').join(',')})`);
+      binds.push(...ids);
+    }
+
+    const sql = `SELECT p.*, u.username, u.display_name, u.avatar_type
+       FROM community_posts p
+       LEFT JOIN chat_users u ON u.id = p.user_id
+       WHERE ${where.join(' AND ')}
+       ORDER BY p.created_at DESC
+       LIMIT ? OFFSET ?`;
+
+    const rowsRes = await db.prepare(sql).bind(...binds, limit + 10, offset).all();
     const allRows = (rowsRes.results || []).filter((r) => !blockedIds.has(r.user_id));
     const pageRows = allRows.slice(0, limit);
     const hasMore = allRows.length > limit;

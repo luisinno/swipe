@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v39';
-const DATA_CACHE = 'swipe-data-v39';
-const AUDIO_CACHE = 'swipe-audio-v39';
+const SHELL_CACHE = 'swipe-shell-v40';
+const DATA_CACHE = 'swipe-data-v40';
+const AUDIO_CACHE = 'swipe-audio-v40';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -17,7 +17,7 @@ const SHELL_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/tokens.css?v=11.0',
-  './css/styles.css?v=11.0.1',
+  './css/styles.css?v=12.0',
   './js/utils.js?v=11.0',
   './js/algorithm.js?v=11.0',
   './js/voice.js?v=11.0',
@@ -28,16 +28,17 @@ const SHELL_ASSETS = [
   './js/study/studyView.js?v=11.0',
   './js/chat/chatService.js?v=11.0',
   './js/chat/chatView.js?v=11.0',
-  './js/media/mediaCatalog.js?v=11.0',
-  './js/comments/commentsSheet.js?v=11.0',
-  './js/community/communityView.js?v=11.0.2',
+  './js/media/mediaCatalog.js?v=12.0',
+  './js/comments/commentsSheet.js?v=12.0',
+  './js/community/communityView.js?v=12.0',
+  './js/social/profileView.js?v=12.0',
   './js/story/audioEngine.js?v=11.1',
   './js/videoPlayer.js?v=11.1',
   './js/interactiveMedia.js?v=11.0',
   './js/services/plans.js?v=11.0',
   './js/services/authService.js?v=11.0',
   './js/services/storageAdapter.js?v=11.0',
-  './js/app.js?v=11.1',
+  './js/app.js?v=12.0',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',

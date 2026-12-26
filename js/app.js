@@ -50,14 +50,19 @@ import { buildStudySurface } from './study/studyView.js?v=11.0';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=11.0';
 import { ChatService } from './chat/chatService.js?v=11.0';
-import { CommentsSheet } from './comments/commentsSheet.js?v=11.0';
+import { CommentsSheet } from './comments/commentsSheet.js?v=12.0';
 import { ChatView } from './chat/chatView.js?v=11.0';
-import { CommunityView } from './community/communityView.js?v=11.0.2';
+import { CommunityView } from './community/communityView.js?v=12.0';
+import { ProfileView } from './social/profileView.js?v=12.0';
+import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=12.0';
 
 let chatService = null;
 let chatView = null;
 let commentsSheet = null;
 let communityView = null;
+let profileView = null;
+let lastFeedTap = { id: '', time: 0 };
+let feedSingleTapTimer = null;
 let shareSheetItem = null;
 
 const THEME_STORAGE_KEY = 'swipe_theme';
@@ -485,7 +490,7 @@ function resetViewportPosition() {
 }
 
 function switchView(nextView, { focusSearch = false } = {}) {
-  if (!['feed', 'community', 'search', 'chat', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
+  if (!['feed', 'community', 'profile', 'search', 'chat', 'review', 'saved', 'algorithm', 'account'].includes(nextView)) return;
   const prevView = state.currentView;
   state.currentView = nextView;
 
@@ -502,7 +507,9 @@ function switchView(nextView, { focusSearch = false } = {}) {
   });
 
   dom.navButtons().forEach((btn) => {
-    const isMatch = btn.dataset.nav === nextView || (nextView === 'algorithm' && btn.dataset.nav === 'account');
+    const isMatch = btn.dataset.nav === nextView
+      || (nextView === 'algorithm' && btn.dataset.nav === 'account')
+      || (nextView === 'profile' && btn.dataset.nav === 'community');
     btn.classList.toggle('is-active', isMatch);
     if (isMatch) {
       btn.setAttribute('aria-current', 'page');
@@ -1492,9 +1499,18 @@ function updateCardWhyLines() {
   });
 }
 
-async function handleLike(cardEl, item, btn) {
+async function handleLike(cardEl, item, btn, { onlyAdd = false } = {}) {
+  if (!chatService?.getToken?.()) {
+    showToast('Crea una cuenta gratis para dar me gusta');
+    return;
+  }
   const prev = state.interactions[item.id] || { liked: false, disliked: false, saved: false };
-  const nextLiked = !prev.liked;
+  if (onlyAdd && prev.liked) {
+    // Double-tap on already liked piece NEVER removes the like!
+    pulseButton(btn);
+    return;
+  }
+  const nextLiked = onlyAdd ? true : !prev.liked;
   const nextEntry = {
     liked: nextLiked,
     disliked: false,
@@ -1885,14 +1901,29 @@ function bindFeedInteractions() {
       return;
     }
 
-    // 5. Center tap anywhere else -> pause / resume
-    if (videoPlayer.activeCard !== cardEl) {
-      const vo = getActiveVoiceOverride();
-      videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
+    // 5. Center tap / Double-tap anywhere else -> Double-tap = LIKE (with animated coral heart, never unlikes!), Single-tap = pause / resume
+    const nowTap = Date.now();
+    if (lastFeedTap.id === item.id && nowTap - lastFeedTap.time < 320) {
+      clearTimeout(feedSingleTapTimer);
+      feedSingleTapTimer = null;
+      lastFeedTap = { id: '', time: 0 };
+      spawnDoubleTapHeart(cardEl, event.clientX, event.clientY);
+      const likeBtn = cardEl.querySelector('[data-action="like"]');
+      if (likeBtn) handleLike(cardEl, item, likeBtn, { onlyAdd: true });
       return;
     }
-    const paused = videoPlayer.togglePause();
-    triggerTapFeedback(cardEl, paused);
+    lastFeedTap = { id: item.id, time: nowTap };
+    clearTimeout(feedSingleTapTimer);
+    feedSingleTapTimer = setTimeout(() => {
+      feedSingleTapTimer = null;
+      if (videoPlayer.activeCard !== cardEl) {
+        const vo = getActiveVoiceOverride();
+        videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
+        return;
+      }
+      const paused = videoPlayer.togglePause();
+      triggerTapFeedback(cardEl, paused);
+    }, 240);
   });
 }
 
@@ -3579,6 +3610,7 @@ function bindRecommendationControls() {
 async function refreshOwnerRecommendationsInbox() {
   refreshOwnerModerationInbox();
   refreshOwnerCommunityReportsInbox();
+  refreshOwnerSocialReportsInbox();
   const box = document.getElementById('owner-recommendations-inbox');
   const list = document.getElementById('owner-rec-list');
   const badge = document.getElementById('owner-rec-unread-badge');
@@ -3815,6 +3847,81 @@ async function refreshOwnerCommunityReportsInbox() {
   }
 }
 
+async function refreshOwnerSocialReportsInbox() {
+  const box = document.getElementById('owner-social-reports-inbox');
+  const list = document.getElementById('owner-social-mod-list');
+  const badge = document.getElementById('owner-social-mod-badge');
+  if (!box || !list) return;
+  const token = chatService?.getToken?.();
+  if (!token) { box.hidden = true; return; }
+  try {
+    const res = await fetch('/api/social/moderation/reports', {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store'
+    });
+    if (!res.ok) { box.hidden = true; return; }
+    const data = await res.json().catch(() => null);
+    if (!data?.is_owner) { box.hidden = true; return; }
+    box.hidden = false;
+    const reports = Array.isArray(data.reports) ? data.reports : [];
+    if (badge) {
+      badge.textContent = reports.length === 1 ? '1 reporte' : `${reports.length} reportes`;
+      badge.classList.toggle('status-pill--success', reports.length === 0);
+    }
+    list.replaceChildren();
+    if (reports.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'rec-owner-empty';
+      empty.textContent = 'Sin reportes de historias ni perfiles.';
+      list.appendChild(empty);
+      return;
+    }
+    reports.forEach((rep) => {
+      const card = document.createElement('article');
+      card.className = 'rec-owner-item is-unread';
+      const p = document.createElement('p');
+      p.className = 'rec-owner-item__msg';
+      p.textContent = rep.target_type === 'story'
+        ? `Historia de @${rep.story_author_username || 'usuario'}: «${rep.story_caption || 'sin texto'}»`
+        : `Perfil @${rep.profile_username || 'usuario'}`;
+      const meta = document.createElement('div');
+      meta.className = 'rec-owner-item__meta';
+      const info = document.createElement('span');
+      info.textContent = `Reportado por @${rep.reporter_username || 'usuario'} (${rep.reason || 'reporte'})`;
+      const btns = document.createElement('div');
+      btns.style.display = 'flex';
+      btns.style.gap = '6px';
+      const act = async (action, label) => {
+        await fetch(`/api/social/moderation/reports/${encodeURIComponent(rep.id)}/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ action })
+        }).catch(() => {});
+        showToast(label);
+        refreshOwnerSocialReportsInbox();
+      };
+      if (rep.target_type === 'story') {
+        const delB = document.createElement('button');
+        delB.type = 'button'; delB.className = 'btn btn-danger-soft btn-sm'; delB.textContent = 'Borrar historia';
+        delB.addEventListener('click', () => act('delete_story', 'Historia borrada'));
+        btns.appendChild(delB);
+      }
+      const blkB = document.createElement('button');
+      blkB.type = 'button'; blkB.className = 'btn btn-ghost btn-sm'; blkB.textContent = 'Bloquear';
+      blkB.addEventListener('click', () => act('block_user', 'Usuario bloqueado'));
+      const disB = document.createElement('button');
+      disB.type = 'button'; disB.className = 'btn btn-ghost btn-sm'; disB.textContent = 'Descartar';
+      disB.addEventListener('click', () => act('dismiss', 'Reporte descartado'));
+      btns.append(blkB, disB);
+      meta.append(info, btns);
+      card.append(p, meta);
+      list.appendChild(card);
+    });
+  } catch {
+    box.hidden = true;
+  }
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (
@@ -3829,8 +3936,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v31') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v31');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v32') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v32');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -3962,11 +4069,46 @@ async function init() {
       communityView?.updateCommentCount(articleId, nextCount);
     }
   });
+  const profileRootEl = document.getElementById('profile-view-root');
+  const openProfileView = (key = 'me') => {
+    switchView('profile');
+    profileView?.openProfile(key);
+  };
+  if (profileRootEl) {
+    profileView = new ProfileView(profileRootEl, chatService, {
+      onBack: () => switchView('community'),
+      onOpenAuth: () => switchView('chat'),
+      onOpenPost: (postObj) => {
+        switchView('community');
+        communityView?.jumpToPost(postObj);
+      },
+      onOpenCreatePost: () => {
+        switchView('community');
+        communityView?.openCreateModal();
+      },
+      onOpenCreators: () => {
+        switchView('community');
+        communityView?.switchToCreatorsTab();
+      },
+      onToast: (msg) => showToast(msg)
+    });
+  }
   const communityRootEl = document.getElementById('community-view-root');
   if (communityRootEl) {
     communityView = new CommunityView(communityRootEl, chatService, {
       onOpenComments: (postItem) => commentsSheet?.open(postItem),
       onOpenAuth: () => switchView('chat'),
+      onOpenProfile: (key) => openProfileView(key),
+      onOpenStory: (group) => profileView?.openStoryViewer({ user: group.user, stories: group.stories, isHighlight: false }),
+      onAddStory: () => {
+        if (!chatService?.getToken?.()) {
+          showToast('Inicia sesión para subir historias.');
+          switchView('chat');
+          return;
+        }
+        switchView('profile');
+        profileView?.openProfile('me').then(() => profileView?.openStoryUploadModal());
+      },
       onToast: (msg) => showToast(msg),
       flashcardStore
     });

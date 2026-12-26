@@ -16,6 +16,7 @@
 import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
 import { COMMENTS_INIT_STATEMENTS, handleAiAudioRequest, handleCommentsRequest, handleMediaRequest } from "./comments.js";
 import { COMMUNITY_INIT_STATEMENTS, handleCommunityRequest } from "./community.js";
+import { SOCIAL_INIT_STATEMENTS, handleSocialRequest } from "./social.js";
 import {
   SYNC_INIT_STATEMENTS,
   buildCanonicalScript,
@@ -762,7 +763,7 @@ async function insertArticleIntoD1(db, item) {
 async function ensureDbInitialized(env, origin) {
   if (!env.DB) return false;
   if (!dbBootstrapped) {
-    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS, ...COMMUNITY_INIT_STATEMENTS, ...SYNC_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
+    const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS, ...COMMUNITY_INIT_STATEMENTS, ...SOCIAL_INIT_STATEMENTS, ...SYNC_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
     for (const alterSql of [
       "ALTER TABLE articles ADD COLUMN story_data TEXT",
@@ -775,6 +776,7 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE chat_users ADD COLUMN recovery_code_confirmed INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE chat_messages ADD COLUMN attachment_json TEXT",
       "ALTER TABLE ai_assistant_messages ADD COLUMN attachment_json TEXT",
+      "ALTER TABLE chat_users ADD COLUMN bio TEXT DEFAULT ''",
     ]) {
       try {
         await env.DB.prepare(alterSql).run();
@@ -9980,6 +9982,11 @@ export default {
       if (pathname === "/api/recommendations" || pathname.startsWith("/api/recommendations/")) {
         await ensureDbInitialized(env, url.origin);
         return await handleRecommendationsRequest(request, env, ctx, url);
+      }
+
+      if (pathname === "/api/social" || pathname.startsWith("/api/social/")) {
+        await ensureDbInitialized(env, url.origin);
+        return await handleSocialRequest(request, env, ctx, url);
       }
 
       if (pathname === "/api/community" || pathname.startsWith("/api/community/")) {

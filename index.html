@@ -34,7 +34,7 @@
     </script>
 
     <link rel="stylesheet" href="css/tokens.css?v=11.0" />
-    <link rel="stylesheet" href="css/styles.css?v=11.0.1" />
+    <link rel="stylesheet" href="css/styles.css?v=12.0" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -380,6 +380,17 @@
           hidden
         >
           <div class="community-view-root" id="community-view-root"></div>
+        </section>
+
+        <!-- VIEW 1.6: PERFIL ESTILO INSTAGRAM -->
+        <section
+          class="view-section view-profile"
+          id="view-profile"
+          data-view="profile"
+          aria-label="Perfil de usuario"
+          hidden
+        >
+          <div class="profile-view-root" id="profile-view-root"></div>
         </section>
 
         <!-- VIEW 2.2: CHAT (Instagram Direct-style, 0 €/mes D1, accounts required for chat only) -->
@@ -892,6 +903,14 @@
                   </div>
                   <div id="owner-comm-mod-list" class="rec-owner-list"></div>
                 </div>
+
+                <div id="owner-social-reports-inbox" class="rec-owner-inbox" hidden>
+                  <div class="rec-owner-inbox__head">
+                    <h3 class="rec-owner-inbox__title">Reportes de historias y perfiles (solo dueño)</h3>
+                    <span class="status-pill" id="owner-social-mod-badge">0 reportes</span>
+                  </div>
+                  <div id="owner-social-mod-list" class="rec-owner-list"></div>
+                </div>
               </section>
             </div>
           </div>
@@ -1126,6 +1145,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=11.1"></script>
+    <script type="module" src="js/app.js?v=12.0"></script>
   </body>
 </html>
