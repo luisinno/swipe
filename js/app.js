@@ -52,7 +52,7 @@ import { ChatService } from './chat/chatService.js?v=13.5';
 import { CommentsSheet } from './comments/commentsSheet.js?v=13.6';
 import { ChatView } from './chat/chatView.js?v=13.6';
 import { CommunityView } from './community/communityView.js?v=13.6';
-import { ProfileView } from './social/profileView.js?v=13.6';
+import { ProfileView } from './social/profileView.js?v=13.7';
 import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=13.6';
 import {
   clearLocalUserGeminiKey,

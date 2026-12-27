@@ -804,6 +804,7 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE profile_highlights ADD COLUMN cover_data BLOB",
       "ALTER TABLE profile_highlights ADD COLUMN cover_type TEXT",
       "ALTER TABLE profile_highlights ADD COLUMN cover_updated_at TEXT DEFAULT ''",
+      "ALTER TABLE chat_users ADD COLUMN social_links_json TEXT DEFAULT '{}'",
     ]) {
       try {
         await env.DB.prepare(alterSql).run();

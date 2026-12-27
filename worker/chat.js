@@ -1034,6 +1034,103 @@ export function buildUserBannerUrl(row) {
   return `/api/social/banner/${encodeURIComponent(row.id)}?v=${encodeURIComponent(ver)}`;
 }
 
+const SOCIAL_LINK_HOSTS = {
+  instagram: new Set(['instagram.com', 'www.instagram.com', 'm.instagram.com', 'instagr.am']),
+  x: new Set(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com']),
+  tiktok: new Set(['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com']),
+  youtube: new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']),
+};
+
+const SOCIAL_LINK_LABELS = {
+  instagram: 'Instagram',
+  x: 'X',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  website: 'Web',
+};
+
+function isPrivateOrLocalHostname(host) {
+  const h = String(host || '').toLowerCase().replace(/\.$/, '');
+  if (!h || !h.includes('.')) return true;
+  if (h.startsWith('[') || h.endsWith(']')) return true;
+  if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.localhost')) return true;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) {
+    const parts = h.split('.').map(Number);
+    if (parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+  }
+  return false;
+}
+
+export function sanitizeSocialLinks(raw, { strict = false } = {}) {
+  const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const links = {};
+  for (const key of ['instagram', 'x', 'tiktok', 'youtube', 'website']) {
+    const rawVal = src[key];
+    if (rawVal === undefined || rawVal === null) continue;
+    const val = String(rawVal).trim();
+    if (!val) continue;
+    const label = SOCIAL_LINK_LABELS[key] || key;
+
+    if (val.length > 240 || /[\u0000-\u001f\u007f\s]/.test(val)) {
+      if (strict) {
+        return { ok: false, error: 'enlace_invalido', message: `El enlace de ${label} no es válido (máx. 240 caracteres, sin espacios).` };
+      }
+      continue;
+    }
+    if (!/^https:\/\//i.test(val)) {
+      if (strict) {
+        return { ok: false, error: 'solo_https', message: `El enlace de ${label} debe empezar por https://.` };
+      }
+      continue;
+    }
+    let parsed;
+    try {
+      parsed = new URL(val);
+    } catch {
+      if (strict) {
+        return { ok: false, error: 'enlace_invalido', message: `El enlace de ${label} no es una URL válida.` };
+      }
+      continue;
+    }
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+      if (strict) {
+        return { ok: false, error: 'enlace_invalido', message: `Solo se permiten enlaces seguros https:// en ${label}.` };
+      }
+      continue;
+    }
+    const host = String(parsed.hostname || '').toLowerCase();
+    if (isPrivateOrLocalHostname(host)) {
+      if (strict) {
+        return { ok: false, error: 'host_no_permitido', message: `El dominio del enlace de ${label} no está permitido.` };
+      }
+      continue;
+    }
+    if (SOCIAL_LINK_HOSTS[key] && !SOCIAL_LINK_HOSTS[key].has(host)) {
+      if (strict) {
+        return { ok: false, error: 'dominio_red_invalido', message: `Introduce un enlace oficial de ${label} (https://).` };
+      }
+      continue;
+    }
+    links[key] = parsed.toString();
+  }
+  return { ok: true, links };
+}
+
+export function parseStoredSocialLinks(rawJson) {
+  if (!rawJson || typeof rawJson !== 'string') return {};
+  try {
+    const parsed = JSON.parse(rawJson);
+    return sanitizeSocialLinks(parsed, { strict: false }).links;
+  } catch {
+    return {};
+  }
+}
+
 function publicUserDto(row) {
   if (!row) return null;
   return {
@@ -1044,6 +1141,7 @@ function publicUserDto(row) {
     has_avatar: Boolean(row.has_avatar || row.avatar_type),
     avatar_url: buildUserAvatarUrl(row),
     banner_url: buildUserBannerUrl(row),
+    social_links: parseStoredSocialLinks(row.social_links_json),
   };
 }
 
@@ -1118,7 +1216,7 @@ export async function requireAuth(request, db, url) {
   const tokenHash = await sha256Hex(rawToken);
   const row = await db
     .prepare(
-      `SELECT u.id, u.username, u.display_name, u.bio, u.email, u.avatar_type, u.avatar_updated_at, u.banner_type, u.banner_updated_at, u.allow_strangers,
+      `SELECT u.id, u.username, u.display_name, u.bio, u.email, u.avatar_type, u.avatar_updated_at, u.banner_type, u.banner_updated_at, u.social_links_json, u.allow_strangers,
               u.recovery_code_hash, u.recovery_code_confirmed, u.created_at,
               s.expires_at, s.token_hash
        FROM chat_sessions s
@@ -1226,7 +1324,7 @@ async function handleChatLogin(request, db) {
 
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, bio, email, password_hash, password_salt, avatar_type, avatar_updated_at, banner_type, banner_updated_at, allow_strangers,
+      `SELECT id, username, display_name, bio, email, password_hash, password_salt, avatar_type, avatar_updated_at, banner_type, banner_updated_at, social_links_json, allow_strangers,
               recovery_code_hash, recovery_code_confirmed, created_at
        FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
     )
@@ -1298,7 +1396,7 @@ async function handleRecoverWithCode(request, db) {
   const uniformErr = 'Usuario o código de recuperación incorrectos.';
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, bio, email, avatar_type, avatar_updated_at, banner_type, banner_updated_at, allow_strangers, recovery_code_hash, created_at
+      `SELECT id, username, display_name, bio, email, avatar_type, avatar_updated_at, banner_type, banner_updated_at, social_links_json, allow_strangers, recovery_code_hash, created_at
        FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
     )
     .bind(identifier, identifier)

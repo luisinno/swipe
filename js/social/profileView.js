@@ -42,6 +42,104 @@ function renderAvatar(user, cls = 'prof-avatar') {
   return `<span class="${cls} ${cls}--fallback" aria-hidden="true">${esc(init)}</span>`;
 }
 
+const SOCIAL_NETWORKS = [
+  {
+    key: 'instagram',
+    label: 'Instagram',
+    placeholder: 'https://instagram.com/tuusuario',
+    hosts: new Set(['instagram.com', 'www.instagram.com', 'm.instagram.com', 'instagr.am']),
+    icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+  },
+  {
+    key: 'x',
+    label: 'X',
+    placeholder: 'https://x.com/tuusuario',
+    hosts: new Set(['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com']),
+    icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  },
+  {
+    key: 'tiktok',
+    label: 'TikTok',
+    placeholder: 'https://tiktok.com/@tuusuario',
+    hosts: new Set(['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com']),
+    icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>',
+  },
+  {
+    key: 'youtube',
+    label: 'YouTube',
+    placeholder: 'https://youtube.com/@tucanal',
+    hosts: new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be']),
+    icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="4"/><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/></svg>',
+  },
+  {
+    key: 'website',
+    label: 'Web',
+    placeholder: 'https://tuweb.com',
+    hosts: null,
+    icon: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>',
+  },
+];
+
+function isPrivateHostClient(host) {
+  const h = String(host || '').toLowerCase().replace(/\.$/, '');
+  if (!h || !h.includes('.')) return true;
+  if (h.startsWith('[') || h.endsWith(']')) return true;
+  if (h === 'localhost' || h.endsWith('.local') || h.endsWith('.localhost')) return true;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(h)) {
+    const parts = h.split('.').map(Number);
+    if (parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+  }
+  return false;
+}
+
+function validateSocialLinkClient(net, raw) {
+  const val = String(raw || '').trim();
+  if (!val) return { ok: true, value: '' };
+  if (val.length > 240 || /[\u0000-\u001f\u007f\s]/.test(val)) {
+    return { ok: false, message: `El enlace de ${net.label} no es válido.` };
+  }
+  if (!/^https:\/\//i.test(val)) {
+    return { ok: false, message: `El enlace de ${net.label} debe empezar por https://.` };
+  }
+  let parsed;
+  try { parsed = new URL(val); } catch {
+    return { ok: false, message: `El enlace de ${net.label} no es una URL válida.` };
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password) {
+    return { ok: false, message: `Solo se permiten enlaces seguros https:// en ${net.label}.` };
+  }
+  const host = String(parsed.hostname || '').toLowerCase();
+  if (isPrivateHostClient(host)) {
+    return { ok: false, message: `El dominio del enlace de ${net.label} no está permitido.` };
+  }
+  if (net.hosts && !net.hosts.has(host)) {
+    return { ok: false, message: `Introduce un enlace oficial de ${net.label} (https://).` };
+  }
+  return { ok: true, value: parsed.toString() };
+}
+
+function renderSocialLinksChips(rawLinks) {
+  const obj = rawLinks && typeof rawLinks === 'object' ? rawLinks : {};
+  const chips = [];
+  for (const net of SOCIAL_NETWORKS) {
+    const url = String(obj[net.key] || '').trim();
+    if (!url || !/^https:\/\//i.test(url)) continue;
+    chips.push(
+      `<a class="prof-social-chip prof-social-chip--${net.key}" href="${esc(url)}" target="_blank" rel="noopener noreferrer nofollow ugc" data-prof-social-link="${net.key}">
+        <span class="prof-social-chip__icon" aria-hidden="true">${net.icon}</span>
+        <span>${esc(net.label)}</span>
+      </a>`
+    );
+  }
+  if (!chips.length) return '';
+  return `<div class="prof-social-links" aria-label="Redes sociales">${chips.join('')}</div>`;
+}
+
 export class ProfileView {
   constructor(root, chatService, { onBack, onOpenAuth, onOpenPost, onOpenCreatePost, onOpenCreators, onToast } = {}) {
     this.root = root;
@@ -524,6 +622,7 @@ export class ProfileView {
           <section class="prof-bio">
             <h2>${esc(user.display_name)}</h2>
             ${user.bio ? `<p>${esc(user.bio)}</p>` : isMe ? `<p class="prof-bio-empty">Añade una bio para presentarte en Comunidad.</p>` : ''}
+            ${renderSocialLinksChips(user.social_links)}
           </section>
 
           <section class="prof-actions">
@@ -573,6 +672,7 @@ export class ProfileView {
       const u = this.profile.user;
       const draftName = this.editDraft ? this.editDraft.display_name : u.display_name;
       const draftBio = this.editDraft ? this.editDraft.bio : (u.bio || '');
+      const draftLinks = this.editDraft?.social_links || (u.social_links && typeof u.social_links === 'object' ? u.social_links : {});
       const previewBannerUrl = this.pendingBanner
         ? this.pendingBanner.previewUrl
         : (!this.removeBanner && u.banner_url ? u.banner_url : '');
@@ -620,6 +720,19 @@ export class ProfileView {
                 <span>Bio (máx. 160 caracteres)</span>
                 <textarea id="prof-input-bio" class="text-input" rows="3" maxlength="160" placeholder="¿Qué compartes en Swipe?">${esc(draftBio)}</textarea>
               </label>
+              <div class="prof-edit-links">
+                <span class="prof-edit-section-label">Enlaces a tus redes (solo https://)</span>
+                ${SOCIAL_NETWORKS.map(
+                  (net) => `
+                  <label class="prof-edit-link-row" for="prof-link-${net.key}">
+                    <span class="prof-edit-link-label">
+                      <span class="prof-social-chip__icon" aria-hidden="true">${net.icon}</span>
+                      <span>${esc(net.label)}</span>
+                    </span>
+                    <input type="url" id="prof-link-${net.key}" data-prof-link-key="${net.key}" class="text-input prof-edit-link-input" maxlength="240" value="${esc(draftLinks[net.key] || '')}" placeholder="${esc(net.placeholder)}" inputmode="url" autocapitalize="off" spellcheck="false" />
+                  </label>`
+                ).join('')}
+              </div>
               <div class="comm-create-error" ${this.modalError ? '' : 'hidden'}>${esc(this.modalError)}</div>
               <div class="comm-modal-actions">
                 <button type="submit" class="btn btn-primary" ${this.busy ? 'disabled' : ''}>${this.busy ? 'Guardando…' : 'Guardar'}</button>
@@ -800,6 +913,23 @@ export class ProfileView {
     }
   }
 
+  _captureEditDraft() {
+    const nameEl = this.root.querySelector('#prof-input-name');
+    const bioEl = this.root.querySelector('#prof-input-bio');
+    const linkEls = this.root.querySelectorAll('[data-prof-link-key]');
+    if (!nameEl && !bioEl && !linkEls.length) return;
+    const links = { ...(this.editDraft?.social_links || {}) };
+    linkEls.forEach((el) => {
+      const k = el.dataset.profLinkKey;
+      if (k) links[k] = el.value;
+    });
+    this.editDraft = {
+      display_name: nameEl ? nameEl.value : (this.editDraft?.display_name ?? ''),
+      bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
+      social_links: links,
+    };
+  }
+
   _bindEvents() {
     this.root.addEventListener('click', async (ev) => {
       const t = ev.target;
@@ -848,9 +978,13 @@ export class ProfileView {
       if (t.closest('[data-prof-edit]')) {
         this._resetModalState();
         this.modal = 'edit';
+        const curLinks = this.profile?.user?.social_links && typeof this.profile.user.social_links === 'object'
+          ? { ...this.profile.user.social_links }
+          : {};
         this.editDraft = {
           display_name: this.profile?.user?.display_name || '',
           bio: this.profile?.user?.bio || '',
+          social_links: curLinks,
         };
         this.renderModal();
         return;
@@ -969,13 +1103,11 @@ export class ProfileView {
     });
 
     this.root.addEventListener('input', (ev) => {
-      if (this.modal === 'edit' && (ev.target.id === 'prof-input-name' || ev.target.id === 'prof-input-bio')) {
-        const nameEl = this.root.querySelector('#prof-input-name');
-        const bioEl = this.root.querySelector('#prof-input-bio');
-        this.editDraft = {
-          display_name: nameEl ? nameEl.value : (this.editDraft?.display_name ?? ''),
-          bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
-        };
+      if (
+        this.modal === 'edit' &&
+        (ev.target.id === 'prof-input-name' || ev.target.id === 'prof-input-bio' || ev.target.hasAttribute('data-prof-link-key'))
+      ) {
+        this._captureEditDraft();
       }
       if (this.modal === 'highlight' && ev.target.id === 'prof-hl-title') {
         const storyEl = this.root.querySelector('#prof-hl-story');
@@ -1032,14 +1164,7 @@ export class ProfileView {
       if (ev.target.id === 'prof-avatar-input') {
         const file = ev.target.files?.[0];
         ev.target.value = '';
-        const nameEl = this.root.querySelector('#prof-input-name');
-        const bioEl = this.root.querySelector('#prof-input-bio');
-        if (nameEl || bioEl) {
-          this.editDraft = {
-            display_name: nameEl ? nameEl.value : (this.editDraft?.display_name ?? ''),
-            bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
-          };
-        }
+        this._captureEditDraft();
         if (!file) return;
         try {
           const cropped = await openImageCropper(file, {
@@ -1058,14 +1183,7 @@ export class ProfileView {
       if (ev.target.id === 'prof-banner-input') {
         const file = ev.target.files?.[0];
         ev.target.value = '';
-        const nameEl = this.root.querySelector('#prof-input-name');
-        const bioEl = this.root.querySelector('#prof-input-bio');
-        if (nameEl || bioEl) {
-          this.editDraft = {
-            display_name: nameEl ? nameEl.value : (this.editDraft?.display_name ?? ''),
-            bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
-          };
-        }
+        this._captureEditDraft();
         if (!file) return;
         try {
           const cropped = await openImageCropper(file, {
@@ -1132,14 +1250,26 @@ export class ProfileView {
     this.root.addEventListener('submit', async (ev) => {
       if (ev.target.id === 'prof-edit-form') {
         ev.preventDefault();
+        this._captureEditDraft();
         const displayName = ev.target.querySelector('#prof-input-name')?.value?.trim() || '';
         const bio = ev.target.querySelector('#prof-input-bio')?.value?.trim() || '';
-        const safety = scanTextSafety(`${displayName} ${bio}`);
+        const socialLinks = {};
+        for (const net of SOCIAL_NETWORKS) {
+          const rawVal = ev.target.querySelector(`#prof-link-${net.key}`)?.value || '';
+          const check = validateSocialLinkClient(net, rawVal);
+          if (!check.ok) {
+            this.modalError = check.message;
+            this.renderModal();
+            return;
+          }
+          if (check.value) socialLinks[net.key] = check.value;
+        }
+        const safety = scanTextSafety(`${displayName} ${bio} ${Object.values(socialLinks).join(' ')}`);
         if (safety.blocked) { this.modalError = safety.reason; this.renderModal(); return; }
         this.busy = true;
         this.renderModal();
         try {
-          const payload = { display_name: displayName, bio };
+          const payload = { display_name: displayName, bio, social_links: socialLinks };
           if (this.pendingAvatar) {
             payload.avatar_base64 = this.pendingAvatar.base64;
             payload.avatar_type = this.pendingAvatar.contentType;

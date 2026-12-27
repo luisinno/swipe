@@ -16,9 +16,11 @@ import {
   detectImageContentType,
   escMailHtml,
   isRecommendationOwner,
+  parseStoredSocialLinks,
   randomId,
   readJsonBody,
   requireAuth,
+  sanitizeSocialLinks,
   sendOwnerEmailViaResend,
 } from './chat.js';
 import { isDangerousText } from './comments.js';
@@ -107,6 +109,7 @@ function formatUserCard(row, { followersCount = 0, followingCount = 0, postsCoun
     bio: row.bio || '',
     avatar_url: userAvatarUrl(row),
     banner_url: buildUserBannerUrl(row),
+    social_links: parseStoredSocialLinks(row.social_links_json),
     followers_count: Number(followersCount || 0),
     following_count: Number(followingCount || 0),
     posts_count: Number(postsCount || 0),
@@ -121,17 +124,17 @@ async function resolveProfileUser(db, idOrUsername, viewer) {
   if (key === 'me') {
     if (!viewer?.id) return null;
     return db
-      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
+      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, social_links_json, created_at FROM chat_users WHERE id = ? LIMIT 1')
       .bind(viewer.id)
       .first();
   }
   const byId = await db
-    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
+    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, social_links_json, created_at FROM chat_users WHERE id = ? LIMIT 1')
     .bind(key)
     .first();
   if (byId) return byId;
   return db
-    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, created_at FROM chat_users WHERE lower(username) = lower(?) LIMIT 1')
+    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, social_links_json, created_at FROM chat_users WHERE lower(username) = lower(?) LIMIT 1')
     .bind(key.replace(/^@/, ''))
     .first();
 }
@@ -315,6 +318,20 @@ export async function handleSocialRequest(request, env, ctx, url) {
       bindArgs.push(bio);
     }
 
+    if (body.social_links !== undefined) {
+      const sanitized = sanitizeSocialLinks(body.social_links, { strict: true });
+      if (!sanitized.ok) {
+        return chatJson({ error: sanitized.error || 'enlace_invalido', message: sanitized.message }, 400);
+      }
+      const linksJson = JSON.stringify(sanitized.links);
+      const safetyLinks = isDangerousText(linksJson);
+      if (safetyLinks.blocked) {
+        return chatJson({ error: 'unsafe_content', message: safetyLinks.message }, 400);
+      }
+      setParts.push('social_links_json = ?');
+      bindArgs.push(linksJson);
+    }
+
     const stamp = Date.now().toString(36);
 
     if (body.avatar_base64 && body.avatar_type) {
@@ -359,7 +376,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
     }
 
     const updated = await db
-      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at FROM chat_users WHERE id = ? LIMIT 1')
+      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, social_links_json FROM chat_users WHERE id = ? LIMIT 1')
       .bind(me.id)
       .first();
     return chatJson({
@@ -371,6 +388,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
         bio: updated.bio || '',
         avatar_url: userAvatarUrl(updated),
         banner_url: buildUserBannerUrl(updated),
+        social_links: parseStoredSocialLinks(updated.social_links_json),
       },
     });
   }

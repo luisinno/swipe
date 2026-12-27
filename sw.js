@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v59';
-const DATA_CACHE = 'swipe-data-v59';
-const AUDIO_CACHE = 'swipe-audio-v59';
+const SHELL_CACHE = 'swipe-shell-v60';
+const DATA_CACHE = 'swipe-data-v60';
+const AUDIO_CACHE = 'swipe-audio-v60';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -17,7 +17,7 @@ const SHELL_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/tokens.css?v=13.1',
-  './css/styles.css?v=13.6',
+  './css/styles.css?v=13.7',
   './js/utils.js?v=11.0',
   './js/algorithm.js?v=11.0',
   './js/voice.js?v=11.0',
@@ -32,7 +32,7 @@ const SHELL_ASSETS = [
   './js/media/imageCropper.js?v=13.6',
   './js/comments/commentsSheet.js?v=13.6',
   './js/community/communityView.js?v=13.6',
-  './js/social/profileView.js?v=13.6',
+  './js/social/profileView.js?v=13.7',
   './js/story/audioEngine.js?v=13.3',
   './js/videoPlayer.js?v=13.4',
   './js/interactiveMedia.js?v=11.0',
@@ -41,7 +41,7 @@ const SHELL_ASSETS = [
   './js/services/storageAdapter.js?v=12.4',
   './js/services/userAiKey.js?v=13.0',
   './js/services/liquidPill.js?v=13.2',
-  './js/app.js?v=13.6',
+  './js/app.js?v=13.7',
   './assets/icons/swipe-icon.svg',
   './assets/icons/swipe-icon-claro.svg',
   './assets/icons/swipe-icon-cristal.svg',
