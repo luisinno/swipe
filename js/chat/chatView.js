@@ -10,7 +10,7 @@
    - Profile privacy (`allow_strangers`) & avatar upload (<= 120 KB)
    ========================================================================== */
 
-import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=13.0';
+import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=13.5';
 import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
 import {
   SWIPE_EMOJIS,
@@ -21,7 +21,7 @@ import {
   renderRichAttachmentHtml,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=11.0';
+} from '../media/mediaCatalog.js?v=13.5';
 
 function esc(str) {
   return String(str ?? '')

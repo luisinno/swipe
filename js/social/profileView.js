@@ -13,7 +13,7 @@ import {
   compressAvatarImage,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=12.0';
+} from '../media/mediaCatalog.js?v=13.5';
 
 function esc(str) {
   return String(str ?? '')
@@ -63,6 +63,7 @@ export class ProfileView {
     this.modalUsers = [];
     this.pendingStoryMedia = null;
     this.pendingAvatar = null;
+    this.editDraft = null;
     this.modalError = '';
     this.busy = false;
 
@@ -506,6 +507,8 @@ export class ProfileView {
 
     if (this.modal === 'edit' && this.profile?.user) {
       const u = this.profile.user;
+      const draftName = this.editDraft ? this.editDraft.display_name : u.display_name;
+      const draftBio = this.editDraft ? this.editDraft.bio : (u.bio || '');
       host.innerHTML = `
         <div class="comm-modal-backdrop" data-prof-close-modal="1">
           <div class="comm-modal-card" role="dialog" aria-modal="true" aria-label="Editar perfil">
@@ -518,16 +521,16 @@ export class ProfileView {
                 ${this.pendingAvatar ? `<img src="${esc(this.pendingAvatar.previewUrl)}" class="prof-avatar" alt="Nueva foto" />` : renderAvatar(u, 'prof-avatar')}
                 <label class="btn btn-ghost btn-sm">
                   Cambiar foto
-                  <input type="file" id="prof-avatar-input" accept="image/jpeg,image/png,image/webp" hidden />
+                  <input type="file" id="prof-avatar-input" accept="image/*" hidden />
                 </label>
               </div>
               <label class="comm-field">
                 <span>Nombre visible *</span>
-                <input type="text" id="prof-input-name" class="text-input" maxlength="48" value="${esc(u.display_name)}" required />
+                <input type="text" id="prof-input-name" class="text-input" maxlength="48" value="${esc(draftName)}" required />
               </label>
               <label class="comm-field">
                 <span>Bio (máx. 160 caracteres)</span>
-                <textarea id="prof-input-bio" class="text-input" rows="3" maxlength="160" placeholder="¿Qué compartes en Swipe?">${esc(u.bio || '')}</textarea>
+                <textarea id="prof-input-bio" class="text-input" rows="3" maxlength="160" placeholder="¿Qué compartes en Swipe?">${esc(draftBio)}</textarea>
               </label>
               <div class="comm-create-error" ${this.modalError ? '' : 'hidden'}>${esc(this.modalError)}</div>
               <div class="comm-modal-actions">
@@ -656,6 +659,8 @@ export class ProfileView {
       const t = ev.target;
       if (t.hasAttribute('data-prof-close-modal')) {
         this.modal = null;
+        this.editDraft = null;
+        this.pendingAvatar = null;
         this.modalError = '';
         this.renderModal();
         return;
@@ -664,7 +669,17 @@ export class ProfileView {
       if (t.closest('[data-prof-auth]')) { this.onOpenAuth(); return; }
       if (t.closest('[data-prof-creators]')) { this.onOpenCreators(); return; }
       if (t.closest('[data-prof-create-post]')) { this.onOpenCreatePost(); return; }
-      if (t.closest('[data-prof-edit]')) { this.modal = 'edit'; this.pendingAvatar = null; this.modalError = ''; this.renderModal(); return; }
+      if (t.closest('[data-prof-edit]')) {
+        this.modal = 'edit';
+        this.pendingAvatar = null;
+        this.editDraft = {
+          display_name: this.profile?.user?.display_name || '',
+          bio: this.profile?.user?.bio || '',
+        };
+        this.modalError = '';
+        this.renderModal();
+        return;
+      }
       if (t.closest('[data-prof-add-story]')) { this.openStoryUploadModal(); return; }
       if (t.closest('[data-prof-new-hl]')) { this.modal = 'highlight'; this.modalError = ''; this.renderModal(); return; }
       if (t.closest('[data-prof-overflow]')) { this.overflowOpen = !this.overflowOpen; this.render(); return; }
@@ -763,10 +778,30 @@ export class ProfileView {
       }
     });
 
+    this.root.addEventListener('input', (ev) => {
+      if (this.modal !== 'edit') return;
+      if (ev.target.id === 'prof-input-name' || ev.target.id === 'prof-input-bio') {
+        const nameEl = this.root.querySelector('#prof-input-name');
+        const bioEl = this.root.querySelector('#prof-input-bio');
+        this.editDraft = {
+          display_name: nameEl ? nameEl.value : (this.editDraft?.display_name ?? ''),
+          bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
+        };
+      }
+    });
+
     this.root.addEventListener('change', async (ev) => {
       if (ev.target.id === 'prof-avatar-input') {
         const file = ev.target.files?.[0];
         ev.target.value = '';
+        const nameEl = this.root.querySelector('#prof-input-name');
+        const bioEl = this.root.querySelector('#prof-input-bio');
+        if (nameEl || bioEl) {
+          this.editDraft = {
+            display_name: nameEl ? nameEl.value : (this.editDraft?.display_name ?? ''),
+            bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
+          };
+        }
         if (!file) return;
         try {
           this.pendingAvatar = await compressAvatarImage(file);
@@ -815,6 +850,14 @@ export class ProfileView {
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(data.message || 'No se pudo guardar.');
+          if (data.user) {
+            this.chatService?.syncUserPatch?.(data.user);
+            if (this.profile?.user) {
+              this.profile.user = { ...this.profile.user, ...data.user };
+            }
+          }
+          this.pendingAvatar = null;
+          this.editDraft = null;
           this.modal = null;
           this.onToast('Perfil actualizado');
           await this.loadProfile();

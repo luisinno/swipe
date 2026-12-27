@@ -133,7 +133,7 @@ export async function compressImageForChat(file, { maxBytes = CHAT_LIMITS.imageM
 
     for (const q of qualities) {
       const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', q));
-      if (blob && blob.size <= maxBytes) {
+      if (blob && blob.type === 'image/webp' && blob.size <= maxBytes) {
         return {
           contentType: 'image/webp',
           base64: await blobToBase64(blob),
@@ -142,8 +142,9 @@ export async function compressImageForChat(file, { maxBytes = CHAT_LIMITS.imageM
       }
       const jpgBlob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
       if (jpgBlob && jpgBlob.size <= maxBytes) {
+        const realType = jpgBlob.type === 'image/png' || jpgBlob.type === 'image/webp' ? jpgBlob.type : 'image/jpeg';
         return {
-          contentType: 'image/jpeg',
+          contentType: realType,
           base64: await blobToBase64(jpgBlob),
           byteSize: jpgBlob.size,
         };
@@ -301,10 +302,24 @@ export class ChatService {
       this._emitAuth();
       this.refreshUnreadCount().catch(() => {});
       return this.user;
-    } catch {
-      this._clearSession();
-      return null;
+    } catch (err) {
+      // ONLY clear session on explicit HTTP 401 (invalid/expired token), never on transient network/5xx updates
+      if (err?.status === 401) {
+        this._clearSession();
+      }
+      return this.user || null;
     }
+  }
+
+  syncUserPatch(partialUser) {
+    if (!partialUser || typeof partialUser !== 'object') return this.user;
+    this.user = {
+      ...(this.user || {}),
+      ...partialUser,
+      ...(partialUser.avatar_url ? { has_avatar: true } : {}),
+    };
+    this._emitAuth();
+    return this.user;
   }
 
   async register({ username, display_name, email, password }) {

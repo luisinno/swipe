@@ -9,6 +9,7 @@
  */
 
 import {
+  buildUserAvatarUrl,
   chatJson,
   checkAndBumpResetRateLimit,
   escMailHtml,
@@ -159,7 +160,7 @@ function buildPostDto(row, { viewer, likedSet, commentCountMap }) {
       id: row.user_id,
       username,
       display_name: row.display_name || username,
-      avatar_url: row.avatar_type ? `/api/chat/avatar/${encodeURIComponent(row.user_id)}` : '',
+      avatar_url: buildUserAvatarUrl(row),
     },
   };
 }
@@ -228,7 +229,7 @@ export async function handleCommunityRequest(request, env, ctx, url) {
       binds.push(...ids);
     }
 
-    const sql = `SELECT p.*, u.username, u.display_name, u.avatar_type
+    const sql = `SELECT p.*, u.username, u.display_name, u.avatar_type, u.avatar_updated_at
        FROM community_posts p
        LEFT JOIN chat_users u ON u.id = p.user_id
        WHERE ${where.join(' AND ')}
@@ -386,6 +387,7 @@ export async function handleCommunityRequest(request, env, ctx, url) {
         username: me.username,
         display_name: me.display_name,
         avatar_type: me.avatar_type,
+        avatar_updated_at: me.avatar_updated_at || '',
       },
       { viewer: me, likedSet: new Set(), commentCountMap: new Map() }
     );

@@ -18,7 +18,7 @@ import {
   renderRichAttachmentHtml,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=12.0';
+} from '../media/mediaCatalog.js?v=13.5';
 import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
 
 function esc(str) {

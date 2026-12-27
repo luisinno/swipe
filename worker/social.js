@@ -8,9 +8,11 @@
  */
 
 import {
+  buildUserAvatarUrl,
   chatJson,
   checkAndBumpResetRateLimit,
   decodeBase64,
+  detectImageContentType,
   escMailHtml,
   isRecommendationOwner,
   randomId,
@@ -83,7 +85,7 @@ function safeJsonParse(raw, fallback = null) {
 }
 
 function userAvatarUrl(row) {
-  return row?.avatar_type ? `/api/chat/avatar/${encodeURIComponent(row.id)}` : '';
+  return buildUserAvatarUrl(row);
 }
 
 function formatUserCard(row, { followersCount = 0, followingCount = 0, postsCount = 0, isFollowing = false, hasActiveStories = false } = {}) {
@@ -107,17 +109,17 @@ async function resolveProfileUser(db, idOrUsername, viewer) {
   if (key === 'me') {
     if (!viewer?.id) return null;
     return db
-      .prepare('SELECT id, username, display_name, bio, avatar_type, created_at FROM chat_users WHERE id = ? LIMIT 1')
+      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
       .bind(viewer.id)
       .first();
   }
   const byId = await db
-    .prepare('SELECT id, username, display_name, bio, avatar_type, created_at FROM chat_users WHERE id = ? LIMIT 1')
+    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
     .bind(key)
     .first();
   if (byId) return byId;
   return db
-    .prepare('SELECT id, username, display_name, bio, avatar_type, created_at FROM chat_users WHERE lower(username) = lower(?) LIMIT 1')
+    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, created_at FROM chat_users WHERE lower(username) = lower(?) LIMIT 1')
     .bind(key.replace(/^@/, ''))
     .first();
 }
@@ -228,9 +230,6 @@ export async function handleSocialRequest(request, env, ctx, url) {
 
     if (body.avatar_base64 && body.avatar_type) {
       const ct = String(body.avatar_type || '').toLowerCase().split(';')[0].trim();
-      if (!/^image\/(jpeg|png|webp)$/.test(ct)) {
-        return chatJson({ error: 'avatar_invalido', message: 'Usa JPG, PNG o WebP para tu foto de perfil.' }, 400);
-      }
       let bytes;
       try { bytes = decodeBase64(body.avatar_base64); } catch {
         return chatJson({ error: 'avatar_corrupto' }, 400);
@@ -238,9 +237,14 @@ export async function handleSocialRequest(request, env, ctx, url) {
       if (!bytes.byteLength || bytes.byteLength > MAX_AVATAR_BYTES) {
         return chatJson({ error: 'avatar_grande', message: 'La foto de perfil debe pesar ≤ 120 KB.' }, 413);
       }
+      const realCt = detectImageContentType(bytes, ct);
+      if (!/^image\/(jpeg|png|webp)$/.test(realCt)) {
+        return chatJson({ error: 'avatar_invalido', message: 'Usa JPG, PNG o WebP para tu foto de perfil.' }, 400);
+      }
+      const stamp = Date.now().toString(36);
       await db.prepare(
-        'UPDATE chat_users SET display_name = ?, bio = COALESCE(?, bio), avatar_data = ?, avatar_type = ? WHERE id = ?'
-      ).bind(displayName, bio !== undefined ? bio : null, bytes, ct, me.id).run();
+        'UPDATE chat_users SET display_name = ?, bio = COALESCE(?, bio), avatar_data = ?, avatar_type = ?, avatar_updated_at = ? WHERE id = ?'
+      ).bind(displayName, bio !== undefined ? bio : null, bytes, realCt, stamp, me.id).run();
     } else {
       await db.prepare(
         'UPDATE chat_users SET display_name = ?, bio = COALESCE(?, bio) WHERE id = ?'
@@ -248,7 +252,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
     }
 
     const updated = await db
-      .prepare('SELECT id, username, display_name, bio, avatar_type FROM chat_users WHERE id = ? LIMIT 1')
+      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at FROM chat_users WHERE id = ? LIMIT 1')
       .bind(me.id)
       .first();
     return chatJson({
@@ -279,7 +283,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
     }
 
     const sql = q
-      ? `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type,
+      ? `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type, u.avatar_updated_at,
                 (SELECT COUNT(*) FROM user_follows f WHERE f.following_id = u.id) AS followers_count,
                 (SELECT COUNT(*) FROM user_follows f WHERE f.follower_id = u.id) AS following_count,
                 (SELECT COUNT(*) FROM community_posts p WHERE p.user_id = u.id AND p.deleted_at IS NULL) AS posts_count,
@@ -288,7 +292,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
          WHERE lower(u.username) LIKE ? OR lower(u.display_name) LIKE ? OR lower(COALESCE(u.bio, '')) LIKE ?
          ORDER BY posts_count DESC, followers_count DESC, u.created_at DESC
          LIMIT 40`
-      : `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type,
+      : `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type, u.avatar_updated_at,
                 (SELECT COUNT(*) FROM user_follows f WHERE f.following_id = u.id) AS followers_count,
                 (SELECT COUNT(*) FROM user_follows f WHERE f.follower_id = u.id) AS following_count,
                 (SELECT COUNT(*) FROM community_posts p WHERE p.user_id = u.id AND p.deleted_at IS NULL) AS posts_count,
@@ -329,10 +333,10 @@ export async function handleSocialRequest(request, env, ctx, url) {
       (flw.results || []).forEach((r) => followingIds.add(r.following_id));
     }
     const sql = listKind === 'followers'
-      ? `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type
+      ? `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type, u.avatar_updated_at
          FROM user_follows f JOIN chat_users u ON u.id = f.follower_id
          WHERE f.following_id = ? ORDER BY f.created_at DESC LIMIT 80`
-      : `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type
+      : `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type, u.avatar_updated_at
          FROM user_follows f JOIN chat_users u ON u.id = f.following_id
          WHERE f.follower_id = ? ORDER BY f.created_at DESC LIMIT 80`;
     const rowsRes = await db.prepare(sql).bind(target.id).all();
@@ -515,7 +519,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
     const rowsRes = await db
       .prepare(
         `SELECT s.id, s.user_id, s.media_kind, s.media_url, s.caption, s.duration_sec, s.created_at, s.expires_at,
-                u.username, u.display_name, u.avatar_type
+                u.username, u.display_name, u.avatar_type, u.avatar_updated_at
          FROM user_stories s
          JOIN chat_users u ON u.id = s.user_id
          WHERE s.deleted_at IS NULL AND s.expires_at > ?

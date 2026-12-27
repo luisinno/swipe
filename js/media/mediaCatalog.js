@@ -449,7 +449,8 @@ export async function compressAvatarImage(file) {
   if (!file) throw new Error('Selecciona una imagen.');
   const name = String(file.name || '').trim();
   const type = String(file.type || '').toLowerCase();
-  if (FORBIDDEN_EXT_RE.test(name) || !/^image\/(jpeg|jpg|png|webp)$/i.test(type)) {
+  const extOk = /\.(jpe?g|png|webp|heic|heif)$/i.test(name);
+  if (FORBIDDEN_EXT_RE.test(name) || (!/^image\/(jpeg|jpg|png|webp|heic|heif)$/i.test(type) && !extOk)) {
     throw new Error('Usa una imagen JPG, PNG o WebP válida para tu perfil.');
   }
   const img = await loadImageElement(file);
@@ -465,12 +466,13 @@ export async function compressAvatarImage(file) {
   ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
   for (const q of [0.84, 0.68, 0.52]) {
     const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', q));
-    if (blob && blob.size <= 115 * 1024) {
+    if (blob && blob.type === 'image/webp' && blob.size <= 115 * 1024) {
       return { contentType: 'image/webp', base64: await blobToBase64(blob), byteSize: blob.size, previewUrl: URL.createObjectURL(blob) };
     }
     const jpg = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
     if (jpg && jpg.size <= 115 * 1024) {
-      return { contentType: 'image/jpeg', base64: await blobToBase64(jpg), byteSize: jpg.size, previewUrl: URL.createObjectURL(jpg) };
+      const realType = jpg.type === 'image/png' || jpg.type === 'image/webp' ? jpg.type : 'image/jpeg';
+      return { contentType: realType, base64: await blobToBase64(jpg), byteSize: jpg.size, previewUrl: URL.createObjectURL(jpg) };
     }
   }
   throw new Error('La foto de perfil supera 120 KB.');

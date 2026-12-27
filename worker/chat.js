@@ -997,14 +997,46 @@ function isValidEmail(e) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 160;
 }
 
+export function detectImageContentType(bytes, fallback = 'image/jpeg') {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || 0);
+  if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+    return 'image/png';
+  }
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    b.length >= 12 &&
+    b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+    b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
+  ) {
+    return 'image/webp';
+  }
+  if (b.length >= 4 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38) {
+    return 'image/gif';
+  }
+  const cleanFallback = String(fallback || '').toLowerCase().split(';')[0].trim();
+  if (/^image\/(jpeg|png|webp)$/.test(cleanFallback)) return cleanFallback;
+  return 'image/jpeg';
+}
+
+export function buildUserAvatarUrl(row) {
+  const uid = row?.id || row?.user_id || row?.sender_id;
+  const hasAvatar = Boolean(row?.has_avatar || row?.avatar_type || row?.sender_avatar_type);
+  if (!uid || !hasAvatar) return '';
+  const ver = String(row?.avatar_updated_at || row?.sender_avatar_updated_at || '1').trim() || '1';
+  return `/api/chat/avatar/${encodeURIComponent(uid)}?v=${encodeURIComponent(ver)}`;
+}
+
 function publicUserDto(row) {
   if (!row) return null;
   return {
     id: row.id,
     username: row.username,
     display_name: row.display_name,
+    bio: row.bio || '',
     has_avatar: Boolean(row.has_avatar || row.avatar_type),
-    avatar_url: row.has_avatar || row.avatar_type ? `/api/chat/avatar/${encodeURIComponent(row.id)}` : '',
+    avatar_url: buildUserAvatarUrl(row),
   };
 }
 
@@ -1079,7 +1111,7 @@ export async function requireAuth(request, db, url) {
   const tokenHash = await sha256Hex(rawToken);
   const row = await db
     .prepare(
-      `SELECT u.id, u.username, u.display_name, u.email, u.avatar_type, u.allow_strangers,
+      `SELECT u.id, u.username, u.display_name, u.bio, u.email, u.avatar_type, u.avatar_updated_at, u.allow_strangers,
               u.recovery_code_hash, u.recovery_code_confirmed, u.created_at,
               s.expires_at, s.token_hash
        FROM chat_sessions s
@@ -1187,7 +1219,7 @@ async function handleChatLogin(request, db) {
 
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, email, password_hash, password_salt, avatar_type, allow_strangers,
+      `SELECT id, username, display_name, bio, email, password_hash, password_salt, avatar_type, avatar_updated_at, allow_strangers,
               recovery_code_hash, recovery_code_confirmed, created_at
        FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
     )
@@ -1259,7 +1291,7 @@ async function handleRecoverWithCode(request, db) {
   const uniformErr = 'Usuario o código de recuperación incorrectos.';
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, email, avatar_type, allow_strangers, recovery_code_hash, created_at
+      `SELECT id, username, display_name, bio, email, avatar_type, avatar_updated_at, allow_strangers, recovery_code_hash, created_at
        FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
     )
     .bind(identifier, identifier)
@@ -1593,7 +1625,7 @@ async function handleResetPassword(request, db) {
 
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, email, avatar_type, allow_strangers, created_at
+      `SELECT id, username, display_name, bio, email, avatar_type, avatar_updated_at, allow_strangers, created_at
        FROM chat_users WHERE id = ? LIMIT 1`
     )
     .bind(resetRow.user_id)
@@ -1631,7 +1663,7 @@ async function handleGetConversations(db, me) {
   for (const c of rows.results || []) {
     const membersRes = await db
       .prepare(
-        `SELECT u.id, u.username, u.display_name, u.avatar_type, m.role, m.status, m.last_read_at
+        `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type, u.avatar_updated_at, m.role, m.status, m.last_read_at
          FROM chat_members m
          JOIN chat_users u ON u.id = m.user_id
          WHERE m.conversation_id = ?`
@@ -1709,12 +1741,12 @@ async function handleCreateConversation(request, db, me) {
     let targetUser = null;
     if (body.target_user_id) {
       targetUser = await db
-        .prepare('SELECT id, username, display_name, avatar_type, allow_strangers FROM chat_users WHERE id = ?')
+        .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, allow_strangers FROM chat_users WHERE id = ?')
         .bind(String(body.target_user_id))
         .first();
     } else if (body.target_username) {
       targetUser = await db
-        .prepare('SELECT id, username, display_name, avatar_type, allow_strangers FROM chat_users WHERE username = ?')
+        .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, allow_strangers FROM chat_users WHERE username = ?')
         .bind(sanitizeUsername(body.target_username))
         .first();
     }
@@ -1811,7 +1843,8 @@ async function handleGetMessages(db, me, convId, url) {
         .prepare(
           `SELECT m.id, m.conversation_id, m.sender_id, m.body, m.media_id, m.media_type,
                   m.shared_article_id, m.attachment_json, m.created_at, m.deleted_at,
-                  u.username AS sender_username, u.display_name AS sender_display_name, u.avatar_type AS sender_avatar_type
+                  u.username AS sender_username, u.display_name AS sender_display_name, u.avatar_type AS sender_avatar_type,
+                  u.avatar_updated_at AS sender_avatar_updated_at
            FROM chat_messages m
            JOIN chat_users u ON u.id = m.sender_id
            WHERE m.conversation_id = ? AND m.created_at > ?
@@ -1823,7 +1856,8 @@ async function handleGetMessages(db, me, convId, url) {
         .prepare(
           `SELECT m.id, m.conversation_id, m.sender_id, m.body, m.media_id, m.media_type,
                   m.shared_article_id, m.attachment_json, m.created_at, m.deleted_at,
-                  u.username AS sender_username, u.display_name AS sender_display_name, u.avatar_type AS sender_avatar_type
+                  u.username AS sender_username, u.display_name AS sender_display_name, u.avatar_type AS sender_avatar_type,
+                  u.avatar_updated_at AS sender_avatar_updated_at
            FROM chat_messages m
            JOIN chat_users u ON u.id = m.sender_id
            WHERE m.conversation_id = ?
@@ -1871,7 +1905,7 @@ async function handleGetMessages(db, me, convId, url) {
       sender_id: m.sender_id,
       sender_username: m.sender_username,
       sender_display_name: m.sender_display_name,
-      sender_avatar_url: m.sender_avatar_type ? `/api/chat/avatar/${encodeURIComponent(m.sender_id)}` : '',
+      sender_avatar_url: buildUserAvatarUrl({ id: m.sender_id, avatar_type: m.sender_avatar_type, avatar_updated_at: m.sender_avatar_updated_at }),
       is_mine: isMine,
       body: m.deleted_at ? '' : m.body || '',
       media_id: m.deleted_at ? null : m.media_id || null,
@@ -2146,17 +2180,30 @@ export async function handleChatRequest(request, env, ctx, url) {
   if (path === '/api/chat/ai/messages' && method === 'POST') return handleAiSendMessage(request, env, db, url, ctx);
   if (path === '/api/chat/ai/messages' && method === 'DELETE') return handleAiClearHistory(request, db, url);
 
-  // Public avatar delivery (safe non-sensitive image)
+  // Public avatar delivery (safe non-sensitive image, real MIME sniffing + versioned caching)
   if (path.startsWith('/api/chat/avatar/') && method === 'GET') {
     const uid = decodeURIComponent(path.slice('/api/chat/avatar/'.length)).trim();
-    const row = await db.prepare('SELECT avatar_data, avatar_type FROM chat_users WHERE id = ?').bind(uid).first();
-    if (!row?.avatar_data || !row?.avatar_type) return new Response(null, { status: 404 });
+    const row = await db.prepare('SELECT avatar_data, avatar_type, avatar_updated_at FROM chat_users WHERE id = ?').bind(uid).first();
+    if (!row?.avatar_data || !row?.avatar_type) {
+      return new Response(null, {
+        status: 404,
+        headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+      });
+    }
     const bytes = row.avatar_data instanceof Uint8Array ? row.avatar_data : new Uint8Array(row.avatar_data);
+    const realCt = detectImageContentType(bytes, row.avatar_type);
+    const etag = `"av-${String(row.avatar_updated_at || '1')}-${bytes.byteLength}"`;
+    if (request.headers.get('If-None-Match') === etag) {
+      return new Response(null, { status: 304, headers: { ETag: etag } });
+    }
     return new Response(bytes, {
       status: 200,
       headers: {
-        'Content-Type': row.avatar_type,
-        'Cache-Control': 'private, max-age=3600',
+        'Content-Type': realCt,
+        'Cache-Control': url.searchParams.has('v')
+          ? 'public, max-age=300, must-revalidate'
+          : 'no-cache, no-store, must-revalidate',
+        ETag: etag,
         'X-Content-Type-Options': 'nosniff',
       },
     });
@@ -2333,39 +2380,50 @@ export async function handleChatRequest(request, env, ctx, url) {
   if (path === '/api/chat/me' && method === 'PATCH') {
     const body = await readJsonBody(request);
     if (!body) return chatJson({ error: 'json_invalido' }, 400);
-    const displayName = body.display_name !== undefined ? String(body.display_name).trim().slice(0, 40) : me.display_name;
+    const displayName = body.display_name !== undefined ? String(body.display_name).trim().slice(0, 48) : me.display_name;
+    const bio = body.bio !== undefined ? String(body.bio || '').replace(/\s+/g, ' ').trim().slice(0, 160) : (me.bio || '');
     const allowStrangers = body.allow_strangers !== undefined ? (body.allow_strangers ? 1 : 0) : me.allow_strangers;
 
     let avatarType = me.avatar_type;
+    let avatarUpdatedAt = me.avatar_updated_at || '';
     let avatarUpdated = false;
     let avatarBytes = null;
     if (body.avatar_base64 && body.avatar_type) {
-      const ct = String(body.avatar_type).toLowerCase();
-      if (!/^image\/(jpeg|png|webp)$/.test(ct)) {
-        return chatJson({ error: 'avatar_invalido', message: 'Avatar debe ser JPG, PNG o WebP.' }, 400);
-      }
+      const ct = String(body.avatar_type).toLowerCase().split(';')[0].trim();
       avatarBytes = decodeBase64(body.avatar_base64);
-      if (avatarBytes.byteLength > CHAT_MAX_AVATAR_BYTES) {
+      if (!avatarBytes.byteLength || avatarBytes.byteLength > CHAT_MAX_AVATAR_BYTES) {
         return chatJson({ error: 'avatar_grande', message: 'Foto de perfil máx. 120 KB.' }, 413);
       }
-      avatarType = ct;
+      const realCt = detectImageContentType(avatarBytes, ct);
+      if (!/^image\/(jpeg|png|webp)$/.test(realCt)) {
+        return chatJson({ error: 'avatar_invalido', message: 'Avatar debe ser JPG, PNG o WebP.' }, 400);
+      }
+      avatarType = realCt;
+      avatarUpdatedAt = Date.now().toString(36);
       avatarUpdated = true;
     }
 
     if (avatarUpdated) {
       await db
-        .prepare('UPDATE chat_users SET display_name = ?, allow_strangers = ?, avatar_data = ?, avatar_type = ? WHERE id = ?')
-        .bind(displayName || me.username, allowStrangers, avatarBytes, avatarType, me.id)
+        .prepare('UPDATE chat_users SET display_name = ?, bio = ?, allow_strangers = ?, avatar_data = ?, avatar_type = ?, avatar_updated_at = ? WHERE id = ?')
+        .bind(displayName || me.username, bio, allowStrangers, avatarBytes, avatarType, avatarUpdatedAt, me.id)
         .run();
     } else {
       await db
-        .prepare('UPDATE chat_users SET display_name = ?, allow_strangers = ? WHERE id = ?')
-        .bind(displayName || me.username, allowStrangers, me.id)
+        .prepare('UPDATE chat_users SET display_name = ?, bio = ?, allow_strangers = ? WHERE id = ?')
+        .bind(displayName || me.username, bio, allowStrangers, me.id)
         .run();
     }
 
     return chatJson({
-      user: selfUserDto({ ...me, display_name: displayName || me.username, allow_strangers: allowStrangers, avatar_type: avatarType }),
+      user: selfUserDto({
+        ...me,
+        display_name: displayName || me.username,
+        bio,
+        allow_strangers: allowStrangers,
+        avatar_type: avatarType,
+        avatar_updated_at: avatarUpdatedAt,
+      }),
     });
   }
 
@@ -2374,7 +2432,7 @@ export async function handleChatRequest(request, env, ctx, url) {
     if (q.length < 2) return chatJson({ users: [] });
     const rows = await db
       .prepare(
-        `SELECT id, username, display_name, avatar_type
+        `SELECT id, username, display_name, bio, avatar_type, avatar_updated_at
          FROM chat_users
          WHERE id != ? AND (username LIKE ? OR lower(display_name) LIKE ?)
          ORDER BY username ASC LIMIT 12`
@@ -2419,7 +2477,7 @@ export async function handleChatRequest(request, env, ctx, url) {
       if (conv?.type !== 'group') return chatJson({ error: 'solo_grupos' }, 400);
       const body = await readJsonBody(request);
       const username = sanitizeUsername(body?.username || '');
-      const target = await db.prepare('SELECT id, username, display_name, avatar_type FROM chat_users WHERE username = ?').bind(username).first();
+      const target = await db.prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at FROM chat_users WHERE username = ?').bind(username).first();
       if (!target) return chatJson({ error: 'usuario_no_encontrado' }, 404);
       if (await isBlockedBetween(db, me.id, target.id)) return chatJson({ error: 'blocked' }, 403);
       await db
@@ -2488,7 +2546,7 @@ export async function handleChatRequest(request, env, ctx, url) {
   if (path === '/api/chat/blocks' && method === 'GET') {
     const rows = await db
       .prepare(
-        `SELECT u.id, u.username, u.display_name, u.avatar_type, b.created_at
+        `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type, u.avatar_updated_at, b.created_at
          FROM chat_blocks b JOIN chat_users u ON u.id = b.blocked_id
          WHERE b.blocker_id = ? ORDER BY b.created_at DESC`
       )

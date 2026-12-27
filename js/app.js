@@ -48,12 +48,12 @@ import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
 import { buildStudySurface } from './study/studyView.js?v=13.3';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
-import { ChatService } from './chat/chatService.js?v=13.0';
-import { CommentsSheet } from './comments/commentsSheet.js?v=13.0';
-import { ChatView } from './chat/chatView.js?v=13.0';
-import { CommunityView } from './community/communityView.js?v=12.3';
-import { ProfileView } from './social/profileView.js?v=12.1';
-import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=12.0';
+import { ChatService } from './chat/chatService.js?v=13.5';
+import { CommentsSheet } from './comments/commentsSheet.js?v=13.5';
+import { ChatView } from './chat/chatView.js?v=13.5';
+import { CommunityView } from './community/communityView.js?v=13.5';
+import { ProfileView } from './social/profileView.js?v=13.5';
+import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=13.5';
 import {
   clearLocalUserGeminiKey,
   getLocalUserGeminiKeyHint,

@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v57';
-const DATA_CACHE = 'swipe-data-v57';
-const AUDIO_CACHE = 'swipe-audio-v57';
+const SHELL_CACHE = 'swipe-shell-v58';
+const DATA_CACHE = 'swipe-data-v58';
+const AUDIO_CACHE = 'swipe-audio-v58';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -26,12 +26,12 @@ const SHELL_ASSETS = [
   './js/diagrams/diagramPlayer.js?v=13.4',
   './js/study/flashcardStore.js?v=11.0',
   './js/study/studyView.js?v=13.3',
-  './js/chat/chatService.js?v=13.0',
-  './js/chat/chatView.js?v=13.0',
-  './js/media/mediaCatalog.js?v=12.0',
-  './js/comments/commentsSheet.js?v=13.0',
-  './js/community/communityView.js?v=12.3',
-  './js/social/profileView.js?v=12.1',
+  './js/chat/chatService.js?v=13.5',
+  './js/chat/chatView.js?v=13.5',
+  './js/media/mediaCatalog.js?v=13.5',
+  './js/comments/commentsSheet.js?v=13.5',
+  './js/community/communityView.js?v=13.5',
+  './js/social/profileView.js?v=13.5',
   './js/story/audioEngine.js?v=13.3',
   './js/videoPlayer.js?v=13.4',
   './js/interactiveMedia.js?v=11.0',
@@ -40,7 +40,7 @@ const SHELL_ASSETS = [
   './js/services/storageAdapter.js?v=12.4',
   './js/services/userAiKey.js?v=13.0',
   './js/services/liquidPill.js?v=13.2',
-  './js/app.js?v=13.4',
+  './js/app.js?v=13.5',
   './assets/icons/swipe-icon.svg',
   './assets/icons/swipe-icon-claro.svg',
   './assets/icons/swipe-icon-cristal.svg',
@@ -191,8 +191,16 @@ self.addEventListener('fetch', (event) => {
 
   const pathname = url.pathname;
 
-  // Private Chat API (auth, messages, media) must NEVER be cached by the Service Worker
-  if (pathname.startsWith('/api/chat/')) {
+  // Dynamic / authenticated APIs (profiles, avatars, chat, social, community, comments, media, recommendations)
+  // must NEVER be cached by the Service Worker!
+  if (
+    pathname.startsWith('/api/chat/') ||
+    pathname.startsWith('/api/social/') ||
+    pathname.startsWith('/api/community/') ||
+    pathname.startsWith('/api/comments/') ||
+    pathname.startsWith('/api/media/') ||
+    pathname.startsWith('/api/recommendations')
+  ) {
     return;
   }
 

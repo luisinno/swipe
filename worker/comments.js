@@ -14,6 +14,7 @@ import {
   AI_DAILY_LIMIT_BYOK_GUEST,
   AI_DAILY_LIMIT_BYOK_USER,
   buildUsagePayload,
+  buildUserAvatarUrl,
   callGeminiAssistantText,
   callWorkersAiAssistantText,
   chatJson,
@@ -537,7 +538,7 @@ async function hydrateCommentsForArticle(db, articleId, viewer, sort = 'recent')
     .prepare(
       `SELECT c.id, c.article_id, c.parent_id, c.user_id, c.is_ai, c.body,
               c.attachment_json, c.sources_json, c.likes_count, c.created_at,
-              u.username, u.display_name, u.avatar_type
+              u.username, u.display_name, u.avatar_type, u.avatar_updated_at
        FROM article_comments c
        LEFT JOIN chat_users u ON u.id = c.user_id
        WHERE c.article_id = ? AND c.deleted_at IS NULL
@@ -573,7 +574,7 @@ async function hydrateCommentsForArticle(db, articleId, viewer, sort = 'recent')
       is_ai: r.is_ai === 1,
       username: r.is_ai === 1 ? 'swipe_ia' : (r.username || 'usuario'),
       display_name: r.is_ai === 1 ? 'Asistente Swipe · IA' : (r.display_name || r.username || 'Usuario'),
-      avatar_url: r.is_ai === 1 ? '' : (r.avatar_type && r.user_id ? `/api/chat/avatar/${encodeURIComponent(r.user_id)}` : ''),
+      avatar_url: r.is_ai === 1 ? '' : buildUserAvatarUrl(r),
       body: r.body || '',
       attachment: safeJsonParse(r.attachment_json, null),
       sources: safeJsonParse(r.sources_json, []),
@@ -1083,7 +1084,7 @@ export async function handleCommentsRequest(request, env, ctx, url) {
           is_ai: false,
           username: me.username,
           display_name: me.display_name,
-          avatar_url: me.avatar_type ? `/api/chat/avatar/${encodeURIComponent(me.id)}` : '',
+          avatar_url: buildUserAvatarUrl(me),
           body: text,
           attachment,
           sources: [],
