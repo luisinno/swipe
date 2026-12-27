@@ -1,5 +1,6 @@
 # Excluir código de backend, pipeline, esquemas SQL, CI y secretos de Cloudflare Static Assets
 worker/
+data/status.json
 pipeline/
 supabase/
 d1/
