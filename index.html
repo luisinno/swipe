@@ -867,6 +867,27 @@
               <!-- Account Switcher Card (Ajustes -> Cambiar de cuenta) -->
               <section class="panel-card" id="settings-account-switch-card" aria-label="Cambiar de cuenta"></section>
 
+              <!-- PWA Install Guide (Auto-detects iOS, iPadOS, macOS, Windows, Android) -->
+              <section class="panel-card" id="account-install-card" aria-labelledby="heading-install">
+                <div class="panel-card__head">
+                  <div>
+                    <h2 class="panel-card__title" id="heading-install">Instalar Swipe</h2>
+                    <p class="panel-card__desc" id="install-guide-subtitle">
+                      Añádela a tu pantalla de inicio para abrirla a pantalla completa como una app.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-primary btn-sm"
+                    id="btn-install-pwa"
+                    hidden
+                  >
+                    Instalar Swipe
+                  </button>
+                </div>
+                <div id="install-guide-body"></div>
+              </section>
+
               <!-- Upcoming Features Card ("Próximamente") -->
               <section class="panel-card" id="account-coming-soon-card" aria-labelledby="heading-coming-soon">
                 <div class="panel-card__head">
@@ -1041,27 +1062,6 @@
                     </button>
                   </div>
                 </div>
-              </section>
-
-              <!-- PWA Install Guide (Auto-detects iOS, iPadOS, macOS, Windows, Android) -->
-              <section class="panel-card" id="account-install-card" aria-labelledby="heading-install">
-                <div class="panel-card__head">
-                  <div>
-                    <h2 class="panel-card__title" id="heading-install">Instalar Swipe</h2>
-                    <p class="panel-card__desc" id="install-guide-subtitle">
-                      Añádela a tu pantalla de inicio para abrirla a pantalla completa como una app.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    id="btn-install-pwa"
-                    hidden
-                  >
-                    Instalar Swipe
-                  </button>
-                </div>
-                <div id="install-guide-body"></div>
               </section>
 
               <!-- Recommendations Form & Private Owner Inbox (Bottom of Ajustes) -->
