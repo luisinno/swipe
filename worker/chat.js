@@ -2193,13 +2193,114 @@ export async function isRecommendationOwner(db, env, user) {
   return Boolean(firstUser?.id && firstUser.id === user.id);
 }
 
+const DEFAULT_RECOMMENDATION_EMAIL = 'swipe.workers.fundator@gmail.com';
+const DEFAULT_RECOMMENDATION_FROM = 'Swipe <onboarding@resend.dev>';
+
+function escMailHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+export function getRecommendationEmailInfo(env) {
+  const key = String(env?.RESEND_API_KEY || '').trim();
+  const configured = Boolean(key);
+  return {
+    configured,
+    provider: 'resend',
+    destination: String(env?.RECOMMENDATION_TO_EMAIL || DEFAULT_RECOMMENDATION_EMAIL).trim(),
+    sender: String(env?.RECOMMENDATION_FROM_EMAIL || DEFAULT_RECOMMENDATION_FROM).trim(),
+    daily_limit: 100,
+    monthly_limit: 3000,
+    monthly_cost_eur: 0,
+    requires_domain: false,
+    missing_secrets: configured ? [] : ['RESEND_API_KEY'],
+  };
+}
+
+async function sendRecommendationViaResend(env, { id, message, contact, platform, username, createdAt }) {
+  const key = String(env?.RESEND_API_KEY || '').trim();
+  if (!key) return { sent: false, error: 'missing_resend_api_key' };
+
+  const toEmail = String(env?.RECOMMENDATION_TO_EMAIL || DEFAULT_RECOMMENDATION_EMAIL).trim();
+  const fromEmail = String(env?.RECOMMENDATION_FROM_EMAIL || DEFAULT_RECOMMENDATION_FROM).trim();
+  const spainDate = new Date(createdAt || Date.now()).toLocaleString('es-ES', {
+    timeZone: 'Europe/Madrid',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const who = username ? `@${username}` : 'Sin cuenta (invitado)';
+  const safeMsg = escMailHtml(message).replace(/\n/g, '<br />');
+  const payload = {
+    from: fromEmail,
+    to: [toEmail],
+    subject: `Nueva recomendación en Swipe (${platform || 'web'})`,
+    text: [
+      'Nueva recomendación recibida en Swipe:',
+      '',
+      message,
+      '',
+      `Usuario: ${who}`,
+      `Contacto: ${contact || '(no indicado)'}`,
+      `Sistema: ${platform || 'web'}`,
+      `Fecha (España): ${spainDate}`,
+      `ID: ${id}`,
+      'También guardada en tu bandeja privada de Ajustes: https://swipe.lu-cor-ira.workers.dev',
+    ].join('\n'),
+    html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
+      <h2 style="margin:0 0 12px;color:#ef5a6f;">Nueva recomendación en Swipe</h2>
+      <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:15px;line-height:1.5;margin-bottom:14px;">${safeMsg}</div>
+      <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
+        <strong>Usuario:</strong> ${escMailHtml(who)}<br />
+        <strong>Contacto:</strong> ${escMailHtml(contact || '(no indicado)')}<br />
+        <strong>Sistema:</strong> ${escMailHtml(platform || 'web')}<br />
+        <strong>Fecha (España):</strong> ${escMailHtml(spainDate)}<br />
+        <strong>ID:</strong> <code>${escMailHtml(id)}</code>
+      </p>
+      <p style="margin:14px 0 0;font-size:12px;color:#7d7570;">
+        Guardada también en tu <a href="https://swipe.lu-cor-ira.workers.dev" style="color:#ef5a6f;font-weight:700;">bandeja privada de Ajustes</a>.
+      </p>
+    </div>`,
+  };
+  if (contact && isValidEmail(contact)) {
+    payload.reply_to = contact;
+  }
+
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(5000),
+    });
+    const raw = await res.json().catch(() => ({}));
+    if (res.ok && raw?.id) {
+      return { sent: true, email_id: String(raw.id) };
+    }
+    const shortErr = String(raw?.message || raw?.name || `http_${res.status}`)
+      .replace(/re_[A-Za-z0-9_-]+/g, '[redacted]')
+      .slice(0, 140);
+    return { sent: false, error: shortErr };
+  } catch (err) {
+    return { sent: false, error: String(err?.name || 'network_error').slice(0, 80) };
+  }
+}
+
 export async function handleRecommendationsRequest(request, env, ctx, url) {
   const db = env?.DB;
   if (!db) return chatJson({ error: 'db_not_configured' }, 503);
   const path = url.pathname;
   const method = request.method.toUpperCase();
 
-  // Public submission (saved in D1 + optional webhook email relay if configured later)
+  // Public submission (saved in D1 + Resend free email to owner Gmail if RESEND_API_KEY secret is set)
   if (path === '/api/recommendations' && method === 'POST') {
     const ip =
       request.headers.get('CF-Connecting-IP') ||
@@ -2219,9 +2320,13 @@ export async function handleRecommendationsRequest(request, env, ctx, url) {
     const platform = String(body?.platform || '').replace(/\s+/g, ' ').trim().slice(0, 40);
 
     let userId = null;
+    let username = '';
     try {
       const me = await requireAuth(request, db, url);
-      if (me?.id) userId = me.id;
+      if (me?.id) {
+        userId = me.id;
+        username = me.username || '';
+      }
     } catch {
       userId = null;
     }
@@ -2236,7 +2341,13 @@ export async function handleRecommendationsRequest(request, env, ctx, url) {
       .bind(id, message, contact, platform, userId, createdAt)
       .run();
 
-    // Optional webhook forward (e.g. Formspree / Make / Brevo relay set as secret later — 0 € without domain today)
+    // Primary free email delivery (Resend onboarding@resend.dev -> owner Gmail, 0 €/mes, no custom domain)
+    let emailResult = { sent: false, error: null, email_id: null };
+    if (String(env?.RESEND_API_KEY || '').trim()) {
+      emailResult = await sendRecommendationViaResend(env, { id, message, contact, platform, username, createdAt });
+    }
+
+    // Optional webhook forward (kept intact if configured)
     const webhookUrl = String(env?.RECOMMENDATION_WEBHOOK_URL || '').trim();
     if (webhookUrl && /^https:\/\//i.test(webhookUrl) && ctx && typeof ctx.waitUntil === 'function') {
       ctx.waitUntil(
@@ -2248,12 +2359,22 @@ export async function handleRecommendationsRequest(request, env, ctx, url) {
       );
     }
 
+    const deliveredTo = emailResult.sent
+      ? 'email+d1'
+      : webhookUrl
+        ? 'webhook+d1'
+        : 'owner_inbox_d1';
+
     return chatJson(
       {
         ok: true,
         id,
         created_at: createdAt,
-        delivered_to: webhookUrl ? 'webhook+d1' : 'owner_inbox_d1',
+        delivered_to: deliveredTo,
+        email_sent: Boolean(emailResult.sent),
+        email_provider: 'resend',
+        email_id: emailResult.email_id || null,
+        email_error: emailResult.sent ? null : (emailResult.error || null),
         message: 'Recomendación enviada, gracias',
       },
       201

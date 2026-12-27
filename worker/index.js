@@ -13,7 +13,7 @@
  *   *                                 — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
  */
 
-import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
+import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, getRecommendationEmailInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
 import { COMMENTS_INIT_STATEMENTS, handleAiAudioRequest, handleCommentsRequest, handleMediaRequest } from "./comments.js";
 import { COMMUNITY_INIT_STATEMENTS, handleCommunityRequest } from "./community.js";
 import { SOCIAL_INIT_STATEMENTS, handleSocialRequest } from "./social.js";
@@ -1441,6 +1441,7 @@ async function handleGetStatus(request, env) {
     mixed_audio_articles: 0,
     voice_previews_ready: 0,
     password_reset_email: getEmailProviderInfo(env),
+    recommendations_email: getRecommendationEmailInfo(env),
     audio_quota_plan: {
       strategy: "Solo voz Gemini TTS (1 audio continuo por pieza, sin respaldo robótico; cola prioritaria si se agota la cuota)",
       pieces_per_day: 15,
