@@ -8337,7 +8337,7 @@ body.is-comments-open {
   }
   .diagram-2d-stage,
   .swipe-card.is-tekia-short .diagram-2d-stage {
-    padding: calc(var(--safe-top) + 56px) 52px calc(var(--safe-bottom) + 200px) 10px;
+    padding: calc(var(--safe-top) + 56px) 52px calc(var(--safe-bottom) + 226px) 10px;
   }
   .feed-frame.is-top-bar-collapsed .diagram-2d-stage,
   .feed-frame.is-top-bar-collapsed .swipe-card.is-tekia-short .diagram-2d-stage {
@@ -9080,5 +9080,106 @@ body.is-comments-open {
 .diag-svg.is-scrubbing-stage .diag-timeline-mover {
   transition: none !important;
   animation: none !important;
+}
+
+/* ==========================================================================
+   Swipe v13.4 — Compact Bottom Title, Single-Row Meta & Rolling 2-Line Subs
+   Guarantees disjoint vertical bands: SVG animation NEVER overlaps title,
+   «Más simple», date, source chip, or 2-line rolling subtitles!
+   ========================================================================== */
+
+.swipe-card.is-diagram-2d-active .card-content,
+.swipe-card.is-tekia-short:not(.is-text-mode) .card-content {
+  gap: 4px;
+  background: linear-gradient(
+    180deg,
+    var(--tekia-scrim-clear, rgba(250, 248, 245, 0)) 0%,
+    var(--tekia-scrim-clear, rgba(250, 248, 245, 0)) 73%,
+    var(--tekia-scrim-mid, rgba(250, 248, 245, 0.96)) 80%,
+    var(--tekia-scrim-end, #faf8f5) 100%
+  ) !important;
+}
+
+@media (max-width: 1023px) {
+  .swipe-card.is-diagram-2d-active .card-content,
+  .swipe-card.is-tekia-short:not(.is-text-mode) .card-content {
+    padding-bottom: calc(var(--safe-bottom) + 68px);
+  }
+}
+
+.swipe-card.is-diagram-2d-active .card-header {
+  gap: 4px;
+}
+
+.swipe-card.is-diagram-2d-active .card-meta {
+  flex-wrap: nowrap;
+  gap: 5px;
+  overflow: hidden;
+  align-items: center;
+}
+
+.swipe-card.is-diagram-2d-active .category-pill {
+  font-size: 10.5px;
+  padding: 2px 8px;
+  min-width: 0;
+  max-width: 132px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+}
+
+.swipe-card.is-diagram-2d-active .card-simple-pill {
+  font-size: 10.5px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.swipe-card.is-diagram-2d-active .card-date {
+  font-size: 10.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.swipe-card.is-diagram-2d-active .card-headline {
+  font-size: clamp(0.88rem, 0.84rem + 0.2vw, 1.0rem) !important;
+  line-height: 1.18 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-height: 2.36em;
+  margin: 0;
+}
+
+.swipe-card.is-diagram-2d-active .acted-subtitle-line {
+  font-size: clamp(0.81rem, 0.78rem + 0.14vw, 0.9rem) !important;
+  line-height: 1.24 !important;
+  min-height: 2.48em;
+  max-height: 2.48em;
+  overflow: hidden;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  margin: 1px 0 !important;
+}
+
+.swipe-card.is-diagram-2d-active .card-footer {
+  gap: 2px;
+}
+
+.swipe-card.is-diagram-2d-active .source-chip {
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+}
+
+.swipe-card.is-diagram-2d-active .card-why {
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 

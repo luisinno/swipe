@@ -42,6 +42,40 @@ function buildWordTimeline(text) {
   });
 }
 
+function buildSubtitleChunks(wordTimeline, maxCharsPerChunk = 58, maxWordsPerChunk = 10) {
+  if (!Array.isArray(wordTimeline) || !wordTimeline.length) return [];
+  const chunks = [];
+  let startIdx = 0;
+  let charCount = 0;
+  let wordCount = 0;
+
+  for (let i = 0; i < wordTimeline.length; i += 1) {
+    const txt = String(wordTimeline[i]?.text || '');
+    const addedChars = (wordCount > 0 ? 1 : 0) + txt.length;
+    if (wordCount > 0 && (charCount + addedChars > maxCharsPerChunk || wordCount >= maxWordsPerChunk)) {
+      chunks.push({ startIdx, endIdx: i });
+      startIdx = i;
+      charCount = txt.length;
+      wordCount = 1;
+    } else {
+      charCount += addedChars;
+      wordCount += 1;
+    }
+    const isLast = i === wordTimeline.length - 1;
+    const isPunctBreak = !isLast && /[.,;:?!…]$/.test(txt) && charCount >= 32;
+    if (isPunctBreak) {
+      chunks.push({ startIdx, endIdx: i + 1 });
+      startIdx = i + 1;
+      charCount = 0;
+      wordCount = 0;
+    }
+  }
+  if (startIdx < wordTimeline.length) {
+    chunks.push({ startIdx, endIdx: wordTimeline.length });
+  }
+  return chunks;
+}
+
 export class DiagramVideoPlayer {
   constructor({ onAudioStateChange, onSceneChange, onLifecyclePause } = {}) {
     this.engine = new DiagramEngine();
@@ -83,6 +117,8 @@ export class DiagramVideoPlayer {
     this.isPaused = false;
 
     this.wordTimeline = [];
+    this.subtitleChunks = [];
+    this.activeSubtitleChunkIdx = -1;
     this.wordSpans = [];
     this.realSync = null;
     this.lastActiveWordIdx = -1;
@@ -424,7 +460,7 @@ export class DiagramVideoPlayer {
     }
     const visualProg = isColdStart && stayPaused ? 0.85 : Math.max(0, startLocalFrac);
     this.engine.syncToProgress(visualProg, { allowRewind: true, instant });
-    if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
+    if (this.wordTimeline.length > 0) {
       this._highlightWordAtProgress(Math.max(0, startLocalFrac), realTimeSec);
     }
   }
@@ -554,7 +590,7 @@ export class DiagramVideoPlayer {
   }
 
   _highlightWordAtProgress(prog, realTimeSec = null) {
-    if (!this.wordTimeline.length || !this.wordSpans.length) return -1;
+    if (!this.wordTimeline.length) return -1;
     let activeIdx = 0;
     if (realTimeSec !== null && this.wordTimeline[0]?.isRealSec) {
       // Exact word-level timestamp lookup from actual Gemini WAV alignment!
@@ -576,11 +612,18 @@ export class DiagramVideoPlayer {
         }
       }
     }
+
+    const targetChunk = this.wordTimeline[activeIdx]?.chunkIdx ?? 0;
+    if (targetChunk !== this.activeSubtitleChunkIdx) {
+      this._renderSubtitleChunk(targetChunk);
+      this.lastActiveWordIdx = -1;
+    }
+
     if (activeIdx !== this.lastActiveWordIdx) {
       this.lastActiveWordIdx = activeIdx;
-      this.wordSpans.forEach((span, idx) => {
-        span.classList.toggle('is-active-word', idx === activeIdx);
-        span.classList.toggle('is-spoken-word', idx < activeIdx);
+      this.wordSpans.forEach((entry) => {
+        entry.el.classList.toggle('is-active-word', entry.globalIdx === activeIdx);
+        entry.el.classList.toggle('is-spoken-word', entry.globalIdx < activeIdx);
       });
     }
     return activeIdx;
@@ -663,9 +706,32 @@ export class DiagramVideoPlayer {
     this.goToScene(this.currentSceneIndex > 0 ? this.currentSceneIndex - 1 : 0);
   }
 
+  _renderSubtitleChunk(chunkIdx) {
+    if (!this.activeCard || !this.subtitleChunks.length) return;
+    const subEl = this.activeCard.querySelector('.acted-subtitle-line');
+    const bounded = Math.max(0, Math.min(this.subtitleChunks.length - 1, Number(chunkIdx) || 0));
+    const chunk = this.subtitleChunks[bounded];
+    this.activeSubtitleChunkIdx = bounded;
+    this.wordSpans = [];
+
+    if (!subEl || !chunk) return;
+    subEl.replaceChildren();
+    const frag = document.createDocumentFragment();
+    for (let i = chunk.startIdx; i < chunk.endIdx; i += 1) {
+      const entry = this.wordTimeline[i];
+      if (!entry) continue;
+      if (i > chunk.startIdx) frag.appendChild(document.createTextNode(' '));
+      const span = document.createElement('span');
+      span.className = 'acted-word';
+      span.textContent = entry.text;
+      this.wordSpans.push({ el: span, globalIdx: i });
+      frag.appendChild(span);
+    }
+    subEl.appendChild(frag);
+  }
+
   _renderSubtitle(scene, sceneIndex = this.currentSceneIndex) {
     if (!this.activeCard || !scene) return;
-    const subEl = this.activeCard.querySelector('.acted-subtitle-line');
     const syncSc = this.realSync?.scenes?.[sceneIndex];
     if (syncSc && Array.isArray(this.realSync?.words) && syncSc.wordEnd > syncSc.wordStart) {
       const scWords = this.realSync.words.slice(syncSc.wordStart, syncSc.wordEnd);
@@ -678,25 +744,31 @@ export class DiagramVideoPlayer {
         start: Math.max(0, (Number(w.s || 0) - scStart) / scSpan),
         end: Math.min(1, (Number(w.e || w.s || 0) - scStart) / scSpan),
         isRealSec: true,
+        chunkIdx: 0,
       }));
     } else {
-      this.wordTimeline = buildWordTimeline(scene.voice_text || scene.subtitle);
+      this.wordTimeline = buildWordTimeline(scene.voice_text || scene.subtitle).map((w) => ({
+        ...w,
+        chunkIdx: 0,
+      }));
     }
+
+    this.subtitleChunks = buildSubtitleChunks(this.wordTimeline);
+    this.subtitleChunks.forEach((ch, cIdx) => {
+      for (let i = ch.startIdx; i < ch.endIdx; i += 1) {
+        if (this.wordTimeline[i]) this.wordTimeline[i].chunkIdx = cIdx;
+      }
+    });
+
+    this.activeSubtitleChunkIdx = -1;
     this.wordSpans = [];
     this.lastActiveWordIdx = -1;
 
-    if (subEl) {
-      subEl.replaceChildren();
-      const frag = document.createDocumentFragment();
-      this.wordTimeline.forEach((entry, idx) => {
-        if (idx > 0) frag.appendChild(document.createTextNode(' '));
-        const span = document.createElement('span');
-        span.className = 'acted-word';
-        span.textContent = entry.text;
-        this.wordSpans.push(span);
-        frag.appendChild(span);
-      });
-      subEl.appendChild(frag);
+    if (this.subtitleChunks.length > 0) {
+      this._renderSubtitleChunk(0);
+    } else {
+      const subEl = this.activeCard.querySelector('.acted-subtitle-line');
+      if (subEl) subEl.replaceChildren();
     }
   }
 
@@ -753,7 +825,7 @@ export class DiagramVideoPlayer {
     this.engine.syncToProgress(localFrac, { allowRewind: didRewind });
     this._lastLocalFrac = localFrac;
 
-    if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
+    if (this.wordTimeline.length > 0) {
       const prevIdx = this.lastActiveWordIdx;
       const activeIdx = this._highlightWordAtProgress(localFrac, realTimeSec);
       if (activeIdx !== prevIdx && activeIdx >= 0) {
@@ -835,6 +907,8 @@ export class DiagramVideoPlayer {
     this.activeItem = null;
     this.scenes = [];
     this.wordTimeline = [];
+    this.subtitleChunks = [];
+    this.activeSubtitleChunkIdx = -1;
     this.wordSpans = [];
     this.realSync = null;
     this.currentSceneIndex = -1;
