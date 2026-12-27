@@ -8275,29 +8275,101 @@ body.is-comments-open {
 }
 
 /* ==========================================================================
-   Swipe v12.7 — Soft Liquid Glass (STRICTLY scoped: Bottom Bar, Headers,
-   Floating Buttons & Ajustes Cards ONLY — zero glass inside videos)
+   Swipe v12.8 — Visible Liquid Glass (Floating Dock, Translucent Headers,
+   Floating Buttons / Right Rail & Ajustes Cards ONLY — zero glass inside videos)
    ========================================================================== */
 
-/* 1. Barra inferior */
-.mobile-nav {
+/* 1. Barra inferior flotante tipo dock Liquid Glass (< 1024px) */
+@media (max-width: 1023px) {
+  :root {
+    --dock-clearance: calc(var(--safe-bottom) + 76px);
+  }
+  .app-main {
+    height: 100%;
+  }
+  .mobile-nav {
+    position: absolute;
+    left: calc(var(--safe-left) + 10px);
+    right: calc(var(--safe-right) + 10px);
+    bottom: calc(var(--safe-bottom) + 8px);
+    width: auto;
+    height: 58px;
+    padding: 4px 6px;
+    border-radius: 28px;
+    background: var(--lg-surface-strong);
+    backdrop-filter: var(--lg-blur);
+    -webkit-backdrop-filter: var(--lg-blur);
+    border: 1px solid var(--lg-border);
+    box-shadow: var(--lg-highlight), var(--lg-shadow), 0 0 0 1px var(--lg-border-outer);
+    z-index: var(--z-nav);
+  }
+  .mobile-nav__item {
+    min-height: 44px;
+    padding: 3px 1px 5px;
+    border-radius: 20px;
+  }
+  .mobile-nav__item.is-active {
+    background: rgba(239, 90, 111, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+  [data-theme="dark"] .mobile-nav__item.is-active {
+    background: rgba(255, 255, 255, 0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  }
+  .mobile-nav__item.is-active::after {
+    bottom: 2px;
+  }
+
+  /* Despeje limpio para que el contenido pase desenfocado detrás del dock sin taparse */
+  .card-content {
+    padding-bottom: calc(var(--dock-clearance) + 14px);
+  }
+  .card-action-rail {
+    bottom: calc(var(--dock-clearance) + 18px);
+  }
+  .acted-progress-bar {
+    bottom: var(--dock-clearance);
+  }
+  .diagram-2d-stage {
+    padding-bottom: calc(var(--dock-clearance) + 225px);
+  }
+  .study-scroller {
+    padding-bottom: calc(var(--dock-clearance) + 24px);
+  }
+  .comm-overlay {
+    bottom: calc(var(--dock-clearance) + 14px);
+  }
+  .comm-rail {
+    bottom: calc(var(--dock-clearance) + 16px);
+  }
+  .comm-text-surface {
+    padding-bottom: calc(var(--dock-clearance) + 24px);
+  }
+  .comm-empty,
+  .comm-search-panel {
+    padding-bottom: calc(var(--dock-clearance) + 24px);
+  }
+  .panel-container {
+    padding-bottom: calc(var(--dock-clearance) + 28px);
+  }
+  #view-chat {
+    padding-bottom: var(--dock-clearance);
+  }
+  .prof-scroll {
+    padding-bottom: calc(var(--dock-clearance) + 24px);
+  }
+}
+
+/* 2. Cabeceras translúcidas de cristal con desenfoque fuerte y borde marcado */
+.feed-top-bar {
   background: var(--lg-surface-strong);
   backdrop-filter: var(--lg-blur);
   -webkit-backdrop-filter: var(--lg-blur);
-  border-top: 1px solid var(--lg-border-outer);
-  box-shadow: var(--lg-highlight), 0 -6px 18px rgba(20, 18, 17, 0.06);
+  border-bottom: 1px solid var(--lg-border);
+  box-shadow: var(--lg-highlight), 0 6px 20px rgba(24, 18, 16, 0.08);
 }
-[data-theme="dark"] .mobile-nav {
-  box-shadow: var(--lg-highlight), 0 -8px 22px rgba(0, 0, 0, 0.32);
-}
-
-/* 2. Cabeceras (Inicio mantiene pointer-events: none para no bloquear toques al vídeo) */
-.feed-top-bar {
-  background: var(--lg-surface);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
-  border-bottom: 1px solid var(--lg-border-outer);
-  box-shadow: var(--lg-highlight);
+[data-theme="dark"] .feed-top-bar {
+  box-shadow: var(--lg-highlight), 0 8px 24px rgba(0, 0, 0, 0.38);
 }
 .feed-top-bar .feed-top-bar__name,
 .feed-top-bar .feed-top-btn {
@@ -8314,14 +8386,36 @@ body.is-comments-open {
 .comm-topbar,
 .chat-topbar,
 .prof-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
   background: var(--lg-surface-strong);
   backdrop-filter: var(--lg-blur);
   -webkit-backdrop-filter: var(--lg-blur);
-  border-bottom: 1px solid var(--lg-border-outer);
-  box-shadow: var(--lg-highlight);
+  border-bottom: 1px solid var(--lg-border);
+  box-shadow: var(--lg-highlight), 0 6px 20px rgba(24, 18, 16, 0.08);
+}
+[data-theme="dark"] .comm-topbar,
+[data-theme="dark"] .chat-topbar,
+[data-theme="dark"] .prof-topbar {
+  box-shadow: var(--lg-highlight), 0 8px 24px rgba(0, 0, 0, 0.38);
 }
 
-/* 3. Botones flotantes (controles superiores + raíl flotante Inicio y Comunidad) */
+/* Cabecera flotante sticky en Ajustes para ver el scroll desenfocado detrás */
+#view-account .panel-header {
+  position: sticky;
+  top: calc(var(--safe-top) + 6px);
+  z-index: 18;
+  padding: 12px 16px;
+  border-radius: 22px;
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-highlight), var(--lg-shadow), 0 0 0 1px var(--lg-border-outer);
+}
+
+/* 3. Botones flotantes y raíl derecho (cristal visible con brillo superior y borde claro) */
 .mode-pill-switch,
 .feed-top-btn,
 .feed-frame.is-light-stage .mode-pill-switch,
@@ -8336,10 +8430,10 @@ body.is-comments-open {
 .mode-pill-switch__btn.is-active,
 .feed-top-btn--voice.is-active,
 .feed-frame.is-light-stage .feed-top-btn--voice.is-active {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 10px rgba(221, 42, 123, 0.28);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.48), 0 4px 12px rgba(221, 42, 123, 0.32);
 }
 
-/* Raíl flotante de Inicio (claro/oscuro + Tekia + texto) */
 .rail-btn,
 .swipe-card.is-diagram-2d-active .card-action-rail .rail-btn,
 .swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn,
@@ -8353,40 +8447,39 @@ body.is-comments-open {
 .swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-liked,
 .swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn.is-liked,
 .swipe-card.is-text-mode .card-action-rail .rail-btn.is-liked {
-  background: rgba(221, 42, 123, 0.18) !important;
-  border-color: rgba(221, 42, 123, 0.48) !important;
+  background: rgba(221, 42, 123, 0.24) !important;
+  border-color: rgba(255, 195, 218, 0.72) !important;
   color: #dd2a7b !important;
 }
 .swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-saved,
 .swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn.is-saved,
 .swipe-card.is-text-mode .card-action-rail .rail-btn.is-saved {
-  background: rgba(245, 133, 41, 0.20) !important;
-  border-color: rgba(245, 133, 41, 0.50) !important;
+  background: rgba(245, 133, 41, 0.26) !important;
+  border-color: rgba(255, 215, 175, 0.74) !important;
   color: #f58529 !important;
 }
 .swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-voice-on,
 .swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn.is-voice-on,
 .swipe-card.is-text-mode .card-action-rail .rail-btn.is-voice-on {
-  background: rgba(239, 90, 111, 0.22) !important;
-  border-color: rgba(239, 90, 111, 0.52) !important;
+  background: rgba(239, 90, 111, 0.26) !important;
+  border-color: rgba(255, 200, 208, 0.74) !important;
   color: #ef5a6f !important;
 }
 
-/* Raíl flotante de Comunidad */
 .comm-card:not(.is-text-mode) .comm-rail-btn,
 .comm-card:not(.is-text-mode) .comm-rail-chip {
-  background: rgba(28, 25, 26, 0.54);
+  background: rgba(34, 30, 32, 0.42);
   backdrop-filter: var(--lg-blur-btn);
   -webkit-backdrop-filter: var(--lg-blur-btn);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 14px rgba(0, 0, 0, 0.32);
-  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.38), 0 6px 18px rgba(0, 0, 0, 0.38);
+  border-radius: 16px;
   padding: 6px 5px;
-  min-width: 42px;
+  min-width: 44px;
 }
 .comm-card:not(.is-text-mode) .comm-rail-chip {
   border-radius: 999px;
-  padding: 5px 8px;
+  padding: 5px 9px;
 }
 .comm-card.is-text-mode .comm-rail-btn,
 .comm-card.is-text-mode .comm-rail-chip {
@@ -8395,29 +8488,34 @@ body.is-comments-open {
   -webkit-backdrop-filter: var(--lg-blur-btn);
   border: 1px solid var(--lg-border);
   box-shadow: var(--lg-highlight), var(--lg-shadow-btn), 0 0 0 1px var(--lg-border-outer);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 6px 5px;
-  min-width: 42px;
+  min-width: 44px;
 }
 .comm-card.is-text-mode .comm-rail-chip {
   border-radius: 999px;
-  padding: 5px 8px;
+  padding: 5px 9px;
 }
 
-/* 4. Tarjetas de Ajustes únicamente (fondo cálido suave para reflejar el cristal) */
-#view-account .panel-scroll {
+/* 4. Tarjetas de Ajustes únicamente (malla cálida fija detrás del scroll para cristal nítido) */
+#view-account {
   background:
-    radial-gradient(420px 320px at 14% 4%, rgba(245, 133, 41, 0.07), transparent 68%),
-    radial-gradient(380px 320px at 90% 24%, rgba(239, 90, 111, 0.065), transparent 68%),
-    radial-gradient(420px 360px at 22% 76%, rgba(221, 42, 123, 0.05), transparent 72%),
-    var(--bg-canvas);
+    radial-gradient(360px 280px at 8% 10%, rgba(245, 133, 41, 0.24), transparent 65%),
+    radial-gradient(340px 290px at 94% 28%, rgba(239, 90, 111, 0.22), transparent 65%),
+    radial-gradient(380px 320px at 18% 72%, rgba(221, 42, 123, 0.18), transparent 68%),
+    radial-gradient(320px 260px at 88% 88%, rgba(245, 133, 41, 0.20), transparent 68%),
+    #f7f2ec;
 }
-[data-theme="dark"] #view-account .panel-scroll {
+[data-theme="dark"] #view-account {
   background:
-    radial-gradient(440px 340px at 14% 4%, rgba(245, 133, 41, 0.10), transparent 68%),
-    radial-gradient(380px 320px at 90% 26%, rgba(239, 90, 111, 0.09), transparent 68%),
-    radial-gradient(420px 360px at 22% 76%, rgba(221, 42, 123, 0.07), transparent 72%),
-    var(--bg-canvas);
+    radial-gradient(380px 300px at 8% 10%, rgba(245, 133, 41, 0.28), transparent 64%),
+    radial-gradient(360px 300px at 94% 28%, rgba(239, 90, 111, 0.26), transparent 64%),
+    radial-gradient(380px 320px at 18% 72%, rgba(221, 42, 123, 0.24), transparent 66%),
+    radial-gradient(320px 280px at 88% 88%, rgba(129, 52, 175, 0.24), transparent 66%),
+    #0a090a;
+}
+#view-account .panel-scroll {
+  background: transparent;
 }
 #view-account .panel-card {
   background: var(--lg-card);
@@ -8437,6 +8535,7 @@ body.is-comments-open {
   .mode-pill-switch,
   .feed-top-btn,
   .comm-mode-switch,
+  #view-account .panel-header,
   #view-account .panel-card,
   .rail-btn,
   .comm-card .comm-rail-btn,
@@ -8452,6 +8551,7 @@ body.is-comments-open {
   .comm-topbar,
   .chat-topbar,
   .prof-topbar,
+  #view-account .panel-header,
   #view-account .panel-card {
     background: var(--bg-surface);
   }
