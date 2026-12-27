@@ -109,8 +109,8 @@ a {
   right: 0;
   bottom: 0;
   width: 100%;
-  height: var(--app-vh, 100%);
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -4301,6 +4301,13 @@ a {
   -webkit-user-select: none;
 }
 
+.diag-svg--stage {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
 .diag-svg--mini {
   max-width: 100%;
   background: var(--diag-bg);
@@ -8271,7 +8278,7 @@ body.is-comments-open {
 /* 1. Barra inferior flotante limpia (< 1024px) — borde único fino, sin burbuja */
 @media (max-width: 1023px) {
   :root {
-    --dock-clearance: calc(var(--safe-bottom) + 76px);
+    --dock-clearance: calc(var(--safe-bottom) + 64px);
   }
   .app-main {
     height: 100%;
@@ -8280,9 +8287,9 @@ body.is-comments-open {
     position: absolute;
     left: calc(var(--safe-left) + 10px);
     right: calc(var(--safe-right) + 10px);
-    bottom: calc(var(--safe-bottom) + 8px);
+    bottom: calc(var(--safe-bottom) + 6px);
     width: auto;
-    height: 58px;
+    height: 54px;
     padding: 4px 6px;
     border-radius: 28px;
     background: var(--lg-surface-strong);
@@ -8314,18 +8321,25 @@ body.is-comments-open {
     bottom: 2px;
   }
 
-  /* Despeje limpio para scroll desenfocado detrás del dock */
+  /* Despeje limpio ajustado sin hueco vacío abajo */
   .card-content {
-    padding-bottom: calc(var(--dock-clearance) + 14px);
+    padding-bottom: calc(var(--safe-bottom) + 70px);
   }
   .card-action-rail {
-    bottom: calc(var(--dock-clearance) + 18px);
+    bottom: calc(var(--safe-bottom) + 72px);
   }
   .acted-progress-bar {
-    bottom: var(--dock-clearance);
+    bottom: calc(var(--safe-bottom) + 62px);
+    height: 32px;
+    padding-top: 28px;
   }
-  .diagram-2d-stage {
-    padding-bottom: calc(var(--dock-clearance) + 225px);
+  .diagram-2d-stage,
+  .swipe-card.is-tekia-short .diagram-2d-stage {
+    padding: calc(var(--safe-top) + 56px) 52px calc(var(--safe-bottom) + 200px) 10px;
+  }
+  .feed-frame.is-top-bar-collapsed .diagram-2d-stage,
+  .feed-frame.is-top-bar-collapsed .swipe-card.is-tekia-short .diagram-2d-stage {
+    padding-top: calc(var(--safe-top) + 38px);
   }
   .study-scroller {
     padding-bottom: calc(var(--dock-clearance) + 24px);
@@ -9050,5 +9064,19 @@ body.is-comments-open {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Swipe v13.3 — Instant Scrubbing (zero lag, zero ghost transitions) */
+.diag-svg.is-scrubbing-stage .diag-voice-step,
+.diag-svg.is-scrubbing-stage .diag-voice-step *,
+.diag-svg.is-scrubbing-stage .tekia-scene-layer,
+.diag-svg.is-scrubbing-stage .tekia-gauge-arc,
+.diag-svg.is-scrubbing-stage .tekia-gauge-needle,
+.diag-svg.is-scrubbing-stage .tekia-dot,
+.diag-svg.is-scrubbing-stage .tekia-coin,
+.diag-svg.is-scrubbing-stage .tekia-strike-line,
+.diag-svg.is-scrubbing-stage .diag-timeline-mover {
+  transition: none !important;
+  animation: none !important;
 }
 

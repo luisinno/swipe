@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=13.2';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=13.2';
+import { DiagramEngine, renderPreviewDiagram } from './diagramEngine.js?v=13.3';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=13.3';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -91,6 +91,9 @@ export class DiagramVideoPlayer {
     this.isScrubbing = false;
     this._wasPausedBeforeScrub = false;
     this._lastLocalFrac = 0;
+    this._lockedFeedViewport = null;
+    this._lastScrubFrac = 0;
+    this._scrubPointerId = null;
     this.baseSpeed = 1;
     this.holdSpeedActive = false;
     this.sceneEndFractions = [];
@@ -228,6 +231,7 @@ export class DiagramVideoPlayer {
 
     stage.hidden = false;
     const ok = this.engine.mount(stage, explainer, {
+      initialRender: false,
       onTapBackground: (ev) => {
         if (typeof onTapBackground === 'function') onTapBackground(ev);
       },
@@ -241,6 +245,8 @@ export class DiagramVideoPlayer {
     if (!ok) return false;
 
     this.isActive = true;
+    this.currentSceneIndex = -1;
+    this._lastLocalFrac = 0;
     const isTekia = explainer.style === 'tekia-short';
     const awaitingTap = !this.audio.hasUserStarted;
     this.isPaused = awaitingTap;
@@ -267,7 +273,13 @@ export class DiagramVideoPlayer {
 
     const boundedStart = Math.max(0, Math.min(this.scenes.length - 1, Number(startSceneIndex) || 0));
     const startTotalFrac = this.sceneStartFractions[boundedStart] || 0;
-    this._showSceneVisual(boundedStart, { stayPaused: awaitingTap, startLocalFrac: awaitingTap ? 0.02 : 0 });
+    this._showSceneVisual(boundedStart, {
+      stayPaused: awaitingTap,
+      startLocalFrac: 0,
+      forceRender: true,
+      isColdStart: awaitingTap
+    });
+    this._setProgress(startTotalFrac);
     const mountedArtId = this.activeItem?.id;
     this.audio.playFullArticle({
       articleId: mountedArtId,
@@ -346,18 +358,36 @@ export class DiagramVideoPlayer {
     }
   }
 
+  _setViewportScrollLock(locked) {
+    if (locked) {
+      const vp = this.activeCard?.closest('.feed-viewport');
+      if (vp) {
+        this._lockedFeedViewport = vp;
+        vp.style.overflowY = 'hidden';
+      }
+    } else if (this._lockedFeedViewport) {
+      this._lockedFeedViewport.style.overflowY = '';
+      this._lockedFeedViewport = null;
+    }
+  }
+
   _unbindScrubBar() {
+    this._setViewportScrollLock(false);
+    this.engine.setScrubbing(false);
     if (this._scrubBarEl && this._scrubHandlers) {
       const el = this._scrubBarEl;
       el.removeEventListener('pointerdown', this._scrubHandlers.down);
       el.removeEventListener('pointermove', this._scrubHandlers.move);
       el.removeEventListener('pointerup', this._scrubHandlers.up);
-      el.removeEventListener('pointercancel', this._scrubHandlers.up);
+      el.removeEventListener('pointercancel', this._scrubHandlers.cancel);
+      el.removeEventListener('touchstart', this._scrubHandlers.touchBlock);
+      el.removeEventListener('touchmove', this._scrubHandlers.touchBlock);
       el.removeEventListener('click', this._scrubHandlers.click);
       el.classList.remove('is-scrubbing');
     }
     this._scrubBarEl = null;
     this._scrubHandlers = null;
+    this._scrubPointerId = null;
     this.isScrubbing = false;
   }
 
@@ -374,7 +404,10 @@ export class DiagramVideoPlayer {
     return { sceneIndex: targetIdx, localFrac };
   }
 
-  _showSceneVisual(sceneIndex, { stayPaused = false, startLocalFrac = 0, forceRender = true, realTimeSec = null } = {}) {
+  _showSceneVisual(
+    sceneIndex,
+    { stayPaused = false, startLocalFrac = 0, forceRender = true, realTimeSec = null, isColdStart = false, instant = false } = {}
+  ) {
     const bounded = Math.max(0, Math.min(this.scenes.length - 1, sceneIndex));
     const sameScene = bounded === this.currentSceneIndex && !forceRender && Boolean(this.engine.svg);
     this.currentSceneIndex = bounded;
@@ -384,13 +417,13 @@ export class DiagramVideoPlayer {
     if (!scene) return;
     this.engine.setPaused(stayPaused);
     if (!sameScene) {
-      this.engine.renderScene(scene, bounded);
+      this.engine.renderScene(scene, bounded, { instant });
       this._renderSubtitle(scene, bounded);
       this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
       this.onSceneChange(bounded, scene);
     }
-    const visualProg = stayPaused && startLocalFrac <= 0.02 ? 0.85 : Math.max(0, startLocalFrac);
-    this.engine.syncToProgress(visualProg, { allowRewind: true });
+    const visualProg = isColdStart && stayPaused ? 0.85 : Math.max(0, startLocalFrac);
+    this.engine.syncToProgress(visualProg, { allowRewind: true, instant });
     if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
       this._highlightWordAtProgress(Math.max(0, startLocalFrac), realTimeSec);
     }
@@ -433,11 +466,13 @@ export class DiagramVideoPlayer {
           stayPaused: true,
           startLocalFrac: localFrac,
           forceRender: true,
-          realTimeSec: this.realSync ? exactSec : null
+          realTimeSec: this.realSync ? exactSec : null,
+          isColdStart: false,
+          instant: true
         });
       } else {
         this._lastLocalFrac = localFrac;
-        this.engine.syncToProgress(localFrac, { allowRewind: true });
+        this.engine.syncToProgress(localFrac, { allowRewind: true, instant: true });
         this._highlightWordAtProgress(localFrac, this.realSync ? exactSec : null);
       }
     };
@@ -446,33 +481,45 @@ export class DiagramVideoPlayer {
       if (!this.isActive) return;
       ev.stopPropagation();
       ev.preventDefault();
+      if (this._scrubPointerId !== null && ev.pointerId !== this._scrubPointerId) return;
       this.isScrubbing = true;
+      this._scrubPointerId = ev.pointerId;
       this._wasPausedBeforeScrub = this.isPaused;
+      this._setViewportScrollLock(true);
+      this.engine.setScrubbing(true);
       bar.classList.add('is-scrubbing');
       if (bar.setPointerCapture) {
         try { bar.setPointerCapture(ev.pointerId); } catch {}
       }
       this.audio.pause();
-      previewAtFrac(getFracFromEvent(ev));
+      const frac = getFracFromEvent(ev);
+      this._lastScrubFrac = frac;
+      previewAtFrac(frac);
     };
 
     const move = (ev) => {
-      if (!this.isScrubbing) return;
+      if (!this.isScrubbing || (this._scrubPointerId !== null && ev.pointerId !== this._scrubPointerId)) return;
       ev.stopPropagation();
       ev.preventDefault();
-      previewAtFrac(getFracFromEvent(ev));
+      const frac = getFracFromEvent(ev);
+      this._lastScrubFrac = frac;
+      previewAtFrac(frac);
     };
 
-    const up = (ev) => {
-      if (!this.isScrubbing) return;
+    const finishScrub = (ev, useLastFrac = false) => {
+      if (!this.isScrubbing || (this._scrubPointerId !== null && ev.pointerId !== this._scrubPointerId)) return;
       ev.stopPropagation();
       ev.preventDefault();
       this.isScrubbing = false;
+      this._scrubPointerId = null;
       bar.classList.remove('is-scrubbing');
+      this._setViewportScrollLock(false);
+      this.engine.setScrubbing(false);
       if (bar.releasePointerCapture) {
         try { bar.releasePointerCapture(ev.pointerId); } catch {}
       }
-      const frac = getFracFromEvent(ev);
+      const frac = useLastFrac ? this._lastScrubFrac : getFracFromEvent(ev);
+      this._lastScrubFrac = frac;
       const { sceneIndex, localFrac, exactSec } = this._mapFracToSyncOrFraction(frac);
       this.goToScene(sceneIndex, {
         startFrac: localFrac,
@@ -482,6 +529,15 @@ export class DiagramVideoPlayer {
       });
     };
 
+    const up = (ev) => finishScrub(ev, false);
+    const cancel = (ev) => finishScrub(ev, true);
+
+    const touchBlock = (ev) => {
+      if (!this.isActive) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+    };
+
     const click = (ev) => {
       ev.stopPropagation();
     };
@@ -489,10 +545,12 @@ export class DiagramVideoPlayer {
     bar.addEventListener('pointerdown', down);
     bar.addEventListener('pointermove', move);
     bar.addEventListener('pointerup', up);
-    bar.addEventListener('pointercancel', up);
+    bar.addEventListener('pointercancel', cancel);
+    bar.addEventListener('touchstart', touchBlock, { passive: false });
+    bar.addEventListener('touchmove', touchBlock, { passive: false });
     bar.addEventListener('click', click);
     this._scrubBarEl = bar;
-    this._scrubHandlers = { down, move, up, click };
+    this._scrubHandlers = { down, move, up, cancel, touchBlock, click };
   }
 
   _highlightWordAtProgress(prog, realTimeSec = null) {
@@ -570,14 +628,11 @@ export class DiagramVideoPlayer {
     this.audio.setBgDucked(true);
 
     if (this.audio.isPlaying && this.audio.currentShotId === 'full') {
-      if (this.realSync) {
-        this.audio.seekToTimeSec(exactSec);
-      } else {
-        this.audio.seekToFraction(targetTotalFrac);
-      }
-      if (!stayPaused && this.audio.isPaused) {
-        this.audio.resume();
-      }
+      this.audio.seekAndPlay({
+        frac: barFrac,
+        timeSec: this.realSync ? exactSec : null,
+        resume: !stayPaused
+      });
     } else {
       this.audio.playFullArticle({
         articleId: this.activeItem?.id,
@@ -749,10 +804,12 @@ export class DiagramVideoPlayer {
   }
 
   unmount() {
+    const prevCard = this.activeCard;
+    const prevItem = this.activeItem;
     this._unbindScrubBar();
     this.holdSpeedActive = false;
-    if (this.activeCard) {
-      const badge = this.activeCard.querySelector('.speed-hold-badge');
+    if (prevCard) {
+      const badge = prevCard.querySelector('.speed-hold-badge');
       if (badge) badge.hidden = true;
     }
     if (this.rafId !== null) {
@@ -763,8 +820,14 @@ export class DiagramVideoPlayer {
     this.audio.stop();
     this.engine.unmount();
 
-    if (this.activeCard) {
-      this.activeCard.classList.remove('is-diagram-2d-active', 'is-awaiting-play');
+    if (prevCard) {
+      prevCard.classList.remove('is-diagram-2d-active', 'is-awaiting-play');
+      if (prevCard.isConnected && prevItem?.explainer?.scenes?.[0]) {
+        const stage = prevCard.querySelector('.diagram-2d-stage');
+        if (stage) {
+          renderPreviewDiagram(prevItem.explainer.scenes[0], stage, prevItem.explainer);
+        }
+      }
     }
     document.body.classList.remove('is-tekia-stage-active');
 
@@ -774,6 +837,8 @@ export class DiagramVideoPlayer {
     this.wordTimeline = [];
     this.wordSpans = [];
     this.realSync = null;
+    this.currentSceneIndex = -1;
+    this._lastLocalFrac = 0;
     this.lastActiveWordIdx = -1;
     this.isActive = false;
     this.isPaused = false;

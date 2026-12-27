@@ -204,13 +204,28 @@ function appendMultilineText(
 }
 
 /**
- * Universal runtime guard: measures rendered SVG <text> nodes with getBBox(),
+ * Universal runtime guard (scene-scoped & idempotent):
+ * Measures rendered SVG <text> nodes mapped into SVG viewBox coordinates via
+ * `getBoundingClientRect()`, restores original `y`/`fontSize` before each pass,
  * gently shrinks overflowing lines to stay inside [8, 352] / parent card rect,
  * and pushes apart any remaining vertically overlapping text pairs.
  */
-function resolveSvgTextOverlaps(svg) {
-  if (!svg || !svg.isConnected || typeof svg.querySelectorAll !== 'function') return;
-  const textNodes = Array.from(svg.querySelectorAll('text')).filter((node) => {
+function resolveSvgTextOverlaps(scopeEl, svgOverride = null) {
+  const root = scopeEl;
+  const svg = svgOverride || (root && root.tagName && root.tagName.toLowerCase() === 'svg' ? root : root?.ownerSVGElement);
+  if (!root || !svg || !svg.isConnected || typeof root.querySelectorAll !== 'function') return;
+
+  const svgRect = svg.getBoundingClientRect();
+  if (!svgRect || svgRect.width < 10 || svgRect.height < 10) return;
+  const vb = svg.viewBox && svg.viewBox.baseVal ? svg.viewBox.baseVal : null;
+  const vbX = vb && vb.width > 0 ? vb.x : 0;
+  const vbY = vb && vb.height > 0 ? vb.y : 0;
+  const vbW = vb && vb.width > 0 ? vb.width : 360;
+  const vbH = vb && vb.height > 0 ? vb.height : 410;
+  const scaleX = vbW / svgRect.width;
+  const scaleY = vbH / svgRect.height;
+
+  const textNodes = Array.from(root.querySelectorAll('text')).filter((node) => {
     if (!node.textContent || !node.textContent.trim()) return false;
     if (node.closest('.is-hidden')) return false;
     const style = window.getComputedStyle ? window.getComputedStyle(node) : null;
@@ -219,11 +234,29 @@ function resolveSvgTextOverlaps(svg) {
   });
   if (!textNodes.length) return;
 
+  // Restore original geometry so repeated calls are 100% idempotent
+  textNodes.forEach((node) => {
+    if (node.dataset.origY === undefined) {
+      node.dataset.origY = String(node.getAttribute('y') ?? '');
+    } else if (node.dataset.origY !== '') {
+      node.setAttribute('y', node.dataset.origY);
+    }
+    if (node.dataset.origFs === undefined) {
+      node.dataset.origFs = String(node.style.fontSize || '');
+    } else {
+      node.style.fontSize = node.dataset.origFs;
+    }
+  });
+
   const getBox = (node) => {
     try {
-      const b = node.getBBox();
-      if (!b || (b.width === 0 && b.height === 0)) return null;
-      return { x: b.x, y: b.y, w: b.width, h: b.height, right: b.x + b.width, bottom: b.y + b.height };
+      const r = node.getBoundingClientRect();
+      if (!r || (r.width === 0 && r.height === 0)) return null;
+      const x = vbX + (r.left - svgRect.left) * scaleX;
+      const y = vbY + (r.top - svgRect.top) * scaleY;
+      const w = r.width * scaleX;
+      const h = r.height * scaleY;
+      return { x, y, w, h, right: x + w, bottom: y + h };
     } catch {
       return null;
     }
@@ -253,12 +286,12 @@ function resolveSvgTextOverlaps(svg) {
     if (overflowsHoriz) {
       const cs = window.getComputedStyle ? parseFloat(window.getComputedStyle(node).fontSize) : 13;
       const baseFs = Number.isFinite(cs) && cs > 4 ? cs : 13;
-      const ratio = Math.max(0.78, Math.min(0.96, maxW / Math.max(b.w, 1)));
+      const ratio = Math.max(0.76, Math.min(0.96, maxW / Math.max(b.w, 1)));
       node.style.fontSize = `${(baseFs * ratio).toFixed(1)}px`;
     }
   });
 
-  // Pass 2: detect pairwise text collisions within the same logical layer & push lower down
+  // Pass 2: detect pairwise text collisions within scopeEl & push lower down
   const entries = textNodes
     .map((node) => ({ node, box: getBox(node) }))
     .filter((e) => e.box && e.box.h > 2);
@@ -271,9 +304,9 @@ function resolveSvgTextOverlaps(svg) {
       const ox = Math.min(a.box.right, b.box.right) - Math.max(a.box.x, b.box.x);
       const oy = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.y, b.box.y);
       if (ox > 2 && oy > 2) {
-        const shift = Math.min(26, Math.ceil(oy) + 3);
+        const shift = Math.min(28, Math.ceil(oy) + 3);
         const curY = parseFloat(b.node.getAttribute('y') || '0');
-        const nextY = Math.min(396 - b.box.h, curY + shift);
+        const nextY = Math.min(vbY + vbH - 14 - b.box.h, curY + shift);
         if (nextY > curY + 0.5) {
           b.node.setAttribute('y', nextY.toFixed(1));
           const updated = getBox(b.node);
@@ -389,8 +422,16 @@ function formatThousandsEs(intStr) {
   return String(intStr).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
+function cancelNumberAnim(textEl) {
+  if (textEl && textEl._numRafId) {
+    cancelAnimationFrame(textEl._numRafId);
+    textEl._numRafId = 0;
+  }
+}
+
 function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride = null) {
   if (!textEl || typeof requestAnimationFrame !== 'function') return;
+  cancelNumberAnim(textEl);
   const raw = String(targetStr || '').trim();
   const match = raw.match(/^([^\d\-+]*)([\-+]?\d{1,3}(?:\.\d{3})+(?:,\d+)?|[\-+]?\d+(?:[.,]\d+)?)(.*)$/);
   if (!match) return;
@@ -411,7 +452,10 @@ function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride
 
   const start = performance.now();
   const tick = (now) => {
-    if (!textEl.isConnected) return;
+    if (!textEl.isConnected) {
+      textEl._numRafId = 0;
+      return;
+    }
     const t = Math.min(1, Math.max(0, (now - start) / durationMs));
     const eased = 1 - Math.pow(1 - t, 3);
     const cur = startNum + (targetNum - startNum) * eased;
@@ -427,10 +471,14 @@ function animateNumberText(textEl, targetStr, durationMs = 760, startNumOverride
       formatted = `${neg}${usesEsThousands ? formatThousandsEs(intPart) : intPart}`;
     }
     textEl.textContent = `${prefix}${formatted}${suffix}`;
-    if (t < 1) requestAnimationFrame(tick);
-    else textEl.textContent = raw;
+    if (t < 1) {
+      textEl._numRafId = requestAnimationFrame(tick);
+    } else {
+      textEl.textContent = raw;
+      textEl._numRafId = 0;
+    }
   };
-  requestAnimationFrame(tick);
+  textEl._numRafId = requestAnimationFrame(tick);
 }
 
 function drawTekiaAmbientBackdrop(svg, uid) {
@@ -1101,6 +1149,11 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       };
     });
 
+    const getNodeR = (el) => {
+      const isF = el.id === focusId || el.highlight;
+      return isF ? (compact ? 32 : 38) : compact ? 27 : 36;
+    };
+
     const nodeMap = new Map(coords.map((c) => [c.el.id, c]));
     const edges =
       links.length > 0
@@ -1108,11 +1161,22 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         : coords.slice(1).map((c) => ({ a: coords[0], b: c, label: '' }));
 
     edges.forEach(({ a, b }, idx) => {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const rA = getNodeR(a.el) + 2;
+      const rB = getNodeR(b.el) + 7;
+      const x1 = dist > rA + rB + 4 ? a.x + ux * rA : a.x;
+      const y1 = dist > rA + rB + 4 ? a.y + uy * rA : a.y;
+      const x2 = dist > rA + rB + 4 ? b.x - ux * rB : b.x;
+      const y2 = dist > rA + rB + 4 ? b.y - uy * rB : b.y;
       const edgeLine = svgEl('line', {
-        x1: a.x,
-        y1: a.y,
-        x2: b.x,
-        y2: b.y,
+        x1: x1.toFixed(1),
+        y1: y1.toFixed(1),
+        x2: x2.toFixed(1),
+        y2: y2.toFixed(1),
         class: 'diag-connector diag-draw-stroke',
         'marker-end': `url(#arrowCoral-${uid})`,
         style: `--d: ${idx * 140 + 100}ms`
@@ -2205,6 +2269,7 @@ export class DiagramEngine {
     this._tekiaCamera = null;
     this._tekiaHookEl = null;
     this._tekiaSceneLayer = null;
+    this._overlapRafId = 0;
     this.detailPill = null;
     this.elGroups = new Map();
     this.voiceSteps = [];
@@ -2225,7 +2290,7 @@ export class DiagramEngine {
     this._onPointerUp = this._handlePointerUp.bind(this);
   }
 
-  mount(container, explainer, { onSelectElement, onTapBackground, onSwipeScene } = {}) {
+  mount(container, explainer, { onSelectElement, onTapBackground, onSwipeScene, initialRender = true } = {}) {
     this.unmount();
     if (!container || !explainer?.scenes?.length) return false;
 
@@ -2248,13 +2313,25 @@ export class DiagramEngine {
     container.addEventListener('pointerdown', this._onPointerDown, { passive: true });
     container.addEventListener('pointerup', this._onPointerUp, { passive: true });
 
-    this.renderScene(explainer.scenes[0], 0);
+    if (initialRender !== false) {
+      this.renderScene(explainer.scenes[0], 0);
+    }
     return true;
   }
 
-  renderScene(scene, sceneIndex = 0) {
+  setScrubbing(active) {
+    if (this.svg) {
+      this.svg.classList.toggle('is-scrubbing-stage', Boolean(active));
+    }
+  }
+
+  renderScene(scene, sceneIndex = 0, { instant = false } = {}) {
     if (!this.mounted || !this.container || !scene) return;
     this.clearSelection();
+    if (this._overlapRafId) {
+      cancelAnimationFrame(this._overlapRafId);
+      this._overlapRafId = 0;
+    }
 
     const isTekia = this.explainer?.style === 'tekia-short';
     if (isTekia) {
@@ -2290,11 +2367,12 @@ export class DiagramEngine {
       }
 
       // CLEAR previous scene IMMEDIATELY inside the SAME living SVG — ZERO overlapping cards/text!
+      this.voiceSteps.forEach((s) => cancelNumberAnim(s.numEl));
       this.voiceSteps = [];
       this.timelineMeta = { moverEl: null, startY: 0, endY: 0 };
 
       const sceneUid = `d${uidSeq++}`;
-      const sceneLayer = svgEl('g', { class: 'tekia-scene-layer is-entering' });
+      const sceneLayer = svgEl('g', { class: instant ? 'tekia-scene-layer' : 'tekia-scene-layer is-entering' });
       const sceneDefs = createDefs(sceneUid);
       sceneLayer.appendChild(sceneDefs);
 
@@ -2312,7 +2390,11 @@ export class DiagramEngine {
       this._tekiaCamera.replaceChildren(sceneLayer);
       this._tekiaSceneLayer = sceneLayer;
       if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => resolveSvgTextOverlaps(this.svg));
+        const targetSvg = this.svg;
+        this._overlapRafId = requestAnimationFrame(() => {
+          this._overlapRafId = 0;
+          resolveSvgTextOverlaps(sceneLayer, targetSvg);
+        });
       }
       return;
     }
@@ -2330,6 +2412,7 @@ export class DiagramEngine {
     svg.appendChild(createDefs(uid));
     svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 360, height: 390, fill: `url(#dotGrid-${uid})`, class: 'diag-bg-dots' }));
 
+    this.voiceSteps.forEach((s) => cancelNumberAnim(s.numEl));
     this.voiceSteps = [];
     this.timelineMeta = { moverEl: null, startY: 0, endY: 0 };
 
@@ -2350,7 +2433,10 @@ export class DiagramEngine {
     this.svg = svg;
     this.svg.style.setProperty('--swipe-speed', String(this.playbackSpeed || 1));
     if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(() => resolveSvgTextOverlaps(svg));
+      this._overlapRafId = requestAnimationFrame(() => {
+        this._overlapRafId = 0;
+        resolveSvgTextOverlaps(svg, svg);
+      });
     }
   }
 
@@ -2426,7 +2512,7 @@ export class DiagramEngine {
     });
   }
 
-  syncToProgress(progressFrac = 0, { allowRewind = false } = {}) {
+  syncToProgress(progressFrac = 0, { allowRewind = false, instant = false } = {}) {
     if (!this.mounted) return;
     const p = Math.max(0, Math.min(1, Number(progressFrac) || 0));
 
@@ -2439,16 +2525,25 @@ export class DiagramEngine {
         step.revealed = true;
         step.node.classList.add('is-revealed');
         if (step.numEl && step.numTarget) {
-          animateNumberText(
-            step.numEl,
-            step.numTarget,
-            Math.max(110, Math.round(740 / Math.max(0.25, this.playbackSpeed || 1))),
-            step.startNum !== undefined && step.startNum !== null ? step.startNum : null
-          );
+          if (instant) {
+            cancelNumberAnim(step.numEl);
+            step.numEl.textContent = String(step.numTarget);
+          } else {
+            animateNumberText(
+              step.numEl,
+              step.numTarget,
+              Math.max(110, Math.round(740 / Math.max(0.25, this.playbackSpeed || 1))),
+              step.startNum !== undefined && step.startNum !== null ? step.startNum : null
+            );
+          }
         }
       } else if (allowRewind && !shouldShow && step.revealed) {
         step.revealed = false;
         step.node.classList.remove('is-revealed', 'is-speaking-now');
+        cancelNumberAnim(step.numEl);
+      } else if (instant && shouldShow && step.numEl && step.numTarget) {
+        cancelNumberAnim(step.numEl);
+        step.numEl.textContent = String(step.numTarget);
       }
       if (step.revealed && step.kind === 'node' && step.revealAt >= latestRevealAt) {
         latestRevealAt = step.revealAt;
@@ -2594,6 +2689,11 @@ export class DiagramEngine {
 
   unmount() {
     this.mounted = false;
+    if (this._overlapRafId) {
+      cancelAnimationFrame(this._overlapRafId);
+      this._overlapRafId = 0;
+    }
+    this.voiceSteps.forEach((s) => cancelNumberAnim(s.numEl));
     if (this.container) {
       this.container.removeEventListener('pointerdown', this._onPointerDown);
       this.container.removeEventListener('pointerup', this._onPointerUp);
@@ -2603,6 +2703,7 @@ export class DiagramEngine {
     this._tekiaCamera = null;
     this._tekiaHookEl = null;
     this._tekiaSceneLayer = null;
+    this._overlapRafId = 0;
     this.detailPill = null;
     this.elGroups.clear();
     this.voiceSteps = [];

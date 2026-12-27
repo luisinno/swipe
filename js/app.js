@@ -36,7 +36,7 @@ import {
   setSingleCategoryWeight
 } from './algorithm.js?v=11.0';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=13.2';
+import { CardVideoPlayer } from './videoPlayer.js?v=13.3';
 import {
   createCardMediaElement,
   createMediaLightbox,
@@ -45,9 +45,9 @@ import {
 import { createAuthService } from './services/authService.js?v=11.0';
 import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=12.4';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
-import { buildStudySurface } from './study/studyView.js?v=13.2';
+import { buildStudySurface } from './study/studyView.js?v=13.3';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.2';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
 import { ChatService } from './chat/chatService.js?v=13.0';
 import { CommentsSheet } from './comments/commentsSheet.js?v=13.0';
 import { ChatView } from './chat/chatView.js?v=13.0';
@@ -574,14 +574,6 @@ function updateDesktopStageControls() {
 function resetViewportPosition() {
   if (typeof window === 'undefined') return;
   try {
-    const activeEl = document.activeElement;
-    const isTyping = activeEl && ['INPUT', 'TEXTAREA'].includes(activeEl.tagName);
-    const vvH = window.visualViewport ? Math.round(window.visualViewport.height) : 0;
-    const winH = Math.round(window.innerHeight || 0);
-    const targetH = isTyping ? (vvH || winH) : Math.max(winH, vvH);
-    if (targetH >= 320) {
-      document.documentElement.style.setProperty('--app-vh', `${targetH}px`);
-    }
     window.scrollTo(0, 0);
   } catch {
     // ignore

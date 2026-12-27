@@ -951,6 +951,8 @@ export class StoryAudioEngine {
   pause() {
     if (!this.isPlaying || this.isPaused) return;
     this.isPaused = true;
+    this.isLoadingRealAudio = false;
+    this._clearLoadWaitTimer();
     this.elapsedMs += Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
     this._clearFallbackTimer();
     if (this.audioEl && this.usingRealAudio) {
@@ -958,6 +960,79 @@ export class StoryAudioEngine {
         this.audioEl.pause();
       } catch {
         // Ignore
+      }
+    }
+    this.onStateChange(this.getStatus());
+  }
+
+  seekAndPlay({ frac = 0, timeSec = null, resume = true } = {}) {
+    const dur = this.getRealDurationSec() || (this.shotDurationMs / 1000) || 1;
+    const targetSec =
+      timeSec !== null && Number.isFinite(Number(timeSec))
+        ? Math.max(0, Math.min(Math.max(0.25, dur - 0.05), Number(timeSec)))
+        : Math.max(0, Math.min(0.995, Number(frac) || 0)) * Math.max(0.25, dur);
+    const targetFrac = Math.min(0.995, Math.max(0, targetSec / Math.max(0.25, dur)));
+
+    this._pendingSeekFrac = targetFrac;
+    this._pendingSeekTimeSec = targetSec;
+    this._seekLockUntil = performance.now() + 450;
+    this.elapsedMs = Math.round(targetSec * 1000);
+    this.lastTickAt = performance.now();
+    this._clearFallbackTimer();
+
+    if (this.usingRealAudio && this.audioEl && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+      const clampedSec = Math.min(this.audioEl.duration - 0.05, Math.max(0, targetSec));
+      try {
+        this.audioEl.currentTime = clampedSec;
+      } catch {
+        // Ignore seek errors while metadata loads
+      }
+      if (resume) {
+        if (!this.hasUserStarted) this.confirmUserStart();
+        this.isPaused = false;
+        this.audioEl.play().catch(() => {
+          this._handleAudioFailure(this.currentRequestId);
+        });
+        const remMs = Math.max(0, (this.audioEl.duration - clampedSec) * 1000);
+        const safetyMs = Math.max(Math.round(remMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 12000);
+        this._scheduleRealSafetyTimer(this.currentRequestId, safetyMs);
+      } else {
+        this.isPaused = true;
+        try {
+          this.audioEl.pause();
+        } catch {}
+      }
+    } else {
+      if (this.audioError || this.muted) {
+        this.isLoadingRealAudio = false;
+        this._clearLoadWaitTimer();
+      }
+      this.isPaused = !resume;
+      this.lastTickAt = performance.now();
+      if (resume) {
+        if (!this.hasUserStarted) this.confirmUserStart();
+        if (this.audioError || this.muted || !this.currentArticleId || !this.currentShotId) {
+          this._scheduleFallbackRemaining();
+        } else if (!this.isLoadingRealAudio) {
+          const reqId = this.currentRequestId;
+          this.isLoadingRealAudio = true;
+          this._clearLoadWaitTimer();
+          this._loadWaitTimerId = setTimeout(() => {
+            if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused || this.usingRealAudio) return;
+            this.isLoadingRealAudio = false;
+            this.lastTickAt = performance.now();
+            this._scheduleFallbackRemaining();
+          }, 2400);
+          this._tryPlayMp3(
+            this.currentArticleId,
+            this.currentShotId,
+            reqId,
+            targetFrac,
+            false,
+            this.currentVoiceName,
+            this.currentStrictVoice
+          );
+        }
       }
     }
     this.onStateChange(this.getStatus());
@@ -983,7 +1058,7 @@ export class StoryAudioEngine {
         const safetyMs = Math.max(Math.round(remMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 12000);
         this._scheduleRealSafetyTimer(this.currentRequestId, safetyMs);
       }
-    } else if (!this.muted && this.currentArticleId && this.currentShotId) {
+    } else if (!this.audioError && !this.muted && this.currentArticleId && this.currentShotId) {
       const resumeReqId = this.currentRequestId;
       const resumeFrac = this.getProgress();
       this.isLoadingRealAudio = true;
@@ -1004,6 +1079,8 @@ export class StoryAudioEngine {
         this.currentStrictVoice
       );
     } else {
+      this.isLoadingRealAudio = false;
+      this._clearLoadWaitTimer();
       this._scheduleFallbackRemaining();
     }
     this.onStateChange(this.getStatus());
