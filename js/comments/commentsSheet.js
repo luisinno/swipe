@@ -19,6 +19,7 @@ import {
   scanTextSafety,
   validateAndPrepareFile,
 } from '../media/mediaCatalog.js?v=12.0';
+import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
 
 function esc(str) {
   return String(str ?? '')
@@ -195,9 +196,10 @@ export class CommentsSheet {
     if (!this.item?.id) return;
     this.loadingAi = true;
     try {
+      const userKeyHdrs = await getUserGeminiRequestHeaders();
       const res = await fetch(
         `/api/comments/${encodeURIComponent(this.item.id)}/ai`,
-        { headers: this._authHeaders(), cache: 'no-store' }
+        { headers: { ...this._authHeaders(), ...userKeyHdrs }, cache: 'no-store' }
       );
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
@@ -255,9 +257,10 @@ export class CommentsSheet {
 
     try {
       const attachment = await this._uploadPendingIfNeeded();
+      const userKeyHdrs = await getUserGeminiRequestHeaders();
       const res = await fetch(`/api/comments/${encodeURIComponent(this.item.id)}`, {
         method: 'POST',
-        headers: this._authHeaders(true),
+        headers: { ...this._authHeaders(true), ...userKeyHdrs },
         body: JSON.stringify({
           body: text,
           parent_id: this.replyTo?.id || null,
@@ -307,9 +310,10 @@ export class CommentsSheet {
         }
         attachment = await this._uploadPendingIfNeeded();
       }
+      const userKeyHdrs = await getUserGeminiRequestHeaders();
       const res = await fetch(`/api/comments/${encodeURIComponent(this.item.id)}/ai`, {
         method: 'POST',
-        headers: this._authHeaders(true),
+        headers: { ...this._authHeaders(true), ...userKeyHdrs },
         body: JSON.stringify({ message: text, attachment, want_audio: wantAudio }),
       });
       const data = await res.json().catch(() => ({}));
@@ -344,7 +348,10 @@ export class CommentsSheet {
     btn.disabled = true;
     btn.textContent = 'Cargando voz…';
     try {
-      const res = await fetch(`/api/ai-audio/${encodeURIComponent(scope)}/${encodeURIComponent(msgId)}`);
+      const userKeyHdrs = await getUserGeminiRequestHeaders();
+      const res = await fetch(`/api/ai-audio/${encodeURIComponent(scope)}/${encodeURIComponent(msgId)}`, {
+        headers: { ...this._authHeaders(), ...userKeyHdrs },
+      });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         this.onToast(data.message || 'Voz Gemini no disponible hoy.', 'error');

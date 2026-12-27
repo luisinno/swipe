@@ -8,6 +8,8 @@
    - Smooth wall-clock + synthetic syllabic fallback if offline / 503 / muted
    ========================================================================== */
 
+import { getUserGeminiRequestHeaders, hasLocalUserGeminiKey } from '../services/userAiKey.js?v=13.0';
+
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
 export const AUDIO_CACHE_VERSION = 'v7';
 const DEFAULT_PLAYBACK_RATE = 1.0;
@@ -335,7 +337,8 @@ export class StoryAudioEngine {
     // Probe JSON error body ONCE immediately so user always sees the REAL reason & reset time (no mid-sentence retry loop!)
     if (typeof fetch === 'function' && this.currentArticleId && this.currentShotId) {
       const probeUrl = this._buildAudioUrl(this.currentArticleId, this.currentShotId, this.currentVoiceName, false, this.currentStrictVoice);
-      fetch(probeUrl, { method: 'GET', cache: 'no-store' })
+      this._buildAudioAuthHeaders()
+        .then((hdrs) => fetch(probeUrl, { method: 'GET', cache: 'no-store', headers: hdrs }))
         .then(async (r) => {
           if (!r.ok && (r.headers.get('content-type') || '').includes('json')) {
             const j = await r.json().catch(() => null);
@@ -651,6 +654,28 @@ export class StoryAudioEngine {
     }
   }
 
+  async _buildAudioAuthHeaders() {
+    const hdrs = await getUserGeminiRequestHeaders();
+    try {
+      const tok = localStorage.getItem('swipe_chat_token_v1') || '';
+      if (tok) hdrs.Authorization = `Bearer ${tok}`;
+    } catch {
+      // Ignore
+    }
+    return hdrs;
+  }
+
+  _revokeActiveBlobUrl() {
+    if (this._activeBlobUrl) {
+      try {
+        URL.revokeObjectURL(this._activeBlobUrl);
+      } catch {
+        // Ignore
+      }
+      this._activeBlobUrl = '';
+    }
+  }
+
   async _tryPlayMp3(articleId, shotId, reqId, startFrac = 0, bustCache = false, voiceName = '', strictVoice = false) {
     const isUnfocused =
       typeof document !== 'undefined' &&
@@ -665,7 +690,32 @@ export class StoryAudioEngine {
     try {
       this.audioEl.muted = false;
       if (this.audioEl.dataset.audioUrl !== url) {
-        this.audioEl.src = url;
+        const useAuthFetch = hasLocalUserGeminiKey() || Boolean((() => {
+          try { return localStorage.getItem('swipe_chat_token_v1'); } catch { return ''; }
+        })());
+        if (useAuthFetch && typeof fetch === 'function') {
+          const hdrs = await this._buildAudioAuthHeaders();
+          const res = await fetch(url, { method: 'GET', headers: hdrs, cache: 'default' });
+          if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused) return;
+          if (!res.ok) {
+            let errMsg = '';
+            try {
+              const j = await res.json();
+              errMsg = String(j?.message || '').slice(0, 120);
+            } catch {}
+            if (errMsg) this.audioErrorMessage = errMsg;
+            this._handleAudioFailure(reqId);
+            return;
+          }
+          const blob = await res.blob();
+          if (reqId !== this.currentRequestId || !this.isPlaying || this.isPaused) return;
+          this._revokeActiveBlobUrl();
+          this._activeBlobUrl = URL.createObjectURL(blob);
+          this.audioEl.src = this._activeBlobUrl;
+        } else {
+          this._revokeActiveBlobUrl();
+          this.audioEl.src = url;
+        }
         this.audioEl.dataset.audioUrl = url;
       } else {
         this.audioEl.currentTime = 0;
@@ -914,6 +964,7 @@ export class StoryAudioEngine {
         this.audioEl.currentTime = 0;
         this.audioEl.removeAttribute('src');
         delete this.audioEl.dataset.audioUrl;
+        this._revokeActiveBlobUrl();
         this.audioEl.load();
       } catch {
         // Ignore

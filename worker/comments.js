@@ -11,6 +11,8 @@
  */
 
 import {
+  AI_DAILY_LIMIT_BYOK_GUEST,
+  AI_DAILY_LIMIT_BYOK_USER,
   buildUsagePayload,
   callGeminiAssistantText,
   callWorkersAiAssistantText,
@@ -27,6 +29,7 @@ import {
   readJsonBody,
   requireAuth,
   resolveAiIdentity,
+  resolveEffectiveGeminiKey,
   sendOwnerEmailViaResend,
 } from './chat.js';
 
@@ -726,6 +729,10 @@ export async function handleCommentsRequest(request, env, ctx, url) {
   if (aiMatch) {
     const articleId = decodeURIComponent(aiMatch[1]);
     const identity = await resolveAiIdentity(request, db, url);
+    const eff = await resolveEffectiveGeminiKey(request, db, env, identity.user);
+    if (eff.isUserKey) {
+      identity.dailyLimit = identity.isGuest ? AI_DAILY_LIMIT_BYOK_GUEST : AI_DAILY_LIMIT_BYOK_USER;
+    }
     const dayUtc = getUtcDayKey();
     const resetLabel = getSpainResetLabel();
 
@@ -826,7 +833,17 @@ export async function handleCommentsRequest(request, env, ctx, url) {
       const effectivePrompt = userText || (userAttachment ? `El usuario compartió un adjunto (${userAttachment.kind}: ${userAttachment.label || ''}). Coméntalo en relación con esta pieza.` : '');
       const fullPrompt = `${contextText}\n\nMENSAJE DEL USUARIO:\n${effectivePrompt}`;
 
-      let result = await callGeminiAssistantText(env, systemInstruction, historyMsgs, fullPrompt);
+      let result = await callGeminiAssistantText(env, systemInstruction, historyMsgs, fullPrompt, eff.apiKey);
+      if (!result.reply && eff.isUserKey && result.invalidKey) {
+        return chatJson(
+          {
+            error: 'invalid_user_gemini_key',
+            message: 'Tu clave de Google AI Studio no es válida o fue revocada. Revísala o desconéctala en Ajustes.',
+            usage: await buildUsagePayload(db, identity, dayUtc, true),
+          },
+          400
+        );
+      }
       if (!result.reply) {
         const llama = await callWorkersAiAssistantText(env, systemInstruction, historyMsgs, fullPrompt);
         if (llama?.reply) result = { reply: llama.reply, model: llama.model, errors: result.errors };
@@ -838,7 +855,7 @@ export async function handleCommentsRequest(request, env, ctx, url) {
             error: 'ai_quota_exhausted',
             limit_reached: true,
             message: `Cuota gratuita de IA agotada por ahora. Los comentarios siguen funcionando. Reinicio a las ${resetLabel}.`,
-            usage: await buildUsagePayload(db, identity, dayUtc),
+            usage: await buildUsagePayload(db, identity, dayUtc, eff.isUserKey),
           },
           429
         );
@@ -1019,7 +1036,8 @@ export async function handleCommentsRequest(request, env, ctx, url) {
           'Eres el Asistente IA de Swipe respondiendo en un hilo público de comentarios.\n' +
           'Responde en español natural, directo y breve (máximo 3-4 frases).\n' +
           'Aclara brevemente que eres IA si es útil, cita siempre la fuente verificada («Fuente: ' + (articleRow.source_name || 'Fuente oficial') + '») y no inventes datos.';
-        let aiRes = await callGeminiAssistantText(env, sysPrompt, [], `${contextText}\n\nPREGUNTA DE @${me.username}:\n${cleanMention}`);
+        let effMention = await resolveEffectiveGeminiKey(request, db, env, me);
+        let aiRes = await callGeminiAssistantText(env, sysPrompt, [], `${contextText}\n\nPREGUNTA DE @${me.username}:\n${cleanMention}`, effMention.apiKey);
         if (!aiRes.reply) {
           const llama = await callWorkersAiAssistantText(env, sysPrompt, [], `${contextText}\n\nPREGUNTA DE @${me.username}:\n${cleanMention}`);
           if (llama?.reply) aiRes = { reply: llama.reply, model: llama.model };
@@ -1129,7 +1147,9 @@ export async function handleAiAudioRequest(request, env, ctx, url, helpers) {
   }
 
   if (!text) return chatJson({ error: 'ai_message_not_found' }, 404);
-  if (!env.GEMINI_API_KEY || typeof helpers?.synthesizeWithGeminiTts !== 'function') {
+  const authUser = await requireAuth(request, db, url).catch(() => null);
+  const eff = await resolveEffectiveGeminiKey(request, db, env, authUser);
+  if (!eff.apiKey || typeof helpers?.synthesizeWithGeminiTts !== 'function') {
     return chatJson({ error: 'gemini_tts_unavailable', message: 'Voz Gemini no disponible ahora.' }, 503);
   }
 
@@ -1144,7 +1164,7 @@ export async function handleAiAudioRequest(request, env, ctx, url, helpers) {
 
   const diagErrors = [];
   const generated = await helpers.synthesizeWithGeminiTts(
-    env.GEMINI_API_KEY,
+    eff.apiKey,
     cleanSpeech,
     'cora',
     'clear, warm, natural Spanish assistant voice',
@@ -1171,6 +1191,7 @@ export async function handleAiAudioRequest(request, env, ctx, url, helpers) {
     );
   }
   const resp = buildMediaResponse(request, generated.bytes, generated.contentType || 'audio/wav');
+  resp.headers.set('X-Swipe-Audio-Key-Source', eff.isUserKey ? 'user' : 'swipe');
   ctx.waitUntil(cache.put(cacheReq, resp.clone()));
   return resp;
 }

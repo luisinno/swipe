@@ -36,7 +36,7 @@ import {
   setSingleCategoryWeight
 } from './algorithm.js?v=11.0';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=12.3.2';
+import { CardVideoPlayer } from './videoPlayer.js?v=13.0';
 import {
   createCardMediaElement,
   createMediaLightbox,
@@ -48,12 +48,20 @@ import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
 import { buildStudySurface } from './study/studyView.js?v=11.0';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=11.0';
-import { ChatService } from './chat/chatService.js?v=11.0';
-import { CommentsSheet } from './comments/commentsSheet.js?v=12.3';
-import { ChatView } from './chat/chatView.js?v=12.3';
+import { ChatService } from './chat/chatService.js?v=13.0';
+import { CommentsSheet } from './comments/commentsSheet.js?v=13.0';
+import { ChatView } from './chat/chatView.js?v=13.0';
 import { CommunityView } from './community/communityView.js?v=12.3';
 import { ProfileView } from './social/profileView.js?v=12.1';
 import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=12.0';
+import {
+  clearLocalUserGeminiKey,
+  getLocalUserGeminiKeyHint,
+  getUserGeminiRequestHeaders,
+  hasLocalUserGeminiKey,
+  isValidGeminiKeyFormat,
+  saveLocalUserGeminiKey,
+} from './services/userAiKey.js?v=13.0';
 
 let chatService = null;
 let chatView = null;
@@ -2786,6 +2794,7 @@ function renderAccountView() {
   renderInstallGuide();
   renderAccountSwitchCard();
   syncAccountModeBadge();
+  refreshByokStatus();
 }
 
 /* ==========================================================================
@@ -2847,6 +2856,7 @@ function bindGlobalControls() {
   bindTopicSheetControls();
   bindSimpleOverlayControls();
   bindRecommendationControls();
+  bindByokControls();
   bindDataAndPrivacyControls();
   renderInstallGuide();
 
@@ -3574,6 +3584,7 @@ function registerServiceWorker() {
    ========================================================================== */
 
 function clearLocalSwipeData() {
+  clearLocalUserGeminiKey();
   const keysToClear = [];
   try {
     for (let i = 0; i < localStorage.length; i += 1) {
@@ -3584,6 +3595,118 @@ function clearLocalSwipeData() {
   } catch {
     // Ignore storage issues
   }
+}
+
+async function refreshByokStatus() {
+  const pill = document.getElementById('byok-status-pill');
+  const box = document.getElementById('byok-connected-box');
+  const meta = document.getElementById('byok-connected-meta');
+  const form = document.getElementById('byok-form');
+  if (!pill || !box || !form) return;
+
+  let connected = hasLocalUserGeminiKey();
+  let hint = getLocalUserGeminiKeyHint();
+  let scopeLabel = 'cifrada en este dispositivo';
+  let dailyLimit = 40;
+
+  try {
+    const hdrs = await getUserGeminiRequestHeaders();
+    const tok = chatService?.getToken?.();
+    if (tok) hdrs.Authorization = `Bearer ${tok}`;
+    const res = await fetch('/api/chat/ai/key', { headers: hdrs, cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      if (data?.connected) {
+        connected = true;
+        hint = data.key_hint || hint;
+        dailyLimit = Number(data.daily_limit || (tok ? 80 : 40));
+        scopeLabel = data.scope === 'account' ? 'cifrada en tu cuenta y dispositivo' : 'cifrada en este dispositivo';
+      } else if (tok && !hasLocalUserGeminiKey()) {
+        connected = false;
+      }
+    }
+  } catch {
+    // Keep local status if offline
+  }
+
+  pill.textContent = connected ? 'Tu IA conectada' : 'Usando IA de Swipe';
+  pill.classList.toggle('status-pill--success', connected);
+  box.hidden = !connected;
+  form.hidden = connected;
+  if (meta && connected) {
+    meta.textContent = `${hint || '••••'} · ${scopeLabel} · hasta ${dailyLimit}/día`;
+  }
+}
+
+function bindByokControls() {
+  const form = document.getElementById('byok-form');
+  const input = document.getElementById('input-byok-gemini-key');
+  const connectBtn = document.getElementById('btn-byok-connect');
+  const disconnectBtn = document.getElementById('btn-byok-disconnect');
+  const feedback = document.getElementById('byok-feedback');
+  if (!form || !input) return;
+
+  const showFb = (msg, isError = false) => {
+    if (!feedback) return;
+    feedback.textContent = msg;
+    feedback.classList.toggle('is-error', isError);
+    feedback.hidden = !msg;
+  };
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const rawKey = String(input.value || '').trim();
+    input.value = '';
+    if (!isValidGeminiKeyFormat(rawKey)) {
+      showFb('Esa clave no tiene formato de Google AI Studio (empieza por AIza…).', true);
+      return;
+    }
+    if (connectBtn) connectBtn.disabled = true;
+    showFb('Comprobando tu clave con Google AI Studio…', false);
+    try {
+      const hdrs = { 'Content-Type': 'application/json' };
+      const tok = chatService?.getToken?.();
+      if (tok) hdrs.Authorization = `Bearer ${tok}`;
+      const res = await fetch('/api/chat/ai/key', {
+        method: 'PUT',
+        headers: hdrs,
+        body: JSON.stringify({ api_key: rawKey }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) {
+        showFb(data?.message || 'No se pudo validar tu clave con Google.', true);
+        return;
+      }
+      await saveLocalUserGeminiKey(rawKey);
+      showFb(
+        data.stored_in_account
+          ? 'Clave conectada y cifrada en tu cuenta y dispositivo.'
+          : 'Clave conectada y cifrada en este dispositivo.'
+      );
+      await refreshByokStatus();
+      showToast('Tu propia IA gratis está conectada');
+    } catch {
+      showFb('Error de red al validar tu clave.', true);
+    } finally {
+      if (connectBtn) connectBtn.disabled = false;
+    }
+  });
+
+  disconnectBtn?.addEventListener('click', async () => {
+    disconnectBtn.disabled = true;
+    try {
+      const hdrs = {};
+      const tok = chatService?.getToken?.();
+      if (tok) hdrs.Authorization = `Bearer ${tok}`;
+      await fetch('/api/chat/ai/key', { method: 'DELETE', headers: hdrs }).catch(() => {});
+      clearLocalUserGeminiKey();
+      showFb('Clave desconectada y borrada. Ahora usas la IA de Swipe.');
+      await refreshByokStatus();
+      showToast('Clave borrada · Usando IA de Swipe');
+    } finally {
+      disconnectBtn.disabled = false;
+    }
+  });
 }
 
 function bindDataAndPrivacyControls() {

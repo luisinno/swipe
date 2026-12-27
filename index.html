@@ -52,7 +52,7 @@
     </script>
 
     <link rel="stylesheet" href="css/tokens.css?v=12.9" />
-    <link rel="stylesheet" href="css/styles.css?v=12.9" />
+    <link rel="stylesheet" href="css/styles.css?v=13.0" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -885,6 +885,64 @@
                 </ul>
               </section>
 
+              <!-- BYOK Free Gemini Key Card ("Conecta tu propia IA gratis") -->
+              <section class="panel-card" id="account-byok-card" aria-labelledby="heading-byok">
+                <div class="panel-card__head">
+                  <div>
+                    <h2 class="panel-card__title" id="heading-byok">Conecta tu propia IA gratis</h2>
+                    <p class="panel-card__desc">
+                      Opcional: usa tu clave gratuita de Gemini de Google AI Studio. Tu <strong>Asistente Swipe</strong>, <strong>Preguntar a la IA</strong> y la <strong>voz Gemini</strong> de las piezas que abras saldrán de tu cuota, con mejor límite diario (<strong>80/día</strong> con cuenta · <strong>40/día</strong> sin cuenta). Si no conectas nada, sigues con la IA de Swipe.
+                    </p>
+                  </div>
+                  <span class="status-pill" id="byok-status-pill">Usando IA de Swipe</span>
+                </div>
+
+                <details class="legal-accordion">
+                  <summary>Cómo crear tu clave gratis en 1 minuto</summary>
+                  <div class="legal-accordion__body">
+                    <ol class="byok-steps">
+                      <li>Abre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="byok-link">Google AI Studio</a> con tu cuenta de Google.</li>
+                      <li>Pulsa <strong>Create API key</strong> (es gratis, no pide tarjeta).</li>
+                      <li>Copia la clave (empieza por <code>AIza…</code>) y pégala abajo. Se guarda cifrada (AES-256) solo para ti en tu cuenta y en tu dispositivo.</li>
+                    </ol>
+                  </div>
+                </details>
+
+                <div class="byok-warning" role="note">
+                  <strong>Aviso de privacidad:</strong> en el plan gratuito de Google AI Studio, Google puede usar los textos que envíes para mejorar sus modelos. No escribas datos personales, contraseñas ni información privada.
+                </div>
+
+                <div id="byok-connected-box" class="byok-connected-box" hidden>
+                  <div class="byok-connected-info">
+                    <strong id="byok-connected-title">Tu clave está conectada y cifrada</strong>
+                    <span id="byok-connected-meta">Clave oculta</span>
+                  </div>
+                  <button type="button" class="btn btn-danger-soft btn-sm" id="btn-byok-disconnect">
+                    Desconectar y borrar mi clave
+                  </button>
+                </div>
+
+                <form id="byok-form" class="byok-form" novalidate>
+                  <label class="rec-field">
+                    <span class="rec-label">Clave gratuita de Gemini (Google AI Studio)</span>
+                    <input
+                      type="password"
+                      id="input-byok-gemini-key"
+                      class="text-input"
+                      autocomplete="off"
+                      spellcheck="false"
+                      placeholder="Pega tu clave aquí (AIza…)"
+                    />
+                  </label>
+                  <div class="rec-actions">
+                    <button type="submit" class="btn btn-primary btn-sm" id="btn-byok-connect">
+                      Conectar mi IA
+                    </button>
+                  </div>
+                </form>
+                <p class="byok-feedback" id="byok-feedback" role="status" aria-live="polite" hidden></p>
+              </section>
+
               <!-- What Swipe Keeps & User Data Control Card -->
               <section class="panel-card" id="account-data-privacy-card" aria-labelledby="heading-data-keeps">
                 <div class="panel-card__head">
@@ -1291,6 +1349,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=12.9"></script>
+    <script type="module" src="js/app.js?v=13.0"></script>
   </body>
 </html>

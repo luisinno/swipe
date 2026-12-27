@@ -10,7 +10,8 @@
    - Profile privacy (`allow_strangers`) & avatar upload (<= 120 KB)
    ========================================================================== */
 
-import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=11.0';
+import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=13.0';
+import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
 import {
   SWIPE_EMOJIS,
   SWIPE_GIFS,
@@ -1048,7 +1049,10 @@ export class ChatView {
         playAiBtn.disabled = true;
         playAiBtn.textContent = 'Cargando voz…';
         try {
-          const r = await fetch(`/api/ai-audio/chat-ai/${encodeURIComponent(msgId)}`);
+          const hdrs = await getUserGeminiRequestHeaders();
+          const tok = this.chatService?.getToken?.();
+          if (tok) hdrs.Authorization = `Bearer ${tok}`;
+          const r = await fetch(`/api/ai-audio/chat-ai/${encodeURIComponent(msgId)}`, { headers: hdrs });
           if (!r.ok) {
             const d = await r.json().catch(() => ({}));
             this.toast(d.message || 'Voz Gemini no disponible hoy.', 'error');

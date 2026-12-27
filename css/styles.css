@@ -8745,3 +8745,68 @@ body.is-comments-open {
   gap: 8px;
 }
 
+/* ==========================================================================
+   Swipe v13.0 — BYOK Free Gemini Key Card ("Conecta tu propia IA gratis")
+   ========================================================================== */
+
+.byok-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.byok-link {
+  color: var(--accent-coral);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.byok-warning {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  background: rgba(245, 133, 41, 0.12);
+  border: 1px solid rgba(245, 133, 41, 0.36);
+  color: var(--text-primary);
+}
+.byok-connected-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(47, 125, 87, 0.12);
+  border: 1px solid rgba(47, 125, 87, 0.36);
+}
+.byok-connected-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.byok-connected-info strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+.byok-connected-info span {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.byok-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.byok-feedback {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--state-success);
+}
+.byok-feedback.is-error {
+  color: var(--state-danger);
+}
+

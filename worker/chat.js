@@ -132,6 +132,13 @@ export const CHAT_INIT_STATEMENTS = [
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_recommendations_created ON recommendations (created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS user_gemini_keys (
+    user_id TEXT PRIMARY KEY,
+    ciphertext_b64 TEXT NOT NULL,
+    iv_b64 TEXT NOT NULL,
+    key_hint TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
 ];
 
 const AI_GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -145,6 +152,132 @@ const AI_LLAMA_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct';
 const AI_DAILY_LIMIT_USER = 20;
 const AI_DAILY_LIMIT_GUEST = 5;
 const AI_DAILY_LIMIT_GUEST_IP = 12;
+export const AI_DAILY_LIMIT_BYOK_USER = 80;
+export const AI_DAILY_LIMIT_BYOK_GUEST = 40;
+
+const GEMINI_KEY_FORMAT_RE = /^AIza[0-9A-Za-z_-]{20,80}$/;
+
+export function isValidGeminiKeyFormat(raw) {
+  return GEMINI_KEY_FORMAT_RE.test(String(raw || '').trim());
+}
+
+export function maskGeminiKey(raw) {
+  const clean = String(raw || '').trim();
+  if (clean.length < 4) return '••••';
+  return `••••${clean.slice(-4)}`;
+}
+
+export function redactGeminiKeys(str) {
+  return String(str || '').replace(/AIza[0-9A-Za-z_-]{10,}/g, '[redacted]');
+}
+
+function bytesToBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function deriveUserKeyCryptoKey(env) {
+  const seed = `${String(env?.USER_KEY_SECRET || env?.GEMINI_API_KEY || env?.RESEND_API_KEY || 'swipe-local-kdf').trim()}|swipe-byok-v1`;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed));
+  return crypto.subtle.importKey('raw', digest, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+}
+
+export async function encryptUserGeminiKey(env, plainKey) {
+  const clean = String(plainKey || '').trim();
+  if (!isValidGeminiKeyFormat(clean)) {
+    throw new Error('invalid_gemini_key_format');
+  }
+  const cryptoKey = await deriveUserKeyCryptoKey(env);
+  const iv = new Uint8Array(12);
+  crypto.getRandomValues(iv);
+  const ctBuf = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv },
+    cryptoKey,
+    new TextEncoder().encode(clean)
+  );
+  return {
+    ciphertext_b64: bytesToBase64(new Uint8Array(ctBuf)),
+    iv_b64: bytesToBase64(iv),
+    key_hint: maskGeminiKey(clean),
+  };
+}
+
+export async function decryptUserGeminiKey(env, ciphertextB64, ivB64) {
+  const cryptoKey = await deriveUserKeyCryptoKey(env);
+  const iv = decodeBase64(ivB64);
+  const ct = decodeBase64(ciphertextB64);
+  const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, cryptoKey, ct);
+  return new TextDecoder().decode(plainBuf).trim();
+}
+
+export async function resolveEffectiveGeminiKey(request, db, env, user = null) {
+  // 1) Logged-in account encrypted key in D1
+  if (db && user?.id) {
+    try {
+      const row = await db
+        .prepare('SELECT ciphertext_b64, iv_b64, key_hint, updated_at FROM user_gemini_keys WHERE user_id = ? LIMIT 1')
+        .bind(user.id)
+        .first();
+      if (row?.ciphertext_b64 && row?.iv_b64) {
+        const plain = await decryptUserGeminiKey(env, row.ciphertext_b64, row.iv_b64);
+        if (isValidGeminiKeyFormat(plain)) {
+          return {
+            apiKey: plain,
+            isUserKey: true,
+            source: 'user_account',
+            keyHint: row.key_hint || maskGeminiKey(plain),
+            updatedAt: row.updated_at || null,
+          };
+        }
+      }
+    } catch {
+      // Fall back safely to device header or Swipe default
+    }
+  }
+
+  // 2) Device-encrypted key forwarded ONLY via header (never URL)
+  const hdrKey = String(
+    request?.headers?.get('X-Swipe-User-Gemini-Key') ||
+      request?.headers?.get('x-swipe-user-gemini-key') ||
+      ''
+  ).trim();
+  if (isValidGeminiKeyFormat(hdrKey)) {
+    return {
+      apiKey: hdrKey,
+      isUserKey: true,
+      source: 'user_device',
+      keyHint: maskGeminiKey(hdrKey),
+      updatedAt: null,
+    };
+  }
+
+  // 3) Swipe built-in free-tier Gemini key
+  return {
+    apiKey: String(env?.GEMINI_API_KEY || '').trim(),
+    isUserKey: false,
+    source: 'swipe',
+    keyHint: '',
+    updatedAt: null,
+  };
+}
+
+async function validateGeminiKeyWithGoogle(apiKey) {
+  try {
+    const res = await fetch(`${AI_GEMINI_API_BASE}?pageSize=1`, {
+      method: 'GET',
+      headers: { 'x-goog-api-key': apiKey },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (res.ok) return { valid: true };
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
+      return { valid: false, status: res.status };
+    }
+    return { valid: true, warning: `http_${res.status}` };
+  } catch {
+    return { valid: false, networkError: true };
+  }
+}
 
 const SPANISH_STOPWORDS = new Set([
   'para', 'como', 'esto', 'esta', 'este', 'sobre', 'entre', 'desde', 'hasta', 'pero',
@@ -228,7 +361,7 @@ export async function incrementUsageCount(db, usageKey, dayUtc) {
     .run();
 }
 
-export async function buildUsagePayload(db, identity, dayUtc) {
+export async function buildUsagePayload(db, identity, dayUtc, usingOwnKey = false) {
   const used = await getUsageCount(db, identity.usageKey, dayUtc);
   const limit = identity.dailyLimit;
   return {
@@ -237,12 +370,13 @@ export async function buildUsagePayload(db, identity, dayUtc) {
     remaining: Math.max(0, limit - used),
     reset_spain_time: getSpainResetLabel(),
     is_guest: identity.isGuest,
+    using_own_key: Boolean(usingOwnKey),
   };
 }
 
-export async function callGeminiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
-  const apiKey = env.GEMINI_API_KEY;
-  if (!apiKey) return { reply: null, model: null, errors: ['missing_gemini_key'] };
+export async function callGeminiAssistantText(env, systemInstruction, historyMsgs, userPrompt, apiKeyOverride = '') {
+  const apiKey = String(apiKeyOverride || env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) return { reply: null, model: null, errors: ['missing_gemini_key'], invalidKey: false };
 
   const contents = [];
   for (const h of historyMsgs) {
@@ -277,6 +411,9 @@ export async function callGeminiAssistantText(env, systemInstruction, historyMsg
       });
       if (!res.ok) {
         errors.push(`${model}:${res.status}`);
+        if (res.status === 401 || res.status === 403) {
+          return { reply: null, model: null, errors, invalidKey: true };
+        }
         continue;
       }
       const data = await res.json();
@@ -284,13 +421,13 @@ export async function callGeminiAssistantText(env, systemInstruction, historyMsg
         .map((p) => p?.text || '')
         .join('')
         .trim();
-      if (text) return { reply: text, model, errors };
+      if (text) return { reply: text, model, errors, invalidKey: false };
       errors.push(`${model}:empty`);
     } catch (err) {
-      errors.push(`${model}:${String(err?.message || 'err').slice(0, 40)}`);
+      errors.push(`${model}:${redactGeminiKeys(String(err?.message || 'err')).slice(0, 40)}`);
     }
   }
-  return { reply: null, model: null, errors };
+  return { reply: null, model: null, errors, invalidKey: false };
 }
 
 export async function callWorkersAiAssistantText(env, systemInstruction, historyMsgs, userPrompt) {
@@ -376,8 +513,12 @@ function hydrateAiMessageRow(row, articleMap) {
   };
 }
 
-async function handleAiGetMessages(request, db, url) {
+async function handleAiGetMessages(request, env, db, url) {
   const identity = await resolveAiIdentity(request, db, url);
+  const eff = await resolveEffectiveGeminiKey(request, db, env, identity.user);
+  if (eff.isUserKey) {
+    identity.dailyLimit = identity.isGuest ? AI_DAILY_LIMIT_BYOK_GUEST : AI_DAILY_LIMIT_BYOK_USER;
+  }
   const dayUtc = getUtcDayKey();
   const rowsRes = await db
     .prepare(
@@ -397,7 +538,7 @@ async function handleAiGetMessages(request, db, url) {
       .first();
     if (a) artMap.set(aid, a);
   }
-  const usage = await buildUsagePayload(db, identity, dayUtc);
+  const usage = await buildUsagePayload(db, identity, dayUtc, eff.isUserKey);
   return chatJson({
     messages: rawList.map((r) => hydrateAiMessageRow(r, artMap)),
     usage,
@@ -407,6 +548,10 @@ async function handleAiGetMessages(request, db, url) {
 
 async function handleAiSendMessage(request, env, db, url, ctx) {
   const identity = await resolveAiIdentity(request, db, url);
+  const eff = await resolveEffectiveGeminiKey(request, db, env, identity.user);
+  if (eff.isUserKey) {
+    identity.dailyLimit = identity.isGuest ? AI_DAILY_LIMIT_BYOK_GUEST : AI_DAILY_LIMIT_BYOK_USER;
+  }
   const dayUtc = getUtcDayKey();
   const resetLabel = getSpainResetLabel();
   const wantStream = url.searchParams.get('stream') === '1';
@@ -427,15 +572,15 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
         error: 'daily_limit_reached',
         limit_reached: true,
         message: identity.isGuest
-          ? `Has usado tus ${identity.dailyLimit} mensajes gratis de hoy. Crea una cuenta gratis para tener ${AI_DAILY_LIMIT_USER}/día o vuelve a las ${resetLabel}.`
+          ? `Has usado tus ${identity.dailyLimit} mensajes gratis de hoy. Crea una cuenta gratis para tener ${eff.isUserKey ? AI_DAILY_LIMIT_BYOK_USER : AI_DAILY_LIMIT_USER}/día o vuelve a las ${resetLabel}.`
           : `Has alcanzado tu límite diario (${identity.dailyLimit}/${identity.dailyLimit}). Se reinicia a las ${resetLabel}.`,
-        usage: { used, limit: identity.dailyLimit, remaining: 0, reset_spain_time: resetLabel, is_guest: identity.isGuest },
+        usage: { used, limit: identity.dailyLimit, remaining: 0, reset_spain_time: resetLabel, is_guest: identity.isGuest, using_own_key: eff.isUserKey },
       },
       429
     );
   }
 
-  if (identity.isGuest && identity.ipUsageKey) {
+  if (!eff.isUserKey && identity.isGuest && identity.ipUsageKey) {
     const ipUsed = await getUsageCount(db, identity.ipUsageKey, dayUtc);
     if (ipUsed >= AI_DAILY_LIMIT_GUEST_IP) {
       return chatJson(
@@ -443,7 +588,7 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
           error: 'guest_ip_limit_reached',
           limit_reached: true,
           message: `Límite diario de invitado alcanzado. Crea una cuenta gratis o vuelve a las ${resetLabel}.`,
-          usage: { used, limit: identity.dailyLimit, remaining: 0, reset_spain_time: resetLabel, is_guest: true },
+          usage: { used, limit: identity.dailyLimit, remaining: 0, reset_spain_time: resetLabel, is_guest: true, using_own_key: false },
         },
         429
       );
@@ -491,7 +636,7 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
   const fullUserPrompt = `CONTEXTO VERIFICADO DE SWIPE:\n${contextBlock}\n\nPREGUNTA DEL USUARIO:\n${text}`;
 
   // Fast SSE streaming path (shows tokens immediately inside chat bubble!)
-  if (wantStream && env.GEMINI_API_KEY) {
+  if (wantStream && eff.apiKey) {
     const contents = [];
     for (const h of historyMsgs) {
       contents.push({
@@ -509,7 +654,7 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json; charset=utf-8',
-            'x-goog-api-key': env.GEMINI_API_KEY,
+            'x-goog-api-key': eff.apiKey,
           },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemInstruction }] },
@@ -627,7 +772,7 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
               await incrementUsageCount(db, identity.ipUsageKey, dayUtc);
             }
           }
-          const nextUsage = await buildUsagePayload(db, identity, dayUtc);
+          const nextUsage = await buildUsagePayload(db, identity, dayUtc, eff.isUserKey);
           await sendSse({
             type: 'done',
             usage: nextUsage,
@@ -663,7 +808,17 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
     }
   }
 
-  let result = await callGeminiAssistantText(env, systemInstruction, historyMsgs, fullUserPrompt);
+  let result = await callGeminiAssistantText(env, systemInstruction, historyMsgs, fullUserPrompt, eff.apiKey);
+  if (!result.reply && eff.isUserKey && result.invalidKey) {
+    return chatJson(
+      {
+        error: 'invalid_user_gemini_key',
+        message: 'Tu clave de Google AI Studio no es válida o fue revocada. Revísala o desconéctala en Ajustes.',
+        usage: await buildUsagePayload(db, identity, dayUtc, true),
+      },
+      400
+    );
+  }
   if (!result.reply) {
     const llama = await callWorkersAiAssistantText(env, systemInstruction, historyMsgs, fullUserPrompt);
     if (llama?.reply) result = { reply: llama.reply, model: llama.model, errors: result.errors };
@@ -675,7 +830,7 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
         error: 'ai_quota_exhausted',
         limit_reached: true,
         message: `La cuota gratuita del asistente está temporalmente agotada. Vuelve a intentarlo a partir de las ${resetLabel}.`,
-        usage: await buildUsagePayload(db, identity, dayUtc),
+        usage: await buildUsagePayload(db, identity, dayUtc, eff.isUserKey),
       },
       429
     );
@@ -733,7 +888,7 @@ async function handleAiSendMessage(request, env, db, url, ctx) {
     });
   }
 
-  const usage = await buildUsagePayload(db, identity, dayUtc);
+  const usage = await buildUsagePayload(db, identity, dayUtc, eff.isUserKey);
   return chatJson({
     user_message: hydrateAiMessageRow(
       { id: userMsgId, role: 'user', body: text, article_id: articleId, attachment_json: userAttJson, sources_json: null, created_at: nowIso },
@@ -1888,8 +2043,106 @@ export async function handleChatRequest(request, env, ctx, url) {
   if (path === '/api/chat/auth/reset-password' && method === 'POST') return handleResetPassword(request, db);
   if (path === '/api/chat/auth/recover-with-code' && method === 'POST') return handleRecoverWithCode(request, db);
 
-  // Pinned AI Assistant endpoints (accessible WITH account: 20/day OR guest: 5/day)
-  if (path === '/api/chat/ai/messages' && method === 'GET') return handleAiGetMessages(request, db, url);
+  // User BYOK Gemini Key Management (encrypted AES-256-GCM in D1 for accounts; device-only otherwise)
+  if (path === '/api/chat/ai/key' && method === 'GET') {
+    const me = await requireAuth(request, db, url);
+    if (me) {
+      const row = await db
+        .prepare('SELECT key_hint, updated_at FROM user_gemini_keys WHERE user_id = ? LIMIT 1')
+        .bind(me.id)
+        .first();
+      const connected = Boolean(row?.key_hint);
+      return chatJson({
+        ok: true,
+        connected,
+        scope: 'account',
+        key_hint: row?.key_hint || '',
+        updated_at: row?.updated_at || null,
+        daily_limit: connected ? AI_DAILY_LIMIT_BYOK_USER : AI_DAILY_LIMIT_USER,
+        default_daily_limit: AI_DAILY_LIMIT_USER,
+      });
+    }
+    const hdr = String(request.headers.get('X-Swipe-User-Gemini-Key') || '').trim();
+    const connected = isValidGeminiKeyFormat(hdr);
+    return chatJson({
+      ok: true,
+      connected,
+      scope: 'device',
+      key_hint: connected ? maskGeminiKey(hdr) : '',
+      updated_at: null,
+      daily_limit: connected ? AI_DAILY_LIMIT_BYOK_GUEST : AI_DAILY_LIMIT_GUEST,
+      default_daily_limit: AI_DAILY_LIMIT_GUEST,
+    });
+  }
+
+  if (path === '/api/chat/ai/key' && method === 'PUT') {
+    const ip =
+      request.headers.get('CF-Connecting-IP') ||
+      request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+      'anon';
+    const allowed = await checkAndBumpResetRateLimit(db, `byok:${ip}`, 12);
+    if (!allowed) {
+      return chatJson({ error: 'rate_limit', message: 'Demasiados intentos seguidos. Espera un momento.' }, 429);
+    }
+    const body = await readJsonBody(request);
+    const rawKey = String(body?.api_key || '').trim();
+    if (!isValidGeminiKeyFormat(rawKey)) {
+      return chatJson(
+        { error: 'invalid_gemini_key_format', message: 'El formato no parece una clave válida de Google AI Studio (empieza por AIza…).' },
+        400
+      );
+    }
+    const check = await validateGeminiKeyWithGoogle(rawKey);
+    if (!check.valid) {
+      return chatJson(
+        {
+          error: check.networkError ? 'validation_timeout' : 'invalid_gemini_key',
+          message: check.networkError
+            ? 'No se pudo comprobar tu clave con Google ahora mismo. Inténtalo en unos segundos.'
+            : 'Google AI Studio no reconoce esa clave. Comprueba que la copiaste entera y está activa.',
+        },
+        400
+      );
+    }
+    const me = await requireAuth(request, db, url);
+    const hint = maskGeminiKey(rawKey);
+    const nowIso = new Date().toISOString();
+    if (me) {
+      const enc = await encryptUserGeminiKey(env, rawKey);
+      await db
+        .prepare(
+          `INSERT INTO user_gemini_keys (user_id, ciphertext_b64, iv_b64, key_hint, updated_at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(user_id) DO UPDATE SET
+             ciphertext_b64 = excluded.ciphertext_b64,
+             iv_b64 = excluded.iv_b64,
+             key_hint = excluded.key_hint,
+             updated_at = excluded.updated_at`
+        )
+        .bind(me.id, enc.ciphertext_b64, enc.iv_b64, enc.key_hint, nowIso)
+        .run();
+    }
+    return chatJson({
+      ok: true,
+      connected: true,
+      validated: true,
+      stored_in_account: Boolean(me),
+      key_hint: hint,
+      updated_at: nowIso,
+      daily_limit: me ? AI_DAILY_LIMIT_BYOK_USER : AI_DAILY_LIMIT_BYOK_GUEST,
+    });
+  }
+
+  if (path === '/api/chat/ai/key' && method === 'DELETE') {
+    const me = await requireAuth(request, db, url);
+    if (me) {
+      await db.prepare('DELETE FROM user_gemini_keys WHERE user_id = ?').bind(me.id).run();
+    }
+    return chatJson({ ok: true, connected: false });
+  }
+
+  // Pinned AI Assistant endpoints (accessible WITH account: 20/day [80 BYOK] OR guest: 5/day [40 BYOK])
+  if (path === '/api/chat/ai/messages' && method === 'GET') return handleAiGetMessages(request, env, db, url);
   if (path === '/api/chat/ai/messages' && method === 'POST') return handleAiSendMessage(request, env, db, url, ctx);
   if (path === '/api/chat/ai/messages' && method === 'DELETE') return handleAiClearHistory(request, db, url);
 
@@ -1936,7 +2189,7 @@ export async function handleChatRequest(request, env, ctx, url) {
         return null;
       }
     };
-    const [syncRow, posts, comments, stories, highlights, follows, chatMessages, aiMessages] = await Promise.all([
+    const [syncRow, posts, comments, stories, highlights, follows, chatMessages, aiMessages, ownKeyRow] = await Promise.all([
       safeFirst(
         'SELECT preferences_json, inicio_likes_json, community_saved_json, updated_at FROM user_sync_state WHERE user_id = ? LIMIT 1',
         uid
@@ -1969,6 +2222,10 @@ export async function handleChatRequest(request, env, ctx, url) {
         'SELECT id, role, body, article_id, created_at FROM ai_assistant_messages WHERE owner_key = ? ORDER BY created_at DESC LIMIT 200',
         `usr:${uid}`
       ),
+      safeFirst(
+        'SELECT key_hint, updated_at FROM user_gemini_keys WHERE user_id = ? LIMIT 1',
+        uid
+      ),
     ]);
 
     const parseJsonSafe = (raw, fallback) => {
@@ -1995,6 +2252,9 @@ export async function handleChatRequest(request, env, ctx, url) {
       follows,
       chat_messages: chatMessages,
       ai_assistant_messages: aiMessages,
+      own_ai_key: ownKeyRow
+        ? { connected: true, key_hint: ownKeyRow.key_hint, updated_at: ownKeyRow.updated_at || null }
+        : { connected: false },
     };
 
     return new Response(JSON.stringify(payload, null, 2), {
@@ -2050,6 +2310,7 @@ export async function handleChatRequest(request, env, ctx, url) {
     await safeExec('DELETE FROM chat_password_resets WHERE user_id = ?', uid);
     await safeExec('DELETE FROM chat_sessions WHERE user_id = ?', uid);
     await safeExec('DELETE FROM user_sync_state WHERE user_id = ?', uid);
+    await safeExec('DELETE FROM user_gemini_keys WHERE user_id = ?', uid);
     await safeExec('DELETE FROM chat_users WHERE id = ?', uid);
     return chatJson({ ok: true, deleted_user: me.username });
   }

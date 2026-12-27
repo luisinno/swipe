@@ -8,7 +8,7 @@
    ========================================================================== */
 
 import { DiagramEngine } from './diagramEngine.js?v=12.3.2';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=11.1';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=13.0';
 
 function normalizeWord(word) {
   return String(word || '')

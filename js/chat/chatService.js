@@ -9,6 +9,7 @@
 
 const TOKEN_STORAGE_KEY = 'swipe_chat_token_v1';
 const AI_GUEST_STORAGE_KEY = 'swipe_ai_guest_v1';
+import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
 
 function readOrCreateGuestId() {
   try {
@@ -247,9 +248,11 @@ export class ChatService {
   }
 
   async _request(path, { method = 'GET', body = null, auth = true } = {}) {
+    const userKeyHeaders = await getUserGeminiRequestHeaders();
     const headers = {
       Accept: 'application/json',
       'X-Swipe-Guest': readOrCreateGuestId(),
+      ...userKeyHeaders,
     };
     if (body !== null) headers['Content-Type'] = 'application/json';
     if (auth && this.token) headers.Authorization = `Bearer ${this.token}`;
@@ -544,10 +547,12 @@ export class ChatService {
   }
 
   async sendAiMessageStream({ message, article_id = null, attachment = null, want_audio = false, onMeta, onDelta, onDone } = {}) {
+    const userKeyHeaders = await getUserGeminiRequestHeaders();
     const headers = {
       Accept: 'text/event-stream, application/json',
       'Content-Type': 'application/json',
       'X-Swipe-Guest': readOrCreateGuestId(),
+      ...userKeyHeaders,
     };
     if (this.token) headers.Authorization = `Bearer ${this.token}`;
 

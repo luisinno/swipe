@@ -13,7 +13,7 @@
  *   *                                 — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
  */
 
-import { CHAT_INIT_STATEMENTS, escMailHtml, getEmailProviderInfo, getRecommendationEmailInfo, handleChatRequest, handleRecommendationsRequest, sendOwnerEmailViaResend } from "./chat.js";
+import { CHAT_INIT_STATEMENTS, escMailHtml, getEmailProviderInfo, getRecommendationEmailInfo, handleChatRequest, handleRecommendationsRequest, redactGeminiKeys, requireAuth, resolveEffectiveGeminiKey, sendOwnerEmailViaResend } from "./chat.js";
 import { COMMENTS_INIT_STATEMENTS, handleAiAudioRequest, handleCommentsRequest, handleMediaRequest } from "./comments.js";
 import { COMMUNITY_INIT_STATEMENTS, handleCommunityRequest } from "./community.js";
 import { SOCIAL_INIT_STATEMENTS, handleSocialRequest } from "./social.js";
@@ -6453,13 +6453,19 @@ function resolveVoiceProviderInfo(env) {
   };
 }
 
-async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKey = "cora", diagErrors = null, explicitVoiceName = "", _opts = {}) {
+async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKey = "cora", diagErrors = null, explicitVoiceName = "", opts = {}) {
   const text = sanitizeSpeechText(dialogue);
   if (!text) return null;
 
-  // Swipe v9.0: 100% Gemini-only voice everywhere (no Workers AI / Aura-2 robotic fallback).
-  if (env.GEMINI_API_KEY) {
-    const gAudio = await synthesizeWithGeminiTts(env.GEMINI_API_KEY, text, speakerKey, voiceStyle, diagErrors, explicitVoiceName);
+  // Swipe v9.0 + v13.0 BYOK: 100% Gemini-only voice (uses user's key if connected, otherwise Swipe's).
+  const effectiveKey = String(opts?.apiKeyOverride || env?.GEMINI_API_KEY || "").trim();
+  if (effectiveKey) {
+    const gAudio = await synthesizeWithGeminiTts(effectiveKey, text, speakerKey, voiceStyle, diagErrors, explicitVoiceName);
+    if (Array.isArray(diagErrors)) {
+      for (let i = 0; i < diagErrors.length; i += 1) {
+        diagErrors[i] = redactGeminiKeys(diagErrors[i]);
+      }
+    }
     if (gAudio) return { ...gAudio, provider: "gemini" };
   }
   return null;
@@ -9361,7 +9367,10 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     }
   }
 
-  if (!dialogue || !env.GEMINI_API_KEY) {
+  const authUser = env.DB ? await requireAuth(request, env.DB, url).catch(() => null) : null;
+  const effKey = await resolveEffectiveGeminiKey(request, env.DB, env, authUser);
+
+  if (!dialogue || !effKey.apiKey) {
     if (fallbackCachedRow?.data) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
     return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, retry: true }, 503);
   }
@@ -9375,7 +9384,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       speakerKey,
       diagErrors,
       resolvedVoice,
-      { forcedProvider: "gemini" }
+      { forcedProvider: "gemini", apiKeyOverride: effKey.apiKey }
     );
     if (!generated || generated.provider !== "gemini" || !generated.bytes || generated.bytes.length < 128) {
       if (fallbackCachedRow?.data && !strictVoice) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
@@ -9445,11 +9454,14 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "X-Swipe-Audio-Source": generated.sourceTag,
         "X-Swipe-Audio-Provider": providerUsed,
         "X-Swipe-Audio-Voice": resolvedVoice,
+        "X-Swipe-Audio-Key-Source": effKey.isUserKey ? "user" : "swipe",
         "X-Swipe-Audio-Synced": syncedNow ? "1" : "0",
       },
     });
     ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
-    return buildAudioResponse(generated.bytes, generated.contentType, generated.sourceTag, providerUsed);
+    const outResp = buildAudioResponse(generated.bytes, generated.contentType, generated.sourceTag, providerUsed);
+    outResp.headers.set("X-Swipe-Audio-Key-Source", effKey.isUserKey ? "user" : "swipe");
+    return outResp;
   } catch (err) {
     return jsonResponse(
       {
