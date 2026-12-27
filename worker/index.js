@@ -8595,8 +8595,8 @@ async function handleEnrichPhotos(request, env) {
   if (url.searchParams.get("fix_specific") === "1") {
     const SPECIFIC_PHOTOS = {
       "salud-ritmo-circadiano-reloj-biologico": {
-        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Biological_clock_human.svg/960px-Biological_clock_human.svg.png",
-        credit: "Wikipedia · Reloj circadiano humano",
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Suprachiasmatic_Nucleus.jpg/960px-Suprachiasmatic_Nucleus.jpg",
+        credit: "Wikipedia · Núcleo supraquiasmático (reloj circadiano)",
       },
       "salud-melatonina-uso-prolongado-corazon": {
         url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Sleep_Stage_REM.png/960px-Sleep_Stage_REM.png",
