@@ -6088,6 +6088,7 @@ async function generateActedStoryForArticle(article, env, diag = null) {
 function sanitizeDiagMsg(raw) {
   return String(raw || "")
     .replace(/AIza[0-9A-Za-z_-]{10,}/g, "[REDACTED_KEY]")
+    .replace(/\bAQ\.[0-9A-Za-z._-]{12,}/g, "[REDACTED_KEY]")
     .replace(/key=[^&\s"']+/gi, "key=[REDACTED]")
     .replace(/\s+/g, " ")
     .trim()

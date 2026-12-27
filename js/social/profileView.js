@@ -12,8 +12,8 @@ import {
   MEDIA_LIMITS,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=13.6';
-import { openImageCropper } from '../media/imageCropper.js?v=13.6';
+} from '../media/mediaCatalog.js?v=13.8';
+import { openImageCropper } from '../media/imageCropper.js?v=13.8';
 
 function esc(str) {
   return String(str ?? '')

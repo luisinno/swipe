@@ -9,7 +9,7 @@
 
 const TOKEN_STORAGE_KEY = 'swipe_chat_token_v1';
 const AI_GUEST_STORAGE_KEY = 'swipe_ai_guest_v1';
-import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
+import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.8';
 
 function readOrCreateGuestId() {
   try {

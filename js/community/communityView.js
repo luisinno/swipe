@@ -16,7 +16,7 @@ import {
   scanTextSafety,
   spawnDoubleTapHeart,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=13.6';
+} from '../media/mediaCatalog.js?v=13.8';
 
 const SAVED_STORAGE_KEY = 'swipe_community_saved_v1';
 

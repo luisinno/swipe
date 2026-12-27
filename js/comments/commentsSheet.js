@@ -18,8 +18,8 @@ import {
   renderRichAttachmentHtml,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=13.6';
-import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
+} from '../media/mediaCatalog.js?v=13.8';
+import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.8';
 
 function esc(str) {
   return String(str ?? '')

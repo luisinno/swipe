@@ -105,7 +105,7 @@ export const COMMENTS_INIT_STATEMENTS = [
 ];
 
 const DANGEROUS_LINK_RE = /(javascript:|data:text\/html|vbscript:|file:\/\/|https?:\/\/[^\s]*\.(?:exe|msi|bat|cmd|sh|ps1|vbs|apk|scr|dll)(?:$|[?#]))/i;
-const RAW_SECRET_RE = /(?:AIza[0-9A-Za-z_-]{24,}|sk-[A-Za-z0-9]{24,}|ghp_[A-Za-z0-9]{24,})/;
+const RAW_SECRET_RE = /(?:AIza[0-9A-Za-z_-]{24,}|\bAQ\.[0-9A-Za-z._-]{20,}|sk-[A-Za-z0-9]{24,}|ghp_[A-Za-z0-9]{24,})/;
 const PRIVATE_HOST_RE = /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|0\.0\.0\.0|\[::1\]|.*\.local)$/i;
 const FORBIDDEN_URL_EXT_RE = /\.(exe|msi|bat|cmd|sh|ps1|vbs|apk|ipa|dll|scr|zip|rar|7z)(?:$|[?#])/i;
 

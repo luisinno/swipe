@@ -155,10 +155,12 @@ const AI_DAILY_LIMIT_GUEST_IP = 12;
 export const AI_DAILY_LIMIT_BYOK_USER = 80;
 export const AI_DAILY_LIMIT_BYOK_GUEST = 40;
 
-const GEMINI_KEY_FORMAT_RE = /^AIza[0-9A-Za-z_-]{20,80}$/;
+const GEMINI_KEY_FORMAT_RE = /^[A-Za-z0-9._~+=-]{20,256}$/;
 
 export function isValidGeminiKeyFormat(raw) {
-  return GEMINI_KEY_FORMAT_RE.test(String(raw || '').trim());
+  const clean = String(raw || '').trim();
+  if (!clean || /^https?:\/\//i.test(clean)) return false;
+  return GEMINI_KEY_FORMAT_RE.test(clean);
 }
 
 export function maskGeminiKey(raw) {
@@ -168,7 +170,9 @@ export function maskGeminiKey(raw) {
 }
 
 export function redactGeminiKeys(str) {
-  return String(str || '').replace(/AIza[0-9A-Za-z_-]{10,}/g, '[redacted]');
+  return String(str || '')
+    .replace(/AIza[0-9A-Za-z_-]{10,}/g, '[redacted]')
+    .replace(/\bAQ\.[0-9A-Za-z._-]{12,}/g, '[redacted]');
 }
 
 function bytesToBase64(bytes) {
@@ -263,20 +267,130 @@ export async function resolveEffectiveGeminiKey(request, db, env, user = null) {
 }
 
 async function validateGeminiKeyWithGoogle(apiKey) {
-  try {
-    const res = await fetch(`${AI_GEMINI_API_BASE}?pageSize=1`, {
-      method: 'GET',
-      headers: { 'x-goog-api-key': apiKey },
-      signal: AbortSignal.timeout(6000),
-    });
-    if (res.ok) return { valid: true };
-    if (res.status === 400 || res.status === 401 || res.status === 403) {
-      return { valid: false, status: res.status };
+  const probeModels = ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite'];
+  let sawModelNotFound = false;
+
+  for (const model of probeModels) {
+    try {
+      const res = await fetch(`${AI_GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: 'ok' }] }],
+          generationConfig: { maxOutputTokens: 4 },
+        }),
+        signal: AbortSignal.timeout(7000),
+      });
+      if (res.ok) return { valid: true, model };
+
+      const errText = redactGeminiKeys(await res.text().catch(() => ''));
+      if (res.status === 404) {
+        sawModelNotFound = true;
+        continue;
+      }
+      if (res.status === 400 || res.status === 401 || /API_KEY_INVALID/i.test(errText)) {
+        return {
+          valid: false,
+          reason: 'invalid_key',
+          status: res.status,
+          message: 'Google no reconoce esa clave. Comprueba que la copiaste entera, sin espacios, y que no esté borrada.',
+        };
+      }
+      if (res.status === 403) {
+        return {
+          valid: false,
+          reason: 'forbidden',
+          status: res.status,
+          message: 'Google ha rechazado esa clave por permisos o restricciones (o la API de Gemini no está activa en ese proyecto). Crea una clave gratuita nueva en Google AI Studio.',
+        };
+      }
+      if (res.status === 429) {
+        return {
+          valid: false,
+          reason: 'quota',
+          status: res.status,
+          message: 'Tu clave existe, pero ahora mismo agotó su cuota gratuita de Google. Espera un rato o prueba con otra clave.',
+        };
+      }
+      if (res.status >= 500) {
+        return {
+          valid: false,
+          reason: 'google_unavailable',
+          status: res.status,
+          message: 'Los servidores de Google Gemini están teniendo problemas ahora mismo. Inténtalo de nuevo en un minuto.',
+        };
+      }
+      return {
+        valid: false,
+        reason: 'unexpected',
+        status: res.status,
+        message: 'Google no ha permitido usar esa clave ahora mismo. Revisa que esté activa en Google AI Studio.',
+      };
+    } catch {
+      return {
+        valid: false,
+        reason: 'network',
+        networkError: true,
+        message: 'No se pudo conectar con Google para comprobar tu clave. Inténtalo de nuevo en unos segundos.',
+      };
     }
-    return { valid: true, warning: `http_${res.status}` };
-  } catch {
-    return { valid: false, networkError: true };
   }
+
+  if (sawModelNotFound) {
+    try {
+      const res = await fetch(`${AI_GEMINI_API_BASE}?pageSize=1`, {
+        method: 'GET',
+        headers: { 'x-goog-api-key': apiKey },
+        signal: AbortSignal.timeout(6000),
+      });
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (Array.isArray(data?.models)) {
+          return { valid: true, model: 'models-list' };
+        }
+      }
+      if (res.status === 400 || res.status === 401) {
+        return {
+          valid: false,
+          reason: 'invalid_key',
+          status: res.status,
+          message: 'Google no reconoce esa clave. Comprueba que la copiaste entera, sin espacios, y que no esté borrada.',
+        };
+      }
+      if (res.status === 403) {
+        return {
+          valid: false,
+          reason: 'forbidden',
+          status: res.status,
+          message: 'Google ha rechazado esa clave por permisos o restricciones (o la API de Gemini no está activa en ese proyecto). Crea una clave gratuita nueva en Google AI Studio.',
+        };
+      }
+      if (res.status === 429) {
+        return {
+          valid: false,
+          reason: 'quota',
+          status: res.status,
+          message: 'Tu clave existe, pero ahora mismo agotó su cuota gratuita de Google. Espera un rato o prueba con otra clave.',
+        };
+      }
+    } catch {
+      return {
+        valid: false,
+        reason: 'network',
+        networkError: true,
+        message: 'No se pudo conectar con Google para comprobar tu clave. Inténtalo de nuevo en unos segundos.',
+      };
+    }
+  }
+
+  return {
+    valid: false,
+    reason: 'google_unavailable',
+    message: 'No se pudo validar tu clave con Gemini ahora mismo. Inténtalo de nuevo en un minuto.',
+  };
 }
 
 const SPANISH_STOPWORDS = new Set([
@@ -2227,20 +2341,24 @@ export async function handleChatRequest(request, env, ctx, url) {
     const rawKey = String(body?.api_key || '').trim();
     if (!isValidGeminiKeyFormat(rawKey)) {
       return chatJson(
-        { error: 'invalid_gemini_key_format', message: 'El formato no parece una clave válida de Google AI Studio (empieza por AIza…).' },
+        { error: 'invalid_gemini_key_format', message: 'Pega solo la clave que te da Google AI Studio, sin espacios ni enlaces.' },
         400
       );
     }
     const check = await validateGeminiKeyWithGoogle(rawKey);
     if (!check.valid) {
+      const httpCode = check.reason === 'network' || check.reason === 'google_unavailable' ? 503 : 400;
       return chatJson(
         {
-          error: check.networkError ? 'validation_timeout' : 'invalid_gemini_key',
-          message: check.networkError
-            ? 'No se pudo comprobar tu clave con Google ahora mismo. Inténtalo en unos segundos.'
-            : 'Google AI Studio no reconoce esa clave. Comprueba que la copiaste entera y está activa.',
+          error: check.reason || (check.networkError ? 'validation_timeout' : 'invalid_gemini_key'),
+          message: redactGeminiKeys(
+            check.message ||
+              (check.networkError
+                ? 'No se pudo comprobar tu clave con Google ahora mismo. Inténtalo en unos segundos.'
+                : 'Google AI Studio no reconoce esa clave. Comprueba que la copiaste entera y está activa.')
+          ),
         },
-        400
+        httpCode
       );
     }
     const me = await requireAuth(request, db, url);

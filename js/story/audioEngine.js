@@ -8,7 +8,7 @@
    - Smooth wall-clock + synthetic syllabic fallback if offline / 503 / muted
    ========================================================================== */
 
-import { getUserGeminiRequestHeaders, hasLocalUserGeminiKey } from '../services/userAiKey.js?v=13.0';
+import { getUserGeminiRequestHeaders, hasLocalUserGeminiKey } from '../services/userAiKey.js?v=13.8';
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
 export const AUDIO_CACHE_VERSION = 'v7';

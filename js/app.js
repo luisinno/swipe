@@ -49,11 +49,11 @@ import { buildStudySurface } from './study/studyView.js?v=13.3';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
 import { ChatService } from './chat/chatService.js?v=13.5';
-import { CommentsSheet } from './comments/commentsSheet.js?v=13.6';
-import { ChatView } from './chat/chatView.js?v=13.6';
-import { CommunityView } from './community/communityView.js?v=13.6';
-import { ProfileView } from './social/profileView.js?v=13.7';
-import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=13.6';
+import { CommentsSheet } from './comments/commentsSheet.js?v=13.8';
+import { ChatView } from './chat/chatView.js?v=13.8';
+import { CommunityView } from './community/communityView.js?v=13.8';
+import { ProfileView } from './social/profileView.js?v=13.8';
+import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=13.8';
 import {
   clearLocalUserGeminiKey,
   getLocalUserGeminiKeyHint,
@@ -61,7 +61,7 @@ import {
   hasLocalUserGeminiKey,
   isValidGeminiKeyFormat,
   saveLocalUserGeminiKey,
-} from './services/userAiKey.js?v=13.0';
+} from './services/userAiKey.js?v=13.8';
 import { createLiquidPillController } from './services/liquidPill.js?v=13.2';
 
 const MOBILE_NAV_ORDER = ['feed', 'community', 'search', 'chat', 'review', 'saved', 'account'];
@@ -4017,11 +4017,11 @@ function bindByokControls() {
     const rawKey = String(input.value || '').trim();
     input.value = '';
     if (!isValidGeminiKeyFormat(rawKey)) {
-      showFb('Esa clave no tiene formato de Google AI Studio (empieza por AIza…).', true);
+      showFb('Pega solo la clave de Google AI Studio, sin espacios ni enlaces.', true);
       return;
     }
     if (connectBtn) connectBtn.disabled = true;
-    showFb('Comprobando tu clave con Google AI Studio…', false);
+    showFb('Probando tu clave con Gemini…', false);
     try {
       const hdrs = { 'Content-Type': 'application/json' };
       const tok = chatService?.getToken?.();
@@ -4032,8 +4032,8 @@ function bindByokControls() {
         body: JSON.stringify({ api_key: rawKey }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.ok) {
-        showFb(data?.message || 'No se pudo validar tu clave con Google.', true);
+      if (!res.ok || !data?.ok || !data?.validated) {
+        showFb(data?.message || 'No se pudo validar tu clave con Gemini.', true);
         return;
       }
       await saveLocalUserGeminiKey(rawKey);

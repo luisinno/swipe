@@ -48,7 +48,7 @@ const FORBIDDEN_EXT_RE = /\.(exe|msi|bat|cmd|sh|ps1|vbs|js|mjs|html|htm|svg|php|
 const DANGEROUS_LINK_RE = /(javascript:|data:text\/html|vbscript:|file:\/\/|https?:\/\/[^\s]*\.(?:exe|msi|bat|cmd|sh|ps1|vbs|apk|scr|dll)(?:$|[?#]))/i;
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/;
 const PHONE_RE = /(?:\+?\d[\s\-().]?){9,15}/;
-const SECRET_RE = /(?:contrase[nñ]a|password|passwd|clave\s*[:=]|api[_\s-]?key|token\s*[:=]|AIza[0-9A-Za-z_-]{16,}|sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,})/i;
+const SECRET_RE = /(?:contrase[nñ]a|password|passwd|clave\s*[:=]|api[_\s-]?key|token\s*[:=]|AIza[0-9A-Za-z_-]{16,}|\bAQ\.[0-9A-Za-z._-]{20,}|sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,})/i;
 const URL_IN_TEXT_RE = /https:\/\/[^\s<>"{}|\\^`[\]]{4,320}/i;
 
 function escHtml(str) {

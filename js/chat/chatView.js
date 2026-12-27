@@ -11,7 +11,7 @@
    ========================================================================== */
 
 import { CHAT_LIMITS, compressImageForChat, validateVideoForChat } from './chatService.js?v=13.5';
-import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.0';
+import { getUserGeminiRequestHeaders } from '../services/userAiKey.js?v=13.8';
 import {
   SWIPE_EMOJIS,
   SWIPE_GIFS,
@@ -21,7 +21,7 @@ import {
   renderRichAttachmentHtml,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=13.6';
+} from '../media/mediaCatalog.js?v=13.8';
 
 function esc(str) {
   return String(str ?? '')

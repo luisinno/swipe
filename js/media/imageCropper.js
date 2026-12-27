@@ -9,7 +9,7 @@
    - Real `blob.type` verification for iOS Safari WebP->PNG quirk
    ========================================================================== */
 
-import { blobToBase64 } from './mediaCatalog.js?v=13.6';
+import { blobToBase64 } from './mediaCatalog.js?v=13.8';
 
 const FORBIDDEN_EXT_RE = /\.(exe|msi|bat|cmd|ps1|sh|js|mjs|cjs|html?|htm|xhtml|svg|php|py|rb|jar|apk|ipa|dmg|scr|vbs|dll|zip|rar)$/i;
 const VALID_IMG_MIME_RE = /^image\/(jpeg|jpg|png|webp|heic|heif)$/i;

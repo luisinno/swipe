@@ -2,14 +2,14 @@
    Swipe v13.0 — Device-Encrypted User Gemini Key Store (AES-256-GCM)
    - Random per-device 256-bit CryptoKey stored inside IndexedDB (`swipe_keystore_v1`)
    - Ciphertext + random 12-byte IV + masked hint (`••••XXXX`) stored in localStorage
-   - Plaintext `AIza...` key is NEVER written to localStorage, URLs, or logs
+   - Plaintext API key (legacy `AIza...` or newer Google AI Studio formats) is NEVER written to localStorage, URLs, or logs
    ========================================================================== */
 
 const IDB_NAME = 'swipe_keystore_v1';
 const IDB_STORE = 'keys';
 const IDB_KEY_ID = 'device_aes_v1';
 const ENC_STORAGE_KEY = 'swipe_byok_enc_v1';
-const GEMINI_KEY_FORMAT_RE = /^AIza[0-9A-Za-z_-]{20,80}$/;
+const GEMINI_KEY_FORMAT_RE = /^[A-Za-z0-9._~+=-]{20,256}$/;
 
 function bytesToB64(bytes) {
   let bin = '';
@@ -66,7 +66,9 @@ async function getOrCreateDeviceCryptoKey() {
 }
 
 export function isValidGeminiKeyFormat(raw) {
-  return GEMINI_KEY_FORMAT_RE.test(String(raw || '').trim());
+  const clean = String(raw || '').trim();
+  if (!clean || /^https?:\/\//i.test(clean)) return false;
+  return GEMINI_KEY_FORMAT_RE.test(clean);
 }
 
 export function maskGeminiKey(raw) {
