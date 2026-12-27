@@ -269,7 +269,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
                 (SELECT COUNT(*) FROM community_posts p WHERE p.user_id = u.id AND p.deleted_at IS NULL) AS posts_count,
                 (SELECT COUNT(*) FROM user_stories s WHERE s.user_id = u.id AND s.deleted_at IS NULL AND s.expires_at > ?) AS active_stories_count
          FROM chat_users u
-         WHERE lower(u.username) LIKE ? OR lower(u.display_name) LIKE ?
+         WHERE lower(u.username) LIKE ? OR lower(u.display_name) LIKE ? OR lower(COALESCE(u.bio, '')) LIKE ?
          ORDER BY posts_count DESC, followers_count DESC, u.created_at DESC
          LIMIT 40`
       : `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_type,
@@ -283,7 +283,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
 
     const likeQ = `%${q.replace(/^@/, '')}%`;
     const rowsRes = q
-      ? await db.prepare(sql).bind(nowIso, likeQ, likeQ).all()
+      ? await db.prepare(sql).bind(nowIso, likeQ, likeQ, likeQ).all()
       : await db.prepare(sql).bind(nowIso).all();
     const users = (rowsRes.results || [])
       .filter((r) => !blockedIds.has(r.id))

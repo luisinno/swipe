@@ -1918,6 +1918,52 @@ export async function handleChatRequest(request, env, ctx, url) {
     return chatJson({ ok: true });
   }
 
+  // Safe self-delete: removes ONLY the authenticated user's own account & all authored content
+  if (path === '/api/chat/auth/delete-self' && method === 'POST') {
+    const body = await readJsonBody(request);
+    const confirm = String(body?.confirm_username || '').trim().toLowerCase().replace(/^@/, '');
+    if (!confirm || confirm !== String(me.username || '').toLowerCase()) {
+      return chatJson({ error: 'confirm_mismatch', message: 'Confirma tu nombre de usuario exacto.' }, 400);
+    }
+    const uid = me.id;
+    const safeExec = async (sql, ...binds) => {
+      try {
+        await db.prepare(sql).bind(...binds).run();
+      } catch {
+        // Optional table may not exist yet
+      }
+    };
+    // Shared media chunks & blobs uploaded by this user
+    await safeExec('DELETE FROM shared_media_chunks WHERE media_id IN (SELECT id FROM shared_media WHERE uploader_id = ?)', uid);
+    await safeExec('DELETE FROM shared_media WHERE uploader_id = ?', uid);
+    // Community posts, likes & reports
+    await safeExec('DELETE FROM community_reports WHERE reporter_id = ? OR post_id IN (SELECT id FROM community_posts WHERE user_id = ?)', uid, uid);
+    await safeExec('DELETE FROM community_likes WHERE user_id = ? OR post_id IN (SELECT id FROM community_posts WHERE user_id = ?)', uid, uid);
+    // Comments & AI notes authored by user or on user's community posts
+    await safeExec('DELETE FROM comment_reports WHERE reporter_id = ? OR article_id IN (SELECT id FROM community_posts WHERE user_id = ?) OR comment_id IN (SELECT id FROM article_comments WHERE user_id = ?)', uid, uid, uid);
+    await safeExec('DELETE FROM comment_likes WHERE user_id = ? OR comment_id IN (SELECT id FROM article_comments WHERE user_id = ?)', uid, uid);
+    await safeExec('DELETE FROM article_comments WHERE user_id = ? OR article_id IN (SELECT id FROM community_posts WHERE user_id = ?)', uid, uid);
+    await safeExec('DELETE FROM comment_ai_messages WHERE owner_key = ? OR article_id IN (SELECT id FROM community_posts WHERE user_id = ?)', `usr:${uid}`, uid);
+    await safeExec('DELETE FROM community_posts WHERE user_id = ?', uid);
+    // Social stories, highlights, follows & reports
+    await safeExec('DELETE FROM profile_highlight_items WHERE highlight_id IN (SELECT id FROM profile_highlights WHERE user_id = ?) OR story_id IN (SELECT id FROM user_stories WHERE user_id = ?)', uid, uid);
+    await safeExec('DELETE FROM profile_highlights WHERE user_id = ?', uid);
+    await safeExec('DELETE FROM social_reports WHERE reporter_id = ? OR (target_type = \'profile\' AND target_id = ?) OR (target_type = \'story\' AND target_id IN (SELECT id FROM user_stories WHERE user_id = ?))', uid, uid, uid);
+    await safeExec('DELETE FROM user_stories WHERE user_id = ?', uid);
+    await safeExec('DELETE FROM user_follows WHERE follower_id = ? OR following_id = ?', uid, uid);
+    // Chat data, sessions, password resets, blocks & user row
+    await safeExec('DELETE FROM chat_reports WHERE reporter_id = ? OR message_id IN (SELECT id FROM chat_messages WHERE sender_id = ?)', uid, uid);
+    await safeExec('DELETE FROM chat_media WHERE uploader_id = ?', uid);
+    await safeExec('DELETE FROM chat_messages WHERE sender_id = ?', uid);
+    await safeExec('DELETE FROM chat_members WHERE user_id = ?', uid);
+    await safeExec('DELETE FROM chat_blocks WHERE blocker_id = ? OR blocked_id = ?', uid, uid);
+    await safeExec('DELETE FROM ai_assistant_messages WHERE owner_key = ?', `usr:${uid}`);
+    await safeExec('DELETE FROM chat_password_resets WHERE user_id = ?', uid);
+    await safeExec('DELETE FROM chat_sessions WHERE user_id = ?', uid);
+    await safeExec('DELETE FROM chat_users WHERE id = ?', uid);
+    return chatJson({ ok: true, deleted_user: me.username });
+  }
+
   if (path === '/api/chat/auth/confirm-recovery-code' && method === 'POST') {
     return handleConfirmRecoveryCode(db, me);
   }

@@ -86,6 +86,12 @@ export class CommunityView {
     this.creators = [];
     this.storyGroups = [];
     this.feedTab = 'videos'; // 'videos' | 'following' | 'creators'
+    this.searchQuery = '';
+    this.searchTab = 'videos'; // 'videos' | 'people'
+    this.searchVideos = [];
+    this.searchPeople = [];
+    this.searchLoading = false;
+    this._searchTimer = null;
     this.lastTapInfo = { id: '', time: 0 };
     this.singleTapTimer = null;
     this.nextCursor = null;
@@ -257,6 +263,10 @@ export class CommunityView {
         </header>
 
         <div class="comm-subbar">
+          <div class="comm-search-wrap">
+            <input type="search" id="comm-search-input" class="comm-search-input" placeholder="Buscar vídeos o personas…" autocomplete="off" aria-label="Buscar en Comunidad" />
+            <button type="button" id="btn-comm-search-clear" class="comm-search-clear" aria-label="Limpiar búsqueda" hidden>×</button>
+          </div>
           <div class="comm-feed-tabs" role="tablist" aria-label="Explorar Comunidad">
             <button type="button" class="comm-feed-tab is-active" data-comm-tab="videos" role="tab">Vídeos</button>
             <button type="button" class="comm-feed-tab" data-comm-tab="following" role="tab">Siguiendo</button>
@@ -301,6 +311,40 @@ export class CommunityView {
     bar.innerHTML = addBtn + groupsHtml;
   }
 
+  async runSearch(rawQuery) {
+    const q = String(rawQuery || '').trim();
+    this.searchQuery = q;
+    const clearBtn = this.root?.querySelector('#btn-comm-search-clear');
+    if (clearBtn) clearBtn.hidden = !q;
+    if (!q) {
+      this.searchVideos = [];
+      this.searchPeople = [];
+      this.searchLoading = false;
+      this._renderFeedList();
+      this._syncActiveVideoPlayback();
+      return;
+    }
+    this.searchLoading = true;
+    this._renderFeedList();
+    try {
+      const [vRes, pRes] = await Promise.all([
+        fetch(`/api/community/feed?limit=20&q=${encodeURIComponent(q)}`, { headers: this._authHeaders(), cache: 'no-store' }),
+        fetch(`/api/social/users?q=${encodeURIComponent(q)}`, { headers: this._authHeaders(), cache: 'no-store' }),
+      ]);
+      const vData = vRes.ok ? await vRes.json().catch(() => null) : null;
+      const pData = pRes.ok ? await pRes.json().catch(() => null) : null;
+      if (this.searchQuery !== q) return;
+      this.searchVideos = Array.isArray(vData?.items) ? vData.items : [];
+      this.searchPeople = Array.isArray(pData?.users) ? pData.users : [];
+    } catch {
+      this.searchVideos = [];
+      this.searchPeople = [];
+    } finally {
+      this.searchLoading = false;
+      this._renderFeedList();
+    }
+  }
+
   _renderFeedList() {
     const vp = this.root.querySelector('#comm-viewport');
     if (!vp) return;
@@ -312,6 +356,73 @@ export class CommunityView {
     });
 
     this._renderFeedTabs();
+
+    // Comunidad Search Results Panel (Vídeos | Personas)
+    if (this.searchQuery) {
+      const tabsHtml = `
+        <div class="comm-search-tabs" role="tablist" aria-label="Resultados de búsqueda">
+          <button type="button" class="comm-search-tab${this.searchTab === 'videos' ? ' is-active' : ''}" data-comm-search-tab="videos" role="tab">Vídeos (${this.searchVideos.length})</button>
+          <button type="button" class="comm-search-tab${this.searchTab === 'people' ? ' is-active' : ''}" data-comm-search-tab="people" role="tab">Personas (${this.searchPeople.length})</button>
+        </div>
+      `;
+      if (this.searchLoading) {
+        vp.innerHTML = `<div class="comm-search-panel">${tabsHtml}<div class="comm-empty"><div class="comm-spinner"></div><p>Buscando «${esc(this.searchQuery)}»…</p></div></div>`;
+        return;
+      }
+      if (this.searchTab === 'people') {
+        vp.innerHTML = `<div class="comm-search-panel">${tabsHtml}${
+          this.searchPeople.length
+            ? `<div class="comm-creators-list">
+                ${this.searchPeople
+                  .map(
+                    (u) => `
+                    <article class="comm-creator-card">
+                      <button type="button" class="comm-creator-main" data-comm-open-profile="${esc(u.username)}">
+                        <span class="comm-story-ring${u.has_active_stories ? ' has-story' : ''}">
+                          ${u.avatar_url ? `<img src="${esc(u.avatar_url)}" alt="@${esc(u.username)}" />` : `<span>${esc((u.username || 'U').slice(0, 1).toUpperCase())}</span>`}
+                        </span>
+                        <div class="comm-creator-info">
+                          <strong>${esc(u.display_name)}</strong>
+                          <span>@${esc(u.username)} · ${u.posts_count} posts · ${u.followers_count} seg.</span>
+                        </div>
+                      </button>
+                      ${u.is_me ? '' : `<button type="button" class="btn ${u.is_following ? 'btn-ghost' : 'btn-primary'} btn-sm" data-comm-follow-user="${esc(u.id)}">${u.is_following ? 'Siguiendo' : 'Seguir'}</button>`}
+                    </article>`
+                  )
+                  .join('')}
+               </div>`
+            : `<div class="comm-empty"><p>No se encontraron personas para «${esc(this.searchQuery)}».</p></div>`
+        }</div>`;
+      } else {
+        vp.innerHTML = `<div class="comm-search-panel">${tabsHtml}${
+          this.searchVideos.length
+            ? `<div class="comm-search-videos">
+                ${this.searchVideos
+                  .map(
+                    (it) => `
+                    <button type="button" class="comm-search-video-card" data-comm-open-search-post="${esc(it.id)}">
+                      <span class="comm-sv-thumb">
+                        ${
+                          it.media_kind === 'video'
+                            ? `<video src="${esc(it.media_url)}" muted playsinline preload="metadata"></video><span class="prof-grid-badge">▶</span>`
+                            : it.media_url && it.media_kind !== 'none'
+                              ? `<img src="${esc(it.media_url)}" alt="${esc(it.headline)}" loading="lazy" />`
+                              : `<span class="comm-sv-txt">TXT</span>`
+                        }
+                      </span>
+                      <span class="comm-sv-info">
+                        <strong>${esc(it.headline)}</strong>
+                        <span>@${esc(it.author?.username || 'usuario')} · ${esc(it.category_label || 'Comunidad')} · ♥ ${Number(it.likes_count || 0)}</span>
+                      </span>
+                    </button>`
+                  )
+                  .join('')}
+               </div>`
+            : `<div class="comm-empty"><p>No se encontraron vídeos ni piezas para «${esc(this.searchQuery)}».</p></div>`
+        }</div>`;
+      }
+      return;
+    }
 
     if (this.feedTab === 'creators') {
       vp.innerHTML = this.creators.length
@@ -878,7 +989,38 @@ export class CommunityView {
         return;
       }
 
-      // Follow button inside Creators list
+      // Clear Comunidad search
+      if (target.closest('#btn-comm-search-clear')) {
+        const inp = this.root.querySelector('#comm-search-input');
+        if (inp) inp.value = '';
+        this.runSearch('');
+        return;
+      }
+
+      // Search result tabs (Vídeos / Personas)
+      const sTabBtn = target.closest('[data-comm-search-tab]');
+      if (sTabBtn) {
+        this.searchTab = sTabBtn.dataset.commSearchTab === 'people' ? 'people' : 'videos';
+        this._renderFeedList();
+        return;
+      }
+
+      // Open video/piece from search results
+      const sPostBtn = target.closest('[data-comm-open-search-post]');
+      if (sPostBtn) {
+        const found = this.searchVideos.find((x) => x.id === sPostBtn.dataset.commOpenSearchPost);
+        if (found) {
+          this.searchQuery = '';
+          const inp = this.root.querySelector('#comm-search-input');
+          if (inp) inp.value = '';
+          const clearBtn = this.root.querySelector('#btn-comm-search-clear');
+          if (clearBtn) clearBtn.hidden = true;
+          this.jumpToPost(found);
+        }
+        return;
+      }
+
+      // Follow button inside Creators list or Search Personas list
       const flwBtn = target.closest('[data-comm-follow-user]');
       if (flwBtn) {
         if (!this._isLoggedIn()) {
@@ -893,8 +1035,10 @@ export class CommunityView {
         }).catch(() => null);
         const data = res?.ok ? await res.json().catch(() => null) : null;
         if (data?.ok) {
-          const u = this.creators.find((x) => x.id === uid);
-          if (u) { u.is_following = Boolean(data.following); u.followers_count = Number(data.followers_count || 0); }
+          for (const arr of [this.creators, this.searchPeople]) {
+            const u = arr.find((x) => x.id === uid);
+            if (u) { u.is_following = Boolean(data.following); u.followers_count = Number(data.followers_count || 0); }
+          }
           this._renderFeedList();
           this.onToast(data.following ? 'Siguiendo al creador' : 'Dejaste de seguir');
         }
@@ -1266,6 +1410,14 @@ export class CommunityView {
     });
 
     this.root.addEventListener('input', (ev) => {
+      if (ev.target.id === 'comm-search-input') {
+        const val = ev.target.value;
+        const clearBtn = this.root.querySelector('#btn-comm-search-clear');
+        if (clearBtn) clearBtn.hidden = !String(val || '').trim();
+        clearTimeout(this._searchTimer);
+        this._searchTimer = setTimeout(() => this.runSearch(val), 220);
+        return;
+      }
       if (ev.target.dataset?.fcField) {
         const i = Number(ev.target.dataset.fcIdx);
         if (this.createFlashcards[i]) {

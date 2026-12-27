@@ -240,6 +240,7 @@ export async function handleCommunityRequest(request, env, ctx, url) {
     const category = String(url.searchParams.get('category') || '').trim().toLowerCase();
     const filter = String(url.searchParams.get('filter') || '').trim().toLowerCase();
     const authorId = String(url.searchParams.get('author_id') || '').trim();
+    const searchQ = String(url.searchParams.get('q') || '').trim().toLowerCase();
 
     const blockedIds = new Set();
     const followingIds = new Set();
@@ -267,6 +268,11 @@ export async function handleCommunityRequest(request, env, ctx, url) {
     if (authorId) {
       where.push('p.user_id = ?');
       binds.push(authorId);
+    }
+    if (searchQ) {
+      const likeQ = `%${searchQ.replace(/^@/, '')}%`;
+      where.push('(lower(p.headline) LIKE ? OR lower(p.summary_beats) LIKE ? OR lower(p.takeaway) LIKE ? OR lower(p.category_label) LIKE ? OR lower(u.username) LIKE ? OR lower(u.display_name) LIKE ?)');
+      binds.push(likeQ, likeQ, likeQ, likeQ, likeQ, likeQ);
     }
     if (filter === 'following' && followingIds.size > 0) {
       const ids = [...followingIds];

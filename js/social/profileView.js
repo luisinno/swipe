@@ -340,7 +340,7 @@ export class ProfileView {
           </header>
           <div class="prof-guest-card">
             <span class="comm-empty__badge">Perfil Swipe</span>
-            <h2>Tu perfil estilo Instagram</h2>
+            <h2>Tu perfil</h2>
             <p>Crea una cuenta gratis para subir vídeos, historias de 24 h, destacadas y seguir a otros creadores. Sin cuenta puedes explorar los perfiles y vídeos públicos.</p>
             <div class="prof-guest-actions">
               <button type="button" class="btn btn-primary" data-prof-auth="1">Iniciar sesión / Crear cuenta</button>

@@ -51,9 +51,9 @@ import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=11.0';
 import { ChatService } from './chat/chatService.js?v=11.0';
 import { CommentsSheet } from './comments/commentsSheet.js?v=12.0';
-import { ChatView } from './chat/chatView.js?v=11.0';
-import { CommunityView } from './community/communityView.js?v=12.0';
-import { ProfileView } from './social/profileView.js?v=12.0';
+import { ChatView } from './chat/chatView.js?v=12.1';
+import { CommunityView } from './community/communityView.js?v=12.1';
+import { ProfileView } from './social/profileView.js?v=12.1';
 import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=12.0';
 
 let chatService = null;
@@ -61,6 +61,7 @@ let chatView = null;
 let commentsSheet = null;
 let communityView = null;
 let profileView = null;
+let profileReturnView = 'community';
 let lastFeedTap = { id: '', time: 0 };
 let feedSingleTapTimer = null;
 let shareSheetItem = null;
@@ -2954,6 +2955,7 @@ function renderAccountView() {
   renderFeedPickerSliders();
   renderSavedFlashcardsSummary();
   renderInstallGuide();
+  renderAccountSwitchCard();
   refreshOwnerRecommendationsInbox();
   const configured = authService.isConfigured();
   const user = authService.getUser();
@@ -3922,6 +3924,236 @@ async function refreshOwnerSocialReportsInbox() {
   }
 }
 
+const RECENT_ACCOUNTS_KEY = 'swipe_recent_accounts_v1';
+
+function readRecentAccounts() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(RECENT_ACCOUNTS_KEY) || '[]');
+    return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberAccountUsername(username) {
+  const clean = String(username || '').trim().toLowerCase().replace(/^@/, '');
+  if (!clean) return;
+  try {
+    const list = [clean, ...readRecentAccounts().filter((u) => u !== clean)].slice(0, 6);
+    localStorage.setItem(RECENT_ACCOUNTS_KEY, JSON.stringify(list));
+  } catch {
+    // ignore
+  }
+}
+
+function renderAccountSwitchCard() {
+  const card = document.getElementById('settings-account-switch-card');
+  if (!card) return;
+  const user = chatService?.getUser?.();
+  if (user?.username) rememberAccountUsername(user.username);
+
+  card.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'panel-card__head';
+  const titleWrap = document.createElement('div');
+  const h2 = document.createElement('h2');
+  h2.className = 'panel-card__title';
+  h2.textContent = 'Cambiar de cuenta';
+  const p = document.createElement('p');
+  p.className = 'panel-card__desc';
+  p.textContent = user
+    ? `Sesión activa: @${user.username} (${user.display_name || user.username}). Tus datos se conservan en la nube al cambiar.`
+    : 'Sin sesión iniciada. Puedes iniciar sesión o crear una cuenta gratis sin perder tus ajustes locales.';
+  titleWrap.append(h2, p);
+  head.appendChild(titleWrap);
+
+  const actions = document.createElement('div');
+  actions.className = 'acct-switch-actions';
+
+  const openBtn = document.createElement('button');
+  openBtn.type = 'button';
+  openBtn.className = 'btn btn-primary btn-sm';
+  openBtn.id = 'btn-open-account-switch';
+  openBtn.textContent = 'Cambiar de cuenta';
+  openBtn.addEventListener('click', () => openAccountSwitchModal());
+  actions.appendChild(openBtn);
+
+  if (user) {
+    const profBtn = document.createElement('button');
+    profBtn.type = 'button';
+    profBtn.className = 'btn btn-ghost btn-sm';
+    profBtn.textContent = 'Mi perfil';
+    profBtn.addEventListener('click', () => {
+      profileReturnView = 'account';
+      switchView('profile');
+      profileView?.openProfile('me');
+    });
+    actions.appendChild(profBtn);
+
+    const outBtn = document.createElement('button');
+    outBtn.type = 'button';
+    outBtn.className = 'btn btn-danger-soft btn-sm';
+    outBtn.id = 'btn-account-switch-logout';
+    outBtn.textContent = 'Cerrar sesión';
+    outBtn.addEventListener('click', async () => {
+      await chatService.logout();
+      showToast('Sesión cerrada · Tus datos siguen guardados');
+      renderAccountSwitchCard();
+      refreshOwnerRecommendationsInbox();
+    });
+    actions.appendChild(outBtn);
+  }
+
+  card.append(head, actions);
+}
+
+function openAccountSwitchModal(initialTab = 'login') {
+  let root = document.getElementById('account-switch-modal-root');
+  if (!root) {
+    root = document.createElement('div');
+    root.id = 'account-switch-modal-root';
+    document.body.appendChild(root);
+  }
+  let tab = initialTab === 'register' ? 'register' : 'login';
+  let errorMsg = '';
+  let infoMsg = '';
+  let recoveryCodeShown = '';
+  let busy = false;
+  let prefillUser = '';
+
+  const escTxt = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const close = () => { root.innerHTML = ''; };
+
+  const draw = () => {
+    const current = chatService?.getUser?.();
+    const recents = readRecentAccounts();
+    root.innerHTML = `
+      <div class="comm-modal-backdrop" data-asw-close="1">
+        <div class="comm-modal-card" role="dialog" aria-modal="true" aria-label="Cambiar de cuenta">
+          <div class="comm-modal-head">
+            <h3>Cambiar de cuenta</h3>
+            <button type="button" class="comm-modal-close" data-asw-close="1" aria-label="Cerrar">×</button>
+          </div>
+
+          ${
+            recoveryCodeShown
+              ? `<div class="asw-recovery-box">
+                  <strong>¡Cuenta creada! Guarda tu código de recuperación</strong>
+                  <code class="asw-recovery-code">${escTxt(recoveryCodeShown)}</code>
+                  <p>Se muestra una sola vez. Te servirá si olvidas tu contraseña.</p>
+                  <button type="button" class="btn btn-primary btn-sm" data-asw-close="1">Listo, ya lo guardé</button>
+                </div>`
+              : `
+            ${
+              current
+                ? `<div class="asw-current-row">
+                    <span>Activa: <strong>@${escTxt(current.username)}</strong></span>
+                    <button type="button" class="btn btn-danger-soft btn-sm" data-asw-logout="1">Cerrar sesión</button>
+                  </div>`
+                : ''
+            }
+            ${
+              recents.length
+                ? `<div class="asw-recents">
+                    <span class="asw-recents-label">Cuentas usadas aquí:</span>
+                    <div class="asw-recents-chips">
+                      ${recents.map((u) => `<button type="button" class="asw-chip" data-asw-pick="${escTxt(u)}">@${escTxt(u)}</button>`).join('')}
+                    </div>
+                  </div>`
+                : ''
+            }
+            <div class="comm-format-pills">
+              <button type="button" class="comm-format-pill${tab === 'login' ? ' is-active' : ''}" data-asw-tab="login">Iniciar sesión</button>
+              <button type="button" class="comm-format-pill${tab === 'register' ? ' is-active' : ''}" data-asw-tab="register">Crear cuenta nueva</button>
+            </div>
+            <p class="comm-limits-note">Cambiar de cuenta no borra los datos, posts, historias ni chats de la cuenta anterior.</p>
+            <form id="asw-form" class="comm-create-form">
+              ${
+                tab === 'login'
+                  ? `<label class="comm-field"><span>Usuario o correo</span><input type="text" name="identifier" class="text-input" required placeholder="user" value="${escTxt(prefillUser)}" autocomplete="username" /></label>
+                     <label class="comm-field"><span>Contraseña</span><input type="password" name="password" class="text-input" required autocomplete="current-password" /></label>`
+                  : `<label class="comm-field"><span>Usuario</span><input type="text" name="username" class="text-input" required minlength="3" maxlength="24" placeholder="user" autocomplete="username" /></label>
+                     <label class="comm-field"><span>Nombre visible</span><input type="text" name="display_name" class="text-input" maxlength="48" placeholder="Tu nombre" /></label>
+                     <label class="comm-field"><span>Correo</span><input type="email" name="email" class="text-input" required placeholder="correo@ejemplo.com" autocomplete="email" /></label>
+                     <label class="comm-field"><span>Contraseña (mín. 8)</span><input type="password" name="password" class="text-input" required minlength="8" autocomplete="new-password" /></label>`
+              }
+              <div class="comm-create-error" ${errorMsg ? '' : 'hidden'}>${escTxt(errorMsg)}</div>
+              <div class="comm-limits-note" ${infoMsg ? '' : 'hidden'}>${escTxt(infoMsg)}</div>
+              <div class="comm-modal-actions">
+                <button type="submit" class="btn btn-primary" ${busy ? 'disabled' : ''}>${busy ? 'Entrando…' : tab === 'login' ? 'Entrar' : 'Crear cuenta'}</button>
+                <button type="button" class="btn btn-ghost" data-asw-close="1">Cancelar</button>
+              </div>
+            </form>`
+          }
+        </div>
+      </div>
+    `;
+  };
+
+  root.onclick = async (ev) => {
+    const t = ev.target;
+    if (t.hasAttribute('data-asw-close')) { close(); return; }
+    const tb = t.closest('[data-asw-tab]');
+    if (tb) { tab = tb.dataset.aswTab; errorMsg = ''; draw(); return; }
+    const pk = t.closest('[data-asw-pick]');
+    if (pk) { tab = 'login'; prefillUser = pk.dataset.aswPick; errorMsg = ''; draw(); return; }
+    if (t.closest('[data-asw-logout]')) {
+      await chatService.logout();
+      infoMsg = 'Sesión cerrada. Tus datos siguen guardados en la nube.';
+      renderAccountSwitchCard();
+      refreshOwnerRecommendationsInbox();
+      draw();
+    }
+  };
+
+  root.onsubmit = async (ev) => {
+    if (ev.target.id !== 'asw-form') return;
+    ev.preventDefault();
+    const fd = new FormData(ev.target);
+    busy = true;
+    errorMsg = '';
+    draw();
+    try {
+      if (tab === 'login') {
+        const loggedUser = await chatService.login({
+          identifier: String(fd.get('identifier') || '').trim(),
+          password: String(fd.get('password') || ''),
+        });
+        if (loggedUser?.username) rememberAccountUsername(loggedUser.username);
+        showToast(`Sesión iniciada como @${loggedUser?.username || 'usuario'}`);
+        close();
+        renderAccountSwitchCard();
+        refreshOwnerRecommendationsInbox();
+      } else {
+        const createdUser = await chatService.register({
+          username: String(fd.get('username') || '').trim(),
+          display_name: String(fd.get('display_name') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
+          password: String(fd.get('password') || ''),
+        });
+        if (createdUser?.username) rememberAccountUsername(createdUser.username);
+        renderAccountSwitchCard();
+        refreshOwnerRecommendationsInbox();
+        if (chatService.pendingRecoveryCode) {
+          recoveryCodeShown = chatService.pendingRecoveryCode;
+          chatService.pendingRecoveryCode = '';
+          busy = false;
+          draw();
+        } else {
+          showToast(`Cuenta @${createdUser?.username || 'usuario'} creada`);
+          close();
+        }
+      }
+    } catch (err) {
+      errorMsg = err?.message || 'No se pudo completar la operación.';
+      busy = false;
+      draw();
+    }
+  };
+
+  draw();
+}
+
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (
@@ -3936,8 +4168,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v32') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v32');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v33') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v33');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -4053,6 +4285,7 @@ async function init() {
   if (chatRootEl) {
     chatView = new ChatView(chatRootEl, chatService, {
       onOpenArticle: (articleId) => openArticleFromChat(articleId),
+      onOpenProfile: (key) => openProfileView(key, { returnView: 'chat' }),
       onToast: (msg) => showToast(msg)
     });
   }
@@ -4070,13 +4303,14 @@ async function init() {
     }
   });
   const profileRootEl = document.getElementById('profile-view-root');
-  const openProfileView = (key = 'me') => {
+  const openProfileView = (key = 'me', { returnView = 'community' } = {}) => {
+    profileReturnView = returnView;
     switchView('profile');
     profileView?.openProfile(key);
   };
   if (profileRootEl) {
     profileView = new ProfileView(profileRootEl, chatService, {
-      onBack: () => switchView('community'),
+      onBack: () => switchView(profileReturnView || 'community'),
       onOpenAuth: () => switchView('chat'),
       onOpenPost: (postObj) => {
         switchView('community');

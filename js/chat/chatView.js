@@ -52,10 +52,11 @@ function avatarHtml(url, label, cls = 'chat-avatar') {
 }
 
 export class ChatView {
-  constructor(rootEl, chatService, { onOpenArticle, onToast } = {}) {
+  constructor(rootEl, chatService, { onOpenArticle, onOpenProfile, onToast } = {}) {
     this.root = rootEl;
     this.service = chatService;
     this.onOpenArticle = typeof onOpenArticle === 'function' ? onOpenArticle : () => {};
+    this.onOpenProfile = typeof onOpenProfile === 'function' ? onOpenProfile : () => {};
     this.onToast = typeof onToast === 'function' ? onToast : () => {};
 
     this.screen = 'inbox'; // 'inbox' | 'thread' | 'profile' | 'ai'
@@ -783,13 +784,23 @@ export class ChatView {
       <div class="chat-thread-layout">
         <header class="chat-topbar chat-topbar--thread">
           <button type="button" class="chat-back-btn" data-chat-action="back-inbox" aria-label="Volver al buzón">←</button>
-          <div class="chat-thread-head">
-            ${avatarHtml(conv.avatar_url, conv.name, 'chat-avatar chat-avatar--sm')}
-            <div>
-              <strong class="chat-thread-head__name">${esc(conv.name)}</strong>
-              <span class="chat-thread-head__meta">${esc(conv.handle || '')}</span>
-            </div>
-          </div>
+          ${
+            !isGroup && conv.other_user
+              ? `<button type="button" class="chat-thread-head chat-thread-head--link" data-chat-open-profile="${esc(conv.other_user.username || conv.other_user.id)}" aria-label="Ver perfil de @${esc(conv.other_user.username)}">
+                  ${avatarHtml(conv.avatar_url, conv.name, 'chat-avatar chat-avatar--sm')}
+                  <div>
+                    <strong class="chat-thread-head__name">${esc(conv.name)}</strong>
+                    <span class="chat-thread-head__meta">${esc(conv.handle || '')}</span>
+                  </div>
+                </button>`
+              : `<div class="chat-thread-head">
+                  ${avatarHtml(conv.avatar_url, conv.name, 'chat-avatar chat-avatar--sm')}
+                  <div>
+                    <strong class="chat-thread-head__name">${esc(conv.name)}</strong>
+                    <span class="chat-thread-head__meta">${esc(conv.handle || '')}</span>
+                  </div>
+                </div>`
+          }
           <div class="chat-topbar__actions">
             ${
               isGroup
@@ -842,7 +853,7 @@ export class ChatView {
             .map(
               (m) => `
             <div class="chat-member-row">
-              <span>@${esc(m.username)} ${m.role === 'admin' ? '· admin' : ''}</span>
+              <button type="button" class="chat-member-link" data-chat-open-profile="${esc(m.username || m.id)}">@${esc(m.username)} ${m.role === 'admin' ? '· admin' : ''}</button>
               ${isAdmin && m.id !== me?.id ? `<button type="button" class="btn btn-ghost btn-sm" data-chat-remove-member="${esc(m.id)}">Quitar</button>` : ''}
             </div>
           `
@@ -1102,6 +1113,13 @@ export class ChatView {
             } catch (err) { this.toast(err.message || 'Enlace no permitido.', 'error'); }
           }
         }
+        return;
+      }
+
+      const openProf = ev.target.closest('[data-chat-open-profile]');
+      if (openProf) {
+        const key = openProf.dataset.chatOpenProfile;
+        if (key) this.onOpenProfile(key);
         return;
       }
 
