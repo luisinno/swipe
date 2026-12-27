@@ -8283,12 +8283,14 @@ body.is-comments-open {
   .app-main {
     height: 100%;
   }
-  .mobile-nav {
+  .mobile-nav,
+  .mobile-nav.has-lg-pill {
     position: absolute;
     left: calc(var(--safe-left) + 10px);
     right: calc(var(--safe-right) + 10px);
     bottom: calc(var(--safe-bottom) + 6px);
     width: auto;
+    max-width: calc(100% - var(--safe-left) - var(--safe-right) - 20px);
     height: 54px;
     padding: 4px 6px;
     border-radius: 28px;
@@ -8551,7 +8553,7 @@ body.is-comments-open {
 }
 
 /* 5. Animación Apple-style Liquid Glass Sliding & Elastic Pill */
-.has-lg-pill {
+.has-lg-pill:not(.mobile-nav) {
   position: relative;
 }
 .lg-slider-pill {
