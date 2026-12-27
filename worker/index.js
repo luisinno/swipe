@@ -798,6 +798,12 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE ai_assistant_messages ADD COLUMN attachment_json TEXT",
       "ALTER TABLE chat_users ADD COLUMN bio TEXT DEFAULT ''",
       "ALTER TABLE chat_users ADD COLUMN avatar_updated_at TEXT DEFAULT ''",
+      "ALTER TABLE chat_users ADD COLUMN banner_data BLOB",
+      "ALTER TABLE chat_users ADD COLUMN banner_type TEXT",
+      "ALTER TABLE chat_users ADD COLUMN banner_updated_at TEXT DEFAULT ''",
+      "ALTER TABLE profile_highlights ADD COLUMN cover_data BLOB",
+      "ALTER TABLE profile_highlights ADD COLUMN cover_type TEXT",
+      "ALTER TABLE profile_highlights ADD COLUMN cover_updated_at TEXT DEFAULT ''",
     ]) {
       try {
         await env.DB.prepare(alterSql).run();

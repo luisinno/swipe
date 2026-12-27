@@ -10,10 +10,10 @@
 
 import {
   MEDIA_LIMITS,
-  compressAvatarImage,
   scanTextSafety,
   validateAndPrepareFile,
-} from '../media/mediaCatalog.js?v=13.5';
+} from '../media/mediaCatalog.js?v=13.6';
+import { openImageCropper } from '../media/imageCropper.js?v=13.6';
 
 function esc(str) {
   return String(str ?? '')
@@ -59,10 +59,16 @@ export class ProfileView {
     this.error = '';
     this.activeTab = 'posts'; // 'posts' | 'videos'
     this.overflowOpen = false;
-    this.modal = null; // null | 'edit' | 'story' | 'highlight' | 'followers' | 'following'
+    this.modal = null; // null | 'edit' | 'story' | 'highlight' | 'edit-highlight' | 'followers' | 'following'
     this.modalUsers = [];
     this.pendingStoryMedia = null;
     this.pendingAvatar = null;
+    this.pendingBanner = null;
+    this.removeBanner = false;
+    this.pendingHlCover = null;
+    this.removeHlCover = false;
+    this.hlDraft = null;
+    this.editingHighlight = null;
     this.editDraft = null;
     this.modalError = '';
     this.busy = false;
@@ -187,6 +193,7 @@ export class ProfileView {
             </div>
           </div>
           <div class="story-viewer__actions">
+            ${st.isMine && st.isHighlight && st.highlightId ? `<button type="button" class="story-viewer__btn" data-sv-edit-hl="${esc(st.highlightId)}" aria-label="Editar portada de destacada">✎ Portada</button>` : ''}
             ${st.isMine && !st.isHighlight ? `<button type="button" class="story-viewer__btn" data-sv-pin="1" aria-label="Guardar en destacada">★ Destacar</button>` : ''}
             ${st.isMine ? `<button type="button" class="story-viewer__btn is-danger" data-sv-delete="${esc(cur.id)}" aria-label="Borrar historia">Borrar</button>` : `<button type="button" class="story-viewer__btn" data-sv-report="${esc(cur.id)}" aria-label="Reportar">Reportar</button>`}
             <button type="button" class="story-viewer__close" data-sv-close="1" aria-label="Cerrar">×</button>
@@ -234,6 +241,19 @@ export class ProfileView {
       const t = ev.target;
       if (!this.viewerState) return;
       if (t.closest('[data-sv-close]')) { this.closeStoryViewer(); return; }
+      const editHlSv = t.closest('[data-sv-edit-hl]');
+      if (editHlSv) {
+        const hlId = editHlSv.dataset.svEditHl;
+        const hlObj = (this.profile?.highlights || []).find((h) => h.id === hlId) || {
+          id: hlId,
+          title: this.viewerState.title || '',
+          cover_url: this.viewerState.stories?.[0]?.media_url || '',
+          has_custom_cover: false,
+        };
+        this.closeStoryViewer();
+        this._openEditHighlightModal(hlObj);
+        return;
+      }
       const nav = t.closest('[data-sv-nav]');
       if (nav) {
         const delta = Number(nav.dataset.svNav || 1);
@@ -328,6 +348,30 @@ export class ProfileView {
     });
   }
 
+  _openEditHighlightModal(hl) {
+    if (!hl) return;
+    this.editingHighlight = { ...hl };
+    this.pendingHlCover = null;
+    this.removeHlCover = false;
+    this.hlDraft = { title: hl.title || '', story_id: '' };
+    this.modalError = '';
+    this.modal = 'edit-highlight';
+    this.renderModal();
+  }
+
+  _resetModalState() {
+    this.modal = null;
+    this.editDraft = null;
+    this.pendingAvatar = null;
+    this.pendingBanner = null;
+    this.removeBanner = false;
+    this.pendingHlCover = null;
+    this.removeHlCover = false;
+    this.hlDraft = null;
+    this.editingHighlight = null;
+    this.modalError = '';
+  }
+
   render() {
     if (!this.root) return;
 
@@ -395,12 +439,15 @@ export class ProfileView {
     const hlHtml = (highlights || [])
       .map(
         (hl) => `
-        <button type="button" class="prof-hl-item" data-prof-open-hl="${esc(hl.id)}">
-          <span class="prof-hl-circle">
-            ${hl.cover_url ? `<img src="${esc(hl.cover_url)}" alt="${esc(hl.title)}" loading="lazy" />` : '<span>★</span>'}
-          </span>
-          <span class="prof-hl-label">${esc(hl.title)}</span>
-        </button>`
+        <div class="prof-hl-wrap">
+          <button type="button" class="prof-hl-item" data-prof-open-hl="${esc(hl.id)}">
+            <span class="prof-hl-circle">
+              ${hl.cover_url ? `<img src="${esc(hl.cover_url)}" alt="${esc(hl.title)}" loading="lazy" />` : '<span>★</span>'}
+            </span>
+            <span class="prof-hl-label">${esc(hl.title)}</span>
+          </button>
+          ${isMe ? `<button type="button" class="prof-hl-edit-badge" data-prof-edit-hl="${esc(hl.id)}" aria-label="Editar destacada ${esc(hl.title)}" title="Editar portada o nombre">✎</button>` : ''}
+        </div>`
       )
       .join('');
 
@@ -446,7 +493,24 @@ export class ProfileView {
         </header>
 
         <div class="prof-scroll">
-          <section class="prof-hero">
+          <div class="prof-banner-wrap">
+            ${
+              user.banner_url
+                ? `<img src="${esc(user.banner_url)}" alt="Banner de @${esc(user.username)}" class="prof-banner-img" />`
+                : `<div class="prof-banner-placeholder" aria-hidden="true"></div>`
+            }
+            ${
+              isMe
+                ? `<label class="prof-banner-edit-btn" title="${user.banner_url ? 'Cambiar banner' : 'Añadir banner'}">
+                    <span aria-hidden="true">📷</span>
+                    <span>${user.banner_url ? 'Cambiar banner' : 'Añadir banner'}</span>
+                    <input type="file" id="prof-banner-quick-input" accept="image/*" hidden />
+                  </label>`
+                : ''
+            }
+          </div>
+
+          <section class="prof-hero prof-hero--with-banner">
             <button type="button" class="prof-avatar-ring${hasRing ? ' has-story' : ''}" data-prof-open-stories="1" aria-label="${hasRing ? 'Ver historias activas' : 'Avatar'}">
               ${renderAvatar(user, 'prof-avatar')}
             </button>
@@ -509,6 +573,9 @@ export class ProfileView {
       const u = this.profile.user;
       const draftName = this.editDraft ? this.editDraft.display_name : u.display_name;
       const draftBio = this.editDraft ? this.editDraft.bio : (u.bio || '');
+      const previewBannerUrl = this.pendingBanner
+        ? this.pendingBanner.previewUrl
+        : (!this.removeBanner && u.banner_url ? u.banner_url : '');
       host.innerHTML = `
         <div class="comm-modal-backdrop" data-prof-close-modal="1">
           <div class="comm-modal-card" role="dialog" aria-modal="true" aria-label="Editar perfil">
@@ -517,6 +584,27 @@ export class ProfileView {
               <button type="button" class="comm-modal-close" data-prof-close-modal="1">×</button>
             </div>
             <form id="prof-edit-form" class="comm-create-form">
+              <div class="prof-edit-banner-box">
+                <span class="prof-edit-section-label">Banner del perfil (3:1)</span>
+                <div class="prof-edit-banner-preview">
+                  ${
+                    previewBannerUrl
+                      ? `<img src="${esc(previewBannerUrl)}" class="prof-edit-banner-img" alt="Vista previa del banner" />`
+                      : `<div class="prof-banner-placeholder prof-banner-placeholder--sm" aria-hidden="true"><span>Sin banner</span></div>`
+                  }
+                </div>
+                <div class="prof-edit-banner-actions">
+                  <label class="btn btn-ghost btn-sm">
+                    ${previewBannerUrl ? 'Cambiar banner' : 'Subir banner'}
+                    <input type="file" id="prof-banner-input" accept="image/*" hidden />
+                  </label>
+                  ${
+                    previewBannerUrl
+                      ? `<button type="button" class="btn btn-ghost btn-sm" data-prof-remove-banner="1">Quitar</button>`
+                      : ''
+                  }
+                </div>
+              </div>
               <div class="prof-edit-avatar-row">
                 ${this.pendingAvatar ? `<img src="${esc(this.pendingAvatar.previewUrl)}" class="prof-avatar" alt="Nueva foto" />` : renderAvatar(u, 'prof-avatar')}
                 <label class="btn btn-ghost btn-sm">
@@ -589,6 +677,8 @@ export class ProfileView {
 
     if (this.modal === 'highlight') {
       const ownStories = this.profile?.active_stories || [];
+      const draftTitle = this.hlDraft?.title || '';
+      const draftStory = this.hlDraft?.story_id || '';
       host.innerHTML = `
         <div class="comm-modal-backdrop" data-prof-close-modal="1">
           <div class="comm-modal-card" role="dialog" aria-modal="true" aria-label="Crear destacada">
@@ -597,9 +687,21 @@ export class ProfileView {
               <button type="button" class="comm-modal-close" data-prof-close-modal="1">×</button>
             </div>
             <form id="prof-hl-form" class="comm-create-form">
+              <div class="prof-hl-cover-row">
+                <span class="prof-hl-circle prof-hl-circle--preview">
+                  ${this.pendingHlCover ? `<img src="${esc(this.pendingHlCover.previewUrl)}" alt="Portada destacada" />` : '<span>★</span>'}
+                </span>
+                <div class="prof-hl-cover-actions">
+                  <label class="btn btn-ghost btn-sm">
+                    ${this.pendingHlCover ? 'Cambiar portada' : 'Elegir portada'}
+                    <input type="file" id="prof-hl-cover-input" accept="image/*" hidden />
+                  </label>
+                  ${this.pendingHlCover ? `<button type="button" class="btn btn-ghost btn-sm" data-prof-clear-hl-cover="1">Quitar</button>` : ''}
+                </div>
+              </div>
               <label class="comm-field">
                 <span>Nombre *</span>
-                <input type="text" id="prof-hl-title" class="text-input" maxlength="32" placeholder="Ej. Favoritos" required />
+                <input type="text" id="prof-hl-title" class="text-input" maxlength="32" value="${esc(draftTitle)}" placeholder="Ej. Favoritos" required />
               </label>
               ${
                 ownStories.length
@@ -607,16 +709,60 @@ export class ProfileView {
                       <span>Incluir historia activa</span>
                       <select id="prof-hl-story" class="text-input">
                         <option value="">(Solo crear carpeta)</option>
-                        ${ownStories.map((s) => `<option value="${esc(s.id)}">${esc(s.caption || s.media_kind.toUpperCase())}</option>`).join('')}
+                        ${ownStories.map((s) => `<option value="${esc(s.id)}"${draftStory === s.id ? ' selected' : ''}>${esc(s.caption || s.media_kind.toUpperCase())}</option>`).join('')}
                       </select>
                     </label>`
                   : `<small class="comm-limits-note">Sube primero una historia para fijarla aquí y evitar que caduque a las 24 h.</small>`
               }
               <div class="comm-create-error" ${this.modalError ? '' : 'hidden'}>${esc(this.modalError)}</div>
               <div class="comm-modal-actions">
-                <button type="submit" class="btn btn-primary">Crear destacada</button>
+                <button type="submit" class="btn btn-primary" ${this.busy ? 'disabled' : ''}>${this.busy ? 'Creando…' : 'Crear destacada'}</button>
                 <button type="button" class="btn btn-ghost" data-prof-close-modal="1">Cancelar</button>
               </div>
+            </form>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (this.modal === 'edit-highlight' && this.editingHighlight) {
+      const hl = this.editingHighlight;
+      const draftTitle = this.hlDraft?.title ?? hl.title ?? '';
+      const coverPreview = this.pendingHlCover
+        ? this.pendingHlCover.previewUrl
+        : (!this.removeHlCover && hl.cover_url ? hl.cover_url : '');
+      const canRemoveCover = Boolean(this.pendingHlCover || (!this.removeHlCover && hl.has_custom_cover));
+      host.innerHTML = `
+        <div class="comm-modal-backdrop" data-prof-close-modal="1">
+          <div class="comm-modal-card" role="dialog" aria-modal="true" aria-label="Editar destacada">
+            <div class="comm-modal-head">
+              <h3>Editar destacada</h3>
+              <button type="button" class="comm-modal-close" data-prof-close-modal="1">×</button>
+            </div>
+            <form id="prof-hl-edit-form" class="comm-create-form">
+              <div class="prof-hl-cover-row">
+                <span class="prof-hl-circle prof-hl-circle--preview">
+                  ${coverPreview ? `<img src="${esc(coverPreview)}" alt="Portada destacada" />` : '<span>★</span>'}
+                </span>
+                <div class="prof-hl-cover-actions">
+                  <label class="btn btn-ghost btn-sm">
+                    Cambiar portada
+                    <input type="file" id="prof-hl-edit-cover-input" accept="image/*" hidden />
+                  </label>
+                  ${canRemoveCover ? `<button type="button" class="btn btn-ghost btn-sm" data-prof-clear-hl-cover="1">Quitar</button>` : ''}
+                </div>
+              </div>
+              <label class="comm-field">
+                <span>Nombre *</span>
+                <input type="text" id="prof-hl-edit-title" class="text-input" maxlength="32" value="${esc(draftTitle)}" required />
+              </label>
+              <div class="comm-create-error" ${this.modalError ? '' : 'hidden'}>${esc(this.modalError)}</div>
+              <div class="comm-modal-actions">
+                <button type="submit" class="btn btn-primary" ${this.busy ? 'disabled' : ''}>${this.busy ? 'Guardando…' : 'Guardar cambios'}</button>
+                <button type="button" class="btn btn-ghost" data-prof-close-modal="1">Cancelar</button>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm prof-hl-delete-btn" data-prof-delete-hl="${esc(hl.id)}" ${this.busy ? 'disabled' : ''}>Eliminar destacada</button>
             </form>
           </div>
         </div>
@@ -658,11 +804,41 @@ export class ProfileView {
     this.root.addEventListener('click', async (ev) => {
       const t = ev.target;
       if (t.hasAttribute('data-prof-close-modal')) {
-        this.modal = null;
-        this.editDraft = null;
-        this.pendingAvatar = null;
-        this.modalError = '';
+        this._resetModalState();
         this.renderModal();
+        return;
+      }
+      if (t.closest('[data-prof-remove-banner]')) {
+        this.pendingBanner = null;
+        this.removeBanner = true;
+        this.renderModal();
+        return;
+      }
+      if (t.closest('[data-prof-clear-hl-cover]')) {
+        this.pendingHlCover = null;
+        this.removeHlCover = true;
+        this.renderModal();
+        return;
+      }
+      const delHlBtn = t.closest('[data-prof-delete-hl]');
+      if (delHlBtn) {
+        const hlId = delHlBtn.dataset.profDeleteHl;
+        if (!hlId) return;
+        this.busy = true;
+        this.renderModal();
+        const res = await fetch(`/api/social/highlights/${encodeURIComponent(hlId)}`, {
+          method: 'DELETE',
+          headers: this._authHeaders(),
+        }).catch(() => null);
+        this.busy = false;
+        if (res?.ok) {
+          this._resetModalState();
+          this.onToast('Destacada eliminada');
+          await this.loadProfile();
+        } else {
+          this.modalError = 'No se pudo eliminar la destacada.';
+          this.renderModal();
+        }
         return;
       }
       if (t.closest('[data-prof-back]')) { this.onBack(); return; }
@@ -670,18 +846,23 @@ export class ProfileView {
       if (t.closest('[data-prof-creators]')) { this.onOpenCreators(); return; }
       if (t.closest('[data-prof-create-post]')) { this.onOpenCreatePost(); return; }
       if (t.closest('[data-prof-edit]')) {
+        this._resetModalState();
         this.modal = 'edit';
-        this.pendingAvatar = null;
         this.editDraft = {
           display_name: this.profile?.user?.display_name || '',
           bio: this.profile?.user?.bio || '',
         };
-        this.modalError = '';
         this.renderModal();
         return;
       }
       if (t.closest('[data-prof-add-story]')) { this.openStoryUploadModal(); return; }
-      if (t.closest('[data-prof-new-hl]')) { this.modal = 'highlight'; this.modalError = ''; this.renderModal(); return; }
+      if (t.closest('[data-prof-new-hl]')) {
+        this._resetModalState();
+        this.modal = 'highlight';
+        this.hlDraft = { title: '', story_id: '' };
+        this.renderModal();
+        return;
+      }
       if (t.closest('[data-prof-overflow]')) { this.overflowOpen = !this.overflowOpen; this.render(); return; }
 
       const tabBtn = t.closest('[data-prof-tab]');
@@ -693,6 +874,15 @@ export class ProfileView {
 
       if (t.closest('[data-prof-open-stories]') && this.profile?.active_stories?.length) {
         this.openStoryViewer({ user: this.profile.user, stories: this.profile.active_stories, isHighlight: false });
+        return;
+      }
+
+      // Check highlight edit badge BEFORE highlight open button
+      const editHlBtn = t.closest('[data-prof-edit-hl]');
+      if (editHlBtn && this.profile) {
+        ev.stopPropagation();
+        const hl = (this.profile.highlights || []).find((h) => h.id === editHlBtn.dataset.profEditHl);
+        if (hl) this._openEditHighlightModal(hl);
         return;
       }
 
@@ -779,8 +969,7 @@ export class ProfileView {
     });
 
     this.root.addEventListener('input', (ev) => {
-      if (this.modal !== 'edit') return;
-      if (ev.target.id === 'prof-input-name' || ev.target.id === 'prof-input-bio') {
+      if (this.modal === 'edit' && (ev.target.id === 'prof-input-name' || ev.target.id === 'prof-input-bio')) {
         const nameEl = this.root.querySelector('#prof-input-name');
         const bioEl = this.root.querySelector('#prof-input-bio');
         this.editDraft = {
@@ -788,9 +977,58 @@ export class ProfileView {
           bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
         };
       }
+      if (this.modal === 'highlight' && ev.target.id === 'prof-hl-title') {
+        const storyEl = this.root.querySelector('#prof-hl-story');
+        this.hlDraft = {
+          title: ev.target.value,
+          story_id: storyEl ? storyEl.value : (this.hlDraft?.story_id || ''),
+        };
+      }
+      if (this.modal === 'edit-highlight' && ev.target.id === 'prof-hl-edit-title') {
+        this.hlDraft = { title: ev.target.value, story_id: '' };
+      }
     });
 
     this.root.addEventListener('change', async (ev) => {
+      if (ev.target.id === 'prof-hl-story' && this.modal === 'highlight') {
+        const titleEl = this.root.querySelector('#prof-hl-title');
+        this.hlDraft = {
+          title: titleEl ? titleEl.value : (this.hlDraft?.title || ''),
+          story_id: ev.target.value || '',
+        };
+        return;
+      }
+      if (ev.target.id === 'prof-banner-quick-input') {
+        const file = ev.target.files?.[0];
+        ev.target.value = '';
+        if (!file) return;
+        try {
+          const cropped = await openImageCropper(file, {
+            shape: 'banner',
+            title: 'Ajustar banner del perfil',
+          });
+          if (!cropped) return;
+          const res = await fetch('/api/social/profile/me', {
+            method: 'PUT',
+            headers: this._authHeaders(true),
+            body: JSON.stringify({
+              banner_base64: cropped.base64,
+              banner_type: cropped.contentType,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || 'No se pudo guardar el banner.');
+          if (data.user) {
+            this.chatService?.syncUserPatch?.(data.user);
+            if (this.profile?.user) this.profile.user = { ...this.profile.user, ...data.user };
+          }
+          this.onToast('Banner actualizado');
+          await this.loadProfile();
+        } catch (err) {
+          this.onToast(err?.message || 'Error al actualizar el banner.');
+        }
+        return;
+      }
       if (ev.target.id === 'prof-avatar-input') {
         const file = ev.target.files?.[0];
         ev.target.value = '';
@@ -804,10 +1042,73 @@ export class ProfileView {
         }
         if (!file) return;
         try {
-          this.pendingAvatar = await compressAvatarImage(file);
+          const cropped = await openImageCropper(file, {
+            shape: 'circle',
+            title: 'Ajustar foto de perfil',
+          });
+          if (!cropped) return;
+          this.pendingAvatar = cropped;
           this.modalError = '';
         } catch (err) {
           this.modalError = err?.message || 'Imagen no válida.';
+        }
+        this.renderModal();
+        return;
+      }
+      if (ev.target.id === 'prof-banner-input') {
+        const file = ev.target.files?.[0];
+        ev.target.value = '';
+        const nameEl = this.root.querySelector('#prof-input-name');
+        const bioEl = this.root.querySelector('#prof-input-bio');
+        if (nameEl || bioEl) {
+          this.editDraft = {
+            display_name: nameEl ? nameEl.value : (this.editDraft?.display_name ?? ''),
+            bio: bioEl ? bioEl.value : (this.editDraft?.bio ?? ''),
+          };
+        }
+        if (!file) return;
+        try {
+          const cropped = await openImageCropper(file, {
+            shape: 'banner',
+            title: 'Ajustar banner del perfil',
+          });
+          if (!cropped) return;
+          this.pendingBanner = cropped;
+          this.removeBanner = false;
+          this.modalError = '';
+        } catch (err) {
+          this.modalError = err?.message || 'Imagen de banner no válida.';
+        }
+        this.renderModal();
+        return;
+      }
+      if (ev.target.id === 'prof-hl-cover-input' || ev.target.id === 'prof-hl-edit-cover-input') {
+        const isEdit = ev.target.id === 'prof-hl-edit-cover-input';
+        const file = ev.target.files?.[0];
+        ev.target.value = '';
+        if (isEdit) {
+          const tEl = this.root.querySelector('#prof-hl-edit-title');
+          if (tEl) this.hlDraft = { title: tEl.value, story_id: '' };
+        } else {
+          const tEl = this.root.querySelector('#prof-hl-title');
+          const sEl = this.root.querySelector('#prof-hl-story');
+          this.hlDraft = {
+            title: tEl ? tEl.value : (this.hlDraft?.title || ''),
+            story_id: sEl ? sEl.value : (this.hlDraft?.story_id || ''),
+          };
+        }
+        if (!file) return;
+        try {
+          const cropped = await openImageCropper(file, {
+            shape: 'circle',
+            title: 'Ajustar portada de destacada',
+          });
+          if (!cropped) return;
+          this.pendingHlCover = cropped;
+          this.removeHlCover = false;
+          this.modalError = '';
+        } catch (err) {
+          this.modalError = err?.message || 'Imagen de portada no válida.';
         }
         this.renderModal();
         return;
@@ -843,6 +1144,12 @@ export class ProfileView {
             payload.avatar_base64 = this.pendingAvatar.base64;
             payload.avatar_type = this.pendingAvatar.contentType;
           }
+          if (this.pendingBanner) {
+            payload.banner_base64 = this.pendingBanner.base64;
+            payload.banner_type = this.pendingBanner.contentType;
+          } else if (this.removeBanner) {
+            payload.remove_banner = true;
+          }
           const res = await fetch('/api/social/profile/me', {
             method: 'PUT',
             headers: this._authHeaders(true),
@@ -856,9 +1163,7 @@ export class ProfileView {
               this.profile.user = { ...this.profile.user, ...data.user };
             }
           }
-          this.pendingAvatar = null;
-          this.editDraft = null;
-          this.modal = null;
+          this._resetModalState();
           this.onToast('Perfil actualizado');
           await this.loadProfile();
         } catch (err) {
@@ -923,18 +1228,61 @@ export class ProfileView {
         const title = ev.target.querySelector('#prof-hl-title')?.value?.trim() || '';
         const storyId = ev.target.querySelector('#prof-hl-story')?.value || '';
         if (!title) { this.modalError = 'Escribe un nombre.'; this.renderModal(); return; }
-        const res = await fetch('/api/social/highlights', {
-          method: 'POST',
-          headers: this._authHeaders(true),
-          body: JSON.stringify({ title, story_id: storyId || undefined }),
-        }).catch(() => null);
-        const data = res ? await res.json().catch(() => ({})) : {};
-        if (res?.ok) {
-          this.modal = null;
+        this.busy = true;
+        this.renderModal();
+        try {
+          const payload = { title, story_id: storyId || undefined };
+          if (this.pendingHlCover) {
+            payload.cover_base64 = this.pendingHlCover.base64;
+            payload.cover_type = this.pendingHlCover.contentType;
+          }
+          const res = await fetch('/api/social/highlights', {
+            method: 'POST',
+            headers: this._authHeaders(true),
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || 'No se pudo crear.');
+          this._resetModalState();
           this.onToast(`Destacada «${title}» creada`);
           await this.loadProfile();
-        } else {
-          this.modalError = data.message || 'No se pudo crear.';
+        } catch (err) {
+          this.modalError = err?.message || 'No se pudo crear.';
+        } finally {
+          this.busy = false;
+          this.renderModal();
+        }
+        return;
+      }
+
+      if (ev.target.id === 'prof-hl-edit-form' && this.editingHighlight) {
+        ev.preventDefault();
+        const title = ev.target.querySelector('#prof-hl-edit-title')?.value?.trim() || '';
+        if (!title) { this.modalError = 'Escribe un nombre.'; this.renderModal(); return; }
+        this.busy = true;
+        this.renderModal();
+        try {
+          const payload = { title };
+          if (this.pendingHlCover) {
+            payload.cover_base64 = this.pendingHlCover.base64;
+            payload.cover_type = this.pendingHlCover.contentType;
+          } else if (this.removeHlCover) {
+            payload.remove_cover = true;
+          }
+          const res = await fetch(`/api/social/highlights/${encodeURIComponent(this.editingHighlight.id)}`, {
+            method: 'PUT',
+            headers: this._authHeaders(true),
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || 'No se pudo actualizar.');
+          this._resetModalState();
+          this.onToast('Destacada actualizada');
+          await this.loadProfile();
+        } catch (err) {
+          this.modalError = err?.message || 'Error al actualizar.';
+        } finally {
+          this.busy = false;
           this.renderModal();
         }
       }

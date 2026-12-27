@@ -1028,6 +1028,12 @@ export function buildUserAvatarUrl(row) {
   return `/api/chat/avatar/${encodeURIComponent(uid)}?v=${encodeURIComponent(ver)}`;
 }
 
+export function buildUserBannerUrl(row) {
+  if (!row?.id || !row?.banner_type) return null;
+  const ver = String(row.banner_updated_at || '1').trim() || '1';
+  return `/api/social/banner/${encodeURIComponent(row.id)}?v=${encodeURIComponent(ver)}`;
+}
+
 function publicUserDto(row) {
   if (!row) return null;
   return {
@@ -1037,6 +1043,7 @@ function publicUserDto(row) {
     bio: row.bio || '',
     has_avatar: Boolean(row.has_avatar || row.avatar_type),
     avatar_url: buildUserAvatarUrl(row),
+    banner_url: buildUserBannerUrl(row),
   };
 }
 
@@ -1111,7 +1118,7 @@ export async function requireAuth(request, db, url) {
   const tokenHash = await sha256Hex(rawToken);
   const row = await db
     .prepare(
-      `SELECT u.id, u.username, u.display_name, u.bio, u.email, u.avatar_type, u.avatar_updated_at, u.allow_strangers,
+      `SELECT u.id, u.username, u.display_name, u.bio, u.email, u.avatar_type, u.avatar_updated_at, u.banner_type, u.banner_updated_at, u.allow_strangers,
               u.recovery_code_hash, u.recovery_code_confirmed, u.created_at,
               s.expires_at, s.token_hash
        FROM chat_sessions s
@@ -1219,7 +1226,7 @@ async function handleChatLogin(request, db) {
 
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, bio, email, password_hash, password_salt, avatar_type, avatar_updated_at, allow_strangers,
+      `SELECT id, username, display_name, bio, email, password_hash, password_salt, avatar_type, avatar_updated_at, banner_type, banner_updated_at, allow_strangers,
               recovery_code_hash, recovery_code_confirmed, created_at
        FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
     )
@@ -1291,7 +1298,7 @@ async function handleRecoverWithCode(request, db) {
   const uniformErr = 'Usuario o código de recuperación incorrectos.';
   const user = await db
     .prepare(
-      `SELECT id, username, display_name, bio, email, avatar_type, avatar_updated_at, allow_strangers, recovery_code_hash, created_at
+      `SELECT id, username, display_name, bio, email, avatar_type, avatar_updated_at, banner_type, banner_updated_at, allow_strangers, recovery_code_hash, created_at
        FROM chat_users WHERE email = ? OR username = ? LIMIT 1`
     )
     .bind(identifier, identifier)

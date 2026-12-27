@@ -463,6 +463,8 @@ export async function compressAvatarImage(file) {
   const minSide = Math.min(img.naturalWidth || 1, img.naturalHeight || 1);
   const sx = ((img.naturalWidth || 1) - minSide) / 2;
   const sy = ((img.naturalHeight || 1) - minSide) / 2;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
   ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
   for (const q of [0.84, 0.68, 0.52]) {
     const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', q));

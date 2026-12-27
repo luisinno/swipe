@@ -9,6 +9,7 @@
 
 import {
   buildUserAvatarUrl,
+  buildUserBannerUrl,
   chatJson,
   checkAndBumpResetRateLimit,
   decodeBase64,
@@ -77,6 +78,8 @@ export const SOCIAL_INIT_STATEMENTS = [
 ];
 
 const MAX_AVATAR_BYTES = 120 * 1024;
+const MAX_BANNER_BYTES = 260 * 1024;
+const MAX_HIGHLIGHT_COVER_BYTES = 120 * 1024;
 const STORY_TTL_MS = 24 * 60 * 60 * 1000;
 
 function safeJsonParse(raw, fallback = null) {
@@ -88,6 +91,14 @@ function userAvatarUrl(row) {
   return buildUserAvatarUrl(row);
 }
 
+function buildHighlightCoverUrl(hl, fallbackUrl = '') {
+  if (hl?.id && hl?.cover_type) {
+    const ver = String(hl.cover_updated_at || '1').trim() || '1';
+    return `/api/social/highlights/${encodeURIComponent(hl.id)}/cover?v=${encodeURIComponent(ver)}`;
+  }
+  return hl?.cover_url || fallbackUrl || '';
+}
+
 function formatUserCard(row, { followersCount = 0, followingCount = 0, postsCount = 0, isFollowing = false, hasActiveStories = false } = {}) {
   return {
     id: row.id,
@@ -95,6 +106,7 @@ function formatUserCard(row, { followersCount = 0, followingCount = 0, postsCoun
     display_name: row.display_name || row.username || 'Usuario',
     bio: row.bio || '',
     avatar_url: userAvatarUrl(row),
+    banner_url: buildUserBannerUrl(row),
     followers_count: Number(followersCount || 0),
     following_count: Number(followingCount || 0),
     posts_count: Number(postsCount || 0),
@@ -109,17 +121,17 @@ async function resolveProfileUser(db, idOrUsername, viewer) {
   if (key === 'me') {
     if (!viewer?.id) return null;
     return db
-      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
+      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
       .bind(viewer.id)
       .first();
   }
   const byId = await db
-    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
+    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, created_at FROM chat_users WHERE id = ? LIMIT 1')
     .bind(key)
     .first();
   if (byId) return byId;
   return db
-    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, created_at FROM chat_users WHERE lower(username) = lower(?) LIMIT 1')
+    .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at, created_at FROM chat_users WHERE lower(username) = lower(?) LIMIT 1')
     .bind(key.replace(/^@/, ''))
     .first();
 }
@@ -208,6 +220,72 @@ export async function handleSocialRequest(request, env, ctx, url) {
     }
   }
 
+  // --- Public profile banner delivery (`GET /api/social/banner/:userId`) ---
+  const bannerGetMatch = path.match(/^\/api\/social\/banner\/([^/]+)$/);
+  if (bannerGetMatch && method === 'GET') {
+    const uid = decodeURIComponent(bannerGetMatch[1]).trim();
+    const row = await db
+      .prepare('SELECT banner_data, banner_type, banner_updated_at FROM chat_users WHERE id = ? LIMIT 1')
+      .bind(uid)
+      .first();
+    if (!row?.banner_data || !row?.banner_type) {
+      return new Response(null, {
+        status: 404,
+        headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+      });
+    }
+    const bytes = row.banner_data instanceof Uint8Array ? row.banner_data : new Uint8Array(row.banner_data);
+    const realCt = detectImageContentType(bytes, row.banner_type);
+    const etag = `"bn-${String(row.banner_updated_at || '1')}-${bytes.byteLength}"`;
+    if (request.headers.get('If-None-Match') === etag) {
+      return new Response(null, { status: 304, headers: { ETag: etag } });
+    }
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': realCt,
+        'Cache-Control': url.searchParams.has('v')
+          ? 'public, max-age=300, must-revalidate'
+          : 'no-cache, no-store, must-revalidate',
+        ETag: etag,
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  // --- Public highlight cover delivery (`GET /api/social/highlights/:id/cover`) ---
+  const hlCoverGetMatch = path.match(/^\/api\/social\/highlights\/([^/]+)\/cover$/);
+  if (hlCoverGetMatch && method === 'GET') {
+    const hlId = decodeURIComponent(hlCoverGetMatch[1]).trim();
+    const row = await db
+      .prepare('SELECT cover_data, cover_type, cover_updated_at FROM profile_highlights WHERE id = ? LIMIT 1')
+      .bind(hlId)
+      .first();
+    if (!row?.cover_data || !row?.cover_type) {
+      return new Response(null, {
+        status: 404,
+        headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+      });
+    }
+    const bytes = row.cover_data instanceof Uint8Array ? row.cover_data : new Uint8Array(row.cover_data);
+    const realCt = detectImageContentType(bytes, row.cover_type);
+    const etag = `"hlc-${String(row.cover_updated_at || '1')}-${bytes.byteLength}"`;
+    if (request.headers.get('If-None-Match') === etag) {
+      return new Response(null, { status: 304, headers: { ETag: etag } });
+    }
+    return new Response(bytes, {
+      status: 200,
+      headers: {
+        'Content-Type': realCt,
+        'Cache-Control': url.searchParams.has('v')
+          ? 'public, max-age=300, must-revalidate'
+          : 'no-cache, no-store, must-revalidate',
+        ETag: etag,
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
   // --- Update own profile (`PUT /api/social/profile/me`) ---
   if (path === '/api/social/profile/me' && method === 'PUT') {
     const me = await requireAuth(request, db, url);
@@ -215,18 +293,29 @@ export async function handleSocialRequest(request, env, ctx, url) {
     const body = await readJsonBody(request);
     if (!body) return chatJson({ error: 'json_invalido' }, 400);
 
-    const displayName = body.display_name !== undefined
-      ? String(body.display_name || '').replace(/\s+/g, ' ').trim().slice(0, 48)
-      : me.display_name;
-    const bio = body.bio !== undefined
-      ? String(body.bio || '').replace(/\s+/g, ' ').trim().slice(0, 160)
-      : undefined;
+    const setParts = [];
+    const bindArgs = [];
 
-    if (displayName.length < 2) {
-      return chatJson({ error: 'nombre_corto', message: 'El nombre debe tener al menos 2 caracteres.' }, 400);
+    if (body.display_name !== undefined) {
+      const displayName = String(body.display_name || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+      if (displayName.length < 2) {
+        return chatJson({ error: 'nombre_corto', message: 'El nombre debe tener al menos 2 caracteres.' }, 400);
+      }
+      const safetyName = isDangerousText(displayName);
+      if (safetyName.blocked) return chatJson({ error: 'unsafe_content', message: safetyName.message }, 400);
+      setParts.push('display_name = ?');
+      bindArgs.push(displayName);
     }
-    const safety = isDangerousText(`${displayName} ${bio || ''}`);
-    if (safety.blocked) return chatJson({ error: 'unsafe_content', message: safety.message }, 400);
+
+    if (body.bio !== undefined) {
+      const bio = String(body.bio || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+      const safetyBio = isDangerousText(bio);
+      if (safetyBio.blocked) return chatJson({ error: 'unsafe_content', message: safetyBio.message }, 400);
+      setParts.push('bio = ?');
+      bindArgs.push(bio);
+    }
+
+    const stamp = Date.now().toString(36);
 
     if (body.avatar_base64 && body.avatar_type) {
       const ct = String(body.avatar_type || '').toLowerCase().split(';')[0].trim();
@@ -241,18 +330,36 @@ export async function handleSocialRequest(request, env, ctx, url) {
       if (!/^image\/(jpeg|png|webp)$/.test(realCt)) {
         return chatJson({ error: 'avatar_invalido', message: 'Usa JPG, PNG o WebP para tu foto de perfil.' }, 400);
       }
-      const stamp = Date.now().toString(36);
-      await db.prepare(
-        'UPDATE chat_users SET display_name = ?, bio = COALESCE(?, bio), avatar_data = ?, avatar_type = ?, avatar_updated_at = ? WHERE id = ?'
-      ).bind(displayName, bio !== undefined ? bio : null, bytes, realCt, stamp, me.id).run();
-    } else {
-      await db.prepare(
-        'UPDATE chat_users SET display_name = ?, bio = COALESCE(?, bio) WHERE id = ?'
-      ).bind(displayName, bio !== undefined ? bio : null, me.id).run();
+      setParts.push('avatar_data = ?', 'avatar_type = ?', 'avatar_updated_at = ?');
+      bindArgs.push(bytes, realCt, stamp);
+    }
+
+    if (body.banner_base64 && body.banner_type) {
+      const ct = String(body.banner_type || '').toLowerCase().split(';')[0].trim();
+      let bytes;
+      try { bytes = decodeBase64(body.banner_base64); } catch {
+        return chatJson({ error: 'banner_corrupto' }, 400);
+      }
+      if (!bytes.byteLength || bytes.byteLength > MAX_BANNER_BYTES) {
+        return chatJson({ error: 'banner_grande', message: 'El banner debe pesar ≤ 260 KB.' }, 413);
+      }
+      const realCt = detectImageContentType(bytes, ct);
+      if (!/^image\/(jpeg|png|webp)$/.test(realCt)) {
+        return chatJson({ error: 'banner_invalido', message: 'Usa JPG, PNG o WebP para el banner.' }, 400);
+      }
+      setParts.push('banner_data = ?', 'banner_type = ?', 'banner_updated_at = ?');
+      bindArgs.push(bytes, realCt, stamp);
+    } else if (body.remove_banner === true) {
+      setParts.push('banner_data = NULL', 'banner_type = NULL', "banner_updated_at = ''");
+    }
+
+    if (setParts.length > 0) {
+      bindArgs.push(me.id);
+      await db.prepare(`UPDATE chat_users SET ${setParts.join(', ')} WHERE id = ?`).bind(...bindArgs).run();
     }
 
     const updated = await db
-      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at FROM chat_users WHERE id = ? LIMIT 1')
+      .prepare('SELECT id, username, display_name, bio, avatar_type, avatar_updated_at, banner_type, banner_updated_at FROM chat_users WHERE id = ? LIMIT 1')
       .bind(me.id)
       .first();
     return chatJson({
@@ -263,6 +370,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
         display_name: updated.display_name,
         bio: updated.bio || '',
         avatar_url: userAvatarUrl(updated),
+        banner_url: buildUserBannerUrl(updated),
       },
     });
   }
@@ -374,7 +482,7 @@ export async function handleSocialRequest(request, env, ctx, url) {
          ORDER BY created_at ASC`
       ).bind(target.id, nowIso).all(),
       db.prepare(
-        `SELECT id, user_id, title, cover_url, created_at
+        `SELECT id, user_id, title, cover_url, cover_type, cover_updated_at, created_at
          FROM profile_highlights
          WHERE user_id = ?
          ORDER BY created_at DESC`
@@ -405,7 +513,8 @@ export async function handleSocialRequest(request, env, ctx, url) {
       highlights.push({
         id: hl.id,
         title: hl.title,
-        cover_url: hl.cover_url || items[0]?.media_url || '',
+        cover_url: buildHighlightCoverUrl(hl, items[0]?.media_url || ''),
+        has_custom_cover: Boolean(hl.cover_type),
         created_at: hl.created_at,
         items,
       });
@@ -660,10 +769,32 @@ export async function handleSocialRequest(request, env, ctx, url) {
       coverUrl = sRow.media_url;
     }
 
+    let coverBytes = null;
+    let coverType = null;
+    let coverUpdatedAt = '';
+    if (body?.cover_base64 && body?.cover_type) {
+      const ct = String(body.cover_type || '').toLowerCase().split(';')[0].trim();
+      try { coverBytes = decodeBase64(body.cover_base64); } catch {
+        return chatJson({ error: 'portada_corrupta', message: 'La imagen de portada no es válida.' }, 400);
+      }
+      if (!coverBytes.byteLength || coverBytes.byteLength > MAX_HIGHLIGHT_COVER_BYTES) {
+        return chatJson({ error: 'portada_grande', message: 'La portada de destacada debe pesar ≤ 120 KB.' }, 413);
+      }
+      const realCt = detectImageContentType(coverBytes, ct);
+      if (!/^image\/(jpeg|png|webp)$/.test(realCt)) {
+        return chatJson({ error: 'portada_invalida', message: 'Usa JPG, PNG o WebP para la portada.' }, 400);
+      }
+      coverType = realCt;
+      coverUpdatedAt = Date.now().toString(36);
+    }
+
     const hlId = randomId('hl');
     const stmts = [
-      db.prepare('INSERT INTO profile_highlights (id, user_id, title, cover_url, created_at) VALUES (?, ?, ?, ?, ?)')
-        .bind(hlId, me.id, title, coverUrl, nowIso),
+      coverType
+        ? db.prepare('INSERT INTO profile_highlights (id, user_id, title, cover_url, cover_data, cover_type, cover_updated_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            .bind(hlId, me.id, title, coverUrl, coverBytes, coverType, coverUpdatedAt, nowIso)
+        : db.prepare('INSERT INTO profile_highlights (id, user_id, title, cover_url, created_at) VALUES (?, ?, ?, ?, ?)')
+            .bind(hlId, me.id, title, coverUrl, nowIso),
     ];
     if (storyId) {
       stmts.push(
@@ -672,7 +803,94 @@ export async function handleSocialRequest(request, env, ctx, url) {
       );
     }
     await db.batch(stmts);
-    return chatJson({ ok: true, highlight: { id: hlId, title, cover_url: coverUrl, created_at: nowIso } }, 201);
+    const resolvedCover = buildHighlightCoverUrl({ id: hlId, cover_type: coverType, cover_updated_at: coverUpdatedAt, cover_url: coverUrl });
+    return chatJson({
+      ok: true,
+      highlight: {
+        id: hlId,
+        title,
+        cover_url: resolvedCover,
+        has_custom_cover: Boolean(coverType),
+        created_at: nowIso,
+      },
+    }, 201);
+  }
+
+  const hlUpdateMatch = path.match(/^\/api\/social\/highlights\/([^/]+)$/);
+  if (hlUpdateMatch && method === 'PUT') {
+    const me = await requireAuth(request, db, url);
+    if (!me) return chatJson({ error: 'unauthorized', message: 'Inicia sesión para editar destacadas.' }, 401);
+    const hlId = decodeURIComponent(hlUpdateMatch[1]);
+    const hl = await db
+      .prepare('SELECT id, user_id, title, cover_url, cover_type, cover_updated_at FROM profile_highlights WHERE id = ? LIMIT 1')
+      .bind(hlId)
+      .first();
+    if (!hl) return chatJson({ error: 'not_found', message: 'Destacada no encontrada.' }, 404);
+    if (hl.user_id !== me.id) return chatJson({ error: 'forbidden', message: 'Solo puedes editar tus propias destacadas.' }, 403);
+
+    const body = await readJsonBody(request);
+    if (!body) return chatJson({ error: 'json_invalido' }, 400);
+
+    const setParts = [];
+    const bindArgs = [];
+    if (body.title !== undefined) {
+      const nextTitle = String(body.title || '').replace(/\s+/g, ' ').trim().slice(0, 32);
+      if (!nextTitle) return chatJson({ error: 'titulo_vacio', message: 'Escribe un nombre para la destacada.' }, 400);
+      const safety = isDangerousText(nextTitle);
+      if (safety.blocked) return chatJson({ error: 'unsafe_content', message: safety.message }, 400);
+      setParts.push('title = ?');
+      bindArgs.push(nextTitle);
+    }
+
+    if (body.cover_base64 && body.cover_type) {
+      const ct = String(body.cover_type || '').toLowerCase().split(';')[0].trim();
+      let coverBytes;
+      try { coverBytes = decodeBase64(body.cover_base64); } catch {
+        return chatJson({ error: 'portada_corrupta', message: 'La imagen de portada no es válida.' }, 400);
+      }
+      if (!coverBytes.byteLength || coverBytes.byteLength > MAX_HIGHLIGHT_COVER_BYTES) {
+        return chatJson({ error: 'portada_grande', message: 'La portada debe pesar ≤ 120 KB.' }, 413);
+      }
+      const realCt = detectImageContentType(coverBytes, ct);
+      if (!/^image\/(jpeg|png|webp)$/.test(realCt)) {
+        return chatJson({ error: 'portada_invalida', message: 'Usa JPG, PNG o WebP para la portada.' }, 400);
+      }
+      const stamp = Date.now().toString(36);
+      setParts.push('cover_data = ?', 'cover_type = ?', 'cover_updated_at = ?');
+      bindArgs.push(coverBytes, realCt, stamp);
+    } else if (body.remove_cover === true) {
+      setParts.push('cover_data = NULL', 'cover_type = NULL', "cover_updated_at = ''");
+    }
+
+    if (setParts.length > 0) {
+      bindArgs.push(hlId);
+      await db.prepare(`UPDATE profile_highlights SET ${setParts.join(', ')} WHERE id = ?`).bind(...bindArgs).run();
+    }
+
+    const updatedHl = await db
+      .prepare('SELECT id, title, cover_url, cover_type, cover_updated_at, created_at FROM profile_highlights WHERE id = ? LIMIT 1')
+      .bind(hlId)
+      .first();
+    const firstItem = await db
+      .prepare(
+        `SELECT s.media_url
+         FROM profile_highlight_items hi
+         JOIN user_stories s ON s.id = hi.story_id
+         WHERE hi.highlight_id = ? AND s.deleted_at IS NULL
+         ORDER BY hi.added_at ASC LIMIT 1`
+      )
+      .bind(hlId)
+      .first();
+    return chatJson({
+      ok: true,
+      highlight: {
+        id: updatedHl.id,
+        title: updatedHl.title,
+        cover_url: buildHighlightCoverUrl(updatedHl, firstItem?.media_url || ''),
+        has_custom_cover: Boolean(updatedHl.cover_type),
+        created_at: updatedHl.created_at,
+      },
+    });
   }
 
   const hlAddMatch = path.match(/^\/api\/social\/highlights\/([^/]+)\/items$/);

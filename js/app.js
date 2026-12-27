@@ -49,11 +49,11 @@ import { buildStudySurface } from './study/studyView.js?v=13.3';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
 import { ChatService } from './chat/chatService.js?v=13.5';
-import { CommentsSheet } from './comments/commentsSheet.js?v=13.5';
-import { ChatView } from './chat/chatView.js?v=13.5';
-import { CommunityView } from './community/communityView.js?v=13.5';
-import { ProfileView } from './social/profileView.js?v=13.5';
-import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=13.5';
+import { CommentsSheet } from './comments/commentsSheet.js?v=13.6';
+import { ChatView } from './chat/chatView.js?v=13.6';
+import { CommunityView } from './community/communityView.js?v=13.6';
+import { ProfileView } from './social/profileView.js?v=13.6';
+import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=13.6';
 import {
   clearLocalUserGeminiKey,
   getLocalUserGeminiKeyHint,
