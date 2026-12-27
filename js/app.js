@@ -42,7 +42,6 @@ import {
   createMediaLightbox,
   createRevealPillElement
 } from './interactiveMedia.js?v=11.0';
-import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
 import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=12.4';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
@@ -235,7 +234,6 @@ const dom = {
   btnThemeLight: document.getElementById('btn-theme-light'),
   btnThemeDark: document.getElementById('btn-theme-dark'),
   accountModeBadge: document.getElementById('account-mode-badge'),
-  plansGrid: document.getElementById('plans-grid'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   toastRegion: document.getElementById('toast-region')
 };
@@ -2677,58 +2675,8 @@ function bindAlgorithmForms() {
 }
 
 /* ==========================================================================
-   View 5: "Cuenta" (Appearance, Auth, Real Robot Status, Plans & PWA)
+   View 5: "Cuenta" (Appearance, Account Switch, Upcoming Features & PWA)
    ========================================================================== */
-
-function renderPlansGrid() {
-  const catalog = getPlanCatalog();
-  const userPlan = getUserPlanSummary(state.profile);
-  dom.plansGrid.replaceChildren();
-
-  catalog.forEach((plan) => {
-    const isCurrent = plan.id === userPlan.id;
-    const card = document.createElement('div');
-    card.className = `plan-card${isCurrent ? ' plan-card--active' : ''}`;
-
-    const head = document.createElement('div');
-    head.className = 'plan-card__head';
-
-    const name = document.createElement('h3');
-    name.className = 'plan-card__name';
-    name.textContent = plan.name;
-
-    const badge = document.createElement('span');
-    badge.className = `status-pill${isCurrent ? ' status-pill--success' : ''}`;
-    badge.textContent = isCurrent ? 'Actual' : plan.badge;
-
-    head.append(name, badge);
-
-    const price = document.createElement('div');
-    price.className = 'plan-card__price';
-    price.textContent = plan.priceLabel;
-
-    const sub = document.createElement('div');
-    sub.className = 'plan-card__sub';
-    sub.textContent = plan.priceSublabel;
-
-    const list = document.createElement('ul');
-    list.className = 'plan-features';
-    plan.features.forEach((feat) => {
-      const li = document.createElement('li');
-      li.textContent = feat;
-      list.appendChild(li);
-    });
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = isCurrent ? 'btn btn-sm' : 'btn btn-ghost btn-sm';
-    btn.disabled = true;
-    btn.textContent = isCurrent ? 'Plan activo (0 €/mes)' : plan.ctaLabel;
-
-    card.append(head, price, sub, list, btn);
-    dom.plansGrid.appendChild(card);
-  });
-}
 
 function syncAccountModeBadge(userOverride) {
   if (!dom.accountModeBadge) return;
@@ -2749,7 +2697,6 @@ function renderAccountView() {
   renderInstallGuide();
   renderAccountSwitchCard();
   syncAccountModeBadge();
-  renderPlansGrid();
 }
 
 /* ==========================================================================
