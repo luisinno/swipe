@@ -235,7 +235,6 @@ const dom = {
   btnThemeLight: document.getElementById('btn-theme-light'),
   btnThemeDark: document.getElementById('btn-theme-dark'),
   accountModeBadge: document.getElementById('account-mode-badge'),
-  accountAuthCard: document.getElementById('account-auth-card'),
   plansGrid: document.getElementById('plans-grid'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   toastRegion: document.getElementById('toast-region')
@@ -2681,36 +2680,6 @@ function bindAlgorithmForms() {
    View 5: "Cuenta" (Appearance, Auth, Real Robot Status, Plans & PWA)
    ========================================================================== */
 
-function buildAccountStatsGrid() {
-  const savedCount = getSavedCount();
-  const likedCount = Object.values(state.interactions).filter((e) => e?.liked).length;
-  const modeLabel = getModeDisplayLabel(state.preferences.active_mode);
-
-  const grid = document.createElement('div');
-  grid.className = 'account-stats-grid';
-
-  const stats = [
-    { val: String(savedCount), label: 'Guardadas' },
-    { val: String(likedCount), label: 'Me gusta' },
-    { val: modeLabel, label: 'Modo activo' }
-  ];
-
-  stats.forEach((st) => {
-    const box = document.createElement('div');
-    box.className = 'stat-box';
-    const valEl = document.createElement('span');
-    valEl.className = 'stat-box__val';
-    valEl.textContent = st.val;
-    const labelEl = document.createElement('span');
-    labelEl.className = 'stat-box__label';
-    labelEl.textContent = st.label;
-    box.append(valEl, labelEl);
-    grid.appendChild(box);
-  });
-
-  return grid;
-}
-
 function renderPlansGrid() {
   const catalog = getPlanCatalog();
   const userPlan = getUserPlanSummary(state.profile);
@@ -2761,279 +2730,26 @@ function renderPlansGrid() {
   });
 }
 
+function syncAccountModeBadge(userOverride) {
+  if (!dom.accountModeBadge) return;
+  const user = userOverride !== undefined ? userOverride : chatService?.getUser?.();
+  if (user?.username) {
+    dom.accountModeBadge.textContent = `@${user.username}`;
+    dom.accountModeBadge.classList.add('status-pill--success');
+  } else {
+    dom.accountModeBadge.textContent = 'Sin sesión';
+    dom.accountModeBadge.classList.remove('status-pill--success');
+  }
+}
+
 function renderAccountView() {
   syncModeAndLevelUI();
   renderFeedPickerSliders();
   renderSavedFlashcardsSummary();
   renderInstallGuide();
   renderAccountSwitchCard();
-  const configured = authService.isConfigured();
-  const user = authService.getUser();
-
-  if (dom.accountModeBadge) {
-    if (configured && user) {
-      dom.accountModeBadge.textContent = 'Sincronizado';
-      dom.accountModeBadge.classList.add('status-pill--success');
-    } else if (configured) {
-      dom.accountModeBadge.textContent = 'Nube disponible';
-      dom.accountModeBadge.classList.remove('status-pill--success');
-    } else {
-      dom.accountModeBadge.textContent = 'Modo personal local';
-      dom.accountModeBadge.classList.remove('status-pill--success');
-    }
-  }
-
-  dom.accountAuthCard.replaceChildren();
-
-  const buildAuthSection = (isCloudConfigured) => {
-    const wrap = document.createDocumentFragment();
-
-    const head = document.createElement('div');
-    head.className = 'panel-card__head';
-
-    const title = document.createElement('h2');
-    title.className = 'panel-card__title';
-    title.textContent = isCloudConfigured
-      ? 'Sincroniza tu algoritmo y guardados'
-      : 'Acceso con cuenta en la nube (opcional)';
-
-    const tabs = document.createElement('div');
-    tabs.className = 'auth-tabs';
-
-    const tabLogin = document.createElement('button');
-    tabLogin.type = 'button';
-    tabLogin.className = `auth-tab${state.authTab === 'login' ? ' is-active' : ''}`;
-    tabLogin.textContent = 'Iniciar sesión';
-    tabLogin.addEventListener('click', () => {
-      state.authTab = 'login';
-      renderAccountView();
-    });
-
-    const tabRegister = document.createElement('button');
-    tabRegister.type = 'button';
-    tabRegister.className = `auth-tab${state.authTab === 'register' ? ' is-active' : ''}`;
-    tabRegister.textContent = 'Crear cuenta';
-    tabRegister.addEventListener('click', () => {
-      state.authTab = 'register';
-      renderAccountView();
-    });
-
-    tabs.append(tabLogin, tabRegister);
-    head.append(title, tabs);
-
-    const form = document.createElement('form');
-    form.className = 'auth-form';
-
-    if (state.authTab === 'register') {
-      const nameGroup = document.createElement('div');
-      nameGroup.className = 'field-group';
-      const nameLabel = document.createElement('label');
-      nameLabel.htmlFor = 'auth-name';
-      nameLabel.textContent = 'Nombre (opcional)';
-      const nameInput = document.createElement('input');
-      nameInput.type = 'text';
-      nameInput.id = 'auth-name';
-      nameInput.className = 'text-input';
-      nameInput.placeholder = 'Cómo quieres aparecer';
-      nameInput.autocomplete = 'name';
-      nameGroup.append(nameLabel, nameInput);
-      form.appendChild(nameGroup);
-    }
-
-    const emailGroup = document.createElement('div');
-    emailGroup.className = 'field-group';
-    const emailLabel = document.createElement('label');
-    emailLabel.htmlFor = 'auth-email';
-    emailLabel.textContent = 'Correo electrónico';
-    const emailInput = document.createElement('input');
-    emailInput.type = 'email';
-    emailInput.id = 'auth-email';
-    emailInput.className = 'text-input';
-    emailInput.required = true;
-    emailInput.placeholder = 'tu@correo.com';
-    emailInput.autocomplete = 'email';
-    emailGroup.append(emailLabel, emailInput);
-
-    const passGroup = document.createElement('div');
-    passGroup.className = 'field-group';
-    const passLabel = document.createElement('label');
-    passLabel.htmlFor = 'auth-password';
-    passLabel.textContent = 'Contraseña';
-    const passInput = document.createElement('input');
-    passInput.type = 'password';
-    passInput.id = 'auth-password';
-    passInput.className = 'text-input';
-    passInput.required = true;
-    passInput.minLength = 6;
-    passInput.placeholder = 'Mínimo 6 caracteres';
-    passInput.autocomplete = state.authTab === 'login' ? 'current-password' : 'new-password';
-    passGroup.append(passLabel, passInput);
-
-    const msgEl = document.createElement('p');
-    msgEl.className = 'form-message';
-    msgEl.hidden = true;
-
-    const submitBtn = document.createElement('button');
-    submitBtn.type = 'submit';
-    submitBtn.className = isCloudConfigured ? 'btn btn-primary' : 'btn';
-    submitBtn.textContent = state.authTab === 'login' ? 'Entrar en Swipe' : 'Crear cuenta gratis';
-
-    form.append(emailGroup, passGroup, msgEl, submitBtn);
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      msgEl.hidden = true;
-
-      if (!isCloudConfigured) {
-        msgEl.className = 'form-message form-message--info';
-        msgEl.textContent =
-          'Swipe está en modo personal local (0 €). Cuando añadas tu URL y clave pública anon de Supabase en config/public-config.json, este formulario sincronizará tu cuenta automáticamente.';
-        msgEl.hidden = false;
-        return;
-      }
-
-      submitBtn.disabled = true;
-
-      try {
-        if (state.authTab === 'login') {
-          await authService.signIn(emailInput.value, passInput.value);
-          await hydrateCloudAccount();
-          showToast('Sesión iniciada · Algoritmo sincronizado');
-        } else {
-          const nameField = form.querySelector('#auth-name');
-          const res = await authService.signUp(
-            emailInput.value,
-            passInput.value,
-            nameField ? nameField.value : ''
-          );
-          if (res.needsEmailConfirmation) {
-            msgEl.className = 'form-message form-message--success';
-            msgEl.textContent =
-              'Cuenta creada. Revisa tu correo para confirmar el acceso y luego inicia sesión.';
-            msgEl.hidden = false;
-          } else {
-            await storage.syncAllToCloud(state.preferences, state.interactions);
-            await hydrateCloudAccount();
-            showToast('Cuenta creada y sincronizada');
-          }
-        }
-      } catch (err) {
-        msgEl.className = 'form-message form-message--error';
-        msgEl.textContent = err?.message || 'No se pudo completar la operación.';
-        msgEl.hidden = false;
-      } finally {
-        submitBtn.disabled = false;
-      }
-    });
-
-    wrap.append(head, form);
-    return wrap;
-  };
-
-  if (!configured) {
-    const title = document.createElement('h2');
-    title.className = 'panel-card__title';
-    title.textContent = 'Modo personal local activo (0 €)';
-
-    const desc = document.createElement('p');
-    desc.className = 'panel-card__desc';
-    desc.textContent =
-      'No necesitas crear cuenta para disfrutar de Swipe. Tu algoritmo, gustos y piezas guardadas se conservan automáticamente en este dispositivo.';
-
-    const note = document.createElement('div');
-    note.className = 'account-note';
-    note.append(
-      document.createTextNode(
-        'Sincronización en la nube lista cuando quieras: añade tu URL y clave pública anon de Supabase en '
-      )
-    );
-    const code = document.createElement('code');
-    code.textContent = 'config/public-config.json';
-    note.append(
-      code,
-      document.createTextNode(' para activar registro e inicio de sesión multi-dispositivo.')
-    );
-
-    const divider = document.createElement('div');
-    divider.className = 'account-auth-divider';
-
-    dom.accountAuthCard.append(
-      title,
-      desc,
-      buildAccountStatsGrid(),
-      note,
-      divider,
-      buildAuthSection(false)
-    );
-    renderPlansGrid();
-    return;
-  }
-
-  if (user) {
-    const row = document.createElement('div');
-    row.className = 'account-profile-row';
-
-    const info = document.createElement('div');
-    info.className = 'account-profile-info';
-
-    const nameEl = document.createElement('strong');
-    nameEl.textContent =
-      state.profile?.display_name ||
-      user.user_metadata?.display_name ||
-      (user.email || 'Usuario Swipe').split('@')[0];
-
-    const emailEl = document.createElement('span');
-    emailEl.textContent = `${user.email || ''} · Sincronizado con Supabase`;
-
-    info.append(nameEl, emailEl);
-
-    const actions = document.createElement('div');
-    actions.className = 'account-actions-row';
-
-    const syncBtn = document.createElement('button');
-    syncBtn.type = 'button';
-    syncBtn.className = 'btn btn-primary btn-sm';
-    syncBtn.textContent = 'Sincronizar ahora';
-    syncBtn.addEventListener('click', async () => {
-      syncBtn.disabled = true;
-      await storage.syncAllToCloud(state.preferences, state.interactions);
-      state.preferences = await storage.loadPreferences();
-      state.interactions = await storage.loadInteractions();
-      state.profile = await storage.loadProfile();
-      await reloadFeedFromStart();
-      renderAccountView();
-      showToast('Datos sincronizados con tu cuenta');
-    });
-
-    const logoutBtn = document.createElement('button');
-    logoutBtn.type = 'button';
-    logoutBtn.className = 'btn btn-ghost btn-sm';
-    logoutBtn.textContent = 'Cerrar sesión';
-    logoutBtn.addEventListener('click', async () => {
-      await authService.signOut();
-      state.profile = null;
-      renderAccountView();
-      showToast('Sesión cerrada · Sigues en modo local');
-    });
-
-    actions.append(syncBtn, logoutBtn);
-    row.append(info, actions);
-
-    dom.accountAuthCard.append(row, buildAccountStatsGrid());
-    renderPlansGrid();
-    return;
-  }
-
-  dom.accountAuthCard.append(buildAuthSection(true), buildAccountStatsGrid());
+  syncAccountModeBadge();
   renderPlansGrid();
-}
-
-async function hydrateCloudAccount() {
-  state.profile = await storage.loadProfile();
-  state.preferences = await storage.loadPreferences();
-  state.interactions = await storage.loadInteractions();
-  await reloadFeedFromStart();
-  renderAccountView();
 }
 
 /* ==========================================================================
@@ -3439,8 +3155,9 @@ function rememberAccountUsername(username) {
 
 function renderAccountSwitchCard() {
   const card = document.getElementById('settings-account-switch-card');
-  if (!card) return;
   const user = chatService?.getUser?.();
+  syncAccountModeBadge(user);
+  if (!card) return;
   if (user?.username) rememberAccountUsername(user.username);
 
   card.replaceChildren();
