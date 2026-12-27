@@ -8274,3 +8274,186 @@ body.is-comments-open {
   .feed-top-btn--icon { width: 32px; height: 32px; }
 }
 
+/* ==========================================================================
+   Swipe v12.7 — Soft Liquid Glass (STRICTLY scoped: Bottom Bar, Headers,
+   Floating Buttons & Ajustes Cards ONLY — zero glass inside videos)
+   ========================================================================== */
+
+/* 1. Barra inferior */
+.mobile-nav {
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border-top: 1px solid var(--lg-border-outer);
+  box-shadow: var(--lg-highlight), 0 -6px 18px rgba(20, 18, 17, 0.06);
+}
+[data-theme="dark"] .mobile-nav {
+  box-shadow: var(--lg-highlight), 0 -8px 22px rgba(0, 0, 0, 0.32);
+}
+
+/* 2. Cabeceras (Inicio mantiene pointer-events: none para no bloquear toques al vídeo) */
+.feed-top-bar {
+  background: var(--lg-surface);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border-bottom: 1px solid var(--lg-border-outer);
+  box-shadow: var(--lg-highlight);
+}
+.feed-top-bar .feed-top-bar__name,
+.feed-top-bar .feed-top-btn {
+  color: var(--text-primary);
+  text-shadow: none;
+}
+.feed-top-bar .mode-pill-switch__btn {
+  color: var(--text-secondary);
+}
+.feed-top-bar .mode-pill-switch__btn.is-active,
+.feed-top-bar .feed-top-btn--voice.is-active {
+  color: #ffffff;
+}
+.comm-topbar,
+.chat-topbar,
+.prof-topbar {
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  border-bottom: 1px solid var(--lg-border-outer);
+  box-shadow: var(--lg-highlight);
+}
+
+/* 3. Botones flotantes (controles superiores + raíl flotante Inicio y Comunidad) */
+.mode-pill-switch,
+.feed-top-btn,
+.feed-frame.is-light-stage .mode-pill-switch,
+.feed-frame.is-light-stage .feed-top-btn,
+.comm-mode-switch {
+  background: var(--lg-btn);
+  backdrop-filter: var(--lg-blur-btn);
+  -webkit-backdrop-filter: var(--lg-blur-btn);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-highlight), var(--lg-shadow-btn), 0 0 0 1px var(--lg-border-outer);
+}
+.mode-pill-switch__btn.is-active,
+.feed-top-btn--voice.is-active,
+.feed-frame.is-light-stage .feed-top-btn--voice.is-active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 10px rgba(221, 42, 123, 0.28);
+}
+
+/* Raíl flotante de Inicio (claro/oscuro + Tekia + texto) */
+.rail-btn,
+.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn,
+.swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn,
+.swipe-card.is-text-mode .card-action-rail .rail-btn {
+  background: var(--lg-btn) !important;
+  backdrop-filter: var(--lg-blur-btn);
+  -webkit-backdrop-filter: var(--lg-blur-btn);
+  border: 1px solid var(--lg-border) !important;
+  box-shadow: var(--lg-highlight), var(--lg-shadow-btn), 0 0 0 1px var(--lg-border-outer);
+}
+.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-liked,
+.swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn.is-liked,
+.swipe-card.is-text-mode .card-action-rail .rail-btn.is-liked {
+  background: rgba(221, 42, 123, 0.18) !important;
+  border-color: rgba(221, 42, 123, 0.48) !important;
+  color: #dd2a7b !important;
+}
+.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-saved,
+.swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn.is-saved,
+.swipe-card.is-text-mode .card-action-rail .rail-btn.is-saved {
+  background: rgba(245, 133, 41, 0.20) !important;
+  border-color: rgba(245, 133, 41, 0.50) !important;
+  color: #f58529 !important;
+}
+.swipe-card.is-diagram-2d-active .card-action-rail .rail-btn.is-voice-on,
+.swipe-card.is-tekia-short:not(.is-text-mode) .card-action-rail .rail-btn.is-voice-on,
+.swipe-card.is-text-mode .card-action-rail .rail-btn.is-voice-on {
+  background: rgba(239, 90, 111, 0.22) !important;
+  border-color: rgba(239, 90, 111, 0.52) !important;
+  color: #ef5a6f !important;
+}
+
+/* Raíl flotante de Comunidad */
+.comm-card:not(.is-text-mode) .comm-rail-btn,
+.comm-card:not(.is-text-mode) .comm-rail-chip {
+  background: rgba(28, 25, 26, 0.54);
+  backdrop-filter: var(--lg-blur-btn);
+  -webkit-backdrop-filter: var(--lg-blur-btn);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 14px rgba(0, 0, 0, 0.32);
+  border-radius: 14px;
+  padding: 6px 5px;
+  min-width: 42px;
+}
+.comm-card:not(.is-text-mode) .comm-rail-chip {
+  border-radius: 999px;
+  padding: 5px 8px;
+}
+.comm-card.is-text-mode .comm-rail-btn,
+.comm-card.is-text-mode .comm-rail-chip {
+  background: var(--lg-btn);
+  backdrop-filter: var(--lg-blur-btn);
+  -webkit-backdrop-filter: var(--lg-blur-btn);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-highlight), var(--lg-shadow-btn), 0 0 0 1px var(--lg-border-outer);
+  border-radius: 14px;
+  padding: 6px 5px;
+  min-width: 42px;
+}
+.comm-card.is-text-mode .comm-rail-chip {
+  border-radius: 999px;
+  padding: 5px 8px;
+}
+
+/* 4. Tarjetas de Ajustes únicamente (fondo cálido suave para reflejar el cristal) */
+#view-account .panel-scroll {
+  background:
+    radial-gradient(420px 320px at 14% 4%, rgba(245, 133, 41, 0.07), transparent 68%),
+    radial-gradient(380px 320px at 90% 24%, rgba(239, 90, 111, 0.065), transparent 68%),
+    radial-gradient(420px 360px at 22% 76%, rgba(221, 42, 123, 0.05), transparent 72%),
+    var(--bg-canvas);
+}
+[data-theme="dark"] #view-account .panel-scroll {
+  background:
+    radial-gradient(440px 340px at 14% 4%, rgba(245, 133, 41, 0.10), transparent 68%),
+    radial-gradient(380px 320px at 90% 26%, rgba(239, 90, 111, 0.09), transparent 68%),
+    radial-gradient(420px 360px at 22% 76%, rgba(221, 42, 123, 0.07), transparent 72%),
+    var(--bg-canvas);
+}
+#view-account .panel-card {
+  background: var(--lg-card);
+  backdrop-filter: var(--lg-blur-card);
+  -webkit-backdrop-filter: var(--lg-blur-card);
+  border: 1px solid var(--lg-border);
+  box-shadow: var(--lg-highlight), var(--lg-shadow), 0 0 0 1px var(--lg-border-outer);
+}
+
+/* Accesibilidad y dispositivos sin soporte de backdrop-filter */
+@media (prefers-reduced-transparency: reduce) {
+  .mobile-nav,
+  .feed-top-bar,
+  .comm-topbar,
+  .chat-topbar,
+  .prof-topbar,
+  .mode-pill-switch,
+  .feed-top-btn,
+  .comm-mode-switch,
+  #view-account .panel-card,
+  .rail-btn,
+  .comm-card .comm-rail-btn,
+  .comm-card .comm-rail-chip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg-surface) !important;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mobile-nav,
+  .feed-top-bar,
+  .comm-topbar,
+  .chat-topbar,
+  .prof-topbar,
+  #view-account .panel-card {
+    background: var(--bg-surface);
+  }
+}
+

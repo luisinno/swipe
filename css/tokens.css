@@ -346,6 +346,20 @@
   --blur-md: blur(18px);
   --blur-lg: blur(26px);
 
+  /* Soft Liquid Glass (Bottom bar, headers, floating buttons & Ajustes cards ONLY) */
+  --lg-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(250, 247, 243, 0.68) 100%);
+  --lg-surface-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(250, 247, 243, 0.78) 100%);
+  --lg-card: linear-gradient(165deg, rgba(255, 255, 255, 0.82) 0%, rgba(252, 249, 245, 0.68) 100%);
+  --lg-btn: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(247, 243, 238, 0.70) 100%);
+  --lg-border: rgba(255, 255, 255, 0.80);
+  --lg-border-outer: rgba(20, 18, 17, 0.09);
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(20, 18, 17, 0.04);
+  --lg-shadow: 0 6px 20px rgba(24, 20, 18, 0.08), 0 1px 2px rgba(24, 20, 18, 0.05);
+  --lg-shadow-btn: 0 4px 14px rgba(24, 20, 18, 0.12), 0 1px 2px rgba(24, 20, 18, 0.06);
+  --lg-blur: blur(16px) saturate(165%);
+  --lg-blur-card: blur(12px) saturate(145%);
+  --lg-blur-btn: blur(14px) saturate(160%);
+
   /* ------------------------------------------------------------------------
      6. Safe Areas, Layout Dimensions & Z-Index Stack
      ------------------------------------------------------------------------ */
@@ -418,6 +432,19 @@
   --border-focus: #f58529;
 
   --text-primary: #f5f5f4;
+
+  --lg-surface: linear-gradient(180deg, rgba(32, 30, 31, 0.76) 0%, rgba(18, 17, 18, 0.68) 100%);
+  --lg-surface-strong: linear-gradient(180deg, rgba(34, 32, 33, 0.84) 0%, rgba(18, 17, 18, 0.76) 100%);
+  --lg-card: linear-gradient(165deg, rgba(32, 30, 31, 0.78) 0%, rgba(20, 19, 20, 0.66) 100%);
+  --lg-btn: linear-gradient(180deg, rgba(44, 41, 42, 0.76) 0%, rgba(22, 20, 21, 0.64) 100%);
+  --lg-border: rgba(255, 255, 255, 0.16);
+  --lg-border-outer: rgba(255, 255, 255, 0.12);
+  --lg-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --lg-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --lg-shadow-btn: 0 6px 18px rgba(0, 0, 0, 0.38), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --lg-blur: blur(16px) saturate(155%);
+  --lg-blur-card: blur(12px) saturate(140%);
+  --lg-blur-btn: blur(14px) saturate(155%);
   --text-secondary: #a8a5a0;
   --text-muted: #787570;
   --text-subtle: #66635f;
