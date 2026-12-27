@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="swipe-icon-tintado">
+  <title id="swipe-icon-tintado">Swipe Tintado</title>
+  <defs>
+    <linearGradient id="bg-tintado" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE8EE" />
+      <stop offset="52%" stop-color="#F8DEC8" />
+      <stop offset="100%" stop-color="#F4C8D4" />
+    </linearGradient>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85" />
+      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg-tintado)" />
+  <rect x="8" y="8" width="496" height="496" rx="110" fill="none" stroke="#F9D6DF" stroke-width="8" />
+
+  <path d="M96 48 H416 C450 48 468 72 468 106 V196 C380 236 168 258 44 218 V106 C44 72 62 48 96 48 Z" fill="url(#sheen)" opacity="0.72" />
+  <rect x="18" y="18" width="476" height="476" rx="102" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="5" />
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#D8456A" stroke-width="18" />
+  <path d="M178 192 L256 266 L334 192" fill="none" stroke="#B82952" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M178 272 L256 346 L334 272" fill="none" stroke="#E86A33" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

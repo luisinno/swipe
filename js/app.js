@@ -62,6 +62,12 @@ import {
   isValidGeminiKeyFormat,
   saveLocalUserGeminiKey,
 } from './services/userAiKey.js?v=13.0';
+import { createLiquidPillController } from './services/liquidPill.js?v=13.1';
+
+let mobileNavPill = null;
+let modeSwitchPill = null;
+let themePill = null;
+let appIconPill = null;
 
 let chatService = null;
 let chatView = null;
@@ -75,12 +81,12 @@ let shareSheetItem = null;
 
 const THEME_STORAGE_KEY = 'swipe_theme';
 const APP_ICON_STORAGE_KEY = 'swipe_app_icon';
-const VALID_APP_ICONS = ['claro', 'cristal', 'oscuro', 'cuarzo'];
+const VALID_APP_ICONS = ['claro', 'cristal', 'oscuro', 'tintado'];
 const APP_ICON_THEME_COLORS = {
   oscuro: '#141414',
   claro: '#faf6f1',
   cristal: '#faf6f1',
-  cuarzo: '#f7d7e0',
+  tintado: '#f7d7e0',
 };
 const SUPPORT_EMAIL = 'swipe.workers.fundator@gmail.com';
 
@@ -336,11 +342,13 @@ function applyTheme(nextMode, { persist = true } = {}) {
       resolved === 'light' && (state.consumptionMode === 'text' || hasDiagram || !activeItem)
     );
   }
+  themePill?.sync({ animate: persist });
 }
 
 function getSavedAppIcon() {
   try {
-    const raw = String(localStorage.getItem(APP_ICON_STORAGE_KEY) || 'oscuro').trim().toLowerCase();
+    let raw = String(localStorage.getItem(APP_ICON_STORAGE_KEY) || 'oscuro').trim().toLowerCase();
+    if (raw === 'cuarzo') raw = 'tintado';
     return VALID_APP_ICONS.includes(raw) ? raw : 'oscuro';
   } catch {
     return 'oscuro';
@@ -348,7 +356,8 @@ function getSavedAppIcon() {
 }
 
 function applyAppIcon(variant, { persist = true } = {}) {
-  const clean = VALID_APP_ICONS.includes(variant) ? variant : 'oscuro';
+  const norm = variant === 'cuarzo' ? 'tintado' : variant;
+  const clean = VALID_APP_ICONS.includes(norm) ? norm : 'oscuro';
   if (persist) {
     try {
       localStorage.setItem(APP_ICON_STORAGE_KEY, clean);
@@ -379,10 +388,11 @@ function applyAppIcon(variant, { persist = true } = {}) {
 
   if (APP_ICON_THEME_COLORS[clean] && state.themeMode === 'light') {
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme && clean === 'cuarzo') {
-      metaTheme.setAttribute('content', APP_ICON_THEME_COLORS.cuarzo);
+    if (metaTheme && clean === 'tintado') {
+      metaTheme.setAttribute('content', APP_ICON_THEME_COLORS.tintado);
     }
   }
+  appIconPill?.sync({ animate: persist });
 }
 
 function hideSplashScreen() {
@@ -607,6 +617,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
       btn.removeAttribute('aria-current');
     }
   });
+  mobileNavPill?.sync({ animate: prevView !== nextView });
 
   if (prevView === 'chat' && nextView !== 'chat') {
     chatView?.onLeave();
@@ -624,6 +635,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
         dom.feedViewport.scrollTop = state.activeCardIndex * dom.feedViewport.clientHeight;
       }
       playCardAtIndex(state.activeCardIndex);
+      modeSwitchPill?.sync({ animate: false });
     });
   }
 
@@ -647,6 +659,10 @@ function switchView(nextView, { focusSearch = false } = {}) {
     renderSpeedPreferencesUI();
     preloadVoicePreviewAudio();
     renderAccountView();
+    requestAnimationFrame(() => {
+      themePill?.sync({ animate: false });
+      appIconPill?.sync({ animate: false });
+    });
   }
 
   updateVoiceUI();
@@ -2882,12 +2898,12 @@ function bindGlobalControls() {
     showToast('Modo oscuro activado');
   });
 
-  // 4 Selectable App Icons (Claro, Cristal, Oscuro, Cuarzo)
+  // 4 Selectable App Icons (Claro, Cristal, Oscuro, Tintado)
   document.querySelectorAll('[data-icon-choice]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const choice = btn.dataset.iconChoice || 'oscuro';
       applyAppIcon(choice, { persist: true });
-      const labels = { claro: 'Claro', cristal: 'Cristal', oscuro: 'Oscuro', cuarzo: 'Cuarzo' };
+      const labels = { claro: 'Claro', cristal: 'Cristal', oscuro: 'Oscuro', tintado: 'Tintado' };
       showToast(`Icono ${labels[choice] || choice} activado`);
     });
   });
@@ -3879,6 +3895,29 @@ async function init() {
   applyTheme(savedTheme, { persist: false });
   applyAppIcon(getSavedAppIcon(), { persist: false });
 
+  mobileNavPill = createLiquidPillController(document.querySelector('.mobile-nav'), {
+    itemSelector: '.mobile-nav__item',
+    pillClass: 'lg-slider-pill--nav',
+  });
+  modeSwitchPill = createLiquidPillController(document.querySelector('.mode-pill-switch'), {
+    itemSelector: '.mode-pill-switch__btn',
+    pillClass: 'lg-slider-pill--mode',
+  });
+  themePill = createLiquidPillController(document.querySelector('#account-theme-card .theme-segmented--3'), {
+    itemSelector: '.theme-option-btn',
+    pillClass: 'lg-slider-pill--theme',
+  });
+  appIconPill = createLiquidPillController(document.getElementById('settings-app-icon-grid'), {
+    itemSelector: '.app-icon-option',
+    pillClass: 'lg-slider-pill--icon',
+  });
+  requestAnimationFrame(() => {
+    mobileNavPill?.sync({ animate: false });
+    modeSwitchPill?.sync({ animate: false });
+    themePill?.sync({ animate: false });
+    appIconPill?.sync({ animate: false });
+  });
+
   if (window.matchMedia) {
     osThemeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const onOsThemeChange = () => {
@@ -4309,6 +4348,7 @@ async function setConsumptionMode(nextMode, { persist = true, fromCardEl = null,
   state.consumptionMode = clean;
   state.preferences = { ...state.preferences, consumption_mode: clean };
   syncModeAndLevelUI();
+  modeSwitchPill?.sync({ animate: true });
 
   // Apply to all mounted feed cards
   cards.forEach((card, idx) => {

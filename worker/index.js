@@ -10173,9 +10173,10 @@ export default {
           oscuro: "#141414",
           claro: "#faf6f1",
           cristal: "#faf6f1",
-          cuarzo: "#f7d7e0",
+          tintado: "#f7d7e0",
         };
-        const rawIcon = String(url.searchParams.get("icon") || "oscuro").trim().toLowerCase();
+        let rawIcon = String(url.searchParams.get("icon") || "oscuro").trim().toLowerCase();
+        if (rawIcon === "cuarzo") rawIcon = "tintado";
         const variant = Object.prototype.hasOwnProperty.call(VALID_ICONS, rawIcon) ? rawIcon : "oscuro";
         const manifest = {
           id: "/",

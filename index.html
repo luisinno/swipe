@@ -36,7 +36,8 @@
                 : 'light';
           document.documentElement.dataset.theme = resolved;
           var icon = localStorage.getItem('swipe_app_icon') || 'oscuro';
-          if (['oscuro', 'claro', 'cristal', 'cuarzo'].indexOf(icon) === -1) icon = 'oscuro';
+          if (icon === 'cuarzo') icon = 'tintado';
+          if (['oscuro', 'claro', 'cristal', 'tintado'].indexOf(icon) === -1) icon = 'oscuro';
           var manifestEl = document.getElementById('pwa-manifest-link');
           var svgEl = document.getElementById('pwa-favicon-svg');
           var pngEl = document.getElementById('pwa-favicon-png');
@@ -51,8 +52,8 @@
       })();
     </script>
 
-    <link rel="stylesheet" href="css/tokens.css?v=12.9" />
-    <link rel="stylesheet" href="css/styles.css?v=13.0" />
+    <link rel="stylesheet" href="css/tokens.css?v=13.1" />
+    <link rel="stylesheet" href="css/styles.css?v=13.1" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -717,9 +718,9 @@
                       <img src="assets/icons/swipe-icon-oscuro.svg" width="52" height="52" alt="Icono Swipe Oscuro" />
                       <span>Oscuro</span>
                     </button>
-                    <button type="button" class="app-icon-option" data-icon-choice="cuarzo" aria-pressed="false">
-                      <img src="assets/icons/swipe-icon-cuarzo.svg" width="52" height="52" alt="Icono Swipe Cuarzo" />
-                      <span>Cuarzo</span>
+                    <button type="button" class="app-icon-option" data-icon-choice="tintado" aria-pressed="false">
+                      <img src="assets/icons/swipe-icon-tintado.svg" width="52" height="52" alt="Icono Swipe Tintado" />
+                      <span>Tintado</span>
                     </button>
                   </div>
                 </div>
@@ -1349,6 +1350,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=13.0"></script>
+    <script type="module" src="js/app.js?v=13.1"></script>
   </body>
 </html>
