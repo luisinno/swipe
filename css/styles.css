@@ -8248,3 +8248,29 @@ body.is-comments-open {
 [data-theme="dark"] .asw-current-row,
 [data-theme="dark"] .asw-recovery-code { background: #221e20; color: #faf8f5; }
 
+/* ==========================================================================
+   Swipe v12.3 — Sticky AI quick chips & compact Inicio header with Profile btn
+   ========================================================================== */
+.cmt-ai-sticky-top {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  background: var(--bg-surface, #ffffff);
+  border-bottom: 1px solid var(--border-subtle, #e8e2dc);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+[data-theme="dark"] .cmt-ai-sticky-top {
+  background: #141213;
+  border-color: #2b2628;
+}
+.feed-top-bar__actions {
+  gap: 4px;
+}
+@media (max-width: 420px) {
+  .feed-top-bar { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  .feed-top-btn--voice span { display: none; }
+  .feed-top-btn--voice { padding: 0 7px; min-width: 32px; justify-content: center; }
+  .feed-top-btn--icon { width: 32px; height: 32px; }
+}
+

@@ -71,7 +71,7 @@ function writeSavedSet(set) {
 }
 
 export class CommunityView {
-  constructor(root, chatService, { onOpenComments, onOpenAuth, onToast, onOpenProfile, onOpenStory, onAddStory, flashcardStore } = {}) {
+  constructor(root, chatService, { onOpenComments, onOpenAuth, onToast, onOpenProfile, onOpenStory, onAddStory, onSavedChange, flashcardStore } = {}) {
     this.root = root;
     this.chatService = chatService;
     this.onOpenComments = typeof onOpenComments === 'function' ? onOpenComments : () => {};
@@ -80,6 +80,7 @@ export class CommunityView {
     this.onOpenProfile = typeof onOpenProfile === 'function' ? onOpenProfile : () => {};
     this.onOpenStory = typeof onOpenStory === 'function' ? onOpenStory : () => {};
     this.onAddStory = typeof onAddStory === 'function' ? onAddStory : () => {};
+    this.onSavedChange = typeof onSavedChange === 'function' ? onSavedChange : () => {};
     this.flashcardStore = flashcardStore || null;
 
     this.items = [];
@@ -192,6 +193,22 @@ export class CommunityView {
     this.root?.querySelectorAll('video').forEach((v) => {
       try { v.pause(); } catch {}
     });
+  }
+
+  getSavedIds() {
+    return [...this.savedIds];
+  }
+
+  setSavedIds(idsArr) {
+    if (!Array.isArray(idsArr)) return;
+    this.savedIds = new Set(idsArr.filter((x) => typeof x === 'string' && x));
+    writeSavedSet(this.savedIds);
+    if (this.isActive && !this.searchQuery && this.feedTab !== 'creators') {
+      const vp = this.root?.querySelector('#comm-viewport');
+      const sc = vp ? vp.scrollTop : 0;
+      this._renderFeedList();
+      if (vp) vp.scrollTop = sc;
+    }
   }
 
   updateCommentCount(postId, count) {
@@ -1262,6 +1279,7 @@ export class CommunityView {
         if (this.savedIds.has(id)) this.savedIds.delete(id);
         else this.savedIds.add(id);
         writeSavedSet(this.savedIds);
+        this.onSavedChange([...this.savedIds]);
         const saved = this.savedIds.has(id);
         saveBtn.classList.toggle('is-saved', saved);
         saveBtn.innerHTML = `${saved ? ICONS.bookmarkFilled : ICONS.bookmark}<span class="comm-rail-label">${saved ? 'Guardado' : 'Guardar'}</span>`;

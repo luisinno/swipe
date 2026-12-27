@@ -1132,7 +1132,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     if (hasHeroLogo) {
       appendBrandLogo(g, 180, cardY + (compact ? 26 : 34), compact ? 32 : 40, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
     } else if (scenePhotoUrl) {
-      appendSubjectPhotoMedallion(g, 180, cardY + 34, 46, scenePhotoUrl, uid, { highlight: true });
+      // Slightly smaller medallion with clean clearance above the hero number & away from top headline
+      appendSubjectPhotoMedallion(g, 180, cardY + 30, 40, scenePhotoUrl, uid, { highlight: true });
     }
 
     const heroVal = String(mainEl.value || mainEl.label || '').slice(0, 14);
@@ -1140,7 +1141,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const hasTopBadge = hasHeroLogo || Boolean(scenePhotoUrl);
     const heroTextEl = svgEl(
       'text',
-      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasTopBadge ? 96 : 80)), 'text-anchor': 'middle', class: heroFontCls },
+      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasTopBadge ? 98 : 80)), 'text-anchor': 'middle', class: heroFontCls },
       heroVal
     );
     g.appendChild(heroTextEl);
@@ -1453,10 +1454,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   else if (type === 'antes-despues-visual') {
     const beforeEl = elements[0] || { id: 'b1', label: 'Antes', value: 'ANTES', detail: '' };
     const afterEl = elements[1] || { id: 'a1', label: 'Ahora', value: 'AHORA', detail: '' };
-    const topY = topOffset + (compact ? 6 : 12);
-    const boxH = compact ? 68 : tekia ? 106 : 102;
+    const topY = topOffset + (compact ? 6 : 8);
+    const boxH = compact ? 70 : tekia ? 114 : 108;
 
-    // BEFORE state card (NO empty grey box when beforeEl.num === null — give full width to text!)
+    // BEFORE state card (give full width whenever no numeric callout is drawn!)
     const bG = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 40ms' });
     bG.appendChild(svgEl('rect', { x: 20, y: topY, width: 320, height: boxH, rx: 18, class: 'diag-card-box' }));
     const hasBLogo = Boolean(resolveBrandLogoUrl(beforeEl.logo, beforeEl.logo_domain));
@@ -1465,15 +1466,16 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     }
     const bxText = hasBLogo ? 80 : 36;
     const hasBNum = beforeEl.num !== null && beforeEl.num !== undefined && Number.isFinite(Number(beforeEl.num));
-    bG.appendChild(svgEl('text', { x: bxText, y: topY + 24, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 20)));
-    appendMultilineText(bG, bxText, topY + (compact ? 46 : hasBNum ? 60 : 62), beforeEl.label, {
-      maxChars: hasBNum ? (hasBLogo ? 19 : 22) : (hasBLogo ? 27 : 33),
-      maxLines: hasBNum ? 2 : 3,
-      lineHeight: 16,
+    const hasBigBefore = tekia && !compact && hasBNum;
+    bG.appendChild(svgEl('text', { x: bxText, y: topY + 23, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 22)));
+    appendMultilineText(bG, bxText, topY + (compact ? 43 : 45), beforeEl.label, {
+      maxChars: hasBigBefore ? (hasBLogo ? 20 : 24) : (hasBLogo ? 30 : 38),
+      maxLines: compact ? 2 : 4,
+      lineHeight: 14.5,
       cls: 'diag-node-label',
       anchor: 'start'
     });
-    if (tekia && !compact && hasBNum) {
+    if (hasBigBefore) {
       bG.appendChild(svgEl('text', { x: 318, y: topY + boxH / 2 + 12, 'text-anchor': 'end', class: 'tekia-before-num' }, String(beforeEl.num)));
       const nStrLen = String(beforeEl.num).length;
       const strikeLeft = Math.max(256, 318 - Math.max(36, nStrLen * 24 + 8));
@@ -1484,8 +1486,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     registerStep(bG, beforeEl, { fallbackAt: 0.04 });
 
     // Animated coral transition arrow
-    const arrowY1 = topY + boxH + 4;
-    const arrowY2 = arrowY1 + (compact ? 22 : 34);
+    const arrowY1 = topY + boxH + 3;
+    const arrowY2 = arrowY1 + (compact ? 20 : 26);
     const arrowPath = svgEl('path', {
       d: `M 180 ${arrowY1} L 180 ${arrowY2}`,
       class: 'diag-connector diag-flow-moving',
@@ -1494,9 +1496,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     contentLayer.appendChild(arrowPath);
     registerStep(arrowPath, afterEl, { fallbackAt: 0.36, kind: 'connector' });
 
-    // AFTER state card (NO decorative placeholder bars when afterEl.num === null — give full width to text!)
-    const botY = arrowY2 + 6;
-    const afterH = boxH + (compact ? 4 : tekia ? 16 : 12);
+    // AFTER state card (give full width whenever no animated after-number is rendered!)
+    const botY = arrowY2 + 5;
+    const afterH = boxH + (compact ? 4 : 16);
     const aG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 260ms' });
     aG.appendChild(svgEl('rect', { x: 20, y: botY, width: 320, height: afterH, rx: 20, class: 'diag-card-focus' }));
     const hasALogo = Boolean(resolveBrandLogoUrl(afterEl.logo || sceneLogo, afterEl.logo_domain || sceneLogoDomain));
@@ -1505,17 +1507,18 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     }
     const axText = hasALogo ? 82 : 36;
     const hasANum = afterEl.num !== null && afterEl.num !== undefined && Number.isFinite(Number(afterEl.num));
-    aG.appendChild(svgEl('text', { x: axText, y: botY + 26, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 20)));
-    appendMultilineText(aG, axText, botY + (compact ? 48 : hasANum ? 68 : 70), afterEl.label, {
-      maxChars: hasANum ? (hasALogo ? 18 : 21) : (hasALogo ? 27 : 33),
-      maxLines: hasANum ? 2 : 3,
-      lineHeight: 16.5,
+    const hasBigAfter = tekia && !compact && hasANum && afterEl.from_num !== null && afterEl.from_num !== undefined;
+    aG.appendChild(svgEl('text', { x: axText, y: botY + 24, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 22)));
+    appendMultilineText(aG, axText, botY + (compact ? 44 : 46), afterEl.label, {
+      maxChars: hasBigAfter ? (hasALogo ? 19 : 23) : (hasALogo ? 30 : 38),
+      maxLines: compact ? 2 : 4,
+      lineHeight: 14.5,
       cls: 'diag-node-label',
       anchor: 'start'
     });
 
     let afterNumEl = null;
-    if (tekia && !compact && hasANum && afterEl.from_num !== null && afterEl.from_num !== undefined) {
+    if (hasBigAfter) {
       afterNumEl = svgEl('text', { x: 318, y: botY + afterH / 2 + 16, 'text-anchor': 'end', class: 'tekia-after-num' }, String(afterEl.num));
       aG.appendChild(afterNumEl);
       if (!voiceSynced) animateNumberText(afterNumEl, String(afterEl.num), 720, afterEl.from_num);
@@ -1857,13 +1860,14 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const sheenRect = svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.34)', 'clip-path': `url(#${imgClipId})` });
     let creditG = null;
     if (!compact && photoCredit) {
-      const creditLabel = `Foto: ${photoCredit}`.slice(0, 38);
-      const pillW = Math.min(200, Math.max(88, creditLabel.length * 4.8 + 16));
-      const pillX = 334 - pillW;
+      const shortCredit = photoCredit.replace(/^Wikipedia\s*\(ES\)\s*·\s*/i, 'Wikipedia · ');
+      const creditLabel = `Foto: ${shortCredit}`.slice(0, 48);
+      const pillW = Math.min(296, Math.max(96, creditLabel.length * 5.2 + 22));
+      const pillX = Math.max(26, 334 - pillW);
       const pillY = imgY + imgH - 26;
       creditG = svgEl('g', {});
-      creditG.appendChild(svgEl('rect', { x: pillX, y: pillY, width: pillW, height: 18, rx: 9, class: 'diag-photo-credit-pill' }));
-      creditG.appendChild(svgEl('text', { x: pillX + pillW / 2, y: pillY + 12, 'text-anchor': 'middle', class: 'diag-photo-credit-text' }, creditLabel));
+      creditG.appendChild(svgEl('rect', { x: pillX, y: pillY, width: pillW, height: 19, rx: 9.5, class: 'diag-photo-credit-pill' }));
+      creditG.appendChild(svgEl('text', { x: pillX + pillW / 2, y: pillY + 13, 'text-anchor': 'middle', class: 'diag-photo-credit-text' }, creditLabel));
     }
     imgNode.addEventListener('error', () => {
       // Remove frame cleanly instead of showing a broken/empty grey box!

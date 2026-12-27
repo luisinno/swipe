@@ -8590,6 +8590,57 @@ async function handleEnrichPhotos(request, env) {
 
   const url = new URL(request.url);
   await ensureDbInitialized(env, url.origin);
+
+  // Curated verified Wikimedia Commons replacements for sleep & brain articles (no koala / Merck building)
+  if (url.searchParams.get("fix_specific") === "1") {
+    const SPECIFIC_PHOTOS = {
+      "salud-ritmo-circadiano-reloj-biologico": {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Biological_clock_human.svg/960px-Biological_clock_human.svg.png",
+        credit: "Wikipedia · Reloj circadiano humano",
+      },
+      "salud-melatonina-uso-prolongado-corazon": {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Sleep_Stage_REM.png/960px-Sleep_Stage_REM.png",
+        credit: "Wikipedia · Polisomnografía sueño REM",
+      },
+      "mit-codigo-neuronal-comun-21-idiomas": {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Connectome.jpg/960px-Connectome.jpg",
+        credit: "NIH / Wikimedia · Conectoma cerebral",
+      },
+      "guardian-multilinguismo-rejuvenece-cerebro": {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Connectome.jpg/960px-Connectome.jpg",
+        credit: "NIH / Wikimedia · Conectoma cerebral",
+      },
+      "salud-nih-depresion-hipocampo-memoria": {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Connectome.jpg/960px-Connectome.jpg",
+        credit: "NIH / Wikimedia · Conectoma cerebral",
+      },
+      "psicologia-sesgo-de-confirmacion-decisiones": {
+        url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Connectome.jpg/960px-Connectome.jpg",
+        credit: "NIH / Wikimedia · Conectoma cerebral",
+      },
+    };
+    const updated = [];
+    for (const [id, info] of Object.entries(SPECIFIC_PHOTOS)) {
+      const row = await env.DB.prepare("SELECT explainer_data FROM articles WHERE id = ? LIMIT 1").bind(id).first();
+      if (!row?.explainer_data) continue;
+      const exp = safeJsonParse(row.explainer_data, null);
+      if (!exp?.scenes?.length) continue;
+      const proxied = `/api/real-photo?u=${encodeURIComponent(info.url)}`;
+      exp.scenes = exp.scenes.map((sc) =>
+        sc && sc.photo_url ? { ...sc, photo_url: proxied, photo_credit: info.credit, photo_v: 3 } : sc
+      );
+      if (!exp.scenes[0]?.photo_url && exp.scenes[0]) {
+        exp.scenes[0] = { ...exp.scenes[0], photo_url: proxied, photo_credit: info.credit, photo_v: 3 };
+      }
+      exp.photo_v = 3;
+      await env.DB.prepare("UPDATE articles SET explainer_data = ? WHERE id = ?")
+        .bind(JSON.stringify(exp), id)
+        .run();
+      updated.push({ id, credit: info.credit });
+    }
+    return jsonResponse({ ok: true, mode: "fix_specific", updated_count: updated.length, updated });
+  }
+
   const rawLimit = Number.parseInt(url.searchParams.get("limit") || "8", 10);
   const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(12, rawLimit)) : 8;
   const force = url.searchParams.get("force") === "1";

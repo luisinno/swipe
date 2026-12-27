@@ -1960,6 +1960,7 @@ export async function handleChatRequest(request, env, ctx, url) {
     await safeExec('DELETE FROM ai_assistant_messages WHERE owner_key = ?', `usr:${uid}`);
     await safeExec('DELETE FROM chat_password_resets WHERE user_id = ?', uid);
     await safeExec('DELETE FROM chat_sessions WHERE user_id = ?', uid);
+    await safeExec('DELETE FROM user_sync_state WHERE user_id = ?', uid);
     await safeExec('DELETE FROM chat_users WHERE id = ?', uid);
     return chatJson({ ok: true, deleted_user: me.username });
   }

@@ -36,7 +36,7 @@ import {
   setSingleCategoryWeight
 } from './algorithm.js?v=11.0';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=11.1';
+import { CardVideoPlayer } from './videoPlayer.js?v=12.3';
 import {
   createCardMediaElement,
   createMediaLightbox,
@@ -50,9 +50,9 @@ import { buildStudySurface } from './study/studyView.js?v=11.0';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=11.0';
 import { ChatService } from './chat/chatService.js?v=11.0';
-import { CommentsSheet } from './comments/commentsSheet.js?v=12.0';
-import { ChatView } from './chat/chatView.js?v=12.1';
-import { CommunityView } from './community/communityView.js?v=12.1';
+import { CommentsSheet } from './comments/commentsSheet.js?v=12.3';
+import { ChatView } from './chat/chatView.js?v=12.3';
+import { CommunityView } from './community/communityView.js?v=12.3';
 import { ProfileView } from './social/profileView.js?v=12.1';
 import { spawnDoubleTapHeart } from './media/mediaCatalog.js?v=12.0';
 
@@ -173,6 +173,7 @@ const dom = {
   btnFeedVoice: document.getElementById('btn-feed-voice'),
   feedVoiceLabel: document.getElementById('feed-voice-label'),
   btnFeedSettings: document.getElementById('btn-feed-settings'),
+  btnFeedProfile: document.getElementById('btn-feed-profile'),
   btnPrefModeVideo: document.getElementById('btn-pref-mode-video'),
   btnPrefModeText: document.getElementById('btn-pref-mode-text'),
   levelOptionBtns: () => document.querySelectorAll('[data-level-choice]'),
@@ -1468,6 +1469,21 @@ async function openItemInFeed(item) {
 
   switchView('feed');
   requestAnimationFrame(() => scrollToCardIndex(idx, false));
+
+  // Refresh comment count when opened from Buscar (or stale cached item)
+  fetch(`/api/comments/${encodeURIComponent(item.id)}?sort=recent`, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d || !Number.isFinite(Number(d.total_count))) return;
+      const cnt = Number(d.total_count);
+      const tItem = state.loadedItemsMap.get(item.id) || state.rankedItems.find((e) => e.id === item.id);
+      if (tItem) tItem.comment_count = cnt;
+      document.querySelectorAll(`.swipe-card[data-item-id="${CSS.escape(item.id)}"] .rail-btn--comment`).forEach((btn) => {
+        const cap = btn.parentElement?.querySelector('.rail-label');
+        if (cap) cap.textContent = cnt > 0 ? String(cnt) : 'Comentar';
+      });
+    })
+    .catch(() => {});
 }
 
 /* ==========================================================================
@@ -1549,6 +1565,7 @@ async function handleLike(cardEl, item, btn, { onlyAdd = false } = {}) {
   }
 
   await storage.saveInteraction(item.id, nextEntry, state.interactions);
+  scheduleAccountSyncPush();
   updateCardWhyLines();
   updateBadgesAndMeta();
 }
@@ -4007,6 +4024,103 @@ function renderAccountSwitchCard() {
   card.append(head, actions);
 }
 
+let syncPushTimer = null;
+let isHydratingCloudPrefs = false;
+
+function scheduleAccountSyncPush() {
+  if (isHydratingCloudPrefs || !chatService?.getToken?.()) return;
+  clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(async () => {
+    const tok = chatService?.getToken?.();
+    if (!tok) return;
+    const inicioLikes = {};
+    Object.entries(state.interactions || {}).forEach(([id, entry]) => {
+      if (entry?.liked) inicioLikes[id] = { liked: true, updated_at: entry.updated_at || new Date().toISOString() };
+    });
+    const payload = {
+      preferences: state.preferences,
+      inicio_likes: inicioLikes,
+      community_saved: communityView?.getSavedIds?.() || [],
+    };
+    try {
+      await fetch('/api/social/sync-state', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      // non-fatal
+    }
+  }, 450);
+}
+
+async function pullAccountSyncState() {
+  const tok = chatService?.getToken?.();
+  if (!tok) return;
+  try {
+    const res = await fetch('/api/social/sync-state', {
+      headers: { Authorization: `Bearer ${tok}` },
+      cache: 'no-store',
+    });
+    if (!res.ok) return;
+    const data = await res.json().catch(() => null);
+    if (!data?.ok) return;
+    if (!data.has_cloud_state) {
+      // First login on this account: seed cloud from current device state
+      scheduleAccountSyncPush();
+      return;
+    }
+    let changedLikes = false;
+    const cloudLikes = data.inicio_likes || {};
+    Object.entries(cloudLikes).forEach(([id, entry]) => {
+      if (entry?.liked && !state.interactions[id]?.liked) {
+        state.interactions[id] = {
+          ...(state.interactions[id] || { disliked: false, saved: false }),
+          liked: true,
+          disliked: false,
+          updated_at: entry.updated_at || new Date().toISOString(),
+        };
+        changedLikes = true;
+      }
+    });
+    if (changedLikes) {
+      try { localStorage.setItem('swipe_interactions_v1', JSON.stringify(state.interactions)); } catch {}
+      document.querySelectorAll('.swipe-card[data-item-id]').forEach((card) => {
+        const id = card.dataset.itemId;
+        if (state.interactions[id]?.liked) {
+          const btn = card.querySelector('[data-action="like"]');
+          if (btn) {
+            btn.classList.add('is-liked');
+            btn.setAttribute('aria-pressed', 'true');
+            btn.innerHTML = ICONS.heartFilled;
+          }
+        }
+      });
+    }
+    if (Array.isArray(data.community_saved) && communityView) {
+      const merged = [...new Set([...(communityView.getSavedIds() || []), ...data.community_saved])];
+      communityView.setSavedIds(merged);
+    }
+    if (data.preferences && data.preferences.weights && typeof data.preferences.weights === 'object') {
+      const prevWeightsJson = JSON.stringify(state.preferences.weights || {});
+      state.preferences = { ...state.preferences, ...data.preferences };
+      isHydratingCloudPrefs = true;
+      try {
+        await storage.savePreferences(state.preferences);
+      } finally {
+        isHydratingCloudPrefs = false;
+      }
+      if (JSON.stringify(state.preferences.weights || {}) !== prevWeightsJson) {
+        syncAllWeightSlidersInPlace(state.preferences.weights);
+        updateAlgorithmSummary();
+        await reloadFeedFromStart();
+      }
+    }
+  } catch {
+    // non-fatal
+  }
+}
+
 function openAccountSwitchModal(initialTab = 'login') {
   let root = document.getElementById('account-switch-modal-root');
   if (!root) {
@@ -4092,7 +4206,15 @@ function openAccountSwitchModal(initialTab = 'login') {
 
   root.onclick = async (ev) => {
     const t = ev.target;
-    if (t.hasAttribute('data-asw-close')) { close(); return; }
+    if (t.hasAttribute('data-asw-close')) {
+      if (recoveryCodeShown && chatService?.getToken?.()) {
+        await chatService.confirmRecoveryCode().catch(() => {});
+        chatService.pendingRecoveryCode = '';
+        recoveryCodeShown = '';
+      }
+      close();
+      return;
+    }
     const tb = t.closest('[data-asw-tab]');
     if (tb) { tab = tb.dataset.aswTab; errorMsg = ''; draw(); return; }
     const pk = t.closest('[data-asw-pick]');
@@ -4168,8 +4290,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v33') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v33');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v34') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v34');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -4221,6 +4343,12 @@ async function init() {
   const publicConfig = await loadPublicConfig();
   authService = createAuthService(publicConfig);
   storage = createStorageAdapter(authService);
+  const origSavePrefs = storage.savePreferences.bind(storage);
+  storage.savePreferences = async (prefs) => {
+    const out = await origSavePrefs(prefs);
+    scheduleAccountSyncPush();
+    return out;
+  };
 
   flashcardStore = createFlashcardStore({
     onChange: () => {
@@ -4343,6 +4471,7 @@ async function init() {
         switchView('profile');
         profileView?.openProfile('me').then(() => profileView?.openStoryUploadModal());
       },
+      onSavedChange: () => scheduleAccountSyncPush(),
       onToast: (msg) => showToast(msg),
       flashcardStore
     });
@@ -4390,11 +4519,19 @@ async function init() {
   bindShareSheetControls();
   registerServiceWorker();
 
-  // Restore Chat session silently in background (updates unread badge without blocking feed!)
+  // Restore Chat session silently in background (updates unread badge + pulls D1 sync state!)
   chatService.restoreSession().then((user) => {
-    if (user && state.currentView !== 'chat') {
-      chatService.setPollingMode('badge');
+    if (user) {
+      if (state.currentView !== 'chat') chatService.setPollingMode('badge');
+      pullAccountSyncState();
     }
+  });
+  chatService.onAuthChange((user) => {
+    if (user) pullAccountSyncState();
+    renderAccountSwitchCard();
+  });
+  dom.btnFeedProfile?.addEventListener('click', () => {
+    openProfileView('me', { returnView: 'feed' });
   });
 
   if (authService.isConfigured()) {

@@ -63,6 +63,13 @@ export const SOCIAL_INIT_STATEMENTS = [
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_social_reports_created ON social_reports (created_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS user_sync_state (
+    user_id TEXT PRIMARY KEY,
+    preferences_json TEXT NOT NULL DEFAULT '{}',
+    inicio_likes_json TEXT NOT NULL DEFAULT '{}',
+    community_saved_json TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL
+  )`,
 ];
 
 const MAX_AVATAR_BYTES = 120 * 1024;
@@ -188,6 +195,73 @@ export async function handleSocialRequest(request, env, ctx, url) {
       return chatJson({ ok: true, action: 'dismiss' });
     }
     return chatJson({ error: 'accion_invalida' }, 400);
+  }
+
+  // --- Per-Account Cloud Sync State (`GET / PUT /api/social/sync-state`) ---
+  if (path === '/api/social/sync-state') {
+    const me = await requireAuth(request, db, url);
+    if (!me) return chatJson({ error: 'unauthorized', message: 'Inicia sesión para sincronizar tus datos.' }, 401);
+
+    if (method === 'GET') {
+      const row = await db
+        .prepare(
+          'SELECT preferences_json, inicio_likes_json, community_saved_json, updated_at FROM user_sync_state WHERE user_id = ? LIMIT 1'
+        )
+        .bind(me.id)
+        .first();
+      if (!row) {
+        return chatJson({
+          ok: true,
+          has_cloud_state: false,
+          preferences: null,
+          inicio_likes: {},
+          community_saved: [],
+          updated_at: null,
+        });
+      }
+      const prefs = safeJsonParse(row.preferences_json, null);
+      const likes = safeJsonParse(row.inicio_likes_json, {});
+      const commSaved = safeJsonParse(row.community_saved_json, []);
+      return chatJson({
+        ok: true,
+        has_cloud_state: true,
+        preferences: prefs && typeof prefs === 'object' && Object.keys(prefs).length > 0 ? prefs : null,
+        inicio_likes: likes && typeof likes === 'object' ? likes : {},
+        community_saved: Array.isArray(commSaved) ? commSaved : [],
+        updated_at: row.updated_at,
+      });
+    }
+
+    if (method === 'PUT') {
+      const body = await readJsonBody(request);
+      if (!body || typeof body !== 'object') return chatJson({ error: 'json_invalido' }, 400);
+
+      const prefsJson = JSON.stringify(body.preferences && typeof body.preferences === 'object' ? body.preferences : {});
+      const likesJson = JSON.stringify(body.inicio_likes && typeof body.inicio_likes === 'object' ? body.inicio_likes : {});
+      const savedArr = Array.isArray(body.community_saved)
+        ? body.community_saved.filter((x) => typeof x === 'string' && x.length <= 120).slice(0, 500)
+        : [];
+      const savedJson = JSON.stringify(savedArr);
+
+      if (prefsJson.length > 24000 || likesJson.length > 60000 || savedJson.length > 32000) {
+        return chatJson({ error: 'sync_payload_too_large' }, 413);
+      }
+
+      await db
+        .prepare(
+          `INSERT INTO user_sync_state (user_id, preferences_json, inicio_likes_json, community_saved_json, updated_at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(user_id) DO UPDATE SET
+             preferences_json = excluded.preferences_json,
+             inicio_likes_json = excluded.inicio_likes_json,
+             community_saved_json = excluded.community_saved_json,
+             updated_at = excluded.updated_at`
+        )
+        .bind(me.id, prefsJson, likesJson, savedJson, nowIso)
+        .run();
+
+      return chatJson({ ok: true, updated_at: nowIso });
+    }
   }
 
   // --- Update own profile (`PUT /api/social/profile/me`) ---

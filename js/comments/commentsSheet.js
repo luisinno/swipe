@@ -53,7 +53,9 @@ function renderAvatar(url, label, isAi = false) {
 
 function formatAiText(raw) {
   return esc(raw || '')
+    .replace(/^\s*[\*\-]\s+/gm, '• ')
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(?=\s|$)/g, '')
     .replace(/\n/g, '<br />');
 }
 
@@ -544,15 +546,17 @@ export class CommentsSheet {
         </div>`;
 
     return `
-      <div class="cmt-ai-head-info">
-        <span>IA · Puede equivocarme · Conoce los comentarios</span>
-        <span class="chat-ai-quota-pill">${esc(quotaTxt)}</span>
-      </div>
-      <div class="chat-ai-chips">
-        <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Explícame esta pieza más simple en 3 frases.">Más simple</button>
-        <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Resume los comentarios de la comunidad en esta pieza.">Resumir comentarios</button>
-        <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Hazme 3 preguntas cortas tipo examen con respuesta sobre esta pieza.">Preguntas de estudio</button>
-        <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Resúmelo en 2 frases para escucharlo." data-cmt-ai-audio="1">🔊 En audio</button>
+      <div class="cmt-ai-sticky-top">
+        <div class="cmt-ai-head-info">
+          <span>IA · Puede equivocarme · Conoce los comentarios</span>
+          <span class="chat-ai-quota-pill">${esc(quotaTxt)}</span>
+        </div>
+        <div class="chat-ai-chips">
+          <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Explícame esta pieza más simple en 3 frases.">Más simple</button>
+          <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Resume los comentarios de la comunidad en esta pieza.">Resumir comentarios</button>
+          <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Hazme 3 preguntas cortas tipo examen con respuesta sobre esta pieza.">Preguntas de estudio</button>
+          <button type="button" class="chat-ai-chip" data-cmt-ai-prompt="Resúmelo en 2 frases para escucharlo." data-cmt-ai-audio="1">🔊 En audio</button>
+        </div>
       </div>
       <div class="cmt-ai-thread">${msgsHtml}${this.aiBusy ? '<div class="chat-ai-typing">Asistente Swipe está pensando…</div>' : ''}</div>
     `;

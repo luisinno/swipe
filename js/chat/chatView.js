@@ -168,7 +168,9 @@ export class ChatView {
 
   _formatAiBody(rawText) {
     return esc(rawText || '')
+      .replace(/^\s*[\*\-]\s+/gm, '• ')
       .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(?=\s|$)/g, '')
       .replace(/\n/g, '<br />');
   }
 
