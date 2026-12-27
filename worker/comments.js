@@ -17,6 +17,7 @@ import {
   chatJson,
   checkAndBumpResetRateLimit,
   decodeBase64,
+  escMailHtml,
   getSpainResetLabel,
   getUsageCount,
   getUtcDayKey,
@@ -26,6 +27,7 @@ import {
   readJsonBody,
   requireAuth,
   resolveAiIdentity,
+  sendOwnerEmailViaResend,
 } from './chat.js';
 
 export const SHARED_MEDIA_LIMITS = {
@@ -612,71 +614,14 @@ export async function handleCommentsRequest(request, env, ctx, url) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
 
-  // --- Owner-only moderation routes ---
+  // --- Moderation report queues disabled for all users (reports go exclusively via private email) ---
   if (path === '/api/comments/moderation/reports' && method === 'GET') {
-    const me = await requireAuth(request, db, url);
-    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
-
-    const rowsRes = await db
-      .prepare(
-        `SELECT r.id, r.comment_id, r.article_id, r.reporter_id, r.reason, r.status, r.created_at,
-                c.body AS comment_body, c.user_id AS author_id, c.deleted_at AS comment_deleted_at,
-                au.username AS author_username, ru.username AS reporter_username,
-                COALESCE(a.headline, cp.headline) AS article_headline
-         FROM comment_reports r
-         LEFT JOIN article_comments c ON c.id = r.comment_id
-         LEFT JOIN chat_users au ON au.id = c.user_id
-         LEFT JOIN chat_users ru ON ru.id = r.reporter_id
-         LEFT JOIN articles a ON a.id = r.article_id
-         LEFT JOIN community_posts cp ON cp.id = r.article_id
-         WHERE r.status = 'open'
-         ORDER BY r.created_at DESC
-         LIMIT 50`
-      )
-      .all();
-    return chatJson({ ok: true, is_owner: true, reports: rowsRes.results || [] });
+    return chatJson({ error: 'forbidden', message: 'Los reportes de comentarios se envían solo por correo privado.' }, 403);
   }
 
   const modMatch = path.match(/^\/api\/comments\/moderation\/reports\/([^/]+)\/action$/);
   if (modMatch && method === 'POST') {
-    const me = await requireAuth(request, db, url);
-    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
-    const reportId = decodeURIComponent(modMatch[1]);
-    const body = await readJsonBody(request);
-    const action = String(body?.action || '').trim();
-    const rep = await db
-      .prepare('SELECT id, comment_id FROM comment_reports WHERE id = ?')
-      .bind(reportId)
-      .first();
-    if (!rep) return chatJson({ error: 'reporte_no_encontrado' }, 404);
-
-    if (action === 'delete_comment') {
-      const nowIso = new Date().toISOString();
-      await db.batch([
-        db.prepare('UPDATE article_comments SET deleted_at = ? WHERE id = ?').bind(nowIso, rep.comment_id),
-        db.prepare('UPDATE comment_reports SET status = ? WHERE comment_id = ?').bind('resolved_deleted', rep.comment_id),
-      ]);
-      return chatJson({ ok: true, action: 'delete_comment' });
-    }
-    if (action === 'block_user') {
-      const cRow = await db.prepare('SELECT user_id FROM article_comments WHERE id = ?').bind(rep.comment_id).first();
-      if (cRow?.user_id && cRow.user_id !== me.id) {
-        await db.prepare('INSERT OR IGNORE INTO chat_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)')
-          .bind(me.id, cRow.user_id, new Date().toISOString())
-          .run();
-      }
-      await db.prepare('UPDATE comment_reports SET status = ? WHERE id = ?').bind('resolved_blocked', reportId).run();
-      return chatJson({ ok: true, action: 'block_user' });
-    }
-    if (action === 'dismiss') {
-      await db.prepare('UPDATE comment_reports SET status = ? WHERE id = ?').bind('dismissed', reportId).run();
-      return chatJson({ ok: true, action: 'dismiss' });
-    }
-    return chatJson({ error: 'accion_invalida' }, 400);
+    return chatJson({ error: 'forbidden', message: 'Los reportes de comentarios se envían solo por correo privado.' }, 403);
   }
 
   // --- Comment Like / Delete / Report ---
@@ -709,17 +654,71 @@ export async function handleCommentsRequest(request, env, ctx, url) {
     const allowed = await checkAndBumpResetRateLimit(db, `crep:${me.id}`, 15);
     if (!allowed) return chatJson({ error: 'rate_limit', message: 'Has enviado varios reportes seguidos.' }, 429);
     const commentId = decodeURIComponent(reportMatch[1]);
-    const cRow = await db.prepare('SELECT id, article_id FROM article_comments WHERE id = ? AND deleted_at IS NULL').bind(commentId).first();
+    const cRow = await db
+      .prepare(
+        `SELECT c.id, c.article_id, c.body, c.user_id, au.username AS author_username,
+                COALESCE(a.headline, cp.headline) AS article_headline
+         FROM article_comments c
+         LEFT JOIN chat_users au ON au.id = c.user_id
+         LEFT JOIN articles a ON a.id = c.article_id
+         LEFT JOIN community_posts cp ON cp.id = c.article_id
+         WHERE c.id = ? AND c.deleted_at IS NULL`
+      )
+      .bind(commentId)
+      .first();
     if (!cRow) return chatJson({ error: 'not_found' }, 404);
     const body = await readJsonBody(request);
     const reason = String(body?.reason || 'contenido inapropiado').replace(/\s+/g, ' ').trim().slice(0, 200);
     const repId = randomId('crep');
+    const createdAt = new Date().toISOString();
     await db.prepare(
       'INSERT INTO comment_reports (id, comment_id, article_id, reporter_id, reason, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
     )
-      .bind(repId, commentId, cRow.article_id, me.id, reason, 'open', new Date().toISOString())
+      .bind(repId, commentId, cRow.article_id, me.id, reason, 'open', createdAt)
       .run();
-    return chatJson({ ok: true, id: repId, message: 'Reporte enviado. Gracias por avisar.' }, 201);
+
+    const spainDate = new Date(createdAt).toLocaleString('es-ES', {
+      timeZone: 'Europe/Madrid',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const authorLabel = cRow.author_username ? `@${cRow.author_username}` : '(desconocido)';
+    const reporterLabel = me.username ? `@${me.username}` : me.id;
+    const snippet = String(cRow.body || '[adjunto]').slice(0, 600);
+    const pieceLabel = String(cRow.article_headline || cRow.article_id || 'pieza');
+    const emailRes = await sendOwnerEmailViaResend(env, {
+      subject: `[Swipe] Reporte de comentario (${authorLabel})`,
+      text: [
+        'Nuevo reporte de comentario en Swipe:',
+        '',
+        `Comentario: ${snippet}`,
+        `Autor: ${authorLabel}`,
+        `Reportado por: ${reporterLabel}`,
+        `Motivo: ${reason}`,
+        `Pieza: ${pieceLabel} (${cRow.article_id})`,
+        `ID comentario: ${commentId}`,
+        `ID reporte: ${repId}`,
+        `Fecha (España): ${spainDate}`,
+      ].join('\n'),
+      html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
+        <h2 style="margin:0 0 12px;color:#ef5a6f;">Reporte de comentario</h2>
+        <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:15px;line-height:1.5;margin-bottom:14px;">${escMailHtml(snippet).replace(/\n/g, '<br />')}</div>
+        <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
+          <strong>Autor:</strong> ${escMailHtml(authorLabel)}<br />
+          <strong>Reportado por:</strong> ${escMailHtml(reporterLabel)}<br />
+          <strong>Motivo:</strong> ${escMailHtml(reason)}<br />
+          <strong>Pieza:</strong> ${escMailHtml(pieceLabel)} (<code>${escMailHtml(cRow.article_id)}</code>)<br />
+          <strong>ID comentario:</strong> <code>${escMailHtml(commentId)}</code><br />
+          <strong>ID reporte:</strong> <code>${escMailHtml(repId)}</code><br />
+          <strong>Fecha (España):</strong> ${escMailHtml(spainDate)}
+        </p>
+      </div>`,
+    });
+
+    return chatJson({ ok: true, id: repId, email_sent: Boolean(emailRes.sent), message: 'Reporte enviado. Gracias por avisar.' }, 201);
   }
 
   // --- Private Per-Piece AI Thread (`/api/comments/:articleId/ai`) ---

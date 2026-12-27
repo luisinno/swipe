@@ -44,7 +44,7 @@ import {
 } from './interactiveMedia.js?v=11.0';
 import { getPlanCatalog, getUserPlanSummary } from './services/plans.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=11.0';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=12.4';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
 import { buildStudySurface } from './study/studyView.js?v=11.0';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
@@ -133,7 +133,6 @@ const state = {
   storageMode: 'assets',
   feedSource: '',
   blockedCount: 0,
-  robotStatus: null,
   preferences: createDefaultPreferences(),
   interactions: {},
   profile: null,
@@ -237,7 +236,6 @@ const dom = {
   btnThemeDark: document.getElementById('btn-theme-dark'),
   accountModeBadge: document.getElementById('account-mode-badge'),
   accountAuthCard: document.getElementById('account-auth-card'),
-  accountRobotCard: document.getElementById('account-robot-card'),
   plansGrid: document.getElementById('plans-grid'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   toastRegion: document.getElementById('toast-region')
@@ -347,16 +345,12 @@ function getSavedCount() {
 function getTotalArchiveCount() {
   return Math.max(
     state.totalFeedCount || 0,
-    state.robotStatus?.total_articles || 0,
     state.rankedItems.length
   );
 }
 
 function getNextScheduleLabel() {
-  return (
-    state.robotStatus?.next_scheduled_spain ||
-    getNextScheduledSpainFallback()
-  );
+  return getNextScheduledSpainFallback();
 }
 
 function updateBadgesAndMeta() {
@@ -559,7 +553,6 @@ function switchView(nextView, { focusSearch = false } = {}) {
     renderSpeedPreferencesUI();
     preloadVoicePreviewAudio();
     renderAccountView();
-    refreshRobotStatus();
   }
 
   updateVoiceUI();
@@ -2718,205 +2711,6 @@ function buildAccountStatsGrid() {
   return grid;
 }
 
-function renderRobotStatusCard() {
-  if (!dom.accountRobotCard) return;
-  dom.accountRobotCard.replaceChildren();
-
-  const status = state.robotStatus;
-  const isD1 = Boolean(status?.db_connected || status?.storage_mode === 'd1');
-
-  const head = document.createElement('div');
-  head.className = 'panel-card__head';
-
-  const titleWrap = document.createElement('div');
-  const title = document.createElement('h2');
-  title.className = 'panel-card__title';
-  title.id = 'heading-robot';
-  title.textContent = 'Estado del robot';
-
-  const subtitle = document.createElement('p');
-  subtitle.className = 'panel-card__desc';
-  subtitle.textContent =
-    'Auditoría en vivo del archivo, la base de datos y las tandas automáticas en España.';
-  titleWrap.append(title, subtitle);
-
-  const modePill = document.createElement('span');
-  modePill.className = `status-pill${isD1 ? ' status-pill--success' : ''}`;
-  modePill.textContent = isD1 ? 'Cloudflare D1' : 'Archivo estático';
-
-  head.append(titleWrap, modePill);
-
-  const metrics = document.createElement('div');
-  metrics.className = 'account-stats-grid';
-
-  const totalArticles = status?.total_articles ?? getTotalArchiveCount();
-  const videoReady = Number(status?.video_diagrams_ready ?? status?.stories_ready ?? 0);
-  const textReady = Number(status?.text_flashcards_ready ?? 0);
-  const pendingConv = Number(
-    status?.pending_conversion ?? Math.max(0, totalArticles - Math.min(videoReady, textReady))
-  );
-
-  const statItems = [
-    { val: String(totalArticles), label: 'Piezas totales' },
-    { val: `${videoReady} / ${totalArticles}`, label: 'Vídeo gráficas 2D' },
-    { val: `${textReady} / ${totalArticles}`, label: 'Texto + flashcards' }
-  ];
-
-  statItems.forEach((st) => {
-    const box = document.createElement('div');
-    box.className = 'stat-box';
-    const valEl = document.createElement('span');
-    valEl.className = 'stat-box__val stat-box__val--sm';
-    valEl.textContent = st.val;
-    const labelEl = document.createElement('span');
-    labelEl.className = 'stat-box__label';
-    labelEl.textContent = st.label;
-    box.append(valEl, labelEl);
-    metrics.appendChild(box);
-  });
-
-  const lastRun =
-    Array.isArray(status?.recent_runs) && status.recent_runs.length > 0
-      ? status.recent_runs[0]
-      : null;
-
-  const runBox = document.createElement('div');
-  runBox.className = 'robot-run-box';
-
-  const runRow1 = document.createElement('div');
-  runRow1.className = 'robot-run-row';
-  const r1Label = document.createElement('span');
-  r1Label.textContent = 'Última ejecución:';
-  const r1Val = document.createElement('strong');
-  let detailEl = null;
-  if (lastRun) {
-    const when = formatDateTimeSpain(lastRun.finished_at || lastRun.started_at || lastRun.timestamp);
-    const added = Number(lastRun.added_count || 0);
-    const imgs = Number(lastRun.images_generated || 0);
-    const rawStatus = String(lastRun.status || 'ok').toLowerCase();
-    const startMs = Date.parse(lastRun.started_at || '');
-    const endMs = Date.parse(lastRun.finished_at || '');
-    const durLabel =
-      Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs
-        ? ` · ${((endMs - startMs) / 1000).toFixed(1).replace('.', ',')} s`
-        : '';
-
-    const statusLabels = {
-      ok: added > 0 || imgs > 0 ? 'OK' : 'Sin novedades',
-      no_new: 'Sin novedades',
-      partial: 'Parcial',
-      error: 'Error (sin publicar)',
-      skipped_dst: 'Omitido (cambio horario)',
-      skipped_no_db: 'Sin D1',
-    };
-    const statusText = statusLabels[rawStatus] || rawStatus;
-    const imgSuffix = imgs > 0 ? `, +${imgs} img` : '';
-    r1Val.textContent = `${when} (+${added} piezas${imgSuffix}${durLabel} · ${statusText})`;
-
-    const detailText = String(lastRun.details || lastRun.error_summary || '').trim();
-    if (detailText) {
-      const isAlert = rawStatus === 'error' || rawStatus === 'partial' || (added === 0 && rawStatus !== 'no_new');
-      detailEl = document.createElement('p');
-      detailEl.className = `robot-run-detail${isAlert ? ' robot-run-detail--alert' : ''}`;
-      const prefix = added === 0 && rawStatus === 'error' ? 'Motivo (0 publicadas): ' : 'Detalle: ';
-      detailEl.textContent = `${prefix}${detailText}`;
-    }
-  } else {
-    r1Val.textContent = 'Archivo inicial sincronizado';
-  }
-  runRow1.append(r1Label, r1Val);
-
-  const runRow2 = document.createElement('div');
-  runRow2.className = 'robot-run-row';
-  const r2Label = document.createElement('span');
-  r2Label.textContent = 'Próxima ejecución (España):';
-  const r2Val = document.createElement('strong');
-  r2Val.textContent = getNextScheduleLabel();
-  runRow2.append(r2Label, r2Val);
-
-  const runRow3 = document.createElement('div');
-  runRow3.className = 'robot-run-row';
-  const r3Label = document.createElement('span');
-  r3Label.textContent = 'Voz y coste mensual:';
-  const r3Val = document.createElement('strong');
-  r3Val.textContent = `${status?.voice_provider || 'Workers AI (celeste)'} · 0 €/mes`;
-  runRow3.append(r3Label, r3Val);
-
-  runBox.append(runRow1, runRow2, runRow3);
-  if (detailEl) runBox.append(detailEl);
-
-  const actions = document.createElement('div');
-  actions.className = 'account-actions-row';
-
-  const refreshBtn = document.createElement('button');
-  refreshBtn.type = 'button';
-  refreshBtn.className = 'btn btn-ghost btn-sm';
-  refreshBtn.textContent = 'Actualizar estado';
-  refreshBtn.addEventListener('click', async () => {
-    refreshBtn.disabled = true;
-    await refreshRobotStatus();
-    showToast('Estado del robot actualizado');
-  });
-  actions.appendChild(refreshBtn);
-
-  if (isD1 && pendingConv > 0) {
-    const backfillBtn = document.createElement('button');
-    backfillBtn.type = 'button';
-    backfillBtn.className = 'btn btn-primary btn-sm';
-    backfillBtn.textContent = `Convertir ${pendingConv} pendientes`;
-    backfillBtn.addEventListener('click', async () => {
-      backfillBtn.disabled = true;
-      refreshBtn.disabled = true;
-      const failedIds = [];
-      let totalConverted = 0;
-      let pendingNow = pendingConv;
-      try {
-        for (let round = 0; round < 20 && pendingNow > 0; round += 1) {
-          backfillBtn.textContent = `Convirtiendo... (${pendingNow} en cola)`;
-          const qs = new URLSearchParams({ limit: '6' });
-          if (failedIds.length > 0) qs.set('exclude', failedIds.join(','));
-          const resp = await fetch(`/api/explainer/backfill?${qs.toString()}`, { method: 'POST' });
-          if (!resp.ok) {
-            showToast(`No se pudo completar el lote (HTTP ${resp.status})`);
-            break;
-          }
-          const data = await resp.json();
-          totalConverted += Number(data.converted || 0);
-          pendingNow = Number(data.pending_conversion || 0);
-          if (Array.isArray(data.failed_ids)) {
-            data.failed_ids.forEach((fid) => {
-              if (fid && !failedIds.includes(fid)) failedIds.push(fid);
-            });
-          }
-          if (Number(data.converted || 0) === 0) break;
-        }
-        await refreshRobotStatus();
-        showToast(
-          pendingNow === 0
-            ? `¡100 % convertido a Vídeo 2D + Flashcards! (+${totalConverted})`
-            : `Convertidas +${totalConverted} piezas (${pendingNow} en cola)`
-        );
-      } catch {
-        showToast('Error de conexión durante la conversión');
-        await refreshRobotStatus();
-      }
-    });
-    actions.appendChild(backfillBtn);
-  }
-
-  dom.accountRobotCard.append(head, metrics, runBox, actions);
-}
-
-async function refreshRobotStatus() {
-  state.robotStatus = await storage.loadRobotStatus();
-  if (state.robotStatus?.storage_mode) {
-    state.storageMode = state.robotStatus.storage_mode;
-  }
-  renderRobotStatusCard();
-  updateEndCardStats();
-  updateBadgesAndMeta();
-}
-
 function renderPlansGrid() {
   const catalog = getPlanCatalog();
   const userPlan = getUserPlanSummary(state.profile);
@@ -2973,7 +2767,6 @@ function renderAccountView() {
   renderSavedFlashcardsSummary();
   renderInstallGuide();
   renderAccountSwitchCard();
-  refreshOwnerRecommendationsInbox();
   const configured = authService.isConfigured();
   const user = authService.getUser();
 
@@ -3172,7 +2965,6 @@ function renderAccountView() {
       divider,
       buildAuthSection(false)
     );
-    renderRobotStatusCard();
     renderPlansGrid();
     return;
   }
@@ -3228,13 +3020,11 @@ function renderAccountView() {
     row.append(info, actions);
 
     dom.accountAuthCard.append(row, buildAccountStatsGrid());
-    renderRobotStatusCard();
     renderPlansGrid();
     return;
   }
 
   dom.accountAuthCard.append(buildAuthSection(true), buildAccountStatsGrid());
-  renderRobotStatusCard();
   renderPlansGrid();
 }
 
@@ -3613,7 +3403,6 @@ function bindRecommendationControls() {
         feedback.classList.remove('is-error');
         feedback.hidden = false;
       }
-      refreshOwnerRecommendationsInbox();
     } catch (err) {
       if (feedback) {
         feedback.textContent = String(err?.message || 'No se pudo enviar ahora.');
@@ -3624,321 +3413,6 @@ function bindRecommendationControls() {
       if (submitBtn) submitBtn.disabled = false;
     }
   });
-}
-
-async function refreshOwnerRecommendationsInbox() {
-  refreshOwnerModerationInbox();
-  refreshOwnerCommunityReportsInbox();
-  refreshOwnerSocialReportsInbox();
-  const box = document.getElementById('owner-recommendations-inbox');
-  const list = document.getElementById('owner-rec-list');
-  const badge = document.getElementById('owner-rec-unread-badge');
-  if (!box || !list) return;
-  const token = getChatBearerToken();
-  if (!token) {
-    box.hidden = true;
-    return;
-  }
-  try {
-    const res = await fetch('/api/recommendations', {
-      method: 'GET',
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (!res.ok) {
-      box.hidden = true;
-      return;
-    }
-    const data = await res.json().catch(() => null);
-    if (!data?.is_owner) {
-      box.hidden = true;
-      return;
-    }
-    box.hidden = false;
-    const items = Array.isArray(data.items) ? data.items : [];
-    const unread = Number(data.unread_count || 0);
-    if (badge) {
-      badge.textContent = unread === 1 ? '1 nueva' : `${unread} nuevas`;
-      badge.classList.toggle('status-pill--success', unread === 0);
-    }
-    list.replaceChildren();
-    if (items.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'rec-owner-empty';
-      empty.textContent = 'Todavía no hay recomendaciones guardadas.';
-      list.appendChild(empty);
-      return;
-    }
-    items.forEach((rec) => {
-      const card = document.createElement('article');
-      card.className = `rec-owner-item${rec.read_at ? '' : ' is-unread'}`;
-      const p = document.createElement('p');
-      p.className = 'rec-owner-item__msg';
-      p.textContent = rec.message || '';
-      const meta = document.createElement('div');
-      meta.className = 'rec-owner-item__meta';
-      const dateStr = rec.created_at
-        ? new Date(rec.created_at).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-        : '';
-      const infoSpan = document.createElement('span');
-      const parts = [dateStr];
-      if (rec.contact) parts.push(rec.contact);
-      if (rec.platform) parts.push(rec.platform);
-      infoSpan.textContent = parts.filter(Boolean).join(' · ');
-      meta.appendChild(infoSpan);
-      if (!rec.read_at) {
-        const readBtn = document.createElement('button');
-        readBtn.type = 'button';
-        readBtn.className = 'btn btn-ghost btn-sm';
-        readBtn.textContent = 'Marcar leída';
-        readBtn.addEventListener('click', async () => {
-          readBtn.disabled = true;
-          await fetch(`/api/recommendations/${encodeURIComponent(rec.id)}/read`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}` }
-          }).catch(() => {});
-          refreshOwnerRecommendationsInbox();
-        });
-        meta.appendChild(readBtn);
-      }
-      card.append(p, meta);
-      list.appendChild(card);
-    });
-  } catch {
-    box.hidden = true;
-  }
-}
-
-async function refreshOwnerModerationInbox() {
-  const box = document.getElementById('owner-moderation-inbox');
-  const list = document.getElementById('owner-mod-list');
-  const badge = document.getElementById('owner-mod-badge');
-  if (!box || !list) return;
-  const token = chatService?.getToken?.();
-  if (!token) {
-    box.hidden = true;
-    return;
-  }
-  try {
-    const res = await fetch('/api/comments/moderation/reports', {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store'
-    });
-    if (!res.ok) {
-      box.hidden = true;
-      return;
-    }
-    const data = await res.json().catch(() => null);
-    if (!data?.is_owner) {
-      box.hidden = true;
-      return;
-    }
-    box.hidden = false;
-    const reports = Array.isArray(data.reports) ? data.reports : [];
-    if (badge) {
-      badge.textContent = reports.length === 1 ? '1 reporte' : `${reports.length} reportes`;
-      badge.classList.toggle('status-pill--success', reports.length === 0);
-    }
-    list.replaceChildren();
-    if (reports.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'rec-owner-empty';
-      empty.textContent = 'Sin reportes abiertos ahora mismo.';
-      list.appendChild(empty);
-      return;
-    }
-    reports.forEach((rep) => {
-      const card = document.createElement('article');
-      card.className = 'rec-owner-item is-unread';
-      const p = document.createElement('p');
-      p.className = 'rec-owner-item__msg';
-      p.textContent = `«${rep.comment_body || '[adjunto]'}»`;
-      const meta = document.createElement('div');
-      meta.className = 'rec-owner-item__meta';
-      const info = document.createElement('span');
-      info.textContent = `@${rep.author_username || 'usuario'} · reportado por @${rep.reporter_username || 'usuario'} (${rep.reason || 'reporte'})`;
-      const btns = document.createElement('div');
-      btns.style.display = 'flex';
-      btns.style.gap = '6px';
-      const act = async (action, label) => {
-        await fetch(`/api/comments/moderation/reports/${encodeURIComponent(rep.id)}/action`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ action })
-        }).catch(() => {});
-        showToast(label);
-        refreshOwnerModerationInbox();
-      };
-      const delB = document.createElement('button');
-      delB.type = 'button'; delB.className = 'btn btn-danger-soft btn-sm'; delB.textContent = 'Borrar';
-      delB.addEventListener('click', () => act('delete_comment', 'Comentario borrado'));
-      const blkB = document.createElement('button');
-      blkB.type = 'button'; blkB.className = 'btn btn-ghost btn-sm'; blkB.textContent = 'Bloquear';
-      blkB.addEventListener('click', () => act('block_user', 'Usuario bloqueado'));
-      const disB = document.createElement('button');
-      disB.type = 'button'; disB.className = 'btn btn-ghost btn-sm'; disB.textContent = 'Descartar';
-      disB.addEventListener('click', () => act('dismiss', 'Reporte descartado'));
-      btns.append(delB, blkB, disB);
-      meta.append(info, btns);
-      card.append(p, meta);
-      list.appendChild(card);
-    });
-  } catch {
-    box.hidden = true;
-  }
-}
-
-async function refreshOwnerCommunityReportsInbox() {
-  const box = document.getElementById('owner-community-reports-inbox');
-  const list = document.getElementById('owner-comm-mod-list');
-  const badge = document.getElementById('owner-comm-mod-badge');
-  if (!box || !list) return;
-  const token = chatService?.getToken?.();
-  if (!token) {
-    box.hidden = true;
-    return;
-  }
-  try {
-    const res = await fetch('/api/community/moderation/reports', {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store'
-    });
-    if (!res.ok) {
-      box.hidden = true;
-      return;
-    }
-    const data = await res.json().catch(() => null);
-    if (!data?.is_owner) {
-      box.hidden = true;
-      return;
-    }
-    box.hidden = false;
-    const reports = Array.isArray(data.reports) ? data.reports : [];
-    if (badge) {
-      badge.textContent = reports.length === 1 ? '1 reporte' : `${reports.length} reportes`;
-      badge.classList.toggle('status-pill--success', reports.length === 0);
-    }
-    list.replaceChildren();
-    if (reports.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'rec-owner-empty';
-      empty.textContent = 'Sin reportes de Comunidad abiertos.';
-      list.appendChild(empty);
-      return;
-    }
-    reports.forEach((rep) => {
-      const card = document.createElement('article');
-      card.className = 'rec-owner-item is-unread';
-      const p = document.createElement('p');
-      p.className = 'rec-owner-item__msg';
-      p.textContent = `«${rep.post_headline || 'Pieza sin título'}» (${rep.media_kind || 'texto'})`;
-      const meta = document.createElement('div');
-      meta.className = 'rec-owner-item__meta';
-      const info = document.createElement('span');
-      info.textContent = `@${rep.author_username || 'usuario'} · reportado por @${rep.reporter_username || 'usuario'} (${rep.reason || 'reporte'})`;
-      const btns = document.createElement('div');
-      btns.style.display = 'flex';
-      btns.style.gap = '6px';
-      const act = async (action, label) => {
-        await fetch(`/api/community/moderation/reports/${encodeURIComponent(rep.id)}/action`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ action })
-        }).catch(() => {});
-        showToast(label);
-        refreshOwnerCommunityReportsInbox();
-      };
-      const delB = document.createElement('button');
-      delB.type = 'button'; delB.className = 'btn btn-danger-soft btn-sm'; delB.textContent = 'Borrar';
-      delB.addEventListener('click', () => act('delete_post', 'Pieza borrada'));
-      const blkB = document.createElement('button');
-      blkB.type = 'button'; blkB.className = 'btn btn-ghost btn-sm'; blkB.textContent = 'Bloquear';
-      blkB.addEventListener('click', () => act('block_user', 'Usuario bloqueado'));
-      const disB = document.createElement('button');
-      disB.type = 'button'; disB.className = 'btn btn-ghost btn-sm'; disB.textContent = 'Descartar';
-      disB.addEventListener('click', () => act('dismiss', 'Reporte descartado'));
-      btns.append(delB, blkB, disB);
-      meta.append(info, btns);
-      card.append(p, meta);
-      list.appendChild(card);
-    });
-  } catch {
-    box.hidden = true;
-  }
-}
-
-async function refreshOwnerSocialReportsInbox() {
-  const box = document.getElementById('owner-social-reports-inbox');
-  const list = document.getElementById('owner-social-mod-list');
-  const badge = document.getElementById('owner-social-mod-badge');
-  if (!box || !list) return;
-  const token = chatService?.getToken?.();
-  if (!token) { box.hidden = true; return; }
-  try {
-    const res = await fetch('/api/social/moderation/reports', {
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store'
-    });
-    if (!res.ok) { box.hidden = true; return; }
-    const data = await res.json().catch(() => null);
-    if (!data?.is_owner) { box.hidden = true; return; }
-    box.hidden = false;
-    const reports = Array.isArray(data.reports) ? data.reports : [];
-    if (badge) {
-      badge.textContent = reports.length === 1 ? '1 reporte' : `${reports.length} reportes`;
-      badge.classList.toggle('status-pill--success', reports.length === 0);
-    }
-    list.replaceChildren();
-    if (reports.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'rec-owner-empty';
-      empty.textContent = 'Sin reportes de historias ni perfiles.';
-      list.appendChild(empty);
-      return;
-    }
-    reports.forEach((rep) => {
-      const card = document.createElement('article');
-      card.className = 'rec-owner-item is-unread';
-      const p = document.createElement('p');
-      p.className = 'rec-owner-item__msg';
-      p.textContent = rep.target_type === 'story'
-        ? `Historia de @${rep.story_author_username || 'usuario'}: «${rep.story_caption || 'sin texto'}»`
-        : `Perfil @${rep.profile_username || 'usuario'}`;
-      const meta = document.createElement('div');
-      meta.className = 'rec-owner-item__meta';
-      const info = document.createElement('span');
-      info.textContent = `Reportado por @${rep.reporter_username || 'usuario'} (${rep.reason || 'reporte'})`;
-      const btns = document.createElement('div');
-      btns.style.display = 'flex';
-      btns.style.gap = '6px';
-      const act = async (action, label) => {
-        await fetch(`/api/social/moderation/reports/${encodeURIComponent(rep.id)}/action`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ action })
-        }).catch(() => {});
-        showToast(label);
-        refreshOwnerSocialReportsInbox();
-      };
-      if (rep.target_type === 'story') {
-        const delB = document.createElement('button');
-        delB.type = 'button'; delB.className = 'btn btn-danger-soft btn-sm'; delB.textContent = 'Borrar historia';
-        delB.addEventListener('click', () => act('delete_story', 'Historia borrada'));
-        btns.appendChild(delB);
-      }
-      const blkB = document.createElement('button');
-      blkB.type = 'button'; blkB.className = 'btn btn-ghost btn-sm'; blkB.textContent = 'Bloquear';
-      blkB.addEventListener('click', () => act('block_user', 'Usuario bloqueado'));
-      const disB = document.createElement('button');
-      disB.type = 'button'; disB.className = 'btn btn-ghost btn-sm'; disB.textContent = 'Descartar';
-      disB.addEventListener('click', () => act('dismiss', 'Reporte descartado'));
-      btns.append(blkB, disB);
-      meta.append(info, btns);
-      card.append(p, meta);
-      list.appendChild(card);
-    });
-  } catch {
-    box.hidden = true;
-  }
 }
 
 const RECENT_ACCOUNTS_KEY = 'swipe_recent_accounts_v1';
@@ -4016,7 +3490,6 @@ function renderAccountSwitchCard() {
       await chatService.logout();
       showToast('Sesión cerrada · Tus datos siguen guardados');
       renderAccountSwitchCard();
-      refreshOwnerRecommendationsInbox();
     });
     actions.appendChild(outBtn);
   }
@@ -4223,7 +3696,6 @@ function openAccountSwitchModal(initialTab = 'login') {
       await chatService.logout();
       infoMsg = 'Sesión cerrada. Tus datos siguen guardados en la nube.';
       renderAccountSwitchCard();
-      refreshOwnerRecommendationsInbox();
       draw();
     }
   };
@@ -4245,7 +3717,6 @@ function openAccountSwitchModal(initialTab = 'login') {
         showToast(`Sesión iniciada como @${loggedUser?.username || 'usuario'}`);
         close();
         renderAccountSwitchCard();
-        refreshOwnerRecommendationsInbox();
       } else {
         const createdUser = await chatService.register({
           username: String(fd.get('username') || '').trim(),
@@ -4255,7 +3726,6 @@ function openAccountSwitchModal(initialTab = 'login') {
         });
         if (createdUser?.username) rememberAccountUsername(createdUser.username);
         renderAccountSwitchCard();
-        refreshOwnerRecommendationsInbox();
         if (chatService.pendingRecoveryCode) {
           recoveryCodeShown = chatService.pendingRecoveryCode;
           chatService.pendingRecoveryCode = '';
@@ -4556,8 +4026,6 @@ async function init() {
   renderSpeedPreferencesUI();
   renderAccountView();
   updateVoiceUI();
-
-  refreshRobotStatus();
 
   // Handle single-use password reset link (`/?reset_token=...`) safely without leaving token in URL bar
   const initParams = new URLSearchParams(window.location.search);

@@ -806,9 +806,6 @@
               <!-- Account Status / Auth Section -->
               <section class="panel-card" id="account-auth-card" aria-label="Estado de cuenta"></section>
 
-              <!-- Real Robot Status Panel (/api/status -> data/status.json) -->
-              <section class="panel-card" id="account-robot-card" aria-label="Estado del robot editorial"></section>
-
               <!-- Plans Comparison -->
               <section class="panel-card" aria-labelledby="heading-plans">
                 <div class="panel-card__head">
@@ -895,38 +892,6 @@
                   </div>
                 </form>
                 <div id="recommendation-feedback" class="rec-feedback" role="status" aria-live="polite" hidden></div>
-
-                <div id="owner-recommendations-inbox" class="rec-owner-inbox" hidden>
-                  <div class="rec-owner-inbox__head">
-                    <h3 class="rec-owner-inbox__title">Bandeja privada de recomendaciones</h3>
-                    <span class="status-pill" id="owner-rec-unread-badge">0 nuevas</span>
-                  </div>
-                  <div id="owner-rec-list" class="rec-owner-list"></div>
-                </div>
-
-                <div id="owner-moderation-inbox" class="rec-owner-inbox" hidden>
-                  <div class="rec-owner-inbox__head">
-                    <h3 class="rec-owner-inbox__title">Reportes de comentarios (solo dueño)</h3>
-                    <span class="status-pill" id="owner-mod-badge">0 reportes</span>
-                  </div>
-                  <div id="owner-mod-list" class="rec-owner-list"></div>
-                </div>
-
-                <div id="owner-community-reports-inbox" class="rec-owner-inbox" hidden>
-                  <div class="rec-owner-inbox__head">
-                    <h3 class="rec-owner-inbox__title">Reportes de Comunidad (solo dueño)</h3>
-                    <span class="status-pill" id="owner-comm-mod-badge">0 reportes</span>
-                  </div>
-                  <div id="owner-comm-mod-list" class="rec-owner-list"></div>
-                </div>
-
-                <div id="owner-social-reports-inbox" class="rec-owner-inbox" hidden>
-                  <div class="rec-owner-inbox__head">
-                    <h3 class="rec-owner-inbox__title">Reportes de historias y perfiles (solo dueño)</h3>
-                    <span class="status-pill" id="owner-social-mod-badge">0 reportes</span>
-                  </div>
-                  <div id="owner-social-mod-list" class="rec-owner-list"></div>
-                </div>
               </section>
             </div>
           </div>
@@ -1161,6 +1126,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=12.3.2"></script>
+    <script type="module" src="js/app.js?v=12.4"></script>
   </body>
 </html>

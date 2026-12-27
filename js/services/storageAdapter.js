@@ -468,58 +468,10 @@ export function createStorageAdapter(authService) {
   }
 
   /**
-   * Loads real robot status from `GET /api/status` with automatic fallback
-   * to `./data/status.json` + `./data/index.json`.
+   * Robot status endpoint is disabled (403) — status is sent daily by private email.
    */
   async function loadRobotStatus() {
-    try {
-      const res = await fetch('/api/status', {
-        cache: 'no-store',
-        headers: { Accept: 'application/json' }
-      });
-      const ct = res.headers.get('content-type') || '';
-      if (res.ok && ct.includes('application/json')) {
-        const data = await res.json();
-        if (data && typeof data === 'object' && 'total_articles' in data) {
-          return data;
-        }
-      }
-    } catch {
-      // Fall back to static status.json
-    }
-
-    let statusFile = null;
-    try {
-      const res = await fetch('./data/status.json', { cache: 'no-cache' });
-      if (res.ok) statusFile = await res.json();
-    } catch {
-      // Ignore
-    }
-
-    const index = await loadFeedIndex();
-    const totalArticles = Number(statusFile?.total_items || index?.total_items || 0);
-
-    return {
-      db_connected: false,
-      ai_connected: false,
-      storage_mode: 'assets',
-      total_articles: totalArticles,
-      latest_article_date: index?.latest_date || '',
-      ready_images: 0,
-      pending_images: totalArticles,
-      next_scheduled_spain: getNextScheduledSpainFallback(),
-      recent_runs: statusFile
-        ? [
-            {
-              trigger_source: statusFile.trigger || 'github-actions',
-              finished_at: statusFile.timestamp || index?.updated_at || '',
-              status: statusFile.status || 'ok',
-              added_count: Number(statusFile.added_count || 0),
-              details: statusFile.error_summary || ''
-            }
-          ]
-        : []
-    };
+    return null;
   }
 
   function loadSavedSnapshots() {

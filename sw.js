@@ -1,14 +1,14 @@
 /* ==========================================================================
    Swipe v8.4 — Service Worker (sw-v32)
    - `swipe-shell-v4`: PWA shell, scripts, styles & flat coral-ring icons
-   - `swipe-data-v4`: network-first for `/api/feed`, `/api/status`, `data/index.json`,
-                      `data/blocks/*.json` & `data/status.json` (never caches errors)
+   - `swipe-data-v44`: network-first for `/api/feed`, `data/index.json`,
+                      `data/blocks/*.json` (never caches errors)
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v43';
-const DATA_CACHE = 'swipe-data-v43';
-const AUDIO_CACHE = 'swipe-audio-v43';
+const SHELL_CACHE = 'swipe-shell-v44';
+const DATA_CACHE = 'swipe-data-v44';
+const AUDIO_CACHE = 'swipe-audio-v44';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -37,8 +37,8 @@ const SHELL_ASSETS = [
   './js/interactiveMedia.js?v=11.0',
   './js/services/plans.js?v=11.0',
   './js/services/authService.js?v=11.0',
-  './js/services/storageAdapter.js?v=11.0',
-  './js/app.js?v=12.3.2',
+  './js/services/storageAdapter.js?v=12.4',
+  './js/app.js?v=12.4',
   './assets/icons/swipe-icon.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',
@@ -58,7 +58,6 @@ const SHELL_ASSETS = [
 const DATA_ASSETS = [
   './data/index.json',
   './data/blocks/block-0001.json',
-  './data/status.json',
   './config/public-config.json'
 ];
 
@@ -203,11 +202,9 @@ self.addEventListener('fetch', (event) => {
 
   if (
     pathname === '/api/feed' ||
-    pathname === '/api/status' ||
     pathname.endsWith('/data/index.json') ||
     pathname.includes('/data/blocks/') ||
     pathname.endsWith('/data/feed.json') ||
-    pathname.endsWith('/data/status.json') ||
     pathname.endsWith('/config/public-config.json')
   ) {
     event.respondWith(networkFirst(request, DATA_CACHE));

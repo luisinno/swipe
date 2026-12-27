@@ -13,7 +13,7 @@
  *   *                                 — Frontend estático vía `env.ASSETS` con cabeceras PWA y seguridad
  */
 
-import { CHAT_INIT_STATEMENTS, getEmailProviderInfo, getRecommendationEmailInfo, handleChatRequest, handleRecommendationsRequest } from "./chat.js";
+import { CHAT_INIT_STATEMENTS, escMailHtml, getEmailProviderInfo, getRecommendationEmailInfo, handleChatRequest, handleRecommendationsRequest, sendOwnerEmailViaResend } from "./chat.js";
 import { COMMENTS_INIT_STATEMENTS, handleAiAudioRequest, handleCommentsRequest, handleMediaRequest } from "./comments.js";
 import { COMMUNITY_INIT_STATEMENTS, handleCommunityRequest } from "./community.js";
 import { SOCIAL_INIT_STATEMENTS, handleSocialRequest } from "./social.js";
@@ -291,6 +291,13 @@ const D1_INIT_STATEMENTS = [
     details TEXT
   )`,
   `CREATE INDEX IF NOT EXISTS idx_pipeline_runs_started_at ON pipeline_runs (started_at DESC)`,
+  `CREATE TABLE IF NOT EXISTS robot_daily_emails (
+    spain_day TEXT PRIMARY KEY,
+    sent_at TEXT NOT NULL,
+    email_id TEXT,
+    status TEXT NOT NULL,
+    summary TEXT
+  )`,
   `CREATE TABLE IF NOT EXISTS user_profiles (
     id TEXT PRIMARY KEY,
     email TEXT UNIQUE,
@@ -451,6 +458,19 @@ function getSpainOffsetHours(now = new Date()) {
     // Fallback CET (+1)
   }
   return 1;
+}
+
+function getSpainDateKey(now = new Date()) {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Madrid",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
 }
 
 function formatSpainTime(now = new Date()) {
@@ -8027,7 +8047,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     )
     .run();
 
-  return {
+  const summaryObj = {
     status: runStatus,
     trigger_source: triggerSource,
     scheduled_cron: scheduledCron || null,
@@ -8041,6 +8061,116 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     stories_pending: storiesPending,
     details,
   };
+
+  if (triggerSource === "cron") {
+    await sendDailyRobotStatusEmailIfDue(env, { runResult: summaryObj, triggerSource }).catch(() => null);
+  }
+
+  return summaryObj;
+}
+
+async function sendDailyRobotStatusEmailIfDue(env, { runResult, triggerSource }) {
+  if (triggerSource !== "cron" || !env.DB || !String(env.RESEND_API_KEY || "").trim()) {
+    return { skipped: true, reason: "not_due_or_missing_secret" };
+  }
+
+  const now = new Date();
+  const spainDay = getSpainDateKey(now);
+  const existing = await env.DB.prepare("SELECT spain_day FROM robot_daily_emails WHERE spain_day = ? LIMIT 1")
+    .bind(spainDay)
+    .first();
+  if (existing?.spain_day) {
+    return { skipped: true, reason: "already_sent_today" };
+  }
+
+  let totalArticles = 0;
+  let latestArticleDate = "";
+  let videoReady = 0;
+  let textReady = 0;
+  let fullAudioGemini = 0;
+  let syncedCount = 0;
+  try {
+    const totals = await env.DB.prepare(
+      `SELECT
+         COUNT(*) AS total_articles,
+         MAX(published_at) AS latest_article_date,
+         SUM(CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 20 THEN 1 ELSE 0 END) AS video_diagrams_ready,
+         SUM(CASE WHEN study_data IS NOT NULL AND length(study_data) > 20 THEN 1 ELSE 0 END) AS text_flashcards_ready
+       FROM articles`
+    ).first();
+    totalArticles = Number(totals?.total_articles || 0);
+    latestArticleDate = String(totals?.latest_article_date || "");
+    videoReady = Number(totals?.video_diagrams_ready || 0);
+    textReady = Number(totals?.text_flashcards_ready || 0);
+
+    const gemRow = await env.DB.prepare(
+      `SELECT COUNT(DISTINCT article_id) AS cnt
+       FROM story_audio
+       WHERE shot_id = 'full' AND provider = 'gemini' AND article_id != '__voice_preview__'`
+    ).first();
+    fullAudioGemini = Number(gemRow?.cnt || 0);
+
+    const alignRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM audio_alignments").first();
+    syncedCount = Number(alignRow?.cnt || 0);
+  } catch {
+    // Send email even if a secondary metric query fails
+  }
+
+  const lastWhenSpain = formatSpainTime(new Date(runResult?.finished_at || now));
+  const lastStatus = String(runResult?.status || "ok");
+  const added = Number(runResult?.added_count || 0);
+  const detailsText = String(runResult?.details || "").slice(0, 500);
+  const nextRunLabel = getNextScheduledSpainLabel(now);
+  const pendingGemini = Math.max(0, totalArticles - fullAudioGemini);
+
+  const subject = `[Swipe] Estado diario del robot · ${totalArticles} piezas (${spainDay})`;
+  const text = [
+    `Resumen diario del robot de Swipe (${spainDay}):`,
+    "",
+    `Piezas totales: ${totalArticles}`,
+    `Última fecha de pieza: ${latestArticleDate || "-"}`,
+    `Modo Vídeo (gráficas 2D): ${videoReady} / ${totalArticles}`,
+    `Modo Texto (flashcards): ${textReady} / ${totalArticles}`,
+    `Audio Gemini listo: ${fullAudioGemini} / ${totalArticles} (pendientes: ${pendingGemini})`,
+    `Subtítulos sincronizados: ${syncedCount} / ${totalArticles}`,
+    "",
+    `Última ejecución: ${lastWhenSpain} · estado=${lastStatus} · +${added} piezas`,
+    `Detalle: ${detailsText || "-"}`,
+    `Próxima ejecución: ${nextRunLabel}`,
+    "",
+    "Coste mensual: 0 €/mes (Resend gratis + Cloudflare Workers/D1 Free).",
+  ].join("\n");
+
+  const html = `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
+    <h2 style="margin:0 0 12px;color:#ef5a6f;">Estado diario del robot · Swipe</h2>
+    <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:14px;line-height:1.7;margin-bottom:14px;">
+      <strong>Piezas totales:</strong> ${totalArticles}<br />
+      <strong>Última fecha de pieza:</strong> ${escMailHtml(latestArticleDate || "-")}<br />
+      <strong>Modo Vídeo (gráficas 2D):</strong> ${videoReady} / ${totalArticles}<br />
+      <strong>Modo Texto (flashcards):</strong> ${textReady} / ${totalArticles}<br />
+      <strong>Voz Gemini lista:</strong> ${fullAudioGemini} / ${totalArticles} (pendientes: ${pendingGemini})<br />
+      <strong>Subtítulos sincronizados:</strong> ${syncedCount} / ${totalArticles}
+    </div>
+    <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
+      <strong>Última ejecución:</strong> ${escMailHtml(lastWhenSpain)} · estado <code>${escMailHtml(lastStatus)}</code> · <strong>+${added}</strong> piezas<br />
+      <strong>Detalle:</strong> ${escMailHtml(detailsText || "-")}<br />
+      <strong>Próxima ejecución:</strong> ${escMailHtml(nextRunLabel)}
+    </p>
+    <p style="margin:14px 0 0;font-size:12px;color:#7d7570;">
+      Coste mensual: 0 €/mes · Este informe sustituye el panel eliminado de Ajustes.
+    </p>
+  </div>`;
+
+  const emailRes = await sendOwnerEmailViaResend(env, { subject, text, html });
+  if (emailRes.sent) {
+    await env.DB.prepare(
+      `INSERT OR REPLACE INTO robot_daily_emails (spain_day, sent_at, email_id, status, summary)
+       VALUES (?, ?, ?, ?, ?)`
+    )
+      .bind(spainDay, new Date().toISOString(), emailRes.email_id || null, "sent", `${totalArticles} piezas · +${added} · ${lastStatus}`)
+      .run();
+  }
+  return emailRes;
 }
 
 async function handleManualCronRun(request, env) {
@@ -10097,8 +10227,11 @@ export default {
         return jsonResponse({ error: "invalid_audio_path" }, 400);
       }
 
-      if (pathname === "/api/status" && request.method === "GET") {
-        return await handleGetStatus(request, env);
+      if (pathname === "/api/status" || pathname === "/data/status.json") {
+        return jsonResponse(
+          { error: "forbidden", message: "El estado del robot se envía solo por correo privado diario." },
+          403
+        );
       }
 
       if (pathname === "/api/cron/run" && request.method === "POST") {

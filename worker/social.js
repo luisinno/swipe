@@ -11,10 +11,12 @@ import {
   chatJson,
   checkAndBumpResetRateLimit,
   decodeBase64,
+  escMailHtml,
   isRecommendationOwner,
   randomId,
   readJsonBody,
   requireAuth,
+  sendOwnerEmailViaResend,
 } from './chat.js';
 import { isDangerousText } from './comments.js';
 
@@ -127,74 +129,14 @@ export async function handleSocialRequest(request, env, ctx, url) {
   const method = request.method.toUpperCase();
   const nowIso = new Date().toISOString();
 
-  // --- Owner-only moderation reports ---
+  // --- Moderation report queues disabled for all users (reports go exclusively via private email) ---
   if (path === '/api/social/moderation/reports' && method === 'GET') {
-    const me = await requireAuth(request, db, url);
-    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
-    const rowsRes = await db
-      .prepare(
-        `SELECT r.id, r.reporter_id, r.target_type, r.target_id, r.reason, r.status, r.created_at,
-                ru.username AS reporter_username,
-                s.caption AS story_caption, s.media_url AS story_media_url, s.user_id AS story_author_id,
-                su.username AS story_author_username,
-                pu.username AS profile_username
-         FROM social_reports r
-         LEFT JOIN chat_users ru ON ru.id = r.reporter_id
-         LEFT JOIN user_stories s ON r.target_type = 'story' AND s.id = r.target_id
-         LEFT JOIN chat_users su ON su.id = s.user_id
-         LEFT JOIN chat_users pu ON r.target_type = 'profile' AND pu.id = r.target_id
-         WHERE r.status = 'open'
-         ORDER BY r.created_at DESC
-         LIMIT 50`
-      )
-      .all();
-    return chatJson({ ok: true, is_owner: true, reports: rowsRes.results || [] });
+    return chatJson({ error: 'forbidden', message: 'Los reportes de historias y perfiles se envían solo por correo privado.' }, 403);
   }
 
   const modMatch = path.match(/^\/api\/social\/moderation\/reports\/([^/]+)\/action$/);
   if (modMatch && method === 'POST') {
-    const me = await requireAuth(request, db, url);
-    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
-    const reportId = decodeURIComponent(modMatch[1]);
-    const body = await readJsonBody(request);
-    const action = String(body?.action || '').trim();
-    const rep = await db
-      .prepare('SELECT id, target_type, target_id FROM social_reports WHERE id = ?')
-      .bind(reportId)
-      .first();
-    if (!rep) return chatJson({ error: 'reporte_no_encontrado' }, 404);
-
-    if (action === 'delete_story' && rep.target_type === 'story') {
-      await db.batch([
-        db.prepare('UPDATE user_stories SET deleted_at = ? WHERE id = ?').bind(nowIso, rep.target_id),
-        db.prepare('DELETE FROM profile_highlight_items WHERE story_id = ?').bind(rep.target_id),
-        db.prepare("UPDATE social_reports SET status = 'resolved_deleted' WHERE target_id = ?").bind(rep.target_id),
-      ]);
-      return chatJson({ ok: true, action: 'delete_story' });
-    }
-    if (action === 'block_user') {
-      let targetUserId = rep.target_type === 'profile' ? rep.target_id : '';
-      if (!targetUserId && rep.target_type === 'story') {
-        const sRow = await db.prepare('SELECT user_id FROM user_stories WHERE id = ?').bind(rep.target_id).first();
-        targetUserId = sRow?.user_id || '';
-      }
-      if (targetUserId && targetUserId !== me.id) {
-        await db.prepare('INSERT OR IGNORE INTO chat_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)')
-          .bind(me.id, targetUserId, nowIso)
-          .run();
-      }
-      await db.prepare("UPDATE social_reports SET status = 'resolved_blocked' WHERE id = ?").bind(reportId).run();
-      return chatJson({ ok: true, action: 'block_user' });
-    }
-    if (action === 'dismiss') {
-      await db.prepare("UPDATE social_reports SET status = 'dismissed' WHERE id = ?").bind(reportId).run();
-      return chatJson({ ok: true, action: 'dismiss' });
-    }
-    return chatJson({ error: 'accion_invalida' }, 400);
+    return chatJson({ error: 'forbidden', message: 'Los reportes de historias y perfiles se envían solo por correo privado.' }, 403);
   }
 
   // --- Per-Account Cloud Sync State (`GET / PUT /api/social/sync-state`) ---
@@ -782,7 +724,75 @@ export async function handleSocialRequest(request, env, ctx, url) {
     await db.prepare(
       'INSERT INTO social_reports (id, reporter_id, target_type, target_id, reason, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
     ).bind(repId, me.id, targetType, targetId, reason, 'open', nowIso).run();
-    return chatJson({ ok: true, id: repId, message: 'Reporte enviado a moderación.' }, 201);
+
+    let targetUsername = '';
+    let targetDisplayName = '';
+    let storyCaption = '';
+    try {
+      if (targetType === 'story') {
+        const sRow = await db
+          .prepare(
+            `SELECT s.caption, u.username, u.display_name
+             FROM user_stories s
+             LEFT JOIN chat_users u ON u.id = s.user_id
+             WHERE s.id = ? LIMIT 1`
+          )
+          .bind(targetId)
+          .first();
+        targetUsername = sRow?.username || '';
+        targetDisplayName = sRow?.display_name || '';
+        storyCaption = String(sRow?.caption || '').slice(0, 400);
+      } else {
+        const pRow = await db
+          .prepare('SELECT username, display_name FROM chat_users WHERE id = ? LIMIT 1')
+          .bind(targetId)
+          .first();
+        targetUsername = pRow?.username || '';
+        targetDisplayName = pRow?.display_name || '';
+      }
+    } catch {
+      // Proceed even if target metadata lookup fails
+    }
+
+    const spainDate = new Date(nowIso).toLocaleString('es-ES', {
+      timeZone: 'Europe/Madrid',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const typeLabel = targetType === 'story' ? 'historia' : 'perfil';
+    const targetLabel = targetUsername ? `@${targetUsername}` : targetId;
+    const reporterLabel = me.username ? `@${me.username}` : me.id;
+    const emailRes = await sendOwnerEmailViaResend(env, {
+      subject: `[Swipe] Reporte de ${typeLabel} (${targetLabel})`,
+      text: [
+        `Nuevo reporte de ${typeLabel} en Swipe:`,
+        '',
+        `Objetivo: ${targetLabel}${targetDisplayName ? ` (${targetDisplayName})` : ''}`,
+        ...(targetType === 'story' ? [`Texto de la historia: ${storyCaption || '(sin texto)'}`] : []),
+        `Reportado por: ${reporterLabel}`,
+        `Motivo: ${reason}`,
+        `ID objetivo: ${targetId}`,
+        `ID reporte: ${repId}`,
+        `Fecha (España): ${spainDate}`,
+      ].join('\n'),
+      html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
+        <h2 style="margin:0 0 12px;color:#ef5a6f;">Reporte de ${escMailHtml(typeLabel)}</h2>
+        ${targetType === 'story' ? `<div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:15px;line-height:1.5;margin-bottom:14px;">${escMailHtml(storyCaption || '(historia sin texto)').replace(/\n/g, '<br />')}</div>` : ''}
+        <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
+          <strong>Objetivo:</strong> ${escMailHtml(targetLabel)}${targetDisplayName ? ` (${escMailHtml(targetDisplayName)})` : ''}<br />
+          <strong>Reportado por:</strong> ${escMailHtml(reporterLabel)}<br />
+          <strong>Motivo:</strong> ${escMailHtml(reason)}<br />
+          <strong>ID objetivo:</strong> <code>${escMailHtml(targetId)}</code><br />
+          <strong>ID reporte:</strong> <code>${escMailHtml(repId)}</code><br />
+          <strong>Fecha (España):</strong> ${escMailHtml(spainDate)}
+        </p>
+      </div>`,
+    });
+
+    return chatJson({ ok: true, id: repId, email_sent: Boolean(emailRes.sent), message: 'Reporte enviado a moderación.' }, 201);
   }
 
   return chatJson({ error: 'social_route_not_found' }, 404);

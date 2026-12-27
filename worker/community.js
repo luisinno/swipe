@@ -11,10 +11,12 @@
 import {
   chatJson,
   checkAndBumpResetRateLimit,
+  escMailHtml,
   isRecommendationOwner,
   randomId,
   readJsonBody,
   requireAuth,
+  sendOwnerEmailViaResend,
 } from './chat.js';
 import { isDangerousText } from './comments.js';
 
@@ -168,68 +170,14 @@ export async function handleCommunityRequest(request, env, ctx, url) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
 
-  // --- Owner-only moderation reports ---
+  // --- Moderation report queues disabled for all users (reports go exclusively via private email) ---
   if (path === '/api/community/moderation/reports' && method === 'GET') {
-    const me = await requireAuth(request, db, url);
-    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
-    const rowsRes = await db
-      .prepare(
-        `SELECT r.id, r.post_id, r.reporter_id, r.reason, r.status, r.created_at,
-                p.headline AS post_headline, p.format AS post_format, p.media_kind, p.media_url,
-                p.user_id AS author_id, au.username AS author_username, ru.username AS reporter_username
-         FROM community_reports r
-         LEFT JOIN community_posts p ON p.id = r.post_id
-         LEFT JOIN chat_users au ON au.id = p.user_id
-         LEFT JOIN chat_users ru ON ru.id = r.reporter_id
-         WHERE r.status = 'open'
-         ORDER BY r.created_at DESC
-         LIMIT 50`
-      )
-      .all();
-    return chatJson({ ok: true, is_owner: true, reports: rowsRes.results || [] });
+    return chatJson({ error: 'forbidden', message: 'Los reportes de Comunidad se envían solo por correo privado.' }, 403);
   }
 
   const modMatch = path.match(/^\/api\/community\/moderation\/reports\/([^/]+)\/action$/);
   if (modMatch && method === 'POST') {
-    const me = await requireAuth(request, db, url);
-    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
-    const reportId = decodeURIComponent(modMatch[1]);
-    const body = await readJsonBody(request);
-    const action = String(body?.action || '').trim();
-    const rep = await db
-      .prepare('SELECT id, post_id FROM community_reports WHERE id = ?')
-      .bind(reportId)
-      .first();
-    if (!rep) return chatJson({ error: 'reporte_no_encontrado' }, 404);
-
-    if (action === 'delete_post') {
-      const nowIso = new Date().toISOString();
-      await db.batch([
-        db.prepare('UPDATE community_posts SET deleted_at = ? WHERE id = ?').bind(nowIso, rep.post_id),
-        db.prepare('UPDATE community_reports SET status = ? WHERE post_id = ?').bind('resolved_deleted', rep.post_id),
-      ]);
-      return chatJson({ ok: true, action: 'delete_post' });
-    }
-    if (action === 'block_user') {
-      const pRow = await db.prepare('SELECT user_id FROM community_posts WHERE id = ?').bind(rep.post_id).first();
-      if (pRow?.user_id && pRow.user_id !== me.id) {
-        await db
-          .prepare('INSERT OR IGNORE INTO chat_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)')
-          .bind(me.id, pRow.user_id, new Date().toISOString())
-          .run();
-      }
-      await db.prepare('UPDATE community_reports SET status = ? WHERE id = ?').bind('resolved_blocked', reportId).run();
-      return chatJson({ ok: true, action: 'block_user' });
-    }
-    if (action === 'dismiss') {
-      await db.prepare('UPDATE community_reports SET status = ? WHERE id = ?').bind('dismissed', reportId).run();
-      return chatJson({ ok: true, action: 'dismiss' });
-    }
-    return chatJson({ error: 'accion_invalida' }, 400);
+    return chatJson({ error: 'forbidden', message: 'Los reportes de Comunidad se envían solo por correo privado.' }, 403);
   }
 
   // --- GET /api/community/feed ---
@@ -483,20 +431,67 @@ export async function handleCommunityRequest(request, env, ctx, url) {
     if (!allowed) return chatJson({ error: 'rate_limit', message: 'Has enviado varios reportes seguidos.' }, 429);
     const postId = decodeURIComponent(reportMatch[1]);
     const pRow = await db
-      .prepare('SELECT id FROM community_posts WHERE id = ? AND deleted_at IS NULL')
+      .prepare(
+        `SELECT p.id, p.headline, p.format, p.media_kind, p.user_id, au.username AS author_username
+         FROM community_posts p
+         LEFT JOIN chat_users au ON au.id = p.user_id
+         WHERE p.id = ? AND p.deleted_at IS NULL`
+      )
       .bind(postId)
       .first();
     if (!pRow) return chatJson({ error: 'not_found' }, 404);
     const body = await readJsonBody(request);
     const reason = String(body?.reason || 'contenido inapropiado').replace(/\s+/g, ' ').trim().slice(0, 200);
     const repId = randomId('cprep');
+    const createdAt = new Date().toISOString();
     await db
       .prepare(
         'INSERT INTO community_reports (id, post_id, reporter_id, reason, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
       )
-      .bind(repId, postId, me.id, reason, 'open', new Date().toISOString())
+      .bind(repId, postId, me.id, reason, 'open', createdAt)
       .run();
-    return chatJson({ ok: true, id: repId, message: 'Reporte enviado a moderación. Gracias.' }, 201);
+
+    const spainDate = new Date(createdAt).toLocaleString('es-ES', {
+      timeZone: 'Europe/Madrid',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const authorLabel = pRow.author_username ? `@${pRow.author_username}` : '(desconocido)';
+    const reporterLabel = me.username ? `@${me.username}` : me.id;
+    const headline = String(pRow.headline || 'Pieza sin título');
+    const formatInfo = `${pRow.format || 'video'} · ${pRow.media_kind || 'texto'}`;
+    const emailRes = await sendOwnerEmailViaResend(env, {
+      subject: `[Swipe] Reporte en Comunidad (${authorLabel})`,
+      text: [
+        'Nuevo reporte de pieza en Comunidad:',
+        '',
+        `Pieza: ${headline}`,
+        `Formato: ${formatInfo}`,
+        `Autor: ${authorLabel}`,
+        `Reportado por: ${reporterLabel}`,
+        `Motivo: ${reason}`,
+        `ID pieza: ${postId}`,
+        `ID reporte: ${repId}`,
+        `Fecha (España): ${spainDate}`,
+      ].join('\n'),
+      html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
+        <h2 style="margin:0 0 12px;color:#ef5a6f;">Reporte en Comunidad</h2>
+        <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:15px;line-height:1.5;margin-bottom:14px;"><strong>${escMailHtml(headline)}</strong><br /><span style="font-size:13px;color:#5a524d;">${escMailHtml(formatInfo)}</span></div>
+        <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
+          <strong>Autor:</strong> ${escMailHtml(authorLabel)}<br />
+          <strong>Reportado por:</strong> ${escMailHtml(reporterLabel)}<br />
+          <strong>Motivo:</strong> ${escMailHtml(reason)}<br />
+          <strong>ID pieza:</strong> <code>${escMailHtml(postId)}</code><br />
+          <strong>ID reporte:</strong> <code>${escMailHtml(repId)}</code><br />
+          <strong>Fecha (España):</strong> ${escMailHtml(spainDate)}
+        </p>
+      </div>`,
+    });
+
+    return chatJson({ ok: true, id: repId, email_sent: Boolean(emailRes.sent), message: 'Reporte enviado a moderación. Gracias.' }, 201);
   }
 
   // --- DELETE /api/community/posts/:id ---

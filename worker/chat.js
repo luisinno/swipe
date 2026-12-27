@@ -2165,18 +2165,73 @@ export async function handleChatRequest(request, env, ctx, url) {
     return chatJson({ ok: true });
   }
 
-  // Reports
+  // Reports (saved in D1 + immediate email to owner Gmail via Resend)
   if (path === '/api/chat/reports' && method === 'POST') {
     const body = await readJsonBody(request);
     const messageId = String(body?.message_id || '').trim();
     const reason = String(body?.reason || 'contenido_inapropiado').trim().slice(0, 200);
     if (!messageId) return chatJson({ error: 'mensaje_requerido' }, 400);
     const repId = randomId('rep');
+    const createdAt = new Date().toISOString();
     await db
       .prepare('INSERT INTO chat_reports (id, reporter_id, message_id, reason, created_at) VALUES (?, ?, ?, ?, ?)')
-      .bind(repId, me.id, messageId, reason, new Date().toISOString())
+      .bind(repId, me.id, messageId, reason, createdAt)
       .run();
-    return chatJson({ ok: true, id: repId }, 201);
+
+    let msgInfo = null;
+    try {
+      msgInfo = await db
+        .prepare(
+          `SELECT m.id, m.body, m.conversation_id, u.username AS author_username
+           FROM chat_messages m
+           LEFT JOIN chat_users u ON u.id = m.sender_id
+           WHERE m.id = ? LIMIT 1`
+        )
+        .bind(messageId)
+        .first();
+    } catch {
+      msgInfo = null;
+    }
+
+    const spainDate = new Date(createdAt).toLocaleString('es-ES', {
+      timeZone: 'Europe/Madrid',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    const authorLabel = msgInfo?.author_username ? `@${msgInfo.author_username}` : '(desconocido)';
+    const reporterLabel = me.username ? `@${me.username}` : me.id;
+    const snippet = String(msgInfo?.body || '[adjunto o mensaje no disponible]').slice(0, 400);
+    const emailRes = await sendOwnerEmailViaResend(env, {
+      subject: `[Swipe] Reporte en Chat (${authorLabel})`,
+      text: [
+        'Nuevo reporte de mensaje en Chat de Swipe:',
+        '',
+        `Mensaje reportado: ${snippet}`,
+        `Autor: ${authorLabel}`,
+        `Reportado por: ${reporterLabel}`,
+        `Motivo: ${reason}`,
+        `ID mensaje: ${messageId}`,
+        `ID reporte: ${repId}`,
+        `Fecha (España): ${spainDate}`,
+      ].join('\n'),
+      html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
+        <h2 style="margin:0 0 12px;color:#ef5a6f;">Reporte en Chat</h2>
+        <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:15px;line-height:1.5;margin-bottom:14px;">${escMailHtml(snippet).replace(/\n/g, '<br />')}</div>
+        <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
+          <strong>Autor:</strong> ${escMailHtml(authorLabel)}<br />
+          <strong>Reportado por:</strong> ${escMailHtml(reporterLabel)}<br />
+          <strong>Motivo:</strong> ${escMailHtml(reason)}<br />
+          <strong>ID mensaje:</strong> <code>${escMailHtml(messageId)}</code><br />
+          <strong>ID reporte:</strong> <code>${escMailHtml(repId)}</code><br />
+          <strong>Fecha (España):</strong> ${escMailHtml(spainDate)}
+        </p>
+      </div>`,
+    });
+
+    return chatJson({ ok: true, id: repId, email_sent: Boolean(emailRes.sent) }, 201);
   }
 
   return chatJson({ error: 'chat_route_not_found' }, 404);
@@ -2197,7 +2252,7 @@ export async function isRecommendationOwner(db, env, user) {
 const DEFAULT_RECOMMENDATION_EMAIL = 'swipe.workers.fundator@gmail.com';
 const DEFAULT_RECOMMENDATION_FROM = 'Swipe <onboarding@resend.dev>';
 
-function escMailHtml(str) {
+export function escMailHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -2221,55 +2276,21 @@ export function getRecommendationEmailInfo(env) {
   };
 }
 
-async function sendRecommendationViaResend(env, { id, message, contact, platform, username, createdAt }) {
+export async function sendOwnerEmailViaResend(env, { subject, text, html, replyTo = '' }) {
   const key = String(env?.RESEND_API_KEY || '').trim();
   if (!key) return { sent: false, error: 'missing_resend_api_key' };
 
   const toEmail = String(env?.RECOMMENDATION_TO_EMAIL || DEFAULT_RECOMMENDATION_EMAIL).trim();
   const fromEmail = String(env?.RECOMMENDATION_FROM_EMAIL || DEFAULT_RECOMMENDATION_FROM).trim();
-  const spainDate = new Date(createdAt || Date.now()).toLocaleString('es-ES', {
-    timeZone: 'Europe/Madrid',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  const who = username ? `@${username}` : 'Sin cuenta (invitado)';
-  const safeMsg = escMailHtml(message).replace(/\n/g, '<br />');
   const payload = {
     from: fromEmail,
     to: [toEmail],
-    subject: `Nueva recomendación en Swipe (${platform || 'web'})`,
-    text: [
-      'Nueva recomendación recibida en Swipe:',
-      '',
-      message,
-      '',
-      `Usuario: ${who}`,
-      `Contacto: ${contact || '(no indicado)'}`,
-      `Sistema: ${platform || 'web'}`,
-      `Fecha (España): ${spainDate}`,
-      `ID: ${id}`,
-      'También guardada en tu bandeja privada de Ajustes: https://swipe.lu-cor-ira.workers.dev',
-    ].join('\n'),
-    html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
-      <h2 style="margin:0 0 12px;color:#ef5a6f;">Nueva recomendación en Swipe</h2>
-      <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:15px;line-height:1.5;margin-bottom:14px;">${safeMsg}</div>
-      <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
-        <strong>Usuario:</strong> ${escMailHtml(who)}<br />
-        <strong>Contacto:</strong> ${escMailHtml(contact || '(no indicado)')}<br />
-        <strong>Sistema:</strong> ${escMailHtml(platform || 'web')}<br />
-        <strong>Fecha (España):</strong> ${escMailHtml(spainDate)}<br />
-        <strong>ID:</strong> <code>${escMailHtml(id)}</code>
-      </p>
-      <p style="margin:14px 0 0;font-size:12px;color:#7d7570;">
-        Guardada también en tu <a href="https://swipe.lu-cor-ira.workers.dev" style="color:#ef5a6f;font-weight:700;">bandeja privada de Ajustes</a>.
-      </p>
-    </div>`,
+    subject: String(subject || '[Swipe] Aviso privado').slice(0, 180),
+    text: String(text || ''),
+    html: String(html || ''),
   };
-  if (contact && isValidEmail(contact)) {
-    payload.reply_to = contact;
+  if (replyTo && isValidEmail(replyTo)) {
+    payload.reply_to = replyTo;
   }
 
   try {
@@ -2293,6 +2314,49 @@ async function sendRecommendationViaResend(env, { id, message, contact, platform
   } catch (err) {
     return { sent: false, error: String(err?.name || 'network_error').slice(0, 80) };
   }
+}
+
+async function sendRecommendationViaResend(env, { id, message, contact, platform, username, createdAt }) {
+  const spainDate = new Date(createdAt || Date.now()).toLocaleString('es-ES', {
+    timeZone: 'Europe/Madrid',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const who = username ? `@${username}` : 'Sin cuenta (invitado)';
+  const safeMsg = escMailHtml(message).replace(/\n/g, '<br />');
+  return sendOwnerEmailViaResend(env, {
+    subject: `Nueva recomendación en Swipe (${platform || 'web'})`,
+    text: [
+      'Nueva recomendación recibida en Swipe:',
+      '',
+      message,
+      '',
+      `Usuario: ${who}`,
+      `Contacto: ${contact || '(no indicado)'}`,
+      `Sistema: ${platform || 'web'}`,
+      `Fecha (España): ${spainDate}`,
+      `ID: ${id}`,
+      'Enviada desde Ajustes de Swipe (archivada en D1).',
+    ].join('\n'),
+    html: `<div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:20px;color:#181617;background:#faf8f5;border-radius:14px;border:1px solid #e4ddd5;">
+      <h2 style="margin:0 0 12px;color:#ef5a6f;">Nueva recomendación en Swipe</h2>
+      <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:15px;line-height:1.5;margin-bottom:14px;">${safeMsg}</div>
+      <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
+        <strong>Usuario:</strong> ${escMailHtml(who)}<br />
+        <strong>Contacto:</strong> ${escMailHtml(contact || '(no indicado)')}<br />
+        <strong>Sistema:</strong> ${escMailHtml(platform || 'web')}<br />
+        <strong>Fecha (España):</strong> ${escMailHtml(spainDate)}<br />
+        <strong>ID:</strong> <code>${escMailHtml(id)}</code>
+      </p>
+      <p style="margin:14px 0 0;font-size:12px;color:#7d7570;">
+        Enviada desde Ajustes de Swipe (archivada en D1).
+      </p>
+    </div>`,
+    replyTo: contact,
+  });
 }
 
 export async function handleRecommendationsRequest(request, env, ctx, url) {
@@ -2364,7 +2428,7 @@ export async function handleRecommendationsRequest(request, env, ctx, url) {
       ? 'email+d1'
       : webhookUrl
         ? 'webhook+d1'
-        : 'owner_inbox_d1';
+        : 'd1_only';
 
     return chatJson(
       {
@@ -2382,42 +2446,14 @@ export async function handleRecommendationsRequest(request, env, ctx, url) {
     );
   }
 
-  // Private owner inbox list
+  // Disabled for all users (recommendations are delivered exclusively via private owner email)
   if (path === '/api/recommendations' && method === 'GET') {
-    const me = await requireAuth(request, db, url);
-    if (!me) {
-      return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    }
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) {
-      return chatJson({ error: 'forbidden', is_owner: false }, 403);
-    }
-    const rowsRes = await db
-      .prepare(
-        `SELECT id, message, contact, platform, user_id, read_at, created_at
-         FROM recommendations
-         ORDER BY created_at DESC
-         LIMIT 50`
-      )
-      .all();
-    const items = rowsRes.results || [];
-    const unreadCount = items.filter((r) => !r.read_at).length;
-    return chatJson({ ok: true, is_owner: true, unread_count: unreadCount, items });
+    return chatJson({ error: 'forbidden', message: 'Las recomendaciones se reciben solo por correo privado.' }, 403);
   }
 
-  // Private owner mark-as-read
   const readMatch = path.match(/^\/api\/recommendations\/([^/]+)\/read$/);
   if (readMatch && method === 'POST') {
-    const me = await requireAuth(request, db, url);
-    if (!me) return chatJson({ error: 'unauthorized', is_owner: false }, 401);
-    const owner = await isRecommendationOwner(db, env, me);
-    if (!owner) return chatJson({ error: 'forbidden', is_owner: false }, 403);
-    const recId = decodeURIComponent(readMatch[1]);
-    await db
-      .prepare('UPDATE recommendations SET read_at = ? WHERE id = ?')
-      .bind(new Date().toISOString(), recId)
-      .run();
-    return chatJson({ ok: true, id: recId });
+    return chatJson({ error: 'forbidden', message: 'Las recomendaciones se reciben solo por correo privado.' }, 403);
   }
 
   return chatJson({ error: 'recommendations_route_not_found' }, 404);
