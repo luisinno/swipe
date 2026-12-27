@@ -36,7 +36,7 @@ import {
   setSingleCategoryWeight
 } from './algorithm.js?v=11.0';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=12.3';
+import { CardVideoPlayer } from './videoPlayer.js?v=12.3.2';
 import {
   createCardMediaElement,
   createMediaLightbox,

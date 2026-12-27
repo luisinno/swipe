@@ -1467,8 +1467,18 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const bxText = hasBLogo ? 80 : 36;
     const hasBNum = beforeEl.num !== null && beforeEl.num !== undefined && Number.isFinite(Number(beforeEl.num));
     const hasBigBefore = tekia && !compact && hasBNum;
+    const pickFullText = (el) => {
+      const lbl = String(el?.label || '').trim();
+      const det = String(el?.detail || '').trim();
+      if (det && lbl && det.toLowerCase().startsWith(lbl.toLowerCase()) && det.length > lbl.length && det.length <= 135) {
+        return det;
+      }
+      return lbl || det;
+    };
+    const bFull = pickFullText(beforeEl);
+    const aFull = pickFullText(afterEl);
     bG.appendChild(svgEl('text', { x: bxText, y: topY + 23, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 22)));
-    appendMultilineText(bG, bxText, topY + (compact ? 43 : 45), beforeEl.label, {
+    appendMultilineText(bG, bxText, topY + (compact ? 43 : 45), bFull, {
       maxChars: hasBigBefore ? (hasBLogo ? 20 : 24) : (hasBLogo ? 30 : 38),
       maxLines: compact ? 2 : 4,
       lineHeight: 14.5,
@@ -1509,7 +1519,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const hasANum = afterEl.num !== null && afterEl.num !== undefined && Number.isFinite(Number(afterEl.num));
     const hasBigAfter = tekia && !compact && hasANum && afterEl.from_num !== null && afterEl.from_num !== undefined;
     aG.appendChild(svgEl('text', { x: axText, y: botY + 24, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 22)));
-    appendMultilineText(aG, axText, botY + (compact ? 44 : 46), afterEl.label, {
+    appendMultilineText(aG, axText, botY + (compact ? 44 : 46), aFull, {
       maxChars: hasBigAfter ? (hasALogo ? 19 : 23) : (hasALogo ? 30 : 38),
       maxLines: compact ? 2 : 4,
       lineHeight: 14.5,
@@ -1860,10 +1870,13 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const sheenRect = svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.34)', 'clip-path': `url(#${imgClipId})` });
     let creditG = null;
     if (!compact && photoCredit) {
-      const shortCredit = photoCredit.replace(/^Wikipedia\s*\(ES\)\s*·\s*/i, 'Wikipedia · ');
-      const creditLabel = `Foto: ${shortCredit}`.slice(0, 48);
-      const pillW = Math.min(296, Math.max(96, creditLabel.length * 5.2 + 22));
-      const pillX = Math.max(26, 334 - pillW);
+      const shortCredit = photoCredit.replace(/^Wikipedia\s*\(ES\)\s*·\s*/i, 'Wikipedia · ').replace(/\s*\([^)]*\)\s*$/, '');
+      let creditLabel = `Foto: ${shortCredit}`;
+      if (creditLabel.length > 52) {
+        creditLabel = creditLabel.slice(0, 52).replace(/\s+\S*$/, '').trim();
+      }
+      const pillW = Math.min(312, Math.max(96, creditLabel.length * 5.05 + 24));
+      const pillX = Math.max(22, 336 - pillW);
       const pillY = imgY + imgH - 26;
       creditG = svgEl('g', {});
       creditG.appendChild(svgEl('rect', { x: pillX, y: pillY, width: pillW, height: 19, rx: 9.5, class: 'diag-photo-credit-pill' }));
