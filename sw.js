@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v48';
-const DATA_CACHE = 'swipe-data-v48';
-const AUDIO_CACHE = 'swipe-audio-v48';
+const SHELL_CACHE = 'swipe-shell-v49';
+const DATA_CACHE = 'swipe-data-v49';
+const AUDIO_CACHE = 'swipe-audio-v49';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -16,8 +16,8 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/tokens.css?v=12.8',
-  './css/styles.css?v=12.8',
+  './css/tokens.css?v=12.9',
+  './css/styles.css?v=12.9',
   './js/utils.js?v=11.0',
   './js/algorithm.js?v=11.0',
   './js/voice.js?v=11.0',
@@ -38,8 +38,12 @@ const SHELL_ASSETS = [
   './js/services/plans.js?v=11.0',
   './js/services/authService.js?v=11.0',
   './js/services/storageAdapter.js?v=12.4',
-  './js/app.js?v=12.6',
+  './js/app.js?v=12.9',
   './assets/icons/swipe-icon.svg',
+  './assets/icons/swipe-icon-claro.svg',
+  './assets/icons/swipe-icon-cristal.svg',
+  './assets/icons/swipe-icon-oscuro.svg',
+  './assets/icons/swipe-icon-cuarzo.svg',
   './assets/icons/favicon-32.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/icon-192.png',

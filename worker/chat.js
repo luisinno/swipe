@@ -1918,6 +1918,95 @@ export async function handleChatRequest(request, env, ctx, url) {
     return chatJson({ ok: true });
   }
 
+  // Export ALL personal data belonging ONLY to the authenticated user (zero password/recovery hashes)
+  if (path === '/api/chat/auth/export-data' && method === 'GET') {
+    const uid = me.id;
+    const safeAll = async (sql, ...binds) => {
+      try {
+        const res = await db.prepare(sql).bind(...binds).all();
+        return res?.results || [];
+      } catch {
+        return [];
+      }
+    };
+    const safeFirst = async (sql, ...binds) => {
+      try {
+        return (await db.prepare(sql).bind(...binds).first()) || null;
+      } catch {
+        return null;
+      }
+    };
+    const [syncRow, posts, comments, stories, highlights, follows, chatMessages, aiMessages] = await Promise.all([
+      safeFirst(
+        'SELECT preferences_json, inicio_likes_json, community_saved_json, updated_at FROM user_sync_state WHERE user_id = ? LIMIT 1',
+        uid
+      ),
+      safeAll(
+        'SELECT id, format, category, headline, summary_beats, takeaway, media_kind, created_at FROM community_posts WHERE user_id = ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 200',
+        uid
+      ),
+      safeAll(
+        'SELECT id, article_id, parent_id, body, likes_count, created_at FROM article_comments WHERE user_id = ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 200',
+        uid
+      ),
+      safeAll(
+        'SELECT id, caption, media_kind, expires_at, created_at FROM user_stories WHERE user_id = ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100',
+        uid
+      ),
+      safeAll(
+        'SELECT id, title, created_at FROM profile_highlights WHERE user_id = ? ORDER BY created_at DESC LIMIT 50',
+        uid
+      ),
+      safeAll(
+        'SELECT following_id, created_at FROM user_follows WHERE follower_id = ? ORDER BY created_at DESC LIMIT 200',
+        uid
+      ),
+      safeAll(
+        'SELECT id, conversation_id, body, created_at FROM chat_messages WHERE sender_id = ? ORDER BY created_at DESC LIMIT 500',
+        uid
+      ),
+      safeAll(
+        'SELECT id, role, body, article_id, created_at FROM ai_assistant_messages WHERE owner_key = ? ORDER BY created_at DESC LIMIT 200',
+        `usr:${uid}`
+      ),
+    ]);
+
+    const parseJsonSafe = (raw, fallback) => {
+      if (!raw) return fallback;
+      try { return JSON.parse(raw); } catch { return fallback; }
+    };
+
+    const payload = {
+      ok: true,
+      exported_at: new Date().toISOString(),
+      account: selfUserDto(me),
+      sync_state: syncRow
+        ? {
+            preferences: parseJsonSafe(syncRow.preferences_json, {}),
+            inicio_likes: parseJsonSafe(syncRow.inicio_likes_json, {}),
+            community_saved: parseJsonSafe(syncRow.community_saved_json, []),
+            updated_at: syncRow.updated_at || null,
+          }
+        : null,
+      community_posts: posts,
+      comments,
+      stories,
+      highlights,
+      follows,
+      chat_messages: chatMessages,
+      ai_assistant_messages: aiMessages,
+    };
+
+    return new Response(JSON.stringify(payload, null, 2), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
   // Safe self-delete: removes ONLY the authenticated user's own account & all authored content
   if (path === '/api/chat/auth/delete-self' && method === 'POST') {
     const body = await readJsonBody(request);

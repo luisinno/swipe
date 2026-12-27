@@ -8557,3 +8557,191 @@ body.is-comments-open {
   }
 }
 
+/* ==========================================================================
+   Swipe v12.9 — Auto Device Theme, 4 App Icon Tiles, Data Controls & Legal
+   ========================================================================== */
+
+.theme-segmented--3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.theme-segmented--3 .theme-option-btn {
+  padding: 9px 6px;
+  font-size: 12.5px;
+  gap: 5px;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+.theme-system-hint {
+  margin: -4px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.app-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.app-icon-option {
+  appearance: none;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  border-radius: 16px;
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  transition: border-color var(--dur-fast) ease, transform var(--dur-instant) ease, box-shadow var(--dur-fast) ease;
+}
+.app-icon-option:active {
+  transform: scale(0.95);
+}
+.app-icon-option img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: block;
+  box-shadow: 0 3px 10px rgba(20, 18, 17, 0.14);
+}
+.app-icon-option.is-active {
+  border-color: var(--accent-coral);
+  background: rgba(239, 90, 111, 0.12);
+  box-shadow: 0 0 0 2px rgba(239, 90, 111, 0.22);
+}
+
+.data-summary-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.2px;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+.data-summary-list strong {
+  color: var(--text-primary);
+}
+.data-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.delete-confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(214, 58, 89, 0.08);
+  border: 1px solid rgba(214, 58, 89, 0.34);
+}
+.delete-confirm-box__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.legal-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.legal-accordion {
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+[data-theme="dark"] .legal-accordion {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.legal-accordion summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.legal-accordion summary::-webkit-details-marker {
+  display: none;
+}
+.legal-accordion summary::after {
+  content: '+';
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent-coral);
+}
+.legal-accordion[open] summary::after {
+  content: '−';
+}
+.legal-accordion__body {
+  padding: 0 14px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.legal-accordion__body p {
+  margin: 0;
+}
+.legal-accordion__body ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.support-contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(239, 90, 111, 0.08);
+  border: 1px solid rgba(239, 90, 111, 0.24);
+}
+.support-contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.support-contact-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-coral);
+}
+.support-contact-email {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  word-break: break-all;
+}
+.support-contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+

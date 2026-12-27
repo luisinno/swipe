@@ -10156,6 +10156,46 @@ export default {
     const { pathname } = url;
 
     try {
+      if (pathname === "/api/manifest.webmanifest" && request.method === "GET") {
+        const VALID_ICONS = {
+          oscuro: "#141414",
+          claro: "#faf6f1",
+          cristal: "#faf6f1",
+          cuarzo: "#f7d7e0",
+        };
+        const rawIcon = String(url.searchParams.get("icon") || "oscuro").trim().toLowerCase();
+        const variant = Object.prototype.hasOwnProperty.call(VALID_ICONS, rawIcon) ? rawIcon : "oscuro";
+        const manifest = {
+          id: "/",
+          name: "Swipe",
+          short_name: "Swipe",
+          description: "Noticias útiles diarias y conocimiento verificado en formato corto con algoritmo 100 % transparente.",
+          lang: "es",
+          start_url: "/",
+          scope: "/",
+          display: "standalone",
+          display_override: ["standalone", "minimal-ui"],
+          orientation: "portrait-primary",
+          background_color: VALID_ICONS[variant],
+          theme_color: VALID_ICONS[variant],
+          categories: ["news", "education", "productivity"],
+          icons: [
+            { src: `/assets/icons/icon-192-${variant}.png`, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: `/assets/icons/icon-192-${variant}.png`, sizes: "192x192", type: "image/png", purpose: "maskable" },
+            { src: `/assets/icons/icon-512-${variant}.png`, sizes: "512x512", type: "image/png", purpose: "any" },
+            { src: `/assets/icons/icon-512-${variant}.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+          ],
+        };
+        return new Response(JSON.stringify(manifest, null, 2), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/manifest+json; charset=utf-8",
+            "Cache-Control": "public, max-age=300",
+            "X-Content-Type-Options": "nosniff",
+          },
+        });
+      }
+
       if (pathname.startsWith("/api/chat/")) {
         await ensureDbInitialized(env, url.origin);
         return await handleChatRequest(request, env, ctx, url);

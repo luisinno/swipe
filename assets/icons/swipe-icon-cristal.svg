@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="swipe-icon-cristal">
+  <title id="swipe-icon-cristal">Swipe Cristal</title>
+  <defs>
+    <linearGradient id="bg-cristal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCF9F6" />
+      <stop offset="100%" stop-color="#EADFD7" />
+    </linearGradient>
+    <linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85" />
+      <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg-cristal)" />
+  <rect x="8" y="8" width="496" height="496" rx="110" fill="none" stroke="#FFFFFF" stroke-width="10" />
+
+  <path d="M96 48 H416 C450 48 468 72 468 106 V196 C380 236 168 258 44 218 V106 C44 72 62 48 96 48 Z" fill="url(#sheen)" opacity="0.72" />
+  <rect x="18" y="18" width="476" height="476" rx="102" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="5" />
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#EF5A6F" stroke-width="18" />
+  <path d="M178 192 L256 266 L334 192" fill="none" stroke="#DD2A7B" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M178 272 L256 346 L334 272" fill="none" stroke="#F58529" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

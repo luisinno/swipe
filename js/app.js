@@ -66,6 +66,15 @@ let feedSingleTapTimer = null;
 let shareSheetItem = null;
 
 const THEME_STORAGE_KEY = 'swipe_theme';
+const APP_ICON_STORAGE_KEY = 'swipe_app_icon';
+const VALID_APP_ICONS = ['claro', 'cristal', 'oscuro', 'cuarzo'];
+const APP_ICON_THEME_COLORS = {
+  oscuro: '#141414',
+  claro: '#faf6f1',
+  cristal: '#faf6f1',
+  cuarzo: '#f7d7e0',
+};
+const SUPPORT_EMAIL = 'swipe.workers.fundator@gmail.com';
 
 const ICONS = {
   heart:
@@ -231,45 +240,78 @@ const dom = {
   savedCountPill: document.getElementById('saved-count-pill'),
   savedCategoryFilters: document.getElementById('saved-category-filters'),
   savedList: document.getElementById('saved-list'),
+  btnThemeAuto: document.getElementById('btn-theme-auto'),
   btnThemeLight: document.getElementById('btn-theme-light'),
   btnThemeDark: document.getElementById('btn-theme-dark'),
+  themeSystemHint: document.getElementById('theme-system-hint'),
   accountModeBadge: document.getElementById('account-mode-badge'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   toastRegion: document.getElementById('toast-region')
 };
 
 /* ==========================================================================
-   Theme Management (Light Default + Optional Warm Instagram Dark)
+   Theme Management (Auto / Light Default / Optional Warm Instagram Dark)
    ========================================================================== */
 
-function applyTheme(nextTheme, { persist = true } = {}) {
-  const clean = nextTheme === 'dark' ? 'dark' : 'light';
-  state.theme = clean;
-  document.documentElement.dataset.theme = clean;
+let osThemeMediaQuery = null;
+
+function getOsPrefersDark() {
+  try {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  } catch {
+    return false;
+  }
+}
+
+function normalizeThemeMode(raw) {
+  if (raw === 'auto' || raw === 'dark' || raw === 'light') return raw;
+  return 'light';
+}
+
+function applyTheme(nextMode, { persist = true } = {}) {
+  const mode = normalizeThemeMode(nextMode);
+  const resolved = mode === 'auto' ? (getOsPrefersDark() ? 'dark' : 'light') : mode;
+  state.themeMode = mode;
+  state.theme = resolved;
+  document.documentElement.dataset.theme = resolved;
 
   const metaTheme = document.querySelector('meta[name="theme-color"]');
   if (metaTheme) {
-    metaTheme.setAttribute('content', clean === 'dark' ? '#111011' : '#faf8f5');
+    metaTheme.setAttribute('content', resolved === 'dark' ? '#111011' : '#faf8f5');
   }
 
   if (persist) {
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, clean);
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
     } catch {
       // Ignore private-mode storage restrictions
     }
   }
 
+  if (dom.btnThemeAuto) {
+    const isAuto = mode === 'auto';
+    dom.btnThemeAuto.classList.toggle('is-active', isAuto);
+    dom.btnThemeAuto.setAttribute('aria-pressed', String(isAuto));
+  }
   if (dom.btnThemeLight && dom.btnThemeDark) {
-    const isLight = clean === 'light';
+    const isLight = mode === 'light';
+    const isDark = mode === 'dark';
     dom.btnThemeLight.classList.toggle('is-active', isLight);
     dom.btnThemeLight.setAttribute('aria-pressed', String(isLight));
-    dom.btnThemeDark.classList.toggle('is-active', !isLight);
-    dom.btnThemeDark.setAttribute('aria-pressed', String(!isLight));
+    dom.btnThemeDark.classList.toggle('is-active', isDark);
+    dom.btnThemeDark.setAttribute('aria-pressed', String(isDark));
+  }
+  if (dom.themeSystemHint) {
+    if (mode === 'auto') {
+      dom.themeSystemHint.textContent = `Siguiendo tu dispositivo (ahora en modo ${resolved === 'dark' ? 'oscuro' : 'claro'}).`;
+      dom.themeSystemHint.hidden = false;
+    } else {
+      dom.themeSystemHint.hidden = true;
+    }
   }
 
   if (dom.sidebarThemeIcon && dom.sidebarThemeLabel) {
-    if (clean === 'dark') {
+    if (resolved === 'dark') {
       dom.sidebarThemeIcon.innerHTML = ICONS.sun;
       dom.sidebarThemeLabel.textContent = 'Modo claro';
     } else {
@@ -283,8 +325,55 @@ function applyTheme(nextTheme, { persist = true } = {}) {
     const hasDiagram = Boolean(activeItem?.explainer?.scenes?.length >= 3);
     dom.feedFrame.classList.toggle(
       'is-light-stage',
-      clean === 'light' && (state.consumptionMode === 'text' || hasDiagram || !activeItem)
+      resolved === 'light' && (state.consumptionMode === 'text' || hasDiagram || !activeItem)
     );
+  }
+}
+
+function getSavedAppIcon() {
+  try {
+    const raw = String(localStorage.getItem(APP_ICON_STORAGE_KEY) || 'oscuro').trim().toLowerCase();
+    return VALID_APP_ICONS.includes(raw) ? raw : 'oscuro';
+  } catch {
+    return 'oscuro';
+  }
+}
+
+function applyAppIcon(variant, { persist = true } = {}) {
+  const clean = VALID_APP_ICONS.includes(variant) ? variant : 'oscuro';
+  if (persist) {
+    try {
+      localStorage.setItem(APP_ICON_STORAGE_KEY, clean);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  const manifestLink = document.getElementById('pwa-manifest-link');
+  const svgLink = document.getElementById('pwa-favicon-svg');
+  const pngLink = document.getElementById('pwa-favicon-png');
+  const appleLink = document.getElementById('pwa-apple-icon');
+
+  if (manifestLink) manifestLink.setAttribute('href', `/api/manifest.webmanifest?icon=${clean}`);
+  if (svgLink) svgLink.setAttribute('href', `assets/icons/swipe-icon-${clean}.svg`);
+  if (pngLink) pngLink.setAttribute('href', `assets/icons/favicon-32-${clean}.png`);
+  if (appleLink) appleLink.setAttribute('href', `assets/icons/apple-touch-icon-${clean}.png`);
+
+  document.querySelectorAll('.feed-top-bar__logo, .sidebar-brand__logo, .app-splash__logo, .comm-topbar__logo').forEach((img) => {
+    img.setAttribute('src', `assets/icons/swipe-icon-${clean}.svg`);
+  });
+
+  document.querySelectorAll('[data-icon-choice]').forEach((btn) => {
+    const active = btn.dataset.iconChoice === clean;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  if (APP_ICON_THEME_COLORS[clean] && state.themeMode === 'light') {
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme && clean === 'cuarzo') {
+      metaTheme.setAttribute('content', APP_ICON_THEME_COLORS.cuarzo);
+    }
   }
 }
 
@@ -2758,13 +2847,19 @@ function bindGlobalControls() {
   bindTopicSheetControls();
   bindSimpleOverlayControls();
   bindRecommendationControls();
+  bindDataAndPrivacyControls();
   renderInstallGuide();
 
-  // Theme switches (Sidebar + Account Appearance)
+  // Theme switches (Sidebar + Account Appearance: Auto / Light / Dark)
   dom.btnSidebarTheme?.addEventListener('click', () => {
     const next = state.theme === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     showToast(next === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
+  });
+
+  dom.btnThemeAuto?.addEventListener('click', () => {
+    applyTheme('auto');
+    showToast(`Tema automático (ahora ${state.theme === 'dark' ? 'oscuro' : 'claro'})`);
   });
 
   dom.btnThemeLight?.addEventListener('click', () => {
@@ -2775,6 +2870,16 @@ function bindGlobalControls() {
   dom.btnThemeDark?.addEventListener('click', () => {
     applyTheme('dark');
     showToast('Modo oscuro activado');
+  });
+
+  // 4 Selectable App Icons (Claro, Cristal, Oscuro, Cuarzo)
+  document.querySelectorAll('[data-icon-choice]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const choice = btn.dataset.iconChoice || 'oscuro';
+      applyAppIcon(choice, { persist: true });
+      const labels = { claro: 'Claro', cristal: 'Cristal', oscuro: 'Oscuro', cuarzo: 'Cuarzo' };
+      showToast(`Icono ${labels[choice] || choice} activado`);
+    });
   });
 
   // Desktop stage up/down buttons
@@ -3464,15 +3569,206 @@ function registerServiceWorker() {
    Bootstrap
    ========================================================================== */
 
+/* ==========================================================================
+   What Swipe Keeps: Export Data, Delete Account/Data & Support Copy
+   ========================================================================== */
+
+function clearLocalSwipeData() {
+  const keysToClear = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('swipe')) keysToClear.push(k);
+    }
+    keysToClear.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // Ignore storage issues
+  }
+}
+
+function bindDataAndPrivacyControls() {
+  const exportBtn = document.getElementById('btn-export-my-data');
+  const deleteBtn = document.getElementById('btn-delete-my-data');
+  const confirmBox = document.getElementById('delete-data-confirm-box');
+  const confirmText = document.getElementById('delete-data-confirm-text');
+  const usernameField = document.getElementById('delete-username-field');
+  const usernameInput = document.getElementById('input-delete-confirm-username');
+  const confirmBtn = document.getElementById('btn-confirm-delete-data');
+  const cancelBtn = document.getElementById('btn-cancel-delete-data');
+  const copyEmailBtn = document.getElementById('btn-copy-support-email');
+
+  exportBtn?.addEventListener('click', async () => {
+    exportBtn.disabled = true;
+    try {
+      let localFlashcards = [];
+      try {
+        localFlashcards = flashcardStore?.getAll?.() || JSON.parse(localStorage.getItem('swipe_flashcards_v1') || '[]');
+      } catch {
+        localFlashcards = [];
+      }
+      const bundle = {
+        app: 'Swipe',
+        exported_at: new Date().toISOString(),
+        local_device: {
+          theme_mode: state.themeMode || state.theme,
+          app_icon: getSavedAppIcon(),
+          preferences: state.preferences,
+          interactions: state.interactions,
+          flashcards: localFlashcards,
+        },
+        cloud_account: null,
+      };
+      const tok = chatService?.getToken?.();
+      if (tok) {
+        const res = await fetch('/api/chat/auth/export-data', {
+          headers: { Authorization: `Bearer ${tok}` },
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          bundle.cloud_account = await res.json();
+        }
+      }
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `swipe-mis-datos-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(tok ? 'Datos locales y de tu cuenta exportados' : 'Datos locales exportados (.json)');
+    } catch {
+      showToast('No se pudieron exportar los datos ahora');
+    } finally {
+      exportBtn.disabled = false;
+    }
+  });
+
+  const refreshDeleteBoxState = () => {
+    const me = chatService?.getUser?.();
+    if (me?.username) {
+      if (confirmText) {
+        confirmText.textContent = `Se eliminará permanentemente tu cuenta @${me.username}, tus publicaciones de Comunidad, comentarios, historias, mensajes y datos guardados en este dispositivo.`;
+      }
+      if (usernameField) usernameField.hidden = false;
+    } else {
+      if (confirmText) {
+        confirmText.textContent = 'No hay cuenta iniciada. Se borrarán tus preferencias, likes, guardados, flashcards e icono guardados en este dispositivo.';
+      }
+      if (usernameField) usernameField.hidden = true;
+    }
+  };
+
+  deleteBtn?.addEventListener('click', () => {
+    if (!confirmBox) return;
+    const willOpen = confirmBox.hidden;
+    confirmBox.hidden = !willOpen;
+    deleteBtn.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) {
+      refreshDeleteBoxState();
+      if (usernameInput) usernameInput.value = '';
+    }
+  });
+
+  cancelBtn?.addEventListener('click', () => {
+    if (confirmBox) confirmBox.hidden = true;
+    deleteBtn?.setAttribute('aria-expanded', 'false');
+    if (usernameInput) usernameInput.value = '';
+  });
+
+  confirmBtn?.addEventListener('click', async () => {
+    const me = chatService?.getUser?.();
+    const tok = chatService?.getToken?.();
+    confirmBtn.disabled = true;
+    try {
+      if (me?.username && tok) {
+        const typed = String(usernameInput?.value || '').trim().toLowerCase().replace(/^@/, '');
+        if (typed !== String(me.username).toLowerCase()) {
+          showToast(`Escribe tu usuario exacto: ${me.username}`);
+          return;
+        }
+        const res = await fetch('/api/chat/auth/delete-self', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+          body: JSON.stringify({ confirm_username: typed }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data?.ok) {
+          showToast(data?.message || 'No se pudo eliminar la cuenta');
+          return;
+        }
+        await chatService.logout().catch(() => {});
+        clearLocalSwipeData();
+        state.preferences = createDefaultPreferences();
+        state.interactions = {};
+        applyTheme('light', { persist: false });
+        applyAppIcon('oscuro', { persist: false });
+        if (confirmBox) confirmBox.hidden = true;
+        deleteBtn?.setAttribute('aria-expanded', 'false');
+        renderAccountView();
+        showToast('Cuenta y datos eliminados');
+      } else {
+        clearLocalSwipeData();
+        state.preferences = createDefaultPreferences();
+        state.interactions = {};
+        applyTheme('light', { persist: false });
+        applyAppIcon('oscuro', { persist: false });
+        if (confirmBox) confirmBox.hidden = true;
+        deleteBtn?.setAttribute('aria-expanded', 'false');
+        renderAccountView();
+        showToast('Datos locales borrados de este dispositivo');
+      }
+    } catch {
+      showToast('Error al borrar los datos. Inténtalo de nuevo.');
+    } finally {
+      confirmBtn.disabled = false;
+    }
+  });
+
+  copyEmailBtn?.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(SUPPORT_EMAIL);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = SUPPORT_EMAIL;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast(`Correo copiado: ${SUPPORT_EMAIL}`);
+    } catch {
+      showToast(SUPPORT_EMAIL);
+    }
+  });
+}
+
 async function init() {
-  // Initialize Light Mode default (or saved Dark preference)
+  // Initialize Theme (auto | light | dark) & saved App Icon (claro | cristal | oscuro | cuarzo)
   let savedTheme = 'light';
   try {
-    savedTheme = localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    savedTheme = normalizeThemeMode(localStorage.getItem(THEME_STORAGE_KEY));
   } catch {
     savedTheme = 'light';
   }
   applyTheme(savedTheme, { persist: false });
+  applyAppIcon(getSavedAppIcon(), { persist: false });
+
+  if (window.matchMedia) {
+    osThemeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const onOsThemeChange = () => {
+      if (state.themeMode === 'auto') {
+        applyTheme('auto', { persist: false });
+      }
+    };
+    if (osThemeMediaQuery.addEventListener) {
+      osThemeMediaQuery.addEventListener('change', onOsThemeChange);
+    } else if (osThemeMediaQuery.addListener) {
+      osThemeMediaQuery.addListener(onOsThemeChange);
+    }
+  }
 
   const publicConfig = await loadPublicConfig();
   authService = createAuthService(publicConfig);
