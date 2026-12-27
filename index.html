@@ -53,7 +53,7 @@
     </script>
 
     <link rel="stylesheet" href="css/tokens.css?v=13.1" />
-    <link rel="stylesheet" href="css/styles.css?v=13.1" />
+    <link rel="stylesheet" href="css/styles.css?v=13.2" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -279,6 +279,21 @@
                   </button>
                 </div>
               </header>
+
+              <!-- Dynamic Island Re-Open Button (shown when .feed-top-bar is swiped up) -->
+              <button
+                type="button"
+                class="feed-header-island"
+                id="btn-feed-header-island"
+                aria-label="Mostrar cabecera de Swipe"
+                title="Mostrar cabecera"
+                hidden
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
 
               <!-- Vertical Snap Feed Viewport -->
               <div
@@ -1350,6 +1365,6 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=13.1.1"></script>
+    <script type="module" src="js/app.js?v=13.2"></script>
   </body>
 </html>

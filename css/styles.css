@@ -6185,15 +6185,10 @@ body.is-tekia-stage-active .feed-top-bar__name {
 
 .tekia-hook-text {
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 900;
+  font-size: 14.5px;
+  font-weight: 850;
   fill: var(--tekia-ink);
-  letter-spacing: 0.02em;
-}
-
-.tekia-hook-accent {
-  transform-origin: left center;
-  animation: tekiaHookBar calc(3.2s / var(--swipe-speed, 1)) ease-out forwards;
+  letter-spacing: 0.015em;
 }
 
 .diag-scene-title--compact {
@@ -6243,10 +6238,6 @@ body.is-tekia-stage-active .feed-top-bar__name {
 @keyframes tekiaGridDrift {
   0% { transform: translate(0, 0); }
   100% { transform: translate(20px, 20px); }
-}
-@keyframes tekiaHookBar {
-  from { transform: scaleX(0.08); }
-  to { transform: scaleX(1); }
 }
 @keyframes tekiaSceneIn {
   from { opacity: 0.96; transform: translateY(8px) scale(0.985); }
@@ -6363,8 +6354,7 @@ body.is-tekia-stage-active .feed-top-bar__name {
 .diag-svg.is-paused .tekia-orb-a,
 .diag-svg.is-paused .tekia-orb-b,
 .diag-svg.is-paused .tekia-grid-drift,
-.diag-svg.is-paused .tekia-closing-pulse,
-.diag-svg.is-paused .tekia-hook-accent {
+.diag-svg.is-paused .tekia-closing-pulse {
   animation-play-state: paused !important;
 }
 
@@ -6373,7 +6363,6 @@ body.is-tekia-stage-active .feed-top-bar__name {
   .tekia-orb-b,
   .tekia-grid-drift,
   .tekia-closing-pulse,
-  .tekia-hook-accent,
   .tekia-scene-layer.is-entering,
   .tekia-scene-layer.is-exiting {
     animation: none !important;
@@ -8936,5 +8925,130 @@ body.is-comments-open {
 }
 .byok-feedback.is-error {
   color: var(--state-danger);
+}
+
+/* ==========================================================================
+   Swipe v13.2 — Native Touch Swipe Gestures
+   1) Horizontal swipe / drag on bottom .mobile-nav with Liquid Glass pill
+   2) Swipe UP on .feed-top-bar -> collapses into Dynamic Island `+` button
+   3) Swipe UP / sideways on Ajustes sticky .panel-header -> hides (no island)
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  .mobile-nav {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+.feed-top-bar {
+  pointer-events: auto;
+  touch-action: none;
+  will-change: transform, opacity;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.feed-top-bar.is-dragging {
+  transition: none !important;
+}
+
+.feed-top-bar.is-collapsed {
+  transform: translate3d(0, calc(-100% - 16px), 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.feed-header-island {
+  position: absolute;
+  top: calc(var(--safe-top) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 38;
+  width: 64px;
+  height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  appearance: none;
+  cursor: pointer;
+  touch-action: none;
+  background: rgba(20, 19, 19, 0.84);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: var(--lg-blur-btn);
+  -webkit-backdrop-filter: var(--lg-blur-btn);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(18, 16, 15, 0.24);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms ease;
+  animation: islandPopIn 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.feed-header-island[hidden] {
+  display: none !important;
+}
+
+.feed-header-island:active {
+  transform: translateX(-50%) scale(0.92);
+}
+
+[data-theme="dark"] .feed-header-island {
+  background: rgba(28, 25, 26, 0.88);
+  color: #faf7f4;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), 0 8px 22px rgba(0, 0, 0, 0.52);
+}
+
+@keyframes islandPopIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-16px) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.feed-frame.is-top-bar-collapsed .acted-sound-pill {
+  top: calc(var(--safe-top) + 40px) !important;
+}
+
+#view-account .panel-header {
+  touch-action: none;
+  will-change: transform, opacity;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+#view-account .panel-header.is-dragging {
+  transition: none !important;
+}
+
+#view-account .panel-header.is-dismissed-up {
+  transform: translate3d(0, -135%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#view-account .panel-header.is-dismissed-left {
+  transform: translate3d(-118%, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#view-account .panel-header.is-dismissed-right {
+  transform: translate3d(118%, 0, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-top-bar,
+  .feed-header-island,
+  #view-account .panel-header {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 

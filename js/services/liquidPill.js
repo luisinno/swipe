@@ -162,8 +162,56 @@ export function createLiquidPillController(
     window.addEventListener('resize', () => sync({ animate: false }));
   }
 
+  const setDragTarget = (targetEl, stretch = 1.12) => {
+    if (!targetEl) return;
+    if (activeAnim) {
+      try { activeAnim.cancel(); } catch {}
+      activeAnim = null;
+    }
+    const x = targetEl.offsetLeft;
+    const y = targetEl.offsetTop;
+    const w = targetEl.offsetWidth;
+    const h = targetEl.offsetHeight;
+    if (w === 0 || h === 0) return;
+    const sx = Math.max(1, Math.min(1.25, Number(stretch) || 1.12));
+    const sy = 1 / Math.sqrt(sx);
+    pill.style.opacity = '1';
+    pill.style.width = `${w}px`;
+    pill.style.height = `${h}px`;
+    pill.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+    lastRect = { x, y, w, h };
+  };
+
+  const clearDrag = ({ animate = true } = {}) => {
+    sync({ animate });
+  };
+
+  const bounceEdge = (dir = 1) => {
+    const rect = lastRect || measureActive();
+    if (!rect || prefersReducedMotion() || typeof pill.animate !== 'function') return;
+    if (activeAnim) {
+      try { activeAnim.cancel(); } catch {}
+      activeAnim = null;
+    }
+    const shift = (dir >= 0 ? 1 : -1) * 6;
+    activeAnim = pill.animate(
+      [
+        { transform: `translate3d(${rect.x}px, ${rect.y}px, 0) scale(1, 1)` },
+        { offset: 0.45, transform: `translate3d(${rect.x + shift}px, ${rect.y}px, 0) scale(1.06, 0.96)` },
+        { transform: `translate3d(${rect.x}px, ${rect.y}px, 0) scale(1, 1)` },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
+    );
+    activeAnim.onfinish = () => {
+      activeAnim = null;
+    };
+  };
+
   return {
     sync,
+    setDragTarget,
+    clearDrag,
+    bounceEdge,
     destroy: () => {
       if (resizeObserver) resizeObserver.disconnect();
       if (activeAnim) {

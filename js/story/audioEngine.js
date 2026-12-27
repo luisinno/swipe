@@ -47,7 +47,9 @@ export class StoryAudioEngine {
     this.isPaused = false;
     this.usingRealAudio = false;
     this.isLoadingRealAudio = false;
-    this.highWaterFrac = 0;
+    this._seekLockUntil = 0;
+    this._pendingSeekFrac = 0;
+    this._pendingSeekTimeSec = null;
     this._loadWaitTimerId = null;
     this.shotDurationMs = 5000;
     this.elapsedMs = 0;
@@ -81,16 +83,30 @@ export class StoryAudioEngine {
     if ('mozPreservesPitch' in el) el.mozPreservesPitch = true;
     if ('webkitPreservesPitch' in el) el.webkitPreservesPitch = true;
     el.addEventListener('loadedmetadata', () => {
-      if (!this.isPlaying || this.isPaused || !this.usingRealAudio) return;
-      if (Number.isFinite(el.duration) && el.duration > 0.5) {
+      if (!this.isPlaying || !this.usingRealAudio) return;
+      if (Number.isFinite(el.duration) && el.duration > 0.25) {
         const realMs = Math.round(el.duration * 1000);
         if (realMs > this.shotDurationMs) this.shotDurationMs = realMs;
+        if (this._pendingSeekTimeSec !== null) {
+          try {
+            el.currentTime = Math.min(el.duration - 0.05, Math.max(0, this._pendingSeekTimeSec));
+          } catch {}
+        } else if (this._pendingSeekFrac > 0.005) {
+          try {
+            el.currentTime = Math.min(el.duration - 0.05, Math.max(0, this._pendingSeekFrac * el.duration));
+          } catch {}
+        }
+        if (this.isPaused) return;
         this._clearFallbackTimer();
         const remainingMs = Math.max(0, (el.duration - el.currentTime) * 1000);
         const safetyMs = Math.max(Math.round(remainingMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 12000);
         const reqId = this.currentRequestId;
         this._scheduleRealSafetyTimer(reqId, safetyMs);
       }
+    });
+    el.addEventListener('seeked', () => {
+      this._seekLockUntil = 0;
+      this._pendingSeekTimeSec = null;
     });
     el.addEventListener('ended', () => {
       if (!this.isPlaying || this.isPaused) return;
@@ -380,16 +396,26 @@ export class StoryAudioEngine {
   }
 
   seekToFraction(frac) {
-    const f = Math.min(0.99, Math.max(0, Number(frac) || 0));
-    this.highWaterFrac = f;
-    this.elapsedMs = Math.round(f * this.shotDurationMs);
+    const f = Math.min(0.995, Math.max(0, Number(frac) || 0));
+    const durSec = this.getRealDurationSec() || (this.shotDurationMs / 1000) || 1;
+    const targetSec = f * Math.max(0.25, durSec);
+    this._pendingSeekFrac = f;
+    this._pendingSeekTimeSec = targetSec;
+    this._seekLockUntil = performance.now() + 450;
+    this.elapsedMs = Math.round(targetSec * 1000);
     this.lastTickAt = performance.now();
 
     if (this.audioEl && this.usingRealAudio && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+      const clampedSec = Math.min(this.audioEl.duration - 0.05, Math.max(0, f * this.audioEl.duration));
       try {
-        this.audioEl.currentTime = Math.min(this.audioEl.duration - 0.05, f * this.audioEl.duration);
+        this.audioEl.currentTime = clampedSec;
       } catch {
         // Ignore seek errors while metadata loads
+      }
+      if (!this.isPaused) {
+        const remMs = Math.max(0, (this.audioEl.duration - clampedSec) * 1000);
+        const safetyMs = Math.max(Math.round(remMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 12000);
+        this._scheduleRealSafetyTimer(this.currentRequestId, safetyMs);
       }
     } else if (this.isPlaying && !this.isPaused) {
       this._scheduleFallbackRemaining();
@@ -718,7 +744,12 @@ export class StoryAudioEngine {
         }
         this.audioEl.dataset.audioUrl = url;
       } else {
-        this.audioEl.currentTime = 0;
+        if (this.audioEl.readyState >= 1 && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+          const targetSec = Math.min(this.audioEl.duration - 0.05, Math.max(0, startFrac * this.audioEl.duration));
+          try {
+            this.audioEl.currentTime = targetSec;
+          } catch {}
+        }
       }
       this._applyPlaybackRateToElement();
 
@@ -746,11 +777,12 @@ export class StoryAudioEngine {
         return;
       }
 
-      if (startFrac > 0.01 && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.3) {
-        try {
-          this.audioEl.currentTime = Math.min(this.audioEl.duration - 0.05, startFrac * this.audioEl.duration);
-        } catch {
-          // Ignore
+      if (startFrac > 0.005 && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+        const desiredSec = Math.min(this.audioEl.duration - 0.05, Math.max(0, startFrac * this.audioEl.duration));
+        if (Math.abs((this.audioEl.currentTime || 0) - desiredSec) > 0.25) {
+          try {
+            this.audioEl.currentTime = desiredSec;
+          } catch {}
         }
       }
 
@@ -760,7 +792,8 @@ export class StoryAudioEngine {
       this.usingRealAudio = true;
       this.audioError = false;
       this.retrying = false;
-      this.highWaterFrac = Math.max(this.highWaterFrac, startFrac);
+      this._pendingSeekFrac = startFrac;
+      this._pendingSeekTimeSec = null;
       this._clearRetryTimer();
       this._clearFallbackTimer();
       // Safety timer driven by REAL `<audio>` duration when available (never cuts off mid-piece!)
@@ -804,7 +837,9 @@ export class StoryAudioEngine {
     this.audioErrorMessage = '';
     this.shotDurationMs = Math.max(1400, Math.round(Number(durationSec || 3.2) * 1000));
     const safeFrac = Math.min(0.95, Math.max(0, Number(startFrac) || 0));
-    this.highWaterFrac = safeFrac;
+    this._pendingSeekFrac = safeFrac;
+    this._pendingSeekTimeSec = null;
+    this._seekLockUntil = 0;
     this.elapsedMs = Math.round(safeFrac * this.shotDurationMs);
     this.lastTickAt = performance.now();
     this.isPlaying = true;
@@ -855,6 +890,15 @@ export class StoryAudioEngine {
   }
 
   getCurrentTimeSec() {
+    if (this.isLoadingRealAudio && !this.usingRealAudio) {
+      return this._pendingSeekTimeSec !== null ? this._pendingSeekTimeSec : Math.max(0, this.elapsedMs / 1000);
+    }
+    if (
+      this._pendingSeekTimeSec !== null &&
+      (this._seekLockUntil > performance.now() || Boolean(this.audioEl?.seeking))
+    ) {
+      return Math.max(0, this._pendingSeekTimeSec);
+    }
     if (this.usingRealAudio && this.audioEl && Number.isFinite(this.audioEl.currentTime)) {
       return Math.max(0, this.audioEl.currentTime);
     }
@@ -868,15 +912,25 @@ export class StoryAudioEngine {
     const t = Math.max(0, Number(sec) || 0);
     const dur = this.getRealDurationSec() || (this.shotDurationMs / 1000) || 1;
     const f = Math.min(0.995, Math.max(0, t / Math.max(0.25, dur)));
-    this.highWaterFrac = f;
+    this._pendingSeekFrac = f;
+    this._pendingSeekTimeSec = t;
+    this._seekLockUntil = performance.now() + 450;
     this.elapsedMs = Math.round(t * 1000);
     this.lastTickAt = performance.now();
     if (this.audioEl && this.usingRealAudio && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+      const clampedSec = Math.min(this.audioEl.duration - 0.05, Math.max(0, t));
       try {
-        this.audioEl.currentTime = Math.min(this.audioEl.duration - 0.05, t);
+        this.audioEl.currentTime = clampedSec;
       } catch {
         // Ignore seek errors while loading
       }
+      if (!this.isPaused) {
+        const remMs = Math.max(0, (this.audioEl.duration - clampedSec) * 1000);
+        const safetyMs = Math.max(Math.round(remMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 12000);
+        this._scheduleRealSafetyTimer(this.currentRequestId, safetyMs);
+      }
+    } else if (this.isPlaying && !this.isPaused) {
+      this._scheduleFallbackRemaining();
     }
   }
 
@@ -916,9 +970,19 @@ export class StoryAudioEngine {
     this.lastTickAt = performance.now();
 
     if (this.audioEl && this.usingRealAudio && !this.muted) {
+      if (this._pendingSeekTimeSec !== null && Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+        try {
+          this.audioEl.currentTime = Math.min(this.audioEl.duration - 0.05, Math.max(0, this._pendingSeekTimeSec));
+        } catch {}
+      }
       this.audioEl.play().catch(() => {
         this._handleAudioFailure(this.currentRequestId);
       });
+      if (Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 0.25) {
+        const remMs = Math.max(0, (this.audioEl.duration - (this.audioEl.currentTime || 0)) * 1000);
+        const safetyMs = Math.max(Math.round(remMs / Math.max(0.25, this.playbackSpeed || 1)) + 8000, 12000);
+        this._scheduleRealSafetyTimer(this.currentRequestId, safetyMs);
+      }
     } else if (!this.muted && this.currentArticleId && this.currentShotId) {
       const resumeReqId = this.currentRequestId;
       const resumeFrac = this.getProgress();
@@ -951,7 +1015,9 @@ export class StoryAudioEngine {
     this.isPaused = false;
     this.usingRealAudio = false;
     this.isLoadingRealAudio = false;
-    this.highWaterFrac = 0;
+    this._seekLockUntil = 0;
+    this._pendingSeekFrac = 0;
+    this._pendingSeekTimeSec = null;
     this.audioError = false;
     this.retrying = false;
     this.onEnded = null;
@@ -979,25 +1045,23 @@ export class StoryAudioEngine {
   getProgress() {
     if (!this.isPlaying) return 0;
     if (this.isLoadingRealAudio && !this.usingRealAudio) {
-      return this.highWaterFrac;
+      return this._pendingSeekFrac;
     }
-    let rawFrac = 0;
+    if (this._seekLockUntil > performance.now() || Boolean(this.audioEl?.seeking)) {
+      return this._pendingSeekFrac;
+    }
     if (
       this.usingRealAudio &&
       this.audioEl &&
       Number.isFinite(this.audioEl.duration) &&
       this.audioEl.duration > 0.25
     ) {
-      rawFrac = Math.min(1, Math.max(0, this.audioEl.currentTime / this.audioEl.duration));
-    } else {
-      const currentElapsed = this.isPaused
-        ? this.elapsedMs
-        : this.elapsedMs + Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
-      rawFrac = Math.min(1, Math.max(0, currentElapsed / Math.max(1, this.shotDurationMs)));
+      return Math.min(1, Math.max(0, this.audioEl.currentTime / this.audioEl.duration));
     }
-    const next = Math.max(this.highWaterFrac, rawFrac);
-    this.highWaterFrac = next;
-    return next;
+    const currentElapsed = this.isPaused
+      ? this.elapsedMs
+      : this.elapsedMs + Math.max(0, performance.now() - this.lastTickAt) * (this.playbackSpeed || 1);
+    return Math.min(1, Math.max(0, currentElapsed / Math.max(1, this.shotDurationMs)));
   }
 
   /**

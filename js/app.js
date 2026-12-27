@@ -36,7 +36,7 @@ import {
   setSingleCategoryWeight
 } from './algorithm.js?v=11.0';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=13.0';
+import { CardVideoPlayer } from './videoPlayer.js?v=13.2';
 import {
   createCardMediaElement,
   createMediaLightbox,
@@ -45,9 +45,9 @@ import {
 import { createAuthService } from './services/authService.js?v=11.0';
 import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=12.4';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
-import { buildStudySurface } from './study/studyView.js?v=11.0';
+import { buildStudySurface } from './study/studyView.js?v=13.2';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
-import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=11.0';
+import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.2';
 import { ChatService } from './chat/chatService.js?v=13.0';
 import { CommentsSheet } from './comments/commentsSheet.js?v=13.0';
 import { ChatView } from './chat/chatView.js?v=13.0';
@@ -62,7 +62,10 @@ import {
   isValidGeminiKeyFormat,
   saveLocalUserGeminiKey,
 } from './services/userAiKey.js?v=13.0';
-import { createLiquidPillController } from './services/liquidPill.js?v=13.1';
+import { createLiquidPillController } from './services/liquidPill.js?v=13.2';
+
+const MOBILE_NAV_ORDER = ['feed', 'community', 'search', 'chat', 'review', 'saved', 'account'];
+let restoreSettingsStickyHeader = null;
 
 let mobileNavPill = null;
 let modeSwitchPill = null;
@@ -655,6 +658,10 @@ function switchView(nextView, { focusSearch = false } = {}) {
   } else if (nextView === 'saved') {
     renderSavedView();
   } else if (nextView === 'account') {
+    const accScroller = document.querySelector('#view-account .panel-scroll');
+    if (accScroller && accScroller.scrollTop <= 10) {
+      restoreSettingsStickyHeader?.();
+    }
     renderVoicePreferencesUI();
     renderSpeedPreferencesUI();
     preloadVoicePreviewAudio();
@@ -2814,6 +2821,350 @@ function renderAccountView() {
 }
 
 /* ==========================================================================
+   Swipe v13.2 — Native Mobile Swipe Gestures
+   1) Horizontal swipe / drag on bottom .mobile-nav with Liquid Glass pill
+   2) Swipe UP on .feed-top-bar -> collapses into Dynamic Island `+` button
+   3) Swipe UP / sideways on Ajustes sticky .panel-header -> hides (no island)
+   ========================================================================== */
+
+function bindMobileNavSwipeGesture() {
+  const nav = document.querySelector('.mobile-nav');
+  if (!nav) return;
+  const items = Array.from(nav.querySelectorAll('.mobile-nav__item'));
+  if (!items.length) return;
+
+  let active = false;
+  let draggingPill = false;
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let lastHoverBtn = null;
+  let suppressClickUntil = 0;
+
+  const findBtnAtX = (clientX) => {
+    for (const btn of items) {
+      const r = btn.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right) return btn;
+    }
+    if (clientX < items[0].getBoundingClientRect().left) return items[0];
+    return items[items.length - 1];
+  };
+
+  nav.addEventListener(
+    'click',
+    (ev) => {
+      if (Date.now() < suppressClickUntil) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    },
+    true
+  );
+
+  nav.addEventListener('pointerdown', (ev) => {
+    if (ev.button > 0) return;
+    active = true;
+    draggingPill = false;
+    pointerId = ev.pointerId;
+    startX = ev.clientX;
+    startY = ev.clientY;
+    lastHoverBtn = ev.target.closest('.mobile-nav__item');
+  });
+
+  nav.addEventListener('pointermove', (ev) => {
+    if (!active || ev.pointerId !== pointerId) return;
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (!draggingPill && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      const startedOnActive = Boolean(lastHoverBtn && lastHoverBtn.classList.contains('is-active'));
+      if (startedOnActive) {
+        draggingPill = true;
+        try { nav.setPointerCapture(ev.pointerId); } catch {}
+      }
+    }
+    if (draggingPill) {
+      const hoverBtn = findBtnAtX(ev.clientX);
+      if (hoverBtn && hoverBtn !== lastHoverBtn) {
+        lastHoverBtn = hoverBtn;
+        mobileNavPill?.setDragTarget(hoverBtn, 1.14);
+      } else if (hoverBtn) {
+        mobileNavPill?.setDragTarget(hoverBtn, 1.12);
+      }
+    }
+  });
+
+  const finish = (ev) => {
+    if (!active || ev.pointerId !== pointerId) return;
+    active = false;
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (draggingPill) {
+      draggingPill = false;
+      try { nav.releasePointerCapture(ev.pointerId); } catch {}
+      const targetBtn = findBtnAtX(ev.clientX);
+      const targetNav = targetBtn?.dataset?.nav;
+      suppressClickUntil = Date.now() + 240;
+      if (targetNav && targetNav !== state.currentView) {
+        switchView(targetNav, { focusSearch: targetNav === 'search' });
+      } else {
+        mobileNavPill?.clearDrag({ animate: true });
+      }
+      return;
+    }
+
+    if (Math.abs(dx) >= 28 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      suppressClickUntil = Date.now() + 240;
+      const curView = state.currentView === 'algorithm'
+        ? 'account'
+        : state.currentView === 'profile'
+          ? 'community'
+          : state.currentView;
+      const curIdx = MOBILE_NAV_ORDER.indexOf(curView);
+      if (curIdx === -1) return;
+      // Right-to-left (dx < 0) advances; left-to-right (dx > 0) goes back
+      const nextIdx = dx < 0 ? curIdx + 1 : curIdx - 1;
+      if (nextIdx < 0 || nextIdx >= MOBILE_NAV_ORDER.length) {
+        mobileNavPill?.bounceEdge(dx < 0 ? 1 : -1);
+        return;
+      }
+      const nextNav = MOBILE_NAV_ORDER[nextIdx];
+      switchView(nextNav, { focusSearch: nextNav === 'search' });
+    }
+  };
+
+  nav.addEventListener('pointerup', finish);
+  nav.addEventListener('pointercancel', finish);
+}
+
+function bindFeedTopBarGesture() {
+  const topBar = document.querySelector('.feed-top-bar');
+  const feedFrame = dom.feedFrame || document.querySelector('.feed-frame');
+  const islandBtn = document.getElementById('btn-feed-header-island');
+  if (!topBar || !feedFrame || !islandBtn) return;
+
+  let active = false;
+  let dragging = false;
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+  let suppressClickUntil = 0;
+
+  const collapse = () => {
+    topBar.classList.remove('is-dragging');
+    topBar.style.transform = '';
+    topBar.style.opacity = '';
+    topBar.classList.add('is-collapsed');
+    feedFrame.classList.add('is-top-bar-collapsed');
+    islandBtn.hidden = false;
+  };
+
+  const expand = () => {
+    islandBtn.hidden = true;
+    topBar.classList.remove('is-collapsed', 'is-dragging');
+    topBar.style.transform = '';
+    topBar.style.opacity = '';
+    feedFrame.classList.remove('is-top-bar-collapsed');
+    requestAnimationFrame(() => modeSwitchPill?.sync({ animate: false }));
+  };
+
+  topBar.addEventListener(
+    'click',
+    (ev) => {
+      if (Date.now() < suppressClickUntil) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+    },
+    true
+  );
+
+  topBar.addEventListener('pointerdown', (ev) => {
+    if (ev.button > 0 || topBar.classList.contains('is-collapsed')) return;
+    active = true;
+    dragging = false;
+    pointerId = ev.pointerId;
+    startX = ev.clientX;
+    startY = ev.clientY;
+    startTime = Date.now();
+  });
+
+  topBar.addEventListener('pointermove', (ev) => {
+    if (!active || ev.pointerId !== pointerId) return;
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (!dragging && dy < -8 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+      dragging = true;
+      topBar.classList.add('is-dragging');
+      try { topBar.setPointerCapture(ev.pointerId); } catch {}
+    }
+    if (dragging) {
+      const clampedY = Math.max(-84, Math.min(0, dy));
+      topBar.style.transform = `translate3d(0, ${clampedY}px, 0)`;
+      topBar.style.opacity = String(Math.max(0.15, 1 + clampedY / 72));
+    }
+  });
+
+  const finishBar = (ev) => {
+    if (!active || ev.pointerId !== pointerId) return;
+    active = false;
+    const dy = ev.clientY - startY;
+    const elapsed = Date.now() - startTime;
+    const wasDragging = dragging;
+    dragging = false;
+    if (wasDragging) {
+      try { topBar.releasePointerCapture(ev.pointerId); } catch {}
+    }
+    if (dy <= -22 || (dy <= -14 && elapsed < 220)) {
+      suppressClickUntil = Date.now() + 240;
+      collapse();
+    } else if (wasDragging) {
+      topBar.classList.remove('is-dragging');
+      topBar.style.transform = '';
+      topBar.style.opacity = '';
+    }
+  };
+
+  topBar.addEventListener('pointerup', finishBar);
+  topBar.addEventListener('pointercancel', finishBar);
+
+  // Island tap or swipe-down restores the header cleanly
+  let islandStartY = 0;
+  let islandDown = false;
+  islandBtn.addEventListener('pointerdown', (ev) => {
+    islandDown = true;
+    islandStartY = ev.clientY;
+  });
+  islandBtn.addEventListener('pointerup', (ev) => {
+    if (!islandDown) return;
+    islandDown = false;
+    if (ev.clientY - islandStartY >= 18) {
+      expand();
+    }
+  });
+  islandBtn.addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    expand();
+  });
+}
+
+function bindSettingsStickyHeaderGesture() {
+  const header = document.querySelector('#view-account .panel-header');
+  const scroller = document.querySelector('#view-account .panel-scroll');
+  if (!header || !scroller) return;
+
+  let dismissed = false;
+  let waitForScrollDown = false;
+  let active = false;
+  let axis = '';
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+  let startTime = 0;
+
+  const restore = () => {
+    if (!dismissed && !header.classList.contains('is-dismissed-up') && !header.classList.contains('is-dismissed-left') && !header.classList.contains('is-dismissed-right')) {
+      return;
+    }
+    dismissed = false;
+    waitForScrollDown = false;
+    header.classList.remove('is-dragging', 'is-dismissed-up', 'is-dismissed-left', 'is-dismissed-right');
+    header.style.transform = '';
+    header.style.opacity = '';
+  };
+
+  restoreSettingsStickyHeader = restore;
+
+  const dismiss = (cls) => {
+    header.classList.remove('is-dragging', 'is-dismissed-up', 'is-dismissed-left', 'is-dismissed-right');
+    header.style.transform = '';
+    header.style.opacity = '';
+    header.classList.add(cls);
+    dismissed = true;
+    waitForScrollDown = scroller.scrollTop <= 14;
+  };
+
+  header.addEventListener('pointerdown', (ev) => {
+    if (ev.button > 0 || dismissed) return;
+    active = true;
+    axis = '';
+    pointerId = ev.pointerId;
+    startX = ev.clientX;
+    startY = ev.clientY;
+    startTime = Date.now();
+  });
+
+  header.addEventListener('pointermove', (ev) => {
+    if (!active || ev.pointerId !== pointerId) return;
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    if (!axis && Math.hypot(dx, dy) > 8) {
+      if (Math.abs(dx) > Math.abs(dy)) {
+        axis = 'x';
+      } else if (dy < 0) {
+        axis = 'y';
+      } else {
+        active = false;
+        return;
+      }
+      header.classList.add('is-dragging');
+      try { header.setPointerCapture(ev.pointerId); } catch {}
+    }
+    if (axis === 'x') {
+      header.style.transform = `translate3d(${dx}px, 0, 0)`;
+      header.style.opacity = String(Math.max(0.18, 1 - Math.abs(dx) / 180));
+    } else if (axis === 'y') {
+      const cy = Math.min(0, dy);
+      header.style.transform = `translate3d(0, ${cy}px, 0)`;
+      header.style.opacity = String(Math.max(0.18, 1 + cy / 90));
+    }
+  });
+
+  const finishHeader = (ev) => {
+    if (!active || ev.pointerId !== pointerId) return;
+    active = false;
+    const dx = ev.clientX - startX;
+    const dy = ev.clientY - startY;
+    const elapsed = Date.now() - startTime;
+    const lockedAxis = axis;
+    axis = '';
+    if (lockedAxis) {
+      try { header.releasePointerCapture(ev.pointerId); } catch {}
+    }
+    if (lockedAxis === 'y' && (dy <= -22 || (dy <= -14 && elapsed < 220))) {
+      dismiss('is-dismissed-up');
+      return;
+    }
+    if (lockedAxis === 'x' && (Math.abs(dx) >= 40 || (Math.abs(dx) >= 24 && elapsed < 220))) {
+      dismiss(dx < 0 ? 'is-dismissed-left' : 'is-dismissed-right');
+      return;
+    }
+    if (lockedAxis) {
+      header.classList.remove('is-dragging');
+      header.style.transform = '';
+      header.style.opacity = '';
+    }
+  };
+
+  header.addEventListener('pointerup', finishHeader);
+  header.addEventListener('pointercancel', finishHeader);
+
+  scroller.addEventListener(
+    'scroll',
+    () => {
+      if (!dismissed) return;
+      if (waitForScrollDown && scroller.scrollTop > 36) {
+        waitForScrollDown = false;
+      }
+      if (!waitForScrollDown && scroller.scrollTop <= 10) {
+        restore();
+      }
+    },
+    { passive: true }
+  );
+}
+
+/* ==========================================================================
    Global Controls (Nav, Theme, Feed Header, Keyboard, PWA Install)
    ========================================================================== */
 
@@ -4109,6 +4460,9 @@ async function init() {
   bindVoicePreferencesControls();
   bindSpeedPreferencesControls();
   bindShareSheetControls();
+  bindMobileNavSwipeGesture();
+  bindFeedTopBarGesture();
+  bindSettingsStickyHeaderGesture();
   registerServiceWorker();
 
   // Restore Chat session silently in background (updates unread badge + pulls D1 sync state!)

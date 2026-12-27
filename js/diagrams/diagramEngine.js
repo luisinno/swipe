@@ -149,33 +149,51 @@ function svgEl(tag, attrs = {}, textContent = null) {
 }
 
 function wrapLines(text, maxChars = 16, maxLines = 2) {
-  const words = String(text || '').replace(/…+$/g, '').trim().split(/\s+/).filter(Boolean);
-  if (!words.length) return [''];
+  const raw = String(text || '').replace(/…+$/g, '').replace(/\s+/g, ' ').trim();
+  if (!raw) return [''];
+  const limit = Math.max(4, Math.floor(Number(maxChars) || 16));
+  const tokens = raw.split(' ');
+  const words = [];
+  for (const tok of tokens) {
+    if (tok.length <= limit) {
+      words.push(tok);
+    } else {
+      for (let i = 0; i < tok.length; i += limit) {
+        words.push(tok.slice(i, i + limit));
+      }
+    }
+  }
   const lines = [];
   let cur = '';
   for (let i = 0; i < words.length; i += 1) {
     const w = words[i];
     const cand = cur ? `${cur} ${w}` : w;
-    if (cand.length <= maxChars) {
+    if (cand.length <= limit) {
       cur = cand;
-    } else if (lines.length < maxLines - 1) {
-      if (cur) lines.push(cur);
-      cur = w;
     } else {
-      // Fit remaining words cleanly on final line without mid-word ellipsis whenever possible
-      cur = cand;
-      break;
+      if (cur) lines.push(cur);
+      if (lines.length >= maxLines) {
+        cur = '';
+        break;
+      }
+      cur = w.slice(0, limit);
     }
   }
   if (cur && lines.length < maxLines) {
-    lines.push(cur.length > maxChars + 6 ? cur.slice(0, maxChars + 6).replace(/\s+\S*$/, '') : cur);
+    lines.push(cur.slice(0, limit).trim());
   }
-  return lines;
+  return lines.length ? lines : [raw.slice(0, limit).trim()];
 }
 
-function appendMultilineText(parent, x, y, text, { maxChars = 16, maxLines = 2, lineHeight = 15, cls = 'diag-node-label', anchor = 'middle' } = {}) {
+function appendMultilineText(
+  parent,
+  x,
+  y,
+  text,
+  { maxChars = 16, maxLines = 2, lineHeight = 15, cls = 'diag-node-label', anchor = 'middle', valign = 'middle' } = {}
+) {
   const lines = wrapLines(text, maxChars, maxLines);
-  const startY = y - ((lines.length - 1) * lineHeight) / 2;
+  const startY = valign === 'top' ? y : y - ((lines.length - 1) * lineHeight) / 2;
   const t = svgEl('text', { x, y: startY, 'text-anchor': anchor, class: cls });
   lines.forEach((line, idx) => {
     const sp = svgEl('tspan', { x, dy: idx === 0 ? '0' : String(lineHeight) }, line);
@@ -183,6 +201,87 @@ function appendMultilineText(parent, x, y, text, { maxChars = 16, maxLines = 2, 
   });
   parent.appendChild(t);
   return t;
+}
+
+/**
+ * Universal runtime guard: measures rendered SVG <text> nodes with getBBox(),
+ * gently shrinks overflowing lines to stay inside [8, 352] / parent card rect,
+ * and pushes apart any remaining vertically overlapping text pairs.
+ */
+function resolveSvgTextOverlaps(svg) {
+  if (!svg || !svg.isConnected || typeof svg.querySelectorAll !== 'function') return;
+  const textNodes = Array.from(svg.querySelectorAll('text')).filter((node) => {
+    if (!node.textContent || !node.textContent.trim()) return false;
+    if (node.closest('.is-hidden')) return false;
+    const style = window.getComputedStyle ? window.getComputedStyle(node) : null;
+    if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
+    return true;
+  });
+  if (!textNodes.length) return;
+
+  const getBox = (node) => {
+    try {
+      const b = node.getBBox();
+      if (!b || (b.width === 0 && b.height === 0)) return null;
+      return { x: b.x, y: b.y, w: b.width, h: b.height, right: b.x + b.width, bottom: b.y + b.height };
+    } catch {
+      return null;
+    }
+  };
+
+  // Pass 1: keep every text node inside [8, 352] and inside its immediate card <rect> if present
+  textNodes.forEach((node) => {
+    const b = getBox(node);
+    if (!b) return;
+    let maxW = 344;
+    let minX = 8;
+    let maxX = 352;
+    const parentG = node.parentElement;
+    if (parentG && parentG.tagName && parentG.tagName.toLowerCase() === 'g') {
+      const rect = parentG.querySelector(':scope > rect');
+      if (rect) {
+        const rx = Number(rect.getAttribute('x'));
+        const rw = Number(rect.getAttribute('width'));
+        if (Number.isFinite(rx) && Number.isFinite(rw) && rw >= 48 && rw <= 340) {
+          minX = Math.max(8, rx + 8);
+          maxX = Math.min(352, rx + rw - 8);
+          maxW = Math.max(36, maxX - minX);
+        }
+      }
+    }
+    const overflowsHoriz = b.w > maxW + 1 || b.x < minX - 1 || b.right > maxX + 1;
+    if (overflowsHoriz) {
+      const cs = window.getComputedStyle ? parseFloat(window.getComputedStyle(node).fontSize) : 13;
+      const baseFs = Number.isFinite(cs) && cs > 4 ? cs : 13;
+      const ratio = Math.max(0.78, Math.min(0.96, maxW / Math.max(b.w, 1)));
+      node.style.fontSize = `${(baseFs * ratio).toFixed(1)}px`;
+    }
+  });
+
+  // Pass 2: detect pairwise text collisions within the same logical layer & push lower down
+  const entries = textNodes
+    .map((node) => ({ node, box: getBox(node) }))
+    .filter((e) => e.box && e.box.h > 2);
+  entries.sort((a, b) => a.box.y - b.box.y);
+
+  for (let i = 0; i < entries.length; i += 1) {
+    const a = entries[i];
+    for (let j = i + 1; j < entries.length; j += 1) {
+      const b = entries[j];
+      const ox = Math.min(a.box.right, b.box.right) - Math.max(a.box.x, b.box.x);
+      const oy = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.y, b.box.y);
+      if (ox > 2 && oy > 2) {
+        const shift = Math.min(26, Math.ceil(oy) + 3);
+        const curY = parseFloat(b.node.getAttribute('y') || '0');
+        const nextY = Math.min(396 - b.box.h, curY + shift);
+        if (nextY > curY + 0.5) {
+          b.node.setAttribute('y', nextY.toFixed(1));
+          const updated = getBox(b.node);
+          if (updated) b.box = updated;
+        }
+      }
+    }
+  }
 }
 
 function createDefs(uid) {
@@ -343,39 +442,16 @@ function drawTekiaAmbientBackdrop(svg, uid) {
   svg.appendChild(bg);
 }
 
-function drawTekiaHookBanner(parent, hookText, uid) {
+function drawTekiaHookBanner(parent, hookText) {
   const clean = String(hookText || '').trim();
   if (!clean) return null;
   const g = svgEl('g', { class: 'tekia-hook-banner' });
-  g.appendChild(
-    svgEl('rect', {
-      x: 16,
-      y: 8,
-      width: 328,
-      height: 52,
-      rx: 14,
-      style: 'fill: var(--tekia-hook-bg, rgba(26, 22, 23, 0.92))',
-      stroke: `url(#swipeGrad-${uid})`,
-      'stroke-width': 1.8,
-      class: 'tekia-hook-pill'
-    })
-  );
-  g.appendChild(
-    svgEl('rect', {
-      x: 16,
-      y: 56,
-      width: 328,
-      height: 4,
-      rx: 2,
-      fill: `url(#swipeGrad-${uid})`,
-      class: 'tekia-hook-accent'
-    })
-  );
-  appendMultilineText(g, 180, 34, clean.toUpperCase(), {
-    maxChars: 28,
+  appendMultilineText(g, 180, 46, clean.toUpperCase(), {
+    maxChars: 30,
     maxLines: 2,
-    lineHeight: 16,
-    cls: 'tekia-hook-text'
+    lineHeight: 17,
+    cls: 'tekia-hook-text',
+    valign: 'top'
   });
   parent.appendChild(g);
   return g;
@@ -427,47 +503,81 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     });
   };
 
-  // Subtle top editorial title & qualitative/data badge inside SVG stage (fixed spacing: ZERO overlap!)
-  const headerShiftY = tekia && hasHookBanner ? 62 : 0;
+  // Unified Non-Overlapping Header Lanes:
+  //   Row 1 (y: 8..36): left = badge (capped <= 155px), right = deduplicated media strip (<= 28px icons)
+  //   Row 2 (y: 44..80): single clean title (either hook_banner on scene 0 OR scene.title, never both!)
   if (!compact) {
     if (scene.badge && !(tekia && hasHookBanner)) {
-      const badgeW = Math.max(82, scene.badge.length * 7.2 + 22);
+      const badgeLabel = String(scene.badge).slice(0, 20);
+      const badgeW = Math.min(155, Math.max(76, badgeLabel.length * 6.8 + 20));
       const badgeG = svgEl('g', { class: 'diag-fade-in', style: '--d: 0ms' });
       badgeG.append(
         svgEl('rect', {
           x: 18,
-          y: 8,
+          y: 10,
           width: badgeW,
           height: 22,
           rx: 11,
           class: scene.is_qualitative ? 'diag-badge-soft' : 'diag-badge-data'
         }),
-        svgEl('text', { x: 18 + badgeW / 2, y: 23, 'text-anchor': 'middle', class: 'diag-badge-text' }, scene.badge)
+        svgEl('text', { x: 18 + badgeW / 2, y: 25, 'text-anchor': 'middle', class: 'diag-badge-text' }, badgeLabel)
       );
       root.appendChild(badgeG);
     }
 
-    if ((sceneLogo || sceneLogoDomain) && !(tekia && hasHookBanner)) {
-      const sLogo = appendBrandLogo(root, 326, 20, 30, sceneLogo, sceneLogoDomain, uid, { highlight: true, cls: 'diag-fade-in' });
-      if (sLogo) sLogo.setAttribute('style', '--d: 60ms');
+    // Build deduplicated Row 1 right media strip (logos + optional subject photo)
+    const row1Items = [];
+    const seenLogoKeys = new Set(
+      elements.map((e) => String(e?.logo || '').trim().toLowerCase()).filter(Boolean)
+    );
+    if (sceneLogo || sceneLogoDomain) {
+      const sKey = String(sceneLogo || sceneLogoDomain).trim().toLowerCase();
+      seenLogoKeys.add(sKey);
+      row1Items.push({ kind: 'logo', key: sceneLogo, domain: sceneLogoDomain, cue_word: '' });
     }
+    if (type !== 'escena-imagen' && Array.isArray(scene.logos)) {
+      scene.logos.forEach((lg) => {
+        if (!lg) return;
+        const k = String(lg.key || lg.domain || '').trim().toLowerCase();
+        if (!k || seenLogoKeys.has(k) || !resolveBrandLogoUrl(lg.key, lg.domain)) return;
+        seenLogoKeys.add(k);
+        row1Items.push({ kind: 'logo', key: lg.key, domain: lg.domain, cue_word: lg.cue_word || '' });
+      });
+    }
+    if (
+      type !== 'escena-imagen' &&
+      type !== 'dato-clave' &&
+      type !== 'medidor' &&
+      String(scene.photo_url || '').trim() &&
+      row1Items.length <= 1
+    ) {
+      row1Items.push({ kind: 'photo', url: String(scene.photo_url).trim(), credit: scene.photo_credit || 'Foto real' });
+    }
+
+    row1Items.slice(0, 3).forEach((media, idx) => {
+      const mx = 330 - idx * 34;
+      const my = 21;
+      if (media.kind === 'photo') {
+        const pWrap = svgEl('g', { class: voiceSynced ? 'tekia-cue-logo' : 'diag-fade-in' });
+        appendSubjectPhotoMedallion(pWrap, mx, my, 28, media.url, uid, { highlight: true });
+        root.appendChild(pWrap);
+        registerStep(pWrap, { id: 'sc-subject-photo', cue_word: '', label: media.credit }, { fallbackAt: 0.06, kind: 'logo' });
+      } else {
+        const lWrap = svgEl('g', { class: voiceSynced ? 'tekia-cue-logo' : 'diag-fade-in' });
+        appendBrandLogo(lWrap, mx, my, 28, media.key, media.domain, uid, { highlight: true });
+        root.appendChild(lWrap);
+        registerStep(lWrap, { id: `sc-logo-${idx}`, cue_word: media.cue_word, label: media.key || '' }, { fallbackAt: Math.min(0.68, 0.08 + idx * 0.2), kind: 'logo' });
+      }
+    });
 
     if (scene.title && !(tekia && hasHookBanner)) {
       const titleG = svgEl('g', { class: 'diag-fade-in', style: '--d: 50ms' });
-      appendMultilineText(titleG, 180, 62, scene.title, {
-        maxChars: 34,
+      appendMultilineText(titleG, 180, 52, scene.title, {
+        maxChars: 33,
         maxLines: 2,
         lineHeight: 18,
-        cls: 'diag-scene-title'
-      });
-      root.appendChild(titleG);
-    } else if (scene.title && tekia && hasHookBanner) {
-      const titleG = svgEl('g', { class: 'diag-fade-in', style: '--d: 90ms' });
-      appendMultilineText(titleG, 180, 84, scene.title, {
-        maxChars: 36,
-        maxLines: 1,
-        lineHeight: 16,
-        cls: 'diag-scene-title diag-scene-title--compact'
+        cls: 'diag-scene-title',
+        valign: 'top'
       });
       root.appendChild(titleG);
     }
@@ -476,7 +586,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   const contentLayer = svgEl('g', { class: 'diag-content-layer' });
   root.appendChild(contentLayer);
 
-  const topOffset = compact ? 18 : tekia ? (hasHookBanner ? 102 : 96) : 102;
+  const topOffset = compact ? 18 : 94;
 
   // ------------------------------------------------------------------------
   // 1) FLUJO: Step-by-step connected boxes with animated curved arrows
@@ -554,7 +664,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         maxLines: 2,
         lineHeight: 14,
         cls: 'diag-node-label',
-        anchor: 'start'
+        anchor: 'start',
+        valign: 'middle'
       });
 
       if (el.value && el.value.toLowerCase() !== el.label.toLowerCase()) {
@@ -774,18 +885,19 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
       const textTopOffset = hasColLogo ? (compact ? 64 : 74) : 26;
       list.slice(0, 3).forEach((el, idx) => {
-        const itemY = y0 + textTopOffset + idx * (compact ? 48 : 66);
+        const itemY = y0 + textTopOffset + idx * (compact ? 48 : 64);
         const itemG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'}${el.id === focusId ? ' is-focus' : ''}`, style: `--d: ${idx * 130 + (isRight ? 180 : 60)}ms` });
         if (el.value) {
           itemG.appendChild(
-            svgEl('text', { x: x + colW / 2, y: itemY, 'text-anchor': 'middle', class: isRight ? 'diag-val-accent' : 'diag-val-muted' }, String(el.value).slice(0, 18))
+            svgEl('text', { x: x + colW / 2, y: itemY, 'text-anchor': 'middle', class: isRight ? 'diag-val-accent' : 'diag-val-muted' }, String(el.value).slice(0, 16))
           );
         }
-        appendMultilineText(itemG, x + colW / 2, itemY + (el.value ? 28 : 16), el.label, {
-          maxChars: 16,
+        appendMultilineText(itemG, x + colW / 2, itemY + (el.value ? 18 : 6), el.label, {
+          maxChars: 15,
           maxLines: 3,
           lineHeight: 14,
-          cls: 'diag-node-label'
+          cls: 'diag-node-label',
+          valign: 'top'
         });
         attachInteractive(itemG, el);
         contentLayer.appendChild(itemG);
@@ -931,6 +1043,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       );
     });
 
+    // Runtime pill de-overlap so nearby pins never collide
+    const placedPills = [];
     mapped.forEach(({ el, x, y }, idx) => {
       const isFocus = el.id === focusId || el.highlight;
       const g = svgEl('g', { class: `diag-pop-in${isFocus ? ' is-focus' : ''}`, style: `--d: ${idx * 150 + 100}ms` });
@@ -939,14 +1053,23 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       }
       g.appendChild(svgEl('circle', { cx: x, cy: y, r: isFocus ? 7.5 : 5.5, class: isFocus ? 'diag-dot-focus' : 'diag-dot' }));
 
-      const labelY = y < mapY + 46 ? y + 20 : y - 13;
-      const pillW = Math.min(130, Math.max(66, el.label.length * 6.5 + 18));
+      let labelY = y < mapY + 46 ? y + 22 : y - 15;
+      const shortLbl = String(el.label || '').slice(0, 18);
+      const pillW = Math.min(130, Math.max(66, shortLbl.length * 6.5 + 18));
       const pillX = Math.max(24, Math.min(336 - pillW, x - pillW / 2));
+      for (const prev of placedPills) {
+        const ox = Math.min(pillX + pillW, prev.x + prev.w) - Math.max(pillX, prev.x);
+        const oy = Math.min(labelY + 8, prev.y + 8) - Math.max(labelY - 12, prev.y - 12);
+        if (ox > 0 && oy > 0) {
+          labelY = labelY + 24 <= mapY + mapH - 12 ? labelY + 24 : Math.max(mapY + 22, labelY - 24);
+        }
+      }
+      placedPills.push({ x: pillX, y: labelY, w: pillW });
       g.appendChild(
         svgEl('rect', { x: pillX, y: labelY - 12, width: pillW, height: 20, rx: 10, class: isFocus ? 'diag-card-focus' : 'diag-card-box' })
       );
       g.appendChild(
-        svgEl('text', { x: pillX + pillW / 2, y: labelY + 2, 'text-anchor': 'middle', class: 'diag-map-label' }, el.label.slice(0, 18))
+        svgEl('text', { x: pillX + pillW / 2, y: labelY + 2, 'text-anchor': 'middle', class: 'diag-map-label' }, shortLbl)
       );
       attachInteractive(g, el);
       contentLayer.appendChild(g);
@@ -958,9 +1081,9 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   // ------------------------------------------------------------------------
   else if (type === 'red') {
     const items = elements.slice(0, 5);
-    const cy = topOffset + (compact ? 84 : 132);
+    const cy = topOffset + (compact ? 84 : 136);
     const radiusX = compact ? 105 : 112;
-    const radiusY = compact ? 54 : 88;
+    const radiusY = compact ? 54 : 92;
 
     const coords = items.map((el, idx) => {
       if (idx === 0 && items.length >= 3) {
@@ -969,10 +1092,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       const ringIdx = items.length >= 3 ? idx - 1 : idx;
       const ringCount = items.length >= 3 ? items.length - 1 : items.length;
       const angle = -Math.PI / 2 + (ringIdx / Math.max(1, ringCount)) * Math.PI * 2;
+      const rx = Math.round(180 + Math.cos(angle) * radiusX);
+      const ry = Math.round(cy + Math.sin(angle) * radiusY);
       return {
         el,
-        x: Math.round(180 + Math.cos(angle) * radiusX),
-        y: Math.round(cy + Math.sin(angle) * radiusY)
+        x: Math.max(44, Math.min(316, rx)),
+        y: compact ? ry : Math.max(topOffset + 42, Math.min(362, ry))
       };
     });
 
@@ -999,7 +1124,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     coords.forEach(({ el, x, y }, idx) => {
       const isFocus = el.id === focusId || el.highlight;
       const g = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'}${isFocus ? ' is-focus' : ''}`, style: `--d: ${idx * 140}ms` });
-      const r = isFocus ? (compact ? 32 : 40) : compact ? 27 : 34;
+      const r = isFocus ? (compact ? 32 : 38) : compact ? 27 : 36;
       g.appendChild(
         svgEl('circle', {
           cx: x,
@@ -1010,16 +1135,17 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       );
       const hasLogo = Boolean(resolveBrandLogoUrl(el.logo, el.logo_domain));
       if (hasLogo && !compact) {
-        appendBrandLogo(g, x, y - r + 4, 24, el.logo, el.logo_domain, uid, { highlight: isFocus });
+        appendBrandLogo(g, x, y - r - 6, 24, el.logo, el.logo_domain, uid, { highlight: isFocus });
       }
-      appendMultilineText(g, x, y + (el.value ? -5 : 3), el.label, {
+      appendMultilineText(g, x, y + (el.value ? -4 : 3), el.label, {
         maxChars: 11,
-        maxLines: 2,
-        lineHeight: 11,
-        cls: 'diag-node-label-sm'
+        maxLines: el.value ? 2 : 3,
+        lineHeight: 11.5,
+        cls: 'diag-node-label-sm',
+        valign: 'middle'
       });
       if (el.value) {
-        g.appendChild(svgEl('text', { x, y: y + 17, 'text-anchor': 'middle', class: 'diag-val-accent-sm' }, String(el.value).slice(0, 11)));
+        g.appendChild(svgEl('text', { x, y: y + 18, 'text-anchor': 'middle', class: 'diag-val-accent-sm' }, String(el.value).slice(0, 11)));
       }
       attachInteractive(g, el);
       contentLayer.appendChild(g);
@@ -1137,21 +1263,26 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     }
 
     const heroVal = String(mainEl.value || mainEl.label || '').slice(0, 14);
-    const heroFontCls = heroVal.length > 7 ? 'diag-hero-stat diag-hero-stat--md' : 'diag-hero-stat';
+    const heroFontCls = heroVal.length <= 6
+      ? 'diag-hero-stat'
+      : heroVal.length <= 10
+        ? 'diag-hero-stat diag-hero-stat--md'
+        : 'diag-hero-value';
     const hasTopBadge = hasHeroLogo || Boolean(scenePhotoUrl);
     const heroTextEl = svgEl(
       'text',
-      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasTopBadge ? 98 : 80)), 'text-anchor': 'middle', class: heroFontCls },
+      { x: 180, y: cardY + (compact ? (hasHeroLogo ? 74 : 62) : (hasTopBadge ? 96 : 76)), 'text-anchor': 'middle', class: heroFontCls },
       heroVal
     );
     g.appendChild(heroTextEl);
     if (!compact && !voiceSynced) animateNumberText(heroTextEl, heroVal, 780);
 
-    appendMultilineText(g, 180, cardY + (compact ? 102 : 132), mainEl.label || scene.callout || '', {
-      maxChars: 28,
+    appendMultilineText(g, 180, cardY + (compact ? 92 : (hasTopBadge ? 118 : 98)), mainEl.label || scene.callout || '', {
+      maxChars: 27,
       maxLines: 3,
-      lineHeight: 18,
-      cls: 'diag-zoom-title'
+      lineHeight: 17,
+      cls: 'diag-zoom-title',
+      valign: 'top'
     });
 
     const pillText = subEl ? `${subEl.value ? `${subEl.value} · ` : ''}${subEl.label}` : scene.callout;
@@ -1187,11 +1318,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const qG = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 40ms' });
     qG.appendChild(svgEl('rect', { x: 24, y: qY, width: 312, height: qH, rx: 18, class: 'diag-card-box' }));
     qG.appendChild(svgEl('text', { x: 180, y: qY + 20, 'text-anchor': 'middle', class: 'diag-val-muted' }, String(qEl.value || 'PREGUNTA').toUpperCase().slice(0, 22)));
-    appendMultilineText(qG, 180, qY + (compact ? 42 : 56), qEl.label, {
+    appendMultilineText(qG, 180, qY + (compact ? 36 : 38), qEl.label, {
       maxChars: 28,
       maxLines: 2,
       lineHeight: 16,
-      cls: 'diag-node-label'
+      cls: 'diag-node-label',
+      valign: 'top'
     });
     attachInteractive(qG, qEl);
     contentLayer.appendChild(qG);
@@ -1213,11 +1345,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       appendBrandLogo(aG, 52, aY + 28, 30, aEl.logo || sceneLogo, aEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
     }
     aG.appendChild(svgEl('text', { x: 180, y: aY + 24, 'text-anchor': 'middle', class: 'diag-val-accent' }, String(aEl.value || 'RESPUESTA').toUpperCase().slice(0, 22)));
-    appendMultilineText(aG, 180, aY + (compact ? 46 : 66), aEl.label, {
+    appendMultilineText(aG, 180, aY + (compact ? 38 : 42), aEl.label, {
       maxChars: 24,
       maxLines: 3,
-      lineHeight: 19,
-      cls: 'diag-zoom-title'
+      lineHeight: 18,
+      cls: 'diag-zoom-title',
+      valign: 'top'
     });
     attachInteractive(aG, aEl);
     contentLayer.appendChild(aG);
@@ -1255,12 +1388,14 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
         }
       }
 
-      g.appendChild(svgEl('text', { x: trackX, y: ry, class: isFocus ? 'diag-node-label' : 'diag-axis-label' }, String(el.label || '').slice(0, anyLogo ? 22 : 26)));
+      const valStr = el.value ? String(el.value).slice(0, 14) : '';
+      const safeLabelChars = Math.max(12, Math.floor((trackW - (valStr ? valStr.length * 8.2 + 16 : 0)) / 7.4));
+      g.appendChild(svgEl('text', { x: trackX, y: ry, class: isFocus ? 'diag-node-label' : 'diag-axis-label' }, String(el.label || '').slice(0, safeLabelChars)));
       let valEl = null;
-      if (el.value) {
-        valEl = svgEl('text', { x: trackX + trackW, y: ry, 'text-anchor': 'end', class: isFocus ? 'diag-val-accent' : 'diag-val-muted' }, String(el.value).slice(0, 14));
+      if (valStr) {
+        valEl = svgEl('text', { x: trackX + trackW, y: ry, 'text-anchor': 'end', class: isFocus ? 'diag-val-accent' : 'diag-val-muted' }, valStr);
         g.appendChild(valEl);
-        if (!compact && !voiceSynced && isFocus) animateNumberText(valEl, el.value, 720);
+        if (!compact && !voiceSynced && isFocus) animateNumberText(valEl, valStr, 720);
       }
 
       // Track rail
@@ -1454,10 +1589,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   else if (type === 'antes-despues-visual') {
     const beforeEl = elements[0] || { id: 'b1', label: 'Antes', value: 'ANTES', detail: '' };
     const afterEl = elements[1] || { id: 'a1', label: 'Ahora', value: 'AHORA', detail: '' };
-    const topY = topOffset + (compact ? 6 : 8);
-    const boxH = compact ? 70 : tekia ? 114 : 108;
 
     // BEFORE state card (give full width whenever no numeric callout is drawn!)
+    const topY = topOffset + (compact ? 6 : 4);
+    const boxH = compact ? 70 : tekia ? 116 : 112;
     const bG = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 40ms' });
     bG.appendChild(svgEl('rect', { x: 20, y: topY, width: 320, height: boxH, rx: 18, class: 'diag-card-box' }));
     const hasBLogo = Boolean(resolveBrandLogoUrl(beforeEl.logo, beforeEl.logo_domain));
@@ -1477,13 +1612,14 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     };
     const bFull = pickFullText(beforeEl);
     const aFull = pickFullText(afterEl);
-    bG.appendChild(svgEl('text', { x: bxText, y: topY + 23, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 22)));
-    appendMultilineText(bG, bxText, topY + (compact ? 43 : 45), bFull, {
-      maxChars: hasBigBefore ? (hasBLogo ? 20 : 24) : (hasBLogo ? 30 : 38),
+    bG.appendChild(svgEl('text', { x: bxText, y: topY + 22, class: 'diag-val-muted' }, String(beforeEl.value || 'ANTES').toUpperCase().slice(0, 22)));
+    appendMultilineText(bG, bxText, topY + (compact ? 36 : 40), bFull, {
+      maxChars: hasBigBefore ? (hasBLogo ? 18 : 22) : (hasBLogo ? 28 : 34),
       maxLines: compact ? 2 : 4,
       lineHeight: 14.5,
       cls: 'diag-node-label',
-      anchor: 'start'
+      anchor: 'start',
+      valign: 'top'
     });
     if (hasBigBefore) {
       bG.appendChild(svgEl('text', { x: 318, y: topY + boxH / 2 + 12, 'text-anchor': 'end', class: 'tekia-before-num' }, String(beforeEl.num)));
@@ -1508,7 +1644,7 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     // AFTER state card (give full width whenever no animated after-number is rendered!)
     const botY = arrowY2 + 5;
-    const afterH = boxH + (compact ? 4 : 16);
+    const afterH = compact ? boxH + 4 : 128;
     const aG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 260ms' });
     aG.appendChild(svgEl('rect', { x: 20, y: botY, width: 320, height: afterH, rx: 20, class: 'diag-card-focus' }));
     const hasALogo = Boolean(resolveBrandLogoUrl(afterEl.logo || sceneLogo, afterEl.logo_domain || sceneLogoDomain));
@@ -1518,13 +1654,14 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const axText = hasALogo ? 82 : 36;
     const hasANum = afterEl.num !== null && afterEl.num !== undefined && Number.isFinite(Number(afterEl.num));
     const hasBigAfter = tekia && !compact && hasANum && afterEl.from_num !== null && afterEl.from_num !== undefined;
-    aG.appendChild(svgEl('text', { x: axText, y: botY + 24, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 22)));
-    appendMultilineText(aG, axText, botY + (compact ? 44 : 46), aFull, {
-      maxChars: hasBigAfter ? (hasALogo ? 19 : 23) : (hasALogo ? 30 : 38),
+    aG.appendChild(svgEl('text', { x: axText, y: botY + 22, class: 'diag-val-accent' }, String(afterEl.value || 'AHORA').toUpperCase().slice(0, 22)));
+    appendMultilineText(aG, axText, botY + (compact ? 36 : 40), aFull, {
+      maxChars: hasBigAfter ? (hasALogo ? 18 : 22) : (hasALogo ? 28 : 34),
       maxLines: compact ? 2 : 4,
       lineHeight: 14.5,
       cls: 'diag-node-label',
-      anchor: 'start'
+      anchor: 'start',
+      valign: 'top'
     });
 
     let afterNumEl = null;
@@ -1552,8 +1689,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     const maxVal = Math.max(0.1, Number(mainEl.max_num) || 100);
     const ratio = Math.max(0.08, Math.min(1, Math.abs(Number(mainEl.num) || 0) / maxVal));
     const cx = 180;
-    const cy = topOffset + (compact ? 112 : 148);
-    const r = compact ? 70 : 104;
+    const cy = topOffset + (compact ? 112 : 136);
+    const r = compact ? 70 : 96;
     const arcLen = Math.PI * r;
     const arcEnd = arcLen * (1 - ratio);
     const targetDeg = -90 + ratio * 180;
@@ -1628,27 +1765,28 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     // Live-ticking hero readout below needle hub
     const heroVal = String(mainEl.value || `${Math.round(ratio * 100)} %`).slice(0, 12);
-    const valEl = svgEl('text', { x: cx, y: cy + (compact ? 30 : 44), 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' }, heroVal);
+    const valEl = svgEl('text', { x: cx, y: cy + (compact ? 30 : 40), 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' }, heroVal);
     gaugeG.appendChild(valEl);
     if (!compact && !voiceSynced) animateNumberText(valEl, heroVal, 860, mainEl.from_num);
 
-    appendMultilineText(gaugeG, cx, cy + (compact ? 50 : 72), mainEl.label, {
+    appendMultilineText(gaugeG, cx, cy + (compact ? 44 : 60), mainEl.label, {
       maxChars: 28,
       maxLines: 2,
-      lineHeight: 16,
-      cls: 'diag-node-label'
+      lineHeight: 15,
+      cls: 'diag-node-label',
+      valign: 'top'
     });
 
     // Side logo medallions (or verified real subject photo) popping cleanly around gauge
     const leftLogo = mainEl.logo || sceneLogo;
     const leftDomain = mainEl.logo_domain || sceneLogoDomain;
     if (!compact && resolveBrandLogoUrl(leftLogo, leftDomain)) {
-      appendBrandLogo(gaugeG, cx - r - 2, cy - 58, 34, leftLogo, leftDomain, uid, { highlight: true });
+      appendBrandLogo(gaugeG, 36, cy - 58, 32, leftLogo, leftDomain, uid, { highlight: true });
     } else if (!compact && String(scene.photo_url || '').trim()) {
-      appendSubjectPhotoMedallion(gaugeG, cx - r - 2, cy - 58, 42, scene.photo_url, uid, { highlight: true });
+      appendSubjectPhotoMedallion(gaugeG, 36, cy - 58, 38, scene.photo_url, uid, { highlight: true });
     }
     if (!compact && subEl && resolveBrandLogoUrl(subEl.logo, subEl.logo_domain)) {
-      appendBrandLogo(gaugeG, cx + r + 2, cy - 58, 34, subEl.logo, subEl.logo_domain, uid, { highlight: true });
+      appendBrandLogo(gaugeG, 324, cy - 58, 32, subEl.logo, subEl.logo_domain, uid, { highlight: true });
     }
 
     attachInteractive(gaugeG, mainEl);
@@ -1656,12 +1794,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     registerStep(gaugeG, mainEl, { fallbackAt: 0.04, numEl: valEl, numTarget: heroVal, startNum: mainEl.from_num });
 
     if (subEl && !compact) {
-      const sy = cy + 98;
+      const sy = cy + 104;
       const sg = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 360ms' });
-      sg.appendChild(svgEl('rect', { x: 24, y: sy, width: 312, height: 42, rx: 14, class: 'diag-callout-box' }));
-      sg.appendChild(svgEl('text', { x: 40, y: sy + 26, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 26)));
+      sg.appendChild(svgEl('rect', { x: 24, y: sy, width: 312, height: 40, rx: 14, class: 'diag-callout-box' }));
+      sg.appendChild(svgEl('text', { x: 40, y: sy + 25, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 20)));
       if (subEl.value) {
-        sg.appendChild(svgEl('text', { x: 320, y: sy + 26, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 14)));
+        sg.appendChild(svgEl('text', { x: 320, y: sy + 25, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 14)));
       }
       attachInteractive(sg, subEl);
       contentLayer.appendChild(sg);
@@ -1679,17 +1817,17 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
 
     const gridG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'} is-focus`, style: '--d: 40ms' });
     const cols = 10;
-    const cell = compact ? 14 : 16.5;
-    const dotR = compact ? 4.4 : 5.2;
+    const cell = compact ? 14 : 16;
+    const dotR = compact ? 4.4 : 5.0;
     const gridW = (cols - 1) * cell;
     const gx0 = compact ? 114 : 180 - gridW / 2;
-    const gy0 = topOffset + (compact ? 18 : 10);
+    const gy0 = topOffset + (compact ? 18 : 6);
 
     // Big live-ticking percentage + logo header above grid on full stage
     const heroVal = String(mainEl.value || `${pct} %`).slice(0, 10);
     const valEl = svgEl(
       'text',
-      { x: compact ? 286 : 180, y: compact ? gy0 + 48 : gy0 + 10 * cell + 34, 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' },
+      { x: compact ? 286 : 180, y: compact ? gy0 + 48 : gy0 + 180, 'text-anchor': 'middle', class: compact ? 'diag-hero-value' : 'diag-hero-stat' },
       heroVal
     );
 
@@ -1708,18 +1846,19 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     }
 
     if (!compact && resolveBrandLogoUrl(mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain)) {
-      appendBrandLogo(gridG, 44, gy0 + 78, 36, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
+      appendBrandLogo(gridG, 44, gy0 + 72, 34, mainEl.logo || sceneLogo, mainEl.logo_domain || sceneLogoDomain, uid, { highlight: true });
     }
 
     gridG.appendChild(valEl);
     if (!compact && !voiceSynced) animateNumberText(valEl, heroVal, 920, 0);
 
     if (!compact) {
-      appendMultilineText(gridG, 180, gy0 + 10 * cell + 56, mainEl.label, {
+      appendMultilineText(gridG, 180, gy0 + 200, mainEl.label, {
         maxChars: 34,
         maxLines: 2,
         lineHeight: 15,
-        cls: 'diag-node-label'
+        cls: 'diag-node-label',
+        valign: 'top'
       });
     }
 
@@ -1728,10 +1867,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     registerStep(gridG, mainEl, { fallbackAt: 0.04, numEl: valEl, numTarget: heroVal, startNum: 0 });
 
     if (subEl && !compact) {
-      const sy = gy0 + 10 * cell + 76;
+      const sy = gy0 + 240;
       const sg = svgEl('g', { class: voiceSynced ? '' : 'diag-pop-in', style: '--d: 360ms' });
       sg.appendChild(svgEl('rect', { x: 24, y: sy, width: 312, height: 34, rx: 12, class: 'diag-callout-box' }));
-      sg.appendChild(svgEl('text', { x: 40, y: sy + 22, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 25)));
+      sg.appendChild(svgEl('text', { x: 40, y: sy + 22, class: 'diag-callout-text' }, String(subEl.label || '').slice(0, 20)));
       if (subEl.value) {
         sg.appendChild(svgEl('text', { x: 320, y: sy + 22, 'text-anchor': 'end', class: 'diag-val-accent' }, String(subEl.value).slice(0, 12)));
       }
@@ -1747,11 +1886,11 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   else if (type === 'pilas-monedas') {
     const items = elements.slice(0, 3);
     const maxNum = Math.max(...items.map((e) => Math.max(0.1, Number(e.num) || 1)), 1);
-    const baseY = compact ? 168 : topOffset + 196;
+    const baseY = compact ? 168 : topOffset + 174;
     const coinRx = items.length === 1 ? 48 : items.length === 2 ? 42 : 34;
     const coinRy = items.length === 1 ? 13 : 11;
-    const coinStep = compact ? 9 : 13;
-    const maxCoins = compact ? 7 : 12;
+    const coinStep = compact ? 9 : 11.5;
+    const maxCoins = compact ? 7 : 10;
 
     // Subtle ground baseline
     contentLayer.appendChild(
@@ -1805,11 +1944,12 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       }
 
       // Label under baseline
-      appendMultilineText(stackG, cx, baseY + coinRy + 22, el.label, {
+      appendMultilineText(stackG, cx, baseY + coinRy + 20, el.label, {
         maxChars: items.length === 1 ? 28 : 14,
         maxLines: 2,
         lineHeight: 14,
-        cls: isFocus ? 'diag-node-label' : 'diag-axis-label'
+        cls: isFocus ? 'diag-node-label' : 'diag-axis-label',
+        valign: 'top'
       });
 
       attachInteractive(stackG, el);
@@ -1823,10 +1963,10 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     });
 
     if (scene.callout && !compact) {
-      const cyCall = baseY + coinRy + 42;
+      const cyCall = baseY + coinRy + 52;
       const cg = svgEl('g', { class: voiceSynced ? '' : 'diag-fade-in', style: '--d: 320ms' });
       cg.appendChild(svgEl('rect', { x: 20, y: cyCall, width: 320, height: 38, rx: 12, class: 'diag-callout-box' }));
-      appendMultilineText(cg, 180, cyCall + 20, String(scene.callout), {
+      appendMultilineText(cg, 180, cyCall + 19, String(scene.callout), {
         maxChars: 34,
         maxLines: 2,
         lineHeight: 13,
@@ -1867,17 +2007,25 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       'clip-path': `url(#${imgClipId})`,
       class: compact ? '' : 'tekia-ken-burns'
     });
+    const imgLogos = Array.isArray(scene.logos) && scene.logos.length > 0
+      ? scene.logos.slice(0, 3)
+      : elements
+          .filter((e) => resolveBrandLogoUrl(e.logo, e.logo_domain))
+          .slice(0, 3)
+          .map((e) => ({ key: e.logo, domain: e.logo_domain, cue_word: e.cue_word || '' }));
+
     const sheenRect = svgEl('rect', { x: 18, y: imgY + imgH - 46, width: 324, height: 46, rx: 16, fill: 'rgba(17,16,17,0.34)', 'clip-path': `url(#${imgClipId})` });
     let creditG = null;
     if (!compact && photoCredit) {
       const shortCredit = photoCredit.replace(/^Wikipedia\s*\(ES\)\s*·\s*/i, 'Wikipedia · ').replace(/\s*\([^)]*\)\s*$/, '');
       let creditLabel = `Foto: ${shortCredit}`;
-      if (creditLabel.length > 52) {
-        creditLabel = creditLabel.slice(0, 52).replace(/\s+\S*$/, '').trim();
+      if (creditLabel.length > 48) {
+        creditLabel = creditLabel.slice(0, 48).replace(/\s+\S*$/, '').trim();
       }
-      const pillW = Math.min(312, Math.max(96, creditLabel.length * 5.05 + 24));
+      const pillW = Math.min(308, Math.max(96, creditLabel.length * 5.05 + 24));
       const pillX = Math.max(22, 336 - pillW);
-      const pillY = imgY + imgH - 26;
+      // Place credit pill top-right when bottom-left brand logos exist so they NEVER overlap!
+      const pillY = imgLogos.length > 0 ? imgY + 8 : imgY + imgH - 26;
       creditG = svgEl('g', {});
       creditG.appendChild(svgEl('rect', { x: pillX, y: pillY, width: pillW, height: 19, rx: 9.5, class: 'diag-photo-credit-pill' }));
       creditG.appendChild(svgEl('text', { x: pillX + pillW / 2, y: pillY + 13, 'text-anchor': 'middle', class: 'diag-photo-credit-text' }, creditLabel));
@@ -1893,37 +2041,30 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
     contentLayer.appendChild(frameG);
     registerStep(frameG, mainEl, { fallbackAt: 0.02 });
 
-    // Cue-synced official logos positioned along the bottom of the image frame
-    const imgLogos = Array.isArray(scene.logos) && scene.logos.length > 0
-      ? scene.logos.slice(0, 3)
-      : elements
-          .filter((e) => resolveBrandLogoUrl(e.logo, e.logo_domain))
-          .slice(0, 3)
-          .map((e) => ({ key: e.logo, domain: e.logo_domain, cue_word: e.cue_word || '' }));
-
     if (!compact && imgLogos.length > 0) {
       imgLogos.forEach((lg, idx) => {
-        const lx = 50 + idx * 46;
+        const lx = 48 + idx * 44;
         const ly = imgY + imgH - 22;
         const lgWrap = svgEl('g', { class: 'tekia-cue-logo' });
-        appendBrandLogo(lgWrap, lx, ly, 34, lg.key, lg.domain, uid, { highlight: true });
+        appendBrandLogo(lgWrap, lx, ly, 32, lg.key, lg.domain, uid, { highlight: true });
         contentLayer.appendChild(lgWrap);
         registerStep(lgWrap, { id: `cue-img-logo-${idx}`, cue_word: lg.cue_word || '', label: lg.key || '' }, { fallbackAt: Math.min(0.68, 0.14 + idx * 0.24) });
       });
     }
 
-    // Crisp bottom closing question / takeaway card (full text, zero truncation!)
+    // Crisp bottom closing question / takeaway card (full text, zero truncation or overlap!)
     if (!compact) {
       const cardY = imgY + imgH + 12;
-      const cardH = 112;
+      const cardH = 114;
       const cardG = svgEl('g', { class: `${voiceSynced ? '' : 'diag-pop-in'} is-focus` });
       cardG.appendChild(svgEl('rect', { x: 18, y: cardY, width: 324, height: cardH, rx: 18, class: 'diag-closing-card' }));
       cardG.appendChild(svgEl('text', { x: 180, y: cardY + 22, 'text-anchor': 'middle', class: 'diag-val-accent' }, String(mainEl.value || 'QUÉDATE CON ESTO').slice(0, 26)));
-      appendMultilineText(cardG, 180, cardY + 62, mainEl.label || scene.callout || scene.subtitle, {
-        maxChars: 35,
+      appendMultilineText(cardG, 180, cardY + 40, mainEl.label || scene.callout || scene.subtitle, {
+        maxChars: 33,
         maxLines: 4,
         lineHeight: 16,
-        cls: 'diag-callout-text'
+        cls: 'diag-callout-text',
+        valign: 'top'
       });
       attachInteractive(cardG, mainEl);
       contentLayer.appendChild(cardG);
@@ -1936,8 +2077,8 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
   // ------------------------------------------------------------------------
   else {
     const mainEl = elements[0] || { id: 'key', label: scene.callout || scene.subtitle, value: 'IDEA CLAVE', detail: scene.voice_text };
-    const cardY = topOffset + (compact ? 16 : 24);
-    const cardH = compact ? 132 : tekia ? 228 : 210;
+    const cardY = topOffset + (compact ? 16 : 14);
+    const cardH = compact ? 132 : tekia ? 240 : 220;
     const g = svgEl('g', { class: `${voiceSynced ? '' : 'diag-zoom-in'} is-focus`, style: '--d: 60ms' });
 
     g.appendChild(
@@ -1976,16 +2117,17 @@ function drawSceneContent(root, scene, uid, { interactive = true, onSelect = nul
       });
     }
 
-    const labelTop = !compact && closeLogos.length > 0 ? cardY + 96 : cardY + 48;
+    const labelTop = !compact && closeLogos.length > 0 ? cardY + 96 : cardY + 46;
     g.appendChild(
       svgEl('text', { x: 180, y: labelTop, 'text-anchor': 'middle', class: 'diag-val-accent' }, mainEl.value || 'QUÉDATE CON ESTO')
     );
 
-    appendMultilineText(g, 180, labelTop + (compact ? 38 : 66), mainEl.label || scene.callout || scene.subtitle, {
-      maxChars: 28,
+    appendMultilineText(g, 180, labelTop + (compact ? 22 : 26), mainEl.label || scene.callout || scene.subtitle, {
+      maxChars: 27,
       maxLines: 5,
       lineHeight: 19,
-      cls: 'diag-closing-headline'
+      cls: 'diag-closing-headline',
+      valign: 'top'
     });
 
     attachInteractive(g, mainEl);
@@ -2018,7 +2160,7 @@ export function renderPreviewDiagram(scene, container, explainer = null) {
     drawTekiaAmbientBackdrop(svg, uid);
     const hasHook = Boolean(explainer?.hook_banner);
     if (hasHook) {
-      drawTekiaHookBanner(svg, explainer.hook_banner, uid);
+      drawTekiaHookBanner(svg, explainer.hook_banner);
     }
     const cam = svgEl('g', { class: 'tekia-camera' });
     drawSceneContent(cam, scene, uid, { interactive: false, compact: false, tekia: true, hasHookBanner: hasHook });
@@ -2028,6 +2170,9 @@ export function renderPreviewDiagram(scene, container, explainer = null) {
     drawSceneContent(svg, scene, uid, { interactive: false, compact: false });
   }
   container.replaceChildren(svg);
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => resolveSvgTextOverlaps(svg));
+  }
   return svg;
 }
 
@@ -2129,7 +2274,7 @@ export class DiagramEngine {
         this._tekiaCamera = svgEl('g', { class: 'tekia-camera' });
         svg.appendChild(this._tekiaCamera);
         this._tekiaHookEl = this.explainer?.hook_banner
-          ? drawTekiaHookBanner(svg, this.explainer.hook_banner, shellUid)
+          ? drawTekiaHookBanner(svg, this.explainer.hook_banner)
           : null;
         this.container.insertBefore(svg, this.detailPill);
         this.svg = svg;
@@ -2164,66 +2309,11 @@ export class DiagramEngine {
         onSelect: (elObj) => this.selectElement(elObj)
       });
 
-      // Cue-synced floating brand logos declared on scene.logos (skip duplicates already rendered on diagram nodes!)
-      const elLogoKeys = new Set(
-        (scene.elements || [])
-          .map((e) => String(e?.logo || '').trim().toLowerCase())
-          .filter(Boolean)
-      );
-      const extraLogos =
-        scene.diagram_type !== 'escena-imagen' && Array.isArray(scene.logos)
-          ? scene.logos.filter((lg) => lg && !elLogoKeys.has(String(lg.key || '').trim().toLowerCase())).slice(0, 3)
-          : [];
-      const hasExtraLogos = extraLogos.length > 0;
-      // Verified real subject photo floating badge on non-image scenes
-      if (
-        scene.diagram_type !== 'escena-imagen' &&
-        scene.diagram_type !== 'dato-clave' &&
-        scene.diagram_type !== 'medidor' &&
-        String(scene.photo_url || '').trim() &&
-        extraLogos.length <= 1
-      ) {
-        const isHookZero = sceneIndex === 0 && Boolean(this._tekiaHookEl);
-        const px = hasExtraLogos ? 34 : 324;
-        const py = isHookZero ? 88 : 26;
-        const pWrap = svgEl('g', { class: 'tekia-cue-logo' });
-        appendSubjectPhotoMedallion(pWrap, px, py, 44, scene.photo_url, sceneUid, { highlight: true });
-        sceneLayer.appendChild(pWrap);
-        this.voiceSteps.push({
-          node: pWrap,
-          elObj: { id: 'sc-subject-photo', cue_word: '', label: scene.photo_credit || 'Foto real' },
-          fallbackAt: 0.06,
-          revealAt: 0.06,
-          revealed: false,
-          numEl: null,
-          numTarget: '',
-          kind: 'logo'
-        });
-      }
-      if (hasExtraLogos) {
-        const isHookZero = sceneIndex === 0 && Boolean(this._tekiaHookEl);
-        extraLogos.forEach((lg, idx) => {
-          if (!resolveBrandLogoUrl(lg.key, lg.domain)) return;
-          const lx = isHookZero ? (extraLogos.length === 1 ? 332 : idx === 0 ? 28 : idx === 1 ? 302 : 334) : 330 - idx * 36;
-          const ly = isHookZero ? 84 : 22;
-          const lgWrap = svgEl('g', { class: 'tekia-cue-logo' });
-          appendBrandLogo(lgWrap, lx, ly, 30, lg.key, lg.domain, sceneUid, { highlight: true });
-          sceneLayer.appendChild(lgWrap);
-          this.voiceSteps.push({
-            node: lgWrap,
-            elObj: { id: `sc-logo-${idx}`, cue_word: lg.cue_word || '', label: lg.key || '' },
-            fallbackAt: Math.min(0.7, 0.08 + idx * 0.24),
-            revealAt: Math.min(0.7, 0.08 + idx * 0.24),
-            revealed: false,
-            numEl: null,
-            numTarget: '',
-            kind: 'logo'
-          });
-        });
-      }
-
       this._tekiaCamera.replaceChildren(sceneLayer);
       this._tekiaSceneLayer = sceneLayer;
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => resolveSvgTextOverlaps(this.svg));
+      }
       return;
     }
 
@@ -2259,6 +2349,9 @@ export class DiagramEngine {
     }
     this.svg = svg;
     this.svg.style.setProperty('--swipe-speed', String(this.playbackSpeed || 1));
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => resolveSvgTextOverlaps(svg));
+    }
   }
 
   setPlaybackSpeed(speed) {

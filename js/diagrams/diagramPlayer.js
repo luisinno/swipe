@@ -7,8 +7,8 @@
    - Supports preloading next scene AND next feed article seamlessly
    ========================================================================== */
 
-import { DiagramEngine } from './diagramEngine.js?v=12.3.2';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=13.0';
+import { DiagramEngine } from './diagramEngine.js?v=13.2';
+import { StoryAudioEngine } from '../story/audioEngine.js?v=13.2';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -89,6 +89,8 @@ export class DiagramVideoPlayer {
     this.keywordTriggered = false;
     this.rafId = null;
     this.isScrubbing = false;
+    this._wasPausedBeforeScrub = false;
+    this._lastLocalFrac = 0;
     this.baseSpeed = 1;
     this.holdSpeedActive = false;
     this.sceneEndFractions = [];
@@ -372,18 +374,44 @@ export class DiagramVideoPlayer {
     return { sceneIndex: targetIdx, localFrac };
   }
 
-  _showSceneVisual(sceneIndex, { stayPaused = false, startLocalFrac = 0 } = {}) {
+  _showSceneVisual(sceneIndex, { stayPaused = false, startLocalFrac = 0, forceRender = true, realTimeSec = null } = {}) {
     const bounded = Math.max(0, Math.min(this.scenes.length - 1, sceneIndex));
+    const sameScene = bounded === this.currentSceneIndex && !forceRender && Boolean(this.engine.svg);
     this.currentSceneIndex = bounded;
-    this.keywordTriggered = false;
+    this.keywordTriggered = startLocalFrac >= 0.56;
+    this._lastLocalFrac = Math.max(0, startLocalFrac);
     const scene = this.scenes[bounded];
     if (!scene) return;
     this.engine.setPaused(stayPaused);
-    this.engine.renderScene(scene, bounded);
-    this._renderSubtitle(scene, bounded);
-    this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
-    this.engine.syncToProgress(stayPaused ? 0.85 : Math.max(0.02, startLocalFrac), { allowRewind: false });
-    this.onSceneChange(bounded, scene);
+    if (!sameScene) {
+      this.engine.renderScene(scene, bounded);
+      this._renderSubtitle(scene, bounded);
+      this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
+      this.onSceneChange(bounded, scene);
+    }
+    const visualProg = stayPaused && startLocalFrac <= 0.02 ? 0.85 : Math.max(0, startLocalFrac);
+    this.engine.syncToProgress(visualProg, { allowRewind: true });
+    if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
+      this._highlightWordAtProgress(Math.max(0, startLocalFrac), realTimeSec);
+    }
+  }
+
+  _mapFracToSyncOrFraction(frac) {
+    const f = Math.min(0.999, Math.max(0, Number(frac) || 0));
+    if (this.realSync?.scenes?.length) {
+      const exactSec = f * Math.max(0.5, this.totalDurationSec);
+      let idx = 0;
+      for (let i = 0; i < this.realSync.scenes.length; i += 1) {
+        if (exactSec >= Number(this.realSync.scenes[i].start || 0)) idx = i;
+      }
+      const sc = this.realSync.scenes[idx];
+      const scStart = Number(sc.start || 0);
+      const scSpan = Math.max(0.1, Number(sc.end || this.totalDurationSec) - scStart);
+      const localFrac = Math.min(0.995, Math.max(0, (exactSec - scStart) / scSpan));
+      return { sceneIndex: idx, localFrac, exactSec };
+    }
+    const { sceneIndex, localFrac } = this._mapFractionToScene(f);
+    return { sceneIndex, localFrac, exactSec: f * Math.max(0.5, this.totalDurationSec) };
   }
 
   _bindScrubBar(cardEl) {
@@ -399,17 +427,19 @@ export class DiagramVideoPlayer {
 
     const previewAtFrac = (frac) => {
       this._setProgress(frac);
-      const { sceneIndex, localFrac } = this._mapFractionToScene(frac);
+      const { sceneIndex, localFrac, exactSec } = this._mapFracToSyncOrFraction(frac);
       if (sceneIndex !== this.currentSceneIndex && this.scenes[sceneIndex]) {
-        this.currentSceneIndex = sceneIndex;
-        const scene = this.scenes[sceneIndex];
-        this.engine.renderScene(scene, sceneIndex);
-        this._renderSubtitle(scene, sceneIndex);
-        this.engine.prepareVoiceTimeline(this.wordTimeline, scene);
-        this.onSceneChange(sceneIndex, scene);
+        this._showSceneVisual(sceneIndex, {
+          stayPaused: true,
+          startLocalFrac: localFrac,
+          forceRender: true,
+          realTimeSec: this.realSync ? exactSec : null
+        });
+      } else {
+        this._lastLocalFrac = localFrac;
+        this.engine.syncToProgress(localFrac, { allowRewind: true });
+        this._highlightWordAtProgress(localFrac, this.realSync ? exactSec : null);
       }
-      this.engine.syncToProgress(localFrac, { allowRewind: true });
-      this._highlightWordAtProgress(localFrac, frac * this.totalDurationSec);
     };
 
     const down = (ev) => {
@@ -417,6 +447,7 @@ export class DiagramVideoPlayer {
       ev.stopPropagation();
       ev.preventDefault();
       this.isScrubbing = true;
+      this._wasPausedBeforeScrub = this.isPaused;
       bar.classList.add('is-scrubbing');
       if (bar.setPointerCapture) {
         try { bar.setPointerCapture(ev.pointerId); } catch {}
@@ -442,8 +473,13 @@ export class DiagramVideoPlayer {
         try { bar.releasePointerCapture(ev.pointerId); } catch {}
       }
       const frac = getFracFromEvent(ev);
-      const { sceneIndex, localFrac } = this._mapFractionToScene(frac);
-      this.goToScene(sceneIndex, { startFrac: localFrac, skipSfx: true });
+      const { sceneIndex, localFrac, exactSec } = this._mapFracToSyncOrFraction(frac);
+      this.goToScene(sceneIndex, {
+        startFrac: localFrac,
+        skipSfx: true,
+        targetSec: this.realSync ? exactSec : null,
+        respectColdStart: this._wasPausedBeforeScrub && !this.audio.hasUserStarted
+      });
     };
 
     const click = (ev) => {
@@ -492,7 +528,7 @@ export class DiagramVideoPlayer {
     return activeIdx;
   }
 
-  goToScene(sceneIndex, { startFrac = 0, skipSfx = false, respectColdStart = false } = {}) {
+  goToScene(sceneIndex, { startFrac = 0, skipSfx = false, respectColdStart = false, targetSec = null } = {}) {
     if (!this.isActive || !this.scenes.length) return;
     const bounded = Math.max(0, Math.min(this.scenes.length - 1, sceneIndex));
     const stayPaused = respectColdStart && !this.audio.hasUserStarted;
@@ -508,10 +544,25 @@ export class DiagramVideoPlayer {
 
     const startTotal = this.sceneStartFractions[bounded] || 0;
     const endTotal = this.sceneEndFractions[bounded] || 1;
-    const targetTotalFrac = Math.min(0.99, Math.max(0, startTotal + Math.min(0.98, Math.max(0, startFrac)) * (endTotal - startTotal)));
+    const safeLocalFrac = Math.min(0.99, Math.max(0, Number(startFrac) || 0));
+    const targetTotalFrac = Math.min(0.995, Math.max(0, startTotal + safeLocalFrac * (endTotal - startTotal)));
+    const exactSec =
+      targetSec !== null && Number.isFinite(Number(targetSec))
+        ? Math.max(0, Number(targetSec))
+        : this.realSync?.scenes?.[bounded]
+          ? Number(this.realSync.scenes[bounded].start || 0) +
+            safeLocalFrac * Math.max(0.1, Number(this.realSync.scenes[bounded].end || this.totalDurationSec) - Number(this.realSync.scenes[bounded].start || 0))
+          : targetTotalFrac * Math.max(0.5, this.totalDurationSec);
 
-    this._showSceneVisual(bounded, { stayPaused, startLocalFrac: startFrac });
-    this._setProgress(targetTotalFrac);
+    const sameScene = bounded === this.currentSceneIndex && Boolean(this.engine.svg);
+    this._showSceneVisual(bounded, {
+      stayPaused,
+      startLocalFrac: safeLocalFrac,
+      forceRender: !sameScene,
+      realTimeSec: this.realSync ? exactSec : null
+    });
+    const barFrac = this.realSync ? Math.min(1, Math.max(0, exactSec / Math.max(0.5, this.totalDurationSec))) : targetTotalFrac;
+    this._setProgress(barFrac);
 
     if (!stayPaused && bounded > 0 && !skipSfx) {
       this.audio.playSfx('whoosh');
@@ -519,7 +570,11 @@ export class DiagramVideoPlayer {
     this.audio.setBgDucked(true);
 
     if (this.audio.isPlaying && this.audio.currentShotId === 'full') {
-      this.audio.seekToFraction(targetTotalFrac);
+      if (this.realSync) {
+        this.audio.seekToTimeSec(exactSec);
+      } else {
+        this.audio.seekToFraction(targetTotalFrac);
+      }
       if (!stayPaused && this.audio.isPaused) {
         this.audio.resume();
       }
@@ -527,7 +582,7 @@ export class DiagramVideoPlayer {
       this.audio.playFullArticle({
         articleId: this.activeItem?.id,
         totalDurationSec: this.totalDurationSec,
-        startFrac: targetTotalFrac,
+        startFrac: barFrac,
         voiceName: this.activeVoiceName,
         strictVoice: this.activeStrictVoice,
         onEnded: () => {
@@ -536,6 +591,10 @@ export class DiagramVideoPlayer {
           this.goToScene(0, { skipSfx: true });
         }
       });
+    }
+
+    if (this.isActive && !stayPaused && this.rafId === null) {
+      this.rafId = requestAnimationFrame(this._tick);
     }
   }
 
@@ -623,14 +682,21 @@ export class DiagramVideoPlayer {
       localFrac = mapped.localFrac;
     }
 
-    if (sceneIndex !== this.currentSceneIndex && !this.isPaused && (realTimeSec !== null || sceneIndex > this.currentSceneIndex)) {
-      this._showSceneVisual(sceneIndex, { stayPaused: false, startLocalFrac: localFrac });
+    if (sceneIndex !== this.currentSceneIndex && !this.isPaused) {
+      this._showSceneVisual(sceneIndex, {
+        stayPaused: false,
+        startLocalFrac: localFrac,
+        forceRender: true,
+        realTimeSec
+      });
       if (sceneIndex > 0) this.audio.playSfx('whoosh');
     }
 
     const barFrac = realTimeSec !== null ? Math.min(1, Math.max(0, realTimeSec / Math.max(0.5, this.totalDurationSec))) : totalProg;
     this._setProgress(barFrac);
-    this.engine.syncToProgress(localFrac, { allowRewind: false });
+    const didRewind = localFrac < this._lastLocalFrac - 0.02;
+    this.engine.syncToProgress(localFrac, { allowRewind: didRewind });
+    this._lastLocalFrac = localFrac;
 
     if (this.wordTimeline.length > 0 && this.wordSpans.length > 0) {
       const prevIdx = this.lastActiveWordIdx;
