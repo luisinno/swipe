@@ -8991,6 +8991,36 @@ async function countedFetch(url, options, subreq) {
   return fetch(url, options);
 }
 
+function evaluateCandidateUtility(entry) {
+  const title = String(entry?.raw_title || "").trim();
+  const excerpt = String(entry?.excerpt || "").trim();
+  const combined = `${title} ${excerpt}`.trim();
+  if (title.length < 16 || title.split(/\s+/).filter(Boolean).length < 3) {
+    return { ok: false, reason: "titular_sin_contenido" };
+  }
+  if (!entry?.canonical_url) return { ok: false, reason: "sin_fuente_enlazada" };
+  const factCueRe = /(\d+%|\d+[.,]\d+|\b202\d\b|estudio|informe|paper|datos|ley|decreto|presupuesto|elecci|verific|fact[- ]?check|release|v\d+\.\d+|api|sdk|study|report|research)/i;
+  if (excerpt.length < 24 && title.length < 38 && !factCueRe.test(title)) {
+    return { ok: false, reason: "extracto_vacio_sin_datos" };
+  }
+  if (/\b(sponsored|patrocinad[oa]|publicidad|advertorial|branded\s+content|partner\s+content|paid\s+post|descuento|cup[oó]n|oferta\s+flash|black\s+friday|webinar\s+gratis|promo\s+code|affiliate)\b/i.test(combined)) {
+    return { ok: false, reason: "publicidad_o_promo" };
+  }
+  if (/\b(no\s+vas\s+a\s+creer|te\s+sorprender[aá]|lo\s+que\s+nadie\s+te\s+cuenta|secreto\s+revelado|impactante|imperdible|brutal\s+truco|you\s+won'?t\s+believe|shocking|mind[- ]?blowing|doctors\s+hate)\b/i.test(title)) {
+    return { ok: false, reason: "clickbait" };
+  }
+  const letters = title.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g, "");
+  if (letters.length >= 18) {
+    const upper = letters.replace(/[^A-ZÁÉÍÓÚÜÑ]/g, "").length;
+    if (upper / letters.length > 0.7) return { ok: false, reason: "titular_gritado_clickbait" };
+  }
+  if ((title.match(/!/g) || []).length >= 2) return { ok: false, reason: "exceso_exclamaciones_clickbait" };
+  if (/\b(rumor(es)?|se\s+rumorea|sin\s+confirmar|fuentes\s+an[oó]nimas|unconfirmed\s+rumor|allegedly\s+leaked)\b/i.test(combined) && entry?.politics_type !== "fact_check") {
+    return { ok: false, reason: "rumor_sin_fuente" };
+  }
+  return { ok: true, reason: "" };
+}
+
 async function classifyLaneCandidatesBatch(entries, lane, env, fatalTracker, subreq) {
   if (!entries.length) return { selected: [], rejected: [] };
   if (!env.GEMINI_API_KEY || fatalTracker.consecutiveFatal >= 2 || (subreq && subreq.count >= subreq.limit - 4)) {
@@ -9230,9 +9260,10 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const subreq = { count: 0, limit: 40 };
 
   const isEveningRun = scheduledCron === "25 17 * * *";
-  const targetGeneral = prioritySourceId ? 0 : 3;
-  const targetPolitics = prioritySourceId ? 0 : 1;
-  const targetAi = prioritySourceId ? 2 : isEveningRun ? 2 : 3;
+  // Máximo diario razonable: 20 piezas útiles/día (11 mañana + 9 tarde), sin relleno si no hay suficientes útiles
+  const targetGeneral = prioritySourceId ? 0 : 4;
+  const targetPolitics = prioritySourceId ? 0 : isEveningRun ? 2 : 3;
+  const targetAi = prioritySourceId ? 2 : isEveningRun ? 3 : 4;
 
   let addedGeneral = 0;
   let addedPolitics = 0;
@@ -9359,6 +9390,20 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
             isNearDuplicateTitle(entry.raw_title, seenTitleSets)
           ) {
             duplicateIgnored += 1;
+            continue;
+          }
+          const utilCheck = evaluateCandidateUtility(entry);
+          if (!utilCheck.ok) {
+            if (lane === "ia") {
+              discardedAi += 1;
+              discardReasonsAi.push(`${utilCheck.reason}:${src.id}`);
+            } else if (lane === "politica") {
+              discardedPolitics += 1;
+              discardReasonsPolitics.push(`${utilCheck.reason}:${src.id}`);
+            } else {
+              discardedGeneral += 1;
+              discardReasonsGeneral.push(utilCheck.reason);
+            }
             continue;
           }
           seenUrls.add(entry.canonical_url);

@@ -15,9 +15,9 @@ on:
         default: false
         type: boolean
       max_new:
-        description: 'Máximo de noticias nuevas a resumir en esta ejecución'
+        description: 'Máximo de noticias útiles nuevas a resumir en esta ejecución (sin relleno)'
         required: false
-        default: '12'
+        default: '20'
         type: string
 
 permissions:
@@ -84,7 +84,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
-          INPUT_MAX_NEW: ${{ inputs.max_new || '12' }}
+          INPUT_MAX_NEW: ${{ inputs.max_new || '20' }}
         run: |
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             python pipeline/fetch_and_summarize.py --dry-run

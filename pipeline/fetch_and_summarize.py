@@ -70,11 +70,36 @@ GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_PAGE_SIZE = 10
 DEFAULT_FEED_MIRROR_LIMIT = 30
-DEFAULT_MAX_NEW_ITEMS = 12
+DEFAULT_MAX_NEW_ITEMS = 20
 DEFAULT_MAX_PER_SOURCE = 2
 DEFAULT_GEMINI_DELAY_SECONDS = 3.0
 DEFAULT_TITLE_SIMILARITY_THRESHOLD = 0.82
 MAX_CONSECUTIVE_GEMINI_FATAL = 2
+
+AD_PROMO_RE = re.compile(
+    r"\b(sponsored|patrocinad[oa]|publicidad|advertorial|branded\s+content|partner\s+content|"
+    r"paid\s+post|promoci[oó]n\s+comercial|descuento|cup[oó]n|oferta\s+flash|black\s+friday|"
+    r"cyber\s+monday|suscr[ií]bete\s+ahora|reg[ií]strate\s+gratis|webinar\s+gratis|compra\s+ahora|"
+    r"save\s+\d+%|limited[- ]time\s+deal|promo\s+code|affiliate)\b",
+    flags=re.IGNORECASE,
+)
+CLICKBAIT_RE = re.compile(
+    r"\b(no\s+vas\s+a\s+creer|te\s+sorprender[aá]|lo\s+que\s+nadie\s+te\s+cuenta|secreto\s+revelado|"
+    r"impactante|imperdible|brutal\s+truco|esc[aá]ndalo\s+total|you\s+won'?t\s+believe|"
+    r"shocking|mind[- ]?blowing|doctors\s+hate|this\s+one\s+weird\s+trick|must\s+see)\b",
+    flags=re.IGNORECASE,
+)
+UNVERIFIED_RUMOR_RE = re.compile(
+    r"\b(rumor(es)?|se\s+rumorea|filtrado\s+sin\s+confirmar|sin\s+confirmar|fuentes\s+an[oó]nimas|"
+    r"unconfirmed\s+rumor|allegedly\s+leaked|gossip|cotilleo|chisme)\b",
+    flags=re.IGNORECASE,
+)
+FACT_CUE_RE = re.compile(
+    r"(\d+%|\d+[.,]\d+|\b(202[0-9]|19\d\d)\b|\bestudio\b|\binforme\b|\bpaper\b|\bdatos\b|"
+    r"\bley\b|\bdecreto\b|\bpresupuesto|\beleccion|\bverific|\bfact[- ]?check|\brelease\b|"
+    r"\bv\d+\.\d+|\bapi\b|\bsdk\b|\bstudy\b|\breport\b|\bresearch\b|\bofficial\b|\blanzamiento\b)",
+    flags=re.IGNORECASE,
+)
 
 USER_AGENT = "SwipeNewsBot/3.0 (https://github.com/swipe-app; editorial@swipe.app) Python-urllib/3"
 AI_IMAGE_CREDIT = "Ilustración generada por IA · Swipe"
@@ -1475,7 +1500,10 @@ def write_status_and_step_summary(
             f"| Estado | `{status_payload['status']}` |",
             f"| Disparador | `{status_payload['trigger']}` |",
             f"| Fecha (UTC) | `{status_payload['timestamp']}` |",
-            f"| Nuevas piezas añadidas | **{status_payload['added_count']}** |",
+            f"| Nuevas piezas añadidas | **{status_payload['added_count']}** / máx {status_payload.get('max_new', DEFAULT_MAX_NEW_ITEMS)} |",
+            f"| Descartadas por duplicado | **{status_payload.get('duplicates_skipped', 0)}** |",
+            f"| Descartadas por utilidad / relleno | **{status_payload.get('utility_rejected', 0)}** |",
+            f"| Motivos de descarte | {status_payload.get('utility_reject_summary') or 'Ninguno'} |",
             f"| Total en archivo histórico | **{status_payload['total_items']}** ({status_payload['blocks_count']} bloques) |",
             f"| Fuentes RSS leídas / fallidas | {status_payload['sources_loaded']} / {status_payload['failed_sources']} |",
             f"| Diagnóstico / Errores | {status_payload['error_summary'] or 'Sin errores'} |",
@@ -2289,6 +2317,92 @@ def rebuild_archive_from_seeds(
     return status_payload
 
 
+def evaluate_entry_utility(entry: dict[str, Any]) -> tuple[bool, str]:
+    """Filtro determinista de utilidad antes de resumir: evita relleno, publicidad,
+    clickbait, rumores sin fuente y titulares vacíos."""
+    title = str(entry.get("raw_title") or "").strip()
+    excerpt = str(entry.get("excerpt") or "").strip()
+    combined = f"{title} {excerpt}".strip()
+
+    if len(title) < 16 or len(title.split()) < 3:
+        return False, "titular_sin_contenido"
+    if not str(entry.get("canonical_url") or "").strip():
+        return False, "sin_fuente_enlazada"
+    if len(excerpt) < 24 and len(title) < 38 and not FACT_CUE_RE.search(title):
+        return False, "extracto_vacio_sin_datos"
+    if AD_PROMO_RE.search(combined):
+        return False, "publicidad_o_promo"
+    if CLICKBAIT_RE.search(title):
+        return False, "clickbait"
+    letters = [ch for ch in title if ch.isalpha()]
+    if len(letters) >= 18 and (sum(1 for ch in letters if ch.isupper()) / len(letters)) > 0.7:
+        return False, "titular_gritado_clickbait"
+    if title.count("!") >= 2:
+        return False, "exceso_exclamaciones_clickbait"
+    if UNVERIFIED_RUMOR_RE.search(combined) and entry.get("politics_type") != "fact_check":
+        return False, "rumor_sin_fuente"
+    return True, ""
+
+
+def score_entry_utility(entry: dict[str, Any]) -> int:
+    """Prioriza novedades verificables, datos concretos, extractos ricos y equilibrio temático."""
+    title = str(entry.get("raw_title") or "")
+    excerpt = str(entry.get("excerpt") or "")
+    score = 0
+    if len(excerpt) >= 140:
+        score += 25
+    elif len(excerpt) >= 60:
+        score += 12
+    fact_hits = len(FACT_CUE_RE.findall(f"{title} {excerpt}"))
+    score += min(30, fact_hits * 8)
+    if entry.get("category") == "politica":
+        score += 10
+        if entry.get("politics_type") == "fact_check":
+            score += 8
+    if entry.get("category") == "ia":
+        score += 6
+    try:
+        pub = datetime.strptime(str(entry.get("published_at") or ""), "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        age_days = max(0, (datetime.now(timezone.utc) - pub).days)
+        score += max(0, 20 - age_days * 3)
+    except ValueError:
+        pass
+    return score
+
+
+def select_balanced_candidates(candidates: list[dict[str, Any]], max_count: int) -> list[dict[str, Any]]:
+    """Ordena por utilidad y reparte por rondas entre las 17 categorías y los 6 tipos de Política."""
+    if not candidates or max_count <= 0:
+        return []
+    buckets: dict[str, list[dict[str, Any]]] = {}
+    for entry in candidates:
+        cat = str(entry.get("category") or "ia")
+        key = f"politica:{entry.get('politics_type') or 'espana'}" if cat == "politica" else cat
+        buckets.setdefault(key, []).append(entry)
+    for key in buckets:
+        buckets[key].sort(key=score_entry_utility, reverse=True)
+
+    bucket_keys = sorted(
+        buckets.keys(),
+        key=lambda k: (0 if k.startswith("politica:") else 1, -score_entry_utility(buckets[k][0]), k),
+    )
+    selected: list[dict[str, Any]] = []
+    round_idx = 0
+    while len(selected) < max_count:
+        added_in_round = False
+        for key in bucket_keys:
+            items = buckets[key]
+            if round_idx < len(items):
+                selected.append(items[round_idx])
+                added_in_round = True
+                if len(selected) >= max_count:
+                    break
+        if not added_in_round:
+            break
+        round_idx += 1
+    return selected
+
+
 def run_pipeline(
     *,
     sources_path: Path = DEFAULT_SOURCES_PATH,
@@ -2331,8 +2445,11 @@ def run_pipeline(
             )
 
     sources = load_sources(sources_path)
-    candidates: list[dict[str, Any]] = []
+    raw_candidates: list[dict[str, Any]] = []
     failed_sources = 0
+    duplicates_skipped = 0
+    utility_rejected = 0
+    utility_reject_reasons: dict[str, int] = {}
     error_notes: list[str] = []
 
     if dry_run:
@@ -2343,8 +2460,15 @@ def run_pipeline(
             else {"id": "dry-run-ia", "name": "Google AI Blog (Demo)", "category": "ia", "language": "es"}
         )
         for entry in parse_feed_xml(DRY_RUN_RSS_FIXTURE, sample_source):
-            if not dedup_index.is_duplicate(entry["canonical_url"], entry["raw_title"], entry["title_hash"]):
-                candidates.append(entry)
+            if dedup_index.is_duplicate(entry["canonical_url"], entry["raw_title"], entry["title_hash"]):
+                duplicates_skipped += 1
+                continue
+            ok_util, reject_reason = evaluate_entry_utility(entry)
+            if not ok_util:
+                utility_rejected += 1
+                utility_reject_reasons[reject_reason] = utility_reject_reasons.get(reject_reason, 0) + 1
+                continue
+            raw_candidates.append(entry)
     else:
         for source in sources:
             rss_url = str(source.get("rss_url") or "").strip()
@@ -2363,13 +2487,20 @@ def run_pipeline(
                 if added_for_source >= max_per_source:
                     break
                 if dedup_index.is_duplicate(entry["canonical_url"], entry["raw_title"], entry["title_hash"]):
+                    duplicates_skipped += 1
                     continue
-                candidates.append(entry)
+                ok_util, reject_reason = evaluate_entry_utility(entry)
+                if not ok_util:
+                    utility_rejected += 1
+                    utility_reject_reasons[reject_reason] = utility_reject_reasons.get(reject_reason, 0) + 1
+                    logger.info("Candidata descartada (%s): %s", reject_reason, entry.get("raw_title", "")[:80])
+                    continue
+                raw_candidates.append(entry)
                 dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
                 added_for_source += 1
 
-            if len(candidates) >= max_new * 2:
-                break
+    # Equilibra hasta 2x max_new entre las 17 categorías y los 6 subtipos de Política, priorizando utilidad
+    candidates = select_balanced_candidates(raw_candidates, max_new * 2)
 
     missing_api_key = False
     if summarize_fn is None:
@@ -2435,6 +2566,7 @@ def run_pipeline(
 
             consecutive_fatal = 0
             if any(are_titles_similar(item["headline"], prev["headline"]) for prev in [*existing_items, *new_items]):
+                duplicates_skipped += 1
                 logger.info("Omitida pieza por titular resumido muy similar: %s", item["headline"])
                 continue
 
@@ -2484,12 +2616,19 @@ def run_pipeline(
     else:
         run_status = "ok"
 
+    reject_summary = ", ".join(
+        f"{k}={v}" for k, v in sorted(utility_reject_reasons.items(), key=lambda pair: (-pair[1], pair[0]))
+    )[:220]
     trigger_name = os.environ.get("GITHUB_EVENT_NAME") or ("dry-run" if dry_run else "local")
     status_payload = {
         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": run_status,
         "trigger": trigger_name,
+        "max_new": max_new,
         "added_count": len(new_items),
+        "duplicates_skipped": duplicates_skipped,
+        "utility_rejected": utility_rejected,
+        "utility_reject_summary": reject_summary,
         "total_items": len(merged_items),
         "blocks_count": blocks_count,
         "sources_loaded": len(sources),
@@ -2502,9 +2641,13 @@ def run_pipeline(
     return {
         "dry_run": dry_run,
         "status": run_status,
+        "max_new": max_new,
         "sources_loaded": len(sources),
         "failed_sources": failed_sources,
         "candidates": len(candidates),
+        "duplicates_skipped": duplicates_skipped,
+        "utility_rejected": utility_rejected,
+        "utility_reject_reasons": utility_reject_reasons,
         "new_items_count": len(new_items),
         "total_items_count": len(merged_items),
         "blocks_count": blocks_count,

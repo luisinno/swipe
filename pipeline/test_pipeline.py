@@ -900,5 +900,65 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
                 self.assertTrue(shot.get("voice_style"))
 
 
+class TestUtilityFilterAndDailyCap(unittest.TestCase):
+    def test_daily_cap_is_20_and_workflow_matches(self) -> None:
+        self.assertEqual(fp.DEFAULT_MAX_NEW_ITEMS, 20)
+        wf = (REPO_ROOT / ".github" / "workflows" / "daily-digest.yml").read_text(encoding="utf-8")
+        self.assertIn("default: '20'", wf)
+        self.assertIn("inputs.max_new || '20'", wf)
+
+    def test_utility_filter_rejects_ads_clickbait_rumors_and_empty_titles(self) -> None:
+        base = {
+            "canonical_url": "https://example.org/news/1",
+            "excerpt": "Informe oficial con datos de 2026 que analiza el impacto del 12% en el consumo.",
+            "category": "ia",
+        }
+        self.assertEqual(fp.evaluate_entry_utility({**base, "raw_title": "Hola mundo"}), (False, "titular_sin_contenido"))
+        self.assertEqual(
+            fp.evaluate_entry_utility({**base, "raw_title": "Oferta flash patrocinada con descuento del 50%"}),
+            (False, "publicidad_o_promo"),
+        )
+        self.assertEqual(
+            fp.evaluate_entry_utility({**base, "raw_title": "No vas a creer este secreto revelado"}),
+            (False, "clickbait"),
+        )
+        self.assertEqual(
+            fp.evaluate_entry_utility({**base, "raw_title": "EXCLUSIVA ABSOLUTA SOBRE EL NUEVO MODELO DE IA"}),
+            (False, "titular_gritado_clickbait"),
+        )
+        self.assertEqual(
+            fp.evaluate_entry_utility({**base, "raw_title": "Rumor sin confirmar sobre un posible lanzamiento"}),
+            (False, "rumor_sin_fuente"),
+        )
+        # Fact-check can legitimately address a rumor
+        self.assertEqual(
+            fp.evaluate_entry_utility({
+                **base,
+                "category": "politica",
+                "politics_type": "fact_check",
+                "raw_title": "Verificación del rumor viral sobre el decreto de 2026",
+            }),
+            (True, ""),
+        )
+        # Good substantive piece passes
+        self.assertEqual(
+            fp.evaluate_entry_utility({**base, "raw_title": "Estudio oficial analiza el ahorro energético del 12% en 2026"}),
+            (True, ""),
+        )
+
+    def test_select_balanced_candidates_spreads_across_categories_and_politics_subtypes(self) -> None:
+        cands = [
+            {"raw_title": "IA news 1 con estudio 2026", "excerpt": "d" * 160, "category": "ia", "published_at": "2026-12-29"},
+            {"raw_title": "IA news 2 con paper 2026", "excerpt": "d" * 160, "category": "ia", "published_at": "2026-12-29"},
+            {"raw_title": "Política España presupuestos 2026", "excerpt": "d" * 160, "category": "politica", "politics_type": "espana", "published_at": "2026-12-29"},
+            {"raw_title": "Política Fact-check verificación 2026", "excerpt": "d" * 160, "category": "politica", "politics_type": "fact_check", "published_at": "2026-12-29"},
+            {"raw_title": "Ciencia estudio clima 2026", "excerpt": "d" * 160, "category": "ciencia", "published_at": "2026-12-29"},
+        ]
+        picked = fp.select_balanced_candidates(cands, 4)
+        self.assertEqual(len(picked), 4)
+        keys = [f"politica:{e.get('politics_type')}" if e["category"] == "politica" else e["category"] for e in picked]
+        self.assertEqual(len(set(keys)), 4)
+
+
 if __name__ == "__main__":
     unittest.main()
