@@ -3,378 +3,135 @@
   "count": 10,
   "items": [
     {
-      "id": "geografia-corriente-del-golfo-clima",
-      "canonical_url": "https://www.britannica.com/place/Gulf-Stream",
-      "title_hash": "273bbe130e514d92dcb7a443214c997f",
-      "kind": "evergreen",
-      "category": "geografia",
-      "category_label": "Geografía",
-      "politics_type": null,
-      "politics": null,
-      "headline": "La Corriente del Golfo funciona como la calefacción oceánica de Europa",
-      "summary_beats": [
-        "La Corriente del Golfo es un potente río de agua cálida que nace en el Caribe y cruza el estrecho de Florida.",
-        "Asciende velozmente junto a la costa este estadounidense antes de cruzar el Atlántico rumbo al noroeste europeo.",
-        "Al transportar enormes cantidades de calor tropical, suaviza los inviernos de Europa occidental frente a latitudes similares de Canadá.",
-        "Por eso los climatólogos vigilan la circulación atlántica como pieza vital de la estabilidad climática regional."
-      ],
-      "takeaway": "Quédate con esto: las corrientes oceánicas redistribuyen tanto calor que dos ciudades en la misma latitud pueden tener climas opuestos.",
-      "voice_script": "La Corriente del Golfo funciona como la calefacción oceánica de Europa. Este potente flujo de agua cálida viaja desde el Caribe hasta cruzar el Atlántico norte, suavizando los inviernos europeos frente a latitudes equivalentes de Norteamérica. Quédate con esto: las corrientes marinas explican por qué lugares en la misma latitud tienen climas opuestos.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/place/Gulf-Stream",
-      "published_at": "2026-06-28",
-      "tags": [
-        "oceanos",
-        "clima",
-        "atlantico",
-        "geografia"
-      ],
-      "image_url": "/api/image/geografia-corriente-del-golfo-clima",
-      "image_prompt": "Aerial stylized satellite illustration of the North Atlantic Ocean showing a luminous warm flowing current stream curving from the Caribbean toward Europe, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and seafoam turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué estrecho sale la Corriente del Golfo hacia el Atlántico Norte?",
-        "options": [
-          "El estrecho de Florida",
-          "El estrecho de Bering"
-        ],
-        "correct_index": 0,
-        "answer": "La corriente nace en el Caribe, pasa por el estrecho de Florida y sube por la costa este hacia Europa."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/geografia-corriente-del-golfo-clima",
-        "thumb_url": "/api/image/geografia-corriente-del-golfo-clima",
-        "alt": "Corriente oceánica cálida luminosa atravesando el Atlántico Norte desde el Caribe hacia Europa",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-inteligencia-artificial-historia-fundamentos",
-      "canonical_url": "https://www.britannica.com/technology/artificial-intelligence",
-      "title_hash": "864589b3137cde519194015cd35749b0",
-      "kind": "evergreen",
+      "id": "gemini-4-acelera-los-motores-de-simulacion-cient-097f8d2f",
+      "canonical_url": "https://antigravity.google/blog/accelerating-simulation-engines-with-gemini",
+      "title_hash": "b45e626838abe9ddc3543004e72e786b",
+      "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
       "politics_type": null,
       "politics": null,
-      "headline": "De Alan Turing a las redes neuronales: dos caminos que crearon la IA actual",
+      "headline": "Gemini 4 acelera los motores de simulación científica",
       "summary_beats": [
-        "La inteligencia artificial estudia cómo lograr que los ordenadores razonen, aprendan, perciban y procesen lenguaje.",
-        "Tras las bases teóricas de pioneros como Alan Turing, el campo se dividió históricamente en dos grandes enfoques.",
-        "La IA simbólica programaba reglas lógicas explícitas, mientras el enfoque conexionista entrena redes neuronales con datos.",
-        "Hoy el impulso viene de combinar redes profundas capaces de aprender patrones con herramientas de lógica y verificación."
+        "Detrás de casi cada nuevo material de batería, fármaco o previsión meteorológica hay un motor de simulación.",
+        "Estos motores se encargan de predecir cómo se comportan los átomos y las moléculas.",
+        "Google Antigravity Blog presenta Gemini 4 para acelerar estos motores de simulación científica."
       ],
-      "takeaway": "Quédate con esto: la IA moderna no surgió de la nada; es la fusión de 70 años de lógica simbólica y aprendizaje estadístico.",
-      "voice_script": "De Alan Turing a las redes neuronales: los dos caminos que crearon la inteligencia artificial actual. Durante décadas convivieron la IA simbólica basada en reglas lógicas y las redes neuronales que aprenden de datos, cuya combinación impulsa las herramientas de hoy. Quédate con esto: la IA moderna es fruto de setenta años de lógica y aprendizaje estadístico.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/technology/artificial-intelligence",
-      "published_at": "2026-06-15",
+      "takeaway": "Quédate con esto: Gemini 4 llega para impulsar los motores de simulación que predicen el comportamiento de átomos y moléculas.",
+      "voice_script": "Detrás de cada nuevo material de batería, fármaco o pronóstico del tiempo existe un motor de simulación que predice el comportamiento atómico. Ahora, Google Antigravity Blog presenta Gemini 4 para acelerar estos potentes motores científicos.",
+      "source_name": "Google Antigravity Blog",
+      "source_url": "https://antigravity.google/blog/accelerating-simulation-engines-with-gemini",
+      "published_at": "2026-12-15",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "historia-ia",
-        "redes-neuronales",
-        "turing",
-        "ia"
+        "ia",
+        "ciencia",
+        "tecnologia",
+        "gemini"
       ],
-      "image_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
-      "image_prompt": "Artistic duality sculpture merging clean geometric crystalline logic blocks on one side with an organic glowing neural web on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
+      "image_url": "/api/image/gemini-4-acelera-los-motores-de-simulacion-cient-097f8d2f",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación visual de un motor de simulación científica acelerado por inteligencia artificial.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
-          "y": 46,
-          "label": "IA simbólica",
-          "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
+          "y": 40,
+          "label": "Simulación",
+          "detail": "Predice el comportamiento de átomos y moléculas."
         },
         {
           "x": 70,
-          "y": 50,
-          "label": "Redes neuronales",
-          "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
+          "y": 60,
+          "label": "Gemini 4",
+          "detail": "Acelera los motores científicos clave."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "Toca para recordar quién propuso la célebre prueba de imitación",
+        "prompt": "¿Qué impulsa casi cada nuevo material de batería o fármaco según la fuente?",
         "options": [],
         "correct_index": 0,
-        "answer": "Alan Turing sentó las bases teóricas tempranas de la computación inteligente y la evaluación de máquinas pensantes."
+        "answer": "Un motor de simulación que predice el comportamiento de átomos y moléculas."
       },
       "story": null,
       "image": {
-        "url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
-        "thumb_url": "/api/image/ia-inteligencia-artificial-historia-fundamentos",
-        "alt": "Escultura editorial uniendo bloques geométricos de lógica con una red neuronal luminosa",
+        "url": "/api/image/gemini-4-acelera-los-motores-de-simulacion-cient-097f8d2f",
+        "thumb_url": "/api/image/gemini-4-acelera-los-motores-de-simulacion-cient-097f8d2f",
+        "alt": "Representación visual de un motor de simulación científica acelerado por inteligencia artificial.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
             "x": 30,
-            "y": 46,
-            "label": "IA simbólica",
-            "detail": "Basada en reglas explícitas y razonamiento deductivo de arriba hacia abajo."
+            "y": 40,
+            "label": "Simulación",
+            "detail": "Predice el comportamiento de átomos y moléculas."
           },
           {
             "x": 70,
-            "y": 50,
-            "label": "Redes neuronales",
-            "detail": "Modelos conexionistas que aprenden representaciones directamente de grandes datos."
+            "y": 60,
+            "label": "Gemini 4",
+            "detail": "Acelera los motores científicos clave."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-21T22:44:10Z"
+      "created_at": "2026-12-29T17:38:56Z"
     },
     {
-      "id": "psicologia-sesgo-de-confirmacion-decisiones",
-      "canonical_url": "https://www.britannica.com/science/confirmation-bias",
-      "title_hash": "9e7b75db2eea61040af6a9ff5189ebd7",
-      "kind": "evergreen",
-      "category": "psicologia",
-      "category_label": "Psicología",
+      "id": "sep-existencialismo-revision-invierno-2026",
+      "canonical_url": "https://plato.stanford.edu/entries/existentialism",
+      "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
       "politics_type": null,
       "politics": null,
-      "headline": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor",
+      "headline": "Existencialismo revisado en 2026: elegir sin guion previo",
       "summary_beats": [
-        "El sesgo de confirmación es la tendencia automática a buscar, interpretar y recordar datos que respaldan lo que ya crees.",
-        "Opera casi siempre sin darte cuenta, haciéndote descartar evidencia incómoda y exagerar cualquier señal que te da la razón.",
-        "Amplificado por algoritmos y grupos homogéneos, genera cámaras de eco, polarización y errores costosos al decidir.",
-        "Una vacuna sencilla consiste en buscar activamente un buen argumento en contra antes de cerrar una decisión importante."
+        "La Enciclopedia de Filosofía de Stanford publicó el 15 de diciembre de 2026 su edición revisada sobre el existencialismo, renovando un debate más vigente que nunca.",
+        "Frente a la idea de una esencia fija que dicta quién eres, pensadores como Kierkegaard, Sartre y Beauvoir sostienen que primero existimos y luego nos definimos actuando.",
+        "La célebre angustia existencial no es mero pesimismo, sino el vértigo lúcido de descubrir que ninguna etiqueta, costumbre o algoritmo decide por nosotros.",
+        "Vivir con autenticidad exige asumir la responsabilidad de nuestras elecciones sin refugiarnos en la excusa cómoda de «yo soy así»."
       ],
-      "takeaway": "Quédate con esto: antes de dar por buena una idea importante, pregúntate qué dato concreto te haría cambiar de opinión.",
-      "voice_script": "El sesgo de confirmación hace que tu cerebro busque solo pruebas a favor de lo que ya crees. Funciona de forma inconsciente, descarta evidencia incómoda y alimenta cámaras de eco y errores de juicio. Quédate con esto: antes de cerrar una decisión importante, pregúntate qué dato concreto te haría cambiar de opinión.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/confirmation-bias",
-      "published_at": "2026-06-02",
+      "takeaway": "Quédate con esto: según el existencialismo, tu identidad no es un molde heredado sino el resultado continuo de las decisiones que tomas cada día.",
+      "voice_script": "El 15 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford actualizó su entrada sobre el existencialismo, y sus ideas suenan más actuales que nunca. Para Sartre, Beauvoir o Kierkegaard, la existencia precede a la esencia: primero llegamos al mundo y luego nos definimos eligiendo. Esa libertad da vértigo, pero quita excusas. En una era llena de perfiles y algoritmos, la autenticidad sigue consistiendo en decidir tu propio guion.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/existentialism/",
+      "published_at": "2026-12-15",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "sesgos",
-        "pensamiento-critico",
-        "decisiones",
-        "psicologia"
+        "filosofia",
+        "existencialismo",
+        "libertad",
+        "stanford"
       ],
-      "image_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-      "image_prompt": "Sculptural optical prism lens filtering scattered light beams so only a single narrow glowing indigo ray passes through into a mirror chamber, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 46,
-          "label": "Búsqueda selectiva",
-          "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Filtro de interpretación",
-          "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
-        },
-        {
-          "x": 76,
-          "y": 40,
-          "label": "Cámara de eco",
-          "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuál es la mejor defensa práctica contra el sesgo de confirmación?",
-        "options": [
-          "Buscar activamente evidencia que pueda refutar tu idea",
-          "Confiar en tu primera intuición sin leer más"
-        ],
-        "correct_index": 0,
-        "answer": "Intentar falsar tu propia hipótesis obliga al cerebro a valorar datos que normalmente pasaría por alto."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-        "thumb_url": "/api/image/psicologia-sesgo-de-confirmacion-decisiones",
-        "alt": "Lente prismática filtrando solo un haz estrecho de luz como metáfora de sesgo cognitivo",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 46,
-            "label": "Búsqueda selectiva",
-            "detail": "Consultamos fuentes que confirman nuestra hipótesis inicial."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Filtro de interpretación",
-            "detail": "Exigimos más rigor a las pruebas contrarias que a las favorables."
-          },
-          {
-            "x": 76,
-            "y": 40,
-            "label": "Cámara de eco",
-            "detail": "Al reforzarse en grupo, consolida visiones cada vez más polarizadas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ciencia-crispr-edicion-genetica-precision",
-      "canonical_url": "https://www.britannica.com/science/CRISPR",
-      "title_hash": "9b81a28a99ca4a0a7372683127e29701",
-      "kind": "evergreen",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "politics_type": null,
-      "politics": null,
-      "headline": "CRISPR nació como defensa bacteriana y hoy edita el ADN con precisión",
-      "summary_beats": [
-        "CRISPR es una tecnología de edición genética adaptada de un sistema inmunitario natural que usan las bacterias contra virus.",
-        "Emplea un ARN guía que conduce a una enzima como Cas9 hasta una secuencia exacta del ADN para cortarla o corregirla.",
-        "Su rapidez y versatilidad han transformado la biomedicina, desde terapias para enfermedades genéticas hasta cultivos resistentes.",
-        "A la vez, su enorme poder mantiene abierto un debate ético internacional sobre los límites de editar genes humanos."
-      ],
-      "takeaway": "Quédate con esto: grandes revoluciones médicas surgen al estudiar mecanismos sencillos de la naturaleza como las defensas bacterianas.",
-      "voice_script": "CRISPR nació como una defensa natural de las bacterias y hoy permite editar el ADN con precisión molecular. Mediante un ARN guía y enzimas como Cas nueve, localiza secuencias exactas para corregir errores genéticos e impulsar nuevas terapias. Quédate con esto: observar mecanismos simples de la naturaleza ha originado grandes revoluciones médicas.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/CRISPR",
-      "published_at": "2026-05-20",
-      "tags": [
-        "genetica",
-        "crispr",
-        "biomedicina",
-        "ciencia"
-      ],
-      "image_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-      "image_prompt": "Luminous translucent DNA double helix illuminated at one precise glowing emerald molecular editing point with delicate crystalline guide strand, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 44,
-          "label": "ARN guía",
-          "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
-        },
-        {
-          "x": 54,
-          "y": 54,
-          "label": "Enzima Cas9",
-          "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
-        },
-        {
-          "x": 74,
-          "y": 38,
-          "label": "Reparación genética",
-          "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber de qué organismo proviene CRISPR",
-        "options": [],
-        "correct_index": 0,
-        "answer": "CRISPR procede del sistema natural de defensa que usan muchas bacterias para recordar y cortar ADN de virus invasores."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-        "thumb_url": "/api/image/ciencia-crispr-edicion-genetica-precision",
-        "alt": "Doble hélice de ADN translúcida con un punto de edición molecular iluminado",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 44,
-            "label": "ARN guía",
-            "detail": "Actúa como GPS molecular que reconoce la secuencia exacta de ADN objetivo."
-          },
-          {
-            "x": 54,
-            "y": 54,
-            "label": "Enzima Cas9",
-            "detail": "Bisturí molecular que realiza el corte preciso en el punto señalado."
-          },
-          {
-            "x": 74,
-            "y": 38,
-            "label": "Reparación genética",
-            "detail": "Permite corregir mutaciones causantes de enfermedades hereditarias."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "historia-ruta-de-la-seda-intercambio",
-      "canonical_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
-      "title_hash": "100528a995aa2e935ecfffe703d886a0",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "politics_type": null,
-      "politics": null,
-      "headline": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas",
-      "summary_beats": [
-        "Lejos de ser un único camino, la Ruta de la Seda fue una red de unos 6.400 kilómetros de rutas caravaneras entre China y Occidente.",
-        "Por ella circularon seda, especias, lana, oro y vidrio, conectando imperios que apenas se conocían directamente.",
-        "Junto a los comerciantes viajaron conocimientos científicos, técnicas como el papel, religiones y corrientes filosóficas.",
-        "Aquel tejido comercial demostró hace más de dos mil años que el intercambio abierto acelera la innovación cultural."
-      ],
-      "takeaway": "Quédate con esto: las redes que conectan mundos distintos multiplican tanto el intercambio de ideas como el comercio.",
-      "voice_script": "La Ruta de la Seda movió mucho más que mercancías: conectó ideas y culturas durante siglos. Esta red de más de seis mil kilómetros unió China con el Mediterráneo transportando seda, especias, inventos, filosofías y religiones. Quédate con esto: las redes que conectan mundos distintos multiplican tanto el comercio como la innovación.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Silk-Road-trade-route",
-      "published_at": "2026-05-14",
-      "tags": [
-        "ruta-de-la-seda",
-        "comercio",
-        "cultura",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-ruta-de-la-seda-intercambio",
-      "image_prompt": "Flowing iridescent silk ribbon curving across stylized dark desert dunes beneath a luminous golden compass constellation, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm terracotta bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+      "image_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+      "image_prompt": "A lone minimalist marble human silhouette standing at the edge of a floating dark obsidian crossroads suspended in starry mist, holding a glowing antique gold compass lantern illuminating multiple diverging stone paths, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
       "image_status": "pending",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
       "reveal": {
         "type": "quiz",
-        "prompt": "¿Era la Ruta de la Seda una sola carretera continua?",
+        "prompt": "¿Qué resume el lema existencialista «la existencia precede a la esencia»?",
         "options": [
-          "No, era una red interconectada de rutas caravaneras",
-          "Sí, una calzada única construida en un solo año"
+          "Nos definimos mediante nuestras elecciones",
+          "Nacemos con un destino cerrado de antemano"
         ],
         "correct_index": 0,
-        "answer": "Comprendía múltiples ramales terrestres y marítimos que enlazaban ciudades oasis entre Asia oriental y el Mediterráneo."
+        "answer": "A diferencia de una herramienta diseñada para un fin previo, el ser humano se construye a través de sus actos libres."
       },
       "story": null,
       "image": {
-        "url": "/api/image/historia-ruta-de-la-seda-intercambio",
-        "thumb_url": "/api/image/historia-ruta-de-la-seda-intercambio",
-        "alt": "Cinta de seda luminosa serpenteando sobre dunas estilizadas bajo una constelación dorada",
+        "url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "thumb_url": "/api/image/sep-existencialismo-revision-invierno-2026",
+        "alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "parallax",
@@ -384,323 +141,576 @@
       "created_at": "2026-12-21T22:44:10Z"
     },
     {
-      "id": "economia-interes-compuesto-crecimiento-exponencial",
-      "canonical_url": "https://www.britannica.com/money/compound-interest",
-      "title_hash": "84dda345dbbeb1b51dd4a7f35a4d69b2",
-      "kind": "evergreen",
-      "category": "economia",
-      "category_label": "Economía y dinero",
+      "id": "cal-newport-internet-muriendo-atencion",
+      "canonical_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay",
+      "title_hash": "d0dd8bfac0c80447129cacfc36ab5c18",
+      "kind": "news",
+      "category": "productividad",
+      "category_label": "Productividad",
       "politics_type": null,
       "politics": null,
-      "headline": "El interés compuesto: por qué empezar pronto vence a aportar más tarde",
+      "headline": "Cal Newport: ¿y si el cansancio de internet salvara tu atención?",
       "summary_beats": [
-        "El interés compuesto consiste en generar intereses no solo sobre el capital inicial, sino también sobre los intereses ya acumulados.",
-        "A diferencia del interés simple que crece en línea recta, el compuesto despega de forma exponencial con el paso de los años.",
-        "Por eso el tiempo es el ingrediente más valioso al ahorrar o invertir: unos años de ventaja pesan más que grandes aportes tardíos.",
-        "Ojo con su cara opuesta: en tarjetas o préstamos caros, el mismo efecto multiplica rápidamente la deuda si no se amortiza."
+        "En un ensayo del 14 de diciembre de 2026, Cal Newport analiza el hartazgo creciente ante un internet saturado de ruido sintético, enlaces rotos y feeds adictivos.",
+        "Lejos de verlo solo como una tragedia, sugiere que una red menos fascinante podría reducir por fin el magnetismo que secuestra horas de foco cada día.",
+        "Inspirándose en el ensayista Wendell Berry, propone usar esa decepción digital para recuperar prácticas lentas: leer libros completos, escribir sin prisa y cuidar el entorno local.",
+        "Cuando las plataformas dejan de sentirse indispensables, volver a elegir dónde pones tu atención resulta mucho más fácil."
       ],
-      "takeaway": "Quédate con esto: pon el interés compuesto a trabajar a tu favor empezando cuanto antes y evita que juegue en tu contra en deudas.",
-      "voice_script": "El interés compuesto explica por qué empezar pronto suele vencer a aportar mucho más tarde. Al generar intereses sobre los intereses previos, el crecimiento se vuelve exponencial con el tiempo, tanto a favor del ahorro como en contra si acumulas deuda cara. Quédate con esto: empieza cuanto antes y evita que el interés compuesto juegue en tu contra.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/money/compound-interest",
-      "published_at": "2026-05-08",
+      "takeaway": "Quédate con esto: el desencanto con el ruido infinito de las redes es una oportunidad perfecta para recuperar tiempo de foco profundo y vida analógica.",
+      "voice_script": "El 14 de diciembre de 2026 Cal Newport lanzó una reflexión provocadora: quizá que internet se vuelva cada vez más ruidoso y artificial acabe siendo una buena noticia para nuestra atención. Durante quince años las redes fueron demasiado irresistibles. Si hoy los feeds se llenan de contenido sintético que nos aburre, puede que por fin soltemos el teléfono y volvamos a leer libros, conversar sin prisa y trabajar con foco real. A veces el desencanto libera.",
+      "source_name": "Cal Newport",
+      "source_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay/",
+      "published_at": "2026-12-14",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "finanzas-personales",
-        "ahorro",
-        "interes-compuesto",
-        "economia"
+        "productividad",
+        "atencion",
+        "cal-newport",
+        "enfoque"
       ],
-      "image_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
-      "image_prompt": "Sleek glowing exponential ascending crystalline staircase of translucent emerald and gold coins curving upward in dark studio space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
+      "image_url": "/api/image/cal-newport-internet-muriendo-atencion",
+      "image_prompt": "A calm minimalist dark walnut desk illuminated by a single warm amber brass reading lamp, an open physical clothbound notebook and fountain pen in sharp focus while a faded glass smartphone lies face-down in deep shadow at the edge, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿A qué escritor rural cita Cal Newport para defender una vida más intencional?",
+        "options": [
+          "Wendell Berry",
+          "Isaac Asimov"
+        ],
+        "correct_index": 0,
+        "answer": "Newport recurre a Wendell Berry para recordar que rechazar herramientas que degradan la atención abre espacio a una vida más rica."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/cal-newport-internet-muriendo-atencion",
+        "thumb_url": "/api/image/cal-newport-internet-muriendo-atencion",
+        "alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "deporte-creatina-fuerza-adultos-45-65",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "title_hash": "477311ec44357cab574478a54d5ca238",
+      "kind": "news",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La creatina mejora fuerza y masa magra en adultos de 45 a 65 años",
+      "summary_beats": [
+        "Un estudio de Texas A&M University probó 12 semanas de suplementación con creatina en adultos de 45 a 65 años.",
+        "Los participantes ganaron tejido magro, fuerza muscular y mejor composición corporal incluso sin un programa reglado de gimnasio.",
+        "A partir de los 45 años, frenar la pérdida de músculo protege el metabolismo, el equilibrio y el rendimiento físico.",
+        "Combinada con entrenamiento de fuerza regular, la creatina potencia aún más la conservación muscular a largo plazo."
+      ],
+      "takeaway": "Quédate con esto: entrenar fuerza tras los 45 es clave, y la creatina cuenta con respaldo científico como apoyo seguro.",
+      "voice_script": "La creatina mejora la fuerza y la masa magra en adultos de cuarenta y cinco a sesenta y cinco años. Un ensayo de doce semanas de Texas A&M observó ganancias de fuerza y tejido magro incluso sin gimnasio reglado, y mayores beneficios al combinarla con ejercicio. Quédate con esto: entrenar fuerza tras los cuarenta y cinco es clave y la creatina tiene respaldo científico.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
+      "published_at": "2026-12-13",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "creatina",
+        "fuerza",
+        "entrenamiento",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+      "image_prompt": "Sleek matte black athletic dumbbell and glowing stylized muscle fiber energy waves floating in dynamic balance, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
       "image_status": "pending",
       "interaction_type": "compare",
       "hotspots": [],
       "compare": {
-        "before_label": "Interés simple",
-        "after_label": "Compuesto",
-        "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
-        "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
+        "before_label": "Sin apoyo",
+        "after_label": "12 semanas",
+        "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
+        "after_note": "Aumento medible de tejido magro y fuerza con creatina"
       },
       "reveal": {
         "type": "quiz",
-        "prompt": "¿Qué diferencia clave define al interés compuesto frente al simple?",
+        "prompt": "¿En qué franja de edad evaluó Texas A&M este protocolo de creatina?",
         "options": [
-          "Calcula intereses sobre capital e intereses acumulados",
-          "Solo se aplica a depósitos menores de un año"
+          "Adultos de 45 a 65 años",
+          "Solo atletas menores de 22 años"
         ],
         "correct_index": 0,
-        "answer": "Al reinvertir los intereses generados en cada periodo, la base crece y acelera el rendimiento futuro."
+        "answer": "El ensayo de 12 semanas evaluó específicamente a adultos de mediana edad entre 45 y 65 años."
       },
       "story": null,
       "image": {
-        "url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
-        "thumb_url": "/api/image/economia-interes-compuesto-crecimiento-exponencial",
-        "alt": "Escalera luminosa exponencial de discos translúcidos en verde menta y oro",
+        "url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+        "thumb_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
+        "alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "compare",
         "hotspots": [],
         "compare": {
-          "before_label": "Interés simple",
-          "after_label": "Compuesto",
-          "before_note": "Crecimiento lineal calculado solo sobre el capital inicial",
-          "after_note": "Intereses sobre intereses: curva exponencial que se acelera con el tiempo"
+          "before_label": "Sin apoyo",
+          "after_label": "12 semanas",
+          "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
+          "after_note": "Aumento medible de tejido magro y fuerza con creatina"
         }
       },
       "created_at": "2026-12-21T22:44:10Z"
     },
     {
-      "id": "geografia-rio-amazonas-cuenca-planeta",
-      "canonical_url": "https://www.britannica.com/place/Amazon-River",
-      "title_hash": "c000e0264341824c032552a292111258",
-      "kind": "evergreen",
-      "category": "geografia",
-      "category_label": "Geografía",
+      "id": "llega-el-parche-v5-27-1-de-transformers-c15bef74",
+      "canonical_url": "https://github.com/huggingface/transformers/releases/tag/v5.27.1",
+      "title_hash": "62e45dd7a194a378e376099b27db9236",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
       "politics_type": null,
       "politics": null,
-      "headline": "El río Amazonas descarga más agua que cualquier otro río del planeta",
+      "headline": "Llega el parche v5.27.1 de Transformers",
       "summary_beats": [
-        "El Amazonas nace en los Andes peruanos, atraviesa Sudamérica y desemboca en el océano Atlántico con un caudal incomparable.",
-        "Su cuenca hidrográfica abarca cerca de siete millones de kilómetros cuadrados, la mayor del mundo.",
-        "Sostiene la selva amazónica, un ecosistema esencial que recicla humedad atmosférica y alberga una biodiversidad única.",
-        "El río y el bosque forman un sistema inseparable: el agua alimenta la selva y la selva genera gran parte de su propia lluvia."
+        "Hugging Face lanza la nueva versión v5.27.1 de Transformers con correcciones clave.",
+        "Se solucionan problemas específicos para Inkling 2 y se evitan fugas de gradientes.",
+        "Se optimizan los mensajes y se actualizan los pasos de position_ids en varios modelos."
       ],
-      "takeaway": "Quédate con esto: la cuenca del Amazonas funciona como un motor hídrico continental cuyo equilibrio depende de mantener vivo su bosque.",
-      "voice_script": "El río Amazonas descarga más agua que cualquier otro río del planeta. Nace en los Andes de Perú y su cuenca de siete millones de kilómetros cuadrados sostiene la mayor selva tropical de la Tierra, formando un ciclo vivo de agua y lluvia. Quédate con esto: el equilibrio hídrico de la región depende de preservar el bosque amazónico.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/place/Amazon-River",
-      "published_at": "2026-04-16",
+      "takeaway": "Quédate con esto: La actualización v5.27.1 corrige errores de Inkling 2 y mejora la estabilidad del entrenamiento.",
+      "voice_script": "Hugging Face ha lanzado la versión de parche v5.27.1 para Transformers. Esta actualización corrige varios problemas relacionados con Inkling 2, evita fugas de gradientes en el entrenamiento y mejora el paso de position_ids en diferentes arquitecturas de modelos.",
+      "source_name": "Hugging Face Transformers (Releases)",
+      "source_url": "https://github.com/huggingface/transformers/releases/tag/v5.27.1",
+      "published_at": "2026-12-11",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "amazonas",
-        "rios",
-        "biodiversidad",
-        "geografia"
+        "ia",
+        "tecnologia",
+        "hugging-face",
+        "actualizacion",
+        "desarrollo"
       ],
-      "image_url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
-      "image_prompt": "Sweeping nocturnal aerial artwork of a luminous winding turquoise river meandering through deep emerald rainforest canopy under soft mist, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and deep jungle turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Vista aérea nocturna de un gran río serpenteante cruzando la selva amazónica",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer la superficie aproximada de su cuenca",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La cuenca hidrográfica del Amazonas supera los 7 millones de kilómetros cuadrados (unos 2,7 millones de millas cuadradas)."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
-        "thumb_url": "/api/image/geografia-rio-amazonas-cuenca-planeta",
-        "alt": "Vista aérea nocturna de un gran río serpenteante cruzando la selva amazónica",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "psicologia-disonancia-cognitiva-conflicto-mental",
-      "canonical_url": "https://www.britannica.com/science/cognitive-dissonance",
-      "title_hash": "6000de908bd18d3ae035d0c8b7493a15",
-      "kind": "evergreen",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Por qué inventas excusas cuando tus actos chocan con tus valores",
-      "summary_beats": [
-        "Leon Festinger formuló en los años 50 la teoría de la disonancia cognitiva para explicar el malestar de contradecirse.",
-        "Ocurre cuando sostienes dos ideas opuestas o actúas en contra de un valor que consideras importante.",
-        "Para aliviar esa tensión incómoda, la mente suele elegir el camino rápido: justificarse o minimizar el daño en vez de cambiar.",
-        "Detectar esa incomodidad a tiempo sirve como brújula honesta para corregir el rumbo antes de autoengañarte."
-      ],
-      "takeaway": "Quédate con esto: cuando te pilles justificando algo que no encaja contigo, úsalo como señal para ajustar tus actos, no tu relato.",
-      "voice_script": "Por qué inventas excusas cuando tus actos chocan con tus valores. La disonancia cognitiva, descrita por Leon Festinger, es la tensión mental que surge al contradecirte y que suele empujarte a racionalizar errores en lugar de corregirlos. Quédate con esto: cuando te sorprendas justificándote, ajusta tus actos en lugar de retorcer tu relato.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/cognitive-dissonance",
-      "published_at": "2026-04-09",
-      "tags": [
-        "disonancia-cognitiva",
-        "autoengano",
-        "conducta",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
-      "image_prompt": "Two sleek hovering opposing magnetic glass hemispheres glowing with indigo and lavender tension arcs pulling apart in dark minimalist space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para recordar qué psicólogo formuló esta teoría",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El psicólogo social Leon Festinger formuló la teoría de la disonancia cognitiva en la década de 1950."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
-        "thumb_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
-        "alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "historia-biblioteca-alejandria-saber",
-      "canonical_url": "https://www.britannica.com/topic/Library-of-Alexandria",
-      "title_hash": "ca4118c6c80709c65d842ce36212cd45",
-      "kind": "evergreen",
-      "category": "historia",
-      "category_label": "Historia",
-      "politics_type": null,
-      "politics": null,
-      "headline": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad",
-      "summary_beats": [
-        "Fundada bajo la dinastía ptolemaica en Egipto, fue la biblioteca más célebre y ambiciosa del mundo clásico.",
-        "Formaba parte del Museion, un centro real de investigación donde sabios de todo el Mediterráneo estudiaban ciencia y letras.",
-        "Su objetivo era recopilar, copiar y catalogar en rollos de papiro el conocimiento universal disponible entonces.",
-        "Su posterior desaparición recordó a la humanidad el riesgo de concentrar el patrimonio cultural en un único lugar sin copias."
-      ],
-      "takeaway": "Quédate con esto: preservar y respaldar el conocimiento en múltiples soportes es tan importante como crearlo.",
-      "voice_script": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad. Integrada en el Museion de Egipto, reunió a sabios de todo el Mediterráneo para copiar y catalogar el conocimiento en papiro, recordándonos la fragilidad de no diversificar copias. Quédate con esto: respaldar el conocimiento es tan importante como generarlo.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Library-of-Alexandria",
-      "published_at": "2026-03-22",
-      "tags": [
-        "alejandria",
-        "antiguedad",
-        "conocimiento",
-        "historia"
-      ],
-      "image_url": "/api/image/historia-biblioteca-alejandria-saber",
-      "image_prompt": "Grand atmospheric classical stone library rotunda filled with glowing warm golden papyrus scroll shelves bathed in a cool skylight shaft, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el nombre del centro de investigación que la alojaba",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La biblioteca formaba parte del Museion, el gran instituto real dedicado a las musas y a la investigación en Alejandría."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/historia-biblioteca-alejandria-saber",
-        "thumb_url": "/api/image/historia-biblioteca-alejandria-saber",
-        "alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "economia-inflacion-como-erosiona-poder-adquisitivo",
-      "canonical_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
-      "title_hash": "344064ff094d70fb40eccd6d4f3c18ca",
-      "kind": "evergreen",
-      "category": "economia",
-      "category_label": "Economía y dinero",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Qué es la inflación y por qué dos motores distintos disparan los precios",
-      "summary_beats": [
-        "Según la guía básica del FMI, la inflación mide el ritmo al que sube el nivel general de precios y cae el poder de compra.",
-        "Puede nacer por tirón de demanda cuando el gasto colectivo supera lo que la economía es capaz de producir.",
-        "También surge por empujón de costes cuando se encarecen insumos críticos como la energía o se atascan suministros.",
-        "Dejar ahorros a largo plazo quietos sin rentabilidad hace que pierdan capacidad de compra aunque la cifra en cuenta no baje."
-      ],
-      "takeaway": "Quédate con esto: no mires solo cuánto dinero tienes hoy, sino cuánto poder adquisitivo real conserva tras descontar la inflación.",
-      "voice_script": "Qué es la inflación y por qué dos motores distintos disparan los precios. La guía del Fondo Monetario Internacional explica que puede nacer por exceso de demanda o por subida de costes como la energía, erosionando el dinero quieto con el paso de los años. Quédate con esto: evalúa siempre tu ahorro en poder adquisitivo real, no solo en cifras.",
-      "source_name": "International Monetary Fund (IMF)",
-      "source_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
-      "published_at": "2026-03-11",
-      "tags": [
-        "inflacion",
-        "dinero",
-        "poder-adquisitivo",
-        "economia"
-      ],
-      "image_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
-      "image_prompt": "Minimalist glass balance scale with luminous mint-green currency tokens on one pan rising against glowing golden price wave bars on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint green rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
+      "image_url": "/api/image/llega-el-parche-v5-27-1-de-transformers-c15bef74",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital minimalista con tonos oscuros y luz cian sobre tecnología e inteligencia artificial.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
-          "x": 28,
-          "y": 44,
-          "label": "Tirón de demanda",
-          "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
+          "x": 30,
+          "y": 40,
+          "label": "Inkling 2",
+          "detail": "Se excluye down_proj de la cuantización y se organizan funciones clave."
         },
         {
-          "x": 72,
-          "y": 48,
-          "label": "Empujón de costes",
-          "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
-        },
-        {
-          "x": 50,
-          "y": 72,
-          "label": "Poder adquisitivo",
-          "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
+          "x": 70,
+          "y": 60,
+          "label": "Corrección de Trainer",
+          "detail": "Se soluciona la fuga de gradientes entre épocas con IterableDataset."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "Toca para ver los dos grandes tipos de presión inflacionaria",
+        "prompt": "¿Qué modelo recibe mejoras en sus máscaras de atención en este parche?",
         "options": [],
         "correct_index": 0,
-        "answer": "Los economistas distinguen entre inflación de demanda (demand-pull) e inflación de costes (cost-push)."
+        "answer": "Modelos como gpt-oss, AFMoE, GraniteMoeHybrid, OPT, XGLM y BioGPT."
       },
       "story": null,
       "image": {
-        "url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
-        "thumb_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
-        "alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
+        "url": "/api/image/llega-el-parche-v5-27-1-de-transformers-c15bef74",
+        "thumb_url": "/api/image/llega-el-parche-v5-27-1-de-transformers-c15bef74",
+        "alt": "Ilustración digital minimalista con tonos oscuros y luz cian sobre tecnología e inteligencia artificial.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
-            "x": 28,
-            "y": 44,
-            "label": "Tirón de demanda",
-            "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
+            "x": 30,
+            "y": 40,
+            "label": "Inkling 2",
+            "detail": "Se excluye down_proj de la cuantización y se organizan funciones clave."
           },
           {
-            "x": 72,
-            "y": 48,
-            "label": "Empujón de costes",
-            "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
-          },
-          {
-            "x": 50,
-            "y": 72,
-            "label": "Poder adquisitivo",
-            "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
+            "x": 70,
+            "y": 60,
+            "label": "Corrección de Trainer",
+            "detail": "Se soluciona la fuga de gradientes entre épocas con IterableDataset."
           }
         ],
         "compare": null
+      },
+      "created_at": "2026-12-29T17:41:48Z"
+    },
+    {
+      "id": "quanta-avalancha-ia-demostraciones-matematicas",
+      "canonical_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211",
+      "title_hash": "193494ad20b937fec0c94416701c1130",
+      "kind": "news",
+      "category": "matematicas",
+      "category_label": "Matemáticas",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La avalancha de la IA sacude las matemáticas formales en 2026",
+      "summary_beats": [
+        "Quanta Magazine documentó en diciembre de 2026 una oleada inédita de avances matemáticos impulsados por modelos de IA combinados con verificadores formales como Lean.",
+        "Solo en las primeras semanas del mes aparecieron resultados en análisis, topología, geometría algebraica y teoría de números revisados paso a paso por ordenador.",
+        "Aunque la verificación automática elimina errores lógicos, varios matemáticos advierten un dilema nuevo: demostraciones correctas pero difíciles de comprender para humanos.",
+        "La disciplina entra en una etapa híbrida donde la máquina explora millones de caminos y el matemático decide qué preguntas y estructuras tienen verdadero sentido."
+      ],
+      "takeaway": "Quédate con esto: la IA con verificación formal acelera el descubrimiento matemático, pero comprender el «por qué» de un teorema sigue siendo una tarea profundamente humana.",
+      "voice_script": "Diciembre de 2026 ha marcado un punto de inflexión en las matemáticas, según cuenta Quanta Magazine. Una avalancha de modelos de inteligencia artificial conectados a asistentes formales como Lean ha empezado a atacar problemas abiertos en topología, análisis y teoría de números. Cada paso queda verificado sin margen de alucinación, pero surge un reto nuevo: ¿de qué sirve una prueba impecable si ningún humano la entiende? Las matemáticas ya no serán iguales.",
+      "source_name": "Quanta Magazine",
+      "source_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/",
+      "published_at": "2026-12-11",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "matematicas",
+        "ia",
+        "lean",
+        "demostraciones"
+      ],
+      "image_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+      "image_prompt": "An intricate luminous crystal polyhedron constructed from glowing interlocking cobalt and cyan geometric bridges floating above a dark obsidian chessboard plane, streams of precision light locking facets together, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Demostración clásica",
+        "after_label": "Prueba híbrida con IA",
+        "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
+        "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué herramienta evita que la IA alucine en matemáticas",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los asistentes de prueba como Lean comprueban cada deducción contra axiomas formales: si un paso falla, el sistema lo rechaza al instante."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+        "thumb_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
+        "alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Demostración clásica",
+          "after_label": "Prueba híbrida con IA",
+          "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
+          "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "nasa-bennu-trifosfato-bloques-vida",
+      "canonical_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life",
+      "title_hash": "9c55f5418e822e7dc787cab5c69c943c",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "politics_type": null,
+      "politics": null,
+      "headline": "El asteroide Bennu esconde fósforo clave para la energía vital",
+      "summary_beats": [
+        "El 11 de diciembre de 2026 la NASA anunció un hallazgo extraordinario en el polvo traído del asteroide Bennu por la misión OSIRIS-REx.",
+        "Los equipos científicos detectaron por primera vez en material extraterrestre trifosfato —la columna vertebral energética del ATP celular— y enlaces carbono-oxígeno-fósforo.",
+        "Estas moléculas demuestran que los ingredientes químicos más delicados para encender la biología pueden formarse de manera natural en el espacio profundo.",
+        "Impactos de asteroides primitivos como Bennu habrían sembrado la Tierra joven con un kit prebiótico mucho más completo de lo imaginado."
+      ],
+      "takeaway": "Quédate con esto: los bloques químicos que hoy mueven la energía de tus células ya existían flotando en asteroides antes de que surgiera la vida en la Tierra.",
+      "voice_script": "Una pizca de polvo espacial acaba de acercarnos al origen de la vida. El 11 de diciembre de 2026 la NASA reveló que las muestras del asteroide Bennu traídas por OSIRIS-REx contienen trifosfato —la pieza energética esencial del ATP de nuestras células— y enlaces orgánicos de fósforo nunca vistos antes fuera de la Tierra. Esto demuestra que el espacio ya fabricaba química prebiótica avanzada hace miles de millones de años, lista para caer sobre mundos jóvenes.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/missions/osiris-rex/asteroid-bennu-sample-phosphourous-critical-for-life/",
+      "published_at": "2026-12-11",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "curiosidades",
+        "nasa",
+        "asteroide",
+        "astrobiologia"
+      ],
+      "image_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+      "image_prompt": "A pristine dark carbonaceous asteroid rock fragment levitating inside a sleek sterile glass laboratory chamber, tiny crystalline mineral veins glowing softly with electric cyan and fuchsia bioluminescent molecular structures rising above it, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 54,
+          "label": "Muestra virgen de Bennu",
+          "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
+        },
+        {
+          "x": 30,
+          "y": 36,
+          "label": "Trifosfato",
+          "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
+        },
+        {
+          "x": 72,
+          "y": 40,
+          "label": "Enlaces C-O-P",
+          "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué es tan relevante el trifosfato hallado en Bennu?",
+        "options": [
+          "Forma la base energética del ATP celular",
+          "Sirve como combustible líquido para cohetes"
+        ],
+        "correct_index": 0,
+        "answer": "El trifosfato es esencial para el ATP, la «moneda energética» que impulsa las reacciones dentro de las células vivas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+        "thumb_url": "/api/image/nasa-bennu-trifosfato-bloques-vida",
+        "alt": "Fragmento oscuro del asteroide Bennu en cápsula de laboratorio con vetas moleculares luminosas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 54,
+            "label": "Muestra virgen de Bennu",
+            "detail": "Recogida por OSIRIS-REx sin contaminarse al atravesar la atmósfera terrestre."
+          },
+          {
+            "x": 30,
+            "y": 36,
+            "label": "Trifosfato",
+            "detail": "Estructura clave detrás del ATP, la molécula que transporta energía en toda célula viva."
+          },
+          {
+            "x": 72,
+            "y": 40,
+            "label": "Enlaces C-O-P",
+            "detail": "Primera detección confirmada de estos compuestos orgánicos de fósforo en una muestra espacial."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "la-obsesion-con-el-sueno-perfecto-empeora-el-ins-2cadc5fa",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261209235634.htm",
+      "title_hash": "5f5b808715873e98eca197af19a60263",
+      "kind": "evergreen",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La obsesión con el sueño perfecto empeora el insomnio",
+      "summary_beats": [
+        "La historia demuestra que nuestros antepasados ya sufrían insomnio.",
+        "Buscadores de la perfección del sueño generan más ansiedad nocturna.",
+        "La presión por dormir ocho horas exactas activa el estado de alerta."
+      ],
+      "takeaway": "Quédate con esto: Acepta que una noche mala es normal; obsesionarte con dormir perfecto solo activará tu cerebro.",
+      "voice_script": "¿Te obsesiona dormir ocho horas perfectas? Pues paradójicamente, esa misma presión es la que te mantiene despierto. Investigaciones sobre la historia del sueño demuestran que el insomnio no es exclusivo de nuestra era digital. Preocuparse por descansar bien solo genera ansiedad que bloquea el sueño natural.",
+      "source_name": "ScienceDaily — Fitness & Sports",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261209235634.htm",
+      "published_at": "2026-12-10",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "salud",
+        "sueno",
+        "bienestar",
+        "ciencia"
+      ],
+      "image_url": "/api/image/la-obsesion-con-el-sueno-perfecto-empeora-el-ins-2cadc5fa",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración editorial minimalista sobre el sueño y el insomnio con iluminación tenue.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Ansiedad",
+          "detail": "La presión por dormir perfecto dispara el cortisol."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Vigilia",
+          "detail": "El cerebro interpreta la cama como un lugar de estrés."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Es cierto que nuestros antepasados dormían de forma continua sin interrupciones?",
+        "options": [
+          "Sí, dormían del tirón",
+          "No, el sueño bifásico era la norma"
+        ],
+        "correct_index": 1,
+        "answer": "Falso. Históricamente era muy común el sueño bifásico, es decir, despertarse en mitad de la noche durante un par de horas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/la-obsesion-con-el-sueno-perfecto-empeora-el-ins-2cadc5fa",
+        "thumb_url": "/api/image/la-obsesion-con-el-sueno-perfecto-empeora-el-ins-2cadc5fa",
+        "alt": "Ilustración editorial minimalista sobre el sueño y el insomnio con iluminación tenue.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Ansiedad",
+            "detail": "La presión por dormir perfecto dispara el cortisol."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Vigilia",
+            "detail": "El cerebro interpreta la cama como un lugar de estrés."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:34:01Z"
+    },
+    {
+      "id": "nasa-chandra-par-agujeros-negros-primitivos",
+      "canonical_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair",
+      "title_hash": "5a064fe48f10a0985b76a78f011b12bc",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Chandra confirma el par de agujeros negros más cercano del alba",
+      "summary_beats": [
+        "El 9 de diciembre de 2026 la NASA confirmó gracias al observatorio de rayos X Chandra el hallazgo de dos agujeros negros supermasivos bailando a una distancia récord.",
+        "Están a 11.800 millones de años luz —cuando el universo tenía apenas 2.000 millones de años— y separados por solo 570 años luz entre sí.",
+        "Para distinguirlos tan lejos, los astrónomos aprovecharon una lente gravitacional: una galaxia intermedia curvó el espacio-tiempo y actuó como lupa cósmica.",
+        "Observar una pareja tan ceñida tan pronto ayuda a explicar cómo crecieron tan deprisa las primeras galaxias gigantes tras el Big Bang."
+      ],
+      "takeaway": "Quédate con esto: gracias a lupas naturales de gravedad, hoy podemos espiar colisiones de agujeros negros que ocurrieron cuando el universo era un adolescente.",
+      "voice_script": "El 9 de diciembre de 2026 la NASA confirmó un récord cósmico con el telescopio de rayos X Chandra: el par de agujeros negros supermasivos más cercano jamás visto en el universo primitivo. Están a casi doce mil millones de años luz, pero les separan apenas 570 años luz. ¿Cómo pudieron verlos tan lejos? Gracias a una lente gravitacional, una galaxia situada delante que deformó el espacio-tiempo como una lupa gigantesca. Un retrato directo del cosmos bebé.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/missions/chandra/nasas-chandra-confirms-record-breaking-black-hole-pair/",
+      "published_at": "2026-12-09",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "curiosidades",
+        "nasa",
+        "agujeros-negros",
+        "astronomia"
+      ],
+      "image_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+      "image_prompt": "Two tightly orbiting supermassive black holes warping glowing electric cyan and orchid fuchsia X-ray accretion rings in deep cosmic velvet darkness, framed by a subtle curved gravitational lensing halo of bent starlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para descubrir qué edad tenía el universo en esa imagen",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La luz que captó Chandra salió cuando el universo tenía unos 2.000 millones de años, menos del 15 % de su edad actual."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+        "thumb_url": "/api/image/nasa-chandra-par-agujeros-negros-primitivos",
+        "alt": "Dos agujeros negros orbitando muy cerca con anillos de rayos X curvados por lente gravitacional",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "economia-reserva-federal-subida-tipos-dic-2026",
+      "canonical_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "title_hash": "0399b028e3591863b644de5d510177cc",
+      "kind": "news",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La Reserva Federal sube tipos al rango 4%–4,25% por inflación persistente",
+      "summary_beats": [
+        "El comité monetario de la Reserva Federal votó por unanimidad (12-0) elevar los tipos de interés en 25 puntos básicos.",
+        "El rango oficial pasa a situarse entre el 4% y el 4,25% ante una actividad resistente y presiones inflacionarias persistentes.",
+        "Las proyecciones actualizadas apuntan a tipos más altos durante más tiempo, con una mediana prevista del 4,6% para 2027.",
+        "El movimiento encarece préstamos variables y tarjetas, pero también eleva la remuneración del ahorro en renta fija segura."
+      ],
+      "takeaway": "Quédate con esto: en ciclos de tipos altos conviene evitar deuda variable cara y revisar cuánto rinde tu ahorro líquido.",
+      "voice_script": "La Reserva Federal sube los tipos de interés al rango del cuatro al cuatro coma veinticinco por ciento. El comité votó por unanimidad elevar un cuarto de punto ante la inflación persistente y señaló un escenario de tipos altos hacia dos mil veintisiete. Quédate con esto: en ciclos de tipos altos conviene evitar deuda variable cara y revisar cuánto rinde tu ahorro.",
+      "source_name": "Federal Reserve Board",
+      "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+      "published_at": "2026-12-09",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "tipos-de-interes",
+        "reserva-federal",
+        "inflacion",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+      "image_prompt": "Minimalist neoclassical stone central bank pillars illuminated by rising luminous emerald and gold interest rate chart beams, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint green rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Columnas clásicas de banco central iluminadas por haces ascendentes de gráficos financieros",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Decisión previa",
+        "after_label": "Dic 2026",
+        "before_note": "Rango anterior un cuarto de punto más bajo antes del ajuste",
+        "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cómo votó el comité de la Reserva Federal esta subida de 25 puntos básicos?",
+        "options": [
+          "Por unanimidad (12 a 0)",
+          "Por mayoría ajustada de un voto"
+        ],
+        "correct_index": 0,
+        "answer": "Los 12 miembros votantes del FOMC aprobaron de forma unánime la subida del 9 de diciembre de 2026."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+        "thumb_url": "/api/image/economia-reserva-federal-subida-tipos-dic-2026",
+        "alt": "Columnas clásicas de banco central iluminadas por haces ascendentes de gráficos financieros",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Decisión previa",
+          "after_label": "Dic 2026",
+          "before_note": "Rango anterior un cuarto de punto más bajo antes del ajuste",
+          "after_note": "Nuevo rango 4%–4,25% con previsión mediana del 4,6% para 2027"
+        }
       },
       "created_at": "2026-12-21T22:44:10Z"
     }

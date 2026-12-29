@@ -3,6 +3,775 @@
   "count": 10,
   "items": [
     {
+      "id": "nicolas-de-cusa-el-puente-mental-entre-la-edad-m-7dde9b82",
+      "canonical_url": "https://plato.stanford.edu/entries/cusanus",
+      "title_hash": "13e3f9f2342403af760be242e150b237",
+      "kind": "evergreen",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Nicolás de Cusa: el puente mental entre la Edad Media y la modernidad",
+      "summary_beats": [
+        "Pensador alemán del siglo XV que unió filosofía, matemáticas y teología.",
+        "Anticipó conceptos modernos sobre el infinito y el conocimiento humano.",
+        "Actuó como cardenal y reformador eclesiástico en una época de transición."
+      ],
+      "takeaway": "Quédate con esto: Las grandes revoluciones de pensamiento a menudo nacen en los límites entre disciplinas opuestas.",
+      "voice_script": "¿Sabías que en el siglo XV un pensador ya conectaba las matemáticas con la teología? Nicolás de Cusa fue una figura clave entre la Edad Media y la modernidad. Su visión integró la ciencia física y la filosofía, anticipando ideas sobre el infinito que cambiarían para siempre nuestra forma de entender el universo.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/cusanus",
+      "published_at": "2026-12-30",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "filosofia",
+        "historia",
+        "ciencia",
+        "teologia"
+      ],
+      "image_url": "/api/image/nicolas-de-cusa-el-puente-mental-entre-la-edad-m-7dde9b82",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación artística y abstracta del intelecto renacentista y el infinito.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Filosofía y Teología",
+          "detail": "Síntesis innovadora del pensamiento medieval tardío."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Matemáticas y Ciencia",
+          "detail": "Uso de conceptos geométricos para explicar lo infinito."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿En qué siglo vivió Nicolás de Cusa?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Nicolás de Cusa vivió en el siglo XV (1401 - 1464), posicionándose en la frontera intelectual hacia la modernidad."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/nicolas-de-cusa-el-puente-mental-entre-la-edad-m-7dde9b82",
+        "thumb_url": "/api/image/nicolas-de-cusa-el-puente-mental-entre-la-edad-m-7dde9b82",
+        "alt": "Representación artística y abstracta del intelecto renacentista y el infinito.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Filosofía y Teología",
+            "detail": "Síntesis innovadora del pensamiento medieval tardío."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Matemáticas y Ciencia",
+            "detail": "Uso de conceptos geométricos para explicar lo infinito."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:34:17Z"
+    },
+    {
+      "id": "sientes-apatia-laboral-podria-ser-rustout-y-no-b-f5e6d187",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_best_greater_good_articles_of_2026",
+      "title_hash": "3dce78204fb9bb75f686e5e271b9b6f8",
+      "kind": "evergreen",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "¿Sientes apatía laboral? Podría ser 'rustout' y no burnout",
+      "summary_beats": [
+        "El burnout se produce por exceso de estrés y sobrecarga laboral.",
+        "El rustout ocurre cuando el trabajo carece de desafíos y sentido.",
+        "Ambos generan malestar, pero sus causas y soluciones son distintas."
+      ],
+      "takeaway": "Quédate con esto: Si te aburres y sientes falta de propósito en tu puesto, busca retos nuevos en lugar de descansar.",
+      "voice_script": "¿Trabajas mucho o trabajas sin sentido? A veces confundimos el desgaste mental o burnout con el llamado rustout. Este fenómeno ocurre cuando eres competente, pero tu empleo no te desafía ni te aporta significado. No necesitas desconectar, sino encontrar nuevos estímulos.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/the_best_greater_good_articles_of_2026",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "psicologia",
+        "trabajo",
+        "bienestar",
+        "saludmental"
+      ],
+      "image_url": "/api/image/sientes-apatia-laboral-podria-ser-rustout-y-no-b-f5e6d187",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta del aburrimiento laboral frente a la motivación en un estudio oscuro.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Burnout",
+          "detail": "Agotamiento extremo causado por un exceso de presión y carga de trabajo."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Rustout",
+          "detail": "Falta de motivación y apatía provocada por la monotonía y la ausencia de retos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué caracteriza principalmente al rustout frente al burnout?",
+        "options": [
+          "Exceso de tareas",
+          "Falta de desafíos"
+        ],
+        "correct_index": 1,
+        "answer": "El rustout surge por la falta de retos y sentido en el trabajo, no por el exceso de tareas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sientes-apatia-laboral-podria-ser-rustout-y-no-b-f5e6d187",
+        "thumb_url": "/api/image/sientes-apatia-laboral-podria-ser-rustout-y-no-b-f5e6d187",
+        "alt": "Representación abstracta del aburrimiento laboral frente a la motivación en un estudio oscuro.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Burnout",
+            "detail": "Agotamiento extremo causado por un exceso de presión y carga de trabajo."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Rustout",
+            "detail": "Falta de motivación y apatía provocada por la monotonía y la ausencia de retos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:35:16Z"
+    },
+    {
+      "id": "el-dilema-ortografico-del-ingles-gray-vs-grey-y--f99cd145",
+      "canonical_url": "https://blog.duolingo.com/words-for-colors",
+      "title_hash": "5a6d50f15f4a6e10da470b5df3de1a4d",
+      "kind": "evergreen",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "politics_type": null,
+      "politics": null,
+      "headline": "El dilema ortográfico del inglés: gray vs. grey y color vs. colour",
+      "summary_beats": [
+        "Los colores básicos en inglés son esenciales para describir ropa, clima y emociones desde el primer día.",
+        "La palabra 'gray' se escribe con 'a' en Estados Unidos y con 'e' (grey) en el Reino Unido.",
+        "De igual forma, la palabra para 'color' incluye una 'u' adicional (colour) en los países británicos.",
+        "El uso de 'light' y 'dark' permite modular los tonos, mientras que los modismos enriquecen el nivel avanzado."
+      ],
+      "takeaway": "Quédate con esto: Conoce las diferencias ortográficas entre el inglés americano y británico para evitar confusiones al escribir colores.",
+      "voice_script": "¿Sabías que la forma de escribir los colores en inglés cambia según el país? Mientras que en Estados Unidos se escribe gray y color, en el Reino Unido prefieren grey con 'e' y colour con 'u'. Son pequeños detalles geográficos que todo estudiante debe dominar.",
+      "source_name": "Duolingo Blog",
+      "source_url": "https://blog.duolingo.com/words-for-colors",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "ingles",
+        "idiomas",
+        "ortografia",
+        "duolingo",
+        "aprender"
+      ],
+      "image_url": "/api/image/el-dilema-ortografico-del-ingles-gray-vs-grey-y--f99cd145",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, typographic color swatches comparing US and UK spellings",
+      "image_alt": "Muestras de color comparando las ortografías americana y británica",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Inglés EE.UU.",
+        "after_label": "Inglés Británico",
+        "before_note": "Se usan las formas simplificadas: gray y color.",
+        "after_note": "Se usan las formas tradicionales: grey y colour."
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cómo se escribe correctamente 'gris' en el Reino Unido?",
+        "options": [
+          "Gray",
+          "Grey"
+        ],
+        "correct_index": 1,
+        "answer": "En el Reino Unido y la mayor parte del mundo angloparlante se utiliza la ortografía grey con 'e'."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-dilema-ortografico-del-ingles-gray-vs-grey-y--f99cd145",
+        "thumb_url": "/api/image/el-dilema-ortografico-del-ingles-gray-vs-grey-y--f99cd145",
+        "alt": "Muestras de color comparando las ortografías americana y británica",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Inglés EE.UU.",
+          "after_label": "Inglés Británico",
+          "before_note": "Se usan las formas simplificadas: gray y color.",
+          "after_note": "Se usan las formas tradicionales: grey y colour."
+        }
+      },
+      "created_at": "2026-12-29T19:34:52Z"
+    },
+    {
+      "id": "el-misterio-de-la-vida-en-marte-que-divide-a-la--0007b482",
+      "canonical_url": "https://www.technologyreview.com/2026/12/29/1152476/biosignatures-how-will-we-know-life-beyond-earth",
+      "title_hash": "1cb26c9f34d4e8be3d32cfaf9254814e",
+      "kind": "evergreen",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "El misterio de la vida en Marte que divide a la ciencia desde hace 50 años",
+      "summary_beats": [
+        "En los años 70, las sondas Viking 1 y Viking 2 buscaron vida en el suelo de Marte.",
+        "El experimento de liberación marcada detectó dióxido de carbono radiactivo, sugiriendo metabolismo.",
+        "Sin embargo, los espectrómetros no hallaron compuestos orgánicos, desatando un debate histórico.",
+        "Medio siglo después, la comunidad científica sigue sin ponerse de acuerdo sobre aquellos resultados."
+      ],
+      "takeaway": "Quédate con esto: Un único experimento espacial puede arrojar resultados contradictorios si no se comprende por completo la química del terreno analizado.",
+      "voice_script": "Hace cincuenta años, las sondas Viking de la NASA buscaron vida en Marte. Un experimento dio positivo al detectar gases que sugerían metabolismo microbiano, pero otro instrumento no encontró moléculas orgánicas. Desde entonces, la ciencia discute si fue un indicio real de vida o una reacción química inesperada en el suelo marciano.",
+      "source_name": "MIT Technology Review",
+      "source_url": "https://www.technologyreview.com/2026/12/29/1152476/biosignatures-how-will-we-know-life-beyond-earth",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "marte",
+        "nasa",
+        "astrobiologia",
+        "espacio",
+        "ciencia"
+      ],
+      "image_url": "/api/image/el-misterio-de-la-vida-en-marte-que-divide-a-la--0007b482",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Sonda espacial Viking analizando muestras de suelo en la superficie de Marte.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 50,
+          "label": "Experimento biológico",
+          "detail": "Detectó emisiones de carbono radiactivo que imitaban actividad metabólica."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Espectrómetro",
+          "detail": "No encontró ni rastro de compuestos orgánicos en las muestras de suelo."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué elemento clave no pudieron detectar las sondas Viking en el suelo marciano?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los dispositivos no detectaron compuestos orgánicos o basados en carbono."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-misterio-de-la-vida-en-marte-que-divide-a-la--0007b482",
+        "thumb_url": "/api/image/el-misterio-de-la-vida-en-marte-que-divide-a-la--0007b482",
+        "alt": "Sonda espacial Viking analizando muestras de suelo en la superficie de Marte.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 50,
+            "label": "Experimento biológico",
+            "detail": "Detectó emisiones de carbono radiactivo que imitaban actividad metabólica."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Espectrómetro",
+            "detail": "No encontró ni rastro de compuestos orgánicos en las muestras de suelo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:34:44Z"
+    },
+    {
+      "id": "la-tragedia-de-ashtabula-el-puente-que-transform-08f6f2dc",
+      "canonical_url": "https://www.smithsonianmag.com/history/how-the-deadliest-bridge-disaster-of-the-19th-century-underscored-the-need-for-sweeping-reforms-to-the-railroad-industry-180990081",
+      "title_hash": "4f10d1903c511b7c2948f6e87679e07d",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La tragedia de Ashtabula: el puente que transformó el ferrocarril",
+      "summary_beats": [
+        "En diciembre de 1876, un tren de lujo colapsó al cruzar un puente en Ohio.",
+        "El accidente mató a unas 90 personas tras caer a las aguas heladas del río.",
+        "Entre las víctimas había figuras notables, desatando una indignación nacional.",
+        "La tragedia forzó reformas históricas en la seguridad de la industria ferroviaria."
+      ],
+      "takeaway": "Quédate con esto: Los grandes avances en seguridad a menudo nacen tras trágicas lecciones del pasado.",
+      "voice_script": "En diciembre de 1876, un tren de lujo cayó al río Ashtabula en Ohio tras desplomarse el puente. Alrededor de 90 personas murieron en el acto. Este desastre, que cobró la vida de notables figuras, expuso graves fallos estructurales y negligencias en la construcción, impulsando regulaciones sin precedentes en la industria ferroviaria de Estados Unidos.",
+      "source_name": "Smithsonian Magazine — History",
+      "source_url": "https://www.smithsonianmag.com/history/how-the-deadliest-bridge-disaster-of-the-19th-century-underscored-the-need-for-sweeping-reforms-to-the-railroad-industry-180990081",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "historia",
+        "ferrocarril",
+        "seguridad",
+        "eeuu"
+      ],
+      "image_url": "/api/image/la-tragedia-de-ashtabula-el-puente-que-transform-08f6f2dc",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración editorial oscura de un puente ferroviario antiguo sobre un río helado.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "El puente",
+          "detail": "Una estructura de hierro colado defectuosa que no soportó el peso."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "El río Ashtabula",
+          "detail": "Las aguas heladas donde cayeron los vagones y se desató un incendio."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué consecuencia directa dejó esta catástrofe en los trenes?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Obligó a inspecciones estrictas de puentes y mejores diseños estructurales."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/la-tragedia-de-ashtabula-el-puente-que-transform-08f6f2dc",
+        "thumb_url": "/api/image/la-tragedia-de-ashtabula-el-puente-que-transform-08f6f2dc",
+        "alt": "Ilustración editorial oscura de un puente ferroviario antiguo sobre un río helado.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "El puente",
+            "detail": "Una estructura de hierro colado defectuosa que no soportó el peso."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "El río Ashtabula",
+            "detail": "Las aguas heladas donde cayeron los vagones y se desató un incendio."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:34:35Z"
+    },
+    {
+      "id": "por-que-las-lunas-de-urano-llevan-nombres-de-sha-414b0543",
+      "canonical_url": "https://science.nasa.gov/image-article/apod-2026-december-29-the-rings-and-moons-of-uranus",
+      "title_hash": "a132b5d23a31c12b470ddcae088a33c2",
+      "kind": "evergreen",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Por qué las lunas de Urano llevan nombres de Shakespeare",
+      "summary_beats": [
+        "El telescopio James Webb capturó los anillos verticales y lunas de Urano.",
+        "La gran mayoría de sus lunas están bautizadas como personajes literarios.",
+        "Shakespeare y Alexander Pope inspiraron los nombres de estos satélites."
+      ],
+      "takeaway": "Quédate con esto: Las lunas de Urano rompen la tradición mitológica al llevar nombres de obras de Shakespeare y Alexander Pope.",
+      "voice_script": "El telescopio James Webb nos regaló una imagen única de Urano, rodeado por sus anillos verticales y varias de sus lunas. Pero lo más curioso no es su brillo infrarrojo, sino sus nombres. A diferencia del resto de planetas, la gran mayoría de las lunas de Urano están bautizadas en honor a personajes de William Shakespeare y Alexander Pope, uniendo astronomía y literatura clásica.",
+      "source_name": "NASA — Earth & Science Feed",
+      "source_url": "https://science.nasa.gov/image-article/apod-2026-december-29-the-rings-and-moons-of-uranus",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "urano",
+        "astronomia",
+        "shakespeare",
+        "james-webb",
+        "espacio"
+      ],
+      "image_url": "/api/image/por-que-las-lunas-de-urano-llevan-nombres-de-sha-414b0543",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Urano con anillos verticales y lunas brillantes captadas en infrarrojo por el James Webb.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Urano",
+          "detail": "Planeta helado con un eje de rotación único que le confiere anillos verticales."
+        },
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Lunas literarias",
+          "detail": "Satélites bautizados como personajes de obras de Shakespeare y Alexander Pope."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué obra literaria se inspiraron los nombres de las lunas Oberón y Titania?",
+        "options": [
+          "El sueño de una noche de verano",
+          "Romeo y Julieta"
+        ],
+        "correct_index": 0,
+        "answer": "Titania y Oberón son personajes de la obra 'El sueño de una noche de verano' de William Shakespeare."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/por-que-las-lunas-de-urano-llevan-nombres-de-sha-414b0543",
+        "thumb_url": "/api/image/por-que-las-lunas-de-urano-llevan-nombres-de-sha-414b0543",
+        "alt": "Urano con anillos verticales y lunas brillantes captadas en infrarrojo por el James Webb.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Urano",
+            "detail": "Planeta helado con un eje de rotación único que le confiere anillos verticales."
+          },
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Lunas literarias",
+            "detail": "Satélites bautizados como personajes de obras de Shakespeare y Alexander Pope."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:34:25Z"
+    },
+    {
+      "id": "la-paradoja-del-descanso-por-que-desconectar-a-v-6c0d2e2d",
+      "canonical_url": "https://www.scotthyoung.com/blog/2026/12/29/my-best-essays-of-2026",
+      "title_hash": "379f9497b478e976f7f7590e511dfd2e",
+      "kind": "evergreen",
+      "category": "estudios",
+      "category_label": "Estudios",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La paradoja del descanso: ¿por qué desconectar a veces agota más?",
+      "summary_beats": [
+        "El estrés activa el cuerpo a corto plazo pero lo drena a largo plazo.",
+        "No todas las formas de relajación logran restaurar la energía mental.",
+        "Entender la biología del estrés permite gestionarlo de forma eficiente."
+      ],
+      "takeaway": "Quédate con esto: Descansar no siempre significa recargar energía si la actividad elegida no permite una recuperación real del sistema.",
+      "voice_script": "¿Alguna vez has notado que descansar después de un día duro a veces te deja peor? No es una ilusión. La biología del estrés explica que ciertas formas de desconexión no restauran nuestra energía mental. Comprender este mecanismo es clave para aprender a gestionar el cansancio real.",
+      "source_name": "Scott H. Young",
+      "source_url": "https://www.scotthyoung.com/blog/2026/12/29/my-best-essays-of-2026",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "psicologia",
+        "bienestar",
+        "estudios",
+        "salud"
+      ],
+      "image_url": "/api/image/la-paradoja-del-descanso-por-que-desconectar-a-v-6c0d2e2d",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración abstracta sobre la energía mental y el descanso bajo una luz tenue.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Corto plazo",
+          "detail": "El estrés moviliza energía rápidamente para afrontar demandas inmediatas."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Largo plazo",
+          "detail": "El mantenimiento prolongado de la tensión drena las reservas biológicas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué ocurre realmente con el estrés sostenido en el tiempo?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Actúa como un acelerador que agota progresivamente las reservas energéticas del organismo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/la-paradoja-del-descanso-por-que-desconectar-a-v-6c0d2e2d",
+        "thumb_url": "/api/image/la-paradoja-del-descanso-por-que-desconectar-a-v-6c0d2e2d",
+        "alt": "Ilustración abstracta sobre la energía mental y el descanso bajo una luz tenue.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Corto plazo",
+            "detail": "El estrés moviliza energía rápidamente para afrontar demandas inmediatas."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Largo plazo",
+            "detail": "El mantenimiento prolongado de la tensión drena las reservas biológicas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:34:12Z"
+    },
+    {
+      "id": "el-hombre-verde-oculto-en-los-tejados-de-columbu-245a54b1",
+      "canonical_url": "https://www.atlasobscura.com/places/topiary-man-of-pearl-alley",
+      "title_hash": "9a4704de74aac11a9a48b3f31ac9bc7c",
+      "kind": "evergreen",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "politics_type": null,
+      "politics": null,
+      "headline": "El hombre verde oculto en los tejados de Columbus",
+      "summary_beats": [
+        "A 15 metros de altura sobre un callejón en Columbus, un hombre verde con maletín camina al borde de un tejado.",
+        "No es una persona real ni una planta viva, sino una estructura de acero soldado cubierta de vegetación artificial.",
+        "Fue instalado en 2017 para sorprender a los transeúntes y revitalizar los aburridos callejones del centro."
+      ],
+      "takeaway": "Quédate con esto: presta atención a lo que ocurre sobre tus ojos, las ciudades esconden sorpresas en las alturas.",
+      "voice_script": "¿Sabías que en Columbus, Ohio, hay un hombre de negocios a punto de caer de un tejado? No te alarmes. Es una escultura de acero y césped artificial instalada a 15 metros de altura. Pasa desapercibido porque la mayoría nunca mira hacia arriba, convirtiendo un simple callejón en una obra de arte sorpresa.",
+      "source_name": "Atlas Obscura",
+      "source_url": "https://www.atlasobscura.com/places/topiary-man-of-pearl-alley",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "curiosidades",
+        "arte",
+        "estadosunidos",
+        "arquitectura"
+      ],
+      "image_url": "/api/image/el-hombre-verde-oculto-en-los-tejados-de-columbu-245a54b1",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta de una figura verde con maletín en el borde de un tejado urbano.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 30,
+          "label": "Estructura interna",
+          "detail": "Construido con un armazón de acero soldado diseñado por el artista Curtis Smith."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Material exterior",
+          "detail": "Forrado con vegetación artificial resistente a los rayos ultravioleta que no requiere poda."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿De qué material está hecho realmente el cuerpo de esta escultura?",
+        "options": [
+          "Plantas naturales cuidadas a diario",
+          "Acero soldado y césped artificial"
+        ],
+        "correct_index": 1,
+        "answer": "Está fabricado con una estructura de acero soldado cubierta de vegetación artificial resistente al sol."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-hombre-verde-oculto-en-los-tejados-de-columbu-245a54b1",
+        "thumb_url": "/api/image/el-hombre-verde-oculto-en-los-tejados-de-columbu-245a54b1",
+        "alt": "Silueta de una figura verde con maletín en el borde de un tejado urbano.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 30,
+            "label": "Estructura interna",
+            "detail": "Construido con un armazón de acero soldado diseñado por el artista Curtis Smith."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Material exterior",
+            "detail": "Forrado con vegetación artificial resistente a los rayos ultravioleta que no requiere poda."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:33:55Z"
+    },
+    {
+      "id": "video-viral-de-supuestas-explosiones-en-cuba-es--0630b88a",
+      "canonical_url": "https://www.newtral.es/explosiones-cuba-ataque-estados-unidos/20261229",
+      "title_hash": "e989e3e58af0d8248abd8cf0971882ea",
+      "kind": "evergreen",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "fact_check",
+      "politics": {
+        "type": "fact_check",
+        "type_label": "Fact-check",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "Cobertura centro-izquierda (Ground News)",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Vídeo viral de supuestas explosiones en Cuba es un bulo generado por IA» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://ground.news/"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "Cobertura centro-derecha (Ground News)",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Vídeo viral de supuestas explosiones en Cuba es un bulo generado por IA» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://ground.news/"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "Newtral — Fact-check",
+            "bias": "fact_check",
+            "bias_label": "Verificación independiente",
+            "url": "https://www.newtral.es/explosiones-cuba-ataque-estados-unidos/20261229"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Vídeo viral de supuestas explosiones en Cuba es un bulo generado por IA",
+      "summary_beats": [
+        "Circula en redes un vídeo falso que muestra explosiones y personas huyendo en La Habana.",
+        "El análisis revela fallos visuales típicos de la inteligencia artificial, como personas que se funden.",
+        "Herramientas especializadas como Hive AI y Truth Scan detectaron altas probabilidades de síntesis digital."
+      ],
+      "takeaway": "Quédate con esto: Desconfía de vídeos alarmantes sin cobertura en medios fiables y busca indicios visuales de IA.",
+      "voice_script": "Un vídeo viral que muestra supuestas explosiones y caos en La Habana ha circulado por redes sociales afirmando ser un ataque de Estados Unidos. Sin embargo, se trata de una falsificación creada con inteligencia artificial. El análisis detalla errores visuales y voces robóticas, evidenciando los riesgos de la desinformación sintética en plataformas digitales.",
+      "source_name": "Newtral — Fact-check",
+      "source_url": "https://www.newtral.es/explosiones-cuba-ataque-estados-unidos/20261229",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "cuba",
+        "inteligencia-artificial",
+        "desinformacion",
+        "fact-check"
+      ],
+      "image_url": "/api/image/video-viral-de-supuestas-explosiones-en-cuba-es--0630b88a",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de un vídeo digital analizado mediante IA con un sello de verificado.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Errores visuales",
+          "detail": "Personas que se funden entre sí al caminar por la calle."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Audio sintético",
+          "detail": "Voz robotizada con el mismo tono y entonación constante."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué porcentaje de probabilidad de IA otorgó Truth Scan al vídeo de Cuba?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Truth Scan otorgó un 89 por ciento de probabilidad de que el contenido fuera generado artificialmente."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/video-viral-de-supuestas-explosiones-en-cuba-es--0630b88a",
+        "thumb_url": "/api/image/video-viral-de-supuestas-explosiones-en-cuba-es--0630b88a",
+        "alt": "Representación abstracta de un vídeo digital analizado mediante IA con un sello de verificado.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Errores visuales",
+            "detail": "Personas que se funden entre sí al caminar por la calle."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Audio sintético",
+            "detail": "Voz robotizada con el mismo tono y entonación constante."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:33:37Z"
+    },
+    {
       "id": "programas-de-verano-en-filosofia-para-doctorando-ba15e38c",
       "canonical_url": "https://dailynous.com/2026/12/29/philosophy-summer-programs-for-graduate-students-phds-2027",
       "title_hash": "753e99a2c2363d7ec9bf22f639647cc8",
@@ -22,6 +791,7 @@
       "source_name": "Daily Nous",
       "source_url": "https://dailynous.com/2026/12/29/philosophy-summer-programs-for-graduate-students-phds-2027",
       "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
       "tags": [
         "filosofia",
         "estudios",
@@ -80,833 +850,6 @@
         "compare": null
       },
       "created_at": "2026-12-29T18:52:53Z"
-    },
-    {
-      "id": "romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
-      "canonical_url": "https://www.atlasobscura.com/places/romney-manor",
-      "title_hash": "ea5bb976d9b85f9c228dbe75e4ed5078",
-      "kind": "news",
-      "category": "curiosidades",
-      "category_label": "Curiosidades",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Romney Manor: 400 años de historia y batik en Saint Kitts",
-      "summary_beats": [
-        "La propiedad fue habitada por el jefe caribe Tegreman antes de 1623.",
-        "Perteneció a Samuel Jefferson, antepasado de Thomas Jefferson, desde 1625.",
-        "En 1834 liberó a sus esclavos, siendo la primera hacienda en hacerlo allí.",
-        "Hoy alberga una fábrica artesanal de batik y jardines abiertos al público."
-      ],
-      "takeaway": "Quédate con esto: Romney Manor combina un pasado colonial vinculado a los Jefferson con la actual producción artesanal de batik.",
-      "voice_script": "Descubre Romney Manor en Saint Kitts, una finca con cuatro siglos de historia. Fue aldea caribeña, plantación azucarera de la familia Jefferson y pionera en liberar a sus esclavos en 1834. Hoy en día, sus terrenos albergan una maravillosa fábrica artesanal de batik.",
-      "source_name": "Atlas Obscura",
-      "source_url": "https://www.atlasobscura.com/places/romney-manor",
-      "published_at": "2026-12-29",
-      "tags": [
-        "historia",
-        "saint-kitts",
-        "batik",
-        "curiosidades"
-      ],
-      "image_url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Fábrica artesanal de batik en la histórica Romney Manor en Saint Kitts y Nieves.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Tegreman",
-          "detail": "Antigua ubicación del poblado del jefe indio Carib Tegreman antes de 1623."
-        },
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Familia Jefferson",
-          "detail": "Adquirida en 1625 por Samuel Jefferson, antepasado de Thomas Jefferson."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Fábrica de Batik",
-          "detail": "Funcionando desde los años 70, donde los visitantes ven pintar tela con cera."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué conexión histórica une esta plantación con un presidente de EE. UU.?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Fue obtenida en 1625 por Samuel Jefferson, el tatarabuelo de Thomas Jefferson."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
-        "thumb_url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
-        "alt": "Fábrica artesanal de batik en la histórica Romney Manor en Saint Kitts y Nieves.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Tegreman",
-            "detail": "Antigua ubicación del poblado del jefe indio Carib Tegreman antes de 1623."
-          },
-          {
-            "x": 50,
-            "y": 50,
-            "label": "Familia Jefferson",
-            "detail": "Adquirida en 1625 por Samuel Jefferson, antepasado de Thomas Jefferson."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Fábrica de Batik",
-            "detail": "Funcionando desde los años 70, donde los visitantes ven pintar tela con cera."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T18:52:29Z"
-    },
-    {
-      "id": "servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
-      "canonical_url": "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
-      "title_hash": "beb47304095b8a36ad93433338d57349",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Servicio desagregado para modelos MoE: GLM-5.3-Flash",
-      "summary_beats": [
-        "Google Developers Blog detalla el uso de GLM-5.3-Flash en Ironwood TPU con SGLang-TorchTPU.",
-        "Se exploran heurísticas de censores de tiempo de ejecución y fusiones XLA específicas.",
-        "La topología de prefill/decode alcanza hasta 45k tok/s/chip, superando configuraciones colocadas."
-      ],
-      "takeaway": "Quédate con esto: El servicio desagregado mejora el rendimiento de modelos MoE alcanzando hasta 45k tok/s/chip en TPU.",
-      "voice_script": "El blog de desarrolladores de Google explora cómo servir el modelo GLM-5.3-Flash en hardware Ironwood TPU utilizando SGLang-TorchTPU. Detallando opciones de topología y fusiones XLA, consiguen alcanzar hasta 45 mil tokens por segundo por chip, superando los despliegues tradicionales entre un 15 y un 62 por ciento en rendimiento.",
-      "source_name": "Google Developers Blog",
-      "source_url": "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
-      "published_at": "2026-12-29",
-      "tags": [
-        "ia",
-        "google",
-        "tpu",
-        "hardware"
-      ],
-      "image_url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación editorial oscura con iluminación cian de servidores y chips TPU.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Ironwood TPU",
-          "detail": "Hardware utilizado para ejecutar y escalar el modelo."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Rendimiento",
-          "detail": "Alcanza hasta 45k tok/s/chip superando configuraciones colocadas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuál fue el incremento máximo de rendimiento frente a configuraciones colocadas?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El rendimiento mejoró entre un 15% y un 62% superior en throughput."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
-        "thumb_url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
-        "alt": "Representación editorial oscura con iluminación cian de servidores y chips TPU.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Ironwood TPU",
-            "detail": "Hardware utilizado para ejecutar y escalar el modelo."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Rendimiento",
-            "detail": "Alcanza hasta 45k tok/s/chip superando configuraciones colocadas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T18:52:09Z"
-    },
-    {
-      "id": "abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
-      "canonical_url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
-      "title_hash": "08cece9b61f82343ccf514ecb756e18a",
-      "kind": "news",
-      "category": "politica",
-      "category_label": "Política",
-      "politics_type": "espana",
-      "politics": {
-        "type": "espana",
-        "type_label": "España",
-        "ground_news_url": "https://ground.news/",
-        "bias_distribution": {
-          "left": 35,
-          "center": 30,
-          "right": 35
-        },
-        "perspectives": [
-          {
-            "side": "izquierda",
-            "side_label": "Enfoque izquierda",
-            "outlet": "elDiario.es — Política",
-            "bias_label": "Izquierda / Centro-izquierda",
-            "framing": "Según medios de centro-izquierda, el foco de «Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia» se centra en el impacto social e institucional y la protección de servicios públicos.",
-            "url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html"
-          },
-          {
-            "side": "derecha",
-            "side_label": "Enfoque derecha",
-            "outlet": "Cobertura centro-derecha (Ground News)",
-            "bias_label": "Derecha / Centro-derecha",
-            "framing": "Según medios de centro-derecha, el análisis de «Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
-            "url": "https://ground.news/"
-          }
-        ],
-        "fact_check": {
-          "status": "En contexto",
-          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
-          "source_name": "Maldita.es / Newtral / Ground News",
-          "url": "https://ground.news/"
-        },
-        "sources": [
-          {
-            "name": "elDiario.es — Política",
-            "bias": "izquierda",
-            "bias_label": "Izquierda / Centro-izquierda",
-            "url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html"
-          },
-          {
-            "name": "Ground News",
-            "bias": "agregador",
-            "bias_label": "Agregador de sesgos",
-            "url": "https://ground.news/"
-          }
-        ]
-      },
-      "headline": "Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia",
-      "summary_beats": [
-        "Santiago Abascal asegura que sus 52 diputados votarán a favor de la investidura de Alberto Núñez Feijóo.",
-        "El líder de Vox afirma que apoyará al candidato popular incluso sin un acuerdo previo y tras reunirse con el rey Felipe VI.",
-        "Las negociaciones entre el PP y Vox continúan atascadas debido a diferencias en política exterior y secretismo en las conversaciones."
-      ],
-      "takeaway": "Quédate con esto: Vox confirma su voto favorable a Feijóo para la investidura a pesar de mantener diferencias y negociaciones abiertas.",
-      "voice_script": "El líder de Vox, Santiago Abascal, ha confirmado que sus cincuenta y dos diputados votarán a favor de la investidura de Alberto Núñez Feijóo en cualquier circunstancia, incluso sin un pacto cerrado. Mientras continúan las conversaciones tras la ronda de contactos del rey, las negociaciones siguen encontrando escollos en cuestiones como la política exterior.",
-      "source_name": "elDiario.es — Política",
-      "source_url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
-      "published_at": "2026-12-29",
-      "tags": [
-        "abascal",
-        "feijoo",
-        "vox",
-        "pp",
-        "espana"
-      ],
-      "image_url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta de negociaciones políticas entre líderes en un entorno institucional moderno.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Apoyo incondicional",
-          "detail": "Abascal garantiza el voto de sus 52 diputados para la investidura de Feijóo bajo cualquier circunstancia."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Negociaciones encalladas",
-          "detail": "Las conversaciones entre PP y Vox se mantienen con secretismo y diferencias en política exterior."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántos diputados tiene Vox en el Congreso según la información oficial?",
-        "options": [
-          "40 diputados",
-          "52 diputados"
-        ],
-        "correct_index": 1,
-        "answer": "Vox cuenta con 52 diputados que, según ha confirmado su líder, votarán a favor de la investidura de Feijóo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
-        "thumb_url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
-        "alt": "Representación abstracta de negociaciones políticas entre líderes en un entorno institucional moderno.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Apoyo incondicional",
-            "detail": "Abascal garantiza el voto de sus 52 diputados para la investidura de Feijóo bajo cualquier circunstancia."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Negociaciones encalladas",
-            "detail": "Las conversaciones entre PP y Vox se mantienen con secretismo y diferencias en política exterior."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T18:51:45Z"
-    },
-    {
-      "id": "feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
-      "canonical_url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-",
-      "title_hash": "1fdc7ef6eece26e366593818999c2a99",
-      "kind": "news",
-      "category": "politica",
-      "category_label": "Política",
-      "politics_type": "economia_politica",
-      "politics": {
-        "type": "economia_politica",
-        "type_label": "Economía política",
-        "ground_news_url": "https://ground.news/",
-        "bias_distribution": {
-          "left": 35,
-          "center": 30,
-          "right": 35
-        },
-        "perspectives": [
-          {
-            "side": "izquierda",
-            "side_label": "Enfoque izquierda",
-            "outlet": "Cobertura centro-izquierda (Ground News)",
-            "bias_label": "Izquierda / Centro-izquierda",
-            "framing": "Según medios de centro-izquierda, el foco de «Feijóo pide transición en Cuba frente al apoyo de Vox a Trump» se centra en el impacto social e institucional y la protección de servicios públicos.",
-            "url": "https://ground.news/"
-          },
-          {
-            "side": "derecha",
-            "side_label": "Enfoque derecha",
-            "outlet": "Cobertura centro-derecha (Ground News)",
-            "bias_label": "Derecha / Centro-derecha",
-            "framing": "Según medios de centro-derecha, el análisis de «Feijóo pide transición en Cuba frente al apoyo de Vox a Trump» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
-            "url": "https://ground.news/"
-          }
-        ],
-        "fact_check": {
-          "status": "En contexto",
-          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
-          "source_name": "Maldita.es / Newtral / Ground News",
-          "url": "https://ground.news/"
-        },
-        "sources": [
-          {
-            "name": "Euronews España",
-            "bias": "centro",
-            "bias_label": "Centro",
-            "url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-"
-          },
-          {
-            "name": "Ground News",
-            "bias": "agregador",
-            "bias_label": "Agregador de sesgos",
-            "url": "https://ground.news/"
-          }
-        ]
-      },
-      "headline": "Feijóo pide transición en Cuba frente al apoyo de Vox a Trump",
-      "summary_beats": [
-        "Alberto Núñez Feijóo reclama la liberación de presos políticos y elecciones en Cuba.",
-        "Santiago Abascal, líder de Vox, respalda la intervención militar propuesta por Trump.",
-        "La Habana confía en mantener una buena relación con el nuevo Ejecutivo español."
-      ],
-      "takeaway": "Quédate con esto: Las divergencias en política exterior entre socios potenciales marcan el debate sobre Cuba.",
-      "voice_script": "Feijóo defiende una transición pacífica y elecciones en Cuba, exigiendo la liberación de presos políticos. Por su parte, Santiago Abascal apoya la intervención militar de Trump. Mientras tanto, La Habana busca mantener buenas relaciones con el próximo Gobierno español.",
-      "source_name": "Euronews España",
-      "source_url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-",
-      "published_at": "2026-12-29",
-      "tags": [
-        "cuba",
-        "feijoo",
-        "vox",
-        "politica",
-        "internacional"
-      ],
-      "image_url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escena editorial oscura y atmosférica sobre la situación política en Cuba y España.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Feijóo",
-          "detail": "Reclama liberación de presos políticos y transición pacífica."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Abascal",
-          "detail": "Apoya la intervención militar en Cuba respaldada por Trump."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué postura defiende Alberto Núñez Feijóo respecto a Cuba?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Feijóo defiende una transición pacífica, la liberación de presos políticos y la celebración de elecciones."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
-        "thumb_url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
-        "alt": "Escena editorial oscura y atmosférica sobre la situación política en Cuba y España.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Feijóo",
-            "detail": "Reclama liberación de presos políticos y transición pacífica."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Abascal",
-            "detail": "Apoya la intervención militar en Cuba respaldada por Trump."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T18:51:28Z"
-    },
-    {
-      "id": "los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
-      "canonical_url": "https://www.nasa.gov/organizations/oiir/artemis-accords/nasa-artemis-accords-partners-build-momentum-for-lunar-exploration",
-      "title_hash": "8877cc1576bb9583e18721046ecf69f9",
-      "kind": "news",
-      "category": "geografia",
-      "category_label": "Geografía",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Los Acuerdos Artemis suman un impulso récord para la exploración lunar",
-      "summary_beats": [
-        "Representantes de los Acuerdos Artemis se reunieron en Antalya, Türkiye, en octubre de 2026.",
-        "Kazajistán firmó en diciembre de 2026, elevando el total a 79 naciones firmantes.",
-        "El 40% de las naciones del mundo colaboran con la NASA mediante los acuerdos.",
-        "Los socios aplican 10 principios en la Base Lunar, como compartir datos científicos."
-      ],
-      "takeaway": "Quédate con esto: Los Acuerdos Artemis impulsan la cooperación internacional para una exploración lunar segura y transparente.",
-      "voice_script": "Los Acuerdos Artemis de la NASA cierran un año récord con setenta y nueve naciones firmantes. Representantes de todo el mundo se unieron para llevar los principios de exploración pacífica y transparente a la práctica en la Base Lunar.",
-      "source_name": "NASA — Earth & Science Feed",
-      "source_url": "https://www.nasa.gov/organizations/oiir/artemis-accords/nasa-artemis-accords-partners-build-momentum-for-lunar-exploration",
-      "published_at": "2026-12-28",
-      "tags": [
-        "nasa",
-        "artemis",
-        "luna",
-        "espacio",
-        "geografia"
-      ],
-      "image_url": "/api/image/los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación editorial de la exploración lunar y la cooperación internacional bajo los Acuerdos Artemis.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Base Lunar",
-          "detail": "Espacio donde los socios aplican principios de interoperabilidad y datos."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Naciones Firmantes",
-          "detail": "Alcanzaron un total de 79 países a finales de 2026."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuántas naciones forman parte de los Acuerdos Artemis al cierre de 2026?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Un total de 79 naciones tras la firma de Kazajistán en diciembre."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
-        "thumb_url": "/api/image/los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
-        "alt": "Representación editorial de la exploración lunar y la cooperación internacional bajo los Acuerdos Artemis.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Base Lunar",
-            "detail": "Espacio donde los socios aplican principios de interoperabilidad y datos."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Naciones Firmantes",
-            "detail": "Alcanzaron un total de 79 países a finales de 2026."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T18:53:03Z"
-    },
-    {
-      "id": "cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
-      "canonical_url": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027",
-      "title_hash": "10779a544b4b07c4d109f3ca641c4755",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Cumple tus propósitos de 2027 con Google Search",
-      "summary_beats": [
-        "Google presenta seis formas de cumplir propósitos utilizando Search.",
-        "Se muestran animaciones con fondos de colores y el número 2027.",
-        "El número cero cambia por diferentes productos con una barra de búsqueda."
-      ],
-      "takeaway": "Quédate con esto: Utiliza la barra de búsqueda de Google y sus productos para alcanzar tus metas.",
-      "voice_script": "Google te muestra seis maneras de cumplir tus propósitos de dos mil veintisiete utilizando su buscador. A través de animaciones y diferentes productos integrados en la interfaz, la tecnología se convierte en tu mejor aliada para alcanzar tus metas.",
-      "source_name": "Google Blog — AI",
-      "source_url": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027",
-      "published_at": "2026-12-28",
-      "tags": [
-        "google",
-        "search",
-        "ia",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Animación colorida de la barra de búsqueda de Google con productos integrados para 2027",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Buscador",
-          "detail": "Barra de búsqueda integrada sobre cada producto."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Productos",
-          "detail": "Diferentes productos que sustituyen al cero en 2027."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué elemento central reemplaza al cero en la animación del número 2027?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Diferentes productos de Google acompañados de una barra de búsqueda."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
-        "thumb_url": "/api/image/cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
-        "alt": "Animación colorida de la barra de búsqueda de Google con productos integrados para 2027",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Buscador",
-            "detail": "Barra de búsqueda integrada sobre cada producto."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Productos",
-            "detail": "Diferentes productos que sustituyen al cero en 2027."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T15:16:27Z"
-    },
-    {
-      "id": "openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
-      "canonical_url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.22",
-      "title_hash": "159980ddabd785b3a2bd6f72911b49f5",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "OpenAI publica la versión 0.181.0-alpha.22 de Codex CLI",
-      "summary_beats": [
-        "OpenAI ha lanzado oficialmente una nueva actualización para su herramienta Codex CLI.",
-        "La versión publicada corresponde a la etiqueta 0.181.0-alpha.22.",
-        "Se trata de una entrega preliminar de la interfaz de línea de comandos de Codex."
-      ],
-      "takeaway": "Quédate con esto: la herramienta Codex CLI continúa su desarrollo activo con el lanzamiento de la versión 0.181.0-alpha.22.",
-      "voice_script": "OpenAI ha liberado una nueva actualización en su repositorio: se trata de la versión preliminar 0.181.0-alpha.22 de Codex CLI. Esta entrega marca un nuevo paso en el ciclo de pruebas y desarrollo de la herramienta de línea de comandos de OpenAI.",
-      "source_name": "OpenAI Codex CLI (Releases)",
-      "source_url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.22",
-      "published_at": "2026-12-25",
-      "tags": [
-        "openai",
-        "codex",
-        "cli",
-        "desarrollo",
-        "software"
-      ],
-      "image_url": "/api/image/openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
-      "image_prompt": "A modern minimalist terminal console floating in a dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, glowing abstract code matrix, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Interfaz de consola digital estilizada con luces de neón cian en un entorno oscuro.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 35,
-          "y": 45,
-          "label": "OpenAI Codex CLI",
-          "detail": "Herramienta oficial de OpenAI para interactuar con Codex desde la terminal."
-        },
-        {
-          "x": 65,
-          "y": 55,
-          "label": "Versión 0.181.0-alpha.22",
-          "detail": "Iteración preliminar etiquetada en la fase alfa de desarrollo."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué indica el sufijo 'alpha' en esta versión de Codex CLI?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Señala que se trata de una versión preliminar sujeta a pruebas y cambios antes de una versión estable."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
-        "thumb_url": "/api/image/openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
-        "alt": "Interfaz de consola digital estilizada con luces de neón cian en un entorno oscuro.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 35,
-            "y": 45,
-            "label": "OpenAI Codex CLI",
-            "detail": "Herramienta oficial de OpenAI para interactuar con Codex desde la terminal."
-          },
-          {
-            "x": 65,
-            "y": 55,
-            "label": "Versión 0.181.0-alpha.22",
-            "detail": "Iteración preliminar etiquetada en la fase alfa de desarrollo."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-25T14:08:49Z"
-    },
-    {
-      "id": "anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
-      "canonical_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
-      "title_hash": "9359001f0c1708aaa9e644c70a620008",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Anthropic lanza Claude Code v2.1.358 para Windows",
-      "summary_beats": [
-        "Anthropic ha lanzado la actualización v2.1.358 de Claude Code.",
-        "La mejora principal se centra en el sistema operativo Windows.",
-        "Se ha optimizado el modo automático para comandos de eliminación en Git Bash."
-      ],
-      "takeaway": "Quédate con esto: Claude Code mejora su compatibilidad con Git Bash en Windows para comandos automáticos.",
-      "voice_script": "Anthropic ha lanzado la actualización v2.1.358 de Claude Code. Esta nueva versión trae mejoras específicas para Windows, optimizando el modo automático al comprobar comandos rm en Git Bash cuando el objetivo no está escrito explícitamente, evitando así preguntas o bloqueos innecesarios.",
-      "source_name": "Anthropic Claude Code (Releases)",
-      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
-      "published_at": "2026-12-24",
-      "tags": [
-        "anthropic",
-        "claude",
-        "windows",
-        "gitbash",
-        "ia"
-      ],
-      "image_url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Interfaz digital moderna con código de programación sobre fondo oscuro y luces de acento cian.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Windows",
-          "detail": "Mejoras de rendimiento y compatibilidad aplicadas en esta versión."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Git Bash",
-          "detail": "Optimización del modo automático para comandos de eliminación."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué sistema operativo recibe la mejora principal en Claude Code v2.1.358?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La actualización mejora específicamente el funcionamiento en Windows."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
-        "thumb_url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
-        "alt": "Interfaz digital moderna con código de programación sobre fondo oscuro y luces de acento cian.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Windows",
-            "detail": "Mejoras de rendimiento y compatibilidad aplicadas en esta versión."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Git Bash",
-            "detail": "Optimización del modo automático para comandos de eliminación."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:39:41Z"
-    },
-    {
-      "id": "crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
-      "canonical_url": "https://antigravity.google/blog/holiday-virtual-fireplace-with-antigravity-apps",
-      "title_hash": "5c5abd778a7f61f3cadb6d254bcfe0bd",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Crea una chimenea virtual con Antigravity Apps",
-      "summary_beats": [
-        "Google Antigravity Blog presenta cómo construir una chimenea virtual navideña.",
-        "La herramienta permite personalizarla y desplegarla fácilmente.",
-        "El resultado final se publica en una URL en vivo de cloud.run."
-      ],
-      "takeaway": "Quédate con esto: Puedes crear y desplegar una chimenea virtual interactiva en una URL en vivo usando Antigravity.",
-      "voice_script": "Google Antigravity Blog te enseña a construir, personalizar y desplegar tu propia chimenea virtual navideña de forma interactiva. Todo esto se publica directamente en una URL en vivo de cloud.run para que puedas compartirla y disfrutarla.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/holiday-virtual-fireplace-with-antigravity-apps",
-      "published_at": "2026-12-24",
-      "tags": [
-        "tecnologia",
-        "google",
-        "ia",
-        "programacion"
-      ],
-      "image_url": "/api/image/crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, a cozy virtual fireplace glowing on a modern digital interface screen",
-      "image_alt": "Pantalla digital mostrando una chimenea virtual interactiva en un estudio oscuro.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Construcción",
-          "detail": "Diseña la estructura de tu propia chimenea virtual navideña."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "URL en vivo",
-          "detail": "Despliega el proyecto directamente en una dirección de cloud.run."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Dónde se despliega la chimenea virtual interactiva?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La chimenea virtual se despliega en una URL en vivo de cloud.run."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
-        "thumb_url": "/api/image/crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
-        "alt": "Pantalla digital mostrando una chimenea virtual interactiva en un estudio oscuro.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Construcción",
-            "detail": "Diseña la estructura de tu propia chimenea virtual navideña."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "URL en vivo",
-            "detail": "Despliega el proyecto directamente en una dirección de cloud.run."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T15:16:11Z"
     }
   ]
 }

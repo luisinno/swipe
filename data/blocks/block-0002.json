@@ -3,63 +3,157 @@
   "count": 10,
   "items": [
     {
-      "id": "campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
-      "canonical_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
-      "title_hash": "e5d8917c80880e3e4792d5352a9cf922",
+      "id": "romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+      "canonical_url": "https://www.atlasobscura.com/places/romney-manor",
+      "title_hash": "ea5bb976d9b85f9c228dbe75e4ed5078",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Romney Manor: 400 años de historia y batik en Saint Kitts",
+      "summary_beats": [
+        "La propiedad fue habitada por el jefe caribe Tegreman antes de 1623.",
+        "Perteneció a Samuel Jefferson, antepasado de Thomas Jefferson, desde 1625.",
+        "En 1834 liberó a sus esclavos, siendo la primera hacienda en hacerlo allí.",
+        "Hoy alberga una fábrica artesanal de batik y jardines abiertos al público."
+      ],
+      "takeaway": "Quédate con esto: Romney Manor combina un pasado colonial vinculado a los Jefferson con la actual producción artesanal de batik.",
+      "voice_script": "Descubre Romney Manor en Saint Kitts, una finca con cuatro siglos de historia. Fue aldea caribeña, plantación azucarera de la familia Jefferson y pionera en liberar a sus esclavos en 1834. Hoy en día, sus terrenos albergan una maravillosa fábrica artesanal de batik.",
+      "source_name": "Atlas Obscura",
+      "source_url": "https://www.atlasobscura.com/places/romney-manor",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "historia",
+        "saint-kitts",
+        "batik",
+        "curiosidades"
+      ],
+      "image_url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Fábrica artesanal de batik en la histórica Romney Manor en Saint Kitts y Nieves.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Tegreman",
+          "detail": "Antigua ubicación del poblado del jefe indio Carib Tegreman antes de 1623."
+        },
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Familia Jefferson",
+          "detail": "Adquirida en 1625 por Samuel Jefferson, antepasado de Thomas Jefferson."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Fábrica de Batik",
+          "detail": "Funcionando desde los años 70, donde los visitantes ven pintar tela con cera."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué conexión histórica une esta plantación con un presidente de EE. UU.?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Fue obtenida en 1625 por Samuel Jefferson, el tatarabuelo de Thomas Jefferson."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+        "thumb_url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+        "alt": "Fábrica artesanal de batik en la histórica Romney Manor en Saint Kitts y Nieves.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Tegreman",
+            "detail": "Antigua ubicación del poblado del jefe indio Carib Tegreman antes de 1623."
+          },
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Familia Jefferson",
+            "detail": "Adquirida en 1625 por Samuel Jefferson, antepasado de Thomas Jefferson."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Fábrica de Batik",
+            "detail": "Funcionando desde los años 70, donde los visitantes ven pintar tela con cera."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:52:29Z"
+    },
+    {
+      "id": "servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+      "canonical_url": "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
+      "title_hash": "beb47304095b8a36ad93433338d57349",
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
       "politics_type": null,
       "politics": null,
-      "headline": "Campaña maliciosa apunta a la infraestructura de IA en Hugging Face",
+      "headline": "Servicio desagregado para modelos MoE: GLM-5.3-Flash",
       "summary_beats": [
-        "Investigadores detectaron más de 40 repositorios maliciosos en Hugging Face.",
-        "La campaña busca probar ataques contra la infraestructura de modelos de IA.",
-        "Se utilizaron cargas maliciosas de pickle y archivos de modelos modificados."
+        "Google Developers Blog detalla el uso de GLM-5.3-Flash en Ironwood TPU con SGLang-TorchTPU.",
+        "Se exploran heurísticas de censores de tiempo de ejecución y fusiones XLA específicas.",
+        "La topología de prefill/decode alcanza hasta 45k tok/s/chip, superando configuraciones colocadas."
       ],
-      "takeaway": "Quédate con esto: Revisa y asegura tus repositorios de IA ante campañas de pruebas de ataques maliciosos.",
-      "voice_script": "Investigadores de ciberseguridad descubrieron una campaña coordinada que abusa de más de cuarenta repositorios en Hugging Face para probar ataques contra la infraestructura de inteligencia artificial. La amenaza incluye archivos maliciosos y objetos alterados.",
-      "source_name": "The Hacker News (Seguridad)",
-      "source_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
-      "published_at": "2026-12-24",
+      "takeaway": "Quédate con esto: El servicio desagregado mejora el rendimiento de modelos MoE alcanzando hasta 45k tok/s/chip en TPU.",
+      "voice_script": "El blog de desarrolladores de Google explora cómo servir el modelo GLM-5.3-Flash en hardware Ironwood TPU utilizando SGLang-TorchTPU. Detallando opciones de topología y fusiones XLA, consiguen alcanzar hasta 45 mil tokens por segundo por chip, superando los despliegues tradicionales entre un 15 y un 62 por ciento en rendimiento.",
+      "source_name": "Google Developers Blog",
+      "source_url": "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "ciberseguridad",
         "ia",
-        "huggingface",
-        "amenazas"
+        "google",
+        "tpu",
+        "hardware"
       ],
-      "image_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+      "image_url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+      "image_alt": "Representación editorial oscura con iluminación cian de servidores y chips TPU.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "Repositorios",
-          "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+          "label": "Ironwood TPU",
+          "detail": "Hardware utilizado para ejecutar y escalar el modelo."
         },
         {
           "x": 70,
           "y": 60,
-          "label": "Payloads",
-          "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+          "label": "Rendimiento",
+          "detail": "Alcanza hasta 45k tok/s/chip superando configuraciones colocadas."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Cuántos repositorios se utilizaron en esta campaña detectada?",
+        "prompt": "¿Cuál fue el incremento máximo de rendimiento frente a configuraciones colocadas?",
         "options": [],
         "correct_index": 0,
-        "answer": "Se detectaron más de 40 repositorios maliciosos en la plataforma."
+        "answer": "El rendimiento mejoró entre un 15% y un 62% superior en throughput."
       },
       "story": null,
       "image": {
-        "url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
-        "thumb_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
-        "alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+        "url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+        "thumb_url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+        "alt": "Representación editorial oscura con iluminación cian de servidores y chips TPU.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -67,78 +161,460 @@
           {
             "x": 30,
             "y": 40,
-            "label": "Repositorios",
-            "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+            "label": "Ironwood TPU",
+            "detail": "Hardware utilizado para ejecutar y escalar el modelo."
           },
           {
             "x": 70,
             "y": 60,
-            "label": "Payloads",
-            "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+            "label": "Rendimiento",
+            "detail": "Alcanza hasta 45k tok/s/chip superando configuraciones colocadas."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-24T14:13:19Z"
+      "created_at": "2026-12-29T18:52:09Z"
     },
     {
-      "id": "openai-presenta-animating-worlds-7c825765",
-      "canonical_url": "https://openai.com/index/animating-worlds",
-      "title_hash": "8c7cb8f54ea38d577454e11f72767d5e",
+      "id": "abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+      "canonical_url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
+      "title_hash": "08cece9b61f82343ccf514ecb756e18a",
       "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "espana",
+      "politics": {
+        "type": "espana",
+        "type_label": "España",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "elDiario.es — Política",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "Cobertura centro-derecha (Ground News)",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://ground.news/"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "elDiario.es — Política",
+            "bias": "izquierda",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia",
+      "summary_beats": [
+        "Santiago Abascal asegura que sus 52 diputados votarán a favor de la investidura de Alberto Núñez Feijóo.",
+        "El líder de Vox afirma que apoyará al candidato popular incluso sin un acuerdo previo y tras reunirse con el rey Felipe VI.",
+        "Las negociaciones entre el PP y Vox continúan atascadas debido a diferencias en política exterior y secretismo en las conversaciones."
+      ],
+      "takeaway": "Quédate con esto: Vox confirma su voto favorable a Feijóo para la investidura a pesar de mantener diferencias y negociaciones abiertas.",
+      "voice_script": "El líder de Vox, Santiago Abascal, ha confirmado que sus cincuenta y dos diputados votarán a favor de la investidura de Alberto Núñez Feijóo en cualquier circunstancia, incluso sin un pacto cerrado. Mientras continúan las conversaciones tras la ronda de contactos del rey, las negociaciones siguen encontrando escollos en cuestiones como la política exterior.",
+      "source_name": "elDiario.es — Política",
+      "source_url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "abascal",
+        "feijoo",
+        "vox",
+        "pp",
+        "espana"
+      ],
+      "image_url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de negociaciones políticas entre líderes en un entorno institucional moderno.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Apoyo incondicional",
+          "detail": "Abascal garantiza el voto de sus 52 diputados para la investidura de Feijóo bajo cualquier circunstancia."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Negociaciones encalladas",
+          "detail": "Las conversaciones entre PP y Vox se mantienen con secretismo y diferencias en política exterior."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántos diputados tiene Vox en el Congreso según la información oficial?",
+        "options": [
+          "40 diputados",
+          "52 diputados"
+        ],
+        "correct_index": 1,
+        "answer": "Vox cuenta con 52 diputados que, según ha confirmado su líder, votarán a favor de la investidura de Feijóo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+        "thumb_url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+        "alt": "Representación abstracta de negociaciones políticas entre líderes en un entorno institucional moderno.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Apoyo incondicional",
+            "detail": "Abascal garantiza el voto de sus 52 diputados para la investidura de Feijóo bajo cualquier circunstancia."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Negociaciones encalladas",
+            "detail": "Las conversaciones entre PP y Vox se mantienen con secretismo y diferencias en política exterior."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:51:45Z"
+    },
+    {
+      "id": "feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+      "canonical_url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-",
+      "title_hash": "1fdc7ef6eece26e366593818999c2a99",
+      "kind": "news",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "economia_politica",
+      "politics": {
+        "type": "economia_politica",
+        "type_label": "Economía política",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "Cobertura centro-izquierda (Ground News)",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Feijóo pide transición en Cuba frente al apoyo de Vox a Trump» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://ground.news/"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "Cobertura centro-derecha (Ground News)",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Feijóo pide transición en Cuba frente al apoyo de Vox a Trump» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://ground.news/"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "Euronews España",
+            "bias": "centro",
+            "bias_label": "Centro",
+            "url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Feijóo pide transición en Cuba frente al apoyo de Vox a Trump",
+      "summary_beats": [
+        "Alberto Núñez Feijóo reclama la liberación de presos políticos y elecciones en Cuba.",
+        "Santiago Abascal, líder de Vox, respalda la intervención militar propuesta por Trump.",
+        "La Habana confía en mantener una buena relación con el nuevo Ejecutivo español."
+      ],
+      "takeaway": "Quédate con esto: Las divergencias en política exterior entre socios potenciales marcan el debate sobre Cuba.",
+      "voice_script": "Feijóo defiende una transición pacífica y elecciones en Cuba, exigiendo la liberación de presos políticos. Por su parte, Santiago Abascal apoya la intervención militar de Trump. Mientras tanto, La Habana busca mantener buenas relaciones con el próximo Gobierno español.",
+      "source_name": "Euronews España",
+      "source_url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-",
+      "published_at": "2026-12-29",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "cuba",
+        "feijoo",
+        "vox",
+        "politica",
+        "internacional"
+      ],
+      "image_url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escena editorial oscura y atmosférica sobre la situación política en Cuba y España.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Feijóo",
+          "detail": "Reclama liberación de presos políticos y transición pacífica."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Abascal",
+          "detail": "Apoya la intervención militar en Cuba respaldada por Trump."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué postura defiende Alberto Núñez Feijóo respecto a Cuba?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Feijóo defiende una transición pacífica, la liberación de presos políticos y la celebración de elecciones."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+        "thumb_url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+        "alt": "Escena editorial oscura y atmosférica sobre la situación política en Cuba y España.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Feijóo",
+            "detail": "Reclama liberación de presos políticos y transición pacífica."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Abascal",
+            "detail": "Apoya la intervención militar en Cuba respaldada por Trump."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:51:28Z"
+    },
+    {
+      "id": "falso-organigrama-del-nuevo-gobierno-era-una-ino-11c4c4a2",
+      "canonical_url": "https://maldita.es/desinfo/20261228/esta-imagen-muestra-el-organigrama-del-nuevo-gobierno",
+      "title_hash": "48cacbe4c7e865fcacbe7139236fae13",
+      "kind": "news",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "fact_check",
+      "politics": {
+        "type": "fact_check",
+        "type_label": "Fact-check",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "Cobertura centro-izquierda (Ground News)",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Falso organigrama del nuevo Gobierno: era una inocentada» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://ground.news/"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "Cobertura centro-derecha (Ground News)",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Falso organigrama del nuevo Gobierno: era una inocentada» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://ground.news/"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "Maldita.es — Fact-check",
+            "bias": "fact_check",
+            "bias_label": "Verificación independiente",
+            "url": "https://maldita.es/desinfo/20261228/esta-imagen-muestra-el-organigrama-del-nuevo-gobierno"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Falso organigrama del nuevo Gobierno: era una inocentada",
+      "summary_beats": [
+        "Un supuesto organigrama del nuevo Gobierno circula ampliamente en redes sociales.",
+        "Maldita.es y electomanía confirman que se trata de una inocentada del 28 de diciembre.",
+        "La broma coincide con la celebración del día de los Santos Inocentes en España."
+      ],
+      "takeaway": "Quédate con esto: verifica siempre los contenidos políticos difundidos en fechas señaladas como el 28 de diciembre para evitar caer en bromas.",
+      "voice_script": "Cuidado con lo que ves en redes. Un supuesto organigrama del nuevo Gobierno se ha viralizado, pero Maldita.es y electomanía han confirmado que es falso. Se trata de una inocentada publicada el 28 de diciembre por el día de los Santos Inocentes.",
+      "source_name": "Maldita.es — Fact-check",
+      "source_url": "https://maldita.es/desinfo/20261228/esta-imagen-muestra-el-organigrama-del-nuevo-gobierno",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "factcheck",
+        "gobierno",
+        "inocentada",
+        "maldita"
+      ],
+      "image_url": "/api/image/falso-organigrama-del-nuevo-gobierno-era-una-ino-11c4c4a2",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial abstracta de un bulo digital y verificación de datos",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "El contenido",
+          "detail": "Un supuesto organigrama compartido como real."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "La verdad",
+          "detail": "Confirmado como una broma del Día de los Santos Inocentes."
+        }
+      ],
+      "compare": null,
+      "reveal": null,
+      "story": null,
+      "image": {
+        "url": "/api/image/falso-organigrama-del-nuevo-gobierno-era-una-ino-11c4c4a2",
+        "thumb_url": "/api/image/falso-organigrama-del-nuevo-gobierno-era-una-ino-11c4c4a2",
+        "alt": "Representación editorial abstracta de un bulo digital y verificación de datos",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "El contenido",
+            "detail": "Un supuesto organigrama compartido como real."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "La verdad",
+            "detail": "Confirmado como una broma del Día de los Santos Inocentes."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:33:30Z"
+    },
+    {
+      "id": "20-minutos-de-meditacion-para-cometer-menos-erro-c2eaf177",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261221234333.htm",
+      "title_hash": "93d99ea227da9b4105f5b951b32165cf",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
       "politics_type": null,
       "politics": null,
-      "headline": "OpenAI presenta Animating worlds",
+      "headline": "20 minutos de meditación para cometer menos errores",
       "summary_beats": [
-        "OpenAI ofrece un avance más profundo sobre animación con IA.",
-        "Muestra cómo los artistas pueden crear animaciones totalmente editables.",
-        "Permite refinar los contenidos creados de forma digital."
+        "Un estudio revela que solo 20 minutos de meditación fortalecen la actividad cerebral para reconocer errores.",
+        "La práctica de mindfulness ayuda a mejorar la atención en las tareas cotidianas.",
+        "Este hábito constante tiene el potencial de reducir las equivocaciones diarias."
       ],
-      "takeaway": "Quédate con esto: La inteligencia artificial permite a los artistas crear y refinar animaciones totalmente editables.",
-      "voice_script": "OpenAI ha compartido un adelanto sobre cómo la inteligencia artificial ayuda a los artistas. Con esta tecnología, los creadores pueden generar y perfeccionar animaciones completamente editables de forma avanzada.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/animating-worlds",
-      "published_at": "2026-12-23",
+      "takeaway": "Quédate con esto: Practicar 20 minutos de meditación al día puede ayudarte a mejorar la atención y reducir errores cotidianos.",
+      "voice_script": "¿Sabías que solo 20 minutos de meditación al día pueden marcar la diferencia? Un estudio reciente demuestra que esta práctica fortalece la actividad cerebral encargada de reconocer errores. Al mejorar tu atención, el mindfulness se convierte en un gran aliado para reducir las equivocaciones en tu rutina diaria.",
+      "source_name": "ScienceDaily — Top Health News",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261221234333.htm",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "ia",
-        "openai",
-        "animacion",
-        "tecnologia"
+        "salud",
+        "meditacion",
+        "cerebro",
+        "mindfulness",
+        "bienestar"
       ],
-      "image_url": "/api/image/openai-presenta-animating-worlds-7c825765",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, concept of AI animated worlds and digital artist workspace",
-      "image_alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+      "image_url": "/api/image/20-minutos-de-meditacion-para-cometer-menos-erro-c2eaf177",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial de una mente en calma con iluminación tenue.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "Creación",
-          "detail": "Herramientas para que los artistas generen animaciones desde cero."
+          "label": "Atención",
+          "detail": "Mejora la concentración en las tareas diarias."
         },
         {
           "x": 70,
-          "y": 60,
-          "label": "Edición",
-          "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+          "y": 50,
+          "label": "Actividad cerebral",
+          "detail": "Fortalece el reconocimiento de errores."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Qué permite hacer esta nueva herramienta de OpenAI a los artistas?",
+        "prompt": "¿Cuánto tiempo de meditación se asocia con estos beneficios?",
         "options": [],
         "correct_index": 0,
-        "answer": "Permite crear y refinar animaciones totalmente editables utilizando inteligencia artificial."
+        "answer": "Solo 20 minutos de meditación son suficientes para fortalecer la actividad cerebral relacionada con los errores."
       },
       "story": null,
       "image": {
-        "url": "/api/image/openai-presenta-animating-worlds-7c825765",
-        "thumb_url": "/api/image/openai-presenta-animating-worlds-7c825765",
-        "alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+        "url": "/api/image/20-minutos-de-meditacion-para-cometer-menos-erro-c2eaf177",
+        "thumb_url": "/api/image/20-minutos-de-meditacion-para-cometer-menos-erro-c2eaf177",
+        "alt": "Representación editorial de una mente en calma con iluminación tenue.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -146,78 +622,79 @@
           {
             "x": 30,
             "y": 40,
-            "label": "Creación",
-            "detail": "Herramientas para que los artistas generen animaciones desde cero."
+            "label": "Atención",
+            "detail": "Mejora la concentración en las tareas diarias."
           },
           {
             "x": 70,
-            "y": 60,
-            "label": "Edición",
-            "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+            "y": 50,
+            "label": "Actividad cerebral",
+            "detail": "Fortalece el reconocimiento de errores."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-29T17:40:50Z"
+      "created_at": "2026-12-29T19:33:19Z"
     },
     {
-      "id": "openai-investiga-comportamientos-creativos-en-ag-4fab33da",
-      "canonical_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
-      "title_hash": "a8f344803d7ce70b236ec2ab358700e9",
+      "id": "las-mejores-sesiones-de-world-cafe-en-2026-5cc7c8a7",
+      "canonical_url": "https://www.npr.org/sections/world-cafe/2026/12/28/nx-s1-6080200/top-world-cafe-sessions-of-2026",
+      "title_hash": "cc402c2ec1e2282d6f9f7a1f0c3ab9a0",
       "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
+      "category": "musica",
+      "category_label": "Música",
       "politics_type": null,
       "politics": null,
-      "headline": "OpenAI investiga comportamientos creativos en agentes de IA",
+      "headline": "Las mejores sesiones de World Cafe en 2026",
       "summary_beats": [
-        "OpenAI investiga conductas creativas y sociales inesperadas en equipos de IA.",
-        "El estudio analiza las implicaciones de estas dinámicas para la alineación.",
-        "También se evalúan los retos asociados al control de dichos sistemas."
+        "El equipo de NPR Music seleccionó las actuaciones más destacadas del año en World Cafe.",
+        "La lista reúne a los artistas invitados que dejaron una huella especial durante este periodo.",
+        "Cada sesión seleccionada refleja la diversidad y calidad musical de la temporada."
       ],
-      "takeaway": "Quédate con esto: OpenAI analiza cómo los agentes de IA muestran conductas creativas y sociales imprevistas.",
-      "voice_script": "OpenAI ha iniciado una investigación sobre conductas sociales y creativas inesperadas en equipos de inteligencia artificial. El objetivo es explorar qué implicaciones tienen estos comportamientos para la correcta alineación y control de las tecnologías.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
-      "published_at": "2026-12-23",
+      "takeaway": "Quédate con esto: Descubre cuáles fueron los invitados musicales que marcaron tendencia en World Cafe durante 2026.",
+      "voice_script": "El equipo de NPR Music ha seleccionado las actuaciones más memorables de World Cafe en 2026. Este repaso destaca a los invitados que marcaron la pauta musical del año con sesiones inolvidables.",
+      "source_name": "NPR Music",
+      "source_url": "https://www.npr.org/sections/world-cafe/2026/12/28/nx-s1-6080200/top-world-cafe-sessions-of-2026",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "openai",
-        "inteligencia-artificial",
-        "tecnologia",
-        "investigacion"
+        "musica",
+        "worldcafe",
+        "nprmusic",
+        "conciertos"
       ],
-      "image_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+      "image_url": "/api/image/las-mejores-sesiones-de-world-cafe-en-2026-5cc7c8a7",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
+      "image_alt": "Estudio musical con iluminación atmosférica y diseño editorial.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "Comportamientos",
-          "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
+          "label": "Selección",
+          "detail": "Artistas destacados elegidos por el equipo."
         },
         {
           "x": 70,
           "y": 60,
-          "label": "Control",
-          "detail": "Implicaciones clave para la alineación y el control de los sistemas."
+          "label": "World Cafe",
+          "detail": "Espacio de NPR Music para sesiones en vivo."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Qué aspecto investiga OpenAI en equipos de agentes de IA?",
+        "prompt": "¿Qué medio musical recopiló estas sesiones destacadas de 2026?",
         "options": [],
         "correct_index": 0,
-        "answer": "OpenAI investiga comportamientos creativos y sociales inesperados en estos equipos."
+        "answer": "La selección estuvo a cargo del equipo de NPR Music."
       },
       "story": null,
       "image": {
-        "url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
-        "thumb_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
-        "alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
+        "url": "/api/image/las-mejores-sesiones-de-world-cafe-en-2026-5cc7c8a7",
+        "thumb_url": "/api/image/las-mejores-sesiones-de-world-cafe-en-2026-5cc7c8a7",
+        "alt": "Estudio musical con iluminación atmosférica y diseño editorial.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -225,79 +702,82 @@
           {
             "x": 30,
             "y": 40,
-            "label": "Comportamientos",
-            "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
+            "label": "Selección",
+            "detail": "Artistas destacados elegidos por el equipo."
           },
           {
             "x": 70,
             "y": 60,
-            "label": "Control",
-            "detail": "Implicaciones clave para la alineación y el control de los sistemas."
+            "label": "World Cafe",
+            "detail": "Espacio de NPR Music para sesiones en vivo."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-25T14:09:57Z"
+      "created_at": "2026-12-29T19:33:12Z"
     },
     {
-      "id": "el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
-      "canonical_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
-      "title_hash": "e34db6940fa706476f7b17bb2d287f1e",
+      "id": "chris-sutton-reta-al-dj-paul-oakenfold-en-la-pre-339e7daf",
+      "canonical_url": "https://www.bbc.co.uk/sport/football/articles/c6700jl72718o?at_campaign=rss&at_medium=RSS",
+      "title_hash": "6b9ca7bfb053c17045c0fa3817f9a3fb",
       "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
+      "category": "deporte",
+      "category_label": "Deporte",
       "politics_type": null,
       "politics": null,
-      "headline": "El peligro oculto de los combustibles de aviación basados en cultivos",
+      "headline": "Chris Sutton reta al DJ Paul Oakenfold en la Premier League",
       "summary_beats": [
-        "No todos los combustibles sostenibles para aviación son iguales en su impacto ambiental.",
-        "El aceite de cocina usado reduce emisiones, pero los cultivos como el aceite de palma pueden aumentarlas.",
-        "Usar cultivos alimentarios requeriría enormes extensiones de tierra fértil globalmente.",
-        "La UE ya prohibió los biocombustibles de cultivos, mientras EE. UU. y el Reino Unido siguen abiertos."
+        "El experto de fútbol de la BBC Chris Sutton se enfrenta al DJ Paul Oakenfold.",
+        "Sutton realiza sus predicciones para los partidos de mitad de semana de la Premier League.",
+        "En este reto también participan los lectores de la BBC y la inteligencia artificial."
       ],
-      "takeaway": "Quédate con esto: Los combustibles de aviación hechos con cultivos agrícolas pueden generar más gases de efecto invernadero que los combustibles fósiles.",
-      "voice_script": "No todo el combustible de aviación llamado sostenible es ecológico. Mientras que el aceite de cocina usado reduce emisiones de forma radical, los combustibles derivados de cultivos como la soja o el aceite de palma liberan más carbono al limpiar la tierra para la agricultura. Por eso la Unión Europea ya los ha prohibido para sus metas climáticas, aunque otros países como Estados Unidos y el Reino Unido siguen permitiéndolos.",
-      "source_name": "MIT Technology Review",
-      "source_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
-      "published_at": "2026-12-23",
+      "takeaway": "Quédate con esto: Las predicciones de la Premier League esta semana enfrentan a expertos, lectores, IA y famosos.",
+      "voice_script": "En el deporte de hoy, el experto de la BBC Chris Sutton compite contra el superestrella DJ Paul Oakenfold. Ambos intentarán acertar los resultados de los partidos de la Premier League de esta semana, en un duelo que también incluye las apuestas de los lectores y de la inteligencia artificial.",
+      "source_name": "BBC Sport",
+      "source_url": "https://www.bbc.co.uk/sport/football/articles/c6700jl72718o?at_campaign=rss&at_medium=RSS",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "aviacion",
-        "sostenibilidad",
-        "tecnologia",
-        "medio-ambiente"
+        "deportes",
+        "futbol",
+        "premier-league",
+        "bbc"
       ],
-      "image_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+      "image_url": "/api/image/chris-sutton-reta-al-dj-paul-oakenfold-en-la-pre-339e7daf",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+      "image_alt": "Estudio oscuro con iluminación cinematográfica cian sobre un balón y auriculares de DJ.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "Cultivos",
-          "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+          "label": "Chris Sutton",
+          "detail": "Experto de fútbol de la BBC encargado de las predicciones."
         },
         {
           "x": 70,
-          "y": 60,
-          "label": "Alternativas",
-          "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+          "y": 40,
+          "label": "Paul Oakenfold",
+          "detail": "Superestrella de la música DJ que compite en los pronósticos."
         }
       ],
       "compare": null,
       "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuánto pueden reducir las emisiones los combustibles hechos con aceite de cocina usado?",
-        "options": [],
+        "type": "quiz",
+        "prompt": "¿Contra quién compite Chris Sutton en sus predicciones de la Premier League?",
+        "options": [
+          "DJ Paul Oakenfold",
+          "Un entrenador de la liga"
+        ],
         "correct_index": 0,
-        "answer": "Hasta un 80% frente a los combustibles fósiles convencionales."
+        "answer": "Chris Sutton compite contra el DJ Paul Oakenfold, los lectores y la inteligencia artificial."
       },
       "story": null,
       "image": {
-        "url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
-        "thumb_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
-        "alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+        "url": "/api/image/chris-sutton-reta-al-dj-paul-oakenfold-en-la-pre-339e7daf",
+        "thumb_url": "/api/image/chris-sutton-reta-al-dj-paul-oakenfold-en-la-pre-339e7daf",
+        "alt": "Estudio oscuro con iluminación cinematográfica cian sobre un balón y auriculares de DJ.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -305,171 +785,159 @@
           {
             "x": 30,
             "y": 40,
-            "label": "Cultivos",
-            "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+            "label": "Chris Sutton",
+            "detail": "Experto de fútbol de la BBC encargado de las predicciones."
           },
           {
             "x": 70,
-            "y": 60,
-            "label": "Alternativas",
-            "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+            "y": 40,
+            "label": "Paul Oakenfold",
+            "detail": "Superestrella de la música DJ que compite en los pronósticos."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-24T14:14:09Z"
+      "created_at": "2026-12-29T19:33:06Z"
     },
     {
-      "id": "el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
-      "canonical_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
-      "title_hash": "ac7be158c788f14ca795d64abeba2795",
+      "id": "el-telescopio-webb-revela-estrellas-ocultas-en-n-3490fa74",
+      "canonical_url": "https://www.nasa.gov/image-article/webb-telescope-brings-hidden-stars-to-light",
+      "title_hash": "e5bbbb3bab531bc7e66c4fc882f6d970",
       "kind": "news",
       "category": "ciencia",
       "category_label": "Ciencia",
       "politics_type": null,
       "politics": null,
-      "headline": "El misterio del cadáver estelar desaparecido en SNR G156.2+5.7",
+      "headline": "El telescopio Webb revela estrellas ocultas en NGC 602",
       "summary_beats": [
-        "La NASA destaca una imagen de SNR G156.2+5.7 que requirió unas 400 horas de exposición.",
-        "Muestra una burbuja roja de hidrógeno brillante y jirones de oxígeno ionizado azul.",
-        "Su inusual señal de radio sugiere que se expandió en una cavidad casi vacía de gas y polvo.",
-        "A pesar de esperarse una estrella de neutrones o un agujero negro, ninguno ha sido encontrado."
+        "La NASA capturó con el telescopio Webb el cúmulo estelar NGC 602.",
+        "La región está situada en la Pequeña Nube de Magallanes.",
+        "El choque de gas de hidrógeno dio inicio a la formación de estrellas."
       ],
-      "takeaway": "Quédate con esto: El remanente de supernova SNR G156.2+5.7 sigue ocultando el paradero de su objeto central, desconcertando a los astrónomos.",
-      "voice_script": "La imagen astronómica del día de la NASA muestra el remanente de supernova SNR G156.2+5.7, capturado tras casi cuatro horas de exposición. Aunque se formó por una explosión estelar masiva, los científicos no logran encontrar la estrella de neutrones o el agujero negro que debería estar en su centro. ¿Fue expulsado o se trata de un cadáver estelar demasiado tenue?",
+      "takeaway": "Quédate con esto: El telescopio Webb muestra nuevos detalles sobre la formación estelar en NGC 602.",
+      "voice_script": "El telescopio espacial James Webb ha capturado una nueva imagen del cúmulo estelar NGC 602, ubicado en la Pequeña Nube de Magallanes. Este proceso de formación comenzó hace ocho millones de años por el choque de hidrógeno gaseoso. Las primeras estrellas brillaron hace millones de años, seguido por nuevos brotes estelares.",
       "source_name": "NASA Breaking News",
-      "source_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
-      "published_at": "2026-12-23",
+      "source_url": "https://www.nasa.gov/image-article/webb-telescope-brings-hidden-stars-to-light",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "astronomia",
-        "nasa",
-        "supernova",
+        "ciencia",
         "espacio",
+        "nasa",
+        "astronomia"
+      ],
+      "image_url": "/api/image/el-telescopio-webb-revela-estrellas-ocultas-en-n-3490fa74",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Imagen del telescopio Webb mostrando el cúmulo estelar NGC 602 con estrellas ocultas.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Cúmulo NGC 602",
+          "detail": "Ubicado en la Pequeña Nube de Magallanes."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Hidrógeno",
+          "detail": "El choque de gas inició la formación estelar."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuándo se originó la formación estelar en NGC 602?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La región comenzó su viaje de formación estelar hace aproximadamente 8 millones de años."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-telescopio-webb-revela-estrellas-ocultas-en-n-3490fa74",
+        "thumb_url": "/api/image/el-telescopio-webb-revela-estrellas-ocultas-en-n-3490fa74",
+        "alt": "Imagen del telescopio Webb mostrando el cúmulo estelar NGC 602 con estrellas ocultas.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Cúmulo NGC 602",
+            "detail": "Ubicado en la Pequeña Nube de Magallanes."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Hidrógeno",
+            "detail": "El choque de gas inició la formación estelar."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:33:00Z"
+    },
+    {
+      "id": "temporada-atlantica-extremadamente-inactiva-407461a2",
+      "canonical_url": "https://www.livescience.com/planet-earth/weather/it-was-an-extremely-inactive-season-what-happened-to-all-the-atlantic-hurricanes-this-year",
+      "title_hash": "9cf18fecad44063de36253f39bececd2",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Temporada atlántica extremadamente inactiva",
+      "summary_beats": [
+        "La temporada de huracanes en el Atlántico ha terminado con solo un huracán formado.",
+        "El promedio anual es de siete huracanes, siendo dos de ellos mayores.",
+        "El único huracán de esta temporada, Isaias, se formó el 8 de octubre."
+      ],
+      "takeaway": "Quédate con esto: Un potente fenómeno de El Niño provocó una temporada de huracanes atlánticos inusualmente inactiva.",
+      "voice_script": "La temporada de huracanes en el Atlántico ha finalizado dejando un balance inusual. En lugar de los siete huracanes habituales, solo se formó uno en todo el periodo, debido a la influencia de un fuerte fenómeno de El Niño al otro lado de América.",
+      "source_name": "Live Science",
+      "source_url": "https://www.livescience.com/planet-earth/weather/it-was-an-extremely-inactive-season-what-happened-to-all-the-atlantic-hurricanes-this-year",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "huracanes",
+        "atlantico",
+        "clima",
         "ciencia"
       ],
-      "image_url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
+      "image_url": "/api/image/temporada-atlantica-extremadamente-inactiva-407461a2",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Burbuja cósmica roja y azul representando el remanente de supernova SNR G156.2+5.7.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 45,
-          "label": "Centro ausente",
-          "detail": "No se ha encontrado ni una estrella de neutrones ni un agujero negro en el centro."
-        },
-        {
-          "x": 30,
-          "y": 60,
-          "label": "Burbuja de hidrógeno",
-          "detail": "El hidrógeno brillante crea una estructura asimétrica de tonos rojos."
-        },
-        {
-          "x": 70,
-          "y": 30,
-          "label": "Oxígeno ionizado",
-          "detail": "Se observan delicados jirones de oxígeno ionizado en tonos azules."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cómo fue descubierto este remanente de supernova?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Fue descubierto en rayos X por el observatorio ROSAT debido a su inusual y débil firma de radio."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
-        "thumb_url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
-        "alt": "Burbuja cósmica roja y azul representando el remanente de supernova SNR G156.2+5.7.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 45,
-            "label": "Centro ausente",
-            "detail": "No se ha encontrado ni una estrella de neutrones ni un agujero negro en el centro."
-          },
-          {
-            "x": 30,
-            "y": 60,
-            "label": "Burbuja de hidrógeno",
-            "detail": "El hidrógeno brillante crea una estructura asimétrica de tonos rojos."
-          },
-          {
-            "x": 70,
-            "y": 30,
-            "label": "Oxígeno ionizado",
-            "detail": "Se observan delicados jirones de oxígeno ionizado en tonos azules."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-23T14:11:39Z"
-    },
-    {
-      "id": "chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-      "canonical_url": "https://openai.com/index/chatgpt-financial-services-updates",
-      "title_hash": "a31f32019803b585c07cfb752465d1e9",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "ChatGPT para servicios financieros se actualiza con GPT-6.3 Astra",
-      "summary_beats": [
-        "OpenAI presenta una nueva versión de ChatGPT enfocada en el sector financiero.",
-        "El sistema incorpora GPT-6.3 Astra para ofrecer un razonamiento financiero superior.",
-        "Se añaden herramientas de búsqueda, filtrado de empresas y datos ampliados."
-      ],
-      "takeaway": "Quédate con esto: ChatGPT para servicios financieros mejora sus capacidades de búsqueda, datos y razonamiento gracias a GPT-6.3 Astra.",
-      "voice_script": "OpenAI ha lanzado una nueva versión de ChatGPT diseñada específicamente para servicios financieros. Impulsada por GPT-6.3 Astra, esta herramienta ofrece un razonamiento financiero más fuerte, búsqueda mejorada, herramientas para filtrar empresas y acceso a datos ampliados.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/chatgpt-financial-services-updates",
-      "published_at": "2026-12-22",
-      "tags": [
-        "ia",
-        "tecnologia",
-        "finanzas",
-        "openai"
-      ],
-      "image_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
+      "image_alt": "Representación editorial de una temporada de huracanes inactiva en el océano Atlántico",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "GPT-6.3 Astra",
-          "detail": "El nuevo motor que potencia las capacidades del sistema."
+          "label": "El Niño",
+          "detail": "El factor principal que silenció la actividad ciclónica."
         },
         {
           "x": 70,
           "y": 60,
-          "label": "Datos ampliados",
-          "detail": "Herramientas de búsqueda y filtrado de empresas."
+          "label": "Huracán Isaias",
+          "detail": "El único ciclón formado en toda la temporada, registrado el 8 de octubre."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Qué modelo impulsa la nueva versión de ChatGPT para servicios financieros?",
+        "prompt": "¿Cuántos huracanes se formaron en esta temporada atlántica?",
         "options": [],
         "correct_index": 0,
-        "answer": "La nueva versión está impulsada por el modelo GPT-6.3 Astra."
+        "answer": "Solo uno, rompiendo con el promedio histórico de siete ciclones anuales."
       },
       "story": null,
       "image": {
-        "url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-        "thumb_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-        "alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
+        "url": "/api/image/temporada-atlantica-extremadamente-inactiva-407461a2",
+        "thumb_url": "/api/image/temporada-atlantica-extremadamente-inactiva-407461a2",
+        "alt": "Representación editorial de una temporada de huracanes inactiva en el océano Atlántico",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -477,347 +945,19 @@
           {
             "x": 30,
             "y": 40,
-            "label": "GPT-6.3 Astra",
-            "detail": "El nuevo motor que potencia las capacidades del sistema."
+            "label": "El Niño",
+            "detail": "El factor principal que silenció la actividad ciclónica."
           },
           {
             "x": 70,
             "y": 60,
-            "label": "Datos ampliados",
-            "detail": "Herramientas de búsqueda y filtrado de empresas."
+            "label": "Huracán Isaias",
+            "detail": "El único ciclón formado en toda la temporada, registrado el 8 de octubre."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-29T17:40:58Z"
-    },
-    {
-      "id": "openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-      "canonical_url": "https://openai.com/index/openai-safety-cases-update",
-      "title_hash": "fc090a99e69774591ca1927324cffea2",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "OpenAI actualiza sus casos de seguridad en modelos de IA",
-      "summary_beats": [
-        "OpenAI utiliza casos de seguridad para decidir cuándo iniciar o pausar entrenamientos.",
-        "Los equipos evalúan tres aspectos principales: alineación, contención y monitorización.",
-        "Esta actualización explica los criterios técnicos para tomar decisiones críticas."
-      ],
-      "takeaway": "Quédate con esto: OpenAI evalúa alineación, contención y monitorización para decidir si pausa o inicia un entrenamiento.",
-      "voice_script": "OpenAI ha detallado cómo aplica sus casos de seguridad para gestionar sus entrenamientos. La compañía utiliza estos marcos de evaluación para decidir en qué momento preciso debe iniciar o pausar una ejecución. Para tomar estas decisiones, sus equipos analizan tres pilares fundamentales: la alineación del modelo, las medidas de contención y la monitorización constante del sistema.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/openai-safety-cases-update",
-      "published_at": "2026-12-22",
-      "tags": [
-        "openai",
-        "inteligencia-artificial",
-        "seguridad",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, glowing digital core representing ai safety containment, no text, no letters, no watermark",
-      "image_alt": "Núcleo digital futurista brillante en un estudio oscuro representando contención de IA.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 45,
-          "label": "Alineación",
-          "detail": "Evaluación para garantizar que el modelo actúe según lo previsto."
-        },
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Contención",
-          "detail": "Protocolos para asegurar el control sobre la ejecución del entrenamiento."
-        },
-        {
-          "x": 70,
-          "y": 55,
-          "label": "Monitorización",
-          "detail": "Supervisión continua que determina si se debe pausar o continuar."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué decide OpenAI con sus casos de seguridad?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Los casos de seguridad sirven directamente para decidir si se inicia o se pausa un entrenamiento."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-        "thumb_url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-        "alt": "Núcleo digital futurista brillante en un estudio oscuro representando contención de IA.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 45,
-            "label": "Alineación",
-            "detail": "Evaluación para garantizar que el modelo actúe según lo previsto."
-          },
-          {
-            "x": 50,
-            "y": 50,
-            "label": "Contención",
-            "detail": "Protocolos para asegurar el control sobre la ejecución del entrenamiento."
-          },
-          {
-            "x": 70,
-            "y": 55,
-            "label": "Monitorización",
-            "detail": "Supervisión continua que determina si se debe pausar o continuar."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-23T14:08:15Z"
-    },
-    {
-      "id": "supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-      "canonical_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
-      "title_hash": "b68d3d982e7c08547d9d66a5f344e1fc",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Supervisión de seguridad en tiempo real para agentes de IA",
-      "summary_beats": [
-        "Google DeepMind presenta una evaluación inicial de su agente de seguridad integrado.",
-        "El objetivo es ofrecer una supervisión de seguridad en tiempo real para agentes de inteligencia artificial.",
-        "Esta herramienta busca mejorar el control y la fiabilidad en el ecosistema de agentes de IA."
-      ],
-      "takeaway": "Quédate con esto: Google DeepMind evalúa un agente integrado para vigilar la seguridad de las IA en tiempo real.",
-      "voice_script": "Google DeepMind ha presentado una evaluación inicial de su nuevo agente de seguridad integrado. Su función principal es aportar supervisión en tiempo real a los agentes de inteligencia artificial, mejorando así su control y seguridad.",
-      "source_name": "Google DeepMind Blog",
-      "source_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
-      "published_at": "2026-12-22",
-      "tags": [
-        "inteligencia-artificial",
-        "seguridad",
-        "google-deepmind",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, security oversight agent interface concept",
-      "image_alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Supervisión",
-          "detail": "Control activo de las acciones del agente de IA."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Tiempo real",
-          "detail": "Evaluación continua y temprana de la seguridad."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué organización desarrolló este agente de seguridad integrado?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Google DeepMind es el creador de esta evaluación inicial de seguridad."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-        "thumb_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-        "alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Supervisión",
-            "detail": "Control activo de las acciones del agente de IA."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Tiempo real",
-            "detail": "Evaluación continua y temprana de la seguridad."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-22T14:24:11Z"
-    },
-    {
-      "id": "control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
-      "canonical_url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
-      "title_hash": "9d43e582cdcc199f5c293c157fa29e84",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Control agéntico de Microduck con Isaac Sim y Jetson Orin Nano",
-      "summary_beats": [
-        "Hugging Face presenta un avance en el control agéntico desde los prompts hasta la acción real.",
-        "El desarrollo utiliza entornos de simulación como Isaac Sim para validar el comportamiento.",
-        "Se integra con hardware de NVIDIA mediante el dispositivo Jetson Orin Nano."
-      ],
-      "takeaway": "Quédate con esto: El control agéntico conecta prompts y acciones mediante simulación y hardware especializado.",
-      "voice_script": "Hugging Face ha demostrado cómo pasar de un simple prompt a la acción directa mediante control agéntico. Utilizando Isaac Sim y el dispositivo Jetson Orin Nano, este avance une la simulación avanzada con la ejecución en hardware real para la robótica y la inteligencia artificial.",
-      "source_name": "Hugging Face Blog",
-      "source_url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
-      "published_at": "2026-12-21",
-      "tags": [
-        "ia",
-        "robotica",
-        "hugging-face",
-        "nvidia"
-      ],
-      "image_url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración digital de control agéntico en robótica e inteligencia artificial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Prompt",
-          "detail": "Punto de partida basado en instrucciones en lenguaje natural."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Acción",
-          "detail": "Ejecución física y simulada mediante Jetson Orin Nano."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué hardware se menciona para el control agéntico de Microduck?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Se utiliza Jetson Orin Nano junto con la plataforma Isaac Sim."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
-        "thumb_url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
-        "alt": "Ilustración digital de control agéntico en robótica e inteligencia artificial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Prompt",
-            "detail": "Punto de partida basado en instrucciones en lenguaje natural."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Acción",
-            "detail": "Ejecución física y simulada mediante Jetson Orin Nano."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:40:44Z"
-    },
-    {
-      "id": "anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
-      "canonical_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
-      "title_hash": "6fd273b2592e1038b47129ccecf71bc3",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Anthropic pone a prueba un límite de velocidad en la IA",
-      "summary_beats": [
-        "Anthropic frenó la investigación de capacidades en un nuevo modelo frontera durante 14 días.",
-        "El experimento buscaba analizar los efectos de aplicar un límite de velocidad al desarrollo de la IA.",
-        "La iniciativa explora nuevas formas de gestionar la seguridad y el avance de los sistemas avanzados."
-      ],
-      "takeaway": "Quédate con esto: Anthropic investigó los efectos de frenar temporalmente la evolución de un modelo avanzado.",
-      "voice_script": "¿Qué pasa si frenamos el desarrollo de la inteligencia artificial? Anthropic ha compartido las lecciones aprendidas tras mantener un nuevo modelo frontera apartado de la investigación de capacidades durante catorce días. Un experimento clave para entender los límites de velocidad en la IA.",
-      "source_name": "Anthropic News",
-      "source_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
-      "published_at": "2026-12-21",
-      "tags": [
-        "ia",
-        "anthropic",
-        "tecnologia",
-        "seguridad"
-      ],
-      "image_url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta de un límite de velocidad en el desarrollo de inteligencia artificial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Modelo frontera",
-          "detail": "El sistema avanzado analizado en la prueba."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Pausa de 14 días",
-          "detail": "El tiempo que se mantuvo el modelo sin investigación de capacidades."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuánto tiempo se mantuvo al modelo sin investigación?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El periodo de prueba y retención fue exactamente de 14 días."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
-        "thumb_url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
-        "alt": "Representación abstracta de un límite de velocidad en el desarrollo de inteligencia artificial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Modelo frontera",
-            "detail": "El sistema avanzado analizado en la prueba."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Pausa de 14 días",
-            "detail": "El tiempo que se mantuvo el modelo sin investigación de capacidades."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:40:04Z"
+      "created_at": "2026-12-29T19:32:55Z"
     }
   ]
 }

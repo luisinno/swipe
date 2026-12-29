@@ -3,280 +3,52 @@
   "count": 10,
   "items": [
     {
-      "id": "sep-estoicismo-dicotomia-control",
-      "canonical_url": "https://plato.stanford.edu/entries/stoicism",
-      "title_hash": "00465facd2d5580a2761fe44c1540523",
-      "kind": "evergreen",
-      "category": "filosofia",
-      "category_label": "Filosofía",
+      "id": "economia-fmi-perspectivas-globales-2026",
+      "canonical_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
+      "title_hash": "83dad7271a3c7a5174f87eb2ef9f178d",
+      "kind": "news",
+      "category": "economia",
+      "category_label": "Economía y dinero",
       "politics_type": null,
       "politics": null,
-      "headline": "Estoicismo clásico: la brújula entre lo que controlas y lo que no",
+      "headline": "El FMI prevé crecimiento global del 3,1% en 2026 bajo presión energética",
       "summary_beats": [
-        "Fundado en Atenas por Zenón de Citio hacia el 300 a. C. y desarrollado por Séneca, Epicteto y Marco Aurelio, el estoicismo unía lógica, física y ética práctica.",
-        "Su idea más célebre divide el mundo en dos terrenos: tus juicios, deseos y acciones dependen de ti; la fama, el clima o la opinión ajena no.",
-        "Para los estoicos, el único bien auténtico es la virtud —sabiduría, coraje, justicia y templanza—, mientras el resto son «indiferentes» que no definen tu valía.",
-        "Lejos de reprimir emociones, la práctica estoica entrena la claridad mental para responder con serenidad en vez de reaccionar por impulso."
+        "El informe de Perspectivas de la Economía Mundial del FMI estima que el crecimiento global se modera al 3,1% en 2026.",
+        "La economía aguanta mejor de lo temido, pero afronta fricciones geopolíticas y repuntes en los precios de la energía.",
+        "Con una inflación global prevista en el 4,7%, el organismo pide a los bancos centrales prudencia basada en datos.",
+        "Para familias y empresas, el mensaje apunta a mantener margen de liquidez y evitar sobreendeudamiento ante volatilidad."
       ],
-      "takeaway": "Quédate con esto: la serenidad estoica no consiste en no sentir nada, sino en invertir tu energía solo donde realmente tienes capacidad de acción.",
-      "voice_script": "El estoicismo nació en un pórtico de Atenas hace más de dos mil trescientos años, y su herramienta estrella sigue intacta: la dicotomía del control. Epicteto, Séneca y el emperador Marco Aurelio insistían en que casi todo nuestro sufrimiento nace de pelear contra cosas que no dependen de nosotros, como el pasado o la opinión ajena. No se trata de volverse frío ni indiferente, sino de reservar toda tu fuerza para tus juicios, tus hábitos y cómo decides responder hoy.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/stoicism/",
-      "published_at": "2023-02-10",
+      "takeaway": "Quédate con esto: en un entorno global de crecimiento moderado e inflación viva, un fondo de emergencia da tranquilidad real.",
+      "voice_script": "El Fondo Monetario Internacional prevé un crecimiento mundial del tres coma uno por ciento en dos mil veintiséis bajo presión energética. Con inflación global estimada en el cuatro coma siete por ciento, recomienda cautela monetaria y disciplina financiera. Quédate con esto: en entornos volátiles, mantener un fondo de emergencia aporta tranquilidad real.",
+      "source_name": "International Monetary Fund (IMF)",
+      "source_url": "https://www.imf.org/en/Publications/WEO/Issues/2026/10/13/world-economic-outlook-october-2026",
+      "published_at": "2026-10-13",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "filosofia",
-        "estoicismo",
-        "marco-aurelio",
-        "etica"
+        "fmi",
+        "macroeconomia",
+        "crecimiento",
+        "economia"
       ],
-      "image_url": "/api/image/sep-estoicismo-dicotomia-control",
-      "image_prompt": "A serene classical marble bust of an ancient philosopher partially surrounded by a glowing golden concentric circle shielding it from swirling dark storm clouds and golden sparks outside the ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Fuera de tu control",
-        "after_label": "Bajo tu control",
-        "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
-        "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué se llama «estoicismo» esta escuela filosófica?",
-        "options": [
-          "Por la Stoa Poikile, el pórtico donde enseñaba Zenón",
-          "Por el nombre del maestro de Marco Aurelio"
-        ],
-        "correct_index": 0,
-        "answer": "Zenón de Citio reunía a sus discípulos en la Stoa Poikile (el «Pórtico Pintado») del ágora de Atenas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-estoicismo-dicotomia-control",
-        "thumb_url": "/api/image/sep-estoicismo-dicotomia-control",
-        "alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Fuera de tu control",
-          "after_label": "Bajo tu control",
-          "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
-          "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ness-labs-efecto-zeigarnik-tareas-abiertas",
-      "canonical_url": "https://nesslabs.com/unfinished-tasks",
-      "title_hash": "1291d4854d71c9cacdc9c3c04c71785b",
-      "kind": "evergreen",
-      "category": "productividad",
-      "category_label": "Productividad",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Efecto Zeigarnik: por qué las tareas a medias secuestran tu mente",
-      "summary_beats": [
-        "La psicóloga Bluma Zeigarnik observó en los años veinte que los camareros recordaban con precisión los pedidos sin cobrar, pero los olvidaban en cuanto se pagaban.",
-        "Ness Labs explica cómo este fenómeno se combina con el efecto Ovsiankina: el impulso persistente de retomar cualquier tarea interrumpida.",
-        "Cuando acumulas diez asuntos abiertos sin plan claro, esa tensión cognitiva genera ruido de fondo, ansiedad y fatiga mental constante.",
-        "El antídoto científico es sorprendentemente práctico: no necesitas acabar todo hoy, basta anotar el siguiente paso concreto para que tu cerebro suelte la alarma."
-      ],
-      "takeaway": "Quédate con esto: escribir dónde y cuándo retomarás una tarea inacabada apaga el bucle mental que te impide descansar o concentrarte.",
-      "voice_script": "¿Por qué a medianoche te acuerdas de un correo sin responder y no de los diez que sí cerraste? Es el efecto Zeigarnik, junto al efecto Ovsiankina: las tareas interrumpidas dejan una tensión mental que te empuja a retomarlas. Como explica Ness Labs, tener demasiados frentes abiertos drena tu memoria de trabajo. Pero hay un truco respaldado por la psicología: no hace falta terminarlo todo hoy; anotar el próximo paso concreto calma al cerebro al instante.",
-      "source_name": "Ness Labs",
-      "source_url": "https://nesslabs.com/unfinished-tasks",
-      "published_at": "2022-06-14",
-      "tags": [
-        "productividad",
-        "zeigarnik",
-        "psicologia",
-        "enfoque"
-      ],
-      "image_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
-      "image_prompt": "Several glowing luminous amber ring loops hovering over a sleek dark desk, most broken and pulsing restlessly while one neatly closes into a calm steady golden circle resting on a minimalist dark index card, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Bucle abierto",
-        "after_label": "Plan capturado",
-        "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
-        "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Dónde observó Bluma Zeigarnik por primera vez el efecto que lleva su nombre?",
-        "options": [
-          "Con camareros en un café de Viena",
-          "En pilotos de aviación comercial"
-        ],
-        "correct_index": 0,
-        "answer": "Notó junto a su mentor Kurt Lewin que los camareros retenían pedidos pendientes al detalle y los borraban al cerrar la cuenta."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
-        "thumb_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
-        "alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Bucle abierto",
-          "after_label": "Plan capturado",
-          "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
-          "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "smithsonian-idiomas-silbados-silbo-gomero",
-      "canonical_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484",
-      "title_hash": "3eb131d7438a396cbab4b944bab39d84",
-      "kind": "evergreen",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Silbo Gomero: cómo un silbido traduce el español a 5 km",
-      "summary_beats": [
-        "Más de 80 culturas en montañas y bosques del planeta desarrollaron lenguas silbadas para conversar donde la voz hablada se apaga.",
-        "El caso más célebre es el Silbo Gomero de La Gomera, en Canarias, que no inventa un vocabulario nuevo sino que traduce el español hablado a tonos silbados.",
-        "Reduce las cinco vocales a dos silbidos y agrupa las consonantes en cuatro variaciones de altura y corte, logrando claridad a 3 o 5 kilómetros entre barrancos.",
-        "Declarado Patrimonio Inmaterial por la UNESCO y enseñado en las escuelas de la isla desde 1999, demuestra hasta dónde se adapta la lengua a la geografía."
-      ],
-      "takeaway": "Quédate con esto: las lenguas silbadas como el Silbo Gomero son auténtica ingeniería acústica humana diseñada para vencer montañas y distancias.",
-      "voice_script": "En más de ochenta culturas de montaña del mundo la gente conversa silbando, y el ejemplo más famoso está en Canarias: el Silbo Gomero. No es un código secreto de señales sueltas, sino el propio español comprimido en dos vocales y cuatro consonantes silbadas. Mientras la voz normal se pierde en el viento, un silbido viaja entre tres y cinco kilómetros a través de los barrancos de La Gomera. Desde 1999 se enseña en sus escuelas y sigue vivo como patrimonio mundial.",
-      "source_name": "Smithsonian Magazine",
-      "source_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484/",
-      "published_at": "2021-08-25",
-      "tags": [
-        "idiomas",
-        "silbo-gomero",
-        "acustica",
-        "canarias"
-      ],
-      "image_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
-      "image_prompt": "Dramatic volcanic mountain ravines at twilight with luminous turquoise acoustic wave arcs leaping cleanly from one dark rocky peak to another across mist-filled canyons, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 24,
-          "y": 46,
-          "label": "2 vocales y 4 consonantes",
-          "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
-        },
-        {
-          "x": 54,
-          "y": 34,
-          "label": "Hasta 5 km de alcance",
-          "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
-        },
-        {
-          "x": 76,
-          "y": 62,
-          "label": "Vivo en las aulas",
-          "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántas culturas conservan aún formas de lenguaje silbado?",
-        "options": [
-          "Menos de 10",
-          "Más de 80"
-        ],
-        "correct_index": 1,
-        "answer": "Los lingüistas han documentado más de 80 comunidades con hablas silbadas, desde Canarias y Turquía hasta Oaxaca y los Pirineos."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
-        "thumb_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
-        "alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 24,
-            "y": 46,
-            "label": "2 vocales y 4 consonantes",
-            "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
-          },
-          {
-            "x": 54,
-            "y": 34,
-            "label": "Hasta 5 km de alcance",
-            "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
-          },
-          {
-            "x": 76,
-            "y": 62,
-            "label": "Vivo en las aulas",
-            "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ness-labs-mito-sistema-productividad-perfecto",
-      "canonical_url": "https://nesslabs.com/perfect-productivity-system",
-      "title_hash": "0fe238b2ddaf343215036c8fe3461a3a",
-      "kind": "evergreen",
-      "category": "productividad",
-      "category_label": "Productividad",
-      "politics_type": null,
-      "politics": null,
-      "headline": "El mito del sistema perfecto: cambiar de app sabotea tu foco",
-      "summary_beats": [
-        "Saltar cada mes a una nueva aplicación de notas o plantilla milagrosa suele esconder una trampa que Ness Labs llama procrastinación productiva.",
-        "Configurar etiquetas, colores y tableros ofrece una recompensa inmediata que imita la sensación de avanzar sin tocar el trabajo que realmente importa.",
-        "La investigación en metacognición apunta a que ningún método único sirve para todas las etapas: lo que funciona en un proyecto creativo estorba en una semana operativa.",
-        "Un sistema útil se mide por su fricción mínima: si pasas más tiempo manteniéndolo que creando, sobra complejidad."
-      ],
-      "takeaway": "Quédate con esto: el mejor sistema de productividad no es el más sofisticado, sino el más sencillo que sigues usando en tus semanas difíciles.",
-      "voice_script": "Si cada mes mudas tus tareas a una nueva app prometedora, cuidado: Ness Labs recuerda que buscar el sistema de productividad perfecto suele ser procrastinación bien vestida. Ordenar etiquetas y plantillas da la ilusión de progreso sin enfrentarte a la tarea difícil. Ningún método vale para todo ni para siempre. La regla de oro es simple: quédate con el flujo más ligero posible y mide tu sistema por lo que terminas, no por lo bonito que queda.",
-      "source_name": "Ness Labs",
-      "source_url": "https://nesslabs.com/perfect-productivity-system",
-      "published_at": "2021-07-15",
-      "tags": [
-        "productividad",
-        "sistemas",
-        "habitos",
-        "ness-labs"
-      ],
-      "image_url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
-      "image_prompt": "A tangled maze of complex floating dark clockwork gears dissolving into one sleek glowing minimalist amber compass dial resting smoothly on dark slate, calm uncluttered space around it, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Engranajes complejos disolviéndose en una única brújula minimalista iluminada en ámbar",
+      "image_url": "/api/image/economia-fmi-perspectivas-globales-2026",
+      "image_prompt": "Glowing translucent dark glass Earth globe wrapped in delicate golden and mint-green economic trade arcs and orbital data rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and mint gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
       "image_status": "pending",
       "interaction_type": "parallax",
       "hotspots": [],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "Toca para ver la pregunta que desenmascara un sistema sobrecargado",
+        "prompt": "Toca para ver la inflación global estimada por el FMI",
         "options": [],
         "correct_index": 0,
-        "answer": "Pregúntate si tu sistema aguanta una semana caótica sin mantenimiento: si colapsa cuando más ocupado estás, es demasiado complejo."
+        "answer": "El informe de Perspectivas del FMI situó la inflación global de referencia en el 4,7% antes de moderarse."
       },
       "story": null,
       "image": {
-        "url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
-        "thumb_url": "/api/image/ness-labs-mito-sistema-productividad-perfecto",
-        "alt": "Engranajes complejos disolviéndose en una única brújula minimalista iluminada en ámbar",
+        "url": "/api/image/economia-fmi-perspectivas-globales-2026",
+        "thumb_url": "/api/image/economia-fmi-perspectivas-globales-2026",
+        "alt": "Globo terráqueo de cristal oscuro envuelto en arcos luminosos de comercio global",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "parallax",
@@ -286,94 +58,221 @@
       "created_at": "2026-12-21T22:44:10Z"
     },
     {
-      "id": "smithsonian-mecanismo-anticitera-ordenador-griego",
-      "canonical_url": "https://www.smithsonianmag.com/smart-news/new-research-illuminates-how-antikythera-mechanism-first-computer-may-have-functioned-180977257",
-      "title_hash": "d8558484ef33250a7cd92e1118ecd890",
+      "id": "geografia-fosa-marianas-abismo-challenger",
+      "canonical_url": "https://www.britannica.com/place/Mariana-Trench",
+      "title_hash": "22ce63f059d310448dba0705218ddd14",
       "kind": "evergreen",
-      "category": "curiosidades",
-      "category_label": "Curiosidades",
+      "category": "geografia",
+      "category_label": "Geografía",
       "politics_type": null,
       "politics": null,
-      "headline": "El mecanismo de Anticitera: un ordenador de bronce del siglo II a. C.",
+      "headline": "La Fosa de las Marianas supera en más de 2 km la altura del Everest",
       "summary_beats": [
-        "Rescatado en 1901 de un naufragio romano frente a la isla griega de Anticitera, este bloque corroído resultó ser el artefacto mecánico más avanzado de la Antigüedad.",
-        "Datado en el siglo II a. C., ocultaba decenas de engranajes de bronce tallados a mano que funcionaban como una calculadora astronómica portátil.",
-        "Al girar una manivela predecía eclipses solares y lunares, fases de la Luna, posiciones planetarias y el ciclo de cuatro años de los Juegos Olímpicos.",
-        "No volvería a existir una relojería de precisión comparable en Europa hasta más de mil años después, demostrando cuánto ingenio antiguo se perdió en el tiempo."
+        "Situada en el Pacífico occidental, la Fosa de las Marianas es la trinchera oceánica más profunda conocida en la Tierra.",
+        "Se extiende a lo largo de más de 2.500 kilómetros y alberga el Abismo Challenger, a unos 10.935 metros bajo el mar.",
+        "Se formó por subducción, donde la placa del Pacífico se hunde lentamente bajo la placa de las Marianas.",
+        "Pese a la oscuridad total y presiones aplastantes, alberga microorganismos y fauna extrema adaptada al abismo."
       ],
-      "takeaway": "Quédate con esto: la ingeniería astronómica griega ya diseñaba computadoras analógicas de bolsillo hace más de dos mil años.",
-      "voice_script": "En 1901 unos buceadores hallaron un trozo oxidado de bronce en un barco hundido en Grecia. Décadas después, las radiografías revelaron algo asombroso: el mecanismo de Anticitera, un ordenador analógico del siglo segundo antes de Cristo. Con decenas de engranajes diminutos y una manivela, predecía eclipses, fases lunares, movimientos planetarios e incluso la fecha de los Juegos Olímpicos. Europa tardó más de mil años en volver a fabricar algo tan preciso.",
-      "source_name": "Smithsonian Magazine",
-      "source_url": "https://www.smithsonianmag.com/smart-news/new-research-illuminates-how-antikythera-mechanism-first-computer-may-have-functioned-180977257/",
-      "published_at": "2021-03-17",
+      "takeaway": "Quédate con esto: el relieve oculto bajo el océano es todavía más extremo que las cordilleras más altas en tierra firme.",
+      "voice_script": "La Fosa de las Marianas supera en más de dos kilómetros la altura del Everest. Con casi once mil metros de profundidad en el Abismo Challenger, nace del choque entre placas tectónicas en el Pacífico y alberga vida adaptada a una presión extrema. Quédate con esto: el relieve oculto bajo el océano es aún más extremo que las grandes montañas.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/place/Mariana-Trench",
+      "published_at": "2026-09-10",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "curiosidades",
-        "arqueologia",
-        "anticitera",
-        "ingenieria"
+        "oceanos",
+        "pacifico",
+        "tectonica",
+        "geografia"
       ],
-      "image_url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
-      "image_prompt": "An intricate ancient oxidized bronze astronomical gear mechanism suspended in dark museum void, exposing precision concentric interlocking cogwheels with subtle glowing electric cyan and orchid fuchsia celestial orbit holograms projected above the dials, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Engranajes antiguos de bronce del mecanismo de Anticitera proyectando órbitas luminosas",
+      "image_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+      "image_prompt": "Cross-section artistic view of a deep glowing abyssal ocean trench plunging far into dark sapphire waters with subtle bioluminescent specks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and ocean turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Monte Everest",
+        "after_label": "Abismo Challenger",
+        "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
+        "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cómo se llama el punto más profundo de la Fosa de las Marianas?",
+        "options": [
+          "Abismo Challenger",
+          "Dorsal Mesoatlántica"
+        ],
+        "correct_index": 0,
+        "answer": "El Abismo Challenger alcanza cerca de 10.935 metros de profundidad en el Pacífico occidental."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+        "thumb_url": "/api/image/geografia-fosa-marianas-abismo-challenger",
+        "alt": "Corte editorial de una fosa oceánica abisal iluminada con destellos bioluminiscentes",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Monte Everest",
+          "after_label": "Abismo Challenger",
+          "before_note": "8.849 metros sobre el nivel del mar, techo de la superficie terrestre",
+          "after_note": "Unos 10.935 metros bajo el mar: más de 2 km extra de profundidad"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "deporte-maraton-fisiologia-42-kilometros",
+      "canonical_url": "https://www.britannica.com/sports/marathon",
+      "title_hash": "11eb1f3b2af712a74bd43fda0eb1e565",
+      "kind": "evergreen",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Por qué el maratón mide exactamente 42,195 km y pone al límite tu energía",
+      "summary_beats": [
+        "El maratón moderno nació en los Juegos Olímpicos de Atenas 1896 inspirado en el mensajero griego de la batalla de Maratón.",
+        "Su distancia oficial de 42.195 metros se estandarizó décadas después y hoy reúne millones de corredores en seis grandes capitales.",
+        "Fisiológicamente exige un delicado equilibrio entre metabolismo aeróbico y las reservas limitadas de glucógeno muscular.",
+        "Cuando el glucógeno se agota cerca del kilómetro 30 aparece el famoso 'muro', evitable con ritmo sensato e hidratación."
+      ],
+      "takeaway": "Quédate con esto: en resistencia larga gana quien gestiona su energía y ritmo desde el primer kilómetro, no quien sale más rápido.",
+      "voice_script": "Por qué el maratón mide exactamente cuarenta y dos kilómetros con ciento noventa y cinco metros y lleva al límite tu energía. Nacido en los Juegos de mil ochocientos noventa y seis, exige dosificar el glucógeno muscular para no chocar contra el muro del kilómetro treinta. Quédate con esto: en resistencia gana quien gestiona mejor su ritmo desde el inicio.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/sports/marathon",
+      "published_at": "2026-08-25",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "maraton",
+        "resistencia",
+        "fisiologia",
+        "deporte"
+      ],
+      "image_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+      "image_prompt": "Dynamic minimalist marathon runner silhouette glowing with rhythmic orange and cyan stride trails along a sleek night city avenue, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué año se disputó el primer maratón de los Juegos Olímpicos modernos?",
+        "options": [
+          "1896 en Atenas",
+          "1924 en París"
+        ],
+        "correct_index": 0,
+        "answer": "El maratón se incorporó en el renacimiento de los Juegos Olímpicos modernos en Atenas 1896."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+        "thumb_url": "/api/image/deporte-maraton-fisiologia-42-kilometros",
+        "alt": "Silueta dinámica de corredor de maratón con estelas luminosas en avenida nocturna",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "historia-piedra-rosetta-jeroglificos",
+      "canonical_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "title_hash": "efd24daa80d416091d9a409b949db26d",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto",
+      "summary_beats": [
+        "Durante siglos, los jeroglíficos egipcios fueron un código indescifrable que mantenía muda a una civilización milenaria.",
+        "La Piedra de Rosetta conservó el mismo decreto oficial grabado en tres escrituras: jeroglífica, demótica y griego antiguo.",
+        "Al poder leer el griego y comparar nombres reales repetidos, los estudiosos descifraron el sistema fonético y simbólico.",
+        "Una sola estela trilingüe abrió el acceso directo a tres mil años de historia, ciencia, leyes y literatura egipcia."
+      ],
+      "takeaway": "Quédate con esto: encontrar un punto de referencia compartido puede desbloquear problemas que parecían imposibles durante siglos.",
+      "voice_script": "Cómo la Piedra de Rosetta devolvió la voz al Antiguo Egipto. Esta estela conservó un mismo decreto grabado en jeroglíficos, demótico y griego antiguo, ofreciendo la clave comparativa que permitió descifrar miles de años de historia egipcia. Quédate con esto: un punto de referencia compartido puede desbloquear problemas que parecían imposibles.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Rosetta-Stone",
+      "published_at": "2026-08-18",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "egipto",
+        "arqueologia",
+        "escritura",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+      "image_prompt": "Ancient dark granodiorite carved stele tablet illuminated by three subtle distinct bands of warm bronze amber and cyan light in a museum spotlight, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 50,
-          "y": 52,
-          "label": "Engranajes de bronce",
-          "detail": "Al menos 30 ruedas dentadas con dientes triangulares calculaban ciclos astronómicos complejos."
+          "y": 28,
+          "label": "Franja jeroglífica",
+          "detail": "Escritura sagrada reservada a templos y monumentos reales."
         },
         {
-          "x": 28,
-          "y": 38,
-          "label": "Predictor de eclipses",
-          "detail": "Su dial trasero seguía el ciclo Saros de 18 años para anticipar eclipses solares y lunares."
+          "x": 50,
+          "y": 50,
+          "label": "Escritura demótica",
+          "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
         },
         {
-          "x": 74,
-          "y": 64,
-          "label": "Calendario olímpico",
-          "detail": "Un pequeño dial marcaba el ciclo de cuatro años de los grandes juegos panhelénicos."
+          "x": 50,
+          "y": 72,
+          "label": "Griego antiguo",
+          "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "quiz",
-        "prompt": "¿Cuándo volvió a aparecer en Europa una relojería mecánica de complejidad similar?",
+        "prompt": "¿Cuántas escrituras distintas contiene la Piedra de Rosetta?",
         "options": [
-          "Unos 100 años después",
-          "Más de 1.000 años después"
+          "Tres: jeroglífica, demótica y griega",
+          "Dos: jeroglífica y latín clásico"
         ],
-        "correct_index": 1,
-        "answer": "Tuvieron que pasar más de mil años, hasta los relojes astronómicos medievales, para igualar la complejidad de sus engranajes."
+        "correct_index": 0,
+        "answer": "El decreto aparece en tres escrituras distintas, siendo el griego antiguo la clave inicial para descifrarlo."
       },
       "story": null,
       "image": {
-        "url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
-        "thumb_url": "/api/image/smithsonian-mecanismo-anticitera-ordenador-griego",
-        "alt": "Engranajes antiguos de bronce del mecanismo de Anticitera proyectando órbitas luminosas",
+        "url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "thumb_url": "/api/image/historia-piedra-rosetta-jeroglificos",
+        "alt": "Estela antigua de piedra oscura dividida en tres franjas iluminadas en bronce cálido",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
             "x": 50,
-            "y": 52,
-            "label": "Engranajes de bronce",
-            "detail": "Al menos 30 ruedas dentadas con dientes triangulares calculaban ciclos astronómicos complejos."
+            "y": 28,
+            "label": "Franja jeroglífica",
+            "detail": "Escritura sagrada reservada a templos y monumentos reales."
           },
           {
-            "x": 28,
-            "y": 38,
-            "label": "Predictor de eclipses",
-            "detail": "Su dial trasero seguía el ciclo Saros de 18 años para anticipar eclipses solares y lunares."
+            "x": 50,
+            "y": 50,
+            "label": "Escritura demótica",
+            "detail": "Sistema egipcio cotidiano usado en documentos administrativos."
           },
           {
-            "x": 74,
-            "y": 64,
-            "label": "Calendario olímpico",
-            "detail": "Un pequeño dial marcaba el ciclo de cuatro años de los grandes juegos panhelénicos."
+            "x": 50,
+            "y": 72,
+            "label": "Griego antiguo",
+            "detail": "Idioma conocido por los investigadores que sirvió de puente para traducir el resto."
           }
         ],
         "compare": null
@@ -381,356 +280,489 @@
       "created_at": "2026-12-21T22:44:10Z"
     },
     {
-      "id": "quanta-teorema-incompletitud-godel",
-      "canonical_url": "https://www.quantamagazine.org/how-godels-proof-works-20200714",
-      "title_hash": "b0ed765a94111922d21b343a57296539",
+      "id": "geografia-cinturon-de-fuego-pacifico",
+      "canonical_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "title_hash": "c29287b2b55485b445c3aec0db272510",
       "kind": "evergreen",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
+      "category": "geografia",
+      "category_label": "Geografía",
       "politics_type": null,
       "politics": null,
-      "headline": "El teorema de Gödel: siempre habrá verdades imposibles de probar",
+      "headline": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos",
       "summary_beats": [
-        "En 1931, el lógico austriaco Kurt Gödel derribó el sueño de crear un sistema matemático cerrado capaz de demostrar cualquier afirmación verdadera.",
-        "Su truco genial fue asignar un número único a cada símbolo y regla lógica, permitiendo que las matemáticas hablaran sobre sí mismas mediante aritmética.",
-        "Así construyó una frase matemática equivalente a «esta afirmación no puede demostrarse»: si fuera falsa sería demostrable, creando contradicción; luego debe ser verdadera e indemostrable.",
-        "Sus teoremas de incompletitud fijaron un límite permanente tanto para la lógica pura como para lo que cualquier algoritmo podrá probar por sí solo."
+        "El Cinturón de Fuego forma un gigantesco arco en herradura alrededor de la cuenca del océano Pacífico.",
+        "Allí convergen múltiples placas tectónicas que chocan, se deslizan o se hunden bajo la corteza oceánica.",
+        "Esa fricción constante origina la gran mayoría de los terremotos más potentes y volcanes activos del planeta.",
+        "Estudiar sus zonas de subducción permite mejorar sistemas de alerta temprana de tsunamis en costas de todo el Pacífico."
       ],
-      "takeaway": "Quédate con esto: en matemáticas, la verdad siempre es más grande que lo demostrable; ningún sistema formal consistente logra abarcarlo todo.",
-      "voice_script": "En 1931, un joven lógico de veinticinco años dinamitó el sueño de unas matemáticas perfectas y cerradas. Kurt Gödel tradujo las reglas de la lógica a números y construyó una ecuación que dice: «Esta afirmación no puede demostrarse». Si el sistema lograra demostrarla, se contradiría; así que la afirmación es verdadera, pero imposible de probar dentro de sus propias reglas. Gödel demostró para siempre que la verdad matemática siempre desborda a cualquier conjunto de axiomas.",
-      "source_name": "Quanta Magazine",
-      "source_url": "https://www.quantamagazine.org/how-godels-proof-works-20200714/",
-      "published_at": "2020-07-14",
+      "takeaway": "Quédate con esto: los mapas de placas tectónicas explican por qué los grandes terremotos y volcanes se agrupan en bordes concretos.",
+      "voice_script": "El Cinturón de Fuego del Pacífico concentra los mayores volcanes y sismos de la Tierra. Este arco gigante bordea el océano Pacífico donde chocan y se hunden varias placas tectónicas, generando la mayor actividad sísmica del planeta. Quédate con esto: conocer los bordes tectónicos permite diseñar alertas tempranas que salvan vidas.",
+      "source_name": "NOAA Ocean Exploration",
+      "source_url": "https://oceanexplorer.noaa.gov/facts/ringoffire.html",
+      "published_at": "2026-08-05",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "matematicas",
-        "logica",
-        "godel",
-        "teoremas"
+        "volcanes",
+        "terremotos",
+        "pacifico",
+        "geografia"
       ],
-      "image_url": "/api/image/quanta-teorema-incompletitud-godel",
-      "image_prompt": "An impossible Escher-like translucent glass Penrose staircase folding endlessly into itself in dark space, illuminated by sharp cobalt and electric cyan laser edges, subtle glowing geometric mirror loop at center, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escalera geométrica imposible de cristal translúcido en bucle infinito con luz cian",
+      "image_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+      "image_prompt": "Dark orbital relief view of the Pacific Ocean rim glowing with a delicate turquoise tectonic plate horseshoe and warm amber volcanic hotspots, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and turquoise rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 42,
+          "label": "Arco asiático",
+          "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
+        },
+        {
+          "x": 74,
+          "y": 56,
+          "label": "Cordillera andina",
+          "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
+        },
+        {
+          "x": 50,
+          "y": 26,
+          "label": "Trincheras oceánicas",
+          "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer la forma exacta del Cinturón de Fuego",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Más que un círculo cerrado, dibuja una gran herradura tectónica que bordea casi todo el océano Pacífico."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "thumb_url": "/api/image/geografia-cinturon-de-fuego-pacifico",
+        "alt": "Vista orbital del océano Pacífico rodeado por un arco luminoso de actividad tectónica",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 42,
+            "label": "Arco asiático",
+            "detail": "Japón, Filipinas e Indonesia sufren alta actividad volcánica y sísmica por subducción."
+          },
+          {
+            "x": 74,
+            "y": 56,
+            "label": "Cordillera andina",
+            "detail": "La placa de Nazca se hunde bajo Sudamérica levantando los Andes y volcanes activos."
+          },
+          {
+            "x": 50,
+            "y": 26,
+            "label": "Trincheras oceánicas",
+            "detail": "Fosas profundas marcan las zonas donde una placa se sumerge bajo otra."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+      "canonical_url": "https://ai.meta.com/blog/assistive-robotics-university-of-pittsburgh-sam-dino",
+      "title_hash": "39bf5feec19f89edc7b7b3c9e2dd6722",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "IA de Meta ayuda en robótica asistencial",
+      "summary_beats": [
+        "Meta AI Blog informa sobre el uso de modelos de IA en robótica.",
+        "La iniciativa se desarrolla junto a la Universidad de Pittsburgh.",
+        "Busca transformar la robótica asistencial para mejorar la independencia."
+      ],
+      "takeaway": "Quédate con esto: Los modelos de inteligencia artificial de Meta colaboran con la Universidad de Pittsburgh para avanzar en robótica asistencial.",
+      "voice_script": "Los modelos de inteligencia artificial de Meta están ayudando a la Universidad de Pittsburgh a transformar la robótica asistencial. Esta iniciativa busca reimaginar la independencia mediante tecnología avanzada basada en la investigación oficial compartida por Meta.",
+      "source_name": "Meta AI Blog",
+      "source_url": "https://ai.meta.com/blog/assistive-robotics-university-of-pittsburgh-sam-dino",
+      "published_at": "2026-07-27",
+      "ingested_at": "2026-12-25",
+      "tags": [
+        "ia",
+        "meta",
+        "robotica",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representacion conceptual de robotica asistencial impulsada por inteligencia artificial",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
-          "y": 38,
-          "label": "Numeración de Gödel",
-          "detail": "Cada fórmula lógica se codifica como un entero único para analizar pruebas con aritmética."
+          "y": 40,
+          "label": "IA de Meta",
+          "detail": "Modelos avanzados que impulsan la tecnologia asistencial."
         },
         {
-          "x": 66,
-          "y": 46,
-          "label": "Autorreferencia",
-          "detail": "El sistema genera una frase que afirma su propia indemostrabilidad sin caer en trucos verbales."
-        },
-        {
-          "x": 50,
-          "y": 74,
-          "label": "Segundo teorema",
-          "detail": "Ningún sistema consistente lo bastante rico puede demostrar su propia consistencia."
+          "x": 70,
+          "y": 60,
+          "label": "Universidad de Pittsburgh",
+          "detail": "Institucion que aplica estos modelos en robotica."
         }
       ],
       "compare": null,
       "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué demostró Kurt Gödel en 1931 sobre la aritmética formal?",
-        "options": [
-          "Que toda verdad es demostrable",
-          "Que existen verdades indemostrables en el sistema"
-        ],
-        "correct_index": 1,
-        "answer": "Su primer teorema de incompletitud probó que todo sistema consistente capaz de hacer aritmética deja verdades fuera de alcance."
+        "type": "fact",
+        "prompt": "¿Quien colabora con Meta en este proyecto de robotica?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La Universidad de Pittsburgh trabaja junto a Meta utilizando sus modelos de IA para transformar la robotica asistencial."
       },
       "story": null,
       "image": {
-        "url": "/api/image/quanta-teorema-incompletitud-godel",
-        "thumb_url": "/api/image/quanta-teorema-incompletitud-godel",
-        "alt": "Escalera geométrica imposible de cristal translúcido en bucle infinito con luz cian",
+        "url": "/api/image/ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+        "thumb_url": "/api/image/ia-de-meta-ayuda-en-robotica-asistencial-6d5a4037",
+        "alt": "Representacion conceptual de robotica asistencial impulsada por inteligencia artificial",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
             "x": 30,
-            "y": 38,
-            "label": "Numeración de Gödel",
-            "detail": "Cada fórmula lógica se codifica como un entero único para analizar pruebas con aritmética."
+            "y": 40,
+            "label": "IA de Meta",
+            "detail": "Modelos avanzados que impulsan la tecnologia asistencial."
           },
           {
-            "x": 66,
-            "y": 46,
-            "label": "Autorreferencia",
-            "detail": "El sistema genera una frase que afirma su propia indemostrabilidad sin caer en trucos verbales."
-          },
-          {
-            "x": 50,
-            "y": 74,
-            "label": "Segundo teorema",
-            "detail": "Ningún sistema consistente lo bastante rico puede demostrar su propia consistencia."
+            "x": 70,
+            "y": 60,
+            "label": "Universidad de Pittsburgh",
+            "detail": "Institucion que aplica estos modelos en robotica."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-21T22:44:10Z"
+      "created_at": "2026-12-25T14:10:02Z"
     },
     {
-      "id": "ness-labs-efecto-generacion-memoria-activa",
-      "canonical_url": "https://nesslabs.com/generation-effect-3",
-      "title_hash": "7a20451e25de3bcbc72c8fe474179398",
-      "kind": "evergreen",
-      "category": "estudios",
-      "category_label": "Estudios",
+      "id": "la-ia-de-meta-impulsa-la-primera-ola-de-proyecto-d2ad2e50",
+      "canonical_url": "https://ai.meta.com/blog/genesis-mission-lawrence-berkeley-national-laboratory-segment-anything-dino",
+      "title_hash": "e39e6f8005903ee5e2579773a6e3a35c",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
       "politics_type": null,
       "politics": null,
-      "headline": "El efecto generación: explicar un tema fija más memoria que leer",
+      "headline": "La IA de Meta impulsa la primera ola de proyectos de Genesis Mission",
       "summary_beats": [
-        "Documentado desde 1978 y divulgado por Ness Labs, el efecto generación demuestra que recordamos mucho mejor aquello que producimos activamente que lo que solo leemos.",
-        "Cuando subrayas o copias literal, el cerebro opera en piloto automático; cuando reformulas una idea con tus palabras, debe enlazarla con lo que ya sabes.",
-        "Pasar de «tomar apuntes» a «crear apuntes» —escribir resúmenes de memoria, inventar ejemplos o explicar un concepto en voz alta— multiplica la comprensión.",
-        "Además, intentar explicar algo sin mirar delata al instante los huecos reales que una lectura pasiva ocultaba."
+        "Meta AI Blog detalla cómo los modelos de inteligencia artificial de Meta impulsan la Genesis Mission.",
+        "Esta iniciativa representa la primera ola de proyectos avanzados tecnológicos basados en la IA de Meta.",
+        "El avance marca un hito importante en la aplicación práctica de los modelos de inteligencia artificial a escala global."
       ],
-      "takeaway": "Quédate con esto: cierra la página y reconstruye la idea con tus propias palabras; producir conocimiento siempre vence a consumirlo en pasivo.",
-      "voice_script": "Si quieres recordar de verdad lo que lees, suelta el subrayador. Desde 1978 la psicología cognitiva conoce el efecto generación: el cerebro retiene muchísimo más cuando genera una versión propia de la información que cuando la lee de forma pasiva. Como resume Ness Labs, la clave está en pasar de copiar apuntes a construirlos. Cerrar el libro y resumir tres ideas con tus palabras o explicarlas en voz alta destapa tus lagunas y fija el recuerdo.",
-      "source_name": "Ness Labs",
-      "source_url": "https://nesslabs.com/generation-effect-3",
-      "published_at": "2019-08-09",
+      "takeaway": "Quédate con esto: Los modelos de inteligencia artificial de Meta son el motor clave detrás de la nueva ola de proyectos de Genesis Mission.",
+      "voice_script": "Los modelos de inteligencia artificial de Meta están liderando la primera ola de proyectos de la Genesis Mission. Según Meta AI Blog, esta tecnología se posiciona como el motor principal de iniciativas avanzadas que buscan transformar el panorama tecnológico actual.",
+      "source_name": "Meta AI Blog",
+      "source_url": "https://ai.meta.com/blog/genesis-mission-lawrence-berkeley-national-laboratory-segment-anything-dino",
+      "published_at": "2026-07-21",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "estudios",
-        "memoria",
-        "apuntes",
-        "generacion"
+        "meta",
+        "inteligencia-artificial",
+        "genesis-mission",
+        "tecnologia"
       ],
-      "image_url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
-      "image_prompt": "A glowing minimalist glass fountain pen drawing radiant saffron gold and electric cyan constellations directly into mid-air above an open dark slate notebook, abstract luminous nodes connecting into structured mental maps, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Pluma luminosa trazando mapas mentales de luz dorada sobre un cuaderno abierto",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el experimento original de 1978",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Slamecka y Graf comprobaron que las personas recordaban significativamente más palabras cuando debían completar una pista (p. ej. rápido - l_nt_) que cuando las leían ya escritas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
-        "thumb_url": "/api/image/ness-labs-efecto-generacion-memoria-activa",
-        "alt": "Pluma luminosa trazando mapas mentales de luz dorada sobre un cuaderno abierto",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "smithsonian-stradivarius-pruebas-ciegas",
-      "canonical_url": "https://www.smithsonianmag.com/smart-news/stradivarius-violins-dont-sound-better-newer-models-study-says-180963222",
-      "title_hash": "b23f25888356989116b9b7c6b2f1bd11",
-      "kind": "evergreen",
-      "category": "musica",
-      "category_label": "Música",
-      "politics_type": null,
-      "politics": null,
-      "headline": "El mito Stradivarius: a ciegas, los expertos prefieren los nuevos",
-      "summary_beats": [
-        "Durante siglos se asumió que los violines creados por Antonio Stradivari en el siglo XVIII poseían un secreto acústico imposible de igualar.",
-        "Sin embargo, pruebas a ciegas publicadas en PNAS pidieron a solistas y oyentes expertos comparar Stradivarius millonarios con violines contemporáneos en salas de concierto.",
-        "Los participantes no lograron distinguir de forma fiable los instrumentos antiguos de los modernos, y con frecuencia valoraron mejor la proyección de los violines nuevos.",
-        "El experimento demuestra cuánto pesa el aura histórica en nuestra percepción sonora cuando sabemos qué marca estamos escuchando."
-      ],
-      "takeaway": "Quédate con esto: la acústica de los luthiers modernos iguala a los míticos Stradivarius; gran parte de su magia percibida vive en su leyenda.",
-      "voice_script": "Un violín Stradivarius puede superar varios millones de dólares por su aura de perfección irrepetible. Pero cuando investigadores franceses y estadounidenses organizaron pruebas a ciegas en salas de concierto, ocurrió algo inesperado: ni los violinistas profesionales ni el público experto supieron distinguir con fiabilidad un Stradivarius de un violín moderno de alta gama. Es más, a menudo prefirieron la proyección de los nuevos. Cuando cerramos los ojos, el mito desaparece.",
-      "source_name": "Smithsonian Magazine",
-      "source_url": "https://www.smithsonianmag.com/smart-news/stradivarius-violins-dont-sound-better-newer-models-study-says-180963222/",
-      "published_at": "2017-05-10",
-      "tags": [
-        "musica",
-        "stradivarius",
-        "acustica",
-        "ciencia"
-      ],
-      "image_url": "/api/image/smithsonian-stradivarius-pruebas-ciegas",
-      "image_prompt": "Two exquisite violins facing each other in dark studio air, one antique varnished maple wood and the other sleek modern sculpted wood, delicate acoustic resonance rings glowing between their f-holes, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm magenta violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Un violín antiguo y uno moderno enfrentados con anillos luminosos de resonancia acústica",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer la hipótesis climática de los Stradivarius",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Varios estudios sugieren que la Pequeña Edad de Hielo hizo crecer los abetos alpinos más lento y denso, aunque los luthiers actuales logran respuestas acústicas equivalentes."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/smithsonian-stradivarius-pruebas-ciegas",
-        "thumb_url": "/api/image/smithsonian-stradivarius-pruebas-ciegas",
-        "alt": "Un violín antiguo y uno moderno enfrentados con anillos luminosos de resonancia acústica",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "learning-scientists-seis-estrategias-evidencia",
-      "canonical_url": "https://www.learningscientists.org/blog/2016/8/18-1",
-      "title_hash": "bf6d45e968e5186273f722c338259316",
-      "kind": "evergreen",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Las 6 estrategias de estudio con mayor respaldo científico",
-      "summary_beats": [
-        "Décadas de psicología experimental se resumen en seis técnicas de alto impacto difundidas por The Learning Scientists para estudiantes y docentes.",
-        "Los dos pilares centrales son la práctica espaciada (repartir repasos en varios días) y la práctica de recuperación (evocar sin mirar los apuntes).",
-        "Se completan con la elaboración (preguntarte cómo y por qué funciona algo), el intercalado, los ejemplos concretos y la codificación dual.",
-        "La codificación dual combina palabras con esquemas, líneas temporales o diagramas propios, creando dos rutas distintas para recuperar la misma idea."
-      ],
-      "takeaway": "Quédate con esto: sustituir la relectura pasiva por espaciado, recuperación activa y esquemas visuales multiplica lo que aprendes en las mismas horas.",
-      "voice_script": "Si tuvieras que resumir décadas de ciencia sobre cómo estudiar mejor, The Learning Scientists lo condensa en seis estrategias probadas. Primero, espaciar tus repasos en varios días y examinarte sin mirar los apuntes. Después, añadir elaboración preguntándote por qué funciona cada idea, mezclar ejercicios, buscar ejemplos concretos y usar codificación dual: combinar palabras con tus propios diagramas. Dos rutas en la memoria —texto e imagen— recuerdan mucho más que una.",
-      "source_name": "The Learning Scientists",
-      "source_url": "https://www.learningscientists.org/blog/2016/8/18-1",
-      "published_at": "2016-08-18",
-      "tags": [
-        "estudios",
-        "codificacion-dual",
-        "memoria",
-        "ciencia"
-      ],
-      "image_url": "/api/image/learning-scientists-seis-estrategias-evidencia",
-      "image_prompt": "Six symmetrical glowing hexagonal crystal tiles arranged in a refined dark studio constellation, each housing a subtle luminous gold and lime geometric emblem of diagrams, timelines, and neural links, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Seis hexágonos de cristal iluminados representando las estrategias científicas de estudio",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para aclarar un malentendido común sobre la codificación dual",
-        "options": [],
-        "correct_index": 0,
-        "answer": "No significa «estilos de aprendizaje» (visual vs. auditivo): casi todos aprendemos mejor al combinar texto claro con esquemas simples que expliquen relaciones."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/learning-scientists-seis-estrategias-evidencia",
-        "thumb_url": "/api/image/learning-scientists-seis-estrategias-evidencia",
-        "alt": "Seis hexágonos de cristal iluminados representando las estrategias científicas de estudio",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "learning-scientists-intercalado-estudio-activo",
-      "canonical_url": "https://www.learningscientists.org/blog/2016/8/11-1",
-      "title_hash": "6cb482f920c25626aad554e044aa8896",
-      "kind": "evergreen",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Intercalado: por qué mezclar ejercicios mejora tus resultados",
-      "summary_beats": [
-        "Al estudiar matemáticas, idiomas o música solemos practicar por bloques: veinte ejercicios iguales seguidos antes de pasar al siguiente tema.",
-        "El equipo de psicólogas cognitivas The Learning Scientists explica que el intercalado (interleaving) logra mejores notas mezclando tipos de problemas en la misma sesión.",
-        "Cuando repites un bloque idéntico ya sabes qué fórmula aplicar sin pensar; al mezclar, entrenas la habilidad clave de un examen: identificar qué estrategia toca.",
-        "No se trata de hacer multitarea caótica, sino de rotar con intención entre temas afines para captar sus diferencias sutiles."
-      ],
-      "takeaway": "Quédate con esto: mezclar tipos distintos de problemas al practicar te entrena para elegir la herramienta correcta cuando el examen no te da pistas.",
-      "voice_script": "Cuando estudiamos, casi todos hacemos lo mismo: veinte ejercicios seguidos del tema uno y luego veinte del tema dos. Pero el equipo de The Learning Scientists demuestra que mezclar tipos de problemas en una misma sesión —una técnica llamada intercalado— da resultados mucho mejores. ¿Por qué? Porque en un examen real nadie te dice qué fórmula toca usar. Mezclar ejercicios obliga a tu cerebro a comparar, distinguir matices y elegir la estrategia adecuada.",
-      "source_name": "The Learning Scientists",
-      "source_url": "https://www.learningscientists.org/blog/2016/8/11-1",
-      "published_at": "2016-08-11",
-      "tags": [
-        "estudios",
-        "intercalado",
-        "examenes",
-        "ciencia"
-      ],
-      "image_url": "/api/image/learning-scientists-intercalado-estudio-activo",
-      "image_prompt": "Three distinct translucent geometric shapes—a glowing gold cube, a lime tetrahedron, and a cyan sphere—interwoven gracefully in an alternating rhythmic orbital pattern over a sleek dark grid, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Tres figuras geométricas distintas alternándose en un patrón orbital luminoso",
+      "image_url": "/api/image/la-ia-de-meta-impulsa-la-primera-ola-de-proyecto-d2ad2e50",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación visual de los modelos de IA de Meta impulsando proyectos de Genesis Mission en un entorno tecnológico.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
-          "x": 26,
-          "y": 44,
-          "label": "Bloque repetitivo",
-          "detail": "Hacer 20 problemas iguales vuelve el proceso mecánico y oculta si sabes elegir método."
+          "x": 30,
+          "y": 40,
+          "label": "Modelos de IA",
+          "detail": "Tecnología avanzada desarrollada por Meta para potenciar nuevas iniciativas."
         },
         {
-          "x": 54,
-          "y": 48,
-          "label": "Cambio intencional",
-          "detail": "Alternar tipos A, B y C entrena la discriminación entre conceptos parecidos."
-        },
-        {
-          "x": 76,
-          "y": 64,
-          "label": "Sin multitarea",
-          "detail": "Intercalar exige dedicar tiempo suficiente a cada idea antes de pasar a la siguiente."
+          "x": 70,
+          "y": 60,
+          "label": "Genesis Mission",
+          "detail": "La primera ola de proyectos impulsada por los sistemas de inteligencia artificial."
         }
       ],
       "compare": null,
       "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuál es la ventaja principal del intercalado frente a la práctica en bloque?",
-        "options": [
-          "Te entrena a elegir qué estrategia aplicar",
-          "Te permite mirar el móvil entre temas"
-        ],
+        "type": "fact",
+        "prompt": "¿Qué fuente oficial informó sobre el uso de los modelos de IA de Meta en la Genesis Mission?",
+        "options": [],
         "correct_index": 0,
-        "answer": "Al mezclar tipos de problemas, practicas reconocer las señales que indican qué método resuelve cada caso."
+        "answer": "La información fue publicada oficialmente en el Meta AI Blog."
       },
       "story": null,
       "image": {
-        "url": "/api/image/learning-scientists-intercalado-estudio-activo",
-        "thumb_url": "/api/image/learning-scientists-intercalado-estudio-activo",
-        "alt": "Tres figuras geométricas distintas alternándose en un patrón orbital luminoso",
+        "url": "/api/image/la-ia-de-meta-impulsa-la-primera-ola-de-proyecto-d2ad2e50",
+        "thumb_url": "/api/image/la-ia-de-meta-impulsa-la-primera-ola-de-proyecto-d2ad2e50",
+        "alt": "Representación visual de los modelos de IA de Meta impulsando proyectos de Genesis Mission en un entorno tecnológico.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
-            "x": 26,
-            "y": 44,
-            "label": "Bloque repetitivo",
-            "detail": "Hacer 20 problemas iguales vuelve el proceso mecánico y oculta si sabes elegir método."
+            "x": 30,
+            "y": 40,
+            "label": "Modelos de IA",
+            "detail": "Tecnología avanzada desarrollada por Meta para potenciar nuevas iniciativas."
           },
           {
-            "x": 54,
-            "y": 48,
-            "label": "Cambio intencional",
-            "detail": "Alternar tipos A, B y C entrena la discriminación entre conceptos parecidos."
+            "x": 70,
+            "y": 60,
+            "label": "Genesis Mission",
+            "detail": "La primera ola de proyectos impulsada por los sistemas de inteligencia artificial."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:41:09Z"
+    },
+    {
+      "id": "salud-ritmo-circadiano-reloj-biologico",
+      "canonical_url": "https://www.britannica.com/science/circadian-rhythm",
+      "title_hash": "59a8b68d47a5517463332cee324db16e",
+      "kind": "evergreen",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Tu reloj circadiano de 24 horas dirige sueño, hormonas y energía",
+      "summary_beats": [
+        "El ritmo circadiano es un reloj biológico interno de unas 24 horas que regula funciones clave en casi todo el organismo.",
+        "Está coordinado por el núcleo supraquiasmático del cerebro, que usa la luz natural como señal principal de sincronización.",
+        "Marca cuándo sube el cortisol para activarte, cuándo baja tu temperatura corporal y cuándo empieza a liberarse melatonina.",
+        "Exponerte a luz natural por la mañana y atenuar pantallas de noche mantiene alineados tu descanso y tu metabolismo."
+      ],
+      "takeaway": "Quédate con esto: diez minutos de luz solar al despertar y menos luz brillante por la noche reajustan tu reloj biológico gratis.",
+      "voice_script": "Tu reloj circadiano de veinticuatro horas dirige el sueño, las hormonas y la energía diaria. Coordinado desde el cerebro, se sincroniza sobre todo con la luz natural para decidir cuándo activarte y cuándo preparar el descanso. Quédate con esto: diez minutos de luz natural al despertar y menos brillo nocturno reajustan tu descanso gratis.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/circadian-rhythm",
+      "published_at": "2026-07-21",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "ritmo-circadiano",
+        "sueno",
+        "luz-natural",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+      "image_prompt": "Minimalist luminous 24-hour celestial dial transitioning smoothly from warm golden sunrise arc to deep tranquil midnight indigo with emerald pulse ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 38,
+          "label": "Luz matinal",
+          "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
+        },
+        {
+          "x": 72,
+          "y": 60,
+          "label": "Señal nocturna",
+          "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuál es la señal externa más potente para sincronizar el reloj circadiano?",
+        "options": [
+          "La exposición a la luz",
+          "La presión atmosférica"
+        ],
+        "correct_index": 0,
+        "answer": "La luz captada por los ojos es el principal sincronizador del reloj maestro en el núcleo supraquiasmático."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+        "thumb_url": "/api/image/salud-ritmo-circadiano-reloj-biologico",
+        "alt": "Esfera luminosa de ciclo día y noche representando el reloj biológico de 24 horas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 38,
+            "label": "Luz matinal",
+            "detail": "La luz natural temprana frena la melatonina y pone en hora el núcleo supraquiasmático."
           },
           {
-            "x": 76,
-            "y": 64,
-            "label": "Sin multitarea",
-            "detail": "Intercalar exige dedicar tiempo suficiente a cada idea antes de pasar a la siguiente."
+            "x": 72,
+            "y": 60,
+            "label": "Señal nocturna",
+            "detail": "La oscuridad dispara la melatonina y reduce la temperatura corporal para dormir mejor."
           }
         ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ciencia-telescopio-james-webb-infrarrojo",
+      "canonical_url": "https://science.nasa.gov/mission/webb",
+      "title_hash": "0a2c5244cb778e5620ee1645001ebfa7",
+      "kind": "evergreen",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Cómo el telescopio James Webb observa las primeras galaxias en infrarrojo",
+      "summary_beats": [
+        "El telescopio espacial James Webb de la NASA es el observatorio más grande y complejo lanzado al espacio.",
+        "Opera en luz infrarroja desde una órbita cercana al punto de Lagrange L2, a un millón y medio de kilómetros de la Tierra.",
+        "A diferencia de la luz visible, el infrarrojo atraviesa nubes densas de polvo cósmico y capta luz estirada del universo temprano.",
+        "Gracias a ello analiza atmósferas de exoplanetas y revela galaxias formadas poco después del Big Bang."
+      ],
+      "takeaway": "Quédate con esto: cambiar de luz visible a infrarrojo permitió pasar de ver estrellas cercanas a observar el amanecer cósmico.",
+      "voice_script": "Cómo el telescopio James Webb observa las primeras galaxias en infrarrojo. Situado cerca del punto de Lagrange L2, capta luz infrarroja capaz de atravesar nubes de polvo cósmico y estudiar atmósferas de exoplanetas. Quédate con esto: observar en infrarrojo abrió una ventana directa hacia el origen de las primeras galaxias.",
+      "source_name": "NASA Science",
+      "source_url": "https://science.nasa.gov/mission/webb/",
+      "published_at": "2026-07-12",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "nasa",
+        "astronomia",
+        "james-webb",
+        "ciencia"
+      ],
+      "image_url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
+      "image_prompt": "Iconic golden hexagonal segmented space telescope mirror reflecting deep infrared nebula stars against velvet black deep space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and quantum blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Espejo hexagonal dorado de telescopio espacial reflejando nebulosas profundas",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Luz visible",
+        "after_label": "Infrarrojo Webb",
+        "before_note": "El polvo interestelar bloquea guarderías estelares y galaxias muy lejanas",
+        "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué región orbital trabaja el telescopio espacial James Webb?",
+        "options": [
+          "Cerca del punto de Lagrange L2",
+          "En órbita baja terrestre junto a la EEI"
+        ],
+        "correct_index": 0,
+        "answer": "Webb orbita alrededor del punto L2 Sol-Tierra para mantenerse frío y protegido del brillo solar."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
+        "thumb_url": "/api/image/ciencia-telescopio-james-webb-infrarrojo",
+        "alt": "Espejo hexagonal dorado de telescopio espacial reflejando nebulosas profundas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Luz visible",
+          "after_label": "Infrarrojo Webb",
+          "before_note": "El polvo interestelar bloquea guarderías estelares y galaxias muy lejanas",
+          "after_note": "El infrarrojo atraviesa el polvo y capta el amanecer cósmico en L2"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "llega-muse-spark-1-1-f8a95609",
+      "canonical_url": "https://ai.meta.com/blog/introducing-muse-spark-meta-model-api",
+      "title_hash": "0b4a85887531de70546b58fe6136eedc",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Llega Muse Spark 1.1",
+      "summary_beats": [
+        "Meta AI Blog ha anunciado el lanzamiento oficial de la nueva versión.",
+        "Muse Spark 1.1 se presenta como una evolución importante en su tecnología.",
+        "La fuente oficial detalla la llegada de esta nueva actualización."
+      ],
+      "takeaway": "Quédate con esto: Meta AI Blog ha presentado oficialmente la nueva versión Muse Spark 1.1.",
+      "voice_script": "Meta AI Blog ha anunciado el lanzamiento de Muse Spark 1.1. Esta nueva versión llega para marcar un paso adelante según la información oficial de la compañía.",
+      "source_name": "Meta AI Blog",
+      "source_url": "https://ai.meta.com/blog/introducing-muse-spark-meta-model-api",
+      "published_at": "2026-07-09",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "meta",
+        "ia",
+        "tecnologia",
+        "actualizacion"
+      ],
+      "image_url": "/api/image/llega-muse-spark-1-1-f8a95609",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Imagen conceptual de la nueva versión tecnológica Muse Spark 1.1 con iluminación de estudio.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Fuente",
+          "detail": "Anuncio oficial publicado en Meta AI Blog."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Versión",
+          "detail": "Presentación de Muse Spark 1.1."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿De qué fuente oficial proviene el anuncio de Muse Spark 1.1?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El anuncio fue publicado por Meta AI Blog."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/llega-muse-spark-1-1-f8a95609",
+        "thumb_url": "/api/image/llega-muse-spark-1-1-f8a95609",
+        "alt": "Imagen conceptual de la nueva versión tecnológica Muse Spark 1.1 con iluminación de estudio.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Fuente",
+            "detail": "Anuncio oficial publicado en Meta AI Blog."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Versión",
+            "detail": "Presentación de Muse Spark 1.1."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:41:17Z"
     }
   ]
 }

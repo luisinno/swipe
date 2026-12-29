@@ -3,1457 +3,64 @@
   "count": 10,
   "items": [
     {
-      "id": "anthropic-actualiza-la-constitucion-de-claude-324818f1",
-      "canonical_url": "https://www.anthropic.com/news/updating-claudes-constitution",
-      "title_hash": "4de9c6eddf6c69c4863f367fc070ea42",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Anthropic actualiza la constitución de Claude",
-      "summary_beats": [
-        "Anthropic ha anunciado una actualización en la constitución de Claude.",
-        "Este documento define el carácter y el comportamiento buscado al entrenar a la IA.",
-        "La medida busca guiar de mejor manera las respuestas y la personalidad del modelo."
-      ],
-      "takeaway": "Quédate con esto: Anthropic actualizó las directrices de entrenamiento de Claude para moldear su carácter y comportamiento.",
-      "voice_script": "Anthropic ha anunciado una actualización en la constitución de Claude. Este documento clave describe el carácter y el comportamiento que la empresa busca lograr durante el entrenamiento del modelo de inteligencia artificial.",
-      "source_name": "Anthropic News",
-      "source_url": "https://www.anthropic.com/news/updating-claudes-constitution",
-      "published_at": "2026-12-21",
-      "tags": [
-        "anthropic",
-        "claude",
-        "ia",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Constitución",
-          "detail": "Define el carácter y el comportamiento deseado en Claude."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Entrenamiento",
-          "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué elemento ha actualizado Anthropic recientemente?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Anthropic ha actualizado la constitución de Claude para definir su carácter y comportamiento."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
-        "thumb_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
-        "alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Constitución",
-            "detail": "Define el carácter y el comportamiento deseado en Claude."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Entrenamiento",
-            "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:39:50Z"
-    },
-    {
-      "id": "google-antigravity-ya-esta-disponible-en-android-f682d34f",
-      "canonical_url": "https://antigravity.google/blog/antigravity-mobile",
-      "title_hash": "ac7a889119ab791a9e1a1db4811b499d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Google Antigravity ya está disponible en Android e iOS",
-      "summary_beats": [
-        "Google Antigravity llega como aplicación nativa para dispositivos móviles Android e iOS.",
-        "Permite construir de manera local o remota directamente desde tu smartphone.",
-        "Facilita la supervisión del progreso en directo y guiar agentes en tiempo real."
-      ],
-      "takeaway": "Quédate con esto: Ya puedes gestionar y guiar agentes de Google Antigravity en tiempo real desde tu móvil Android o iOS.",
-      "voice_script": "Google Antigravity ya está disponible como aplicación nativa en Android e iOS. Ahora puedes construir de forma local o remota, ver el progreso en directo y guiar agentes en tiempo real directamente desde tu dispositivo móvil.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/antigravity-mobile",
-      "published_at": "2026-12-21",
-      "tags": [
-        "google",
-        "android",
-        "ios",
-        "ia",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "App nativa",
-          "detail": "Disponible en Android e iOS."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Tiempo real",
-          "detail": "Guía agentes y observa el progreso en directo."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿En qué sistemas operativos está disponible la nueva app de Google Antigravity?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La aplicación está disponible de forma nativa exclusivamente en Android e iOS."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-        "thumb_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-        "alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "App nativa",
-            "detail": "Disponible en Android e iOS."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Tiempo real",
-            "detail": "Guía agentes y observa el progreso en directo."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T15:16:22Z"
-    },
-    {
-      "id": "openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-      "canonical_url": "https://openai.com/index/voyager",
-      "title_hash": "6c6fcabc38b2c02181718336ecf9ba29",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "OpenAI Voyager: el nuevo programa de IA para empresas",
-      "summary_beats": [
-        "OpenAI presenta el programa Voyager para empresas y investigadores.",
-        "Brinda acceso a los nuevos avances clave en capacidades de inteligencia artificial.",
-        "Busca resolver problemas prolongados y alcanzar resultados antes imposibles."
-      ],
-      "takeaway": "Quédate con esto: OpenAI Voyager permite a las organizaciones aprovechar la vanguardia en IA para resolver problemas complejos.",
-      "voice_script": "OpenAI ha presentado Voyager, un nuevo programa diseñado para dar a empresas y investigadores acceso directo a los mayores avances en inteligencia artificial. Su objetivo es ayudar a resolver problemas de larga trayectoria y lograr resultados que antes eran completamente imposibles. Esta herramienta marca un nuevo paso clave en la evolución de la tecnología aplicada al sector profesional.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/voyager",
-      "published_at": "2026-12-21",
-      "tags": [
-        "openai",
-        "voyager",
-        "ia",
-        "tecnologia",
-        "empresas"
-      ],
-      "image_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Acceso exclusivo",
-          "detail": "Programa dirigido a empresas e investigadores."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Nuevos saltos de IA",
-          "detail": "Acceso a las capacidades más avanzadas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿A quién va dirigido principalmente OpenAI Voyager?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El programa está destinado a empresas y investigadores para solucionar problemas complejos."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-        "thumb_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-        "alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Acceso exclusivo",
-            "detail": "Programa dirigido a empresas e investigadores."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Nuevos saltos de IA",
-            "detail": "Acceso a las capacidades más avanzadas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-22T14:27:22Z"
-    },
-    {
-      "id": "los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
-      "title_hash": "d74aaf1e563f4f7e99a54cbe09e33964",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Los 70 mejores consejos y prompts de Gemini para 2026",
-      "summary_beats": [
-        "Google publica un recopilatorio con 70 consejos y prompts muy útiles.",
-        "El contenido se organiza a lo largo de nueve temas diferentes.",
-        "Incluye elementos visuales y objetos cotidianos en 3D."
-      ],
-      "takeaway": "Quédate con esto: Explora la lista de consejos y prompts para aprovechar al máximo las capacidades de Gemini.",
-      "voice_script": "Google ha publicado su recopilatorio anual con setenta de los consejos y prompts más útiles para este año dos mil veintiséis. La guía abarca nueve temas diferentes acompañados de objetos cotidianos en formato tridimensional. Descubre cómo exprimir al máximo tu experiencia con la inteligencia artificial.",
-      "source_name": "Google Blog — Gemini",
-      "source_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
-      "published_at": "2026-12-21",
-      "tags": [
-        "gemini",
-        "google",
-        "ia",
-        "tecnologia",
-        "consejos"
-      ],
-      "image_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Consejos",
-          "detail": "Setenta tips destacados por Google."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Temas",
-          "detail": "Contenido dividido en nueve categorías."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuántos consejos y prompts incluye el recopilatorio de Gemini?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El recopilatorio oficial cuenta exactamente con 70 consejos y prompts útiles."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-        "thumb_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-        "alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Consejos",
-            "detail": "Setenta tips destacados por Google."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Temas",
-            "detail": "Contenido dividido en nueve categorías."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-22T14:22:54Z"
-    },
-    {
-      "id": "villeneuve-dune-3-sin-ia-generativa",
-      "canonical_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858",
-      "title_hash": "e2e7da20794c0e728ee05cc5c67f9a5d",
+      "id": "el-curioso-secreto-sonoro-de-robert-pattinson-en-84a27268",
+      "canonical_url": "https://www.espinof.com/actores-y-actrices/que-tiene-que-ver-robert-pattinson-cerdo-dune-3-secreto-sus-transformaciones",
+      "title_hash": "18c51d749e0a5a6853efd6add2b3d5a1",
       "kind": "news",
       "category": "cine",
       "category_label": "Cine",
       "politics_type": null,
       "politics": null,
-      "headline": "Denis Villeneuve zanja el debate: «Dune: Parte Tres» no usa IA",
+      "headline": "El curioso secreto sonoro de Robert Pattinson en Dune: Parte Tres",
       "summary_beats": [
-        "En plena gira de estreno en diciembre de 2026, Denis Villeneuve confirmó que «Dune: Parte Tres» emplea abundante CGI tradicional, pero cero inteligencia artificial generativa.",
-        "El director distinguió el trabajo artesanal de los artistas digitales frente a los «prompts», que a su juicio solo regurgitan lo ya creado sin experiencia vital.",
-        "Para ilustrar lo irremplazable del oficio humano citó a Javier Bardem: una copia sintética repetiría sus gestos pasados, pero jamás sorprendería entrando en lo desconocido.",
-        "Villeneuve aceptó la tecnología como herramienta auxiliar, pero trazó una línea roja clara si aspira a sustituir la intuición creativa."
+        "Robert Pattinson interpretará al asesino Scytale en 'Dune: Parte Tres'.",
+        "Su personaje tiene la capacidad de modificar su apariencia física.",
+        "El equipo de sonido usó grabaciones de una cabeza de cerdo para simular los cambios corporales."
       ],
-      "takeaway": "Quédate con esto: en el cine de gran escala, el CGI potencia la mirada humana, mientras la IA generativa sigue chocando con la imprevisibilidad artística.",
-      "voice_script": "En pleno estreno de Dune: Parte Tres, Denis Villeneuve ha sido tajante: la película usa muchísimo CGI, pero ni un solo plano con inteligencia artificial generativa. Según el director, un prompt solo regurgita cosas ya vistas y carece de vivencia. Puso como ejemplo a Javier Bardem: una IA podría imitar su pasado, pero nunca dar un salto imprevisible en el rodaje. La tecnología sirve como herramienta, dice Villeneuve, nunca como sustituto del riesgo humano.",
-      "source_name": "Variety",
-      "source_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858/",
-      "published_at": "2026-12-19",
+      "takeaway": "Quédate con esto: el equipo de sonido de 'Dune: Parte Tres' usó una cabeza de cerdo para lograr los efectos viscerales de las transformaciones de Robert Pattinson.",
+      "voice_script": "Convertirse en otra persona nunca había sonado tan desagradable. Para las transformaciones de Robert Pattinson como Scytale en Dune Parte Tres, el equipo de sonido necesitó efectos muy orgánicos. ¿La solución? Manipular la mandíbula y los músculos de una cabeza de cerdo adquirida en una carnicería para transmitir cómo cambia su estructura ósea.",
+      "source_name": "Espinof",
+      "source_url": "https://www.espinof.com/actores-y-actrices/que-tiene-que-ver-robert-pattinson-cerdo-dune-3-secreto-sus-transformaciones",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
       "tags": [
         "cine",
         "dune",
-        "villeneuve",
-        "ia"
+        "robert-pattinson",
+        "secretos"
       ],
-      "image_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-      "image_prompt": "A solitary cinema film camera lens resting atop golden desert sand dunes under a moody twilight sky, subtle holographic wireframe dust contrasting with tactile celluloid film strips, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral amber rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
-      "image_status": "ready",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "IA generativa",
-        "after_label": "CGI artesanal",
-        "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
-        "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿A qué actor citó Villeneuve para defender lo imprevisible?",
-        "options": [
-          "Javier Bardem",
-          "Timothée Chalamet"
-        ],
-        "correct_index": 0,
-        "answer": "Citó a Javier Bardem: explicó que una IA solo imitaría sus papeles previos, pero no inventaría un gesto inédito."
-      },
-      "story": null,
-      "image": {
-        "url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-        "thumb_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-        "alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "IA generativa",
-          "after_label": "CGI artesanal",
-          "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
-          "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ciencia-erupciones-volcanicas-enfriamiento-holoceno",
-      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
-      "title_hash": "0040ba48b36377cb564b159fc1a9a31d",
-      "kind": "news",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Una sola erupción volcánica puede enfriar el planeta durante siglos",
-      "summary_beats": [
-        "Un estudio publicado en Nature Communications explica qué desencadenó unos 22 enfriamientos abruptos del Holoceno.",
-        "Una erupción volcánica masiva actúa como chispa inicial que expande el hielo ártico y altera corrientes del Atlántico Norte.",
-        "Ese efecto dominó desplaza cinturones de lluvia tropicales y hace crecer glaciares mucho después de disiparse la ceniza.",
-        "Entender estas cascadas climáticas ayuda a afinar los modelos actuales sobre puntos de inflexión del sistema terrestre."
-      ],
-      "takeaway": "Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
-      "voice_script": "Una sola erupción volcánica puede enfriar el planeta durante siglos. Una investigación publicada en Nature Communications revela que grandes erupciones activaron un efecto dominó en el hielo ártico y las corrientes del Atlántico Norte, prolongando el frío mucho después de disiparse las cenizas. Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
-      "published_at": "2026-12-19",
-      "tags": [
-        "clima",
-        "volcanes",
-        "oceanos",
-        "ciencia"
-      ],
-      "image_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
-      "image_prompt": "Dramatic towering volcanic plume erupting beneath polar aurora and expanding arctic sea ice over swirling dark North Atlantic ocean currents, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and quantum emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
-      "image_status": "ready",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 34,
-          "y": 32,
-          "label": "Chispa volcánica",
-          "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
-        },
-        {
-          "x": 68,
-          "y": 46,
-          "label": "Hielo ártico",
-          "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
-        },
-        {
-          "x": 50,
-          "y": 72,
-          "label": "Corrientes oceánicas",
-          "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué el frío persiste tras desaparecer la ceniza volcánica?",
-        "options": [
-          "Porque altera el hielo marino y corrientes oceánicas",
-          "Porque la ceniza tarda 300 años en caer al suelo"
-        ],
-        "correct_index": 0,
-        "answer": "El enfriamiento inicial desencadena retroalimentaciones de hielo y corrientes oceánicas que duran siglos."
-      },
-      "story": {
-        "version": 2,
-        "revision": 3,
-        "format": "acted-3d",
-        "scene": "laboratorio",
-        "total_duration": 31.2,
-        "speakers": {
-          "cora": {
-            "name": "Cora",
-            "voice": "celeste",
-            "color": "#EF5A6F"
-          },
-          "naro": {
-            "name": "Naro",
-            "voice": "nestor",
-            "color": "#F58529"
-          }
-        },
-        "shots": [
-          {
-            "id": "s1",
-            "role": "hook",
-            "duration": 2.8,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "¡Para el carro! ¿Un solo volcán puede congelar medio planeta durante siglos?!",
-            "camera_shot": "primer_plano",
-            "trigger_word": "siglos",
-            "sfx": "boing",
-            "voice_style": "shocked playful Spanish friend interrupting in disbelief",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "guino",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.15
-                ],
-                "facing": "cora",
-                "expression": "sorpresa",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "volcan",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿SIGLOS?!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s2",
-            "role": "banter",
-            "duration": 3.2,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "¡Y no fue una vez! Nature Communications analizó unos veintidós enfriamientos bruscos del Holoceno.",
-            "camera_shot": "medio",
-            "trigger_word": "veintidós",
-            "sfx": "pop",
-            "voice_style": "lively enthusiastic Spanish storyteller",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.85,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "volcan",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "22 VECES",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s3",
-            "role": "banter",
-            "duration": 2.4,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "Espera... la ceniza se va en pocos años, ¿por qué sigue el frío?",
-            "camera_shot": "primer_plano",
-            "trigger_word": "ceniza",
-            "sfx": "pop",
-            "voice_style": "curious quick Spanish question",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "cora",
-                "expression": "duda",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "volcan",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿CÓMO?",
-              "target": "naro",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s4",
-            "role": "demo",
-            "duration": 3.4,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Porque el volcán solo es la chispa: sus aerosoles enfrían el aire y disparan el hielo ártico.",
-            "camera_shot": "medio",
-            "trigger_word": "chispa",
-            "sfx": "ding",
-            "voice_style": "energetic clear Spanish explainer",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "artico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡CHISPA!",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s5",
-            "role": "demo",
-            "duration": 3.3,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Ese hielo blanco actúa como un espejo gigante: rebota el sol y enfría todavía más.",
-            "camera_shot": "general",
-            "trigger_word": "espejo",
-            "sfx": "ding",
-            "voice_style": "animated vivid Spanish analogy",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "artico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡ESPEJO!",
-              "target": "cora",
-              "color": "#F7F3EE"
-            }
-          },
-          {
-            "id": "s6",
-            "role": "banter",
-            "duration": 2.6,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "¡Ah, entra en bucle! Como dejar la nevera abierta pero a escala planeta.",
-            "camera_shot": "primer_plano",
-            "trigger_word": "bucle",
-            "sfx": "pop",
-            "voice_style": "amused eureka Spanish friend",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "alegria",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.86,
-                  0,
-                  0.14
-                ],
-                "facing": "cora",
-                "expression": "alegria",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "artico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡BUCLE!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s7",
-            "role": "demo",
-            "duration": 3.5,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Peor aún: tanto hielo frena y altera las corrientes profundas del Atlántico Norte.",
-            "camera_shot": "medio",
-            "trigger_word": "Atlántico",
-            "sfx": "ding",
-            "voice_style": "dramatic engaging Spanish science host",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "atlantico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "OCÉANO",
-              "target": "cora",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s8",
-            "role": "demo",
-            "duration": 3.5,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "¡Efecto dominó! Desplaza las lluvias tropicales y hace crecer glaciares sin ceniza en el cielo.",
-            "camera_shot": "general",
-            "trigger_word": "lluvias",
-            "sfx": "pop",
-            "voice_style": "excited rapid Spanish realization",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.85,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "senalar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "tropicos",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "marker",
-                  "id": "tropicos",
-                  "label": "Lluvias tropicales",
-                  "lat": 8,
-                  "lon": -40,
-                  "value": "~22 eventos",
-                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                  "color": "#E59A3C"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-atlantico-tropicos",
-                  "from_id": "atlantico",
-                  "to_id": "tropicos",
-                  "label": "Cascada climática",
-                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡DOMINÓ!",
-              "target": "naro",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s9",
-            "role": "banter",
-            "duration": 3.1,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Por eso importa hoy: ayuda a prever puntos de inflexión reales en el clima actual.",
-            "camera_shot": "medio",
-            "trigger_word": "inflexión",
-            "sfx": "ding",
-            "voice_style": "crisp engaging Spanish insight",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.86,
-                  0,
-                  0.14
-                ],
-                "facing": "camera",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "cora",
-                "expression": "alegria",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "atlantico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "marker",
-                  "id": "tropicos",
-                  "label": "Lluvias tropicales",
-                  "lat": 8,
-                  "lon": -40,
-                  "value": "~22 eventos",
-                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                  "color": "#E59A3C"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-atlantico-tropicos",
-                  "from_id": "atlantico",
-                  "to_id": "tropicos",
-                  "label": "Cascada climática",
-                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡CLAVE!",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s10",
-            "role": "closing",
-            "duration": 3.4,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Un empujón pequeño, efecto de siglos. ¡Toca el globo o responde el quiz!",
-            "camera_shot": "general",
-            "trigger_word": "globo",
-            "sfx": "ding",
-            "voice_style": "warm upbeat Spanish outro",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "guino",
-                "gesture": "celebrar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "atlantico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "marker",
-                  "id": "tropicos",
-                  "label": "Lluvias tropicales",
-                  "lat": 8,
-                  "lon": -40,
-                  "value": "~22 eventos",
-                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                  "color": "#E59A3C"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-atlantico-tropicos",
-                  "from_id": "atlantico",
-                  "to_id": "tropicos",
-                  "label": "Cascada climática",
-                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "★",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          }
-        ]
-      },
-      "image": {
-        "url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
-        "thumb_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
-        "alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 34,
-            "y": 32,
-            "label": "Chispa volcánica",
-            "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
-          },
-          {
-            "x": 68,
-            "y": 46,
-            "label": "Hielo ártico",
-            "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
-          },
-          {
-            "x": 50,
-            "y": 72,
-            "label": "Corrientes oceánicas",
-            "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
-      "canonical_url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.76.0-nightly.20261218.gd2cc59adf",
-      "title_hash": "6620d37cbae3fc99813e5f317ff4f367",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Nueva actualización de Google Gemini CLI v0.76.0",
-      "summary_beats": [
-        "Se corrige el error de descubrimiento MCP para fallar rápido y se separa su tiempo de espera.",
-        "Se aplica un límite de bytes en la salida de herramientas basado en la longitud UTF-8.",
-        "Se respetan las anulaciones del archivo settings.json para el Agente de Navegador.",
-        "Se gestionan correctamente los puertos de registro al derivar nombres de contenedores sandbox."
-      ],
-      "takeaway": "Quédate con esto: Esta versión nocturna corrige fallos en el núcleo y la CLI para mejorar la estabilidad.",
-      "voice_script": "Google Gemini CLI ha lanzado su versión nocturna v0.76.0, incorporando importantes correcciones en el núcleo y la interfaz de comandos. Entre los cambios destacan el manejo de errores en el descubrimiento MCP, límites de bytes para la salida de herramientas y ajustes en el Agente de Navegador.",
-      "source_name": "Google Gemini CLI (Releases)",
-      "source_url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.76.0-nightly.20261218.gd2cc59adf",
-      "published_at": "2026-12-18",
-      "tags": [
-        "ia",
-        "tecnologia",
-        "google",
-        "cli"
-      ],
-      "image_url": "/api/image/nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
+      "image_url": "/api/image/el-curioso-secreto-sonoro-de-robert-pattinson-en-84a27268",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Arte digital editorial con iluminación atmosférica oscura y tonos cian para Google Gemini CLI.",
+      "image_alt": "Ilustración editorial oscura y atmosférica sobre cine y diseño de sonido.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "Descubrimiento MCP",
-          "detail": "Falla rápido ante errores de descubrimiento y separa el tiempo de espera."
+          "label": "El personaje",
+          "detail": "Robert Pattinson interpreta al asesino Scytale en Dune: Parte Tres."
         },
         {
           "x": 70,
           "y": 60,
-          "label": "Agente de Navegador",
-          "detail": "Ahora se honran las anulaciones configuradas en settings.json."
+          "label": "El sonido",
+          "detail": "Se utilizaron grabaciones de una cabeza de cerdo para simular la alteración de la estructura ósea."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Qué mejora se aplicó a la salida de las herramientas en el núcleo?",
+        "prompt": "¿Qué objeto real se usó para crear el sonido de las transformaciones?",
         "options": [],
         "correct_index": 0,
-        "answer": "Se implementó un límite estricto de bytes basado en la longitud UTF-8 escapada en JSON."
+        "answer": "El equipo de sonido utilizó una cabeza de cerdo de una carnicería para registrar ruidos internos."
       },
       "story": null,
       "image": {
-        "url": "/api/image/nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
-        "thumb_url": "/api/image/nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
-        "alt": "Arte digital editorial con iluminación atmosférica oscura y tonos cian para Google Gemini CLI.",
+        "url": "/api/image/el-curioso-secreto-sonoro-de-robert-pattinson-en-84a27268",
+        "thumb_url": "/api/image/el-curioso-secreto-sonoro-de-robert-pattinson-en-84a27268",
+        "alt": "Ilustración editorial oscura y atmosférica sobre cine y diseño de sonido.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -1461,209 +68,836 @@
           {
             "x": 30,
             "y": 40,
-            "label": "Descubrimiento MCP",
-            "detail": "Falla rápido ante errores de descubrimiento y separa el tiempo de espera."
+            "label": "El personaje",
+            "detail": "Robert Pattinson interpreta al asesino Scytale en Dune: Parte Tres."
           },
           {
             "x": 70,
             "y": 60,
-            "label": "Agente de Navegador",
-            "detail": "Ahora se honran las anulaciones configuradas en settings.json."
+            "label": "El sonido",
+            "detail": "Se utilizaron grabaciones de una cabeza de cerdo para simular la alteración de la estructura ósea."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-29T15:15:45Z"
+      "created_at": "2026-12-29T19:32:49Z"
     },
     {
-      "id": "llega-gemini-helium-bbc9f70e",
-      "canonical_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
-      "title_hash": "3a8f3d1fc30d7a43fa88dc6fa6131f9d",
+      "id": "el-carbon-cae-en-eeuu-pese-a-los-intentos-de-tru-9f47467b",
+      "canonical_url": "https://arstechnica.com/science/2026/12/trumps-attempts-to-prop-up-coal-arent-working",
+      "title_hash": "1dee724c45c88c6a799fe673d7baf671",
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
       "politics_type": null,
       "politics": null,
-      "headline": "Llega Gemini Helium",
+      "headline": "El carbón cae en EEUU pese a los intentos de Trump",
       "summary_beats": [
-        "Google Blog anuncia la novedad tecnológica Gemini Helium.",
-        "El lanzamiento incluye una imagen principal oficial de presentación.",
-        "La compañía expande así su ecosistema de inteligencia artificial."
+        "La EIA publicó su informe sobre la red eléctrica de EEUU con datos hasta octubre de 2026.",
+        "La demanda de energía creció un tres por ciento respecto al año anterior.",
+        "El uso del carbón cayó más de un seis por ciento, situándose en el 15 por ciento del total."
       ],
-      "takeaway": "Quédate con esto: Google ha presentado Gemini Helium como parte de sus avances en IA.",
-      "voice_script": "Google Blog ha anunciado el lanzamiento de Gemini Helium, una nueva propuesta dentro del ecosistema de inteligencia artificial de la compañía. Aunque los detalles son muy específicos por ahora, la marca ya ha mostrado su imagen principal oficial. Con esta novedad, Google sigue ampliando su gama de tecnologías basadas en Gemini.",
-      "source_name": "Google Blog — Gemini",
-      "source_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
-      "published_at": "2026-12-18",
+      "takeaway": "Quédate con esto: A pesar del apoyo oficial, el uso del carbón en la red eléctrica de Estados Unidos sigue disminuyendo.",
+      "voice_script": "Los intentos de la administración Trump por impulsar el carbón no están dando resultados. Según un informe de la Agencia de Información Energética de Estados Unidos, el uso del carbón ha bajado más de un seis por ciento, cayendo al quince por ciento de la generación total, a pesar del crecimiento general en la demanda de energía.",
+      "source_name": "Ars Technica",
+      "source_url": "https://arstechnica.com/science/2026/12/trumps-attempts-to-prop-up-coal-arent-working",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
       "tags": [
-        "ia",
-        "google",
-        "gemini",
+        "carbon",
+        "energia",
+        "eeuu",
         "tecnologia"
       ],
-      "image_url": "/api/image/llega-gemini-helium-bbc9f70e",
+      "image_url": "/api/image/el-carbon-cae-en-eeuu-pese-a-los-intentos-de-tru-9f47467b",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
+      "image_alt": "Gráfico de la red eléctrica de EEUU mostrando la bajada del carbón",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
-          "x": 50,
+          "x": 30,
           "y": 40,
-          "label": "Gemini Helium",
-          "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
+          "label": "Demanda",
+          "detail": "La demanda de energía aumentó un tres por ciento respecto al año anterior."
         },
         {
-          "x": 50,
-          "y": 70,
-          "label": "Imagen principal",
-          "detail": "El elemento visual destacado que acompaña al lanzamiento."
+          "x": 70,
+          "y": 60,
+          "label": "Carbón",
+          "detail": "El uso del carbón cayó más de un seis por ciento, quedándose en el 15 por ciento."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Quién ha anunciado el lanzamiento de Gemini Helium?",
+        "prompt": "¿Cuánto representa el carbón en la generación eléctrica de EEUU según los datos recientes?",
         "options": [],
         "correct_index": 0,
-        "answer": "Google Blog ha sido la fuente oficial encargada de presentar esta novedad."
+        "answer": "El carbón se sitúa en el 15 por ciento de la generación total de energía."
       },
       "story": null,
       "image": {
-        "url": "/api/image/llega-gemini-helium-bbc9f70e",
-        "thumb_url": "/api/image/llega-gemini-helium-bbc9f70e",
-        "alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
+        "url": "/api/image/el-carbon-cae-en-eeuu-pese-a-los-intentos-de-tru-9f47467b",
+        "thumb_url": "/api/image/el-carbon-cae-en-eeuu-pese-a-los-intentos-de-tru-9f47467b",
+        "alt": "Gráfico de la red eléctrica de EEUU mostrando la bajada del carbón",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
-            "x": 50,
+            "x": 30,
             "y": 40,
-            "label": "Gemini Helium",
-            "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
+            "label": "Demanda",
+            "detail": "La demanda de energía aumentó un tres por ciento respecto al año anterior."
           },
           {
-            "x": 50,
-            "y": 70,
-            "label": "Imagen principal",
-            "detail": "El elemento visual destacado que acompaña al lanzamiento."
+            "x": 70,
+            "y": 60,
+            "label": "Carbón",
+            "detail": "El uso del carbón cayó más de un seis por ciento, quedándose en el 15 por ciento."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-25T14:04:36Z"
+      "created_at": "2026-12-29T19:32:40Z"
     },
     {
-      "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
-      "canonical_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218",
-      "title_hash": "d9ddc04aeec97eeff4a0fafa7bc9fe9a",
+      "id": "reino-unido-expresa-preocupacion-por-el-ataque-d-add8032f",
+      "canonical_url": "https://www.theguardian.com/politics/2026/dec/28/andy-burnham-mps-us-strike-cuba",
+      "title_hash": "af4df8a5012940c972c34f4423a7d2af",
+      "kind": "news",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "internacional",
+      "politics": {
+        "type": "internacional",
+        "type_label": "Internacional",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "The Guardian — Politics",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Reino Unido expresa preocupación por el ataque de EE. UU. a Cuba» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://www.theguardian.com/politics/2026/dec/28/andy-burnham-mps-us-strike-cuba"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "Cobertura centro-derecha (Ground News)",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Reino Unido expresa preocupación por el ataque de EE. UU. a Cuba» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://ground.news/"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "The Guardian — Politics",
+            "bias": "izquierda",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "url": "https://www.theguardian.com/politics/2026/dec/28/andy-burnham-mps-us-strike-cuba"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Reino Unido expresa preocupación por el ataque de EE. UU. a Cuba",
+      "summary_beats": [
+        "El gobierno británico expresó preocupación sin condenar directamente las acciones de Donald Trump.",
+        "Diputados laboristas y el líder liberal demócrata exigieron una condena firme por violar el derecho internacional.",
+        "Un grupo de 43 parlamentarios escribió al primer ministro y al secretario de exteriores exigiendo una postura clara."
+      ],
+      "takeaway": "Quédate con esto: El Reino Unido opta por la prudencia diplomática y evita condenar explícitamente el ataque de EE. UU. a Cuba.",
+      "voice_script": "El gobierno del Reino Unido ha expresado su preocupación por el ataque de Estados Unidos a Cuba, señalando que es vital defender el derecho internacional. Sin embargo, a diferencia de Francia, evitó condenar directamente las acciones de Donald Trump. Mientras tanto, decenas de parlamentarios exigen al primer ministro una postura contundente.",
+      "source_name": "The Guardian — Politics",
+      "source_url": "https://www.theguardian.com/politics/2026/dec/28/andy-burnham-mps-us-strike-cuba",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "reino-unido",
+        "cuba",
+        "eeuu",
+        "politica-internacional",
+        "diplomacia"
+      ],
+      "image_url": "/api/image/reino-unido-expresa-preocupacion-por-el-ataque-d-add8032f",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de relaciones diplomáticas internacionales bajo iluminación tenue de estudio.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Postura británica",
+          "detail": "El gobierno expresó preocupación por el derecho internacional pero evitó una condena explícita."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Presión parlamentaria",
+          "detail": "43 parlamentarios exigieron una condena formal al primer ministro y al secretario de exteriores."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué país calificó abiertamente la acción estadounidense como una violación del derecho internacional?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Francia, a través de su presidente Emmanuel Macron, condenó explícitamente las acciones de Donald Trump."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/reino-unido-expresa-preocupacion-por-el-ataque-d-add8032f",
+        "thumb_url": "/api/image/reino-unido-expresa-preocupacion-por-el-ataque-d-add8032f",
+        "alt": "Representación abstracta de relaciones diplomáticas internacionales bajo iluminación tenue de estudio.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Postura británica",
+            "detail": "El gobierno expresó preocupación por el derecho internacional pero evitó una condena explícita."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Presión parlamentaria",
+            "detail": "43 parlamentarios exigieron una condena formal al primer ministro y al secretario de exteriores."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:32:34Z"
+    },
+    {
+      "id": "cuba-y-el-reto-exterior-para-feijoo-fb1dbb9a",
+      "canonical_url": "https://www.elmundo.es/espana/2026/12/28/6b32a05fe85ece95238b4594.html",
+      "title_hash": "942d8cf6d348de2908595132b445e6fb",
+      "kind": "news",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "espana",
+      "politics": {
+        "type": "espana",
+        "type_label": "España",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "Cobertura centro-izquierda (Ground News)",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Cuba y el reto exterior para Feijóo» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://ground.news/"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "El Mundo — España",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Cuba y el reto exterior para Feijóo» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://www.elmundo.es/espana/2026/12/28/6b32a05fe85ece95238b4594.html"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "El Mundo — España",
+            "bias": "derecha",
+            "bias_label": "Derecha / Centro-derecha",
+            "url": "https://www.elmundo.es/espana/2026/12/28/6b32a05fe85ece95238b4594.html"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Cuba y el reto exterior para Feijóo",
+      "summary_beats": [
+        "Cuba concentra a 183.000 españoles y representa un desafío político para Alberto Núñez Feijóo.",
+        "El PP critica que con el PSOE España perdió la oportunidad de influir en su democratización.",
+        "Por su parte, el ministro Albares opta por el silencio tras los recientes ataques de Donald Trump."
+      ],
+      "takeaway": "Quédate con esto: La situación en Cuba y la postura exterior del Gobierno generan debate político en España.",
+      "voice_script": "Cuba alberga a ciento ochenta y tres mil españoles y se convierte en un frente de debate político en España. Mientras el Partido Popular critica la gestión del Ejecutivo frente al régimen, el ministro de Asuntos Exteriores, José Manuel Albares, mantiene silencio ante los ataques de Trump, limitándose la embajada a suspender trámites consulares.",
+      "source_name": "El Mundo — España",
+      "source_url": "https://www.elmundo.es/espana/2026/12/28/6b32a05fe85ece95238b4594.html",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "cuba",
+        "politica",
+        "exteriores",
+        "feijoo"
+      ],
+      "image_url": "/api/image/cuba-y-el-reto-exterior-para-feijoo-fb1dbb9a",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial sobre relaciones exteriores con Cuba y España.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "183.000 españoles",
+          "detail": "Población española residente en el territorio cubano."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Trámites cancelados",
+          "detail": "La Embajada en La Habana informó sobre la anulación de citas consulares."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuántos ciudadanos españoles residen actualmente en Cuba según los datos oficiales mencionados?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El territorio alberga a 183.000 españoles, según la información publicada."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/cuba-y-el-reto-exterior-para-feijoo-fb1dbb9a",
+        "thumb_url": "/api/image/cuba-y-el-reto-exterior-para-feijoo-fb1dbb9a",
+        "alt": "Representación editorial sobre relaciones exteriores con Cuba y España.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "183.000 españoles",
+            "detail": "Población española residente en el territorio cubano."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Trámites cancelados",
+            "detail": "La Embajada en La Habana informó sobre la anulación de citas consulares."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:32:26Z"
+    },
+    {
+      "id": "un-mineral-comun-podria-frenar-la-inflamacion-in-8d633bdd",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261222065119.htm",
+      "title_hash": "17e07ef628644f40b12828bfd591ac36",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Un mineral común podría frenar la inflamación intestinal",
+      "summary_beats": [
+        "Investigadores descubren que el selenio ayuda a activar un interruptor biológico.",
+        "Este proceso permite al sistema inmunitario resolver la inflamación y restaurar tejidos.",
+        "El avance podría derivar en tratamientos más dirigidos para enfermedades inflamatorias intestinales."
+      ],
+      "takeaway": "Quédate con esto: El selenio activa mecanismos inmunitarios clave para frenar la inflamación crónica.",
+      "voice_script": "¿Sabías que un mineral común podría ser la clave contra la inflamación intestinal? Investigadores han descubierto que el selenio ayuda a activar un interruptor biológico que permite al sistema inmunitario calmar la inflamación y sanar los tejidos. Este avance abre la puerta a nuevos tratamientos dirigidos para afecciones crónicas.",
+      "source_name": "ScienceDaily — Top Health News",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261222065119.htm",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "salud",
+        "investigacion",
+        "bienestar",
+        "ciencia"
+      ],
+      "image_url": "/api/image/un-mineral-comun-podria-frenar-la-inflamacion-in-8d633bdd",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración abstracta y elegante sobre el selenio y la salud intestinal con iluminación de estudio.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Selenio",
+          "detail": "Mineral común relacionado con la activación de defensas biológicas."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Inflamación",
+          "detail": "El proceso inmunitario que el organismo aprende a resolver y calmar."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué mineral investigado podría ayudar a calmar la inflamación intestinal?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El selenio activa un interruptor biológico que permite al sistema inmunitario restaurar la salud de los tejidos."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/un-mineral-comun-podria-frenar-la-inflamacion-in-8d633bdd",
+        "thumb_url": "/api/image/un-mineral-comun-podria-frenar-la-inflamacion-in-8d633bdd",
+        "alt": "Ilustración abstracta y elegante sobre el selenio y la salud intestinal con iluminación de estudio.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Selenio",
+            "detail": "Mineral común relacionado con la activación de defensas biológicas."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Inflamación",
+            "detail": "El proceso inmunitario que el organismo aprende a resolver y calmar."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:31:59Z"
+    },
+    {
+      "id": "optimismo-realista-que-aprendemos-de-los-jovenes-46852d8a",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/lessons_in_realistic_optimism_from_young_activists",
+      "title_hash": "0cc17433d52c15a419b401345b7befc2",
+      "kind": "news",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Optimismo realista: qué aprendemos de los jóvenes activistas",
+      "summary_beats": [
+        "Conversaciones con activistas de 18 a 24 años muestran que no esperan a que los adultos resuelvan los problemas mundiales.",
+        "Su esperanza se basa en un optimismo realista que les impulsa a confrontar problemas sistémicos con acción colectiva.",
+        "Buscan construir una sociedad más equitativa desafiando el statu quo y creando alianzas para el cambio social.",
+        "Su visión se fundamenta en dos principios principales: la sostenibilidad ambiental y la inclusividad humana."
+      ],
+      "takeaway": "Quédate con esto: El optimismo realista combina la conciencia de los problemas sistémicos con la acción colectiva para construir un futuro mejor.",
+      "voice_script": "En tiempos de incertidumbre sobre la democracia y el medio ambiente, los jóvenes activistas de entre 18 y 24 años nos enseñan una lección clave. Su esperanza no es una simple ilusión, sino un optimismo realista y crítico. Confrontan problemas sistémicos y se organizan para lograr un cambio basado en la sostenibilidad y la inclusión humana.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/lessons_in_realistic_optimism_from_young_activists",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "psicologia",
+        "activismo",
+        "juventud",
+        "sociedad"
+      ],
+      "image_url": "/api/image/optimismo-realista-que-aprendemos-de-los-jovenes-46852d8a",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración editorial con iluminación ambiental sobre activismo juvenil y optimismo realista.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Optimismo realista",
+          "detail": "La base de una esperanza crítica que impulsa la acción en lugar de la pasividad."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Acción colectiva",
+          "detail": "Estrategia clave de los jóvenes de 18 a 24 años para generar un cambio social real."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿En qué rango de edad se sitúan los activistas entrevistados en el estudio?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los activistas consultados tienen entre 18 y 24 años de edad."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/optimismo-realista-que-aprendemos-de-los-jovenes-46852d8a",
+        "thumb_url": "/api/image/optimismo-realista-que-aprendemos-de-los-jovenes-46852d8a",
+        "alt": "Ilustración editorial con iluminación ambiental sobre activismo juvenil y optimismo realista.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Optimismo realista",
+            "detail": "La base de una esperanza crítica que impulsa la acción en lugar de la pasividad."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Acción colectiva",
+            "detail": "Estrategia clave de los jóvenes de 18 a 24 años para generar un cambio social real."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:31:55Z"
+    },
+    {
+      "id": "power-pop-nuevos-lanzamientos-de-the-nerves-y-ca-6bd7ec6d",
+      "canonical_url": "https://www.npr.org/2026/12/28/nx-s1-6088774/ken-tucker-year-end-music-2026",
+      "title_hash": "6dfade46d9c8c4c279150c1f185edcf4",
+      "kind": "news",
+      "category": "musica",
+      "category_label": "Música",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Power pop: nuevos lanzamientos de The Nerves y Cal Everett",
+      "summary_beats": [
+        "La banda de los setenta The Nerves estrena el álbum recopilatorio Best Collection.",
+        "Cal Everett presenta el álbum conceptual The Weight of Early Promise.",
+        "Ambos lanzamientos ponen en valor el género del power pop según NPR Music."
+      ],
+      "takeaway": "Quédate con esto: Los amantes del power pop pueden disfrutar de los nuevos lanzamientos discográficos de The Nerves y Cal Everett.",
+      "voice_script": "El power pop recibe el reconocimiento que merece con dos lanzamientos destacados. Por un lado, la emblemática banda de los setenta The Nerves estrena el recopilatorio Best Collection. Por otro, Cal Everett publica The Weight of Early Promise, un álbum conceptual sobre la ambición y el arrepentimiento.",
+      "source_name": "NPR Music",
+      "source_url": "https://www.npr.org/2026/12/28/nx-s1-6088774/ken-tucker-year-end-music-2026",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "musica",
+        "power-pop",
+        "the-nerves",
+        "cal-everett",
+        "npr-music"
+      ],
+      "image_url": "/api/image/power-pop-nuevos-lanzamientos-de-the-nerves-y-ca-6bd7ec6d",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Arte editorial oscuro y atmosférico con iluminación en cian eléctrico y acentos musicales.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "The Nerves",
+          "detail": "Banda clásica de finales de los setenta en Los Ángeles que lanza Best Collection."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Cal Everett",
+          "detail": "Artista que presenta el álbum conceptual The Weight of Early Promise."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿De qué trata el nuevo álbum de Cal Everett?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Es un álbum conceptual centrado en la ambición y el arrepentimiento."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/power-pop-nuevos-lanzamientos-de-the-nerves-y-ca-6bd7ec6d",
+        "thumb_url": "/api/image/power-pop-nuevos-lanzamientos-de-the-nerves-y-ca-6bd7ec6d",
+        "alt": "Arte editorial oscuro y atmosférico con iluminación en cian eléctrico y acentos musicales.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "The Nerves",
+            "detail": "Banda clásica de finales de los setenta en Los Ángeles que lanza Best Collection."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Cal Everett",
+            "detail": "Artista que presenta el álbum conceptual The Weight of Early Promise."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:31:28Z"
+    },
+    {
+      "id": "descubren-un-extrano-magnetismo-en-una-sola-dime-7aff4c39",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261223070414.htm",
+      "title_hash": "77c84c4e94208c942dc01da9b2e2e1d7",
       "kind": "news",
       "category": "matematicas",
       "category_label": "Matemáticas",
       "politics_type": null,
       "politics": null,
-      "headline": "¿Por qué la naturaleza rima? Las mismas fórmulas en todo",
+      "headline": "Descubren un extraño magnetismo en una sola dimensión",
       "summary_beats": [
-        "Un ensayo publicado por Natalie Wolchover en Quanta Magazine el 18 de diciembre de 2026 explora un misterio central: por qué fenómenos físicos sin relación comparten ecuaciones casi idénticas.",
-        "La difusión del calor, el movimiento errático de partículas microscópicas e incluso ciertos modelos financieros obedecen estructuras matemáticas gemelas.",
-        "Los físicos debaten si estas rimas revelan leyes profundas de simetría universal o si también reflejan el modo en que la mente humana simplifica sistemas complejos.",
-        "Cuando una ecuación reaparece en otro campo, los científicos pueden importar soluciones ya probadas y descubrir conexiones ocultas en la realidad."
+        "Científicos hallaron una forma de magnetismo cuántico en el superóxido de sodio.",
+        "El fenómeno opera de manera efectiva en apenas una sola dimensión física.",
+        "A temperaturas extremas, electrones vecinos se emparejan creando un estado no magnético."
       ],
-      "takeaway": "Quédate con esto: las matemáticas actúan como un traductor universal porque patrones muy distintos del cosmos obedecen las mismas reglas de simetría.",
-      "voice_script": "¿Te has fijado en que la física parece repetir sus propias fórmulas? Un ensayo de Quanta Magazine del 18 de diciembre de 2026 examina por qué fenómenos tan distintos como el flujo del calor, las ondas cuánticas y el azar financiero obedecen ecuaciones casi calcadas. Los científicos debaten cuánto se debe a simetrías profundas del universo y cuánto a nuestra manera de modelarlo. Lo seguro es que dominar una buena ecuación abre puertas en diez ciencias a la vez.",
-      "source_name": "Quanta Magazine",
-      "source_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/",
-      "published_at": "2026-12-18",
+      "takeaway": "Quédate con esto: El superóxido de sodio enfriado muestra un inusual magnetismo unidimensional.",
+      "voice_script": "Científicos han descubierto una extraña forma de magnetismo cuántico en el superóxido de sodio. Este fenómeno opera de manera efectiva en una sola dimensión. Al enfriar el material a temperaturas extremadamente bajas, los espines de los electrones vecinos se emparejan, generando un estado inusual no magnético.",
+      "source_name": "ScienceDaily — Computers & Math",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261223070414.htm",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
       "tags": [
         "matematicas",
+        "ciencia",
         "fisica",
-        "ecuaciones",
-        "simetria"
+        "cuantico"
       ],
-      "image_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-      "image_prompt": "Two symmetrical translucent glass spheres mirroring each other in dark void, one containing glowing ocean wave ripples and the other containing glowing starry orbital harmonics, connected by luminous cyan geometric resonance curves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
+      "image_url": "/api/image/descubren-un-extrano-magnetismo-en-una-sola-dime-7aff4c39",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración abstracta de magnetismo cuántico unidimensional en laboratorio.",
       "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué ayuda encontrar la misma ecuación en dos campos distintos?",
-        "options": [
-          "Permite trasladar soluciones ya demostradas",
-          "Significa que una de las dos teorías es falsa"
-        ],
-        "correct_index": 0,
-        "answer": "Las analogías matemáticas permiten reutilizar herramientas ya probadas en un área para resolver problemas abiertos en otra."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-        "thumb_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-        "alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-google-research-pruebas-matematicas",
-      "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
-      "title_hash": "44aa1f707cd135e117da19a56f878e6d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Google Research usa Gemini para descubrir demostraciones matemáticas",
-      "summary_beats": [
-        "El equipo Cogentic de Google Research mostró cómo Gemini ayuda a descubrir y construir demostraciones matemáticas formales.",
-        "En vez de limitarse a repetir teoremas conocidos, explora cadenas lógicas paso a paso en problemas teóricos abiertos.",
-        "La verificación estricta de cada deducción reduce errores y eleva la fiabilidad del razonamiento automatizado.",
-        "Este avance sienta bases para software más seguro, verificación formal de chips y apoyo real a investigadores."
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Superóxido de sodio",
+          "detail": "Material donde se detectó el fenómeno magnético."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Espines de electrones",
+          "detail": "Se emparejan entre vecinos a temperaturas muy bajas."
+        }
       ],
-      "takeaway": "Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "voice_script": "Google Research usa Gemini para descubrir demostraciones matemáticas. El equipo Cogentic mostró cómo el modelo explora pasos lógicos formales para atacar problemas teóricos, reduciendo errores mediante verificación estricta. Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
-      "published_at": "2026-12-18",
-      "tags": [
-        "gemini",
-        "google-research",
-        "razonamiento",
-        "ia"
-      ],
-      "image_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-      "image_prompt": "Luminous geometric polyhedra and crystalline logical proof structures floating in symmetry above a dark reflective slate surface, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
-      "image_status": "ready",
-      "interaction_type": "parallax",
-      "hotspots": [],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "Toca para descubrir qué equipo lidera este avance",
+        "prompt": "¿En qué material se descubrió este extraño magnetismo unidimensional?",
         "options": [],
         "correct_index": 0,
-        "answer": "El trabajo lo impulsa el Cogentic Team de Google Research combinando Gemini con búsqueda de pruebas matemáticas."
+        "answer": "El fenómeno fue hallado específicamente en el superóxido de sodio."
       },
       "story": null,
       "image": {
-        "url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "thumb_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
+        "url": "/api/image/descubren-un-extrano-magnetismo-en-una-sola-dime-7aff4c39",
+        "thumb_url": "/api/image/descubren-un-extrano-magnetismo-en-una-sola-dime-7aff4c39",
+        "alt": "Ilustración abstracta de magnetismo cuántico unidimensional en laboratorio.",
         "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "parallax",
-        "hotspots": [],
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Superóxido de sodio",
+            "detail": "Material donde se detectó el fenómeno magnético."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Espines de electrones",
+            "detail": "Se emparejan entre vecinos a temperaturas muy bajas."
+          }
+        ],
         "compare": null
       },
-      "created_at": "2026-12-21T22:44:10Z"
+      "created_at": "2026-12-29T19:31:21Z"
+    },
+    {
+      "id": "crisis-en-el-everton-duenos-ausentes-y-culpa-de--09ef6609",
+      "canonical_url": "https://www.bbc.co.uk/sport/football/articles/c6jrr8v1y9e5o?at_campaign=rss&at_medium=RSS",
+      "title_hash": "8c6cedad9feb0e6937de0756de31229b",
+      "kind": "news",
+      "category": "deporte",
+      "category_label": "Deporte",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Crisis en el Everton: dueños ausentes y culpa de David Moyes",
+      "summary_beats": [
+        "Los propietarios ausentes del Everton son el centro de la nueva crisis del club.",
+        "El director técnico David Moyes tampoco puede escapar de su responsabilidad.",
+        "El análisis fue señalado por el redactor jefe de fútbol Phil McNulty."
+      ],
+      "takeaway": "Quédate con esto: La crisis del Everton recae tanto en la ausencia de sus dueños como en la responsabilidad del técnico David Moyes.",
+      "voice_script": "El Everton atraviesa una nueva crisis. Según el análisis de Phil McNulty, los propietarios ausentes están en el centro del problema, pero el entrenador David Moyes tampoco puede escapar de su responsabilidad en este difícil momento del club.",
+      "source_name": "BBC Sport",
+      "source_url": "https://www.bbc.co.uk/sport/football/articles/c6jrr8v1y9e5o?at_campaign=rss&at_medium=RSS",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "everton",
+        "futbol",
+        "deporte",
+        "premier-league"
+      ],
+      "image_url": "/api/image/crisis-en-el-everton-duenos-ausentes-y-culpa-de--09ef6609",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Estadio y escudo del Everton bajo iluminación dramática",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Dueños",
+          "detail": "Propietarios ausentes en el corazón de la crisis."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "David Moyes",
+          "detail": "El director técnico que también debe asumir su responsabilidad."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Quién señaló la responsabilidad compartida en el Everton?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El análisis fue realizado por el redactor jefe de fútbol Phil McNulty."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/crisis-en-el-everton-duenos-ausentes-y-culpa-de--09ef6609",
+        "thumb_url": "/api/image/crisis-en-el-everton-duenos-ausentes-y-culpa-de--09ef6609",
+        "alt": "Estadio y escudo del Everton bajo iluminación dramática",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Dueños",
+            "detail": "Propietarios ausentes en el corazón de la crisis."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "David Moyes",
+            "detail": "El director técnico que también debe asumir su responsabilidad."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:31:13Z"
+    },
+    {
+      "id": "las-10-historias-mas-leidas-de-smithsonian-en-20-1e22d6b9",
+      "canonical_url": "https://www.smithsonianmag.com/history/ten-top-smithsonian-stories-of-2026-from-a-lock-of-thomas-jeffersons-hair-to-a-covid-climate-mystery-180990056",
+      "title_hash": "04a1502ba04bf7980c4b66f2a75e62f6",
+      "kind": "news",
+      "category": "historia",
+      "category_label": "Historia",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Las 10 historias más leídas de Smithsonian en 2026",
+      "summary_beats": [
+        "La revista Smithsonian seleccionó sus artículos más populares del año.",
+        "Incluye desde el cabello de Thomas Jefferson hasta un misterio climático.",
+        "Destacan tramas de robo de antigüedades y perfiles de inventores jóvenes."
+      ],
+      "takeaway": "Quédate con esto: Las historias más leídas del año abarcan desde robos de antigüedades hasta revelaciones de padres fundadores.",
+      "voice_script": "La revista Smithsonian ha revelado sus diez historias más leídas del año dos mil veintiséis. Entre los reportajes más populares destacan el fallido plan de una pareja francesa para robar antigüedades en Camboya, nuevos datos sobre los padres fundadores y el perfil de un inventor adolescente.",
+      "source_name": "Smithsonian Magazine — History",
+      "source_url": "https://www.smithsonianmag.com/history/ten-top-smithsonian-stories-of-2026-from-a-lock-of-thomas-jeffersons-hair-to-a-covid-climate-mystery-180990056",
+      "published_at": "2026-12-28",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "historia",
+        "smithsonian",
+        "cultura",
+        "arqueologia"
+      ],
+      "image_url": "/api/image/las-10-historias-mas-leidas-de-smithsonian-en-20-1e22d6b9",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, antique historical artifacts and glowing digital archive records",
+      "image_alt": "Arte editorial con objetos históricos y documentos de archivo iluminados en estudio.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Antigüedades",
+          "detail": "El caso del robo frustrado en Camboya."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Padres Fundadores",
+          "detail": "Nuevas verdades reveladas en un libro."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué objeto curioso de Thomas Jefferson se menciona en el conteo?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Un mechón de su cabello forma parte de las historias destacadas de Smithsonian."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/las-10-historias-mas-leidas-de-smithsonian-en-20-1e22d6b9",
+        "thumb_url": "/api/image/las-10-historias-mas-leidas-de-smithsonian-en-20-1e22d6b9",
+        "alt": "Arte editorial con objetos históricos y documentos de archivo iluminados en estudio.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Antigüedades",
+            "detail": "El caso del robo frustrado en Camboya."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Padres Fundadores",
+            "detail": "Nuevas verdades reveladas en un libro."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T19:31:08Z"
     }
   ]
 }

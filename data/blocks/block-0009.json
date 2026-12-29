@@ -3,91 +3,251 @@
   "count": 10,
   "items": [
     {
-      "id": "cal-newport-crisis-atencion-original-steno",
-      "canonical_url": "https://calnewport.com/the-original-attention-crisis",
-      "title_hash": "6ea110db952bcba42e9fbd3641437633",
-      "kind": "evergreen",
-      "category": "productividad",
-      "category_label": "Productividad",
+      "id": "rolling-stone-mejores-albumes-2026",
+      "canonical_url": "https://ca.rollingstone.com/music/music-features/best-albums-of-2026",
+      "title_hash": "83d40c07baacaf94b5ac44d31952e285",
+      "kind": "news",
+      "category": "musica",
+      "category_label": "Música",
       "politics_type": null,
       "politics": null,
-      "headline": "La primera crisis de atención nació en el siglo XVII con la imprenta",
+      "headline": "Lo mejor de la música en 2026: el regreso del álbum completo",
       "summary_beats": [
-        "Creemos que la sobrecarga informativa empezó con el móvil, pero Cal Newport rescata el diario del anatomista y geólogo del siglo XVII Nicolás Steno.",
-        "Abandonado a un torrente inédito de libros impresos y cartas científicas, Steno se sentía desbordado y temía dispersarse sin terminar ninguna investigación.",
-        "Sus reglas personales de 1659 parecen un manual moderno de productividad: fijar horas concretas para las tareas difíciles, evitar las prisas dañinas y centrarse en un tema cada vez.",
-        "La lección cruza cuatro siglos: cada revolución informativa exige inventar barreras deliberadas para proteger el pensamiento profundo."
+        "La lista de los 100 mejores discos de 2026 publicada por Rolling Stone en diciembre confirma un giro: el álbum conceptual vuelve a mandar frente al sencillo aislado.",
+        "Obras como «Popstar» de Tinashe, «The Great Divide» de Noah Kahan y «Dopamine Chamber» de Fontaines D.C. lideran el pulso crítico del año.",
+        "El repaso de 2026 refleja una mezcla sin fronteras donde el R&B futurista, el folk confesional y el post-punk conviven en las listas principales.",
+        "Frente al consumo fragmentado en clips de quince segundos, los discos más celebrados del año apuestan por secuencias pensadas para escucharse de principio a fin."
       ],
-      "takeaway": "Quédate con esto: la distracción no es solo un fallo de fuerza de voluntad; desde la imprenta requiere reglas claras de tiempo y prioridad.",
-      "voice_script": "Pensamos que la sobrecarga de información es cosa de notificaciones, pero Cal Newport recuerda que en el siglo XVII el científico Nicolás Steno sufrió la misma angustia por culpa de la imprenta. Entre tantos libros nuevos temía no profundizar en nada. Su receta en 1659 fue sorprendentemente actual: reservar horas fijas para el trabajo difícil, huir de la prisa frenética y atacar un solo tema a la vez. Cuatro siglos después, el antídoto contra el ruido sigue siendo el mismo.",
-      "source_name": "Cal Newport",
-      "source_url": "https://calnewport.com/the-original-attention-crisis/",
-      "published_at": "2026-03-09",
+      "takeaway": "Quédate con esto: incluso en la era de los fragmentos virales, los discos con narrativa propia siguen marcando la memoria cultural de cada año.",
+      "voice_script": "La lista de los cien mejores álbumes de 2026 de Rolling Stone deja una tendencia muy clara: el disco pensado de principio a fin ha vuelto a conquistar a la crítica. Títulos como Popstar de Tinashe, The Great Divide de Noah Kahan o Dopamine Chamber de Fontaines D.C. cruzan pop electrónico, folk y post-punk sin pedir permiso. En un mundo dominado por fragmentos de quince segundos, la música que más ha dejado huella este año pide sentarse y escuchar la obra entera.",
+      "source_name": "Rolling Stone",
+      "source_url": "https://ca.rollingstone.com/music/music-features/best-albums-of-2026/",
+      "published_at": "2026-12-07",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "productividad",
-        "historia",
-        "time-blocking",
-        "foco"
+        "musica",
+        "albumes-2026",
+        "critica",
+        "rolling-stone"
       ],
-      "image_url": "/api/image/cal-newport-crisis-atencion-original-steno",
-      "image_prompt": "An antique 17th-century brass sundial and leather-bound scientist journal surrounded by floating translucent parchment pages in dark space, organized into crisp glowing amber geometric time blocks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
+      "image_url": "/api/image/rolling-stone-mejores-albumes-2026",
+      "image_prompt": "A floating obsidian vinyl record spinning above a minimalist glowing turntable with luminous magenta and violet soundwave ribbons radiating into dark velvet space, analog equalizer needles softly lit, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and magenta violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Disco de vinilo negro flotando sobre un tocadiscos con ondas luminosas magenta y violeta",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Qué disco de Tinashe brilló en los rankings críticos de 2026?",
+        "options": [
+          "Popstar",
+          "Lost Weekend"
+        ],
+        "correct_index": 0,
+        "answer": "«Popstar» de Tinashe destacó tanto en Rolling Stone como en Pitchfork por fusionar pop, R&B y texturas electrónicas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/rolling-stone-mejores-albumes-2026",
+        "thumb_url": "/api/image/rolling-stone-mejores-albumes-2026",
+        "alt": "Disco de vinilo negro flotando sobre un tocadiscos con ondas luminosas magenta y violeta",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "salud-melatonina-uso-prolongado-corazon",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "title_hash": "cd06073f62a7060f7ef10ff188917f8b",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Un estudio vincula el uso prolongado de melatonina a más riesgo cardíaco",
+      "summary_beats": [
+        "Un análisis preliminar con más de 130.000 adultos con insomnio crónico estudió el consumo continuado de melatonina.",
+        "Tomarla durante un año o más se asoció con un riesgo estimado hasta un 90% mayor de insuficiencia cardíaca y hospitalización.",
+        "Al ser un estudio observacional preliminar, no demuestra causalidad directa, pero desmonta la idea de que es inocua sin límite.",
+        "Los médicos aconsejan reservarla para usos breves y abordar el insomnio crónico con higiene del sueño y terapia cognitiva."
+      ],
+      "takeaway": "Quédate con esto: que un suplemento no requiera receta no implica que deba tomarse cada noche durante años sin control médico.",
+      "voice_script": "Un estudio vincula el uso prolongado de melatonina con mayor riesgo cardíaco. Un análisis de más de ciento treinta mil adultos con insomnio observó más hospitalizaciones cardíacas tras un año o más de consumo continuo, recordando que no es inocua a largo plazo. Quédate con esto: consulta a un médico antes de tomar suplementos cada noche durante años.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/12/261206121404.htm",
+      "published_at": "2026-12-06",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "sueno",
+        "melatonina",
+        "corazon",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+      "image_prompt": "Translucent glass sleeping moon crescent beside a softly glowing anatomical heart pulse waveform in tranquil dark space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and vital emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Luna creciente de cristal junto a una onda luminosa de pulso cardíaco",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Prueba este estudio observacional que la melatonina cause daño directo?",
+        "options": [
+          "No, muestra asociación preliminar que requiere cautela",
+          "Sí, demuestra causalidad definitiva en todos los casos"
+        ],
+        "correct_index": 0,
+        "answer": "Al ser un estudio observacional preliminar, alerta sobre un posible riesgo y pide evitar uso crónico sin supervisión."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+        "thumb_url": "/api/image/salud-melatonina-uso-prolongado-corazon",
+        "alt": "Luna creciente de cristal junto a una onda luminosa de pulso cardíaco",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "sep-arte-y-valor-etico-invierno-2026",
+      "canonical_url": "https://plato.stanford.edu/entries/art-ethical-value",
+      "title_hash": "df98783ae268150c215aa8f0e577e255",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "politics_type": null,
+      "politics": null,
+      "headline": "¿Puede ser gran arte una obra moralmente cuestionable?",
+      "summary_beats": [
+        "El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó «Art and Ethical Value», un mapa riguroso sobre el choque entre estética y moral.",
+        "El autonomismo defiende que el mérito artístico y el juicio ético son esferas independientes: una obra cruel o inmoral podría seguir siendo estéticamente brillante.",
+        "En el extremo opuesto, el eticismo sostiene que si una película o novela te invita a aprobar actitudes crueles, falla en su objetivo emocional y pierde valor artístico.",
+        "Entre ambos surge el inmoralismo moderado: a veces explorar perspectivas oscuras enriquece la obra justamente porque incomoda y expande nuestra comprensión."
+      ],
+      "takeaway": "Quédate con esto: distinguir si juzgas el valor estético, el impacto moral o la intención de una obra aclara uno de los debates culturales más intensos de hoy.",
+      "voice_script": "¿Una obra moralmente reprobable puede seguir siendo una obra maestra? El 5 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford estrenó una entrada dedicada a este dilema: Arte y valor ético. Los autonomistas separan belleza y moral por completo; los eticistas responden que si una obra te pide celebrar la crueldad, también fracasa artísticamente. Y una tercera postura recuerda que a veces el arte nos sacude precisamente porque se atreve a mirar zonas incómodas.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/art-ethical-value/",
+      "published_at": "2026-12-05",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "filosofia",
+        "estetica",
+        "etica",
+        "arte"
+      ],
+      "image_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+      "image_prompt": "An ornate antique brass balance scale resting on dark slate, weighing a glowing classical marble mask on one pan against a luminous faceted amethyst prism on the other, subtle chiaroscuro beams cutting through velvet darkness, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm gold amethyst rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué problema bautizó Hume en este debate",
+        "options": [],
+        "correct_index": 0,
+        "answer": "David Hume señaló la «resistencia imaginativa»: aceptamos mundos con dragones sin esfuerzo, pero nuestra mente se rebela cuando una ficción pide aprobar algo inmoral."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+        "thumb_url": "/api/image/sep-arte-y-valor-etico-invierno-2026",
+        "alt": "Balanza de bronce equilibrando una máscara artística de mármol y un prisma ético luminoso",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "psicologia-resiliencia-red-de-apoyo",
+      "canonical_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "title_hash": "289cbc43fed98fe7784e2ff520055436",
+      "kind": "news",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo",
+      "summary_beats": [
+        "Investigadores citados por Greater Good desmontan el mito de que la resiliencia depende únicamente de aguantar en silencio.",
+        "Al estudiar a personas mayores de 50 años ante problemas de salud prolongados, el entorno resultó decisivo para recuperarse.",
+        "Estabilidad económica, acceso a cuidados y amistades que escuchan pesan más que la pura fuerza de voluntad individual.",
+        "Entenderlo reduce la autoculpa en etapas difíciles y nos invita a construir lazos antes de que llegue la tormenta."
+      ],
+      "takeaway": "Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
+      "voice_script": "La resiliencia no es un superpoder solitario, depende de tu red de apoyo. Investigaciones recogidas por Greater Good muestran que la estabilidad, el acceso a cuidados y las relaciones cercanas pesan mucho más que el aguante individual aislado. Quédate con esto: cultivar resiliencia real significa cuidar tus redes de apoyo antes de necesitarlas.",
+      "source_name": "Greater Good Magazine (UC Berkeley)",
+      "source_url": "https://greatergood.berkeley.edu/article/item/theres_more_to_resilience_than_bouncing_back_from_hardship",
+      "published_at": "2026-12-04",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "resiliencia",
+        "apoyo-social",
+        "emociones",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+      "image_prompt": "Interlocking illuminated geometric bridges supporting a glowing glass sphere across a misty dark canyon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and indigo rose rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
-          "x": 28,
-          "y": 40,
-          "label": "Bloques fijos",
-          "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
+          "x": 30,
+          "y": 46,
+          "label": "Vínculos cercanos",
+          "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
         },
         {
-          "x": 54,
+          "x": 70,
           "y": 54,
-          "label": "Sin prisa dañina",
-          "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
-        },
-        {
-          "x": 74,
-          "y": 66,
-          "label": "Un solo tema",
-          "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
+          "label": "Soporte material",
+          "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "Toca para saber por qué Nicolás Steno es famoso en la ciencia",
+        "prompt": "Toca para ver qué grupo analizó la investigación",
         "options": [],
         "correct_index": 0,
-        "answer": "Gracias a su disciplina de estudio, Steno sentó las bases de la estratigrafía moderna al explicar cómo se forman y superponen las capas geológicas."
+        "answer": "El estudio siguió a adultos mayores de 50 años afrontando procesos prolongados como el COVID persistente."
       },
       "story": null,
       "image": {
-        "url": "/api/image/cal-newport-crisis-atencion-original-steno",
-        "thumb_url": "/api/image/cal-newport-crisis-atencion-original-steno",
-        "alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
+        "url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+        "thumb_url": "/api/image/psicologia-resiliencia-red-de-apoyo",
+        "alt": "Puentes luminosos entrelazados sosteniendo una esfera de cristal como metáfora de apoyo social",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
-            "x": 28,
-            "y": 40,
-            "label": "Bloques fijos",
-            "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
+            "x": 30,
+            "y": 46,
+            "label": "Vínculos cercanos",
+            "detail": "Contar con personas que escuchan amortigua el desgaste en crisis largas."
           },
           {
-            "x": 54,
+            "x": 70,
             "y": 54,
-            "label": "Sin prisa dañina",
-            "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
-          },
-          {
-            "x": 74,
-            "y": 66,
-            "label": "Un solo tema",
-            "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
+            "label": "Soporte material",
+            "detail": "Acceso a salud, tiempo y estabilidad hace sostenible la recuperación."
           }
         ],
         "compare": null
@@ -95,127 +255,321 @@
       "created_at": "2026-12-21T22:44:10Z"
     },
     {
-      "id": "salud-caminar-3000-5000-pasos-alzheimer",
-      "canonical_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers",
-      "title_hash": "0b208e48286ddaded91ec3f33384fd77",
-      "kind": "evergreen",
-      "category": "salud",
-      "category_label": "Salud y hábitos",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
-      "summary_beats": [
-        "Un estudio de Harvard y Mass General Brigham publicado en Nature Medicine siguió a 296 adultos mayores durante casi nueve años.",
-        "Caminar entre 3.000 y 5.000 pasos diarios se asoció con retrasar el deterioro cognitivo una media de tres años.",
-        "Llegar a entre 5.000 y 7.500 pasos elevó ese retraso hasta siete años y frenó la acumulación de proteína tau.",
-        "La conclusión libera de la obsesión por los 10.000 pasos: incluso aumentos pequeños y constantes protegen tu cerebro."
-      ],
-      "takeaway": "Quédate con esto: una caminata diaria de 20 a 30 minutos ya construye una defensa medible para tu memoria futura.",
-      "voice_script": "Caminar solo tres mil a cinco mil pasos al día puede retrasar el alzhéimer. Un estudio de Harvard publicado en Nature Medicine observó que ese hábito modesto retrasó tres años el deterioro cognitivo y hasta siete años al llegar a siete mil quinientos pasos. Quédate con esto: una caminata diaria de veinte o treinta minutos ya protege tu cerebro.",
-      "source_name": "Harvard Gazette",
-      "source_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers/",
-      "published_at": "2025-11-03",
-      "tags": [
-        "caminar",
-        "alzheimer",
-        "longevidad",
-        "salud"
-      ],
-      "image_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
-      "image_prompt": "Serene twilight forest walking path lined with soft bioluminescent emerald stepping stones leading toward a glowing horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and vital emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Sedentario",
-        "after_label": "3.000–7.500 pasos",
-        "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
-        "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer cuántos años duró el seguimiento del estudio",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El Harvard Aging Brain Study siguió a 296 adultos mayores durante una mediana cercana a los nueve años."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
-        "thumb_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
-        "alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Sedentario",
-          "after_label": "3.000–7.500 pasos",
-          "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
-          "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "llega-la-version-v0-2-0-con-soporte-para-llama-4-6de6e9a7",
-      "canonical_url": "https://github.com/meta-llama/llama-models/releases/tag/v0.2.0",
-      "title_hash": "6bc488c9e9ddcf633f24c7bbd793cec2",
+      "id": "ia-medgemma-2-salud-abierta",
+      "canonical_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers",
+      "title_hash": "3229d5683d123aba8517cdd4135ff630",
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
       "politics_type": null,
       "politics": null,
-      "headline": "Llega la versión v0.2.0 con soporte para Llama 4",
+      "headline": "Google lanza MedGemma 2, su modelo abierto más capaz para IA médica",
       "summary_beats": [
-        "Meta Llama Models ha lanzado su actualización v0.2.0.",
-        "La principal novedad de esta versión es el soporte oficial para Llama 4.",
-        "Los detalles y accesos adicionales se encuentran disponibles en su sitio web."
+        "Google Research presentó MedGemma 2, basado en la arquitectura abierta Gemma 4 y especializado en aplicaciones sanitarias.",
+        "Integra uso nativo de herramientas clínicas y fundamentación en evidencia médica para reducir respuestas imprecisas.",
+        "Se ofrece en varios tamaños para ejecutarse en servidores hospitalarios o en equipos locales preservando privacidad.",
+        "Su distribución abierta acelera herramientas de documentación, triaje y apoyo clínico sin depender de sistemas cerrados."
       ],
-      "takeaway": "Quédate con esto: La actualización v0.2.0 de Meta Llama Models incorpora el soporte esperado para Llama 4.",
-      "voice_script": "Meta Llama Models ha lanzado su nueva actualización v0.2.0, destacando por incorporar soporte oficial para Llama 4. Si quieres consultar más información y acceder a los recursos oficiales, puedes visitar su web en llama.com.",
-      "source_name": "Meta Llama Models (Releases)",
-      "source_url": "https://github.com/meta-llama/llama-models/releases/tag/v0.2.0",
-      "published_at": "2025-04-05",
+      "takeaway": "Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil en entornos sensibles sin sacar los datos de casa.",
+      "voice_script": "Google lanza MedGemma dos, su modelo abierto más capaz para inteligencia artificial médica. Basado en Gemma cuatro, incorpora herramientas clínicas nativas y tamaños compactos que pueden ejecutarse de forma privada dentro de hospitales. Quédate con esto: los modelos abiertos especializados permiten desplegar IA útil protegiendo datos sensibles.",
+      "source_name": "Google Research Blog",
+      "source_url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
+      "published_at": "2026-12-03",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "meta",
-        "llama",
-        "ia",
-        "tecnologia"
+        "medgemma",
+        "gemma",
+        "salud-digital",
+        "ia"
       ],
-      "image_url": "/api/image/llega-la-version-v0-2-0-con-soporte-para-llama-4-6de6e9a7",
+      "image_url": "/api/image/ia-medgemma-2-salud-abierta",
+      "image_prompt": "Holographic translucent medical caduceus and glowing neural microchip hovering above sleek dark obsidian glass, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 36,
+          "label": "Base Gemma 4",
+          "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Tool-calling médico",
+          "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
+        },
+        {
+          "x": 74,
+          "y": 68,
+          "label": "Despliegue privado",
+          "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Sobre qué familia abierta de Google se construye MedGemma 2?",
+        "options": [
+          "Gemma 4",
+          "Imagen 2"
+        ],
+        "correct_index": 0,
+        "answer": "MedGemma 2 se apoya en la familia abierta Gemma 4 con capacidades médicas especializadas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ia-medgemma-2-salud-abierta",
+        "thumb_url": "/api/image/ia-medgemma-2-salud-abierta",
+        "alt": "Microchip neuronal holográfico integrado con iconografía médica luminosa",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 36,
+            "label": "Base Gemma 4",
+            "detail": "Familia abierta ajustada específicamente a terminología y razonamiento clínico."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Tool-calling médico",
+            "detail": "Conecta respuestas con herramientas y fuentes sanitarias verificables."
+          },
+          {
+            "x": 74,
+            "y": 68,
+            "label": "Despliegue privado",
+            "detail": "Varios tamaños permiten correrlo en servidores propios o dispositivos edge."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "spotify-wrapped-2026-identidad-sonora",
+      "canonical_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience",
+      "title_hash": "742c3e7a79ee45bc1c05cc62fc3a7c1d",
+      "kind": "news",
+      "category": "musica",
+      "category_label": "Música",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Spotify Wrapped 2026 convierte tu historial en espejo cultural",
+      "summary_beats": [
+        "Spotify lanzó el 2 de diciembre de 2026 su edición anual de Wrapped para usuarios gratuitos y de pago, renovando sus tarjetas de identidad sonora.",
+        "Más allá de enumerar canciones y minutos escuchados, la plataforma traduce patrones de reproducción en relatos visuales listos para compartir.",
+        "El fenómeno demuestra cómo los datos privados de escucha se han transformado en un lenguaje social que resume estados de ánimo y etapas vitales.",
+        "A la vez, cada resumen recuerda cuánto influyen los algoritmos de recomendación en el mapa musical que creemos haber elegido en solitario."
+      ],
+      "takeaway": "Quédate con esto: nuestros datos de escucha ya no solo miden consumo musical; funcionan como un diario emocional y social de todo el año.",
+      "voice_script": "Cada diciembre ocurre el mismo ritual global: Spotify lanzó Wrapped 2026 el 2 de diciembre y millones de personas compartieron su mapa sonoro del año. Más que un simple ranking de minutos y artistas favoritos, estas tarjetas interactivas convierten un hábito íntimo en identidad social. Nos ayudan a recordar qué banda sonora acompañó cada mes, aunque también invitan a preguntarnos cuánto elegimos nosotros y cuánto nos guió el algoritmo.",
+      "source_name": "Spotify Newsroom",
+      "source_url": "https://newsroom.spotify.com/2026-12-02/2026-wrapped-user-experience/",
+      "published_at": "2026-12-02",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "musica",
+        "streaming",
+        "spotify",
+        "datos"
+      ],
+      "image_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+      "image_prompt": "Sleek over-ear studio headphones suspended mid-air emitting crystalline geometric audio prisms and glowing waveform spectrum arcs in deep dark space, reflective glass surfaces, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and neon magenta rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Escucha privada",
+        "after_label": "Ritual Wrapped",
+        "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
+        "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver qué hace tan viral a Wrapped cada diciembre",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Combina validación identitaria (mostrar tu gusto único) con sincronía social: millones reciben su resumen el mismo día."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+        "thumb_url": "/api/image/spotify-wrapped-2026-identidad-sonora",
+        "alt": "Auriculares de estudio flotando entre prismas sonoros y arcos de ondas luminosas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Escucha privada",
+          "after_label": "Ritual Wrapped",
+          "before_note": "Tu biblioteca musical quedaba en estanterías o reproductores locales sin reflejo social inmediato.",
+          "after_note": "Cada año de escucha se condensa en métricas interactivas compartidas al instante en todo el mundo."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "mit-codigo-neuronal-comun-21-idiomas",
+      "canonical_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
+      "title_hash": "d388b34cdd6eb6c2f5253eab37a2b9d1",
+      "kind": "news",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "politics_type": null,
+      "politics": null,
+      "headline": "El MIT halla un código cerebral común tras 21 idiomas distintos",
+      "summary_beats": [
+        "Un estudio del MIT publicado en Nature Neuroscience analizó la actividad cerebral de hablantes de 21 lenguas muy diversas con ayuda de modelos multilingües de IA.",
+        "Aunque idiomas como el vietnamita tonal o el ruso de orden flexible parecen mundos aparte, todos activaron un mismo mecanismo computacional en el hemisferio izquierdo.",
+        "La red del lenguaje del cerebro no usa «programas» separados para cada lengua, sino un código neuronal compartido capaz de adaptarse a cualquier gramática.",
+        "El descubrimiento refuerza la idea de que bajo la enorme diversidad lingüística humana late una arquitectura cerebral sorprendentemente universal."
+      ],
+      "takeaway": "Quédate con esto: da igual lo exótico que parezca un idioma extranjero, tu cerebro ya trae de fábrica el código neuronal común para procesarlo.",
+      "voice_script": "Un estudio del MIT en Nature Neuroscience respondió una gran pregunta sobre los idiomas. Al analizar escáneres cerebrales en 21 lenguas tan distintas como el vietnamita tonal o el ruso, hallaron que el hemisferio izquierdo usa el mismo código neuronal común para todas. No tenemos un programa separado para cada lengua, sino una arquitectura universal que se adapta a cualquier gramática. Aprender otro idioma activa un circuito que ya compartimos.",
+      "source_name": "MIT News",
+      "source_url": "https://news.mit.edu/2026/many-languages-one-common-neural-code-1123",
+      "published_at": "2026-11-23",
+      "ingested_at": "2026-12-21",
+      "tags": [
+        "idiomas",
+        "neurociencia",
+        "mit",
+        "cerebro"
+      ],
+      "image_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+      "image_prompt": "A luminous crystal prism floating in dark space where twenty-one slender colored light threads converge into one unified glowing neural lattice inside a sleek glass sphere, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky azure teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 26,
+          "y": 40,
+          "label": "21 lenguas distintas",
+          "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
+        },
+        {
+          "x": 54,
+          "y": 50,
+          "label": "Hemisferio izquierdo",
+          "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
+        },
+        {
+          "x": 76,
+          "y": 64,
+          "label": "Puente con IA",
+          "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántos idiomas comparó el equipo del MIT en su estudio cerebral?",
+        "options": [
+          "21 idiomas diversos",
+          "5 idiomas europeos"
+        ],
+        "correct_index": 0,
+        "answer": "Analizaron 21 idiomas de familias muy variadas, demostrando que la convergencia neuronal supera las fronteras culturales."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+        "thumb_url": "/api/image/mit-codigo-neuronal-comun-21-idiomas",
+        "alt": "Veintiún hilos de luz convergiendo en una red neuronal común dentro de una esfera de cristal",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 26,
+            "y": 40,
+            "label": "21 lenguas distintas",
+            "detail": "Incluyó sistemas tonales, aglutinantes y de orden libre para probar extremos lingüísticos."
+          },
+          {
+            "x": 54,
+            "y": 50,
+            "label": "Hemisferio izquierdo",
+            "detail": "La misma red del lenguaje respondió con patrones equivalentes al procesar significados."
+          },
+          {
+            "x": 76,
+            "y": 64,
+            "label": "Puente con IA",
+            "detail": "Los modelos multilingües ayudaron a alinear respuestas neuronales entre idiomas sin traducción directa."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "la-vida-profunda-el-antidoto-contra-el-ruido-dig-47276c9d",
+      "canonical_url": "https://calnewport.com/in-search-of-the-deep-life",
+      "title_hash": "b8940dc5d828eb0bdab38256722d596b",
+      "kind": "evergreen",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "politics_type": null,
+      "politics": null,
+      "headline": "La vida profunda: el antídoto contra el ruido digital",
+      "summary_beats": [
+        "Cal Newport define la vida profunda como enfocar la atención en lo que realmente importa.",
+        "La productividad superficial fracasa si el mundo fuera de tu pantalla carece de sentido.",
+        "El objetivo es reducir el tiempo perdido en correos y redes sociales automatizadas."
+      ],
+      "takeaway": "Quédate con esto: Diseña una rutina basada en prioridades significativas antes de optimizar tu productividad.",
+      "voice_script": "¿De qué sirve ser hiperproductivo si tu día se consume en correos y redes sociales? Según Cal Newport, el secreto no es organizar mejor tus tareas, sino construir una vida profunda. Esto significa enfocar tu atención de forma intencional en lo que verdaderamente importa en tu trabajo, tu hogar y tu mente, eliminando el ruido superficial que no aporta valor real a tu día a día.",
+      "source_name": "Cal Newport — Study Hacks",
+      "source_url": "https://calnewport.com/in-search-of-the-deep-life",
+      "published_at": "2026-11-16",
+      "ingested_at": "2026-12-29",
+      "tags": [
+        "productividad",
+        "cal-newport",
+        "habitos",
+        "bienestar"
+      ],
+      "image_url": "/api/image/la-vida-profunda-el-antidoto-contra-el-ruido-dig-47276c9d",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Arte digital editorial con iluminación ambiental oscura y acentos en cian eléctrico.",
+      "image_alt": "Representación abstracta de foco y concentración frente al caos digital.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "Versión 0.2.0",
-          "detail": "Nueva actualización lanzada por Meta Llama Models."
+          "label": "Atención intencional",
+          "detail": "Dirigir la energía hacia lo que tiene un impacto real en tu bienestar."
         },
         {
           "x": 70,
           "y": 60,
-          "label": "Soporte Llama 4",
-          "detail": "Integración principal anunciada para los nuevos modelos."
+          "label": "Corte de distracciones",
+          "detail": "Eliminar el ciclo interminable de correos y consumo pasivo de pantallas."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Qué versión de los modelos de Meta ha incorporado el soporte para Llama 4?",
+        "prompt": "¿Cuál es el núcleo principal del concepto de la 'vida profunda'?",
         "options": [],
         "correct_index": 0,
-        "answer": "La actualización v0.2.0 de Meta Llama Models incluye soporte para Llama 4."
+        "answer": "La concentración intencional en aquello que realmente importa en el trabajo, el hogar y el alma."
       },
       "story": null,
       "image": {
-        "url": "/api/image/llega-la-version-v0-2-0-con-soporte-para-llama-4-6de6e9a7",
-        "thumb_url": "/api/image/llega-la-version-v0-2-0-con-soporte-para-llama-4-6de6e9a7",
-        "alt": "Arte digital editorial con iluminación ambiental oscura y acentos en cian eléctrico.",
+        "url": "/api/image/la-vida-profunda-el-antidoto-contra-el-ruido-dig-47276c9d",
+        "thumb_url": "/api/image/la-vida-profunda-el-antidoto-contra-el-ruido-dig-47276c9d",
+        "alt": "Representación abstracta de foco y concentración frente al caos digital.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -223,280 +577,95 @@
           {
             "x": 30,
             "y": 40,
-            "label": "Versión 0.2.0",
-            "detail": "Nueva actualización lanzada por Meta Llama Models."
+            "label": "Atención intencional",
+            "detail": "Dirigir la energía hacia lo que tiene un impacto real en tu bienestar."
           },
           {
             "x": 70,
             "y": 60,
-            "label": "Soporte Llama 4",
-            "detail": "Integración principal anunciada para los nuevos modelos."
+            "label": "Corte de distracciones",
+            "detail": "Eliminar el ciclo interminable de correos y consumo pasivo de pantallas."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-25T14:10:32Z"
+      "created_at": "2026-12-29T19:35:08Z"
     },
     {
-      "id": "lanzamiento-de-meta-llama-v0-1-5-8df765bf",
-      "canonical_url": "https://github.com/meta-llama/llama-models/releases/tag/v0.1.5",
-      "title_hash": "38c3931c831e05f17a70fbdf47fef305",
+      "id": "deporte-ejercicio-alta-intensidad-huesos",
+      "canonical_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
+      "title_hash": "2c7f79ff8143e46f81db7e19051d96ed",
       "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
+      "category": "deporte",
+      "category_label": "Deporte",
       "politics_type": null,
       "politics": null,
-      "headline": "Lanzamiento de Meta Llama v0.1.5",
+      "headline": "Por qué tus huesos necesitan estímulos más intensos que solo caminar",
       "summary_beats": [
-        "Meta ha lanzado oficialmente la nueva versión 0.1.5 de sus modelos Llama.",
-        "Esta actualización forma parte del continuo desarrollo de la tecnología de inteligencia artificial de Meta.",
-        "La nueva versión ya está disponible para su revisión y uso a través de los canales oficiales."
+        "Un metaanálisis de la Universidad Semmelweis evaluó cómo distintos tipos de ejercicio activan los marcadores de formación ósea.",
+        "Caminar de forma suave o levantar cargas ligeras ayuda a la salud general, pero puede quedarse corto para estimular el hueso.",
+        "Los movimientos dinámicos, de impacto controlado o mayor intensidad generan la señal mecánica necesaria para renovar tejido óseo.",
+        "Incluir progresivamente ejercicios de fuerza intensa o saltos suaves protege frente a la pérdida ósea y la osteoporosis."
       ],
-      "takeaway": "Quédate con esto: La versión 0.1.5 de los modelos Llama de Meta ya está disponible para su implementación.",
-      "voice_script": "Atención entusiastas de la inteligencia artificial. Meta ha anunciado el lanzamiento oficial de la versión cero punto uno punto cinco de sus modelos Llama. Esta actualización continúa mejorando el ecosistema tecnológico de la compañía, ofreciendo mejoras y novedades accesibles desde sus plataformas oficiales. Mantente al día con las últimas evoluciones tecnológicas en nuestra app.",
-      "source_name": "Meta Llama Models (Releases)",
-      "source_url": "https://github.com/meta-llama/llama-models/releases/tag/v0.1.5",
-      "published_at": "2025-02-28",
+      "takeaway": "Quédate con esto: además de caminar, añade estímulos de fuerza o impacto controlado cada semana para fortalecer tus huesos.",
+      "voice_script": "Por qué tus huesos necesitan estímulos más intensos que solo caminar. Un metaanálisis de la Universidad Semmelweis revela que el tejido óseo responde mejor a movimientos dinámicos y de mayor intensidad que al paseo suave para prevenir la osteoporosis. Quédate con esto: combina tus caminatas con fuerza o impacto controlado cada semana.",
+      "source_name": "ScienceDaily",
+      "source_url": "https://www.sciencedaily.com/releases/2026/11/261110042601.htm",
+      "published_at": "2026-11-11",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "ia",
-        "meta",
-        "llama",
-        "tecnologia"
+        "huesos",
+        "entrenamiento",
+        "fuerza",
+        "deporte"
       ],
-      "image_url": "/api/image/lanzamiento-de-meta-llama-v0-1-5-8df765bf",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación visual abstracta de la nueva versión de los modelos Llama de Meta bajo una iluminación de estudio oscura",
+      "image_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+      "image_prompt": "Stylized luminous biomechanical runner mid-stride with subtle glowing trabecular bone lattice energy rings on dark studio floor, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
-          "x": 35,
-          "y": 40,
-          "label": "Versión 0.1.5",
-          "detail": "Identificador principal del nuevo lanzamiento de los modelos Llama."
-        },
-        {
-          "x": 65,
-          "y": 60,
-          "label": "Meta Llama",
-          "detail": "Desarrollado y publicado por los canales oficiales de Meta Llama Models."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuál es el nombre exacto de la versión anunciada por Meta Llama Models?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La versión oficial anunciada es la 0.1.5."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/lanzamiento-de-meta-llama-v0-1-5-8df765bf",
-        "thumb_url": "/api/image/lanzamiento-de-meta-llama-v0-1-5-8df765bf",
-        "alt": "Representación visual abstracta de la nueva versión de los modelos Llama de Meta bajo una iluminación de estudio oscura",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 35,
-            "y": 40,
-            "label": "Versión 0.1.5",
-            "detail": "Identificador principal del nuevo lanzamiento de los modelos Llama."
-          },
-          {
-            "x": 65,
-            "y": 60,
-            "label": "Meta Llama",
-            "detail": "Desarrollado y publicado por los canales oficiales de Meta Llama Models."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:41:25Z"
-    },
-    {
-      "id": "britannica-efecto-kuleshov-montaje-cine",
-      "canonical_url": "https://www.britannica.com/topic/Kuleshov-effect",
-      "title_hash": "0082b70423654cde0fec96b6bef9aa5b",
-      "kind": "evergreen",
-      "category": "cine",
-      "category_label": "Cine",
-      "politics_type": null,
-      "politics": null,
-      "headline": "El efecto Kuleshov: por qué el montaje inventa emociones",
-      "summary_beats": [
-        "En los años veinte, el cineasta soviético Lev Kuleshov demostró que el significado en el cine nace del choque entre dos planos consecutivos, no de uno solo.",
-        "Intercaló exactamente la misma toma neutra del actor Iván Mozzhujin con un plato de sopa, una niña en un ataúd y una mujer recostada en un diván.",
-        "El público elogió la supuesta sutileza interpretativa del actor, jurando haber visto hambre, tristeza profunda y deseo en un rostro que nunca cambió.",
-        "El experimento fundó la gramática moderna del montaje: el espectador completa en su cerebro la emoción que la edición le sugiere."
-      ],
-      "takeaway": "Quédate con esto: en el lenguaje audiovisual, el contexto que rodea una imagen transforma por completo lo que creemos ver en ella.",
-      "voice_script": "En los años veinte, el director ruso Lev Kuleshov hizo un truco que cambió el cine para siempre. Tomó el mismo primer plano inexpresivo de un actor y lo montó junto a tres imágenes distintas: un plato de sopa, un ataúd y una mujer en un sofá. El público salió maravillado por cómo el actor expresaba hambre, duelo y deseo, aunque su rostro jamás se movió un milímetro. Así nació el efecto Kuleshov: en el cine, la emoción no está en el plano, sino en el corte.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Kuleshov-effect",
-      "published_at": "2024-06-15",
-      "tags": [
-        "cine",
-        "montaje",
-        "kuleshov",
-        "narrativa"
-      ],
-      "image_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-      "image_prompt": "A classic sculpted neutral theatrical face illuminated in a dark editing suite, flanked by three floating translucent 35mm film frames depicting a steaming bowl, a quiet rose, and a warm lamp, vintage film splicer below, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 45,
-          "label": "Plano neutro",
-          "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
-        },
-        {
-          "x": 24,
-          "y": 38,
-          "label": "Plano de contexto",
-          "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
-        },
-        {
-          "x": 76,
-          "y": 64,
-          "label": "Regla del corte",
-          "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántas expresiones distintas grabó el actor en el experimento?",
-        "options": [
-          "Tres expresiones sutiles",
-          "Solo una expresión neutra"
-        ],
-        "correct_index": 1,
-        "answer": "Solo una: Kuleshov reutilizó exactamente el mismo metraje neutro y dejó que la mente del espectador inventara el resto."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-        "thumb_url": "/api/image/britannica-efecto-kuleshov-montaje-cine",
-        "alt": "Rostro escultórico neutro rodeado de tres fotogramas de celuloide que cambian su emoción",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 45,
-            "label": "Plano neutro",
-            "detail": "La misma grabación fija de Iván Mozzhujin se repitió sin cambios en las tres secuencias."
-          },
-          {
-            "x": 24,
-            "y": 38,
-            "label": "Plano de contexto",
-            "detail": "Al anteponer sopa, duelo o afecto, el cerebro proyecta una emoción distinta sobre la mirada."
-          },
-          {
-            "x": 76,
-            "y": 64,
-            "label": "Regla del corte",
-            "detail": "Directores como Hitchcock usaron este principio para construir suspense solo alternando miradas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-sucesion-fibonacci-proporcion-aurea",
-      "canonical_url": "https://www.britannica.com/science/Fibonacci-number",
-      "title_hash": "3af43d9b4eb30dc76134e9b3662f6ef3",
-      "kind": "evergreen",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
-      "politics_type": null,
-      "politics": null,
-      "headline": "Fibonacci y el número áureo: por qué los girasoles cuentan",
-      "summary_beats": [
-        "La sucesión de Fibonacci arranca con 1 y 1, y cada nuevo número nace sumando los dos anteriores: 2, 3, 5, 8, 13, 21, 34 y así hasta el infinito.",
-        "Al dividir cualquier término por el anterior, el cociente se acerca cada vez más a la proporción áurea φ, aproximadamente 1,618.",
-        "Esa relación aparece en las espirales de pipas de girasol, escamas de piñas y disposición de hojas porque optimiza el espacio y la luz sin solapamientos.",
-        "No es misticismo, sino eficiencia geométrica: crecer siguiendo ángulos ligados al número áureo evita que los brotes se tapen unos a otros."
-      ],
-      "takeaway": "Quédate con esto: la famosa espiral de Fibonacci aparece en la naturaleza porque es la solución matemática más eficiente para empaquetar semillas y hojas.",
-      "voice_script": "Si cuentas las espirales de un girasol o de una piña casi siempre obtendrás números de Fibonacci: trece en un sentido, veintiuno en el otro, o treinta y cuatro y cincuenta y cinco. En esta serie, cada número es la suma de los dos anteriores y su cociente se acerca a 1,618, el célebre número áureo. ¿Por qué les gusta tanto a las plantas? Nada de magia: es pura geometría eficiente. Ese ángulo irracional permite empaquetar más semillas y captar más luz sin solaparse.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/science/Fibonacci-number",
-      "published_at": "2024-05-01",
-      "tags": [
-        "matematicas",
-        "fibonacci",
-        "geometria",
-        "naturaleza"
-      ],
-      "image_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-      "image_prompt": "A macro dark editorial sculpture of a metallic obsidian and glowing cyan sunflower seed head displaying immaculate intersecting Fibonacci logarithmic spirals radiating from the center, fine golden geometric arcs hovering delicately above, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Ángulo áureo",
-          "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
-        },
-        {
-          "x": 28,
+          "x": 32,
           "y": 42,
-          "label": "Espirales opuestas",
-          "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
+          "label": "Señal mecánica",
+          "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
         },
         {
-          "x": 74,
-          "y": 64,
-          "label": "Límite φ ≈ 1,618",
-          "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
+          "x": 66,
+          "y": 58,
+          "label": "Prevención activa",
+          "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "Toca para conocer el origen real del problema de Fibonacci",
+        "prompt": "Toca para saber qué institución realizó este metaanálisis",
         "options": [],
         "correct_index": 0,
-        "answer": "Leonardo de Pisa popularizó la serie en 1202 en su «Liber Abaci» usando un acertijo sobre parejas de conejos, aunque matemáticos indios ya la estudiaban siglos antes."
+        "answer": "El estudio fue dirigido por investigadores de la Universidad Semmelweis analizando biomarcadores de remodelación ósea."
       },
       "story": null,
       "image": {
-        "url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-        "thumb_url": "/api/image/britannica-sucesion-fibonacci-proporcion-aurea",
-        "alt": "Escultura geométrica de un girasol oscuro con espirales de Fibonacci iluminadas en cian",
+        "url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+        "thumb_url": "/api/image/deporte-ejercicio-alta-intensidad-huesos",
+        "alt": "Silueta biomecánica en zancada dinámica destacando energía estructural ósea",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
-            "x": 50,
-            "y": 50,
-            "label": "Ángulo áureo",
-            "detail": "Un giro de ~137,5° entre semillas impide que formen radios rectos con huecos desperdiciados."
-          },
-          {
-            "x": 28,
+            "x": 32,
             "y": 42,
-            "label": "Espirales opuestas",
-            "detail": "Las espirales horarias y antihorarias suelen ser dos números consecutivos de Fibonacci, como 34 y 55."
+            "label": "Señal mecánica",
+            "detail": "El hueso se remodela cuando recibe tensión suficiente que indique necesidad de refuerzo."
           },
           {
-            "x": 74,
-            "y": 64,
-            "label": "Límite φ ≈ 1,618",
-            "detail": "Cuanto más avanzas en la serie, más se aproxima la razón entre términos al número áureo."
+            "x": 66,
+            "y": 58,
+            "label": "Prevención activa",
+            "detail": "Ejercicios dinámicos y de alta intensidad ayudan a frenar la pérdida ósea con la edad."
           }
         ],
         "compare": null
@@ -504,265 +673,94 @@
       "created_at": "2026-12-21T22:44:10Z"
     },
     {
-      "id": "sep-barco-teseo-identidad-en-el-tiempo",
-      "canonical_url": "https://plato.stanford.edu/entries/identity-time",
-      "title_hash": "2ecbd18ea304a51fd95441fa466c5f49",
-      "kind": "evergreen",
-      "category": "filosofia",
-      "category_label": "Filosofía",
+      "id": "salud-nih-depresion-hipocampo-memoria",
+      "canonical_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "title_hash": "3bb1cf8f74309802c97253a1b9fd7c7e",
+      "kind": "news",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
       "politics_type": null,
       "politics": null,
-      "headline": "El barco de Teseo: si cambias todas sus piezas, ¿sigue siendo él?",
+      "headline": "El NIH halla cómo la depresión altera el centro de la memoria cerebral",
       "summary_beats": [
-        "Recogido por Plutarco y analizado en la metafísica contemporánea de la identidad, el barco de Teseo plantea un enigma engañosamente simple.",
-        "Si reemplazamos una por una todas las tablas podridas de un barco histórico hasta que no queda ni una astilla original, ¿sigue siendo el mismo barco?",
-        "Thomas Hobbes complicó el acertijo siglos después: ¿qué pasa si alguien guarda las tablas viejas y arma con ellas un segundo barco idéntico?",
-        "El dilema nos obliga a decidir si nuestra propia identidad depende de la materia física —que también se renueva— o de la continuidad de nuestra forma y memoria."
+        "Una investigación financiada por los NIH examinó el hipocampo, región cerebral clave para la memoria y el aprendizaje.",
+        "En personas con historial de depresión se halló menor creación de neuronas nuevas y cambios en genes ligados al estrés.",
+        "Esas alteraciones afectan la conectividad entre células, explicando olvidos y menor resiliencia durante episodios depresivos.",
+        "Identificar estas rutas biológicas acerca tratamientos futuros más dirigidos a proteger la función cognitiva."
       ],
-      "takeaway": "Quédate con esto: el barco de Teseo revela que ser «el mismo» a lo largo del tiempo tiene menos que ver con no cambiar que con mantener una continuidad viva.",
-      "voice_script": "Imagina el legendario barco de Teseo en un museo. Con los años, cada tabla podrida se cambia por una nueva hasta que no queda ni un trozo de la madera original. ¿Sigue siendo el mismo barco? Y peor aún, como añadió Hobbes: si alguien recoge todas las tablas viejas y monta un segundo barco, ¿cuál es el auténtico? Este clásico acertijo filosófico nos toca de cerca: nuestras células y recuerdos también cambian, pero seguimos sintiendo que somos la misma persona.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/identity-time/",
-      "published_at": "2024-04-12",
+      "takeaway": "Quédate con esto: cuidar la salud mental protege directamente la memoria, la atención y la plasticidad cerebral.",
+      "voice_script": "Los Institutos Nacionales de Salud hallaron cómo la depresión altera el centro de la memoria cerebral. El análisis del hipocampo detectó menos neuronas nuevas y cambios en genes ligados al estrés, explicando fallos de memoria y menor resiliencia. Quédate con esto: cuidar la salud mental protege directamente tu memoria y tu cerebro.",
+      "source_name": "NIH News in Health",
+      "source_url": "https://newsinhealth.nih.gov/2026/11/a-link-between-depression-and-the-brains-memory-center",
+      "published_at": "2026-11-01",
+      "ingested_at": "2026-12-21",
       "tags": [
-        "filosofia",
-        "identidad",
-        "metafisica",
-        "paradojas"
+        "salud-mental",
+        "hipocampo",
+        "cerebro",
+        "salud"
       ],
-      "image_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-      "image_prompt": "A majestic ancient wooden trireme ship floating in dark mirror-calm water, half built from weathered antique dark oak planks and seamlessly transitioning mid-hull into luminous translucent golden glass planks hovering into place, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
+      "image_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+      "image_prompt": "Sculptural translucent glass human brain highlighting a glowing emerald and cyan hippocampus region with delicate synaptic light pathways, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
-          "x": 28,
-          "y": 54,
-          "label": "Continuidad formal",
-          "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
-        },
-        {
-          "x": 70,
+          "x": 48,
           "y": 48,
-          "label": "Identidad material",
-          "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
+          "label": "Hipocampo",
+          "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
         },
         {
-          "x": 50,
-          "y": 32,
-          "label": "Eco humano",
-          "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
+          "x": 28,
+          "y": 60,
+          "label": "Neurogénesis",
+          "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
+        },
+        {
+          "x": 72,
+          "y": 38,
+          "label": "Genes de estrés",
+          "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "Toca para saber qué filósofo añadió el segundo barco al enigma",
+        "prompt": "Toca para recordar qué función clave cumple el hipocampo",
         "options": [],
         "correct_index": 0,
-        "answer": "Fue Thomas Hobbes en el siglo XVII quien introdujo el escenario del segundo barco reconstruido con las tablas viejas, haciendo el dilema aún más incisivo."
+        "answer": "El hipocampo es la estructura central donde el cerebro transforma experiencias recientes en memoria a largo plazo."
       },
       "story": null,
       "image": {
-        "url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-        "thumb_url": "/api/image/sep-barco-teseo-identidad-en-el-tiempo",
-        "alt": "Barco antiguo cuya mitad de madera envejecida se transforma en tablas doradas translúcidas",
+        "url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+        "thumb_url": "/api/image/salud-nih-depresion-hipocampo-memoria",
+        "alt": "Cerebro translúcido con el hipocampo iluminado y redes sinápticas brillantes",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
         "hotspots": [
           {
-            "x": 28,
-            "y": 54,
-            "label": "Continuidad formal",
-            "detail": "El barco reparado mantiene intacta su función, trayectoria histórica y estructura."
-          },
-          {
-            "x": 70,
+            "x": 48,
             "y": 48,
-            "label": "Identidad material",
-            "detail": "Si se reensamblan las tablas descartadas, ese segundo barco reclama las piezas originales."
+            "label": "Hipocampo",
+            "detail": "Centro neurálgico encargado de consolidar memoria y aprendizaje."
           },
           {
-            "x": 50,
-            "y": 32,
-            "label": "Eco humano",
-            "detail": "El mismo dilema aplica a equipos, ciudades y a nuestra propia identidad personal."
+            "x": 28,
+            "y": 60,
+            "label": "Neurogénesis",
+            "detail": "La generación de neuronas nuevas se vio alterada en historiales de depresión."
+          },
+          {
+            "x": 72,
+            "y": 38,
+            "label": "Genes de estrés",
+            "detail": "Cambios en expresión genética afectan la conectividad entre células cerebrales."
           }
         ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-arte-foley-sonido-cine",
-      "canonical_url": "https://www.britannica.com/technology/foley-technique",
-      "title_hash": "7ee0f778d41bbe61f222d0ce060b2f1b",
-      "kind": "evergreen",
-      "category": "cine",
-      "category_label": "Cine",
-      "politics_type": null,
-      "politics": null,
-      "headline": "El arte Foley: cómo una lechuga crea el sonido del cine",
-      "summary_beats": [
-        "Casi todos los pasos, roces de ropa y golpes que escuchas en una película no se graban en el rodaje, sino después en un estudio llamado sala Foley.",
-        "La técnica debe su nombre a Jack Foley, pionero de Universal en los años treinta que interpretaba efectos en vivo mirando la proyección para sincronizarlos.",
-        "Los artistas Foley recurren a objetos insólitos porque suenan más creíbles que los reales: lechuga congelada para hielo quebrándose o conos de helado para huevos de dinosaurio.",
-        "Sin esa capa artesanal, las escenas perderían textura física y nos parecerían planas, aunque la imagen sea fotorrealista."
-      ],
-      "takeaway": "Quédate con esto: en el cine, la realidad suele sonar más convincente cuando un artesano la recrea a medida con ingenio acústico.",
-      "voice_script": "La próxima vez que oigas pasos sobre grava o hielo crujiendo en una película, desconfía: casi nunca se grabaron en el rodaje. En los años treinta, Jack Foley inventó en Universal el arte de recrear cada sonido cotidiano en estudio mirando la pantalla. Desde entonces, los artistas Foley parten lechuga congelada para simular hielo resquebrajándose o rompen conos de helado para imitar huevos de dinosaurio. El sonido artesanal hace creíble la imagen.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/technology/foley-technique",
-      "published_at": "2024-03-10",
-      "tags": [
-        "cine",
-        "sonido",
-        "foley",
-        "postproduccion"
-      ],
-      "image_url": "/api/image/britannica-arte-foley-sonido-cine",
-      "image_prompt": "A dramatic studio condenser microphone suspended over a surreal Foley sound stage table with crisp frozen lettuce leaves, vintage leather boots on gravel pit, and metallic props catching subtle soundwave rings, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Micrófono de estudio suspendido sobre botas, grava y objetos cotidianos en una sala Foley",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para conocer el truco Foley de «Parque Jurásico»",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Para recrear el sonido de los huevos de velociraptor rompiéndose al nacer, el equipo rompió conos de helado crujientes frente al micrófono."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-arte-foley-sonido-cine",
-        "thumb_url": "/api/image/britannica-arte-foley-sonido-cine",
-        "alt": "Micrófono de estudio suspendido sobre botas, grava y objetos cotidianos en una sala Foley",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-manuscrito-voynich-enigma-medieval",
-      "canonical_url": "https://www.britannica.com/topic/Voynich-manuscript",
-      "title_hash": "8e3467e4bd0cc14ca34fdf7e322b1687",
-      "kind": "evergreen",
-      "category": "curiosidades",
-      "category_label": "Curiosidades",
-      "politics_type": null,
-      "politics": null,
-      "headline": "El manuscrito Voynich: seis siglos de botánica que nadie lee",
-      "summary_beats": [
-        "Adquirido en 1912 por el librero Wilfrid Voynich, este códice de pergamino datado por radiocarbono entre 1404 y 1438 es el libro más enigmático del mundo.",
-        "Sus páginas están llenas de plantas que no existen en ningún herbario conocido, diagramas astronómicos extraños y figuras diminutas entre tubos verdes.",
-        "Todo el texto está escrito con trazo fluido en un alfabeto único —el «voynichés»— que cumple leyes estadísticas de las lenguas reales, pero nadie ha podido traducir.",
-        "Criptógrafos militares, lingüistas y modelos de IA han chocado contra él durante un siglo, debatiendo si es un idioma perdido, un cifrado o un elaborado engaño medieval."
-      ],
-      "takeaway": "Quédate con esto: incluso en plena era de la inteligencia artificial, un códice medieval de 240 páginas sigue recordándonos que no todos los misterios se rinden.",
-      "voice_script": "En 1912 un librero compró en Italia un códice medieval que aún hoy nadie logra leer. El manuscrito Voynich, datado a principios del siglo XV, mezcla plantas imposibles, cartas celestes y una escritura fluida en un alfabeto desconocido. Sus palabras siguen patrones estadísticos propios de una lengua real, pero ni criptógrafos ni modelos modernos han roto su código. El enigma sigue intacto: ¿idioma perdido, cifrado o engaño medieval?",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Voynich-manuscript",
-      "published_at": "2024-02-20",
-      "tags": [
-        "curiosidades",
-        "voynich",
-        "criptografia",
-        "historia"
-      ],
-      "image_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-      "image_prompt": "An open antique illuminated medieval vellum codex hovering in dark archive shadow, featuring surreal glowing botanical illustrations of impossible luminous translucent flora and concentric celestial astrolabe rings without any written letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Hipótesis de idioma/cifrado",
-        "after_label": "Hipótesis de engaño",
-        "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
-        "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber dónde se guarda hoy el manuscrito Voynich",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Se conserva en la Biblioteca Beinecke de Libros Raros y Manuscritos de la Universidad de Yale, completamente digitalizado para cualquiera que intente descifrarlo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-        "thumb_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-        "alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Hipótesis de idioma/cifrado",
-          "after_label": "Hipótesis de engaño",
-          "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
-          "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-piedra-rosetta-decreto-egipcio",
-      "canonical_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
-      "title_hash": "f8bdfa9852c0804280868a271aa3bb8f",
-      "kind": "evergreen",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "politics_type": null,
-      "politics": null,
-      "headline": "La Piedra Rosetta era un decreto fiscal que resucitó Egipto",
-      "summary_beats": [
-        "Hallada en 1799 durante la expedición de Napoleón en Egipto, la Piedra Rosetta suele imaginarse como un poema sagrado, pero en realidad contiene un decreto burocrático.",
-        "Tallada en 196 a. C. en honor del joven faraón Ptolomeo V, detalla exenciones de impuestos, privilegios sacerdotales y órdenes para erigir estatuas reales.",
-        "Su valor colosal radica en repetir ese mismo texto en tres escrituras: jeroglífico ceremonial, demótico cotidiano y griego antiguo administrativo.",
-        "Como el griego sí se leía, permitió a Thomas Young y Jean-François Champollion descifrar los jeroglíficos en los años 1820 y devolver la voz a 3.000 años de historia."
-      ],
-      "takeaway": "Quédate con esto: a veces la pieza que desbloquea toda una civilización olvidada no es una profecía, sino un trámite administrativo repetido en tres idiomas.",
-      "voice_script": "Imaginamos la Piedra Rosetta como un secreto místico, pero en realidad es un decreto fiscal del año 196 antes de Cristo. En ella, un consejo de sacerdotes elogiaba al joven rey Ptolomeo V a cambio de rebajas de impuestos y privilegios para los templos. Lo prodigioso es que el mismo texto se talló en jeroglíficos, escritura demótica y griego antiguo. Gracias al griego, Champollion descifró los jeroglíficos en el siglo XIX y resucitó tres mil años de historia egipcia.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
-      "published_at": "2023-09-14",
-      "tags": [
-        "idiomas",
-        "historia",
-        "jeroglificos",
-        "egipto"
-      ],
-      "image_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-      "image_prompt": "A dramatic carved black granodiorite stone slab fragment suspended in dark museum spotlight, divided horizontally into three subtly glowing translucent strata of abstract geometric carvings without readable letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber por qué la piedra está rota por arriba",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La losa original era una estela mucho más alta: de sus tres bandas, la superior en jeroglíficos es la más fragmentada y conserva solo 14 líneas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-        "thumb_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-        "alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
