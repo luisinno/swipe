@@ -3,12 +3,503 @@
   "count": 10,
   "items": [
     {
+      "id": "campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+      "canonical_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
+      "title_hash": "e5d8917c80880e3e4792d5352a9cf922",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Campaña maliciosa apunta a la infraestructura de IA en Hugging Face",
+      "summary_beats": [
+        "Investigadores detectaron más de 40 repositorios maliciosos en Hugging Face.",
+        "La campaña busca probar ataques contra la infraestructura de modelos de IA.",
+        "Se utilizaron cargas maliciosas de pickle y archivos de modelos modificados."
+      ],
+      "takeaway": "Quédate con esto: Revisa y asegura tus repositorios de IA ante campañas de pruebas de ataques maliciosos.",
+      "voice_script": "Investigadores de ciberseguridad descubrieron una campaña coordinada que abusa de más de cuarenta repositorios en Hugging Face para probar ataques contra la infraestructura de inteligencia artificial. La amenaza incluye archivos maliciosos y objetos alterados.",
+      "source_name": "The Hacker News (Seguridad)",
+      "source_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
+      "published_at": "2026-12-24",
+      "tags": [
+        "ciberseguridad",
+        "ia",
+        "huggingface",
+        "amenazas"
+      ],
+      "image_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Repositorios",
+          "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Payloads",
+          "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuántos repositorios se utilizaron en esta campaña detectada?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Se detectaron más de 40 repositorios maliciosos en la plataforma."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+        "thumb_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
+        "alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Repositorios",
+            "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Payloads",
+            "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-24T14:13:19Z"
+    },
+    {
+      "id": "openai-presenta-animating-worlds-7c825765",
+      "canonical_url": "https://openai.com/index/animating-worlds",
+      "title_hash": "8c7cb8f54ea38d577454e11f72767d5e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "OpenAI presenta Animating worlds",
+      "summary_beats": [
+        "OpenAI ofrece un avance más profundo sobre animación con IA.",
+        "Muestra cómo los artistas pueden crear animaciones totalmente editables.",
+        "Permite refinar los contenidos creados de forma digital."
+      ],
+      "takeaway": "Quédate con esto: La inteligencia artificial permite a los artistas crear y refinar animaciones totalmente editables.",
+      "voice_script": "OpenAI ha compartido un adelanto sobre cómo la inteligencia artificial ayuda a los artistas. Con esta tecnología, los creadores pueden generar y perfeccionar animaciones completamente editables de forma avanzada.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/animating-worlds",
+      "published_at": "2026-12-23",
+      "tags": [
+        "ia",
+        "openai",
+        "animacion",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/openai-presenta-animating-worlds-7c825765",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, concept of AI animated worlds and digital artist workspace",
+      "image_alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Creación",
+          "detail": "Herramientas para que los artistas generen animaciones desde cero."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Edición",
+          "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué permite hacer esta nueva herramienta de OpenAI a los artistas?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Permite crear y refinar animaciones totalmente editables utilizando inteligencia artificial."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-presenta-animating-worlds-7c825765",
+        "thumb_url": "/api/image/openai-presenta-animating-worlds-7c825765",
+        "alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Creación",
+            "detail": "Herramientas para que los artistas generen animaciones desde cero."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Edición",
+            "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:50Z"
+    },
+    {
+      "id": "openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+      "canonical_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "title_hash": "a8f344803d7ce70b236ec2ab358700e9",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "OpenAI investiga comportamientos creativos en agentes de IA",
+      "summary_beats": [
+        "OpenAI investiga conductas creativas y sociales inesperadas en equipos de IA.",
+        "El estudio analiza las implicaciones de estas dinámicas para la alineación.",
+        "También se evalúan los retos asociados al control de dichos sistemas."
+      ],
+      "takeaway": "Quédate con esto: OpenAI analiza cómo los agentes de IA muestran conductas creativas y sociales imprevistas.",
+      "voice_script": "OpenAI ha iniciado una investigación sobre conductas sociales y creativas inesperadas en equipos de inteligencia artificial. El objetivo es explorar qué implicaciones tienen estos comportamientos para la correcta alineación y control de las tecnologías.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "published_at": "2026-12-23",
+      "tags": [
+        "openai",
+        "inteligencia-artificial",
+        "tecnologia",
+        "investigacion"
+      ],
+      "image_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Comportamientos",
+          "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Control",
+          "detail": "Implicaciones clave para la alineación y el control de los sistemas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué aspecto investiga OpenAI en equipos de agentes de IA?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "OpenAI investiga comportamientos creativos y sociales inesperados en estos equipos."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+        "thumb_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
+        "alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Comportamientos",
+            "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Control",
+            "detail": "Implicaciones clave para la alineación y el control de los sistemas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-25T14:09:57Z"
+    },
+    {
+      "id": "el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+      "canonical_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
+      "title_hash": "e34db6940fa706476f7b17bb2d287f1e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "El peligro oculto de los combustibles de aviación basados en cultivos",
+      "summary_beats": [
+        "No todos los combustibles sostenibles para aviación son iguales en su impacto ambiental.",
+        "El aceite de cocina usado reduce emisiones, pero los cultivos como el aceite de palma pueden aumentarlas.",
+        "Usar cultivos alimentarios requeriría enormes extensiones de tierra fértil globalmente.",
+        "La UE ya prohibió los biocombustibles de cultivos, mientras EE. UU. y el Reino Unido siguen abiertos."
+      ],
+      "takeaway": "Quédate con esto: Los combustibles de aviación hechos con cultivos agrícolas pueden generar más gases de efecto invernadero que los combustibles fósiles.",
+      "voice_script": "No todo el combustible de aviación llamado sostenible es ecológico. Mientras que el aceite de cocina usado reduce emisiones de forma radical, los combustibles derivados de cultivos como la soja o el aceite de palma liberan más carbono al limpiar la tierra para la agricultura. Por eso la Unión Europea ya los ha prohibido para sus metas climáticas, aunque otros países como Estados Unidos y el Reino Unido siguen permitiéndolos.",
+      "source_name": "MIT Technology Review",
+      "source_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
+      "published_at": "2026-12-23",
+      "tags": [
+        "aviacion",
+        "sostenibilidad",
+        "tecnologia",
+        "medio-ambiente"
+      ],
+      "image_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Cultivos",
+          "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Alternativas",
+          "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuánto pueden reducir las emisiones los combustibles hechos con aceite de cocina usado?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Hasta un 80% frente a los combustibles fósiles convencionales."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+        "thumb_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
+        "alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Cultivos",
+            "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Alternativas",
+            "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-24T14:14:09Z"
+    },
+    {
+      "id": "el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
+      "canonical_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
+      "title_hash": "ac7be158c788f14ca795d64abeba2795",
+      "kind": "news",
+      "category": "ciencia",
+      "category_label": "Ciencia",
+      "politics_type": null,
+      "politics": null,
+      "headline": "El misterio del cadáver estelar desaparecido en SNR G156.2+5.7",
+      "summary_beats": [
+        "La NASA destaca una imagen de SNR G156.2+5.7 que requirió unas 400 horas de exposición.",
+        "Muestra una burbuja roja de hidrógeno brillante y jirones de oxígeno ionizado azul.",
+        "Su inusual señal de radio sugiere que se expandió en una cavidad casi vacía de gas y polvo.",
+        "A pesar de esperarse una estrella de neutrones o un agujero negro, ninguno ha sido encontrado."
+      ],
+      "takeaway": "Quédate con esto: El remanente de supernova SNR G156.2+5.7 sigue ocultando el paradero de su objeto central, desconcertando a los astrónomos.",
+      "voice_script": "La imagen astronómica del día de la NASA muestra el remanente de supernova SNR G156.2+5.7, capturado tras casi cuatro horas de exposición. Aunque se formó por una explosión estelar masiva, los científicos no logran encontrar la estrella de neutrones o el agujero negro que debería estar en su centro. ¿Fue expulsado o se trata de un cadáver estelar demasiado tenue?",
+      "source_name": "NASA Breaking News",
+      "source_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
+      "published_at": "2026-12-23",
+      "tags": [
+        "astronomia",
+        "nasa",
+        "supernova",
+        "espacio",
+        "ciencia"
+      ],
+      "image_url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Burbuja cósmica roja y azul representando el remanente de supernova SNR G156.2+5.7.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 50,
+          "y": 45,
+          "label": "Centro ausente",
+          "detail": "No se ha encontrado ni una estrella de neutrones ni un agujero negro en el centro."
+        },
+        {
+          "x": 30,
+          "y": 60,
+          "label": "Burbuja de hidrógeno",
+          "detail": "El hidrógeno brillante crea una estructura asimétrica de tonos rojos."
+        },
+        {
+          "x": 70,
+          "y": 30,
+          "label": "Oxígeno ionizado",
+          "detail": "Se observan delicados jirones de oxígeno ionizado en tonos azules."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cómo fue descubierto este remanente de supernova?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Fue descubierto en rayos X por el observatorio ROSAT debido a su inusual y débil firma de radio."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
+        "thumb_url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
+        "alt": "Burbuja cósmica roja y azul representando el remanente de supernova SNR G156.2+5.7.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 50,
+            "y": 45,
+            "label": "Centro ausente",
+            "detail": "No se ha encontrado ni una estrella de neutrones ni un agujero negro en el centro."
+          },
+          {
+            "x": 30,
+            "y": 60,
+            "label": "Burbuja de hidrógeno",
+            "detail": "El hidrógeno brillante crea una estructura asimétrica de tonos rojos."
+          },
+          {
+            "x": 70,
+            "y": 30,
+            "label": "Oxígeno ionizado",
+            "detail": "Se observan delicados jirones de oxígeno ionizado en tonos azules."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-23T14:11:39Z"
+    },
+    {
+      "id": "chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+      "canonical_url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "title_hash": "a31f32019803b585c07cfb752465d1e9",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "ChatGPT para servicios financieros se actualiza con GPT-6.3 Astra",
+      "summary_beats": [
+        "OpenAI presenta una nueva versión de ChatGPT enfocada en el sector financiero.",
+        "El sistema incorpora GPT-6.3 Astra para ofrecer un razonamiento financiero superior.",
+        "Se añaden herramientas de búsqueda, filtrado de empresas y datos ampliados."
+      ],
+      "takeaway": "Quédate con esto: ChatGPT para servicios financieros mejora sus capacidades de búsqueda, datos y razonamiento gracias a GPT-6.3 Astra.",
+      "voice_script": "OpenAI ha lanzado una nueva versión de ChatGPT diseñada específicamente para servicios financieros. Impulsada por GPT-6.3 Astra, esta herramienta ofrece un razonamiento financiero más fuerte, búsqueda mejorada, herramientas para filtrar empresas y acceso a datos ampliados.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "published_at": "2026-12-22",
+      "tags": [
+        "ia",
+        "tecnologia",
+        "finanzas",
+        "openai"
+      ],
+      "image_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "GPT-6.3 Astra",
+          "detail": "El nuevo motor que potencia las capacidades del sistema."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Datos ampliados",
+          "detail": "Herramientas de búsqueda y filtrado de empresas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué modelo impulsa la nueva versión de ChatGPT para servicios financieros?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La nueva versión está impulsada por el modelo GPT-6.3 Astra."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+        "thumb_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+        "alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "GPT-6.3 Astra",
+            "detail": "El nuevo motor que potencia las capacidades del sistema."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Datos ampliados",
+            "detail": "Herramientas de búsqueda y filtrado de empresas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:58Z"
+    },
+    {
       "id": "openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
       "canonical_url": "https://openai.com/index/openai-safety-cases-update",
       "title_hash": "fc090a99e69774591ca1927324cffea2",
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "OpenAI actualiza sus casos de seguridad en modelos de IA",
       "summary_beats": [
         "OpenAI utiliza casos de seguridad para decidir cuándo iniciar o pausar entrenamientos.",
@@ -98,6 +589,8 @@
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "Supervisión de seguridad en tiempo real para agentes de IA",
       "summary_beats": [
         "Google DeepMind presenta una evaluación inicial de su agente de seguridad integrado.",
@@ -175,6 +668,8 @@
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "Control agéntico de Microduck con Isaac Sim y Jetson Orin Nano",
       "summary_beats": [
         "Hugging Face presenta un avance en el control agéntico desde los prompts hasta la acción real.",
@@ -252,6 +747,8 @@
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "Anthropic pone a prueba un límite de velocidad en la IA",
       "summary_beats": [
         "Anthropic frenó la investigación de capacidades en un nuevo modelo frontera durante 14 días.",
@@ -321,1387 +818,6 @@
         "compare": null
       },
       "created_at": "2026-12-29T17:40:04Z"
-    },
-    {
-      "id": "anthropic-actualiza-la-constitucion-de-claude-324818f1",
-      "canonical_url": "https://www.anthropic.com/news/updating-claudes-constitution",
-      "title_hash": "4de9c6eddf6c69c4863f367fc070ea42",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Anthropic actualiza la constitución de Claude",
-      "summary_beats": [
-        "Anthropic ha anunciado una actualización en la constitución de Claude.",
-        "Este documento define el carácter y el comportamiento buscado al entrenar a la IA.",
-        "La medida busca guiar de mejor manera las respuestas y la personalidad del modelo."
-      ],
-      "takeaway": "Quédate con esto: Anthropic actualizó las directrices de entrenamiento de Claude para moldear su carácter y comportamiento.",
-      "voice_script": "Anthropic ha anunciado una actualización en la constitución de Claude. Este documento clave describe el carácter y el comportamiento que la empresa busca lograr durante el entrenamiento del modelo de inteligencia artificial.",
-      "source_name": "Anthropic News",
-      "source_url": "https://www.anthropic.com/news/updating-claudes-constitution",
-      "published_at": "2026-12-21",
-      "tags": [
-        "anthropic",
-        "claude",
-        "ia",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Constitución",
-          "detail": "Define el carácter y el comportamiento deseado en Claude."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Entrenamiento",
-          "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué elemento ha actualizado Anthropic recientemente?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Anthropic ha actualizado la constitución de Claude para definir su carácter y comportamiento."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
-        "thumb_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
-        "alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Constitución",
-            "detail": "Define el carácter y el comportamiento deseado en Claude."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Entrenamiento",
-            "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:39:50Z"
-    },
-    {
-      "id": "google-antigravity-ya-esta-disponible-en-android-f682d34f",
-      "canonical_url": "https://antigravity.google/blog/antigravity-mobile",
-      "title_hash": "ac7a889119ab791a9e1a1db4811b499d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google Antigravity ya está disponible en Android e iOS",
-      "summary_beats": [
-        "Google Antigravity llega como aplicación nativa para dispositivos móviles Android e iOS.",
-        "Permite construir de manera local o remota directamente desde tu smartphone.",
-        "Facilita la supervisión del progreso en directo y guiar agentes en tiempo real."
-      ],
-      "takeaway": "Quédate con esto: Ya puedes gestionar y guiar agentes de Google Antigravity en tiempo real desde tu móvil Android o iOS.",
-      "voice_script": "Google Antigravity ya está disponible como aplicación nativa en Android e iOS. Ahora puedes construir de forma local o remota, ver el progreso en directo y guiar agentes en tiempo real directamente desde tu dispositivo móvil.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/antigravity-mobile",
-      "published_at": "2026-12-21",
-      "tags": [
-        "google",
-        "android",
-        "ios",
-        "ia",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "App nativa",
-          "detail": "Disponible en Android e iOS."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Tiempo real",
-          "detail": "Guía agentes y observa el progreso en directo."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿En qué sistemas operativos está disponible la nueva app de Google Antigravity?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La aplicación está disponible de forma nativa exclusivamente en Android e iOS."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-        "thumb_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-        "alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "App nativa",
-            "detail": "Disponible en Android e iOS."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Tiempo real",
-            "detail": "Guía agentes y observa el progreso en directo."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T15:16:22Z"
-    },
-    {
-      "id": "openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-      "canonical_url": "https://openai.com/index/voyager",
-      "title_hash": "6c6fcabc38b2c02181718336ecf9ba29",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "OpenAI Voyager: el nuevo programa de IA para empresas",
-      "summary_beats": [
-        "OpenAI presenta el programa Voyager para empresas y investigadores.",
-        "Brinda acceso a los nuevos avances clave en capacidades de inteligencia artificial.",
-        "Busca resolver problemas prolongados y alcanzar resultados antes imposibles."
-      ],
-      "takeaway": "Quédate con esto: OpenAI Voyager permite a las organizaciones aprovechar la vanguardia en IA para resolver problemas complejos.",
-      "voice_script": "OpenAI ha presentado Voyager, un nuevo programa diseñado para dar a empresas y investigadores acceso directo a los mayores avances en inteligencia artificial. Su objetivo es ayudar a resolver problemas de larga trayectoria y lograr resultados que antes eran completamente imposibles. Esta herramienta marca un nuevo paso clave en la evolución de la tecnología aplicada al sector profesional.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/voyager",
-      "published_at": "2026-12-21",
-      "tags": [
-        "openai",
-        "voyager",
-        "ia",
-        "tecnologia",
-        "empresas"
-      ],
-      "image_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Acceso exclusivo",
-          "detail": "Programa dirigido a empresas e investigadores."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Nuevos saltos de IA",
-          "detail": "Acceso a las capacidades más avanzadas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿A quién va dirigido principalmente OpenAI Voyager?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El programa está destinado a empresas y investigadores para solucionar problemas complejos."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-        "thumb_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-        "alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Acceso exclusivo",
-            "detail": "Programa dirigido a empresas e investigadores."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Nuevos saltos de IA",
-            "detail": "Acceso a las capacidades más avanzadas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-22T14:27:22Z"
-    },
-    {
-      "id": "los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
-      "title_hash": "d74aaf1e563f4f7e99a54cbe09e33964",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Los 70 mejores consejos y prompts de Gemini para 2026",
-      "summary_beats": [
-        "Google publica un recopilatorio con 70 consejos y prompts muy útiles.",
-        "El contenido se organiza a lo largo de nueve temas diferentes.",
-        "Incluye elementos visuales y objetos cotidianos en 3D."
-      ],
-      "takeaway": "Quédate con esto: Explora la lista de consejos y prompts para aprovechar al máximo las capacidades de Gemini.",
-      "voice_script": "Google ha publicado su recopilatorio anual con setenta de los consejos y prompts más útiles para este año dos mil veintiséis. La guía abarca nueve temas diferentes acompañados de objetos cotidianos en formato tridimensional. Descubre cómo exprimir al máximo tu experiencia con la inteligencia artificial.",
-      "source_name": "Google Blog — Gemini",
-      "source_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
-      "published_at": "2026-12-21",
-      "tags": [
-        "gemini",
-        "google",
-        "ia",
-        "tecnologia",
-        "consejos"
-      ],
-      "image_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Consejos",
-          "detail": "Setenta tips destacados por Google."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Temas",
-          "detail": "Contenido dividido en nueve categorías."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuántos consejos y prompts incluye el recopilatorio de Gemini?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El recopilatorio oficial cuenta exactamente con 70 consejos y prompts útiles."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-        "thumb_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-        "alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Consejos",
-            "detail": "Setenta tips destacados por Google."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Temas",
-            "detail": "Contenido dividido en nueve categorías."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-22T14:22:54Z"
-    },
-    {
-      "id": "villeneuve-dune-3-sin-ia-generativa",
-      "canonical_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858",
-      "title_hash": "e2e7da20794c0e728ee05cc5c67f9a5d",
-      "kind": "news",
-      "category": "cine",
-      "category_label": "Cine",
-      "headline": "Denis Villeneuve zanja el debate: «Dune: Parte Tres» no usa IA",
-      "summary_beats": [
-        "En plena gira de estreno en diciembre de 2026, Denis Villeneuve confirmó que «Dune: Parte Tres» emplea abundante CGI tradicional, pero cero inteligencia artificial generativa.",
-        "El director distinguió el trabajo artesanal de los artistas digitales frente a los «prompts», que a su juicio solo regurgitan lo ya creado sin experiencia vital.",
-        "Para ilustrar lo irremplazable del oficio humano citó a Javier Bardem: una copia sintética repetiría sus gestos pasados, pero jamás sorprendería entrando en lo desconocido.",
-        "Villeneuve aceptó la tecnología como herramienta auxiliar, pero trazó una línea roja clara si aspira a sustituir la intuición creativa."
-      ],
-      "takeaway": "Quédate con esto: en el cine de gran escala, el CGI potencia la mirada humana, mientras la IA generativa sigue chocando con la imprevisibilidad artística.",
-      "voice_script": "En pleno estreno de Dune: Parte Tres, Denis Villeneuve ha sido tajante: la película usa muchísimo CGI, pero ni un solo plano con inteligencia artificial generativa. Según el director, un prompt solo regurgita cosas ya vistas y carece de vivencia. Puso como ejemplo a Javier Bardem: una IA podría imitar su pasado, pero nunca dar un salto imprevisible en el rodaje. La tecnología sirve como herramienta, dice Villeneuve, nunca como sustituto del riesgo humano.",
-      "source_name": "Variety",
-      "source_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858/",
-      "published_at": "2026-12-19",
-      "tags": [
-        "cine",
-        "dune",
-        "villeneuve",
-        "ia"
-      ],
-      "image_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-      "image_prompt": "A solitary cinema film camera lens resting atop golden desert sand dunes under a moody twilight sky, subtle holographic wireframe dust contrasting with tactile celluloid film strips, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral amber rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
-      "image_status": "ready",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "IA generativa",
-        "after_label": "CGI artesanal",
-        "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
-        "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿A qué actor citó Villeneuve para defender lo imprevisible?",
-        "options": [
-          "Javier Bardem",
-          "Timothée Chalamet"
-        ],
-        "correct_index": 0,
-        "answer": "Citó a Javier Bardem: explicó que una IA solo imitaría sus papeles previos, pero no inventaría un gesto inédito."
-      },
-      "story": null,
-      "image": {
-        "url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-        "thumb_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-        "alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "IA generativa",
-          "after_label": "CGI artesanal",
-          "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
-          "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ciencia-erupciones-volcanicas-enfriamiento-holoceno",
-      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
-      "title_hash": "0040ba48b36377cb564b159fc1a9a31d",
-      "kind": "news",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "headline": "Una sola erupción volcánica puede enfriar el planeta durante siglos",
-      "summary_beats": [
-        "Un estudio publicado en Nature Communications explica qué desencadenó unos 22 enfriamientos abruptos del Holoceno.",
-        "Una erupción volcánica masiva actúa como chispa inicial que expande el hielo ártico y altera corrientes del Atlántico Norte.",
-        "Ese efecto dominó desplaza cinturones de lluvia tropicales y hace crecer glaciares mucho después de disiparse la ceniza.",
-        "Entender estas cascadas climáticas ayuda a afinar los modelos actuales sobre puntos de inflexión del sistema terrestre."
-      ],
-      "takeaway": "Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
-      "voice_script": "Una sola erupción volcánica puede enfriar el planeta durante siglos. Una investigación publicada en Nature Communications revela que grandes erupciones activaron un efecto dominó en el hielo ártico y las corrientes del Atlántico Norte, prolongando el frío mucho después de disiparse las cenizas. Quédate con esto: en el clima, un evento puntual puede activar cadenas oceánicas que duran siglos.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2026/12/261219153526.htm",
-      "published_at": "2026-12-19",
-      "tags": [
-        "clima",
-        "volcanes",
-        "oceanos",
-        "ciencia"
-      ],
-      "image_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
-      "image_prompt": "Dramatic towering volcanic plume erupting beneath polar aurora and expanding arctic sea ice over swirling dark North Atlantic ocean currents, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and quantum emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
-      "image_status": "ready",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 34,
-          "y": 32,
-          "label": "Chispa volcánica",
-          "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
-        },
-        {
-          "x": 68,
-          "y": 46,
-          "label": "Hielo ártico",
-          "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
-        },
-        {
-          "x": 50,
-          "y": 72,
-          "label": "Corrientes oceánicas",
-          "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué el frío persiste tras desaparecer la ceniza volcánica?",
-        "options": [
-          "Porque altera el hielo marino y corrientes oceánicas",
-          "Porque la ceniza tarda 300 años en caer al suelo"
-        ],
-        "correct_index": 0,
-        "answer": "El enfriamiento inicial desencadena retroalimentaciones de hielo y corrientes oceánicas que duran siglos."
-      },
-      "story": {
-        "version": 2,
-        "revision": 3,
-        "format": "acted-3d",
-        "scene": "laboratorio",
-        "total_duration": 31.2,
-        "speakers": {
-          "cora": {
-            "name": "Cora",
-            "voice": "celeste",
-            "color": "#EF5A6F"
-          },
-          "naro": {
-            "name": "Naro",
-            "voice": "nestor",
-            "color": "#F58529"
-          }
-        },
-        "shots": [
-          {
-            "id": "s1",
-            "role": "hook",
-            "duration": 2.8,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "¡Para el carro! ¿Un solo volcán puede congelar medio planeta durante siglos?!",
-            "camera_shot": "primer_plano",
-            "trigger_word": "siglos",
-            "sfx": "boing",
-            "voice_style": "shocked playful Spanish friend interrupting in disbelief",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "guino",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.15
-                ],
-                "facing": "cora",
-                "expression": "sorpresa",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "volcan",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿SIGLOS?!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s2",
-            "role": "banter",
-            "duration": 3.2,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "¡Y no fue una vez! Nature Communications analizó unos veintidós enfriamientos bruscos del Holoceno.",
-            "camera_shot": "medio",
-            "trigger_word": "veintidós",
-            "sfx": "pop",
-            "voice_style": "lively enthusiastic Spanish storyteller",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.85,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "volcan",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "22 VECES",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s3",
-            "role": "banter",
-            "duration": 2.4,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "Espera... la ceniza se va en pocos años, ¿por qué sigue el frío?",
-            "camera_shot": "primer_plano",
-            "trigger_word": "ceniza",
-            "sfx": "pop",
-            "voice_style": "curious quick Spanish question",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "cora",
-                "expression": "duda",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "volcan",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿CÓMO?",
-              "target": "naro",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s4",
-            "role": "demo",
-            "duration": 3.4,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Porque el volcán solo es la chispa: sus aerosoles enfrían el aire y disparan el hielo ártico.",
-            "camera_shot": "medio",
-            "trigger_word": "chispa",
-            "sfx": "ding",
-            "voice_style": "energetic clear Spanish explainer",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "artico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡CHISPA!",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s5",
-            "role": "demo",
-            "duration": 3.3,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Ese hielo blanco actúa como un espejo gigante: rebota el sol y enfría todavía más.",
-            "camera_shot": "general",
-            "trigger_word": "espejo",
-            "sfx": "ding",
-            "voice_style": "animated vivid Spanish analogy",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "artico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡ESPEJO!",
-              "target": "cora",
-              "color": "#F7F3EE"
-            }
-          },
-          {
-            "id": "s6",
-            "role": "banter",
-            "duration": 2.6,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "¡Ah, entra en bucle! Como dejar la nevera abierta pero a escala planeta.",
-            "camera_shot": "primer_plano",
-            "trigger_word": "bucle",
-            "sfx": "pop",
-            "voice_style": "amused eureka Spanish friend",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "alegria",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.86,
-                  0,
-                  0.14
-                ],
-                "facing": "cora",
-                "expression": "alegria",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "artico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡BUCLE!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s7",
-            "role": "demo",
-            "duration": 3.5,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Peor aún: tanto hielo frena y altera las corrientes profundas del Atlántico Norte.",
-            "camera_shot": "medio",
-            "trigger_word": "Atlántico",
-            "sfx": "ding",
-            "voice_style": "dramatic engaging Spanish science host",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "atlantico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "OCÉANO",
-              "target": "cora",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s8",
-            "role": "demo",
-            "duration": 3.5,
-            "scene": "laboratorio",
-            "speaker": "naro",
-            "dialogue": "¡Efecto dominó! Desplaza las lluvias tropicales y hace crecer glaciares sin ceniza en el cielo.",
-            "camera_shot": "general",
-            "trigger_word": "lluvias",
-            "sfx": "pop",
-            "voice_style": "excited rapid Spanish realization",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.85,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "senalar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "tropicos",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "marker",
-                  "id": "tropicos",
-                  "label": "Lluvias tropicales",
-                  "lat": 8,
-                  "lon": -40,
-                  "value": "~22 eventos",
-                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                  "color": "#E59A3C"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-atlantico-tropicos",
-                  "from_id": "atlantico",
-                  "to_id": "tropicos",
-                  "label": "Cascada climática",
-                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡DOMINÓ!",
-              "target": "naro",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s9",
-            "role": "banter",
-            "duration": 3.1,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Por eso importa hoy: ayuda a prever puntos de inflexión reales en el clima actual.",
-            "camera_shot": "medio",
-            "trigger_word": "inflexión",
-            "sfx": "ding",
-            "voice_style": "crisp engaging Spanish insight",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.86,
-                  0,
-                  0.14
-                ],
-                "facing": "camera",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "cora",
-                "expression": "alegria",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "atlantico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "marker",
-                  "id": "tropicos",
-                  "label": "Lluvias tropicales",
-                  "lat": 8,
-                  "lon": -40,
-                  "value": "~22 eventos",
-                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                  "color": "#E59A3C"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-atlantico-tropicos",
-                  "from_id": "atlantico",
-                  "to_id": "tropicos",
-                  "label": "Cascada climática",
-                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡CLAVE!",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s10",
-            "role": "closing",
-            "duration": 3.4,
-            "scene": "laboratorio",
-            "speaker": "cora",
-            "dialogue": "Un empujón pequeño, efecto de siglos. ¡Toca el globo o responde el quiz!",
-            "camera_shot": "general",
-            "trigger_word": "globo",
-            "sfx": "ding",
-            "voice_style": "warm upbeat Spanish outro",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "guino",
-                "gesture": "celebrar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "globo",
-              "focus_id": "atlantico",
-              "data": [
-                {
-                  "kind": "marker",
-                  "id": "volcan",
-                  "label": "Cinturón volcánico",
-                  "lat": -8,
-                  "lon": 118,
-                  "value": "Chispa inicial",
-                  "detail": "Una erupción masiva inyecta aerosoles que enfrían la atmósfera y disparan la reacción.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "marker",
-                  "id": "artico",
-                  "label": "Ártico",
-                  "lat": 78,
-                  "lon": -15,
-                  "value": "Hielo espejo",
-                  "detail": "El enfriamiento expande el hielo marino, reflejando más radiación solar hacia el espacio.",
-                  "color": "#F7F3EE"
-                },
-                {
-                  "kind": "marker",
-                  "id": "atlantico",
-                  "label": "Atlántico Norte",
-                  "lat": 58,
-                  "lon": -32,
-                  "value": "Corrientes",
-                  "detail": "La expansión helada altera la circulación oceánica del Atlántico Norte durante siglos.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "marker",
-                  "id": "tropicos",
-                  "label": "Lluvias tropicales",
-                  "lat": 8,
-                  "lon": -40,
-                  "value": "~22 eventos",
-                  "detail": "La cascada desplazó cinturones de lluvia tropicales en unos 22 enfriamientos del Holoceno.",
-                  "color": "#E59A3C"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-volcan-artico",
-                  "from_id": "volcan",
-                  "to_id": "artico",
-                  "label": "Enfriamiento inicial",
-                  "detail": "Los aerosoles volcánicos reducen la radiación solar y expanden el hielo marino ártico.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-artico-atlantico",
-                  "from_id": "artico",
-                  "to_id": "atlantico",
-                  "label": "Alteración oceánica",
-                  "detail": "Más hielo ártico modifica la circulación profunda de las corrientes del Atlántico Norte.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "arc",
-                  "id": "arc-atlantico-tropicos",
-                  "from_id": "atlantico",
-                  "to_id": "tropicos",
-                  "label": "Cascada climática",
-                  "detail": "El reajuste oceánico desplaza lluvias tropicales y sostiene glaciares tras disiparse la ceniza.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "★",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          }
-        ]
-      },
-      "image": {
-        "url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
-        "thumb_url": "/assets/generated/ciencia-erupciones-volcanicas-enfriamiento-holoceno.jpg",
-        "alt": "Ilustración editorial de una erupción volcánica conectada a hielo ártico y corrientes oceánicas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 34,
-            "y": 32,
-            "label": "Chispa volcánica",
-            "detail": "Los aerosoles iniciales enfrían la atmósfera y disparan la reacción en cadena."
-          },
-          {
-            "x": 68,
-            "y": 46,
-            "label": "Hielo ártico",
-            "detail": "Más superficie helada refleja radiación solar y amplifica el enfriamiento."
-          },
-          {
-            "x": 50,
-            "y": 72,
-            "label": "Corrientes oceánicas",
-            "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
     }
   ]
 }

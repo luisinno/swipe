@@ -1,12 +1,16 @@
 {
-  "timestamp": "2026-12-29T17:41:48Z",
-  "status": "ok",
+  "timestamp": "2026-12-29T18:53:18Z",
+  "status": "partial",
   "trigger": "workflow_dispatch",
-  "added_count": 12,
-  "total_items": 95,
-  "blocks_count": 10,
-  "sources_loaded": 70,
-  "failed_sources": 0,
-  "fast_aborted": false,
-  "error_summary": ""
+  "max_new": 20,
+  "added_count": 6,
+  "duplicates_skipped": 39,
+  "utility_rejected": 57,
+  "utility_reject_summary": "titular_sin_contenido=57",
+  "total_items": 101,
+  "blocks_count": 11,
+  "sources_loaded": 84,
+  "failed_sources": 10,
+  "fast_aborted": true,
+  "error_summary": "HTTP 404 en gemini-2.5-flash: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We rec | 10/84 fuentes RSS fallaron"
 }

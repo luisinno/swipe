@@ -3,12 +3,602 @@
   "count": 10,
   "items": [
     {
+      "id": "programas-de-verano-en-filosofia-para-doctorando-ba15e38c",
+      "canonical_url": "https://dailynous.com/2026/12/29/philosophy-summer-programs-for-graduate-students-phds-2027",
+      "title_hash": "753e99a2c2363d7ec9bf22f639647cc8",
+      "kind": "news",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Programas de verano en filosofía para doctorandos",
+      "summary_beats": [
+        "Daily Nous anuncia la recopilación de programas de verano de filosofía para 2027.",
+        "Los organizadores pueden compartir los detalles de sus programas en la sección de comentarios.",
+        "La información solicitada incluye nombre, fechas, ubicación y plazo de inscripción."
+      ],
+      "takeaway": "Quédate con esto: Los organizadores de programas de verano de filosofía para 2027 ya pueden publicar sus convocatorias.",
+      "voice_script": "Daily Nous ha abierto su espacio para recopilar los programas de verano de filosofía para doctorandos previstos para 2027. Los organizadores ya pueden compartir los detalles de sus convocatorias, fechas y plazos de inscripción directamente en los comentarios de la publicación.",
+      "source_name": "Daily Nous",
+      "source_url": "https://dailynous.com/2026/12/29/philosophy-summer-programs-for-graduate-students-phds-2027",
+      "published_at": "2026-12-29",
+      "tags": [
+        "filosofia",
+        "estudios",
+        "doctorado",
+        "verano"
+      ],
+      "image_url": "/api/image/programas-de-verano-en-filosofia-para-doctorando-ba15e38c",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escena editorial oscura y elegante con iluminación cyan y ambiente académico de filosofía.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Detalles",
+          "detail": "Fechas, ubicación y contacto de cada programa."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Inscripción",
+          "detail": "Plazo límite e información para los interesados."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Dónde deben compartir la información los organizadores de los programas?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los organizadores deben añadir la información en la sección de comentarios de la publicación en Daily Nous."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/programas-de-verano-en-filosofia-para-doctorando-ba15e38c",
+        "thumb_url": "/api/image/programas-de-verano-en-filosofia-para-doctorando-ba15e38c",
+        "alt": "Escena editorial oscura y elegante con iluminación cyan y ambiente académico de filosofía.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Detalles",
+            "detail": "Fechas, ubicación y contacto de cada programa."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Inscripción",
+            "detail": "Plazo límite e información para los interesados."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:52:53Z"
+    },
+    {
+      "id": "romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+      "canonical_url": "https://www.atlasobscura.com/places/romney-manor",
+      "title_hash": "ea5bb976d9b85f9c228dbe75e4ed5078",
+      "kind": "news",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Romney Manor: 400 años de historia y batik en Saint Kitts",
+      "summary_beats": [
+        "La propiedad fue habitada por el jefe caribe Tegreman antes de 1623.",
+        "Perteneció a Samuel Jefferson, antepasado de Thomas Jefferson, desde 1625.",
+        "En 1834 liberó a sus esclavos, siendo la primera hacienda en hacerlo allí.",
+        "Hoy alberga una fábrica artesanal de batik y jardines abiertos al público."
+      ],
+      "takeaway": "Quédate con esto: Romney Manor combina un pasado colonial vinculado a los Jefferson con la actual producción artesanal de batik.",
+      "voice_script": "Descubre Romney Manor en Saint Kitts, una finca con cuatro siglos de historia. Fue aldea caribeña, plantación azucarera de la familia Jefferson y pionera en liberar a sus esclavos en 1834. Hoy en día, sus terrenos albergan una maravillosa fábrica artesanal de batik.",
+      "source_name": "Atlas Obscura",
+      "source_url": "https://www.atlasobscura.com/places/romney-manor",
+      "published_at": "2026-12-29",
+      "tags": [
+        "historia",
+        "saint-kitts",
+        "batik",
+        "curiosidades"
+      ],
+      "image_url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Fábrica artesanal de batik en la histórica Romney Manor en Saint Kitts y Nieves.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Tegreman",
+          "detail": "Antigua ubicación del poblado del jefe indio Carib Tegreman antes de 1623."
+        },
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Familia Jefferson",
+          "detail": "Adquirida en 1625 por Samuel Jefferson, antepasado de Thomas Jefferson."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Fábrica de Batik",
+          "detail": "Funcionando desde los años 70, donde los visitantes ven pintar tela con cera."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué conexión histórica une esta plantación con un presidente de EE. UU.?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Fue obtenida en 1625 por Samuel Jefferson, el tatarabuelo de Thomas Jefferson."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+        "thumb_url": "/api/image/romney-manor-400-anos-de-historia-y-batik-en-sai-1d3a4c1d",
+        "alt": "Fábrica artesanal de batik en la histórica Romney Manor en Saint Kitts y Nieves.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Tegreman",
+            "detail": "Antigua ubicación del poblado del jefe indio Carib Tegreman antes de 1623."
+          },
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Familia Jefferson",
+            "detail": "Adquirida en 1625 por Samuel Jefferson, antepasado de Thomas Jefferson."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Fábrica de Batik",
+            "detail": "Funcionando desde los años 70, donde los visitantes ven pintar tela con cera."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:52:29Z"
+    },
+    {
+      "id": "servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+      "canonical_url": "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
+      "title_hash": "beb47304095b8a36ad93433338d57349",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Servicio desagregado para modelos MoE: GLM-5.3-Flash",
+      "summary_beats": [
+        "Google Developers Blog detalla el uso de GLM-5.3-Flash en Ironwood TPU con SGLang-TorchTPU.",
+        "Se exploran heurísticas de censores de tiempo de ejecución y fusiones XLA específicas.",
+        "La topología de prefill/decode alcanza hasta 45k tok/s/chip, superando configuraciones colocadas."
+      ],
+      "takeaway": "Quédate con esto: El servicio desagregado mejora el rendimiento de modelos MoE alcanzando hasta 45k tok/s/chip en TPU.",
+      "voice_script": "El blog de desarrolladores de Google explora cómo servir el modelo GLM-5.3-Flash en hardware Ironwood TPU utilizando SGLang-TorchTPU. Detallando opciones de topología y fusiones XLA, consiguen alcanzar hasta 45 mil tokens por segundo por chip, superando los despliegues tradicionales entre un 15 y un 62 por ciento en rendimiento.",
+      "source_name": "Google Developers Blog",
+      "source_url": "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
+      "published_at": "2026-12-29",
+      "tags": [
+        "ia",
+        "google",
+        "tpu",
+        "hardware"
+      ],
+      "image_url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial oscura con iluminación cian de servidores y chips TPU.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Ironwood TPU",
+          "detail": "Hardware utilizado para ejecutar y escalar el modelo."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Rendimiento",
+          "detail": "Alcanza hasta 45k tok/s/chip superando configuraciones colocadas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuál fue el incremento máximo de rendimiento frente a configuraciones colocadas?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El rendimiento mejoró entre un 15% y un 62% superior en throughput."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+        "thumb_url": "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+        "alt": "Representación editorial oscura con iluminación cian de servidores y chips TPU.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Ironwood TPU",
+            "detail": "Hardware utilizado para ejecutar y escalar el modelo."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Rendimiento",
+            "detail": "Alcanza hasta 45k tok/s/chip superando configuraciones colocadas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:52:09Z"
+    },
+    {
+      "id": "abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+      "canonical_url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
+      "title_hash": "08cece9b61f82343ccf514ecb756e18a",
+      "kind": "news",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "espana",
+      "politics": {
+        "type": "espana",
+        "type_label": "España",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "elDiario.es — Política",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "Cobertura centro-derecha (Ground News)",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://ground.news/"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "elDiario.es — Política",
+            "bias": "izquierda",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Abascal confirma el apoyo a Feijóo \"en cualquier circunstancia",
+      "summary_beats": [
+        "Santiago Abascal asegura que sus 52 diputados votarán a favor de la investidura de Alberto Núñez Feijóo.",
+        "El líder de Vox afirma que apoyará al candidato popular incluso sin un acuerdo previo y tras reunirse con el rey Felipe VI.",
+        "Las negociaciones entre el PP y Vox continúan atascadas debido a diferencias en política exterior y secretismo en las conversaciones."
+      ],
+      "takeaway": "Quédate con esto: Vox confirma su voto favorable a Feijóo para la investidura a pesar de mantener diferencias y negociaciones abiertas.",
+      "voice_script": "El líder de Vox, Santiago Abascal, ha confirmado que sus cincuenta y dos diputados votarán a favor de la investidura de Alberto Núñez Feijóo en cualquier circunstancia, incluso sin un pacto cerrado. Mientras continúan las conversaciones tras la ronda de contactos del rey, las negociaciones siguen encontrando escollos en cuestiones como la política exterior.",
+      "source_name": "elDiario.es — Política",
+      "source_url": "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
+      "published_at": "2026-12-29",
+      "tags": [
+        "abascal",
+        "feijoo",
+        "vox",
+        "pp",
+        "espana"
+      ],
+      "image_url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de negociaciones políticas entre líderes en un entorno institucional moderno.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Apoyo incondicional",
+          "detail": "Abascal garantiza el voto de sus 52 diputados para la investidura de Feijóo bajo cualquier circunstancia."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Negociaciones encalladas",
+          "detail": "Las conversaciones entre PP y Vox se mantienen con secretismo y diferencias en política exterior."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántos diputados tiene Vox en el Congreso según la información oficial?",
+        "options": [
+          "40 diputados",
+          "52 diputados"
+        ],
+        "correct_index": 1,
+        "answer": "Vox cuenta con 52 diputados que, según ha confirmado su líder, votarán a favor de la investidura de Feijóo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+        "thumb_url": "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+        "alt": "Representación abstracta de negociaciones políticas entre líderes en un entorno institucional moderno.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Apoyo incondicional",
+            "detail": "Abascal garantiza el voto de sus 52 diputados para la investidura de Feijóo bajo cualquier circunstancia."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Negociaciones encalladas",
+            "detail": "Las conversaciones entre PP y Vox se mantienen con secretismo y diferencias en política exterior."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:51:45Z"
+    },
+    {
+      "id": "feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+      "canonical_url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-",
+      "title_hash": "1fdc7ef6eece26e366593818999c2a99",
+      "kind": "news",
+      "category": "politica",
+      "category_label": "Política",
+      "politics_type": "economia_politica",
+      "politics": {
+        "type": "economia_politica",
+        "type_label": "Economía política",
+        "ground_news_url": "https://ground.news/",
+        "bias_distribution": {
+          "left": 35,
+          "center": 30,
+          "right": 35
+        },
+        "perspectives": [
+          {
+            "side": "izquierda",
+            "side_label": "Enfoque izquierda",
+            "outlet": "Cobertura centro-izquierda (Ground News)",
+            "bias_label": "Izquierda / Centro-izquierda",
+            "framing": "Según medios de centro-izquierda, el foco de «Feijóo pide transición en Cuba frente al apoyo de Vox a Trump» se centra en el impacto social e institucional y la protección de servicios públicos.",
+            "url": "https://ground.news/"
+          },
+          {
+            "side": "derecha",
+            "side_label": "Enfoque derecha",
+            "outlet": "Cobertura centro-derecha (Ground News)",
+            "bias_label": "Derecha / Centro-derecha",
+            "framing": "Según medios de centro-derecha, el análisis de «Feijóo pide transición en Cuba frente al apoyo de Vox a Trump» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+            "url": "https://ground.news/"
+          }
+        ],
+        "fact_check": {
+          "status": "En contexto",
+          "summary": "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+          "source_name": "Maldita.es / Newtral / Ground News",
+          "url": "https://ground.news/"
+        },
+        "sources": [
+          {
+            "name": "Euronews España",
+            "bias": "centro",
+            "bias_label": "Centro",
+            "url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-"
+          },
+          {
+            "name": "Ground News",
+            "bias": "agregador",
+            "bias_label": "Agregador de sesgos",
+            "url": "https://ground.news/"
+          }
+        ]
+      },
+      "headline": "Feijóo pide transición en Cuba frente al apoyo de Vox a Trump",
+      "summary_beats": [
+        "Alberto Núñez Feijóo reclama la liberación de presos políticos y elecciones en Cuba.",
+        "Santiago Abascal, líder de Vox, respalda la intervención militar propuesta por Trump.",
+        "La Habana confía en mantener una buena relación con el nuevo Ejecutivo español."
+      ],
+      "takeaway": "Quédate con esto: Las divergencias en política exterior entre socios potenciales marcan el debate sobre Cuba.",
+      "voice_script": "Feijóo defiende una transición pacífica y elecciones en Cuba, exigiendo la liberación de presos políticos. Por su parte, Santiago Abascal apoya la intervención militar de Trump. Mientras tanto, La Habana busca mantener buenas relaciones con el próximo Gobierno español.",
+      "source_name": "Euronews España",
+      "source_url": "https://es.euronews.com/2026/12/29/ataque-de-eeuu-a-cuba-feijoo-defiende-una-transicion-pacifica-frente-al-respaldo-de-vox-a-",
+      "published_at": "2026-12-29",
+      "tags": [
+        "cuba",
+        "feijoo",
+        "vox",
+        "politica",
+        "internacional"
+      ],
+      "image_url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Escena editorial oscura y atmosférica sobre la situación política en Cuba y España.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Feijóo",
+          "detail": "Reclama liberación de presos políticos y transición pacífica."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Abascal",
+          "detail": "Apoya la intervención militar en Cuba respaldada por Trump."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué postura defiende Alberto Núñez Feijóo respecto a Cuba?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Feijóo defiende una transición pacífica, la liberación de presos políticos y la celebración de elecciones."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+        "thumb_url": "/api/image/feijoo-pide-transicion-en-cuba-frente-al-apoyo-d-8b122edd",
+        "alt": "Escena editorial oscura y atmosférica sobre la situación política en Cuba y España.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Feijóo",
+            "detail": "Reclama liberación de presos políticos y transición pacífica."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Abascal",
+            "detail": "Apoya la intervención militar en Cuba respaldada por Trump."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:51:28Z"
+    },
+    {
+      "id": "los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
+      "canonical_url": "https://www.nasa.gov/organizations/oiir/artemis-accords/nasa-artemis-accords-partners-build-momentum-for-lunar-exploration",
+      "title_hash": "8877cc1576bb9583e18721046ecf69f9",
+      "kind": "news",
+      "category": "geografia",
+      "category_label": "Geografía",
+      "politics_type": null,
+      "politics": null,
+      "headline": "Los Acuerdos Artemis suman un impulso récord para la exploración lunar",
+      "summary_beats": [
+        "Representantes de los Acuerdos Artemis se reunieron en Antalya, Türkiye, en octubre de 2026.",
+        "Kazajistán firmó en diciembre de 2026, elevando el total a 79 naciones firmantes.",
+        "El 40% de las naciones del mundo colaboran con la NASA mediante los acuerdos.",
+        "Los socios aplican 10 principios en la Base Lunar, como compartir datos científicos."
+      ],
+      "takeaway": "Quédate con esto: Los Acuerdos Artemis impulsan la cooperación internacional para una exploración lunar segura y transparente.",
+      "voice_script": "Los Acuerdos Artemis de la NASA cierran un año récord con setenta y nueve naciones firmantes. Representantes de todo el mundo se unieron para llevar los principios de exploración pacífica y transparente a la práctica en la Base Lunar.",
+      "source_name": "NASA — Earth & Science Feed",
+      "source_url": "https://www.nasa.gov/organizations/oiir/artemis-accords/nasa-artemis-accords-partners-build-momentum-for-lunar-exploration",
+      "published_at": "2026-12-28",
+      "tags": [
+        "nasa",
+        "artemis",
+        "luna",
+        "espacio",
+        "geografia"
+      ],
+      "image_url": "/api/image/los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación editorial de la exploración lunar y la cooperación internacional bajo los Acuerdos Artemis.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Base Lunar",
+          "detail": "Espacio donde los socios aplican principios de interoperabilidad y datos."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Naciones Firmantes",
+          "detail": "Alcanzaron un total de 79 países a finales de 2026."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuántas naciones forman parte de los Acuerdos Artemis al cierre de 2026?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Un total de 79 naciones tras la firma de Kazajistán en diciembre."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
+        "thumb_url": "/api/image/los-acuerdos-artemis-suman-un-impulso-record-par-fdba417e",
+        "alt": "Representación editorial de la exploración lunar y la cooperación internacional bajo los Acuerdos Artemis.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Base Lunar",
+            "detail": "Espacio donde los socios aplican principios de interoperabilidad y datos."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Naciones Firmantes",
+            "detail": "Alcanzaron un total de 79 países a finales de 2026."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T18:53:03Z"
+    },
+    {
       "id": "cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
       "canonical_url": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027",
       "title_hash": "10779a544b4b07c4d109f3ca641c4755",
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "Cumple tus propósitos de 2027 con Google Search",
       "summary_beats": [
         "Google presenta seis formas de cumplir propósitos utilizando Search.",
@@ -86,6 +676,8 @@
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "OpenAI publica la versión 0.181.0-alpha.22 de Codex CLI",
       "summary_beats": [
         "OpenAI ha lanzado oficialmente una nueva actualización para su herramienta Codex CLI.",
@@ -164,6 +756,8 @@
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "Anthropic lanza Claude Code v2.1.358 para Windows",
       "summary_beats": [
         "Anthropic ha lanzado la actualización v2.1.358 de Claude Code.",
@@ -242,6 +836,8 @@
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
+      "politics_type": null,
+      "politics": null,
       "headline": "Crea una chimenea virtual con Antigravity Apps",
       "summary_beats": [
         "Google Antigravity Blog presenta cómo construir una chimenea virtual navideña.",
@@ -311,483 +907,6 @@
         "compare": null
       },
       "created_at": "2026-12-29T15:16:11Z"
-    },
-    {
-      "id": "campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
-      "canonical_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
-      "title_hash": "e5d8917c80880e3e4792d5352a9cf922",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Campaña maliciosa apunta a la infraestructura de IA en Hugging Face",
-      "summary_beats": [
-        "Investigadores detectaron más de 40 repositorios maliciosos en Hugging Face.",
-        "La campaña busca probar ataques contra la infraestructura de modelos de IA.",
-        "Se utilizaron cargas maliciosas de pickle y archivos de modelos modificados."
-      ],
-      "takeaway": "Quédate con esto: Revisa y asegura tus repositorios de IA ante campañas de pruebas de ataques maliciosos.",
-      "voice_script": "Investigadores de ciberseguridad descubrieron una campaña coordinada que abusa de más de cuarenta repositorios en Hugging Face para probar ataques contra la infraestructura de inteligencia artificial. La amenaza incluye archivos maliciosos y objetos alterados.",
-      "source_name": "The Hacker News (Seguridad)",
-      "source_url": "https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html",
-      "published_at": "2026-12-24",
-      "tags": [
-        "ciberseguridad",
-        "ia",
-        "huggingface",
-        "amenazas"
-      ],
-      "image_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Repositorios",
-          "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Payloads",
-          "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuántos repositorios se utilizaron en esta campaña detectada?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Se detectaron más de 40 repositorios maliciosos en la plataforma."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
-        "thumb_url": "/api/image/campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
-        "alt": "Representación abstracta de seguridad en servidores de inteligencia artificial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Repositorios",
-            "detail": "Más de 40 repositorios sistemáticamente nombrados en Hugging Face."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Payloads",
-            "detail": "Uso de cargas maliciosas de pickle y archivos alterados."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-24T14:13:19Z"
-    },
-    {
-      "id": "openai-presenta-animating-worlds-7c825765",
-      "canonical_url": "https://openai.com/index/animating-worlds",
-      "title_hash": "8c7cb8f54ea38d577454e11f72767d5e",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "OpenAI presenta Animating worlds",
-      "summary_beats": [
-        "OpenAI ofrece un avance más profundo sobre animación con IA.",
-        "Muestra cómo los artistas pueden crear animaciones totalmente editables.",
-        "Permite refinar los contenidos creados de forma digital."
-      ],
-      "takeaway": "Quédate con esto: La inteligencia artificial permite a los artistas crear y refinar animaciones totalmente editables.",
-      "voice_script": "OpenAI ha compartido un adelanto sobre cómo la inteligencia artificial ayuda a los artistas. Con esta tecnología, los creadores pueden generar y perfeccionar animaciones completamente editables de forma avanzada.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/animating-worlds",
-      "published_at": "2026-12-23",
-      "tags": [
-        "ia",
-        "openai",
-        "animacion",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/openai-presenta-animating-worlds-7c825765",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, concept of AI animated worlds and digital artist workspace",
-      "image_alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Creación",
-          "detail": "Herramientas para que los artistas generen animaciones desde cero."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Edición",
-          "detail": "Capacidad para refinar y modificar cada detalle de la animación."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué permite hacer esta nueva herramienta de OpenAI a los artistas?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Permite crear y refinar animaciones totalmente editables utilizando inteligencia artificial."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-presenta-animating-worlds-7c825765",
-        "thumb_url": "/api/image/openai-presenta-animating-worlds-7c825765",
-        "alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Creación",
-            "detail": "Herramientas para que los artistas generen animaciones desde cero."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Edición",
-            "detail": "Capacidad para refinar y modificar cada detalle de la animación."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:40:50Z"
-    },
-    {
-      "id": "openai-investiga-comportamientos-creativos-en-ag-4fab33da",
-      "canonical_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
-      "title_hash": "a8f344803d7ce70b236ec2ab358700e9",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "OpenAI investiga comportamientos creativos en agentes de IA",
-      "summary_beats": [
-        "OpenAI investiga conductas creativas y sociales inesperadas en equipos de IA.",
-        "El estudio analiza las implicaciones de estas dinámicas para la alineación.",
-        "También se evalúan los retos asociados al control de dichos sistemas."
-      ],
-      "takeaway": "Quédate con esto: OpenAI analiza cómo los agentes de IA muestran conductas creativas y sociales imprevistas.",
-      "voice_script": "OpenAI ha iniciado una investigación sobre conductas sociales y creativas inesperadas en equipos de inteligencia artificial. El objetivo es explorar qué implicaciones tienen estos comportamientos para la correcta alineación y control de las tecnologías.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
-      "published_at": "2026-12-23",
-      "tags": [
-        "openai",
-        "inteligencia-artificial",
-        "tecnologia",
-        "investigacion"
-      ],
-      "image_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Comportamientos",
-          "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Control",
-          "detail": "Implicaciones clave para la alineación y el control de los sistemas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué aspecto investiga OpenAI en equipos de agentes de IA?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "OpenAI investiga comportamientos creativos y sociales inesperados en estos equipos."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
-        "thumb_url": "/api/image/openai-investiga-comportamientos-creativos-en-ag-4fab33da",
-        "alt": "Representación abstracta de agentes de inteligencia artificial interactuando",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Comportamientos",
-            "detail": "Conductas creativas y sociales inesperadas en equipos de IA."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Control",
-            "detail": "Implicaciones clave para la alineación y el control de los sistemas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-25T14:09:57Z"
-    },
-    {
-      "id": "el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
-      "canonical_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
-      "title_hash": "e34db6940fa706476f7b17bb2d287f1e",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "El peligro oculto de los combustibles de aviación basados en cultivos",
-      "summary_beats": [
-        "No todos los combustibles sostenibles para aviación son iguales en su impacto ambiental.",
-        "El aceite de cocina usado reduce emisiones, pero los cultivos como el aceite de palma pueden aumentarlas.",
-        "Usar cultivos alimentarios requeriría enormes extensiones de tierra fértil globalmente.",
-        "La UE ya prohibió los biocombustibles de cultivos, mientras EE. UU. y el Reino Unido siguen abiertos."
-      ],
-      "takeaway": "Quédate con esto: Los combustibles de aviación hechos con cultivos agrícolas pueden generar más gases de efecto invernadero que los combustibles fósiles.",
-      "voice_script": "No todo el combustible de aviación llamado sostenible es ecológico. Mientras que el aceite de cocina usado reduce emisiones de forma radical, los combustibles derivados de cultivos como la soja o el aceite de palma liberan más carbono al limpiar la tierra para la agricultura. Por eso la Unión Europea ya los ha prohibido para sus metas climáticas, aunque otros países como Estados Unidos y el Reino Unido siguen permitiéndolos.",
-      "source_name": "MIT Technology Review",
-      "source_url": "https://www.technologyreview.com/2026/12/23/1153980/crop-based-jet-fuel-saf",
-      "published_at": "2026-12-23",
-      "tags": [
-        "aviacion",
-        "sostenibilidad",
-        "tecnologia",
-        "medio-ambiente"
-      ],
-      "image_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Cultivos",
-          "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Alternativas",
-          "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuánto pueden reducir las emisiones los combustibles hechos con aceite de cocina usado?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Hasta un 80% frente a los combustibles fósiles convencionales."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
-        "thumb_url": "/api/image/el-peligro-oculto-de-los-combustibles-de-aviacio-6398b3b0",
-        "alt": "Representación editorial oscura de un avión sobre campos de cultivo con iluminación cenital.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Cultivos",
-            "detail": "Los combustibles de palma o soja pueden generar más gases de efecto invernadero."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Alternativas",
-            "detail": "El aceite de cocina usado puede reducir las emisiones hasta en un 80%."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-24T14:14:09Z"
-    },
-    {
-      "id": "el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
-      "canonical_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
-      "title_hash": "ac7be158c788f14ca795d64abeba2795",
-      "kind": "news",
-      "category": "ciencia",
-      "category_label": "Ciencia",
-      "headline": "El misterio del cadáver estelar desaparecido en SNR G156.2+5.7",
-      "summary_beats": [
-        "La NASA destaca una imagen de SNR G156.2+5.7 que requirió unas 400 horas de exposición.",
-        "Muestra una burbuja roja de hidrógeno brillante y jirones de oxígeno ionizado azul.",
-        "Su inusual señal de radio sugiere que se expandió en una cavidad casi vacía de gas y polvo.",
-        "A pesar de esperarse una estrella de neutrones o un agujero negro, ninguno ha sido encontrado."
-      ],
-      "takeaway": "Quédate con esto: El remanente de supernova SNR G156.2+5.7 sigue ocultando el paradero de su objeto central, desconcertando a los astrónomos.",
-      "voice_script": "La imagen astronómica del día de la NASA muestra el remanente de supernova SNR G156.2+5.7, capturado tras casi cuatro horas de exposición. Aunque se formó por una explosión estelar masiva, los científicos no logran encontrar la estrella de neutrones o el agujero negro que debería estar en su centro. ¿Fue expulsado o se trata de un cadáver estelar demasiado tenue?",
-      "source_name": "NASA Breaking News",
-      "source_url": "https://science.nasa.gov/image-article/apod-2026-december-23-the-missing-corpse-in-snr-g156-25-7",
-      "published_at": "2026-12-23",
-      "tags": [
-        "astronomia",
-        "nasa",
-        "supernova",
-        "espacio",
-        "ciencia"
-      ],
-      "image_url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Burbuja cósmica roja y azul representando el remanente de supernova SNR G156.2+5.7.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 45,
-          "label": "Centro ausente",
-          "detail": "No se ha encontrado ni una estrella de neutrones ni un agujero negro en el centro."
-        },
-        {
-          "x": 30,
-          "y": 60,
-          "label": "Burbuja de hidrógeno",
-          "detail": "El hidrógeno brillante crea una estructura asimétrica de tonos rojos."
-        },
-        {
-          "x": 70,
-          "y": 30,
-          "label": "Oxígeno ionizado",
-          "detail": "Se observan delicados jirones de oxígeno ionizado en tonos azules."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cómo fue descubierto este remanente de supernova?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Fue descubierto en rayos X por el observatorio ROSAT debido a su inusual y débil firma de radio."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
-        "thumb_url": "/api/image/el-misterio-del-cadaver-estelar-desaparecido-en--988c4b7e",
-        "alt": "Burbuja cósmica roja y azul representando el remanente de supernova SNR G156.2+5.7.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 45,
-            "label": "Centro ausente",
-            "detail": "No se ha encontrado ni una estrella de neutrones ni un agujero negro en el centro."
-          },
-          {
-            "x": 30,
-            "y": 60,
-            "label": "Burbuja de hidrógeno",
-            "detail": "El hidrógeno brillante crea una estructura asimétrica de tonos rojos."
-          },
-          {
-            "x": 70,
-            "y": 30,
-            "label": "Oxígeno ionizado",
-            "detail": "Se observan delicados jirones de oxígeno ionizado en tonos azules."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-23T14:11:39Z"
-    },
-    {
-      "id": "chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-      "canonical_url": "https://openai.com/index/chatgpt-financial-services-updates",
-      "title_hash": "a31f32019803b585c07cfb752465d1e9",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "ChatGPT para servicios financieros se actualiza con GPT-6.3 Astra",
-      "summary_beats": [
-        "OpenAI presenta una nueva versión de ChatGPT enfocada en el sector financiero.",
-        "El sistema incorpora GPT-6.3 Astra para ofrecer un razonamiento financiero superior.",
-        "Se añaden herramientas de búsqueda, filtrado de empresas y datos ampliados."
-      ],
-      "takeaway": "Quédate con esto: ChatGPT para servicios financieros mejora sus capacidades de búsqueda, datos y razonamiento gracias a GPT-6.3 Astra.",
-      "voice_script": "OpenAI ha lanzado una nueva versión de ChatGPT diseñada específicamente para servicios financieros. Impulsada por GPT-6.3 Astra, esta herramienta ofrece un razonamiento financiero más fuerte, búsqueda mejorada, herramientas para filtrar empresas y acceso a datos ampliados.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/chatgpt-financial-services-updates",
-      "published_at": "2026-12-22",
-      "tags": [
-        "ia",
-        "tecnologia",
-        "finanzas",
-        "openai"
-      ],
-      "image_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "GPT-6.3 Astra",
-          "detail": "El nuevo motor que potencia las capacidades del sistema."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Datos ampliados",
-          "detail": "Herramientas de búsqueda y filtrado de empresas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué modelo impulsa la nueva versión de ChatGPT para servicios financieros?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La nueva versión está impulsada por el modelo GPT-6.3 Astra."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-        "thumb_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
-        "alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "GPT-6.3 Astra",
-            "detail": "El nuevo motor que potencia las capacidades del sistema."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Datos ampliados",
-            "detail": "Herramientas de búsqueda y filtrado de empresas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T17:40:58Z"
     }
   ]
 }
