@@ -3,6 +3,481 @@
   "count": 10,
   "items": [
     {
+      "id": "openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
+      "canonical_url": "https://openai.com/index/openai-safety-cases-update",
+      "title_hash": "fc090a99e69774591ca1927324cffea2",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "OpenAI actualiza sus casos de seguridad en modelos de IA",
+      "summary_beats": [
+        "OpenAI utiliza casos de seguridad para decidir cuándo iniciar o pausar entrenamientos.",
+        "Los equipos evalúan tres aspectos principales: alineación, contención y monitorización.",
+        "Esta actualización explica los criterios técnicos para tomar decisiones críticas."
+      ],
+      "takeaway": "Quédate con esto: OpenAI evalúa alineación, contención y monitorización para decidir si pausa o inicia un entrenamiento.",
+      "voice_script": "OpenAI ha detallado cómo aplica sus casos de seguridad para gestionar sus entrenamientos. La compañía utiliza estos marcos de evaluación para decidir en qué momento preciso debe iniciar o pausar una ejecución. Para tomar estas decisiones, sus equipos analizan tres pilares fundamentales: la alineación del modelo, las medidas de contención y la monitorización constante del sistema.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/openai-safety-cases-update",
+      "published_at": "2026-12-22",
+      "tags": [
+        "openai",
+        "inteligencia-artificial",
+        "seguridad",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, glowing digital core representing ai safety containment, no text, no letters, no watermark",
+      "image_alt": "Núcleo digital futurista brillante en un estudio oscuro representando contención de IA.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 45,
+          "label": "Alineación",
+          "detail": "Evaluación para garantizar que el modelo actúe según lo previsto."
+        },
+        {
+          "x": 50,
+          "y": 50,
+          "label": "Contención",
+          "detail": "Protocolos para asegurar el control sobre la ejecución del entrenamiento."
+        },
+        {
+          "x": 70,
+          "y": 55,
+          "label": "Monitorización",
+          "detail": "Supervisión continua que determina si se debe pausar o continuar."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué decide OpenAI con sus casos de seguridad?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los casos de seguridad sirven directamente para decidir si se inicia o se pausa un entrenamiento."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
+        "thumb_url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
+        "alt": "Núcleo digital futurista brillante en un estudio oscuro representando contención de IA.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 45,
+            "label": "Alineación",
+            "detail": "Evaluación para garantizar que el modelo actúe según lo previsto."
+          },
+          {
+            "x": 50,
+            "y": 50,
+            "label": "Contención",
+            "detail": "Protocolos para asegurar el control sobre la ejecución del entrenamiento."
+          },
+          {
+            "x": 70,
+            "y": 55,
+            "label": "Monitorización",
+            "detail": "Supervisión continua que determina si se debe pausar o continuar."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-23T14:08:15Z"
+    },
+    {
+      "id": "supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+      "canonical_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "title_hash": "b68d3d982e7c08547d9d66a5f344e1fc",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Supervisión de seguridad en tiempo real para agentes de IA",
+      "summary_beats": [
+        "Google DeepMind presenta una evaluación inicial de su agente de seguridad integrado.",
+        "El objetivo es ofrecer una supervisión de seguridad en tiempo real para agentes de inteligencia artificial.",
+        "Esta herramienta busca mejorar el control y la fiabilidad en el ecosistema de agentes de IA."
+      ],
+      "takeaway": "Quédate con esto: Google DeepMind evalúa un agente integrado para vigilar la seguridad de las IA en tiempo real.",
+      "voice_script": "Google DeepMind ha presentado una evaluación inicial de su nuevo agente de seguridad integrado. Su función principal es aportar supervisión en tiempo real a los agentes de inteligencia artificial, mejorando así su control y seguridad.",
+      "source_name": "Google DeepMind Blog",
+      "source_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
+      "published_at": "2026-12-22",
+      "tags": [
+        "inteligencia-artificial",
+        "seguridad",
+        "google-deepmind",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, security oversight agent interface concept",
+      "image_alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Supervisión",
+          "detail": "Control activo de las acciones del agente de IA."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Tiempo real",
+          "detail": "Evaluación continua y temprana de la seguridad."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué organización desarrolló este agente de seguridad integrado?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Google DeepMind es el creador de esta evaluación inicial de seguridad."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+        "thumb_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
+        "alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Supervisión",
+            "detail": "Control activo de las acciones del agente de IA."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Tiempo real",
+            "detail": "Evaluación continua y temprana de la seguridad."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-22T14:24:11Z"
+    },
+    {
+      "id": "control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+      "canonical_url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+      "title_hash": "9d43e582cdcc199f5c293c157fa29e84",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Control agéntico de Microduck con Isaac Sim y Jetson Orin Nano",
+      "summary_beats": [
+        "Hugging Face presenta un avance en el control agéntico desde los prompts hasta la acción real.",
+        "El desarrollo utiliza entornos de simulación como Isaac Sim para validar el comportamiento.",
+        "Se integra con hardware de NVIDIA mediante el dispositivo Jetson Orin Nano."
+      ],
+      "takeaway": "Quédate con esto: El control agéntico conecta prompts y acciones mediante simulación y hardware especializado.",
+      "voice_script": "Hugging Face ha demostrado cómo pasar de un simple prompt a la acción directa mediante control agéntico. Utilizando Isaac Sim y el dispositivo Jetson Orin Nano, este avance une la simulación avanzada con la ejecución en hardware real para la robótica y la inteligencia artificial.",
+      "source_name": "Hugging Face Blog",
+      "source_url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+      "published_at": "2026-12-21",
+      "tags": [
+        "ia",
+        "robotica",
+        "hugging-face",
+        "nvidia"
+      ],
+      "image_url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital de control agéntico en robótica e inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Prompt",
+          "detail": "Punto de partida basado en instrucciones en lenguaje natural."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Acción",
+          "detail": "Ejecución física y simulada mediante Jetson Orin Nano."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué hardware se menciona para el control agéntico de Microduck?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Se utiliza Jetson Orin Nano junto con la plataforma Isaac Sim."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+        "thumb_url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+        "alt": "Ilustración digital de control agéntico en robótica e inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Prompt",
+            "detail": "Punto de partida basado en instrucciones en lenguaje natural."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Acción",
+            "detail": "Ejecución física y simulada mediante Jetson Orin Nano."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:44Z"
+    },
+    {
+      "id": "anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+      "canonical_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+      "title_hash": "6fd273b2592e1038b47129ccecf71bc3",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Anthropic pone a prueba un límite de velocidad en la IA",
+      "summary_beats": [
+        "Anthropic frenó la investigación de capacidades en un nuevo modelo frontera durante 14 días.",
+        "El experimento buscaba analizar los efectos de aplicar un límite de velocidad al desarrollo de la IA.",
+        "La iniciativa explora nuevas formas de gestionar la seguridad y el avance de los sistemas avanzados."
+      ],
+      "takeaway": "Quédate con esto: Anthropic investigó los efectos de frenar temporalmente la evolución de un modelo avanzado.",
+      "voice_script": "¿Qué pasa si frenamos el desarrollo de la inteligencia artificial? Anthropic ha compartido las lecciones aprendidas tras mantener un nuevo modelo frontera apartado de la investigación de capacidades durante catorce días. Un experimento clave para entender los límites de velocidad en la IA.",
+      "source_name": "Anthropic News",
+      "source_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+      "published_at": "2026-12-21",
+      "tags": [
+        "ia",
+        "anthropic",
+        "tecnologia",
+        "seguridad"
+      ],
+      "image_url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de un límite de velocidad en el desarrollo de inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Modelo frontera",
+          "detail": "El sistema avanzado analizado en la prueba."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Pausa de 14 días",
+          "detail": "El tiempo que se mantuvo el modelo sin investigación de capacidades."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuánto tiempo se mantuvo al modelo sin investigación?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El periodo de prueba y retención fue exactamente de 14 días."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+        "thumb_url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+        "alt": "Representación abstracta de un límite de velocidad en el desarrollo de inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Modelo frontera",
+            "detail": "El sistema avanzado analizado en la prueba."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Pausa de 14 días",
+            "detail": "El tiempo que se mantuvo el modelo sin investigación de capacidades."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:04Z"
+    },
+    {
+      "id": "anthropic-actualiza-la-constitucion-de-claude-324818f1",
+      "canonical_url": "https://www.anthropic.com/news/updating-claudes-constitution",
+      "title_hash": "4de9c6eddf6c69c4863f367fc070ea42",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Anthropic actualiza la constitución de Claude",
+      "summary_beats": [
+        "Anthropic ha anunciado una actualización en la constitución de Claude.",
+        "Este documento define el carácter y el comportamiento buscado al entrenar a la IA.",
+        "La medida busca guiar de mejor manera las respuestas y la personalidad del modelo."
+      ],
+      "takeaway": "Quédate con esto: Anthropic actualizó las directrices de entrenamiento de Claude para moldear su carácter y comportamiento.",
+      "voice_script": "Anthropic ha anunciado una actualización en la constitución de Claude. Este documento clave describe el carácter y el comportamiento que la empresa busca lograr durante el entrenamiento del modelo de inteligencia artificial.",
+      "source_name": "Anthropic News",
+      "source_url": "https://www.anthropic.com/news/updating-claudes-constitution",
+      "published_at": "2026-12-21",
+      "tags": [
+        "anthropic",
+        "claude",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Constitución",
+          "detail": "Define el carácter y el comportamiento deseado en Claude."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Entrenamiento",
+          "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué elemento ha actualizado Anthropic recientemente?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Anthropic ha actualizado la constitución de Claude para definir su carácter y comportamiento."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
+        "thumb_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
+        "alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Constitución",
+            "detail": "Define el carácter y el comportamiento deseado en Claude."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Entrenamiento",
+            "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:39:50Z"
+    },
+    {
+      "id": "google-antigravity-ya-esta-disponible-en-android-f682d34f",
+      "canonical_url": "https://antigravity.google/blog/antigravity-mobile",
+      "title_hash": "ac7a889119ab791a9e1a1db4811b499d",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google Antigravity ya está disponible en Android e iOS",
+      "summary_beats": [
+        "Google Antigravity llega como aplicación nativa para dispositivos móviles Android e iOS.",
+        "Permite construir de manera local o remota directamente desde tu smartphone.",
+        "Facilita la supervisión del progreso en directo y guiar agentes en tiempo real."
+      ],
+      "takeaway": "Quédate con esto: Ya puedes gestionar y guiar agentes de Google Antigravity en tiempo real desde tu móvil Android o iOS.",
+      "voice_script": "Google Antigravity ya está disponible como aplicación nativa en Android e iOS. Ahora puedes construir de forma local o remota, ver el progreso en directo y guiar agentes en tiempo real directamente desde tu dispositivo móvil.",
+      "source_name": "Google Antigravity Blog",
+      "source_url": "https://antigravity.google/blog/antigravity-mobile",
+      "published_at": "2026-12-21",
+      "tags": [
+        "google",
+        "android",
+        "ios",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "App nativa",
+          "detail": "Disponible en Android e iOS."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Tiempo real",
+          "detail": "Guía agentes y observa el progreso en directo."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿En qué sistemas operativos está disponible la nueva app de Google Antigravity?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La aplicación está disponible de forma nativa exclusivamente en Android e iOS."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
+        "thumb_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
+        "alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "App nativa",
+            "detail": "Disponible en Android e iOS."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Tiempo real",
+            "detail": "Guía agentes y observa el progreso en directo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T15:16:22Z"
+    },
+    {
       "id": "openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
       "canonical_url": "https://openai.com/index/voyager",
       "title_hash": "6c6fcabc38b2c02181718336ecf9ba29",
@@ -1222,2416 +1697,6 @@
             "y": 72,
             "label": "Corrientes oceánicas",
             "detail": "Los cambios en el Atlántico Norte sostienen el frío durante décadas o siglos."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
-      "canonical_url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.76.0-nightly.20261218.gd2cc59adf",
-      "title_hash": "6620d37cbae3fc99813e5f317ff4f367",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Nueva actualización de Google Gemini CLI v0.76.0",
-      "summary_beats": [
-        "Se corrige el error de descubrimiento MCP para fallar rápido y se separa su tiempo de espera.",
-        "Se aplica un límite de bytes en la salida de herramientas basado en la longitud UTF-8.",
-        "Se respetan las anulaciones del archivo settings.json para el Agente de Navegador.",
-        "Se gestionan correctamente los puertos de registro al derivar nombres de contenedores sandbox."
-      ],
-      "takeaway": "Quédate con esto: Esta versión nocturna corrige fallos en el núcleo y la CLI para mejorar la estabilidad.",
-      "voice_script": "Google Gemini CLI ha lanzado su versión nocturna v0.76.0, incorporando importantes correcciones en el núcleo y la interfaz de comandos. Entre los cambios destacan el manejo de errores en el descubrimiento MCP, límites de bytes para la salida de herramientas y ajustes en el Agente de Navegador.",
-      "source_name": "Google Gemini CLI (Releases)",
-      "source_url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.76.0-nightly.20261218.gd2cc59adf",
-      "published_at": "2026-12-18",
-      "tags": [
-        "ia",
-        "tecnologia",
-        "google",
-        "cli"
-      ],
-      "image_url": "/api/image/nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Arte digital editorial con iluminación atmosférica oscura y tonos cian para Google Gemini CLI.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Descubrimiento MCP",
-          "detail": "Falla rápido ante errores de descubrimiento y separa el tiempo de espera."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Agente de Navegador",
-          "detail": "Ahora se honran las anulaciones configuradas en settings.json."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué mejora se aplicó a la salida de las herramientas en el núcleo?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Se implementó un límite estricto de bytes basado en la longitud UTF-8 escapada en JSON."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
-        "thumb_url": "/api/image/nueva-actualizacion-de-google-gemini-cli-v0-76-0-46797682",
-        "alt": "Arte digital editorial con iluminación atmosférica oscura y tonos cian para Google Gemini CLI.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Descubrimiento MCP",
-            "detail": "Falla rápido ante errores de descubrimiento y separa el tiempo de espera."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Agente de Navegador",
-            "detail": "Ahora se honran las anulaciones configuradas en settings.json."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T15:15:45Z"
-    },
-    {
-      "id": "llega-gemini-helium-bbc9f70e",
-      "canonical_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
-      "title_hash": "3a8f3d1fc30d7a43fa88dc6fa6131f9d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Llega Gemini Helium",
-      "summary_beats": [
-        "Google Blog anuncia la novedad tecnológica Gemini Helium.",
-        "El lanzamiento incluye una imagen principal oficial de presentación.",
-        "La compañía expande así su ecosistema de inteligencia artificial."
-      ],
-      "takeaway": "Quédate con esto: Google ha presentado Gemini Helium como parte de sus avances en IA.",
-      "voice_script": "Google Blog ha anunciado el lanzamiento de Gemini Helium, una nueva propuesta dentro del ecosistema de inteligencia artificial de la compañía. Aunque los detalles son muy específicos por ahora, la marca ya ha mostrado su imagen principal oficial. Con esta novedad, Google sigue ampliando su gama de tecnologías basadas en Gemini.",
-      "source_name": "Google Blog — Gemini",
-      "source_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium",
-      "published_at": "2026-12-18",
-      "tags": [
-        "ia",
-        "google",
-        "gemini",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/llega-gemini-helium-bbc9f70e",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 50,
-          "y": 40,
-          "label": "Gemini Helium",
-          "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
-        },
-        {
-          "x": 50,
-          "y": 70,
-          "label": "Imagen principal",
-          "detail": "El elemento visual destacado que acompaña al lanzamiento."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Quién ha anunciado el lanzamiento de Gemini Helium?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Google Blog ha sido la fuente oficial encargada de presentar esta novedad."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/llega-gemini-helium-bbc9f70e",
-        "thumb_url": "/api/image/llega-gemini-helium-bbc9f70e",
-        "alt": "Ilustración editorial oscura y atmosférica sobre el anuncio de Gemini Helium.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 50,
-            "y": 40,
-            "label": "Gemini Helium",
-            "detail": "La nueva iniciativa anunciada oficialmente por Google Blog."
-          },
-          {
-            "x": 50,
-            "y": 70,
-            "label": "Imagen principal",
-            "detail": "El elemento visual destacado que acompaña al lanzamiento."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-25T14:04:36Z"
-    },
-    {
-      "id": "quanta-por-que-la-naturaleza-rima-ecuaciones",
-      "canonical_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218",
-      "title_hash": "d9ddc04aeec97eeff4a0fafa7bc9fe9a",
-      "kind": "news",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
-      "headline": "¿Por qué la naturaleza rima? Las mismas fórmulas en todo",
-      "summary_beats": [
-        "Un ensayo publicado por Natalie Wolchover en Quanta Magazine el 18 de diciembre de 2026 explora un misterio central: por qué fenómenos físicos sin relación comparten ecuaciones casi idénticas.",
-        "La difusión del calor, el movimiento errático de partículas microscópicas e incluso ciertos modelos financieros obedecen estructuras matemáticas gemelas.",
-        "Los físicos debaten si estas rimas revelan leyes profundas de simetría universal o si también reflejan el modo en que la mente humana simplifica sistemas complejos.",
-        "Cuando una ecuación reaparece en otro campo, los científicos pueden importar soluciones ya probadas y descubrir conexiones ocultas en la realidad."
-      ],
-      "takeaway": "Quédate con esto: las matemáticas actúan como un traductor universal porque patrones muy distintos del cosmos obedecen las mismas reglas de simetría.",
-      "voice_script": "¿Te has fijado en que la física parece repetir sus propias fórmulas? Un ensayo de Quanta Magazine del 18 de diciembre de 2026 examina por qué fenómenos tan distintos como el flujo del calor, las ondas cuánticas y el azar financiero obedecen ecuaciones casi calcadas. Los científicos debaten cuánto se debe a simetrías profundas del universo y cuánto a nuestra manera de modelarlo. Lo seguro es que dominar una buena ecuación abre puertas en diez ciencias a la vez.",
-      "source_name": "Quanta Magazine",
-      "source_url": "https://www.quantamagazine.org/why-does-nature-rhyme-20261218/",
-      "published_at": "2026-12-18",
-      "tags": [
-        "matematicas",
-        "fisica",
-        "ecuaciones",
-        "simetria"
-      ],
-      "image_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-      "image_prompt": "Two symmetrical translucent glass spheres mirroring each other in dark void, one containing glowing ocean wave ripples and the other containing glowing starry orbital harmonics, connected by luminous cyan geometric resonance curves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué ayuda encontrar la misma ecuación en dos campos distintos?",
-        "options": [
-          "Permite trasladar soluciones ya demostradas",
-          "Significa que una de las dos teorías es falsa"
-        ],
-        "correct_index": 0,
-        "answer": "Las analogías matemáticas permiten reutilizar herramientas ya probadas en un área para resolver problemas abiertos en otra."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-        "thumb_url": "/api/image/quanta-por-que-la-naturaleza-rima-ecuaciones",
-        "alt": "Dos esferas de cristal con ondas y órbitas simétricas conectadas por curvas geométricas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-google-research-pruebas-matematicas",
-      "canonical_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini",
-      "title_hash": "44aa1f707cd135e117da19a56f878e6d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google Research usa Gemini para descubrir demostraciones matemáticas",
-      "summary_beats": [
-        "El equipo Cogentic de Google Research mostró cómo Gemini ayuda a descubrir y construir demostraciones matemáticas formales.",
-        "En vez de limitarse a repetir teoremas conocidos, explora cadenas lógicas paso a paso en problemas teóricos abiertos.",
-        "La verificación estricta de cada deducción reduce errores y eleva la fiabilidad del razonamiento automatizado.",
-        "Este avance sienta bases para software más seguro, verificación formal de chips y apoyo real a investigadores."
-      ],
-      "takeaway": "Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "voice_script": "Google Research usa Gemini para descubrir demostraciones matemáticas. El equipo Cogentic mostró cómo el modelo explora pasos lógicos formales para atacar problemas teóricos, reduciendo errores mediante verificación estricta. Quédate con esto: unir modelos generativos con verificación formal convierte a la IA en una aliada científica rigurosa.",
-      "source_name": "Google Research Blog",
-      "source_url": "https://research.google/blog/mathematical-proof-discovery-with-gemini/",
-      "published_at": "2026-12-18",
-      "tags": [
-        "gemini",
-        "google-research",
-        "razonamiento",
-        "ia"
-      ],
-      "image_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-      "image_prompt": "Luminous geometric polyhedra and crystalline logical proof structures floating in symmetry above a dark reflective slate surface, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
-      "image_status": "ready",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para descubrir qué equipo lidera este avance",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El trabajo lo impulsa el Cogentic Team de Google Research combinando Gemini con búsqueda de pruebas matemáticas."
-      },
-      "story": null,
-      "image": {
-        "url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "thumb_url": "/assets/generated/ia-google-research-pruebas-matematicas.jpg",
-        "alt": "Estructuras geométricas luminosas simbolizando demostraciones lógicas asistidas por IA",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ia-gemini-helium-antigravity",
-      "canonical_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
-      "title_hash": "de47b6063c61999f85acee224e163058",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Gemini Helium acelera hasta 2x los flujos con agentes en Antigravity",
-      "summary_beats": [
-        "Google lanzó Gemini Helium en Antigravity, un modelo diseñado para alta velocidad y eficiencia en tareas repetitivas.",
-        "Iguala puntuaciones de inteligencia punteras usando más de un 40% menos de tokens de salida y ejecuta código hasta 2x más rápido.",
-        "Ofrece cuatro niveles ajustables de pensamiento y reduce un 54% las relecturas innecesarias de archivos al programar.",
-        "Funciona como ejecutor ágil en enjambres de subagentes mientras los modelos pesados se concentran en la estrategia."
-      ],
-      "takeaway": "Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
-      "voice_script": "Gemini Helium acelera hasta el doble los flujos con agentes en Antigravity. Google presentó este modelo de alta eficiencia que iguala puntuaciones punteras con más de un cuarenta por ciento menos de tokens de salida y reduce a la mitad las relecturas innecesarias de código. Quédate con esto: delegar la ejecución frecuente a modelos eficientes ahorra tiempo y coste sin perder calidad.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/gemini-helium-in-google-antigravity",
-      "published_at": "2026-12-18",
-      "tags": [
-        "gemini",
-        "antigravity",
-        "agentes",
-        "ia"
-      ],
-      "image_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-      "image_prompt": "Futuristic translucent crystalline neural core pulsing with light streams routing parallel glowing agent nodes in sleek dark obsidian studio, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
-      "image_status": "ready",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Antes",
-        "after_label": "Gemini Helium",
-        "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
-        "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántos tokens de salida ahorra Gemini Helium frente a modelos mayores?",
-        "options": [
-          "Más de un 40% menos",
-          "Aproximadamente un 5% menos"
-        ],
-        "correct_index": 0,
-        "answer": "Gemini Helium iguala puntuaciones de referencia utilizando más de un 40% menos de tokens de salida."
-      },
-      "story": {
-        "version": 2,
-        "revision": 3,
-        "format": "acted-3d",
-        "scene": "oficina-tech",
-        "total_duration": 30.8,
-        "speakers": {
-          "cora": {
-            "name": "Cora",
-            "voice": "celeste",
-            "color": "#EF5A6F"
-          },
-          "naro": {
-            "name": "Naro",
-            "voice": "nestor",
-            "color": "#F58529"
-          }
-        },
-        "shots": [
-          {
-            "id": "s1",
-            "role": "hook",
-            "duration": 2.6,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "¡Agh! Le pido un cambio simple a mi agente... ¡y me da tiempo a hacerme un café!",
-            "camera_shot": "primer_plano",
-            "trigger_word": "café",
-            "sfx": "boing",
-            "voice_style": "exasperated playful Spanish friend complaining energetically",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "guino",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.16
-                ],
-                "facing": "prop",
-                "expression": "enfado",
-                "gesture": "teclear"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "planificador",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡LENTO!",
-              "target": "naro",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s2",
-            "role": "banter",
-            "duration": 3.0,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "Porque sigues usando un camión para repartir pizzas. ¡Prueba Gemini Helium en Antigravity!",
-            "camera_shot": "medio",
-            "trigger_word": "Helium",
-            "sfx": "pop",
-            "voice_style": "witty enthusiastic Spanish friend teasing and revealing a cool tip",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.85,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "cora",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡2X!",
-              "target": "cora",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s3",
-            "role": "banter",
-            "duration": 2.2,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "Espera, ¿en serio? Si es más rápido, ¿no programa peor?",
-            "camera_shot": "primer_plano",
-            "trigger_word": "serio",
-            "sfx": "pop",
-            "voice_style": "skeptical quick Spanish interruption full of curiosity",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "normal",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "cora",
-                "expression": "duda",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿EN SERIO?",
-              "target": "naro",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s4",
-            "role": "demo",
-            "duration": 3.5,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "¡Al revés! Ejecuta código hasta el doble de rápido... e iguala puntuaciones punteras.",
-            "camera_shot": "medio",
-            "trigger_word": "doble",
-            "sfx": "ding",
-            "voice_style": "confident upbeat Spanish explainer with lively punch",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡CLAVADO!",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s5",
-            "role": "demo",
-            "duration": 3.3,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "¿El truco? Usa más de un cuarenta por ciento menos de tokens de salida.",
-            "camera_shot": "general",
-            "trigger_word": "cuarenta",
-            "sfx": "ding",
-            "voice_style": "excited Spanish friend dropping a surprising number",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.86,
-                  0,
-                  0.15
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "salida",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "-40 %",
-              "target": "cora",
-              "color": "#4E9A74"
-            }
-          },
-          {
-            "id": "s6",
-            "role": "banter",
-            "duration": 2.4,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "¿Cómo? ¿Menos texto y misma nota? ¡Eso ahorra un dineral!",
-            "camera_shot": "primer_plano",
-            "trigger_word": "cómo",
-            "sfx": "pop",
-            "voice_style": "amazed energetic Spanish reaction",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "alegria",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.86,
-                  0,
-                  0.12
-                ],
-                "facing": "cora",
-                "expression": "sorpresa",
-                "gesture": "celebrar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "salida",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡OJO!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s7",
-            "role": "demo",
-            "duration": 3.4,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "Y trae cuatro niveles de pensamiento: piensas lo justo para cada tarea, sin pasarte.",
-            "camera_shot": "medio",
-            "trigger_word": "cuatro",
-            "sfx": "ding",
-            "voice_style": "clear lively Spanish storytelling with upbeat tempo",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.85,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "normal",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "teclear"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "pensamiento",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "4 MODOS",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s8",
-            "role": "demo",
-            "duration": 3.6,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "En enjambres de agentes, además, corta un cincuenta y cuatro por ciento las relecturas tontas.",
-            "camera_shot": "general",
-            "trigger_word": "cincuenta",
-            "sfx": "ding",
-            "voice_style": "energetic witty Spanish explanation",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "subagentes",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "-54 %",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s9",
-            "role": "banter",
-            "duration": 3.2,
-            "scene": "oficina-tech",
-            "speaker": "naro",
-            "dialogue": "¡Claro! El modelo grande hace de arquitecto... y Helium ejecuta como un rayo.",
-            "camera_shot": "medio",
-            "trigger_word": "arquitecto",
-            "sfx": "pop",
-            "voice_style": "enthusiastic eureka moment in lively Spanish",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "alegria",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "celebrar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡RAYO!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s10",
-            "role": "closing",
-            "duration": 3.6,
-            "scene": "oficina-tech",
-            "speaker": "cora",
-            "dialogue": "¡Exacto! Toca cualquier nodo del esquema o prueba el mini-quiz aquí abajo.",
-            "camera_shot": "general",
-            "trigger_word": "nodo",
-            "sfx": "ding",
-            "voice_style": "warm energetic Spanish outro with a smile",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "guino",
-                "gesture": "celebrar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "red",
-              "focus_id": "helium",
-              "data": [
-                {
-                  "kind": "node",
-                  "id": "planificador",
-                  "label": "Planificador",
-                  "value": "Estrategia",
-                  "detail": "Los modelos pesados diseñan la estrategia mientras delegan la ejecución frecuente.",
-                  "pos": [
-                    -2.0,
-                    0.7,
-                    0.0
-                  ],
-                  "color": "#A64D79",
-                  "size": 0.42
-                },
-                {
-                  "kind": "node",
-                  "id": "helium",
-                  "label": "Gemini Helium",
-                  "value": "2x más rápido",
-                  "detail": "Modelo ejecutor ágil de Google que ejecuta código hasta el doble de rápido.",
-                  "pos": [
-                    0.0,
-                    0.2,
-                    0.3
-                  ],
-                  "color": "#EF5A6F",
-                  "size": 0.56
-                },
-                {
-                  "kind": "edge",
-                  "id": "e1",
-                  "from_id": "planificador",
-                  "to_id": "helium",
-                  "label": "Delegación",
-                  "active_from_beat": 0
-                },
-                {
-                  "kind": "node",
-                  "id": "pensamiento",
-                  "label": "4 niveles",
-                  "value": "4 niveles",
-                  "detail": "Ofrece cuatro niveles ajustables de pensamiento según la complejidad de cada tarea.",
-                  "pos": [
-                    0.1,
-                    -1.1,
-                    0.4
-                  ],
-                  "color": "#E59A3C",
-                  "size": 0.38
-                },
-                {
-                  "kind": "edge",
-                  "id": "e2",
-                  "from_id": "helium",
-                  "to_id": "pensamiento",
-                  "label": "Razonamiento",
-                  "active_from_beat": 1
-                },
-                {
-                  "kind": "node",
-                  "id": "subagentes",
-                  "label": "Subagentes",
-                  "value": "-54 % lecturas",
-                  "detail": "Reduce un 54 % las relecturas innecesarias de archivos al programar en paralelo.",
-                  "pos": [
-                    2.0,
-                    0.8,
-                    -0.2
-                  ],
-                  "color": "#F58529",
-                  "size": 0.44
-                },
-                {
-                  "kind": "edge",
-                  "id": "e3",
-                  "from_id": "helium",
-                  "to_id": "subagentes",
-                  "label": "Enjambre",
-                  "active_from_beat": 2
-                },
-                {
-                  "kind": "node",
-                  "id": "salida",
-                  "label": "Código final",
-                  "value": "-40 % tokens",
-                  "detail": "Iguala puntuaciones punteras usando más de un 40 % menos de tokens de salida.",
-                  "pos": [
-                    2.0,
-                    -0.7,
-                    0.1
-                  ],
-                  "color": "#4E9A74",
-                  "size": 0.42
-                },
-                {
-                  "kind": "edge",
-                  "id": "e4",
-                  "from_id": "subagentes",
-                  "to_id": "salida",
-                  "label": "Entrega ágil",
-                  "active_from_beat": 3
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "★",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          }
-        ]
-      },
-      "image": {
-        "url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-        "thumb_url": "/assets/generated/ia-gemini-helium-antigravity.jpg",
-        "alt": "Núcleo luminoso de inteligencia artificial coordinando varios nodos ágiles en paralelo",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Antes",
-          "after_label": "Gemini Helium",
-          "before_note": "Mayor latencia y alto consumo de tokens en cada turno de código",
-          "after_note": "Hasta 2x más rápido y más de un 40% menos tokens de salida"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "dunesday-avengers-doomsday-dune-3-taquilla",
-      "canonical_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings",
-      "title_hash": "e91bdfb08995c35c20d2edc6215912bf",
-      "kind": "news",
-      "category": "cine",
-      "category_label": "Cine",
-      "headline": "«Dunesday» sacude la taquilla: récord de 75 M$ en preestrenos",
-      "summary_beats": [
-        "El 18 de diciembre de 2026 chocaron en cines «Avengers: Doomsday» y «Dune: Parte Tres», en un duelo bautizado en redes como «Dunesday».",
-        "La superproducción de Marvel recaudó 75 millones de dólares solo en pases previos del jueves en EE. UU., la mayor cifra de la historia en ese formato.",
-        "La épica de Denis Villeneuve sumó 20 millones en preestrenos y retuvo tres semanas de exclusividad en salas IMAX, forzando a Disney a usar formatos alternativos.",
-        "El evento disparó los ingresos diarios de cadenas como AMC a máximos históricos, demostrando que el cine-evento sigue llenando salas pese a críticas dispares."
-      ],
-      "takeaway": "Quédate con esto: cuando dos grandes estrenos convierten ir al cine en fenómeno cultural compartido, las salas baten récords incluso en plena era del streaming.",
-      "voice_script": "El 18 de diciembre de 2026 pasará a la historia de la taquilla como Dunesday. Ese día chocaron Avengers: Doomsday y Dune: Parte Tres. Marvel rompió el récord absoluto de preestrenos en Estados Unidos con 75 millones de dólares en una sola noche, mientras Dune sumó 20 millones y blindó las pantallas IMAX durante tres semanas. Cadenas como AMC batieron su mejor jornada histórica, confirmando que el cine como evento colectivo sigue más vivo que nunca.",
-      "source_name": "Forbes",
-      "source_url": "https://www.forbes.com/sites/conormurray/2026/12/18/avengers-doomsday-earns-record-shattering-75-million-in-preview-screenings/",
-      "published_at": "2026-12-18",
-      "tags": [
-        "cine",
-        "taquilla",
-        "imax",
-        "dunesday"
-      ],
-      "image_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
-      "image_prompt": "A monumental grand cinema auditorium screen split by two dramatic beams of projector light, metallic crimson mask silhouette on one side and glowing desert planet eclipse on the other, velvet seats in shadow, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral gold rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
-      "image_status": "ready",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 28,
-          "y": 44,
-          "label": "75 M$ en jueves",
-          "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
-        },
-        {
-          "x": 72,
-          "y": 46,
-          "label": "Exclusiva IMAX",
-          "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
-        },
-        {
-          "x": 50,
-          "y": 76,
-          "label": "Efecto evento",
-          "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para descubrir la jugada de Disney sin salas IMAX",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Al quedar fuera de IMAX por contrato de Dune, Disney impulsó su propio sello «Infinity Vision» para pantallas gigantes alternativas."
-      },
-      "story": {
-        "version": 2,
-        "revision": 3,
-        "format": "acted-3d",
-        "scene": "ciudad",
-        "total_duration": 31.0,
-        "speakers": {
-          "cora": {
-            "name": "Cora",
-            "voice": "celeste",
-            "color": "#EF5A6F"
-          },
-          "naro": {
-            "name": "Naro",
-            "voice": "nestor",
-            "color": "#F58529"
-          }
-        },
-        "shots": [
-          {
-            "id": "s1",
-            "role": "hook",
-            "duration": 2.8,
-            "scene": "ciudad",
-            "speaker": "naro",
-            "dialogue": "¿Que el cine estaba muerto? ¡Pues intenta pillar entrada este finde y me cuentas!",
-            "camera_shot": "primer_plano",
-            "trigger_word": "cine",
-            "sfx": "pop",
-            "voice_style": "playful sarcastic energetic Spanish friend",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "alegria",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.15
-                ],
-                "facing": "camera",
-                "expression": "guino",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "avengers",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡LLENO!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s2",
-            "role": "banter",
-            "duration": 3.2,
-            "scene": "ciudad",
-            "speaker": "cora",
-            "dialogue": "¡Es culpa del Dunesday! Avengers Doomsday y Dune Parte Tres chocaron el mismo día.",
-            "camera_shot": "medio",
-            "trigger_word": "Dunesday",
-            "sfx": "pop",
-            "voice_style": "excited pop-culture Spanish host",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "avengers",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "DUNESDAY",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s3",
-            "role": "banter",
-            "duration": 2.4,
-            "scene": "ciudad",
-            "speaker": "naro",
-            "dialogue": "A ver, sin rodeos... ¿quién reventó la taquilla el primer jueves?",
-            "camera_shot": "primer_plano",
-            "trigger_word": "taquilla",
-            "sfx": "boing",
-            "voice_style": "curious rapid-fire Spanish banter",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "naro",
-                "expression": "guino",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "cora",
-                "expression": "duda",
-                "gesture": "encoger_hombros"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "avengers",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿QUIÉN?",
-              "target": "naro",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s4",
-            "role": "demo",
-            "duration": 3.4,
-            "scene": "ciudad",
-            "speaker": "cora",
-            "dialogue": "¡Agárrate! Marvel rompió el récord histórico de preestrenos en Estados Unidos: setenta y cinco millones.",
-            "camera_shot": "medio",
-            "trigger_word": "setenta",
-            "sfx": "ding",
-            "voice_style": "high-energy Spanish reveal of a record number",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.95,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "celebrar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "avengers",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡75 M$!",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s5",
-            "role": "demo",
-            "duration": 3.2,
-            "scene": "ciudad",
-            "speaker": "naro",
-            "dialogue": "¡Brutal! Y ojo con Dune Tres: veinte millones en preestrenos... ¡y con truco bajo la manga!",
-            "camera_shot": "general",
-            "trigger_word": "veinte",
-            "sfx": "ding",
-            "voice_style": "excited conversational Spanish with playful tease",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "sujetar"
-              },
-              "naro": {
-                "pos": [
-                  0.85,
-                  0,
-                  0.14
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "dune",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "20 M$",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s6",
-            "role": "banter",
-            "duration": 2.4,
-            "scene": "ciudad",
-            "speaker": "cora",
-            "dialogue": "Espera, ¿qué jugada se guardó Denis Villeneuve frente a Marvel?",
-            "camera_shot": "primer_plano",
-            "trigger_word": "jugada",
-            "sfx": "pop",
-            "voice_style": "genuinely intrigued quick Spanish question",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.88,
-                  0,
-                  0.14
-                ],
-                "facing": "naro",
-                "expression": "duda",
-                "gesture": "encoger_hombros"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "cora",
-                "expression": "guino",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "dune",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "bar",
-                  "id": "imax",
-                  "label": "IMAX Dune",
-                  "value": 21,
-                  "max_value": 28,
-                  "unit": "días",
-                  "display_value": "3 semanas",
-                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¿CUÁL?",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s7",
-            "role": "demo",
-            "duration": 3.5,
-            "scene": "ciudad",
-            "speaker": "naro",
-            "dialogue": "¡Tres semanas exclusivas en todas las salas IMAX! Dejó a Avengers fuera de esas pantallas.",
-            "camera_shot": "medio",
-            "trigger_word": "IMAX",
-            "sfx": "ding",
-            "voice_style": "triumphant witty Spanish punchline",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "sorpresa",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "guino",
-                "gesture": "senalar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "imax",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "bar",
-                  "id": "imax",
-                  "label": "IMAX Dune",
-                  "value": 21,
-                  "max_value": 28,
-                  "unit": "días",
-                  "display_value": "3 semanas",
-                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡IMAX!",
-              "target": "naro",
-              "color": "#E59A3C"
-            }
-          },
-          {
-            "id": "s8",
-            "role": "demo",
-            "duration": 3.4,
-            "scene": "ciudad",
-            "speaker": "cora",
-            "dialogue": "Y Disney no se quedó quieta: lanzó su sello Infinity Vision en pantallas gigantes alternativas.",
-            "camera_shot": "medio",
-            "trigger_word": "Infinity",
-            "sfx": "pop",
-            "voice_style": "lively impressed Spanish storytelling",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.84,
-                  0,
-                  0.12
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "senalar"
-              },
-              "naro": {
-                "pos": [
-                  0.94,
-                  0,
-                  0.2
-                ],
-                "facing": "prop",
-                "expression": "alegria",
-                "gesture": "sujetar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "avengers",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "bar",
-                  "id": "imax",
-                  "label": "IMAX Dune",
-                  "value": 21,
-                  "max_value": 28,
-                  "unit": "días",
-                  "display_value": "3 semanas",
-                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡JUGADA!",
-              "target": "cora",
-              "color": "#EF5A6F"
-            }
-          },
-          {
-            "id": "s9",
-            "role": "banter",
-            "duration": 3.3,
-            "scene": "ciudad",
-            "speaker": "naro",
-            "dialogue": "Total: cadenas como AMC batieron récords diarios. ¡Cuando el cine es evento, arrasa!",
-            "camera_shot": "general",
-            "trigger_word": "AMC",
-            "sfx": "ding",
-            "voice_style": "enthusiastic upbeat Spanish wrap-up",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.92,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "celebrar"
-              },
-              "naro": {
-                "pos": [
-                  0.86,
-                  0,
-                  0.14
-                ],
-                "facing": "camera",
-                "expression": "alegria",
-                "gesture": "celebrar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "avengers",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "bar",
-                  "id": "imax",
-                  "label": "IMAX Dune",
-                  "value": 21,
-                  "max_value": 28,
-                  "unit": "días",
-                  "display_value": "3 semanas",
-                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "¡RÉCORD!",
-              "target": "naro",
-              "color": "#F58529"
-            }
-          },
-          {
-            "id": "s10",
-            "role": "closing",
-            "duration": 3.4,
-            "scene": "ciudad",
-            "speaker": "cora",
-            "dialogue": "¿Tú de qué equipo eres? Toca las barras de taquilla o abre el dato secreto.",
-            "camera_shot": "general",
-            "trigger_word": "barras",
-            "sfx": "ding",
-            "voice_style": "friendly playful Spanish outro",
-            "characters": {
-              "cora": {
-                "pos": [
-                  -0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "guino",
-                "gesture": "saludar"
-              },
-              "naro": {
-                "pos": [
-                  0.9,
-                  0,
-                  0.18
-                ],
-                "facing": "camera",
-                "expression": "guino",
-                "gesture": "saludar"
-              }
-            },
-            "prop": {
-              "type": "grafica",
-              "focus_id": "avengers",
-              "data": [
-                {
-                  "kind": "bar",
-                  "id": "avengers",
-                  "label": "Avengers",
-                  "value": 75,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "75 M$",
-                  "detail": "Récord histórico de preestrenos del jueves en EE. UU. para Avengers: Doomsday.",
-                  "color": "#EF5A6F"
-                },
-                {
-                  "kind": "bar",
-                  "id": "dune",
-                  "label": "Dune 3",
-                  "value": 20,
-                  "max_value": 85,
-                  "unit": "M$",
-                  "display_value": "20 M$",
-                  "detail": "Dune: Parte Tres sumó 20 millones en preestrenos y aseguró 3 semanas exclusivas en IMAX.",
-                  "color": "#F58529"
-                },
-                {
-                  "kind": "bar",
-                  "id": "imax",
-                  "label": "IMAX Dune",
-                  "value": 21,
-                  "max_value": 28,
-                  "unit": "días",
-                  "display_value": "3 semanas",
-                  "detail": "Contrato exclusivo de tres semanas de salas IMAX que obligó a Disney a usar Infinity Vision.",
-                  "color": "#E59A3C"
-                }
-              ]
-            },
-            "comic_fx": {
-              "text": "★",
-              "target": "cora",
-              "color": "#E59A3C"
-            }
-          }
-        ]
-      },
-      "image": {
-        "url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
-        "thumb_url": "/assets/generated/dunesday-avengers-doomsday-dune-3-taquilla.jpg",
-        "alt": "Gran pantalla de cine iluminada por dos haces de proyector simbolizando el duelo de estrenos",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 28,
-            "y": 44,
-            "label": "75 M$ en jueves",
-            "detail": "Avengers: Doomsday firmó la noche de preestrenos más taquillera de la historia en EE. UU."
-          },
-          {
-            "x": 72,
-            "y": 46,
-            "label": "Exclusiva IMAX",
-            "detail": "Dune: Parte Tres bloqueó tres semanas de salas IMAX, obligando a Marvel a potenciar otras pantallas XL."
-          },
-          {
-            "x": 50,
-            "y": 76,
-            "label": "Efecto evento",
-            "detail": "La cita doble llevó a AMC a registrar la mayor recaudación de un solo día en su historia."
           }
         ],
         "compare": null

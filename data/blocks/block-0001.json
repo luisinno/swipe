@@ -158,6 +158,84 @@
       "created_at": "2026-12-25T14:08:49Z"
     },
     {
+      "id": "anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+      "canonical_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "title_hash": "9359001f0c1708aaa9e644c70a620008",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Anthropic lanza Claude Code v2.1.358 para Windows",
+      "summary_beats": [
+        "Anthropic ha lanzado la actualización v2.1.358 de Claude Code.",
+        "La mejora principal se centra en el sistema operativo Windows.",
+        "Se ha optimizado el modo automático para comandos de eliminación en Git Bash."
+      ],
+      "takeaway": "Quédate con esto: Claude Code mejora su compatibilidad con Git Bash en Windows para comandos automáticos.",
+      "voice_script": "Anthropic ha lanzado la actualización v2.1.358 de Claude Code. Esta nueva versión trae mejoras específicas para Windows, optimizando el modo automático al comprobar comandos rm en Git Bash cuando el objetivo no está escrito explícitamente, evitando así preguntas o bloqueos innecesarios.",
+      "source_name": "Anthropic Claude Code (Releases)",
+      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "published_at": "2026-12-24",
+      "tags": [
+        "anthropic",
+        "claude",
+        "windows",
+        "gitbash",
+        "ia"
+      ],
+      "image_url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Interfaz digital moderna con código de programación sobre fondo oscuro y luces de acento cian.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Windows",
+          "detail": "Mejoras de rendimiento y compatibilidad aplicadas en esta versión."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Git Bash",
+          "detail": "Optimización del modo automático para comandos de eliminación."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué sistema operativo recibe la mejora principal en Claude Code v2.1.358?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La actualización mejora específicamente el funcionamiento en Windows."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+        "thumb_url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+        "alt": "Interfaz digital moderna con código de programación sobre fondo oscuro y luces de acento cian.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Windows",
+            "detail": "Mejoras de rendimiento y compatibilidad aplicadas en esta versión."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Git Bash",
+            "detail": "Optimización del modo automático para comandos de eliminación."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:39:41Z"
+    },
+    {
       "id": "crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
       "canonical_url": "https://antigravity.google/blog/holiday-virtual-fireplace-with-antigravity-apps",
       "title_hash": "5c5abd778a7f61f3cadb6d254bcfe0bd",
@@ -310,6 +388,83 @@
         "compare": null
       },
       "created_at": "2026-12-24T14:13:19Z"
+    },
+    {
+      "id": "openai-presenta-animating-worlds-7c825765",
+      "canonical_url": "https://openai.com/index/animating-worlds",
+      "title_hash": "8c7cb8f54ea38d577454e11f72767d5e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "OpenAI presenta Animating worlds",
+      "summary_beats": [
+        "OpenAI ofrece un avance más profundo sobre animación con IA.",
+        "Muestra cómo los artistas pueden crear animaciones totalmente editables.",
+        "Permite refinar los contenidos creados de forma digital."
+      ],
+      "takeaway": "Quédate con esto: La inteligencia artificial permite a los artistas crear y refinar animaciones totalmente editables.",
+      "voice_script": "OpenAI ha compartido un adelanto sobre cómo la inteligencia artificial ayuda a los artistas. Con esta tecnología, los creadores pueden generar y perfeccionar animaciones completamente editables de forma avanzada.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/animating-worlds",
+      "published_at": "2026-12-23",
+      "tags": [
+        "ia",
+        "openai",
+        "animacion",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/openai-presenta-animating-worlds-7c825765",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, concept of AI animated worlds and digital artist workspace",
+      "image_alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Creación",
+          "detail": "Herramientas para que los artistas generen animaciones desde cero."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Edición",
+          "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué permite hacer esta nueva herramienta de OpenAI a los artistas?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Permite crear y refinar animaciones totalmente editables utilizando inteligencia artificial."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-presenta-animating-worlds-7c825765",
+        "thumb_url": "/api/image/openai-presenta-animating-worlds-7c825765",
+        "alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Creación",
+            "detail": "Herramientas para que los artistas generen animaciones desde cero."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Edición",
+            "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:50Z"
     },
     {
       "id": "openai-investiga-comportamientos-creativos-en-ag-4fab33da",
@@ -558,228 +713,61 @@
       "created_at": "2026-12-23T14:11:39Z"
     },
     {
-      "id": "openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-      "canonical_url": "https://openai.com/index/openai-safety-cases-update",
-      "title_hash": "fc090a99e69774591ca1927324cffea2",
+      "id": "chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+      "canonical_url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "title_hash": "a31f32019803b585c07cfb752465d1e9",
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
-      "headline": "OpenAI actualiza sus casos de seguridad en modelos de IA",
+      "headline": "ChatGPT para servicios financieros se actualiza con GPT-6.3 Astra",
       "summary_beats": [
-        "OpenAI utiliza casos de seguridad para decidir cuándo iniciar o pausar entrenamientos.",
-        "Los equipos evalúan tres aspectos principales: alineación, contención y monitorización.",
-        "Esta actualización explica los criterios técnicos para tomar decisiones críticas."
+        "OpenAI presenta una nueva versión de ChatGPT enfocada en el sector financiero.",
+        "El sistema incorpora GPT-6.3 Astra para ofrecer un razonamiento financiero superior.",
+        "Se añaden herramientas de búsqueda, filtrado de empresas y datos ampliados."
       ],
-      "takeaway": "Quédate con esto: OpenAI evalúa alineación, contención y monitorización para decidir si pausa o inicia un entrenamiento.",
-      "voice_script": "OpenAI ha detallado cómo aplica sus casos de seguridad para gestionar sus entrenamientos. La compañía utiliza estos marcos de evaluación para decidir en qué momento preciso debe iniciar o pausar una ejecución. Para tomar estas decisiones, sus equipos analizan tres pilares fundamentales: la alineación del modelo, las medidas de contención y la monitorización constante del sistema.",
+      "takeaway": "Quédate con esto: ChatGPT para servicios financieros mejora sus capacidades de búsqueda, datos y razonamiento gracias a GPT-6.3 Astra.",
+      "voice_script": "OpenAI ha lanzado una nueva versión de ChatGPT diseñada específicamente para servicios financieros. Impulsada por GPT-6.3 Astra, esta herramienta ofrece un razonamiento financiero más fuerte, búsqueda mejorada, herramientas para filtrar empresas y acceso a datos ampliados.",
       "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/openai-safety-cases-update",
+      "source_url": "https://openai.com/index/chatgpt-financial-services-updates",
       "published_at": "2026-12-22",
       "tags": [
-        "openai",
-        "inteligencia-artificial",
-        "seguridad",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, glowing digital core representing ai safety containment, no text, no letters, no watermark",
-      "image_alt": "Núcleo digital futurista brillante en un estudio oscuro representando contención de IA.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 45,
-          "label": "Alineación",
-          "detail": "Evaluación para garantizar que el modelo actúe según lo previsto."
-        },
-        {
-          "x": 50,
-          "y": 50,
-          "label": "Contención",
-          "detail": "Protocolos para asegurar el control sobre la ejecución del entrenamiento."
-        },
-        {
-          "x": 70,
-          "y": 55,
-          "label": "Monitorización",
-          "detail": "Supervisión continua que determina si se debe pausar o continuar."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué decide OpenAI con sus casos de seguridad?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Los casos de seguridad sirven directamente para decidir si se inicia o se pausa un entrenamiento."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-        "thumb_url": "/api/image/openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
-        "alt": "Núcleo digital futurista brillante en un estudio oscuro representando contención de IA.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 45,
-            "label": "Alineación",
-            "detail": "Evaluación para garantizar que el modelo actúe según lo previsto."
-          },
-          {
-            "x": 50,
-            "y": 50,
-            "label": "Contención",
-            "detail": "Protocolos para asegurar el control sobre la ejecución del entrenamiento."
-          },
-          {
-            "x": 70,
-            "y": 55,
-            "label": "Monitorización",
-            "detail": "Supervisión continua que determina si se debe pausar o continuar."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-23T14:08:15Z"
-    },
-    {
-      "id": "supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-      "canonical_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
-      "title_hash": "b68d3d982e7c08547d9d66a5f344e1fc",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Supervisión de seguridad en tiempo real para agentes de IA",
-      "summary_beats": [
-        "Google DeepMind presenta una evaluación inicial de su agente de seguridad integrado.",
-        "El objetivo es ofrecer una supervisión de seguridad en tiempo real para agentes de inteligencia artificial.",
-        "Esta herramienta busca mejorar el control y la fiabilidad en el ecosistema de agentes de IA."
-      ],
-      "takeaway": "Quédate con esto: Google DeepMind evalúa un agente integrado para vigilar la seguridad de las IA en tiempo real.",
-      "voice_script": "Google DeepMind ha presentado una evaluación inicial de su nuevo agente de seguridad integrado. Su función principal es aportar supervisión en tiempo real a los agentes de inteligencia artificial, mejorando así su control y seguridad.",
-      "source_name": "Google DeepMind Blog",
-      "source_url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents",
-      "published_at": "2026-12-22",
-      "tags": [
-        "inteligencia-artificial",
-        "seguridad",
-        "google-deepmind",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, security oversight agent interface concept",
-      "image_alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Supervisión",
-          "detail": "Control activo de las acciones del agente de IA."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Tiempo real",
-          "detail": "Evaluación continua y temprana de la seguridad."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué organización desarrolló este agente de seguridad integrado?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Google DeepMind es el creador de esta evaluación inicial de seguridad."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-        "thumb_url": "/api/image/supervision-de-seguridad-en-tiempo-real-para-age-405742c6",
-        "alt": "Interfaz conceptual de supervisión de seguridad para inteligencia artificial.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Supervisión",
-            "detail": "Control activo de las acciones del agente de IA."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Tiempo real",
-            "detail": "Evaluación continua y temprana de la seguridad."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-22T14:24:11Z"
-    },
-    {
-      "id": "google-antigravity-ya-esta-disponible-en-android-f682d34f",
-      "canonical_url": "https://antigravity.google/blog/antigravity-mobile",
-      "title_hash": "ac7a889119ab791a9e1a1db4811b499d",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google Antigravity ya está disponible en Android e iOS",
-      "summary_beats": [
-        "Google Antigravity llega como aplicación nativa para dispositivos móviles Android e iOS.",
-        "Permite construir de manera local o remota directamente desde tu smartphone.",
-        "Facilita la supervisión del progreso en directo y guiar agentes en tiempo real."
-      ],
-      "takeaway": "Quédate con esto: Ya puedes gestionar y guiar agentes de Google Antigravity en tiempo real desde tu móvil Android o iOS.",
-      "voice_script": "Google Antigravity ya está disponible como aplicación nativa en Android e iOS. Ahora puedes construir de forma local o remota, ver el progreso en directo y guiar agentes en tiempo real directamente desde tu dispositivo móvil.",
-      "source_name": "Google Antigravity Blog",
-      "source_url": "https://antigravity.google/blog/antigravity-mobile",
-      "published_at": "2026-12-21",
-      "tags": [
-        "google",
-        "android",
-        "ios",
         "ia",
-        "tecnologia"
+        "tecnologia",
+        "finanzas",
+        "openai"
       ],
-      "image_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
+      "image_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
+      "image_alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "App nativa",
-          "detail": "Disponible en Android e iOS."
+          "label": "GPT-6.3 Astra",
+          "detail": "El nuevo motor que potencia las capacidades del sistema."
         },
         {
           "x": 70,
           "y": 60,
-          "label": "Tiempo real",
-          "detail": "Guía agentes y observa el progreso en directo."
+          "label": "Datos ampliados",
+          "detail": "Herramientas de búsqueda y filtrado de empresas."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿En qué sistemas operativos está disponible la nueva app de Google Antigravity?",
+        "prompt": "¿Qué modelo impulsa la nueva versión de ChatGPT para servicios financieros?",
         "options": [],
         "correct_index": 0,
-        "answer": "La aplicación está disponible de forma nativa exclusivamente en Android e iOS."
+        "answer": "La nueva versión está impulsada por el modelo GPT-6.3 Astra."
       },
       "story": null,
       "image": {
-        "url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-        "thumb_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
-        "alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
+        "url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+        "thumb_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+        "alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -787,19 +775,19 @@
           {
             "x": 30,
             "y": 40,
-            "label": "App nativa",
-            "detail": "Disponible en Android e iOS."
+            "label": "GPT-6.3 Astra",
+            "detail": "El nuevo motor que potencia las capacidades del sistema."
           },
           {
             "x": 70,
             "y": 60,
-            "label": "Tiempo real",
-            "detail": "Guía agentes y observa el progreso en directo."
+            "label": "Datos ampliados",
+            "detail": "Herramientas de búsqueda y filtrado de empresas."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-29T15:16:22Z"
+      "created_at": "2026-12-29T17:40:58Z"
     }
   ]
 }

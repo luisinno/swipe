@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T15:17:14Z",
+  "updated_at": "2026-12-29T17:41:48Z",
   "item_count": 30,
   "items": [
     {
@@ -158,6 +158,84 @@
       "created_at": "2026-12-25T14:08:49Z"
     },
     {
+      "id": "anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+      "canonical_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "title_hash": "9359001f0c1708aaa9e644c70a620008",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Anthropic lanza Claude Code v2.1.358 para Windows",
+      "summary_beats": [
+        "Anthropic ha lanzado la actualización v2.1.358 de Claude Code.",
+        "La mejora principal se centra en el sistema operativo Windows.",
+        "Se ha optimizado el modo automático para comandos de eliminación en Git Bash."
+      ],
+      "takeaway": "Quédate con esto: Claude Code mejora su compatibilidad con Git Bash en Windows para comandos automáticos.",
+      "voice_script": "Anthropic ha lanzado la actualización v2.1.358 de Claude Code. Esta nueva versión trae mejoras específicas para Windows, optimizando el modo automático al comprobar comandos rm en Git Bash cuando el objetivo no está escrito explícitamente, evitando así preguntas o bloqueos innecesarios.",
+      "source_name": "Anthropic Claude Code (Releases)",
+      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.358",
+      "published_at": "2026-12-24",
+      "tags": [
+        "anthropic",
+        "claude",
+        "windows",
+        "gitbash",
+        "ia"
+      ],
+      "image_url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Interfaz digital moderna con código de programación sobre fondo oscuro y luces de acento cian.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Windows",
+          "detail": "Mejoras de rendimiento y compatibilidad aplicadas en esta versión."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Git Bash",
+          "detail": "Optimización del modo automático para comandos de eliminación."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué sistema operativo recibe la mejora principal en Claude Code v2.1.358?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La actualización mejora específicamente el funcionamiento en Windows."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+        "thumb_url": "/api/image/anthropic-lanza-claude-code-v2-1-358-para-window-cf480c31",
+        "alt": "Interfaz digital moderna con código de programación sobre fondo oscuro y luces de acento cian.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Windows",
+            "detail": "Mejoras de rendimiento y compatibilidad aplicadas en esta versión."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Git Bash",
+            "detail": "Optimización del modo automático para comandos de eliminación."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:39:41Z"
+    },
+    {
       "id": "crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
       "canonical_url": "https://antigravity.google/blog/holiday-virtual-fireplace-with-antigravity-apps",
       "title_hash": "5c5abd778a7f61f3cadb6d254bcfe0bd",
@@ -310,6 +388,83 @@
         "compare": null
       },
       "created_at": "2026-12-24T14:13:19Z"
+    },
+    {
+      "id": "openai-presenta-animating-worlds-7c825765",
+      "canonical_url": "https://openai.com/index/animating-worlds",
+      "title_hash": "8c7cb8f54ea38d577454e11f72767d5e",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "OpenAI presenta Animating worlds",
+      "summary_beats": [
+        "OpenAI ofrece un avance más profundo sobre animación con IA.",
+        "Muestra cómo los artistas pueden crear animaciones totalmente editables.",
+        "Permite refinar los contenidos creados de forma digital."
+      ],
+      "takeaway": "Quédate con esto: La inteligencia artificial permite a los artistas crear y refinar animaciones totalmente editables.",
+      "voice_script": "OpenAI ha compartido un adelanto sobre cómo la inteligencia artificial ayuda a los artistas. Con esta tecnología, los creadores pueden generar y perfeccionar animaciones completamente editables de forma avanzada.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/animating-worlds",
+      "published_at": "2026-12-23",
+      "tags": [
+        "ia",
+        "openai",
+        "animacion",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/openai-presenta-animating-worlds-7c825765",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, concept of AI animated worlds and digital artist workspace",
+      "image_alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Creación",
+          "detail": "Herramientas para que los artistas generen animaciones desde cero."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Edición",
+          "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué permite hacer esta nueva herramienta de OpenAI a los artistas?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Permite crear y refinar animaciones totalmente editables utilizando inteligencia artificial."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/openai-presenta-animating-worlds-7c825765",
+        "thumb_url": "/api/image/openai-presenta-animating-worlds-7c825765",
+        "alt": "Estudio oscuro con arte digital editorial e iluminación en cian sobre animación por inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Creación",
+            "detail": "Herramientas para que los artistas generen animaciones desde cero."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Edición",
+            "detail": "Capacidad para refinar y modificar cada detalle de la animación."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:50Z"
     },
     {
       "id": "openai-investiga-comportamientos-creativos-en-ag-4fab33da",
@@ -558,6 +713,83 @@
       "created_at": "2026-12-23T14:11:39Z"
     },
     {
+      "id": "chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+      "canonical_url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "title_hash": "a31f32019803b585c07cfb752465d1e9",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "ChatGPT para servicios financieros se actualiza con GPT-6.3 Astra",
+      "summary_beats": [
+        "OpenAI presenta una nueva versión de ChatGPT enfocada en el sector financiero.",
+        "El sistema incorpora GPT-6.3 Astra para ofrecer un razonamiento financiero superior.",
+        "Se añaden herramientas de búsqueda, filtrado de empresas y datos ampliados."
+      ],
+      "takeaway": "Quédate con esto: ChatGPT para servicios financieros mejora sus capacidades de búsqueda, datos y razonamiento gracias a GPT-6.3 Astra.",
+      "voice_script": "OpenAI ha lanzado una nueva versión de ChatGPT diseñada específicamente para servicios financieros. Impulsada por GPT-6.3 Astra, esta herramienta ofrece un razonamiento financiero más fuerte, búsqueda mejorada, herramientas para filtrar empresas y acceso a datos ampliados.",
+      "source_name": "OpenAI News",
+      "source_url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "published_at": "2026-12-22",
+      "tags": [
+        "ia",
+        "tecnologia",
+        "finanzas",
+        "openai"
+      ],
+      "image_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "GPT-6.3 Astra",
+          "detail": "El nuevo motor que potencia las capacidades del sistema."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Datos ampliados",
+          "detail": "Herramientas de búsqueda y filtrado de empresas."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué modelo impulsa la nueva versión de ChatGPT para servicios financieros?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La nueva versión está impulsada por el modelo GPT-6.3 Astra."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+        "thumb_url": "/api/image/chatgpt-para-servicios-financieros-se-actualiza--485b3725",
+        "alt": "Ilustración digital y editorial con iluminación oscura y acentos en cian sobre tecnología financiera.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "GPT-6.3 Astra",
+            "detail": "El nuevo motor que potencia las capacidades del sistema."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Datos ampliados",
+            "detail": "Herramientas de búsqueda y filtrado de empresas."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:58Z"
+    },
+    {
       "id": "openai-actualiza-sus-casos-de-seguridad-en-model-bcb138e2",
       "canonical_url": "https://openai.com/index/openai-safety-cases-update",
       "title_hash": "fc090a99e69774591ca1927324cffea2",
@@ -722,6 +954,237 @@
         "compare": null
       },
       "created_at": "2026-12-22T14:24:11Z"
+    },
+    {
+      "id": "control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+      "canonical_url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+      "title_hash": "9d43e582cdcc199f5c293c157fa29e84",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Control agéntico de Microduck con Isaac Sim y Jetson Orin Nano",
+      "summary_beats": [
+        "Hugging Face presenta un avance en el control agéntico desde los prompts hasta la acción real.",
+        "El desarrollo utiliza entornos de simulación como Isaac Sim para validar el comportamiento.",
+        "Se integra con hardware de NVIDIA mediante el dispositivo Jetson Orin Nano."
+      ],
+      "takeaway": "Quédate con esto: El control agéntico conecta prompts y acciones mediante simulación y hardware especializado.",
+      "voice_script": "Hugging Face ha demostrado cómo pasar de un simple prompt a la acción directa mediante control agéntico. Utilizando Isaac Sim y el dispositivo Jetson Orin Nano, este avance une la simulación avanzada con la ejecución en hardware real para la robótica y la inteligencia artificial.",
+      "source_name": "Hugging Face Blog",
+      "source_url": "https://huggingface.co/blog/nvidia/from-prompt-to-action-agentic-control-of-microduck",
+      "published_at": "2026-12-21",
+      "tags": [
+        "ia",
+        "robotica",
+        "hugging-face",
+        "nvidia"
+      ],
+      "image_url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Ilustración digital de control agéntico en robótica e inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Prompt",
+          "detail": "Punto de partida basado en instrucciones en lenguaje natural."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Acción",
+          "detail": "Ejecución física y simulada mediante Jetson Orin Nano."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué hardware se menciona para el control agéntico de Microduck?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Se utiliza Jetson Orin Nano junto con la plataforma Isaac Sim."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+        "thumb_url": "/api/image/control-agentico-de-microduck-con-isaac-sim-y-je-52890464",
+        "alt": "Ilustración digital de control agéntico en robótica e inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Prompt",
+            "detail": "Punto de partida basado en instrucciones en lenguaje natural."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Acción",
+            "detail": "Ejecución física y simulada mediante Jetson Orin Nano."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:44Z"
+    },
+    {
+      "id": "anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+      "canonical_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+      "title_hash": "6fd273b2592e1038b47129ccecf71bc3",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Anthropic pone a prueba un límite de velocidad en la IA",
+      "summary_beats": [
+        "Anthropic frenó la investigación de capacidades en un nuevo modelo frontera durante 14 días.",
+        "El experimento buscaba analizar los efectos de aplicar un límite de velocidad al desarrollo de la IA.",
+        "La iniciativa explora nuevas formas de gestionar la seguridad y el avance de los sistemas avanzados."
+      ],
+      "takeaway": "Quédate con esto: Anthropic investigó los efectos de frenar temporalmente la evolución de un modelo avanzado.",
+      "voice_script": "¿Qué pasa si frenamos el desarrollo de la inteligencia artificial? Anthropic ha compartido las lecciones aprendidas tras mantener un nuevo modelo frontera apartado de la investigación de capacidades durante catorce días. Un experimento clave para entender los límites de velocidad en la IA.",
+      "source_name": "Anthropic News",
+      "source_url": "https://www.anthropic.com/news/piloting-a-speed-limit",
+      "published_at": "2026-12-21",
+      "tags": [
+        "ia",
+        "anthropic",
+        "tecnologia",
+        "seguridad"
+      ],
+      "image_url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Representación abstracta de un límite de velocidad en el desarrollo de inteligencia artificial.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Modelo frontera",
+          "detail": "El sistema avanzado analizado en la prueba."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Pausa de 14 días",
+          "detail": "El tiempo que se mantuvo el modelo sin investigación de capacidades."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Cuánto tiempo se mantuvo al modelo sin investigación?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El periodo de prueba y retención fue exactamente de 14 días."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+        "thumb_url": "/api/image/anthropic-pone-a-prueba-un-limite-de-velocidad-e-dddb47cf",
+        "alt": "Representación abstracta de un límite de velocidad en el desarrollo de inteligencia artificial.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Modelo frontera",
+            "detail": "El sistema avanzado analizado en la prueba."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Pausa de 14 días",
+            "detail": "El tiempo que se mantuvo el modelo sin investigación de capacidades."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:40:04Z"
+    },
+    {
+      "id": "anthropic-actualiza-la-constitucion-de-claude-324818f1",
+      "canonical_url": "https://www.anthropic.com/news/updating-claudes-constitution",
+      "title_hash": "4de9c6eddf6c69c4863f367fc070ea42",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Anthropic actualiza la constitución de Claude",
+      "summary_beats": [
+        "Anthropic ha anunciado una actualización en la constitución de Claude.",
+        "Este documento define el carácter y el comportamiento buscado al entrenar a la IA.",
+        "La medida busca guiar de mejor manera las respuestas y la personalidad del modelo."
+      ],
+      "takeaway": "Quédate con esto: Anthropic actualizó las directrices de entrenamiento de Claude para moldear su carácter y comportamiento.",
+      "voice_script": "Anthropic ha anunciado una actualización en la constitución de Claude. Este documento clave describe el carácter y el comportamiento que la empresa busca lograr durante el entrenamiento del modelo de inteligencia artificial.",
+      "source_name": "Anthropic News",
+      "source_url": "https://www.anthropic.com/news/updating-claudes-constitution",
+      "published_at": "2026-12-21",
+      "tags": [
+        "anthropic",
+        "claude",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Constitución",
+          "detail": "Define el carácter y el comportamiento deseado en Claude."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Entrenamiento",
+          "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué elemento ha actualizado Anthropic recientemente?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Anthropic ha actualizado la constitución de Claude para definir su carácter y comportamiento."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
+        "thumb_url": "/api/image/anthropic-actualiza-la-constitucion-de-claude-324818f1",
+        "alt": "Arte digital editorial con iluminación oscura y acentos en cian eléctrico representando a la IA Claude.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Constitución",
+            "detail": "Define el carácter y el comportamiento deseado en Claude."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Entrenamiento",
+            "detail": "Guías aplicadas por Anthropic durante el proceso de aprendizaje."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:39:50Z"
     },
     {
       "id": "google-antigravity-ya-esta-disponible-en-android-f682d34f",
@@ -4567,6 +5030,87 @@
       "created_at": "2026-12-21T15:48:59Z"
     },
     {
+      "id": "google-finance-estrena-app-en-ios-con-ia-y-datos-78f8c504",
+      "canonical_url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app",
+      "title_hash": "86b7f020b397d7f04299dda3f4665701",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Google Finance estrena app en iOS con IA y datos en tiempo real",
+      "summary_beats": [
+        "Google Finance estrena aplicación oficial para sistemas iOS.",
+        "Permite realizar seguimiento de portafolios con datos en tiempo real.",
+        "Integra inteligencia artificial para ofrecer análisis e insights al instante."
+      ],
+      "takeaway": "Quédate con esto: Ya puedes analizar tus portafolios desde iOS con la nueva app de Google Finance e IA.",
+      "voice_script": "Google ha lanzado la nueva aplicación de Google Finance para dispositivos iOS. La app permite hacer un seguimiento en tiempo real de portafolios financieros y obtener análisis e información instantánea gracias a la inteligencia artificial. La aplicación ya está disponible para su descarga.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app",
+      "published_at": "2026-12-17",
+      "tags": [
+        "google",
+        "ios",
+        "finanzas",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/google-finance-estrena-app-en-ios-con-ia-y-datos-78f8c504",
+      "image_prompt": "A sleek modern smartphone displaying real-time financial charts with subtle glowing artificial intelligence data overlays, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Pantalla de teléfono con gráficos financieros e indicadores de datos en tiempo real sobre fondo oscuro.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 35,
+          "y": 40,
+          "label": "Datos en tiempo real",
+          "detail": "Permite rastrear portafolios con información financiera actualizada."
+        },
+        {
+          "x": 65,
+          "y": 60,
+          "label": "Insights de IA",
+          "detail": "Genera análisis e información de mercado de manera instantánea."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿En qué sistema operativo móvil se ha lanzado esta nueva app de Google Finance?",
+        "options": [
+          "iOS",
+          "Android"
+        ],
+        "correct_index": 0,
+        "answer": "La nueva aplicación de Google Finance ya está disponible para su descarga en iOS."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/google-finance-estrena-app-en-ios-con-ia-y-datos-78f8c504",
+        "thumb_url": "/api/image/google-finance-estrena-app-en-ios-con-ia-y-datos-78f8c504",
+        "alt": "Pantalla de teléfono con gráficos financieros e indicadores de datos en tiempo real sobre fondo oscuro.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 35,
+            "y": 40,
+            "label": "Datos en tiempo real",
+            "detail": "Permite rastrear portafolios con información financiera actualizada."
+          },
+          {
+            "x": 65,
+            "y": 60,
+            "label": "Insights de IA",
+            "detail": "Genera análisis e información de mercado de manera instantánea."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T17:39:14Z"
+    },
+    {
       "id": "scott-young-aprender-rapido-se-siente-lento",
       "canonical_url": "https://www.scotthyoung.com/blog/2026/12/17/why-faster-learning-feels-slower",
       "title_hash": "e8a2f31615e239c11de770e7a7df6819",
@@ -4627,452 +5171,6 @@
           "after_label": "Dificultad deseable",
           "before_note": "Releer y subrayar da sensación inmediata de dominio, pero el recuerdo cae rápido tras el examen.",
           "after_note": "Evocar sin apuntes y espaciar repasos cuesta más en el momento, pero multiplica la retención real."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "psicologia-ciencia-vida-con-sentido-2026",
-      "canonical_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "title_hash": "4177426864134d23970c46b0df64c989",
-      "kind": "news",
-      "category": "psicologia",
-      "category_label": "Psicología",
-      "headline": "Qué descubrió la ciencia en 2026 sobre el bienestar y los vínculos",
-      "summary_beats": [
-        "El centro Greater Good de UC Berkeley reunió los diez hallazgos más útiles de 2026 sobre bienestar y conducta prosocial.",
-        "Ampliar la perspectiva temporal ante los problemas cotidianos facilita soltar rencores y practicar el perdón.",
-        "Afrontar los desacuerdos con curiosidad genuina en lugar de evitarlos fortalece la confianza interpersonal.",
-        "La evidencia coincide en un punto clave: una vida con sentido se construye cuidando comunidad y relaciones."
-      ],
-      "takeaway": "Quédate con esto: ampliar el zoom ante un conflicto y cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "voice_script": "Qué descubrió la ciencia en dos mil veintiséis sobre el bienestar y los vínculos. El centro Greater Good de Berkeley recopiló los diez hallazgos del año, destacando que ampliar la perspectiva facilita el perdón y que afrontar desacuerdos con curiosidad refuerza la confianza. Quédate con esto: cuidar tus vínculos mejora más tu bienestar que perseguir metas aisladas.",
-      "source_name": "Greater Good Magazine (UC Berkeley)",
-      "source_url": "https://greatergood.berkeley.edu/article/item/the_top_10_insights_from_the_science_of_a_meaningful_life_in_2026",
-      "published_at": "2026-12-17",
-      "tags": [
-        "bienestar",
-        "vinculos",
-        "psicologia-positiva",
-        "psicologia"
-      ],
-      "image_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-      "image_prompt": "Warm glowing luminous threads interconnecting stylized human silhouettes under a tranquil starry cosmic dome, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué práctica destacó Berkeley para facilitar el perdón?",
-        "options": [
-          "Ampliar la perspectiva temporal del problema",
-          "Suprimir cualquier emoción negativa al instante"
-        ],
-        "correct_index": 0,
-        "answer": "Contemplar una escala temporal más amplia ayuda a relativizar agravios y abre espacio para el perdón."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "thumb_url": "/api/image/psicologia-ciencia-vida-con-sentido-2026",
-        "alt": "Siluetas humanas conectadas por hilos de luz bajo una bóveda estrellada",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-      "canonical_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
-      "title_hash": "ae38798fe0d77d70812e50ad03930cd5",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Google presenta EmbeddingGemma para Biomedicine",
-      "summary_beats": [
-        "Google ha anunciado el lanzamiento de EmbeddingGemma for Biomedicine.",
-        "La iniciativa busca impulsar soluciones tecnológicas en el ámbito de la salud.",
-        "Forma parte de los avances recientes compartidos en el blog oficial de IA."
-      ],
-      "takeaway": "Quédate con esto: EmbeddingGemma for Biomedicine es la nueva apuesta de Google centrada en el sector biomédico.",
-      "voice_script": "Google ha presentado EmbeddingGemma for Biomedicine, una nueva herramienta enfocada en el sector biomédico anunciada en su blog oficial de inteligencia artificial. Esta tecnología busca aportar soluciones innovadoras al ámbito de la salud y la tecnología.",
-      "source_name": "Google Blog — AI",
-      "source_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed",
-      "published_at": "2026-12-17",
-      "tags": [
-        "google",
-        "biomedicina",
-        "ia",
-        "tecnologia"
-      ],
-      "image_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Google Blog",
-          "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Biomedicina",
-          "detail": "Ámbito de aplicación principal de esta nueva tecnología."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Cuál es el enfoque principal de este nuevo lanzamiento?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Está centrado en la biomedicina y la tecnología de Google."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-        "thumb_url": "/api/image/google-presenta-embeddinggemma-para-biomedicine-4b512fbd",
-        "alt": "Ilustración digital editorial con iluminación atmosférica oscura sobre biomedicina.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Google Blog",
-            "detail": "Fuente oficial del anuncio sobre inteligencia artificial."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Biomedicina",
-            "detail": "Ámbito de aplicación principal de esta nueva tecnología."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T15:49:30Z"
-    },
-    {
-      "id": "anthropic-lanza-claude-code-v2-1-349-con-nuevas--a1e774bd",
-      "canonical_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.349",
-      "title_hash": "7aa4ad310fcfbbe0796962c5346ad1f2",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Anthropic lanza Claude Code v2.1.349 con nuevas funciones",
-      "summary_beats": [
-        "Se añade la suscripción a eventos desde servidores MCP en fase beta opcional.",
-        "Llega Claude Platform, un plugin integrado para buscar en la API de Claude.",
-        "Se soluciona un error que bloqueaba comandos Bash extensos en heredoc."
-      ],
-      "takeaway": "Quédate con esto: La nueva actualización de Claude Code mejora la conectividad con servidores MCP y corrige diversos errores operativos.",
-      "voice_script": "Anthropic ha lanzado la versión dos punto uno punto trescientos cuarenta y nueve de Claude Code. Entre las novedades destacan la suscripción a eventos de servidores MCP, la llegada del plugin Claude Platform para buscar en la documentación de la API y varias correcciones en comandos Bash y plataformas de nube.",
-      "source_name": "Anthropic Claude Code (Releases)",
-      "source_url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.349",
-      "published_at": "2026-12-16",
-      "tags": [
-        "ia",
-        "tecnologia",
-        "actualizacion",
-        "programacion"
-      ],
-      "image_url": "/api/image/anthropic-lanza-claude-code-v2-1-349-con-nuevas--a1e774bd",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Interfaz de terminal de código con iluminación ambiental cian y oscura",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Servidores MCP",
-          "detail": "Añade suscripción a eventos desde servidores MCP en beta para Pro, Max y Ultra."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Claude Platform",
-          "detail": "Nuevo plugin integrado que busca en la documentación de la API mientras construyes."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿Qué modelo permite configurar la nueva variable CLAUDE_CODE_WEB_SEARCH_MODEL?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Permite elegir el modelo encargado de ejecutar búsquedas web y resumir sus resultados."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/anthropic-lanza-claude-code-v2-1-349-con-nuevas--a1e774bd",
-        "thumb_url": "/api/image/anthropic-lanza-claude-code-v2-1-349-con-nuevas--a1e774bd",
-        "alt": "Interfaz de terminal de código con iluminación ambiental cian y oscura",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Servidores MCP",
-            "detail": "Añade suscripción a eventos desde servidores MCP en beta para Pro, Max y Ultra."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Claude Platform",
-            "detail": "Nuevo plugin integrado que busca en la documentación de la API mientras construyes."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-29T15:16:57Z"
-    },
-    {
-      "id": "sep-existencialismo-revision-invierno-2026",
-      "canonical_url": "https://plato.stanford.edu/entries/existentialism",
-      "title_hash": "c957eeda0e5afe5c44a160c1e66eeb5f",
-      "kind": "news",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "Existencialismo revisado en 2026: elegir sin guion previo",
-      "summary_beats": [
-        "La Enciclopedia de Filosofía de Stanford publicó el 15 de diciembre de 2026 su edición revisada sobre el existencialismo, renovando un debate más vigente que nunca.",
-        "Frente a la idea de una esencia fija que dicta quién eres, pensadores como Kierkegaard, Sartre y Beauvoir sostienen que primero existimos y luego nos definimos actuando.",
-        "La célebre angustia existencial no es mero pesimismo, sino el vértigo lúcido de descubrir que ninguna etiqueta, costumbre o algoritmo decide por nosotros.",
-        "Vivir con autenticidad exige asumir la responsabilidad de nuestras elecciones sin refugiarnos en la excusa cómoda de «yo soy así»."
-      ],
-      "takeaway": "Quédate con esto: según el existencialismo, tu identidad no es un molde heredado sino el resultado continuo de las decisiones que tomas cada día.",
-      "voice_script": "El 15 de diciembre de 2026 la Enciclopedia de Filosofía de Stanford actualizó su entrada sobre el existencialismo, y sus ideas suenan más actuales que nunca. Para Sartre, Beauvoir o Kierkegaard, la existencia precede a la esencia: primero llegamos al mundo y luego nos definimos eligiendo. Esa libertad da vértigo, pero quita excusas. En una era llena de perfiles y algoritmos, la autenticidad sigue consistiendo en decidir tu propio guion.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/existentialism/",
-      "published_at": "2026-12-15",
-      "tags": [
-        "filosofia",
-        "existencialismo",
-        "libertad",
-        "stanford"
-      ],
-      "image_url": "/api/image/sep-existencialismo-revision-invierno-2026",
-      "image_prompt": "A lone minimalist marble human silhouette standing at the edge of a floating dark obsidian crossroads suspended in starry mist, holding a glowing antique gold compass lantern illuminating multiple diverging stone paths, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Qué resume el lema existencialista «la existencia precede a la esencia»?",
-        "options": [
-          "Nos definimos mediante nuestras elecciones",
-          "Nacemos con un destino cerrado de antemano"
-        ],
-        "correct_index": 0,
-        "answer": "A diferencia de una herramienta diseñada para un fin previo, el ser humano se construye a través de sus actos libres."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-existencialismo-revision-invierno-2026",
-        "thumb_url": "/api/image/sep-existencialismo-revision-invierno-2026",
-        "alt": "Silueta escultórica sosteniendo una linterna dorada frente a varios caminos que se bifurcan",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "cal-newport-internet-muriendo-atencion",
-      "canonical_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay",
-      "title_hash": "d0dd8bfac0c80447129cacfc36ab5c18",
-      "kind": "news",
-      "category": "productividad",
-      "category_label": "Productividad",
-      "headline": "Cal Newport: ¿y si el cansancio de internet salvara tu atención?",
-      "summary_beats": [
-        "En un ensayo del 14 de diciembre de 2026, Cal Newport analiza el hartazgo creciente ante un internet saturado de ruido sintético, enlaces rotos y feeds adictivos.",
-        "Lejos de verlo solo como una tragedia, sugiere que una red menos fascinante podría reducir por fin el magnetismo que secuestra horas de foco cada día.",
-        "Inspirándose en el ensayista Wendell Berry, propone usar esa decepción digital para recuperar prácticas lentas: leer libros completos, escribir sin prisa y cuidar el entorno local.",
-        "Cuando las plataformas dejan de sentirse indispensables, volver a elegir dónde pones tu atención resulta mucho más fácil."
-      ],
-      "takeaway": "Quédate con esto: el desencanto con el ruido infinito de las redes es una oportunidad perfecta para recuperar tiempo de foco profundo y vida analógica.",
-      "voice_script": "El 14 de diciembre de 2026 Cal Newport lanzó una reflexión provocadora: quizá que internet se vuelva cada vez más ruidoso y artificial acabe siendo una buena noticia para nuestra atención. Durante quince años las redes fueron demasiado irresistibles. Si hoy los feeds se llenan de contenido sintético que nos aburre, puede que por fin soltemos el teléfono y volvamos a leer libros, conversar sin prisa y trabajar con foco real. A veces el desencanto libera.",
-      "source_name": "Cal Newport",
-      "source_url": "https://calnewport.com/the-internet-is-dying-maybe-thats-okay/",
-      "published_at": "2026-12-14",
-      "tags": [
-        "productividad",
-        "atencion",
-        "cal-newport",
-        "enfoque"
-      ],
-      "image_url": "/api/image/cal-newport-internet-muriendo-atencion",
-      "image_prompt": "A calm minimalist dark walnut desk illuminated by a single warm amber brass reading lamp, an open physical clothbound notebook and fountain pen in sharp focus while a faded glass smartphone lies face-down in deep shadow at the edge, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿A qué escritor rural cita Cal Newport para defender una vida más intencional?",
-        "options": [
-          "Wendell Berry",
-          "Isaac Asimov"
-        ],
-        "correct_index": 0,
-        "answer": "Newport recurre a Wendell Berry para recordar que rechazar herramientas que degradan la atención abre espacio a una vida más rica."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/cal-newport-internet-muriendo-atencion",
-        "thumb_url": "/api/image/cal-newport-internet-muriendo-atencion",
-        "alt": "Escritorio tranquilo con cuaderno abierto bajo luz cálida y un móvil boca abajo en sombra",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "deporte-creatina-fuerza-adultos-45-65",
-      "canonical_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
-      "title_hash": "477311ec44357cab574478a54d5ca238",
-      "kind": "news",
-      "category": "deporte",
-      "category_label": "Deporte",
-      "headline": "La creatina mejora fuerza y masa magra en adultos de 45 a 65 años",
-      "summary_beats": [
-        "Un estudio de Texas A&M University probó 12 semanas de suplementación con creatina en adultos de 45 a 65 años.",
-        "Los participantes ganaron tejido magro, fuerza muscular y mejor composición corporal incluso sin un programa reglado de gimnasio.",
-        "A partir de los 45 años, frenar la pérdida de músculo protege el metabolismo, el equilibrio y el rendimiento físico.",
-        "Combinada con entrenamiento de fuerza regular, la creatina potencia aún más la conservación muscular a largo plazo."
-      ],
-      "takeaway": "Quédate con esto: entrenar fuerza tras los 45 es clave, y la creatina cuenta con respaldo científico como apoyo seguro.",
-      "voice_script": "La creatina mejora la fuerza y la masa magra en adultos de cuarenta y cinco a sesenta y cinco años. Un ensayo de doce semanas de Texas A&M observó ganancias de fuerza y tejido magro incluso sin gimnasio reglado, y mayores beneficios al combinarla con ejercicio. Quédate con esto: entrenar fuerza tras los cuarenta y cinco es clave y la creatina tiene respaldo científico.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2026/12/261213214815.htm",
-      "published_at": "2026-12-13",
-      "tags": [
-        "creatina",
-        "fuerza",
-        "entrenamiento",
-        "deporte"
-      ],
-      "image_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
-      "image_prompt": "Sleek matte black athletic dumbbell and glowing stylized muscle fiber energy waves floating in dynamic balance, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and energetic coral orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Sin apoyo",
-        "after_label": "12 semanas",
-        "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
-        "after_note": "Aumento medible de tejido magro y fuerza con creatina"
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿En qué franja de edad evaluó Texas A&M este protocolo de creatina?",
-        "options": [
-          "Adultos de 45 a 65 años",
-          "Solo atletas menores de 22 años"
-        ],
-        "correct_index": 0,
-        "answer": "El ensayo de 12 semanas evaluó específicamente a adultos de mediana edad entre 45 y 65 años."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
-        "thumb_url": "/api/image/deporte-creatina-fuerza-adultos-45-65",
-        "alt": "Mancuerna deportiva mate rodeada de ondas energéticas representando fuerza muscular",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Sin apoyo",
-          "after_label": "12 semanas",
-          "before_note": "Pérdida gradual de masa magra y fuerza a partir de los 45 años",
-          "after_note": "Aumento medible de tejido magro y fuerza con creatina"
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "quanta-avalancha-ia-demostraciones-matematicas",
-      "canonical_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211",
-      "title_hash": "193494ad20b937fec0c94416701c1130",
-      "kind": "news",
-      "category": "matematicas",
-      "category_label": "Matemáticas",
-      "headline": "La avalancha de la IA sacude las matemáticas formales en 2026",
-      "summary_beats": [
-        "Quanta Magazine documentó en diciembre de 2026 una oleada inédita de avances matemáticos impulsados por modelos de IA combinados con verificadores formales como Lean.",
-        "Solo en las primeras semanas del mes aparecieron resultados en análisis, topología, geometría algebraica y teoría de números revisados paso a paso por ordenador.",
-        "Aunque la verificación automática elimina errores lógicos, varios matemáticos advierten un dilema nuevo: demostraciones correctas pero difíciles de comprender para humanos.",
-        "La disciplina entra en una etapa híbrida donde la máquina explora millones de caminos y el matemático decide qué preguntas y estructuras tienen verdadero sentido."
-      ],
-      "takeaway": "Quédate con esto: la IA con verificación formal acelera el descubrimiento matemático, pero comprender el «por qué» de un teorema sigue siendo una tarea profundamente humana.",
-      "voice_script": "Diciembre de 2026 ha marcado un punto de inflexión en las matemáticas, según cuenta Quanta Magazine. Una avalancha de modelos de inteligencia artificial conectados a asistentes formales como Lean ha empezado a atacar problemas abiertos en topología, análisis y teoría de números. Cada paso queda verificado sin margen de alucinación, pero surge un reto nuevo: ¿de qué sirve una prueba impecable si ningún humano la entiende? Las matemáticas ya no serán iguales.",
-      "source_name": "Quanta Magazine",
-      "source_url": "https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/",
-      "published_at": "2026-12-11",
-      "tags": [
-        "matematicas",
-        "ia",
-        "lean",
-        "demostraciones"
-      ],
-      "image_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
-      "image_prompt": "An intricate luminous crystal polyhedron constructed from glowing interlocking cobalt and cyan geometric bridges floating above a dark obsidian chessboard plane, streams of precision light locking facets together, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and cobalt blue rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Demostración clásica",
-        "after_label": "Prueba híbrida con IA",
-        "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
-        "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para ver qué herramienta evita que la IA alucine en matemáticas",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Los asistentes de prueba como Lean comprueban cada deducción contra axiomas formales: si un paso falla, el sistema lo rechaza al instante."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
-        "thumb_url": "/api/image/quanta-avalancha-ia-demostraciones-matematicas",
-        "alt": "Poliedro de cristal formado por puentes geométricos luminosos verificándose en el aire",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Demostración clásica",
-          "after_label": "Prueba híbrida con IA",
-          "before_note": "Lápiz, pizarra y revisión humana durante meses para detectar fallos sutiles en pruebas extensas.",
-          "after_note": "Modelos de IA proponen caminos y Lean verifica formalmente cada paso lógico a gran velocidad."
         }
       },
       "created_at": "2026-12-21T22:44:10Z"
