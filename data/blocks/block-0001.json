@@ -3,6 +3,83 @@
   "count": 10,
   "items": [
     {
+      "id": "cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
+      "canonical_url": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027",
+      "title_hash": "10779a544b4b07c4d109f3ca641c4755",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Cumple tus propósitos de 2027 con Google Search",
+      "summary_beats": [
+        "Google presenta seis formas de cumplir propósitos utilizando Search.",
+        "Se muestran animaciones con fondos de colores y el número 2027.",
+        "El número cero cambia por diferentes productos con una barra de búsqueda."
+      ],
+      "takeaway": "Quédate con esto: Utiliza la barra de búsqueda de Google y sus productos para alcanzar tus metas.",
+      "voice_script": "Google te muestra seis maneras de cumplir tus propósitos de dos mil veintisiete utilizando su buscador. A través de animaciones y diferentes productos integrados en la interfaz, la tecnología se convierte en tu mejor aliada para alcanzar tus metas.",
+      "source_name": "Google Blog — AI",
+      "source_url": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027",
+      "published_at": "2026-12-28",
+      "tags": [
+        "google",
+        "search",
+        "ia",
+        "tecnologia"
+      ],
+      "image_url": "/api/image/cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Animación colorida de la barra de búsqueda de Google con productos integrados para 2027",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Buscador",
+          "detail": "Barra de búsqueda integrada sobre cada producto."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "Productos",
+          "detail": "Diferentes productos que sustituyen al cero en 2027."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Qué elemento central reemplaza al cero en la animación del número 2027?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Diferentes productos de Google acompañados de una barra de búsqueda."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
+        "thumb_url": "/api/image/cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
+        "alt": "Animación colorida de la barra de búsqueda de Google con productos integrados para 2027",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Buscador",
+            "detail": "Barra de búsqueda integrada sobre cada producto."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "Productos",
+            "detail": "Diferentes productos que sustituyen al cero en 2027."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T15:16:27Z"
+    },
+    {
       "id": "openai-publica-la-version-0-181-0-alpha-22-de-co-5bc16eb7",
       "canonical_url": "https://github.com/openai/codex/releases/tag/rust-v0.181.0-alpha.22",
       "title_hash": "159980ddabd785b3a2bd6f72911b49f5",
@@ -79,6 +156,83 @@
         "compare": null
       },
       "created_at": "2026-12-25T14:08:49Z"
+    },
+    {
+      "id": "crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
+      "canonical_url": "https://antigravity.google/blog/holiday-virtual-fireplace-with-antigravity-apps",
+      "title_hash": "5c5abd778a7f61f3cadb6d254bcfe0bd",
+      "kind": "news",
+      "category": "ia",
+      "category_label": "IA y tecnología",
+      "headline": "Crea una chimenea virtual con Antigravity Apps",
+      "summary_beats": [
+        "Google Antigravity Blog presenta cómo construir una chimenea virtual navideña.",
+        "La herramienta permite personalizarla y desplegarla fácilmente.",
+        "El resultado final se publica en una URL en vivo de cloud.run."
+      ],
+      "takeaway": "Quédate con esto: Puedes crear y desplegar una chimenea virtual interactiva en una URL en vivo usando Antigravity.",
+      "voice_script": "Google Antigravity Blog te enseña a construir, personalizar y desplegar tu propia chimenea virtual navideña de forma interactiva. Todo esto se publica directamente en una URL en vivo de cloud.run para que puedas compartirla y disfrutarla.",
+      "source_name": "Google Antigravity Blog",
+      "source_url": "https://antigravity.google/blog/holiday-virtual-fireplace-with-antigravity-apps",
+      "published_at": "2026-12-24",
+      "tags": [
+        "tecnologia",
+        "google",
+        "ia",
+        "programacion"
+      ],
+      "image_url": "/api/image/crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
+      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark, a cozy virtual fireplace glowing on a modern digital interface screen",
+      "image_alt": "Pantalla digital mostrando una chimenea virtual interactiva en un estudio oscuro.",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 30,
+          "y": 40,
+          "label": "Construcción",
+          "detail": "Diseña la estructura de tu propia chimenea virtual navideña."
+        },
+        {
+          "x": 70,
+          "y": 60,
+          "label": "URL en vivo",
+          "detail": "Despliega el proyecto directamente en una dirección de cloud.run."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "¿Dónde se despliega la chimenea virtual interactiva?",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La chimenea virtual se despliega en una URL en vivo de cloud.run."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
+        "thumb_url": "/api/image/crea-una-chimenea-virtual-con-antigravity-apps-fe65f971",
+        "alt": "Pantalla digital mostrando una chimenea virtual interactiva en un estudio oscuro.",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 30,
+            "y": 40,
+            "label": "Construcción",
+            "detail": "Diseña la estructura de tu propia chimenea virtual navideña."
+          },
+          {
+            "x": 70,
+            "y": 60,
+            "label": "URL en vivo",
+            "detail": "Despliega el proyecto directamente en una dirección de cloud.run."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-29T15:16:11Z"
     },
     {
       "id": "campana-maliciosa-apunta-a-la-infraestructura-de-51277306",
@@ -570,140 +724,62 @@
       "created_at": "2026-12-22T14:24:11Z"
     },
     {
-      "id": "openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-      "canonical_url": "https://openai.com/index/voyager",
-      "title_hash": "6c6fcabc38b2c02181718336ecf9ba29",
+      "id": "google-antigravity-ya-esta-disponible-en-android-f682d34f",
+      "canonical_url": "https://antigravity.google/blog/antigravity-mobile",
+      "title_hash": "ac7a889119ab791a9e1a1db4811b499d",
       "kind": "news",
       "category": "ia",
       "category_label": "IA y tecnología",
-      "headline": "OpenAI Voyager: el nuevo programa de IA para empresas",
+      "headline": "Google Antigravity ya está disponible en Android e iOS",
       "summary_beats": [
-        "OpenAI presenta el programa Voyager para empresas y investigadores.",
-        "Brinda acceso a los nuevos avances clave en capacidades de inteligencia artificial.",
-        "Busca resolver problemas prolongados y alcanzar resultados antes imposibles."
+        "Google Antigravity llega como aplicación nativa para dispositivos móviles Android e iOS.",
+        "Permite construir de manera local o remota directamente desde tu smartphone.",
+        "Facilita la supervisión del progreso en directo y guiar agentes en tiempo real."
       ],
-      "takeaway": "Quédate con esto: OpenAI Voyager permite a las organizaciones aprovechar la vanguardia en IA para resolver problemas complejos.",
-      "voice_script": "OpenAI ha presentado Voyager, un nuevo programa diseñado para dar a empresas y investigadores acceso directo a los mayores avances en inteligencia artificial. Su objetivo es ayudar a resolver problemas de larga trayectoria y lograr resultados que antes eran completamente imposibles. Esta herramienta marca un nuevo paso clave en la evolución de la tecnología aplicada al sector profesional.",
-      "source_name": "OpenAI News",
-      "source_url": "https://openai.com/index/voyager",
+      "takeaway": "Quédate con esto: Ya puedes gestionar y guiar agentes de Google Antigravity en tiempo real desde tu móvil Android o iOS.",
+      "voice_script": "Google Antigravity ya está disponible como aplicación nativa en Android e iOS. Ahora puedes construir de forma local o remota, ver el progreso en directo y guiar agentes en tiempo real directamente desde tu dispositivo móvil.",
+      "source_name": "Google Antigravity Blog",
+      "source_url": "https://antigravity.google/blog/antigravity-mobile",
       "published_at": "2026-12-21",
       "tags": [
-        "openai",
-        "voyager",
-        "ia",
-        "tecnologia",
-        "empresas"
-      ],
-      "image_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-      "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 30,
-          "y": 40,
-          "label": "Acceso exclusivo",
-          "detail": "Programa dirigido a empresas e investigadores."
-        },
-        {
-          "x": 70,
-          "y": 60,
-          "label": "Nuevos saltos de IA",
-          "detail": "Acceso a las capacidades más avanzadas."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "¿A quién va dirigido principalmente OpenAI Voyager?",
-        "options": [],
-        "correct_index": 0,
-        "answer": "El programa está destinado a empresas y investigadores para solucionar problemas complejos."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-        "thumb_url": "/api/image/openai-voyager-el-nuevo-programa-de-ia-para-empr-9935b538",
-        "alt": "Representación abstracta y moderna de inteligencia artificial con iluminación en tonos cian.",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 30,
-            "y": 40,
-            "label": "Acceso exclusivo",
-            "detail": "Programa dirigido a empresas e investigadores."
-          },
-          {
-            "x": 70,
-            "y": 60,
-            "label": "Nuevos saltos de IA",
-            "detail": "Acceso a las capacidades más avanzadas."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-22T14:27:22Z"
-    },
-    {
-      "id": "los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-      "canonical_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
-      "title_hash": "d74aaf1e563f4f7e99a54cbe09e33964",
-      "kind": "news",
-      "category": "ia",
-      "category_label": "IA y tecnología",
-      "headline": "Los 70 mejores consejos y prompts de Gemini para 2026",
-      "summary_beats": [
-        "Google publica un recopilatorio con 70 consejos y prompts muy útiles.",
-        "El contenido se organiza a lo largo de nueve temas diferentes.",
-        "Incluye elementos visuales y objetos cotidianos en 3D."
-      ],
-      "takeaway": "Quédate con esto: Explora la lista de consejos y prompts para aprovechar al máximo las capacidades de Gemini.",
-      "voice_script": "Google ha publicado su recopilatorio anual con setenta de los consejos y prompts más útiles para este año dos mil veintiséis. La guía abarca nueve temas diferentes acompañados de objetos cotidianos en formato tridimensional. Descubre cómo exprimir al máximo tu experiencia con la inteligencia artificial.",
-      "source_name": "Google Blog — Gemini",
-      "source_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026",
-      "published_at": "2026-12-21",
-      "tags": [
-        "gemini",
         "google",
+        "android",
+        "ios",
         "ia",
-        "tecnologia",
-        "consejos"
+        "tecnologia"
       ],
-      "image_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
+      "image_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
       "image_prompt": "dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and category accent rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
+      "image_alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
       "image_status": "pending",
       "interaction_type": "hotspots",
       "hotspots": [
         {
           "x": 30,
           "y": 40,
-          "label": "Consejos",
-          "detail": "Setenta tips destacados por Google."
+          "label": "App nativa",
+          "detail": "Disponible en Android e iOS."
         },
         {
           "x": 70,
           "y": 60,
-          "label": "Temas",
-          "detail": "Contenido dividido en nueve categorías."
+          "label": "Tiempo real",
+          "detail": "Guía agentes y observa el progreso en directo."
         }
       ],
       "compare": null,
       "reveal": {
         "type": "fact",
-        "prompt": "¿Cuántos consejos y prompts incluye el recopilatorio de Gemini?",
+        "prompt": "¿En qué sistemas operativos está disponible la nueva app de Google Antigravity?",
         "options": [],
         "correct_index": 0,
-        "answer": "El recopilatorio oficial cuenta exactamente con 70 consejos y prompts útiles."
+        "answer": "La aplicación está disponible de forma nativa exclusivamente en Android e iOS."
       },
       "story": null,
       "image": {
-        "url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-        "thumb_url": "/api/image/los-70-mejores-consejos-y-prompts-de-gemini-para-f4ae6554",
-        "alt": "Objetos cotidianos en 3D sobre fondo oscuro con iluminación editorial.",
+        "url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
+        "thumb_url": "/api/image/google-antigravity-ya-esta-disponible-en-android-f682d34f",
+        "alt": "Teléfono móvil mostrando la app Google Antigravity en un estudio oscuro con iluminación cyan.",
         "credit": "Ilustración generada por IA · Swipe",
         "status": "pending",
         "interaction_type": "hotspots",
@@ -711,84 +787,19 @@
           {
             "x": 30,
             "y": 40,
-            "label": "Consejos",
-            "detail": "Setenta tips destacados por Google."
+            "label": "App nativa",
+            "detail": "Disponible en Android e iOS."
           },
           {
             "x": 70,
             "y": 60,
-            "label": "Temas",
-            "detail": "Contenido dividido en nueve categorías."
+            "label": "Tiempo real",
+            "detail": "Guía agentes y observa el progreso en directo."
           }
         ],
         "compare": null
       },
-      "created_at": "2026-12-22T14:22:54Z"
-    },
-    {
-      "id": "villeneuve-dune-3-sin-ia-generativa",
-      "canonical_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858",
-      "title_hash": "e2e7da20794c0e728ee05cc5c67f9a5d",
-      "kind": "news",
-      "category": "cine",
-      "category_label": "Cine",
-      "headline": "Denis Villeneuve zanja el debate: «Dune: Parte Tres» no usa IA",
-      "summary_beats": [
-        "En plena gira de estreno en diciembre de 2026, Denis Villeneuve confirmó que «Dune: Parte Tres» emplea abundante CGI tradicional, pero cero inteligencia artificial generativa.",
-        "El director distinguió el trabajo artesanal de los artistas digitales frente a los «prompts», que a su juicio solo regurgitan lo ya creado sin experiencia vital.",
-        "Para ilustrar lo irremplazable del oficio humano citó a Javier Bardem: una copia sintética repetiría sus gestos pasados, pero jamás sorprendería entrando en lo desconocido.",
-        "Villeneuve aceptó la tecnología como herramienta auxiliar, pero trazó una línea roja clara si aspira a sustituir la intuición creativa."
-      ],
-      "takeaway": "Quédate con esto: en el cine de gran escala, el CGI potencia la mirada humana, mientras la IA generativa sigue chocando con la imprevisibilidad artística.",
-      "voice_script": "En pleno estreno de Dune: Parte Tres, Denis Villeneuve ha sido tajante: la película usa muchísimo CGI, pero ni un solo plano con inteligencia artificial generativa. Según el director, un prompt solo regurgita cosas ya vistas y carece de vivencia. Puso como ejemplo a Javier Bardem: una IA podría imitar su pasado, pero nunca dar un salto imprevisible en el rodaje. La tecnología sirve como herramienta, dice Villeneuve, nunca como sustituto del riesgo humano.",
-      "source_name": "Variety",
-      "source_url": "https://au.variety.com/2026/film/news/denis-villeneuve-dune-3-uses-no-ai-43858/",
-      "published_at": "2026-12-19",
-      "tags": [
-        "cine",
-        "dune",
-        "villeneuve",
-        "ia"
-      ],
-      "image_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-      "image_prompt": "A solitary cinema film camera lens resting atop golden desert sand dunes under a moody twilight sky, subtle holographic wireframe dust contrasting with tactile celluloid film strips, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and rose coral amber rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
-      "image_status": "ready",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "IA generativa",
-        "after_label": "CGI artesanal",
-        "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
-        "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿A qué actor citó Villeneuve para defender lo imprevisible?",
-        "options": [
-          "Javier Bardem",
-          "Timothée Chalamet"
-        ],
-        "correct_index": 0,
-        "answer": "Citó a Javier Bardem: explicó que una IA solo imitaría sus papeles previos, pero no inventaría un gesto inédito."
-      },
-      "story": null,
-      "image": {
-        "url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-        "thumb_url": "/assets/generated/villeneuve-dune-3-sin-ia-generativa.jpg",
-        "alt": "Cámara de cine sobre dunas doradas con tiras de celuloide contrastando con partículas digitales",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "ready",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "IA generativa",
-          "after_label": "CGI artesanal",
-          "before_note": "Recombina patrones previos a partir de prompts sin criterio vivencial ni riesgo en el set.",
-          "after_note": "Artistas y actores moldean cada plano con intención estética e imprevisibilidad humana."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
+      "created_at": "2026-12-29T15:16:22Z"
     }
   ]
 }

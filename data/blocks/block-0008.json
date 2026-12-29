@@ -1,7 +1,344 @@
 {
   "block_id": "block-0008",
-  "count": 8,
+  "count": 10,
   "items": [
+    {
+      "id": "britannica-manuscrito-voynich-enigma-medieval",
+      "canonical_url": "https://www.britannica.com/topic/Voynich-manuscript",
+      "title_hash": "8e3467e4bd0cc14ca34fdf7e322b1687",
+      "kind": "evergreen",
+      "category": "curiosidades",
+      "category_label": "Curiosidades",
+      "headline": "El manuscrito Voynich: seis siglos de botánica que nadie lee",
+      "summary_beats": [
+        "Adquirido en 1912 por el librero Wilfrid Voynich, este códice de pergamino datado por radiocarbono entre 1404 y 1438 es el libro más enigmático del mundo.",
+        "Sus páginas están llenas de plantas que no existen en ningún herbario conocido, diagramas astronómicos extraños y figuras diminutas entre tubos verdes.",
+        "Todo el texto está escrito con trazo fluido en un alfabeto único —el «voynichés»— que cumple leyes estadísticas de las lenguas reales, pero nadie ha podido traducir.",
+        "Criptógrafos militares, lingüistas y modelos de IA han chocado contra él durante un siglo, debatiendo si es un idioma perdido, un cifrado o un elaborado engaño medieval."
+      ],
+      "takeaway": "Quédate con esto: incluso en plena era de la inteligencia artificial, un códice medieval de 240 páginas sigue recordándonos que no todos los misterios se rinden.",
+      "voice_script": "En 1912 un librero compró en Italia un códice medieval que aún hoy nadie logra leer. El manuscrito Voynich, datado a principios del siglo XV, mezcla plantas imposibles, cartas celestes y una escritura fluida en un alfabeto desconocido. Sus palabras siguen patrones estadísticos propios de una lengua real, pero ni criptógrafos ni modelos modernos han roto su código. El enigma sigue intacto: ¿idioma perdido, cifrado o engaño medieval?",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Voynich-manuscript",
+      "published_at": "2024-02-20",
+      "tags": [
+        "curiosidades",
+        "voynich",
+        "criptografia",
+        "historia"
+      ],
+      "image_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
+      "image_prompt": "An open antique illuminated medieval vellum codex hovering in dark archive shadow, featuring surreal glowing botanical illustrations of impossible luminous translucent flora and concentric celestial astrolabe rings without any written letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Hipótesis de idioma/cifrado",
+        "after_label": "Hipótesis de engaño",
+        "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
+        "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber dónde se guarda hoy el manuscrito Voynich",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Se conserva en la Biblioteca Beinecke de Libros Raros y Manuscritos de la Universidad de Yale, completamente digitalizado para cualquiera que intente descifrarlo."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
+        "thumb_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
+        "alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Hipótesis de idioma/cifrado",
+          "after_label": "Hipótesis de engaño",
+          "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
+          "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "britannica-piedra-rosetta-decreto-egipcio",
+      "canonical_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
+      "title_hash": "f8bdfa9852c0804280868a271aa3bb8f",
+      "kind": "evergreen",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "headline": "La Piedra Rosetta era un decreto fiscal que resucitó Egipto",
+      "summary_beats": [
+        "Hallada en 1799 durante la expedición de Napoleón en Egipto, la Piedra Rosetta suele imaginarse como un poema sagrado, pero en realidad contiene un decreto burocrático.",
+        "Tallada en 196 a. C. en honor del joven faraón Ptolomeo V, detalla exenciones de impuestos, privilegios sacerdotales y órdenes para erigir estatuas reales.",
+        "Su valor colosal radica en repetir ese mismo texto en tres escrituras: jeroglífico ceremonial, demótico cotidiano y griego antiguo administrativo.",
+        "Como el griego sí se leía, permitió a Thomas Young y Jean-François Champollion descifrar los jeroglíficos en los años 1820 y devolver la voz a 3.000 años de historia."
+      ],
+      "takeaway": "Quédate con esto: a veces la pieza que desbloquea toda una civilización olvidada no es una profecía, sino un trámite administrativo repetido en tres idiomas.",
+      "voice_script": "Imaginamos la Piedra Rosetta como un secreto místico, pero en realidad es un decreto fiscal del año 196 antes de Cristo. En ella, un consejo de sacerdotes elogiaba al joven rey Ptolomeo V a cambio de rebajas de impuestos y privilegios para los templos. Lo prodigioso es que el mismo texto se talló en jeroglíficos, escritura demótica y griego antiguo. Gracias al griego, Champollion descifró los jeroglíficos en el siglo XIX y resucitó tres mil años de historia egipcia.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
+      "published_at": "2023-09-14",
+      "tags": [
+        "idiomas",
+        "historia",
+        "jeroglificos",
+        "egipto"
+      ],
+      "image_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
+      "image_prompt": "A dramatic carved black granodiorite stone slab fragment suspended in dark museum spotlight, divided horizontally into three subtly glowing translucent strata of abstract geometric carvings without readable letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber por qué la piedra está rota por arriba",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La losa original era una estela mucho más alta: de sus tres bandas, la superior en jeroglíficos es la más fragmentada y conserva solo 14 líneas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
+        "thumb_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
+        "alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "sep-estoicismo-dicotomia-control",
+      "canonical_url": "https://plato.stanford.edu/entries/stoicism",
+      "title_hash": "00465facd2d5580a2761fe44c1540523",
+      "kind": "evergreen",
+      "category": "filosofia",
+      "category_label": "Filosofía",
+      "headline": "Estoicismo clásico: la brújula entre lo que controlas y lo que no",
+      "summary_beats": [
+        "Fundado en Atenas por Zenón de Citio hacia el 300 a. C. y desarrollado por Séneca, Epicteto y Marco Aurelio, el estoicismo unía lógica, física y ética práctica.",
+        "Su idea más célebre divide el mundo en dos terrenos: tus juicios, deseos y acciones dependen de ti; la fama, el clima o la opinión ajena no.",
+        "Para los estoicos, el único bien auténtico es la virtud —sabiduría, coraje, justicia y templanza—, mientras el resto son «indiferentes» que no definen tu valía.",
+        "Lejos de reprimir emociones, la práctica estoica entrena la claridad mental para responder con serenidad en vez de reaccionar por impulso."
+      ],
+      "takeaway": "Quédate con esto: la serenidad estoica no consiste en no sentir nada, sino en invertir tu energía solo donde realmente tienes capacidad de acción.",
+      "voice_script": "El estoicismo nació en un pórtico de Atenas hace más de dos mil trescientos años, y su herramienta estrella sigue intacta: la dicotomía del control. Epicteto, Séneca y el emperador Marco Aurelio insistían en que casi todo nuestro sufrimiento nace de pelear contra cosas que no dependen de nosotros, como el pasado o la opinión ajena. No se trata de volverse frío ni indiferente, sino de reservar toda tu fuerza para tus juicios, tus hábitos y cómo decides responder hoy.",
+      "source_name": "Stanford Encyclopedia of Philosophy",
+      "source_url": "https://plato.stanford.edu/entries/stoicism/",
+      "published_at": "2023-02-10",
+      "tags": [
+        "filosofia",
+        "estoicismo",
+        "marco-aurelio",
+        "etica"
+      ],
+      "image_url": "/api/image/sep-estoicismo-dicotomia-control",
+      "image_prompt": "A serene classical marble bust of an ancient philosopher partially surrounded by a glowing golden concentric circle shielding it from swirling dark storm clouds and golden sparks outside the ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Fuera de tu control",
+        "after_label": "Bajo tu control",
+        "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
+        "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Por qué se llama «estoicismo» esta escuela filosófica?",
+        "options": [
+          "Por la Stoa Poikile, el pórtico donde enseñaba Zenón",
+          "Por el nombre del maestro de Marco Aurelio"
+        ],
+        "correct_index": 0,
+        "answer": "Zenón de Citio reunía a sus discípulos en la Stoa Poikile (el «Pórtico Pintado») del ágora de Atenas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/sep-estoicismo-dicotomia-control",
+        "thumb_url": "/api/image/sep-estoicismo-dicotomia-control",
+        "alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Fuera de tu control",
+          "after_label": "Bajo tu control",
+          "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
+          "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "ness-labs-efecto-zeigarnik-tareas-abiertas",
+      "canonical_url": "https://nesslabs.com/unfinished-tasks",
+      "title_hash": "1291d4854d71c9cacdc9c3c04c71785b",
+      "kind": "evergreen",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "headline": "Efecto Zeigarnik: por qué las tareas a medias secuestran tu mente",
+      "summary_beats": [
+        "La psicóloga Bluma Zeigarnik observó en los años veinte que los camareros recordaban con precisión los pedidos sin cobrar, pero los olvidaban en cuanto se pagaban.",
+        "Ness Labs explica cómo este fenómeno se combina con el efecto Ovsiankina: el impulso persistente de retomar cualquier tarea interrumpida.",
+        "Cuando acumulas diez asuntos abiertos sin plan claro, esa tensión cognitiva genera ruido de fondo, ansiedad y fatiga mental constante.",
+        "El antídoto científico es sorprendentemente práctico: no necesitas acabar todo hoy, basta anotar el siguiente paso concreto para que tu cerebro suelte la alarma."
+      ],
+      "takeaway": "Quédate con esto: escribir dónde y cuándo retomarás una tarea inacabada apaga el bucle mental que te impide descansar o concentrarte.",
+      "voice_script": "¿Por qué a medianoche te acuerdas de un correo sin responder y no de los diez que sí cerraste? Es el efecto Zeigarnik, junto al efecto Ovsiankina: las tareas interrumpidas dejan una tensión mental que te empuja a retomarlas. Como explica Ness Labs, tener demasiados frentes abiertos drena tu memoria de trabajo. Pero hay un truco respaldado por la psicología: no hace falta terminarlo todo hoy; anotar el próximo paso concreto calma al cerebro al instante.",
+      "source_name": "Ness Labs",
+      "source_url": "https://nesslabs.com/unfinished-tasks",
+      "published_at": "2022-06-14",
+      "tags": [
+        "productividad",
+        "zeigarnik",
+        "psicologia",
+        "enfoque"
+      ],
+      "image_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
+      "image_prompt": "Several glowing luminous amber ring loops hovering over a sleek dark desk, most broken and pulsing restlessly while one neatly closes into a calm steady golden circle resting on a minimalist dark index card, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Bucle abierto",
+        "after_label": "Plan capturado",
+        "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
+        "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
+      },
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Dónde observó Bluma Zeigarnik por primera vez el efecto que lleva su nombre?",
+        "options": [
+          "Con camareros en un café de Viena",
+          "En pilotos de aviación comercial"
+        ],
+        "correct_index": 0,
+        "answer": "Notó junto a su mentor Kurt Lewin que los camareros retenían pedidos pendientes al detalle y los borraban al cerrar la cuenta."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
+        "thumb_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
+        "alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Bucle abierto",
+          "after_label": "Plan capturado",
+          "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
+          "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "smithsonian-idiomas-silbados-silbo-gomero",
+      "canonical_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484",
+      "title_hash": "3eb131d7438a396cbab4b944bab39d84",
+      "kind": "evergreen",
+      "category": "idiomas",
+      "category_label": "Idiomas",
+      "headline": "Silbo Gomero: cómo un silbido traduce el español a 5 km",
+      "summary_beats": [
+        "Más de 80 culturas en montañas y bosques del planeta desarrollaron lenguas silbadas para conversar donde la voz hablada se apaga.",
+        "El caso más célebre es el Silbo Gomero de La Gomera, en Canarias, que no inventa un vocabulario nuevo sino que traduce el español hablado a tonos silbados.",
+        "Reduce las cinco vocales a dos silbidos y agrupa las consonantes en cuatro variaciones de altura y corte, logrando claridad a 3 o 5 kilómetros entre barrancos.",
+        "Declarado Patrimonio Inmaterial por la UNESCO y enseñado en las escuelas de la isla desde 1999, demuestra hasta dónde se adapta la lengua a la geografía."
+      ],
+      "takeaway": "Quédate con esto: las lenguas silbadas como el Silbo Gomero son auténtica ingeniería acústica humana diseñada para vencer montañas y distancias.",
+      "voice_script": "En más de ochenta culturas de montaña del mundo la gente conversa silbando, y el ejemplo más famoso está en Canarias: el Silbo Gomero. No es un código secreto de señales sueltas, sino el propio español comprimido en dos vocales y cuatro consonantes silbadas. Mientras la voz normal se pierde en el viento, un silbido viaja entre tres y cinco kilómetros a través de los barrancos de La Gomera. Desde 1999 se enseña en sus escuelas y sigue vivo como patrimonio mundial.",
+      "source_name": "Smithsonian Magazine",
+      "source_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484/",
+      "published_at": "2021-08-25",
+      "tags": [
+        "idiomas",
+        "silbo-gomero",
+        "acustica",
+        "canarias"
+      ],
+      "image_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
+      "image_prompt": "Dramatic volcanic mountain ravines at twilight with luminous turquoise acoustic wave arcs leaping cleanly from one dark rocky peak to another across mist-filled canyons, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 24,
+          "y": 46,
+          "label": "2 vocales y 4 consonantes",
+          "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
+        },
+        {
+          "x": 54,
+          "y": 34,
+          "label": "Hasta 5 km de alcance",
+          "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
+        },
+        {
+          "x": 76,
+          "y": 62,
+          "label": "Vivo en las aulas",
+          "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "quiz",
+        "prompt": "¿Cuántas culturas conservan aún formas de lenguaje silbado?",
+        "options": [
+          "Menos de 10",
+          "Más de 80"
+        ],
+        "correct_index": 1,
+        "answer": "Los lingüistas han documentado más de 80 comunidades con hablas silbadas, desde Canarias y Turquía hasta Oaxaca y los Pirineos."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
+        "thumb_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
+        "alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 24,
+            "y": 46,
+            "label": "2 vocales y 4 consonantes",
+            "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
+          },
+          {
+            "x": 54,
+            "y": 34,
+            "label": "Hasta 5 km de alcance",
+            "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
+          },
+          {
+            "x": 76,
+            "y": 62,
+            "label": "Vivo en las aulas",
+            "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
     {
       "id": "ness-labs-mito-sistema-productividad-perfecto",
       "canonical_url": "https://nesslabs.com/perfect-productivity-system",
@@ -340,244 +677,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "learning-scientists-seis-estrategias-evidencia",
-      "canonical_url": "https://www.learningscientists.org/blog/2016/8/18-1",
-      "title_hash": "bf6d45e968e5186273f722c338259316",
-      "kind": "evergreen",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "Las 6 estrategias de estudio con mayor respaldo científico",
-      "summary_beats": [
-        "Décadas de psicología experimental se resumen en seis técnicas de alto impacto difundidas por The Learning Scientists para estudiantes y docentes.",
-        "Los dos pilares centrales son la práctica espaciada (repartir repasos en varios días) y la práctica de recuperación (evocar sin mirar los apuntes).",
-        "Se completan con la elaboración (preguntarte cómo y por qué funciona algo), el intercalado, los ejemplos concretos y la codificación dual.",
-        "La codificación dual combina palabras con esquemas, líneas temporales o diagramas propios, creando dos rutas distintas para recuperar la misma idea."
-      ],
-      "takeaway": "Quédate con esto: sustituir la relectura pasiva por espaciado, recuperación activa y esquemas visuales multiplica lo que aprendes en las mismas horas.",
-      "voice_script": "Si tuvieras que resumir décadas de ciencia sobre cómo estudiar mejor, The Learning Scientists lo condensa en seis estrategias probadas. Primero, espaciar tus repasos en varios días y examinarte sin mirar los apuntes. Después, añadir elaboración preguntándote por qué funciona cada idea, mezclar ejercicios, buscar ejemplos concretos y usar codificación dual: combinar palabras con tus propios diagramas. Dos rutas en la memoria —texto e imagen— recuerdan mucho más que una.",
-      "source_name": "The Learning Scientists",
-      "source_url": "https://www.learningscientists.org/blog/2016/8/18-1",
-      "published_at": "2016-08-18",
-      "tags": [
-        "estudios",
-        "codificacion-dual",
-        "memoria",
-        "ciencia"
-      ],
-      "image_url": "/api/image/learning-scientists-seis-estrategias-evidencia",
-      "image_prompt": "Six symmetrical glowing hexagonal crystal tiles arranged in a refined dark studio constellation, each housing a subtle luminous gold and lime geometric emblem of diagrams, timelines, and neural links, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Seis hexágonos de cristal iluminados representando las estrategias científicas de estudio",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para aclarar un malentendido común sobre la codificación dual",
-        "options": [],
-        "correct_index": 0,
-        "answer": "No significa «estilos de aprendizaje» (visual vs. auditivo): casi todos aprendemos mejor al combinar texto claro con esquemas simples que expliquen relaciones."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/learning-scientists-seis-estrategias-evidencia",
-        "thumb_url": "/api/image/learning-scientists-seis-estrategias-evidencia",
-        "alt": "Seis hexágonos de cristal iluminados representando las estrategias científicas de estudio",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "learning-scientists-intercalado-estudio-activo",
-      "canonical_url": "https://www.learningscientists.org/blog/2016/8/11-1",
-      "title_hash": "6cb482f920c25626aad554e044aa8896",
-      "kind": "evergreen",
-      "category": "estudios",
-      "category_label": "Estudios",
-      "headline": "Intercalado: por qué mezclar ejercicios mejora tus resultados",
-      "summary_beats": [
-        "Al estudiar matemáticas, idiomas o música solemos practicar por bloques: veinte ejercicios iguales seguidos antes de pasar al siguiente tema.",
-        "El equipo de psicólogas cognitivas The Learning Scientists explica que el intercalado (interleaving) logra mejores notas mezclando tipos de problemas en la misma sesión.",
-        "Cuando repites un bloque idéntico ya sabes qué fórmula aplicar sin pensar; al mezclar, entrenas la habilidad clave de un examen: identificar qué estrategia toca.",
-        "No se trata de hacer multitarea caótica, sino de rotar con intención entre temas afines para captar sus diferencias sutiles."
-      ],
-      "takeaway": "Quédate con esto: mezclar tipos distintos de problemas al practicar te entrena para elegir la herramienta correcta cuando el examen no te da pistas.",
-      "voice_script": "Cuando estudiamos, casi todos hacemos lo mismo: veinte ejercicios seguidos del tema uno y luego veinte del tema dos. Pero el equipo de The Learning Scientists demuestra que mezclar tipos de problemas en una misma sesión —una técnica llamada intercalado— da resultados mucho mejores. ¿Por qué? Porque en un examen real nadie te dice qué fórmula toca usar. Mezclar ejercicios obliga a tu cerebro a comparar, distinguir matices y elegir la estrategia adecuada.",
-      "source_name": "The Learning Scientists",
-      "source_url": "https://www.learningscientists.org/blog/2016/8/11-1",
-      "published_at": "2016-08-11",
-      "tags": [
-        "estudios",
-        "intercalado",
-        "examenes",
-        "ciencia"
-      ],
-      "image_url": "/api/image/learning-scientists-intercalado-estudio-activo",
-      "image_prompt": "Three distinct translucent geometric shapes—a glowing gold cube, a lime tetrahedron, and a cyan sphere—interwoven gracefully in an alternating rhythmic orbital pattern over a sleek dark grid, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and saffron yellow lime rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Tres figuras geométricas distintas alternándose en un patrón orbital luminoso",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 26,
-          "y": 44,
-          "label": "Bloque repetitivo",
-          "detail": "Hacer 20 problemas iguales vuelve el proceso mecánico y oculta si sabes elegir método."
-        },
-        {
-          "x": 54,
-          "y": 48,
-          "label": "Cambio intencional",
-          "detail": "Alternar tipos A, B y C entrena la discriminación entre conceptos parecidos."
-        },
-        {
-          "x": 76,
-          "y": 64,
-          "label": "Sin multitarea",
-          "detail": "Intercalar exige dedicar tiempo suficiente a cada idea antes de pasar a la siguiente."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuál es la ventaja principal del intercalado frente a la práctica en bloque?",
-        "options": [
-          "Te entrena a elegir qué estrategia aplicar",
-          "Te permite mirar el móvil entre temas"
-        ],
-        "correct_index": 0,
-        "answer": "Al mezclar tipos de problemas, practicas reconocer las señales que indican qué método resuelve cada caso."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/learning-scientists-intercalado-estudio-activo",
-        "thumb_url": "/api/image/learning-scientists-intercalado-estudio-activo",
-        "alt": "Tres figuras geométricas distintas alternándose en un patrón orbital luminoso",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 26,
-            "y": 44,
-            "label": "Bloque repetitivo",
-            "detail": "Hacer 20 problemas iguales vuelve el proceso mecánico y oculta si sabes elegir método."
-          },
-          {
-            "x": 54,
-            "y": 48,
-            "label": "Cambio intencional",
-            "detail": "Alternar tipos A, B y C entrena la discriminación entre conceptos parecidos."
-          },
-          {
-            "x": 76,
-            "y": 64,
-            "label": "Sin multitarea",
-            "detail": "Intercalar exige dedicar tiempo suficiente a cada idea antes de pasar a la siguiente."
-          }
-        ],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "sciencedaily-dopamina-escalofrios-musica",
-      "canonical_url": "https://www.sciencedaily.com/releases/2011/01/110112111117.htm",
-      "title_hash": "f90205ab40b9025778cc8c410a4c14ed",
-      "kind": "evergreen",
-      "category": "musica",
-      "category_label": "Música",
-      "headline": "Por qué una canción te eriza la piel antes del estribillo",
-      "summary_beats": [
-        "Un estudio clave de la Universidad McGill publicado en Nature Neuroscience escaneó cerebros mientras voluntarios escuchaban pasajes que les causaban escalofríos.",
-        "Las pruebas con PET y resonancia funcional confirmaron que la música intensa libera dopamina en el cuerpo estriado, el mismo circuito de recompensa que la comida.",
-        "El hallazgo más sorprendente fue temporal: el cerebro ya libera dopamina segundos antes del clímax musical, durante la pura anticipación de lo que viene.",
-        "Por eso los crescendos, pausas y cambios de acorde nos atrapan tanto: premian a un cerebro adicto a predecir patrones sonoros."
-      ],
-      "takeaway": "Quédate con esto: el escalofrío musical nace del juego entre tensión y recompensa que activa la dopamina incluso antes de que llegue tu nota favorita.",
-      "voice_script": "¿Por qué una simple melodía puede ponerte la piel de gallina? Neurocientíficos de la Universidad McGill escanearon cerebros durante esos escalofríos musicales y descubrieron una descarga real de dopamina en el sistema de recompensa. Pero lo más fascinante no ocurre solo en el clímax: la dopamina ya empieza a subir segundos antes, mientras tu cerebro anticipa el cambio de acorde o el estribillo. La música nos emociona porque convierte predecir el futuro en placer químico.",
-      "source_name": "ScienceDaily",
-      "source_url": "https://www.sciencedaily.com/releases/2011/01/110112111117.htm",
-      "published_at": "2011-01-12",
-      "tags": [
-        "musica",
-        "neurociencia",
-        "dopamina",
-        "frisson"
-      ],
-      "image_url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
-      "image_prompt": "A translucent sculptural human brain profile intertwined with delicate golden harp strings and pulsing luminous synaptic sparks flowing along harmonic sound waves, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and magenta violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Perfil escultórico de un cerebro entrelazado con cuerdas doradas y destellos de dopamina",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 34,
-          "y": 42,
-          "label": "Fase de anticipación",
-          "detail": "El núcleo caudado libera dopamina antes del clímax mientras el cerebro predice la resolución."
-        },
-        {
-          "x": 62,
-          "y": 54,
-          "label": "Pico de frisson",
-          "detail": "En el momento álgido, el núcleo accumbens dispara el placer físico y el escalofrío."
-        },
-        {
-          "x": 48,
-          "y": 74,
-          "label": "Señales corporales",
-          "detail": "El pulso, la respiración y la conductancia de la piel cambian de forma medible."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuándo empieza a liberarse dopamina ante tu pasaje musical favorito?",
-        "options": [
-          "Solo tras terminar el estribillo",
-          "Ya en la anticipación previa al clímax"
-        ],
-        "correct_index": 1,
-        "answer": "El estudio de McGill mostró dos fases distintas: una descarga anticipatoria antes del pico y otra en la experiencia culminante."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
-        "thumb_url": "/api/image/sciencedaily-dopamina-escalofrios-musica",
-        "alt": "Perfil escultórico de un cerebro entrelazado con cuerdas doradas y destellos de dopamina",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 34,
-            "y": 42,
-            "label": "Fase de anticipación",
-            "detail": "El núcleo caudado libera dopamina antes del clímax mientras el cerebro predice la resolución."
-          },
-          {
-            "x": 62,
-            "y": 54,
-            "label": "Pico de frisson",
-            "detail": "En el momento álgido, el núcleo accumbens dispara el placer físico y el escalofrío."
-          },
-          {
-            "x": 48,
-            "y": 74,
-            "label": "Señales corporales",
-            "detail": "El pulso, la respiración y la conductancia de la piel cambian de forma medible."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"

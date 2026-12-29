@@ -3,6 +3,352 @@
   "count": 10,
   "items": [
     {
+      "id": "psicologia-disonancia-cognitiva-conflicto-mental",
+      "canonical_url": "https://www.britannica.com/science/cognitive-dissonance",
+      "title_hash": "6000de908bd18d3ae035d0c8b7493a15",
+      "kind": "evergreen",
+      "category": "psicologia",
+      "category_label": "Psicología",
+      "headline": "Por qué inventas excusas cuando tus actos chocan con tus valores",
+      "summary_beats": [
+        "Leon Festinger formuló en los años 50 la teoría de la disonancia cognitiva para explicar el malestar de contradecirse.",
+        "Ocurre cuando sostienes dos ideas opuestas o actúas en contra de un valor que consideras importante.",
+        "Para aliviar esa tensión incómoda, la mente suele elegir el camino rápido: justificarse o minimizar el daño en vez de cambiar.",
+        "Detectar esa incomodidad a tiempo sirve como brújula honesta para corregir el rumbo antes de autoengañarte."
+      ],
+      "takeaway": "Quédate con esto: cuando te pilles justificando algo que no encaja contigo, úsalo como señal para ajustar tus actos, no tu relato.",
+      "voice_script": "Por qué inventas excusas cuando tus actos chocan con tus valores. La disonancia cognitiva, descrita por Leon Festinger, es la tensión mental que surge al contradecirte y que suele empujarte a racionalizar errores en lugar de corregirlos. Quédate con esto: cuando te sorprendas justificándote, ajusta tus actos en lugar de retorcer tu relato.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/science/cognitive-dissonance",
+      "published_at": "2026-04-09",
+      "tags": [
+        "disonancia-cognitiva",
+        "autoengano",
+        "conducta",
+        "psicologia"
+      ],
+      "image_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+      "image_prompt": "Two sleek hovering opposing magnetic glass hemispheres glowing with indigo and lavender tension arcs pulling apart in dark minimalist space, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and lavender indigo rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para recordar qué psicólogo formuló esta teoría",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El psicólogo social Leon Festinger formuló la teoría de la disonancia cognitiva en la década de 1950."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+        "thumb_url": "/api/image/psicologia-disonancia-cognitiva-conflicto-mental",
+        "alt": "Dos hemisferios de cristal enfrentados con arcos de tensión simbolizando disonancia cognitiva",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "historia-biblioteca-alejandria-saber",
+      "canonical_url": "https://www.britannica.com/topic/Library-of-Alexandria",
+      "title_hash": "ca4118c6c80709c65d842ce36212cd45",
+      "kind": "evergreen",
+      "category": "historia",
+      "category_label": "Historia",
+      "headline": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad",
+      "summary_beats": [
+        "Fundada bajo la dinastía ptolemaica en Egipto, fue la biblioteca más célebre y ambiciosa del mundo clásico.",
+        "Formaba parte del Museion, un centro real de investigación donde sabios de todo el Mediterráneo estudiaban ciencia y letras.",
+        "Su objetivo era recopilar, copiar y catalogar en rollos de papiro el conocimiento universal disponible entonces.",
+        "Su posterior desaparición recordó a la humanidad el riesgo de concentrar el patrimonio cultural en un único lugar sin copias."
+      ],
+      "takeaway": "Quédate con esto: preservar y respaldar el conocimiento en múltiples soportes es tan importante como crearlo.",
+      "voice_script": "La Biblioteca de Alejandría aspiró a reunir todo el saber de la Antigüedad. Integrada en el Museion de Egipto, reunió a sabios de todo el Mediterráneo para copiar y catalogar el conocimiento en papiro, recordándonos la fragilidad de no diversificar copias. Quédate con esto: respaldar el conocimiento es tan importante como generarlo.",
+      "source_name": "Encyclopædia Britannica",
+      "source_url": "https://www.britannica.com/topic/Library-of-Alexandria",
+      "published_at": "2026-03-22",
+      "tags": [
+        "alejandria",
+        "antiguedad",
+        "conocimiento",
+        "historia"
+      ],
+      "image_url": "/api/image/historia-biblioteca-alejandria-saber",
+      "image_prompt": "Grand atmospheric classical stone library rotunda filled with glowing warm golden papyrus scroll shelves bathed in a cool skylight shaft, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber bronze rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
+      "image_status": "pending",
+      "interaction_type": "parallax",
+      "hotspots": [],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer el nombre del centro de investigación que la alojaba",
+        "options": [],
+        "correct_index": 0,
+        "answer": "La biblioteca formaba parte del Museion, el gran instituto real dedicado a las musas y a la investigación en Alejandría."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/historia-biblioteca-alejandria-saber",
+        "thumb_url": "/api/image/historia-biblioteca-alejandria-saber",
+        "alt": "Gran biblioteca clásica con estanterías iluminadas de rollos de papiro antiguos",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "parallax",
+        "hotspots": [],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "economia-inflacion-como-erosiona-poder-adquisitivo",
+      "canonical_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
+      "title_hash": "344064ff094d70fb40eccd6d4f3c18ca",
+      "kind": "evergreen",
+      "category": "economia",
+      "category_label": "Economía y dinero",
+      "headline": "Qué es la inflación y por qué dos motores distintos disparan los precios",
+      "summary_beats": [
+        "Según la guía básica del FMI, la inflación mide el ritmo al que sube el nivel general de precios y cae el poder de compra.",
+        "Puede nacer por tirón de demanda cuando el gasto colectivo supera lo que la economía es capaz de producir.",
+        "También surge por empujón de costes cuando se encarecen insumos críticos como la energía o se atascan suministros.",
+        "Dejar ahorros a largo plazo quietos sin rentabilidad hace que pierdan capacidad de compra aunque la cifra en cuenta no baje."
+      ],
+      "takeaway": "Quédate con esto: no mires solo cuánto dinero tienes hoy, sino cuánto poder adquisitivo real conserva tras descontar la inflación.",
+      "voice_script": "Qué es la inflación y por qué dos motores distintos disparan los precios. La guía del Fondo Monetario Internacional explica que puede nacer por exceso de demanda o por subida de costes como la energía, erosionando el dinero quieto con el paso de los años. Quédate con esto: evalúa siempre tu ahorro en poder adquisitivo real, no solo en cifras.",
+      "source_name": "International Monetary Fund (IMF)",
+      "source_url": "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation-Prices-on-the-Rise",
+      "published_at": "2026-03-11",
+      "tags": [
+        "inflacion",
+        "dinero",
+        "poder-adquisitivo",
+        "economia"
+      ],
+      "image_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
+      "image_prompt": "Minimalist glass balance scale with luminous mint-green currency tokens on one pan rising against glowing golden price wave bars on the other, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and financial mint green rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 44,
+          "label": "Tirón de demanda",
+          "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
+        },
+        {
+          "x": 72,
+          "y": 48,
+          "label": "Empujón de costes",
+          "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
+        },
+        {
+          "x": 50,
+          "y": 72,
+          "label": "Poder adquisitivo",
+          "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para ver los dos grandes tipos de presión inflacionaria",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Los economistas distinguen entre inflación de demanda (demand-pull) e inflación de costes (cost-push)."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
+        "thumb_url": "/api/image/economia-inflacion-como-erosiona-poder-adquisitivo",
+        "alt": "Balanza de cristal comparando monedas luminosas con barras ascendentes de precios",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 44,
+            "label": "Tirón de demanda",
+            "detail": "Demasiado gasto compitiendo por bienes y servicios limitados empuja los precios al alza."
+          },
+          {
+            "x": 72,
+            "y": 48,
+            "label": "Empujón de costes",
+            "detail": "Subidas en energía, materias primas o transporte se trasladan al precio final."
+          },
+          {
+            "x": 50,
+            "y": 72,
+            "label": "Poder adquisitivo",
+            "detail": "Con la misma cantidad de dinero compras menos bienes si los precios suben más que tus ingresos."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "cal-newport-crisis-atencion-original-steno",
+      "canonical_url": "https://calnewport.com/the-original-attention-crisis",
+      "title_hash": "6ea110db952bcba42e9fbd3641437633",
+      "kind": "evergreen",
+      "category": "productividad",
+      "category_label": "Productividad",
+      "headline": "La primera crisis de atención nació en el siglo XVII con la imprenta",
+      "summary_beats": [
+        "Creemos que la sobrecarga informativa empezó con el móvil, pero Cal Newport rescata el diario del anatomista y geólogo del siglo XVII Nicolás Steno.",
+        "Abandonado a un torrente inédito de libros impresos y cartas científicas, Steno se sentía desbordado y temía dispersarse sin terminar ninguna investigación.",
+        "Sus reglas personales de 1659 parecen un manual moderno de productividad: fijar horas concretas para las tareas difíciles, evitar las prisas dañinas y centrarse en un tema cada vez.",
+        "La lección cruza cuatro siglos: cada revolución informativa exige inventar barreras deliberadas para proteger el pensamiento profundo."
+      ],
+      "takeaway": "Quédate con esto: la distracción no es solo un fallo de fuerza de voluntad; desde la imprenta requiere reglas claras de tiempo y prioridad.",
+      "voice_script": "Pensamos que la sobrecarga de información es cosa de notificaciones, pero Cal Newport recuerda que en el siglo XVII el científico Nicolás Steno sufrió la misma angustia por culpa de la imprenta. Entre tantos libros nuevos temía no profundizar en nada. Su receta en 1659 fue sorprendentemente actual: reservar horas fijas para el trabajo difícil, huir de la prisa frenética y atacar un solo tema a la vez. Cuatro siglos después, el antídoto contra el ruido sigue siendo el mismo.",
+      "source_name": "Cal Newport",
+      "source_url": "https://calnewport.com/the-original-attention-crisis/",
+      "published_at": "2026-03-09",
+      "tags": [
+        "productividad",
+        "historia",
+        "time-blocking",
+        "foco"
+      ],
+      "image_url": "/api/image/cal-newport-crisis-atencion-original-steno",
+      "image_prompt": "An antique 17th-century brass sundial and leather-bound scientist journal surrounded by floating translucent parchment pages in dark space, organized into crisp glowing amber geometric time blocks, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
+      "image_status": "pending",
+      "interaction_type": "hotspots",
+      "hotspots": [
+        {
+          "x": 28,
+          "y": 40,
+          "label": "Bloques fijos",
+          "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
+        },
+        {
+          "x": 54,
+          "y": 54,
+          "label": "Sin prisa dañina",
+          "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
+        },
+        {
+          "x": 74,
+          "y": 66,
+          "label": "Un solo tema",
+          "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
+        }
+      ],
+      "compare": null,
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para saber por qué Nicolás Steno es famoso en la ciencia",
+        "options": [],
+        "correct_index": 0,
+        "answer": "Gracias a su disciplina de estudio, Steno sentó las bases de la estratigrafía moderna al explicar cómo se forman y superponen las capas geológicas."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/cal-newport-crisis-atencion-original-steno",
+        "thumb_url": "/api/image/cal-newport-crisis-atencion-original-steno",
+        "alt": "Cuaderno científico del siglo XVII rodeado de bloques geométricos luminosos de tiempo",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "hotspots",
+        "hotspots": [
+          {
+            "x": 28,
+            "y": 40,
+            "label": "Bloques fijos",
+            "detail": "Steno reservaba franjas intactas del día para los problemas científicos más exigentes."
+          },
+          {
+            "x": 54,
+            "y": 54,
+            "label": "Sin prisa dañina",
+            "detail": "Evitaba la «precipitación perjudicial», equivalente histórico a la falsa productividad multitarea."
+          },
+          {
+            "x": 74,
+            "y": 66,
+            "label": "Un solo tema",
+            "detail": "Priorizaba cerrar una línea de estudio antes de abrir cinco lecturas nuevas en paralelo."
+          }
+        ],
+        "compare": null
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
+      "id": "salud-caminar-3000-5000-pasos-alzheimer",
+      "canonical_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers",
+      "title_hash": "0b208e48286ddaded91ec3f33384fd77",
+      "kind": "evergreen",
+      "category": "salud",
+      "category_label": "Salud y hábitos",
+      "headline": "Caminar solo 3.000 a 5.000 pasos al día puede retrasar el alzhéimer",
+      "summary_beats": [
+        "Un estudio de Harvard y Mass General Brigham publicado en Nature Medicine siguió a 296 adultos mayores durante casi nueve años.",
+        "Caminar entre 3.000 y 5.000 pasos diarios se asoció con retrasar el deterioro cognitivo una media de tres años.",
+        "Llegar a entre 5.000 y 7.500 pasos elevó ese retraso hasta siete años y frenó la acumulación de proteína tau.",
+        "La conclusión libera de la obsesión por los 10.000 pasos: incluso aumentos pequeños y constantes protegen tu cerebro."
+      ],
+      "takeaway": "Quédate con esto: una caminata diaria de 20 a 30 minutos ya construye una defensa medible para tu memoria futura.",
+      "voice_script": "Caminar solo tres mil a cinco mil pasos al día puede retrasar el alzhéimer. Un estudio de Harvard publicado en Nature Medicine observó que ese hábito modesto retrasó tres años el deterioro cognitivo y hasta siete años al llegar a siete mil quinientos pasos. Quédate con esto: una caminata diaria de veinte o treinta minutos ya protege tu cerebro.",
+      "source_name": "Harvard Gazette",
+      "source_url": "https://news.harvard.edu/gazette/story/2025/11/walking-3000-5000-steps-a-day-may-delay-alzheimers/",
+      "published_at": "2025-11-03",
+      "tags": [
+        "caminar",
+        "alzheimer",
+        "longevidad",
+        "salud"
+      ],
+      "image_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
+      "image_prompt": "Serene twilight forest walking path lined with soft bioluminescent emerald stepping stones leading toward a glowing horizon, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and vital emerald rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
+      "image_alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
+      "image_status": "pending",
+      "interaction_type": "compare",
+      "hotspots": [],
+      "compare": {
+        "before_label": "Sedentario",
+        "after_label": "3.000–7.500 pasos",
+        "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
+        "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+      },
+      "reveal": {
+        "type": "fact",
+        "prompt": "Toca para conocer cuántos años duró el seguimiento del estudio",
+        "options": [],
+        "correct_index": 0,
+        "answer": "El Harvard Aging Brain Study siguió a 296 adultos mayores durante una mediana cercana a los nueve años."
+      },
+      "story": null,
+      "image": {
+        "url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
+        "thumb_url": "/api/image/salud-caminar-3000-5000-pasos-alzheimer",
+        "alt": "Sendero boscoso al anochecer iluminado por pasos luminosos en tonos esmeralda",
+        "credit": "Ilustración generada por IA · Swipe",
+        "status": "pending",
+        "interaction_type": "compare",
+        "hotspots": [],
+        "compare": {
+          "before_label": "Sedentario",
+          "after_label": "3.000–7.500 pasos",
+          "before_note": "Menos de 3.000 pasos: avance más rápido de proteína tau",
+          "after_note": "Retraso medio de 3 a 7 años en el deterioro cognitivo"
+        }
+      },
+      "created_at": "2026-12-21T22:44:10Z"
+    },
+    {
       "id": "llega-la-version-v0-2-0-con-soporte-para-llama-4-6de6e9a7",
       "canonical_url": "https://github.com/meta-llama/llama-models/releases/tag/v0.2.0",
       "title_hash": "6bc488c9e9ddcf633f24c7bbd793cec2",
@@ -400,343 +746,6 @@
         "status": "pending",
         "interaction_type": "parallax",
         "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-manuscrito-voynich-enigma-medieval",
-      "canonical_url": "https://www.britannica.com/topic/Voynich-manuscript",
-      "title_hash": "8e3467e4bd0cc14ca34fdf7e322b1687",
-      "kind": "evergreen",
-      "category": "curiosidades",
-      "category_label": "Curiosidades",
-      "headline": "El manuscrito Voynich: seis siglos de botánica que nadie lee",
-      "summary_beats": [
-        "Adquirido en 1912 por el librero Wilfrid Voynich, este códice de pergamino datado por radiocarbono entre 1404 y 1438 es el libro más enigmático del mundo.",
-        "Sus páginas están llenas de plantas que no existen en ningún herbario conocido, diagramas astronómicos extraños y figuras diminutas entre tubos verdes.",
-        "Todo el texto está escrito con trazo fluido en un alfabeto único —el «voynichés»— que cumple leyes estadísticas de las lenguas reales, pero nadie ha podido traducir.",
-        "Criptógrafos militares, lingüistas y modelos de IA han chocado contra él durante un siglo, debatiendo si es un idioma perdido, un cifrado o un elaborado engaño medieval."
-      ],
-      "takeaway": "Quédate con esto: incluso en plena era de la inteligencia artificial, un códice medieval de 240 páginas sigue recordándonos que no todos los misterios se rinden.",
-      "voice_script": "En 1912 un librero compró en Italia un códice medieval que aún hoy nadie logra leer. El manuscrito Voynich, datado a principios del siglo XV, mezcla plantas imposibles, cartas celestes y una escritura fluida en un alfabeto desconocido. Sus palabras siguen patrones estadísticos propios de una lengua real, pero ni criptógrafos ni modelos modernos han roto su código. El enigma sigue intacto: ¿idioma perdido, cifrado o engaño medieval?",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/topic/Voynich-manuscript",
-      "published_at": "2024-02-20",
-      "tags": [
-        "curiosidades",
-        "voynich",
-        "criptografia",
-        "historia"
-      ],
-      "image_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-      "image_prompt": "An open antique illuminated medieval vellum codex hovering in dark archive shadow, featuring surreal glowing botanical illustrations of impossible luminous translucent flora and concentric celestial astrolabe rings without any written letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and orchid fuchsia rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Hipótesis de idioma/cifrado",
-        "after_label": "Hipótesis de engaño",
-        "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
-        "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
-      },
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber dónde se guarda hoy el manuscrito Voynich",
-        "options": [],
-        "correct_index": 0,
-        "answer": "Se conserva en la Biblioteca Beinecke de Libros Raros y Manuscritos de la Universidad de Yale, completamente digitalizado para cualquiera que intente descifrarlo."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-        "thumb_url": "/api/image/britannica-manuscrito-voynich-enigma-medieval",
-        "alt": "Códice medieval abierto en penumbra con ilustraciones botánicas imposibles y anillos celestes",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Hipótesis de idioma/cifrado",
-          "after_label": "Hipótesis de engaño",
-          "before_note": "Presenta estructura estadística tipo ley de Zipf y escritura fluida sin tachaduras.",
-          "after_note": "Algunas repeticiones de sílabas y plantas irreales sugieren un método generativo o farsa elaborada."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "britannica-piedra-rosetta-decreto-egipcio",
-      "canonical_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
-      "title_hash": "f8bdfa9852c0804280868a271aa3bb8f",
-      "kind": "evergreen",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "headline": "La Piedra Rosetta era un decreto fiscal que resucitó Egipto",
-      "summary_beats": [
-        "Hallada en 1799 durante la expedición de Napoleón en Egipto, la Piedra Rosetta suele imaginarse como un poema sagrado, pero en realidad contiene un decreto burocrático.",
-        "Tallada en 196 a. C. en honor del joven faraón Ptolomeo V, detalla exenciones de impuestos, privilegios sacerdotales y órdenes para erigir estatuas reales.",
-        "Su valor colosal radica en repetir ese mismo texto en tres escrituras: jeroglífico ceremonial, demótico cotidiano y griego antiguo administrativo.",
-        "Como el griego sí se leía, permitió a Thomas Young y Jean-François Champollion descifrar los jeroglíficos en los años 1820 y devolver la voz a 3.000 años de historia."
-      ],
-      "takeaway": "Quédate con esto: a veces la pieza que desbloquea toda una civilización olvidada no es una profecía, sino un trámite administrativo repetido en tres idiomas.",
-      "voice_script": "Imaginamos la Piedra Rosetta como un secreto místico, pero en realidad es un decreto fiscal del año 196 antes de Cristo. En ella, un consejo de sacerdotes elogiaba al joven rey Ptolomeo V a cambio de rebajas de impuestos y privilegios para los templos. Lo prodigioso es que el mismo texto se talló en jeroglíficos, escritura demótica y griego antiguo. Gracias al griego, Champollion descifró los jeroglíficos en el siglo XIX y resucitó tres mil años de historia egipcia.",
-      "source_name": "Encyclopædia Britannica",
-      "source_url": "https://www.britannica.com/story/what-does-the-rosetta-stone-say",
-      "published_at": "2023-09-14",
-      "tags": [
-        "idiomas",
-        "historia",
-        "jeroglificos",
-        "egipto"
-      ],
-      "image_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-      "image_prompt": "A dramatic carved black granodiorite stone slab fragment suspended in dark museum spotlight, divided horizontally into three subtly glowing translucent strata of abstract geometric carvings without readable letters, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
-      "image_status": "pending",
-      "interaction_type": "parallax",
-      "hotspots": [],
-      "compare": null,
-      "reveal": {
-        "type": "fact",
-        "prompt": "Toca para saber por qué la piedra está rota por arriba",
-        "options": [],
-        "correct_index": 0,
-        "answer": "La losa original era una estela mucho más alta: de sus tres bandas, la superior en jeroglíficos es la más fragmentada y conserva solo 14 líneas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-        "thumb_url": "/api/image/britannica-piedra-rosetta-decreto-egipcio",
-        "alt": "Losa de piedra negra dividida en tres franjas luminosas evocando escrituras antiguas",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "parallax",
-        "hotspots": [],
-        "compare": null
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "sep-estoicismo-dicotomia-control",
-      "canonical_url": "https://plato.stanford.edu/entries/stoicism",
-      "title_hash": "00465facd2d5580a2761fe44c1540523",
-      "kind": "evergreen",
-      "category": "filosofia",
-      "category_label": "Filosofía",
-      "headline": "Estoicismo clásico: la brújula entre lo que controlas y lo que no",
-      "summary_beats": [
-        "Fundado en Atenas por Zenón de Citio hacia el 300 a. C. y desarrollado por Séneca, Epicteto y Marco Aurelio, el estoicismo unía lógica, física y ética práctica.",
-        "Su idea más célebre divide el mundo en dos terrenos: tus juicios, deseos y acciones dependen de ti; la fama, el clima o la opinión ajena no.",
-        "Para los estoicos, el único bien auténtico es la virtud —sabiduría, coraje, justicia y templanza—, mientras el resto son «indiferentes» que no definen tu valía.",
-        "Lejos de reprimir emociones, la práctica estoica entrena la claridad mental para responder con serenidad en vez de reaccionar por impulso."
-      ],
-      "takeaway": "Quédate con esto: la serenidad estoica no consiste en no sentir nada, sino en invertir tu energía solo donde realmente tienes capacidad de acción.",
-      "voice_script": "El estoicismo nació en un pórtico de Atenas hace más de dos mil trescientos años, y su herramienta estrella sigue intacta: la dicotomía del control. Epicteto, Séneca y el emperador Marco Aurelio insistían en que casi todo nuestro sufrimiento nace de pelear contra cosas que no dependen de nosotros, como el pasado o la opinión ajena. No se trata de volverse frío ni indiferente, sino de reservar toda tu fuerza para tus juicios, tus hábitos y cómo decides responder hoy.",
-      "source_name": "Stanford Encyclopedia of Philosophy",
-      "source_url": "https://plato.stanford.edu/entries/stoicism/",
-      "published_at": "2023-02-10",
-      "tags": [
-        "filosofia",
-        "estoicismo",
-        "marco-aurelio",
-        "etica"
-      ],
-      "image_url": "/api/image/sep-estoicismo-dicotomia-control",
-      "image_prompt": "A serene classical marble bust of an ancient philosopher partially surrounded by a glowing golden concentric circle shielding it from swirling dark storm clouds and golden sparks outside the ring, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and antique gold violet rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Fuera de tu control",
-        "after_label": "Bajo tu control",
-        "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
-        "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Por qué se llama «estoicismo» esta escuela filosófica?",
-        "options": [
-          "Por la Stoa Poikile, el pórtico donde enseñaba Zenón",
-          "Por el nombre del maestro de Marco Aurelio"
-        ],
-        "correct_index": 0,
-        "answer": "Zenón de Citio reunía a sus discípulos en la Stoa Poikile (el «Pórtico Pintado») del ágora de Atenas."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/sep-estoicismo-dicotomia-control",
-        "thumb_url": "/api/image/sep-estoicismo-dicotomia-control",
-        "alt": "Busto clásico de mármol protegido por un círculo dorado frente a una tormenta exterior",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Fuera de tu control",
-          "after_label": "Bajo tu control",
-          "before_note": "Resultados ajenos, reputación, imprevistos y reacciones de otras personas.",
-          "after_note": "Tus juicios, la preparación diaria, tu carácter y la respuesta que eliges dar."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "ness-labs-efecto-zeigarnik-tareas-abiertas",
-      "canonical_url": "https://nesslabs.com/unfinished-tasks",
-      "title_hash": "1291d4854d71c9cacdc9c3c04c71785b",
-      "kind": "evergreen",
-      "category": "productividad",
-      "category_label": "Productividad",
-      "headline": "Efecto Zeigarnik: por qué las tareas a medias secuestran tu mente",
-      "summary_beats": [
-        "La psicóloga Bluma Zeigarnik observó en los años veinte que los camareros recordaban con precisión los pedidos sin cobrar, pero los olvidaban en cuanto se pagaban.",
-        "Ness Labs explica cómo este fenómeno se combina con el efecto Ovsiankina: el impulso persistente de retomar cualquier tarea interrumpida.",
-        "Cuando acumulas diez asuntos abiertos sin plan claro, esa tensión cognitiva genera ruido de fondo, ansiedad y fatiga mental constante.",
-        "El antídoto científico es sorprendentemente práctico: no necesitas acabar todo hoy, basta anotar el siguiente paso concreto para que tu cerebro suelte la alarma."
-      ],
-      "takeaway": "Quédate con esto: escribir dónde y cuándo retomarás una tarea inacabada apaga el bucle mental que te impide descansar o concentrarte.",
-      "voice_script": "¿Por qué a medianoche te acuerdas de un correo sin responder y no de los diez que sí cerraste? Es el efecto Zeigarnik, junto al efecto Ovsiankina: las tareas interrumpidas dejan una tensión mental que te empuja a retomarlas. Como explica Ness Labs, tener demasiados frentes abiertos drena tu memoria de trabajo. Pero hay un truco respaldado por la psicología: no hace falta terminarlo todo hoy; anotar el próximo paso concreto calma al cerebro al instante.",
-      "source_name": "Ness Labs",
-      "source_url": "https://nesslabs.com/unfinished-tasks",
-      "published_at": "2022-06-14",
-      "tags": [
-        "productividad",
-        "zeigarnik",
-        "psicologia",
-        "enfoque"
-      ],
-      "image_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
-      "image_prompt": "Several glowing luminous amber ring loops hovering over a sleek dark desk, most broken and pulsing restlessly while one neatly closes into a calm steady golden circle resting on a minimalist dark index card, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and warm amber orange rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
-      "image_status": "pending",
-      "interaction_type": "compare",
-      "hotspots": [],
-      "compare": {
-        "before_label": "Bucle abierto",
-        "after_label": "Plan capturado",
-        "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
-        "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
-      },
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Dónde observó Bluma Zeigarnik por primera vez el efecto que lleva su nombre?",
-        "options": [
-          "Con camareros en un café de Viena",
-          "En pilotos de aviación comercial"
-        ],
-        "correct_index": 0,
-        "answer": "Notó junto a su mentor Kurt Lewin que los camareros retenían pedidos pendientes al detalle y los borraban al cerrar la cuenta."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
-        "thumb_url": "/api/image/ness-labs-efecto-zeigarnik-tareas-abiertas",
-        "alt": "Anillos luminosos abiertos flotando sobre una tarjeta donde un círculo se cierra en calma",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "compare",
-        "hotspots": [],
-        "compare": {
-          "before_label": "Bucle abierto",
-          "after_label": "Plan capturado",
-          "before_note": "Diez pendientes flotando en tu cabeza generan interrupciones internas y sensación de agobio.",
-          "after_note": "Registrar el siguiente paso concreto en un sistema externo libera la memoria de trabajo."
-        }
-      },
-      "created_at": "2026-12-21T22:44:10Z"
-    },
-    {
-      "id": "smithsonian-idiomas-silbados-silbo-gomero",
-      "canonical_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484",
-      "title_hash": "3eb131d7438a396cbab4b944bab39d84",
-      "kind": "evergreen",
-      "category": "idiomas",
-      "category_label": "Idiomas",
-      "headline": "Silbo Gomero: cómo un silbido traduce el español a 5 km",
-      "summary_beats": [
-        "Más de 80 culturas en montañas y bosques del planeta desarrollaron lenguas silbadas para conversar donde la voz hablada se apaga.",
-        "El caso más célebre es el Silbo Gomero de La Gomera, en Canarias, que no inventa un vocabulario nuevo sino que traduce el español hablado a tonos silbados.",
-        "Reduce las cinco vocales a dos silbidos y agrupa las consonantes en cuatro variaciones de altura y corte, logrando claridad a 3 o 5 kilómetros entre barrancos.",
-        "Declarado Patrimonio Inmaterial por la UNESCO y enseñado en las escuelas de la isla desde 1999, demuestra hasta dónde se adapta la lengua a la geografía."
-      ],
-      "takeaway": "Quédate con esto: las lenguas silbadas como el Silbo Gomero son auténtica ingeniería acústica humana diseñada para vencer montañas y distancias.",
-      "voice_script": "En más de ochenta culturas de montaña del mundo la gente conversa silbando, y el ejemplo más famoso está en Canarias: el Silbo Gomero. No es un código secreto de señales sueltas, sino el propio español comprimido en dos vocales y cuatro consonantes silbadas. Mientras la voz normal se pierde en el viento, un silbido viaja entre tres y cinco kilómetros a través de los barrancos de La Gomera. Desde 1999 se enseña en sus escuelas y sigue vivo como patrimonio mundial.",
-      "source_name": "Smithsonian Magazine",
-      "source_url": "https://www.smithsonianmag.com/science-nature/studying-whistled-languages-180978484/",
-      "published_at": "2021-08-25",
-      "tags": [
-        "idiomas",
-        "silbo-gomero",
-        "acustica",
-        "canarias"
-      ],
-      "image_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
-      "image_prompt": "Dramatic volcanic mountain ravines at twilight with luminous turquoise acoustic wave arcs leaping cleanly from one dark rocky peak to another across mist-filled canyons, dark atmospheric studio lighting, sleek editorial digital art, subtle electric cyan and sky blue teal rim lighting, high detail, centered focal subject, no text, no letters, no watermark",
-      "image_alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
-      "image_status": "pending",
-      "interaction_type": "hotspots",
-      "hotspots": [
-        {
-          "x": 24,
-          "y": 46,
-          "label": "2 vocales y 4 consonantes",
-          "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
-        },
-        {
-          "x": 54,
-          "y": 34,
-          "label": "Hasta 5 km de alcance",
-          "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
-        },
-        {
-          "x": 76,
-          "y": 62,
-          "label": "Vivo en las aulas",
-          "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
-        }
-      ],
-      "compare": null,
-      "reveal": {
-        "type": "quiz",
-        "prompt": "¿Cuántas culturas conservan aún formas de lenguaje silbado?",
-        "options": [
-          "Menos de 10",
-          "Más de 80"
-        ],
-        "correct_index": 1,
-        "answer": "Los lingüistas han documentado más de 80 comunidades con hablas silbadas, desde Canarias y Turquía hasta Oaxaca y los Pirineos."
-      },
-      "story": null,
-      "image": {
-        "url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
-        "thumb_url": "/api/image/smithsonian-idiomas-silbados-silbo-gomero",
-        "alt": "Barrancos volcánicos nocturnos unidos por ondas acústicas luminosas entre dos cumbres",
-        "credit": "Ilustración generada por IA · Swipe",
-        "status": "pending",
-        "interaction_type": "hotspots",
-        "hotspots": [
-          {
-            "x": 24,
-            "y": 46,
-            "label": "2 vocales y 4 consonantes",
-            "detail": "El silbido comprime los fonemas del español usando cambios de tono y pausas."
-          },
-          {
-            "x": 54,
-            "y": 34,
-            "label": "Hasta 5 km de alcance",
-            "detail": "Las frecuencias agudas del silbido atraviesan los barrancos mucho mejor que la voz hablada."
-          },
-          {
-            "x": 76,
-            "y": 62,
-            "label": "Vivo en las aulas",
-            "detail": "Obligatorio en las escuelas de La Gomera desde 1999 y protegido por la UNESCO."
-          }
-        ],
         "compare": null
       },
       "created_at": "2026-12-21T22:44:10Z"
