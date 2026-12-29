@@ -1,16 +1,21 @@
 /* ==========================================================================
-   Swipe v3 — Transparent Ranking Algorithm Engine (16 Categories + 6 Modes)
+   Swipe v3 — Transparent Ranking Algorithm Engine (17 Categories + 6 Modes)
    ========================================================================== */
 
 import {
   CATEGORIES,
   CATEGORY_MAP,
   LEGACY_CATEGORY_MAP,
+  POLITICS_TYPES,
+  VALID_POLITICS_TYPE_SLUGS,
   clamp,
   extractDatePart,
   normalizeCategorySlug,
+  normalizePoliticsType,
   normalizeText
-} from './utils.js?v=11.0';
+} from './utils.js?v=14.0';
+
+export const ALL_POLITICS_TYPE_SLUGS = POLITICS_TYPES.map((t) => t.slug);
 
 function distributeLargestRemainder(keys, rawShares, targetSum = 100) {
   const result = {};
@@ -123,6 +128,7 @@ export const DEFAULT_WEIGHTS = normalizeWeightsTo100(
 
 export const DEFAULT_PREFERENCES = {
   weights: { ...DEFAULT_WEIGHTS },
+  politics_types: [...ALL_POLITICS_TYPE_SLUGS],
   active_mode: 'equilibrado',
   custom_topics: [],
   blocked_words: [],
@@ -215,7 +221,7 @@ export const ALGORITHM_MODES = [
   {
     id: 'curioso',
     name: 'Modo curioso',
-    shortDesc: 'Mezcla alta y equilibrada de los 16 temas.',
+    shortDesc: `Mezcla alta y equilibrada de los ${CATEGORIES.length} temas.`,
     weights: buildModeWeights({}, 82)
   }
 ];
@@ -232,6 +238,7 @@ const LEGACY_MODE_MAP = {
 export function createDefaultPreferences() {
   return {
     weights: { ...DEFAULT_WEIGHTS },
+    politics_types: [...ALL_POLITICS_TYPE_SLUGS],
     active_mode: 'equilibrado',
     custom_topics: [],
     blocked_words: [],
@@ -244,8 +251,8 @@ export function createDefaultPreferences() {
 }
 
 /**
- * Cleanly migrates saved v1/v2 preferences (6 categories + legacy slugs)
- * into the full 16-category v3 shape without breaking user settings.
+ * Cleanly migrates saved v1/v2/v3 preferences (6 or 16 categories + legacy slugs)
+ * into the full 17-category shape (including `politics_types`) without breaking user settings.
  */
 export function migratePreferences(raw) {
   const baseWeights = { ...DEFAULT_WEIGHTS };
@@ -258,12 +265,31 @@ export function migratePreferences(raw) {
     }
   });
 
-  // Then apply all direct 16-category weights
+  // Preserve strict user-filtered feeds when migrating from 16 -> 17 categories
+  const incomingEntries = Object.entries(incoming);
+  const hasExplicitZeroInIncoming = incomingEntries.some(([, v]) => Number(v) === 0);
+  if (incoming.politica === undefined && hasExplicitZeroInIncoming) {
+    baseWeights.politica = 0;
+  }
+
+  // Then apply all direct 17-category weights
   CATEGORIES.forEach((cat) => {
     if (incoming[cat.slug] !== undefined) {
       baseWeights[cat.slug] = Math.round(clamp(incoming[cat.slug], 0, 100));
     }
   });
+
+  // Validate politics_types: keep valid subtypes; if missing or empty, activate all 6
+  const rawPolTypes = Array.isArray(raw?.politics_types) ? raw.politics_types : [];
+  const validPolTypes = [
+    ...new Set(
+      rawPolTypes
+        .map((t) => normalizePoliticsType(t))
+        .filter((slug) => VALID_POLITICS_TYPE_SLUGS.has(slug))
+    )
+  ];
+  const politicsTypes =
+    validPolTypes.length > 0 ? validPolTypes : [...ALL_POLITICS_TYPE_SLUGS];
 
   const rawMode =
     typeof raw?.active_mode === 'string' && raw.active_mode.trim()
@@ -300,6 +326,7 @@ export function migratePreferences(raw) {
 
   return {
     weights: normalizedWeights,
+    politics_types: politicsTypes,
     active_mode: activeMode,
     custom_topics: cleanList(raw?.custom_topics),
     blocked_words: cleanList(raw?.blocked_words),
@@ -380,12 +407,16 @@ function buildSearchableText(item) {
     item.headline,
     item.category_label,
     item.category,
+    item.politics_type,
+    item.politics?.type_label,
+    item.politics?.fact_check?.summary,
     item.takeaway,
     item.source_name,
     ...(item.summary_beats || []),
-    ...(item.tags || [])
+    ...(item.tags || []),
+    ...((item.politics?.perspectives || []).flatMap((p) => [p.outlet, p.framing]))
   ];
-  return normalizeText(parts.join(' '));
+  return normalizeText(parts.filter(Boolean).join(' '));
 }
 
 function parseTimestamp(iso) {
@@ -426,6 +457,7 @@ export function getTopCategory(weights = DEFAULT_WEIGHTS) {
 export function rankFeed(items, preferences, interactions = {}, options = {}) {
   const prefs = migratePreferences(preferences || createDefaultPreferences());
   const weights = prefs.weights;
+  const activePoliticsTypes = new Set(prefs.politics_types || ALL_POLITICS_TYPE_SLUGS);
   const customTopics = (prefs.custom_topics || [])
     .map((raw) => ({ raw, norm: normalizeText(raw) }))
     .filter((t) => t.norm.length > 0);
@@ -479,6 +511,12 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     const weight = Math.round(clamp(weights[catSlug] ?? 0, 0, 100));
     if (hasPositiveFilter && weight <= 0) {
       return;
+    }
+    if (catSlug === 'politica' && activePoliticsTypes.size > 0) {
+      const pType = normalizePoliticsType(item.politics_type || item.politics?.type || '');
+      if (pType && !activePoliticsTypes.has(pType)) {
+        return;
+      }
     }
     const catMeta = CATEGORY_MAP[catSlug] || { label: item.category_label || catSlug };
 
@@ -587,3 +625,5 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     excludedCount
   };
 }
+
+export const rankItems = rankFeed;

@@ -137,18 +137,85 @@ class _FakeHTTPResponse:
 
 
 class TestCategoriesNormalizationAndAiImageModel(unittest.TestCase):
-    def test_supports_all_16_categories_and_3_legacy_aliases(self) -> None:
-        self.assertEqual(len(fp.CATEGORY_LABELS), 16)
-        expected_16 = {
+    def test_supports_all_17_categories_and_3_legacy_aliases(self) -> None:
+        self.assertEqual(len(fp.CATEGORY_LABELS), 17)
+        expected_17 = {
             "ia", "ciencia", "historia", "geografia", "economia", "psicologia",
             "salud", "deporte", "cine", "musica", "idiomas", "matematicas",
-            "filosofia", "productividad", "estudios", "curiosidades",
+            "filosofia", "productividad", "estudios", "curiosidades", "politica",
         }
-        self.assertEqual(set(fp.CATEGORY_LABELS.keys()), expected_16)
+        self.assertEqual(set(fp.CATEGORY_LABELS.keys()), expected_17)
+        self.assertEqual(fp.CATEGORY_LABELS["politica"], "Política")
+        self.assertEqual(
+            fp.POLITICS_TYPE_LABELS,
+            {
+                "espana": "España",
+                "internacional": "Internacional",
+                "economia_politica": "Economía política",
+                "elecciones": "Elecciones",
+                "instituciones": "Instituciones",
+                "fact_check": "Fact-check",
+            },
+        )
+        self.assertEqual(fp.normalize_category("politica"), "politica")
         self.assertEqual(fp.normalize_category("tecnologia"), "ia")
         self.assertEqual(fp.normalize_category("habitos"), "salud")
         self.assertEqual(fp.normalize_category("desarrollo"), "psicologia")
         self.assertEqual(fp.normalize_category("desconocida"), "ia")
+
+    def test_politics_sources_cover_all_6_types_and_balanced_spectra_with_ground_news(self) -> None:
+        cfg = json.loads((REPO_ROOT / "config" / "sources.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(cfg["categories"]), 17)
+        self.assertIn({"id": "politica", "label": "Política"}, cfg["categories"])
+
+        pol_sources = [s for s in cfg["sources"] if s.get("category") == "politica"]
+        self.assertGreaterEqual(len(pol_sources), 12)
+        covered_types = {s.get("politics_type") for s in pol_sources}
+        self.assertEqual(covered_types, set(fp.POLITICS_TYPE_LABELS.keys()))
+        covered_biases = {s.get("bias") for s in pol_sources}
+        self.assertEqual(covered_biases, {"izquierda", "centro", "derecha", "fact_check", "agregador"})
+        ground_news = [s for s in pol_sources if s.get("id") == "ground-news"]
+        self.assertEqual(len(ground_news), 1)
+        self.assertEqual(ground_news[0].get("site_url"), "https://ground.news/")
+
+    def test_politics_metadata_contract_and_neutral_prompt(self) -> None:
+        entry = {
+            "raw_title": "El Congreso debate la reforma fiscal",
+            "title_hash": fp.compute_title_hash("El Congreso debate la reforma fiscal"),
+            "source_url": "https://www.eldiario.es/politica/reforma-fiscal",
+            "canonical_url": "https://www.eldiario.es/politica/reforma-fiscal",
+            "excerpt": "Grupos parlamentarios presentan enmiendas contrapuestas.",
+            "published_at": "2026-12-28",
+            "source_name": "elDiario.es — Política",
+            "category": "politica",
+            "category_label": "Política",
+            "language": "es",
+            "bias": "izquierda",
+            "politics_type": "economia_politica",
+        }
+        prompt = fp.build_gemini_prompt(entry)
+        self.assertIn("https://ground.news/", prompt)
+        self.assertIn("centro-izquierda", prompt)
+        self.assertIn("centro-derecha", prompt)
+        self.assertIn("fact_check", prompt)
+
+        item = fp.mock_summarize_for_dry_run(entry)
+        self.assertIsNotNone(item)
+        assert item is not None
+        self.assertEqual(item["category"], "politica")
+        self.assertEqual(item["politics_type"], "economia_politica")
+        self.assertIsInstance(item["politics"], dict)
+        pol = item["politics"]
+        self.assertEqual(pol["type"], "economia_politica")
+        self.assertEqual(pol["type_label"], "Economía política")
+        self.assertEqual(pol["ground_news_url"], "https://ground.news/")
+        self.assertEqual(sum(pol["bias_distribution"].values()), 100)
+        sides = {p["side"] for p in pol["perspectives"]}
+        self.assertTrue({"izquierda", "derecha"}.issubset(sides))
+        self.assertIn(pol["fact_check"]["status"], fp.VALID_FACT_CHECK_STATUSES)
+        self.assertTrue(any(s["bias"] == "agregador" for s in pol["sources"]))
+        ok, errs = fp.validate_news_item(item)
+        self.assertTrue(ok, msg=f"Errores inesperados en pieza Política: {errs}")
 
     def test_normalize_url_strips_utm_tracking_fragment_and_trailing_slash(self) -> None:
         raw = (
@@ -228,6 +295,80 @@ class TestFeedParsing(unittest.TestCase):
         self.assertEqual(atom_entries[0]["category_label"], "Salud y hábitos")
 
         self.assertEqual(fp.parse_feed_xml(b"<rss><broken>", {"name": "Broken", "category": "ia"}), [])
+
+    def test_politics_rss_403_and_invalid_xml_sources_are_skipped_without_crashing(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sources_path = root / "sources.json"
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "sources": [
+                            {
+                                "id": "ground-news",
+                                "name": "Ground News",
+                                "category": "politica",
+                                "bias": "agregador",
+                                "politics_type": "internacional",
+                                "rss_url": "https://ground.news/rss",
+                                "priority": 90,
+                            },
+                            {
+                                "id": "broken-xml-pol",
+                                "name": "Broken Pol XML",
+                                "category": "politica",
+                                "bias": "derecha",
+                                "politics_type": "espana",
+                                "rss_url": "https://example.org/broken.xml",
+                                "priority": 85,
+                            },
+                            {
+                                "id": "bbc-news-politics",
+                                "name": "BBC News — Politics",
+                                "category": "politica",
+                                "bias": "centro",
+                                "politics_type": "internacional",
+                                "rss_url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
+                                "priority": 80,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            valid_pol_rss = b"""<?xml version="1.0" encoding="UTF-8"?>
+            <rss version="2.0"><channel><title>BBC Politics</title>
+              <item>
+                <title>Parlamento europeo aprueba nuevas reglas de transparencia institucional</title>
+                <link>https://www.bbc.com/news/politics/eu-transparency-2026</link>
+                <description>Acuerdo entre grupos parlamentarios sobre controles y registro.</description>
+                <pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate>
+              </item>
+            </channel></rss>"""
+
+            def fake_fetch(url: str, timeout: int) -> bytes:
+                if "ground.news" in url:
+                    raise urllib.error.HTTPError(url, 403, "Forbidden", hdrs=None, fp=io.BytesIO(b"blocked"))
+                if "broken.xml" in url:
+                    return b"<html><body>404 Not Found</body></html>"
+                return valid_pol_rss
+
+            res = fp.run_pipeline(
+                sources_path=sources_path,
+                feed_path=root / "data" / "feed.json",
+                seed_paths=(),
+                index_path=root / "data" / "index.json",
+                blocks_dir=root / "data" / "blocks",
+                status_path=root / "data" / "status.json",
+                fetch_fn=fake_fetch,
+                summarize_fn=fp.mock_summarize_for_dry_run,
+                request_delay=0.0,
+            )
+            self.assertEqual(res["failed_sources"], 1)
+            self.assertEqual(res["new_items_count"], 1)
+            self.assertEqual(res["new_items"][0]["category"], "politica")
+            self.assertEqual(res["new_items"][0]["politics_type"], "internacional")
 
 
 class TestPermanentBlockArchiveAndDedup(unittest.TestCase):
@@ -607,7 +748,19 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "async fetch(",
             "async scheduled(",
             "ALTER TABLE articles ADD COLUMN story_data TEXT",
+            "ALTER TABLE articles ADD COLUMN politics_data TEXT",
             "story_data",
+            "politics_data",
+            "POLITICS_TYPE_LABELS",
+            "CURATED_POLITICS_ARTICLES",
+            "politics_types",
+            "politica-espana-presupuestos-prorrogados",
+            "politica-internacional-defensa-ue-otan",
+            "politica-economia-aranceles-comercio-global",
+            "politica-elecciones-ley-dhondt-circunscripciones",
+            "politica-instituciones-independencia-judicial-ue",
+            "politica-factcheck-desinformacion-ia-electoral",
+            "https://ground.news/",
         ):
             self.assertIn(needle, src)
 

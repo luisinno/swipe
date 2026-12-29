@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "updated_at": "2026-12-25",
+  "version": 5,
+  "updated_at": "2026-12-29",
   "categories": [
     { "id": "ia", "label": "IA y tecnología" },
     { "id": "ciencia", "label": "Ciencia" },
@@ -17,7 +17,16 @@
     { "id": "filosofia", "label": "Filosofía" },
     { "id": "productividad", "label": "Productividad" },
     { "id": "estudios", "label": "Estudios" },
-    { "id": "curiosidades", "label": "Curiosidades" }
+    { "id": "curiosidades", "label": "Curiosidades" },
+    { "id": "politica", "label": "Política" }
+  ],
+  "politics_types": [
+    { "id": "espana", "label": "España" },
+    { "id": "internacional", "label": "Internacional" },
+    { "id": "economia_politica", "label": "Economía política" },
+    { "id": "elecciones", "label": "Elecciones" },
+    { "id": "instituciones", "label": "Instituciones" },
+    { "id": "fact_check", "label": "Fact-check" }
   ],
   "sources": [
     {
@@ -673,6 +682,160 @@
       "site_url": "https://www.mentalfloss.com/",
       "language": "en",
       "priority": 75
+    },
+    {
+      "id": "eldiario-politica",
+      "name": "elDiario.es — Política",
+      "category": "politica",
+      "bias": "izquierda",
+      "politics_type": "espana",
+      "rss_url": "https://www.eldiario.es/rss/",
+      "site_url": "https://www.eldiario.es/",
+      "language": "es",
+      "priority": 86
+    },
+    {
+      "id": "the-guardian-politics",
+      "name": "The Guardian — Politics",
+      "category": "politica",
+      "bias": "izquierda",
+      "politics_type": "internacional",
+      "rss_url": "https://www.theguardian.com/politics/rss",
+      "site_url": "https://www.theguardian.com/politics",
+      "language": "en",
+      "priority": 84
+    },
+    {
+      "id": "publico-politica",
+      "name": "Público — Política",
+      "category": "politica",
+      "bias": "izquierda",
+      "politics_type": "instituciones",
+      "rss_url": "https://www.publico.es/rss",
+      "site_url": "https://www.publico.es/",
+      "language": "es",
+      "priority": 82
+    },
+    {
+      "id": "bbc-news-politics",
+      "name": "BBC News — Politics",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
+      "site_url": "https://www.bbc.com/news/politics",
+      "language": "en",
+      "priority": 87
+    },
+    {
+      "id": "euronews-espana",
+      "name": "Euronews España",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "economia_politica",
+      "rss_url": "https://es.euronews.com/rss",
+      "site_url": "https://es.euronews.com/",
+      "language": "es",
+      "priority": 85
+    },
+    {
+      "id": "politico-europe",
+      "name": "Politico Europe",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "elecciones",
+      "rss_url": "https://www.politico.eu/feed/",
+      "site_url": "https://www.politico.eu/",
+      "language": "en",
+      "priority": 86
+    },
+    {
+      "id": "el-pais-espana",
+      "name": "El País — España",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "espana",
+      "rss_url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",
+      "site_url": "https://elpais.com/espana/",
+      "language": "es",
+      "priority": 86
+    },
+    {
+      "id": "el-mundo-espana",
+      "name": "El Mundo — España",
+      "category": "politica",
+      "bias": "derecha",
+      "politics_type": "espana",
+      "rss_url": "https://e00-elmundo.uecdn.es/elmundo/rss/espana.xml",
+      "site_url": "https://www.elmundo.es/espana.html",
+      "language": "es",
+      "priority": 85
+    },
+    {
+      "id": "abc-espana",
+      "name": "ABC — España",
+      "category": "politica",
+      "bias": "derecha",
+      "politics_type": "instituciones",
+      "rss_url": "https://www.abc.es/rss/2.0/espana/",
+      "site_url": "https://www.abc.es/espana/",
+      "language": "es",
+      "priority": 84
+    },
+    {
+      "id": "telegraph-politics",
+      "name": "The Telegraph — Politics",
+      "category": "politica",
+      "bias": "derecha",
+      "politics_type": "economia_politica",
+      "rss_url": "https://www.telegraph.co.uk/politics/rss.xml",
+      "site_url": "https://www.telegraph.co.uk/politics/",
+      "language": "en",
+      "priority": 83
+    },
+    {
+      "id": "maldita-factcheck",
+      "name": "Maldita.es — Fact-check",
+      "category": "politica",
+      "bias": "fact_check",
+      "politics_type": "fact_check",
+      "rss_url": "https://maldita.es/feed/",
+      "site_url": "https://maldita.es/",
+      "language": "es",
+      "priority": 86
+    },
+    {
+      "id": "newtral-factcheck",
+      "name": "Newtral — Fact-check",
+      "category": "politica",
+      "bias": "fact_check",
+      "politics_type": "fact_check",
+      "rss_url": "https://www.newtral.es/feed/",
+      "site_url": "https://www.newtral.es/",
+      "language": "es",
+      "priority": 85
+    },
+    {
+      "id": "full-fact",
+      "name": "Full Fact",
+      "category": "politica",
+      "bias": "fact_check",
+      "politics_type": "fact_check",
+      "rss_url": "https://fullfact.org/feed/",
+      "site_url": "https://fullfact.org/",
+      "language": "en",
+      "priority": 82
+    },
+    {
+      "id": "ground-news",
+      "name": "Ground News",
+      "category": "politica",
+      "bias": "agregador",
+      "politics_type": "internacional",
+      "rss_url": "https://ground.news/rss",
+      "site_url": "https://ground.news/",
+      "language": "en",
+      "priority": 85
     }
   ]
 }

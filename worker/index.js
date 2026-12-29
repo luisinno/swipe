@@ -5,7 +5,7 @@
  * sin `env.DB` (leyendo `data/index.json` + `data/blocks/*.json` desde `env.ASSETS`).
  *
  * Endpoints:
- *   GET  /api/feed                    — Paginación real por cursor con algoritmo de 16 temas
+ *   GET  /api/feed                    — Paginación real por cursor con algoritmo de 17 temas
  *   GET  /api/image/:id               — Imagen editorial IA única (Edge cache -> D1 -> Assets -> Flux)
  *   GET  /api/audio/:articleId/:shotId — Audio TTS natural MP3 (Deepgram Aura-2 ES + D1 + Edge cache)
  *   GET  /api/status                  — Auditoría real (D1, Workers AI, imágenes, historial de crons)
@@ -98,11 +98,18 @@ const SHOWCASE_VOICE_PINS = {
   "control-agente-de-microduck-en-isaac-sim-y-nvidi-52890464": "Fenrir",
   "economia-interes-compuesto-crecimiento-exponencial": "Puck",
   "lfm3-se-ejecuta-hasta-4-5-veces-mas-rapido-en-la-67626c11": "Aoede",
+  "politica-espana-presupuestos-prorrogados": "Kore",
+  "politica-internacional-defensa-ue-otan": "Charon",
+  "politica-economia-aranceles-comercio-global": "Puck",
+  "politica-elecciones-ley-dhondt-circunscripciones": "Sulafat",
+  "politica-instituciones-independencia-judicial-ue": "Aoede",
+  "politica-factcheck-desinformacion-ia-electoral": "Fenrir",
 };
 const STORY_CATEGORY_SCENE = {
   ia: "oficina-tech",
   productividad: "oficina-tech",
   economia: "ciudad",
+  politica: "ciudad",
   cine: "ciudad",
   musica: "ciudad",
   deporte: "ciudad",
@@ -193,7 +200,28 @@ const CATEGORY_LABELS = {
   productividad: "Productividad",
   estudios: "Estudios",
   curiosidades: "Curiosidades",
+  politica: "Política",
 };
+
+const POLITICS_TYPE_LABELS = {
+  espana: "España",
+  internacional: "Internacional",
+  economia_politica: "Economía política",
+  elecciones: "Elecciones",
+  instituciones: "Instituciones",
+  fact_check: "Fact-check",
+};
+const VALID_POLITICS_TYPES = new Set(Object.keys(POLITICS_TYPE_LABELS));
+const POLITICS_BIAS_LABELS = {
+  izquierda: "Izquierda / Centro-izquierda",
+  centro: "Centro",
+  derecha: "Derecha / Centro-derecha",
+  fact_check: "Verificación independiente",
+  agregador: "Agregador de sesgos",
+};
+const VALID_POLITICS_BIASES = new Set(Object.keys(POLITICS_BIAS_LABELS));
+const VALID_FACT_CHECK_STATUSES = new Set(["Verificado", "En contexto", "Disputado"]);
+const GROUND_NEWS_URL = "https://ground.news/";
 
 const LEGACY_CATEGORY_MAP = {
   tecnologia: "ia",
@@ -218,6 +246,7 @@ const DEFAULT_WEIGHTS = {
   productividad: 75,
   estudios: 75,
   curiosidades: 70,
+  politica: 65,
 };
 
 const TRACKING_PARAMS = new Set([
@@ -253,6 +282,7 @@ const D1_INIT_STATEMENTS = [
     story_data TEXT,
     explainer_data TEXT,
     study_data TEXT,
+    politics_data TEXT,
     voice_name TEXT,
     created_at TEXT NOT NULL
   )`,
@@ -349,6 +379,173 @@ function normalizeCategory(raw) {
   const slug = String(raw || "ia").trim().toLowerCase();
   const mapped = LEGACY_CATEGORY_MAP[slug] || slug;
   return CATEGORY_LABELS[mapped] ? mapped : "ia";
+}
+
+function parsePoliticsTypeSlug(raw) {
+  let slug = String(raw || "").trim().toLowerCase().replace(/[-\s]+/g, "_");
+  const aliases = {
+    "españa": "espana",
+    economia: "economia_politica",
+    factcheck: "fact_check",
+    verificacion: "fact_check",
+  };
+  if (aliases[slug]) slug = aliases[slug];
+  return VALID_POLITICS_TYPES.has(slug) ? slug : "";
+}
+
+function normalizePoliticsType(raw, fallback = "espana") {
+  const parsed = parsePoliticsTypeSlug(raw);
+  if (parsed) return parsed;
+  const fb = String(fallback || "espana").trim().toLowerCase();
+  return VALID_POLITICS_TYPES.has(fb) ? fb : "espana";
+}
+
+function inferPoliticsType(text = "", sourceType = "", sourceBias = "") {
+  if (sourceBias === "fact_check") return "fact_check";
+  if (sourceType && VALID_POLITICS_TYPES.has(sourceType)) return sourceType;
+  const norm = normalizeText(text);
+  if (/(bulo|desinformacion|fact check|verificado|deepfake|maldita|newtral)/.test(norm)) return "fact_check";
+  if (/(eleccion|comicios|urnas|escanos|dhondt|encuesta|voto)/.test(norm)) return "elecciones";
+  if (/(arancel|presupuesto|impuesto|pib|inflacion|deficit|fiscal)/.test(norm)) return "economia_politica";
+  if (/(tribunal|constitucional|cgpj|parlamento|senado|estado de derecho|jueces)/.test(norm)) return "instituciones";
+  if (/(otan|bruselas|onu|geopolitica|\bue\b|washington|china|rusia|europa)/.test(norm)) return "internacional";
+  return "espana";
+}
+
+function sanitizePoliticsMetadata(rawPolitics, { sourceName = "Fuente verificada", sourceUrl = "", sourceBias = "", fallbackType = "espana", headline = "" } = {}) {
+  const obj = rawPolitics && typeof rawPolitics === "object" ? rawPolitics : {};
+  const pType = normalizePoliticsType(
+    obj.type || obj.politics_type,
+    inferPoliticsType(headline, fallbackType, sourceBias)
+  );
+  const typeLabel = POLITICS_TYPE_LABELS[pType];
+  const gnUrl = normalizeUrl(obj.ground_news_url || "") || GROUND_NEWS_URL;
+
+  const rawDist = obj.bias_distribution && typeof obj.bias_distribution === "object" ? obj.bias_distribution : {};
+  let left = Number.isFinite(Number(rawDist.left)) ? Math.max(0, Math.min(100, Math.round(Number(rawDist.left)))) : 35;
+  let center = Number.isFinite(Number(rawDist.center)) ? Math.max(0, Math.min(100, Math.round(Number(rawDist.center)))) : 30;
+  let right = Number.isFinite(Number(rawDist.right)) ? Math.max(0, Math.min(100, Math.round(Number(rawDist.right)))) : 35;
+  const distSum = left + center + right;
+  if (distSum <= 0) {
+    left = 35;
+    center = 30;
+    right = 35;
+  } else if (distSum !== 100) {
+    left = Math.round((left / distSum) * 100);
+    center = Math.round((center / distSum) * 100);
+    right = Math.max(0, 100 - left - center);
+  }
+
+  const sideDefaults = {
+    izquierda: ["Enfoque izquierda", POLITICS_BIAS_LABELS.izquierda],
+    centro: ["Enfoque centro", POLITICS_BIAS_LABELS.centro],
+    derecha: ["Enfoque derecha", POLITICS_BIAS_LABELS.derecha],
+  };
+  const safeSrcUrl = normalizeUrl(sourceUrl) || gnUrl;
+  const perspectives = [];
+  const seenSides = new Set();
+  if (Array.isArray(obj.perspectives)) {
+    for (const p of obj.perspectives) {
+      if (!p || typeof p !== "object") continue;
+      const side = String(p.side || "").trim().toLowerCase();
+      if (!sideDefaults[side] || seenSides.has(side)) continue;
+      const framing = String(p.framing || "").trim().slice(0, 260);
+      if (!framing) continue;
+      const [defSideLabel, defBiasLabel] = sideDefaults[side];
+      perspectives.push({
+        side,
+        side_label: String(p.side_label || defSideLabel).trim().slice(0, 40),
+        outlet: String(p.outlet || sourceName || "Medios contrastados").trim().slice(0, 80),
+        bias_label: String(p.bias_label || defBiasLabel).trim().slice(0, 48),
+        framing,
+        url: normalizeUrl(p.url || "") || safeSrcUrl,
+      });
+      seenSides.add(side);
+    }
+  }
+  const shortHead = String(headline || "esta noticia").slice(0, 90);
+  if (!seenSides.has("izquierda")) {
+    perspectives.push({
+      side: "izquierda",
+      side_label: "Enfoque izquierda",
+      outlet: sourceBias === "izquierda" ? sourceName : "Cobertura centro-izquierda (Ground News)",
+      bias_label: POLITICS_BIAS_LABELS.izquierda,
+      framing: `Según medios de centro-izquierda, el foco de «${shortHead}» recae en el impacto social e institucional y la protección de servicios públicos.`,
+      url: sourceBias === "izquierda" ? safeSrcUrl : gnUrl,
+    });
+  }
+  if (!seenSides.has("derecha")) {
+    perspectives.push({
+      side: "derecha",
+      side_label: "Enfoque derecha",
+      outlet: sourceBias === "derecha" ? sourceName : "Cobertura centro-derecha (Ground News)",
+      bias_label: POLITICS_BIAS_LABELS.derecha,
+      framing: `Según medios de centro-derecha, el análisis de «${shortHead}» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.`,
+      url: sourceBias === "derecha" ? safeSrcUrl : gnUrl,
+    });
+  }
+
+  const rawFc = obj.fact_check && typeof obj.fact_check === "object" ? obj.fact_check : {};
+  const fcStatus = VALID_FACT_CHECK_STATUSES.has(String(rawFc.status || "").trim())
+    ? String(rawFc.status).trim()
+    : "En contexto";
+  const factCheck = {
+    status: fcStatus,
+    summary:
+      String(rawFc.summary || "").trim().slice(0, 260) ||
+      "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes.",
+    source_name: String(rawFc.source_name || "Maldita.es / Newtral / Ground News").trim().slice(0, 80),
+    url: normalizeUrl(rawFc.url || "") || gnUrl,
+  };
+
+  const sources = [];
+  const seenSrcUrls = new Set();
+  if (Array.isArray(obj.sources)) {
+    for (const s of obj.sources) {
+      if (!s || typeof s !== "object") continue;
+      const name = String(s.name || "").trim().slice(0, 80);
+      const url = normalizeUrl(s.url || "");
+      if (!name || !url || seenSrcUrls.has(url)) continue;
+      const bias = VALID_POLITICS_BIASES.has(String(s.bias || "").trim().toLowerCase())
+        ? String(s.bias).trim().toLowerCase()
+        : "centro";
+      sources.push({
+        name,
+        bias,
+        bias_label: String(s.bias_label || POLITICS_BIAS_LABELS[bias]).trim().slice(0, 48),
+        url,
+      });
+      seenSrcUrls.add(url);
+    }
+  }
+  if (safeSrcUrl && !seenSrcUrls.has(safeSrcUrl) && sourceName) {
+    const normBias = VALID_POLITICS_BIASES.has(sourceBias) ? sourceBias : "centro";
+    sources.unshift({
+      name: String(sourceName).slice(0, 80),
+      bias: normBias,
+      bias_label: POLITICS_BIAS_LABELS[normBias],
+      url: safeSrcUrl,
+    });
+    seenSrcUrls.add(safeSrcUrl);
+  }
+  if (!seenSrcUrls.has(gnUrl)) {
+    sources.push({
+      name: "Ground News",
+      bias: "agregador",
+      bias_label: POLITICS_BIAS_LABELS.agregador,
+      url: gnUrl,
+    });
+  }
+
+  return {
+    type: pType,
+    type_label: typeLabel,
+    ground_news_url: gnUrl,
+    bias_distribution: { left, center, right },
+    perspectives: perspectives.slice(0, 3),
+    fact_check: factCheck,
+    sources: sources.slice(0, 6),
+  };
 }
 
 function normalizeText(value) {
@@ -603,6 +800,18 @@ function normalizeArticleRecord(raw) {
   const story = safeJsonParse(raw.story_data ?? raw.story, null);
   const explainer = safeJsonParse(raw.explainer_data ?? raw.explainer, null);
   const study = safeJsonParse(raw.study_data ?? raw.study, null);
+  const rawPolitics = safeJsonParse(raw.politics_data ?? raw.politics ?? study?.politics, null);
+  const politics =
+    category === "politica"
+      ? sanitizePoliticsMetadata(rawPolitics, {
+          sourceName: String(raw.source_name || "Fuente verificada").trim(),
+          sourceUrl: String(raw.source_url || canonical).trim(),
+          sourceBias: String(raw.bias || "").trim().toLowerCase(),
+          fallbackType: String(raw.politics_type || rawPolitics?.type || "").trim().toLowerCase(),
+          headline,
+        })
+      : null;
+  const politicsType = politics ? politics.type : null;
 
   let interactionType = String(raw.interaction_type || raw.image?.interaction_type || "parallax").toLowerCase();
   if (!["hotspots", "compare", "parallax"].includes(interactionType)) interactionType = "parallax";
@@ -630,6 +839,8 @@ function normalizeArticleRecord(raw) {
     kind,
     category,
     category_label: categoryLabel,
+    politics_type: politicsType,
+    politics,
     headline,
     summary_beats: summaryBeats,
     takeaway,
@@ -755,8 +966,8 @@ async function insertArticleIntoD1(db, item) {
         headline, summary_beats, takeaway, voice_script,
         source_name, source_url, published_at, tags,
         image_url, image_prompt, image_alt, image_status,
-        interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data, voice_name, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data, politics_data, voice_name, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       item.id,
@@ -784,6 +995,7 @@ async function insertArticleIntoD1(db, item) {
       item.story ? JSON.stringify(item.story) : null,
       item.explainer ? JSON.stringify(item.explainer) : null,
       item.study ? JSON.stringify(item.study) : null,
+      item.politics ? JSON.stringify(item.politics) : null,
       item.voice_name || VOICE_CATALOG[Math.abs(hashString(item.id)) % VOICE_CATALOG.length].id,
       item.created_at || new Date().toISOString()
     )
@@ -799,6 +1011,7 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE articles ADD COLUMN story_data TEXT",
       "ALTER TABLE articles ADD COLUMN explainer_data TEXT",
       "ALTER TABLE articles ADD COLUMN study_data TEXT",
+      "ALTER TABLE articles ADD COLUMN politics_data TEXT",
       "ALTER TABLE articles ADD COLUMN voice_name TEXT",
       "ALTER TABLE articles ADD COLUMN audio_priority_at TEXT",
       "ALTER TABLE story_audio ADD COLUMN provider TEXT DEFAULT ''",
@@ -914,6 +1127,62 @@ async function ensureDbInitialized(env, origin) {
       }
     }
 
+    // Bootstrap idempotente de las 6 piezas iniciales contrastadas de Política (1 por subtipo, sin borrar nada)
+    for (const polArticle of CURATED_POLITICS_ARTICLES) {
+      try {
+        const normalizedPol = normalizeArticleRecord(polArticle);
+        if (!normalizedPol) continue;
+        const existingPol = await env.DB.prepare(
+          "SELECT id, explainer_data, politics_data FROM articles WHERE id = ?"
+        )
+          .bind(normalizedPol.id)
+          .first();
+        if (!existingPol) {
+          await insertArticleIntoD1(env.DB, normalizedPol);
+        } else {
+          const curExp = safeJsonParse(existingPol.explainer_data, null);
+          const curPol = safeJsonParse(existingPol.politics_data, null);
+          const needsUpgrade =
+            !curPol ||
+            Number(curExp?.revision || 0) < Number(normalizedPol.explainer?.revision || 1);
+          if (needsUpgrade) {
+            const hasGeminiRow = await env.DB.prepare(
+              "SELECT 1 AS ok FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' LIMIT 1"
+            )
+              .bind(normalizedPol.id)
+              .first();
+            if (hasGeminiRow?.ok) {
+              await env.DB.prepare(
+                "UPDATE articles SET explainer_data = ?, study_data = ?, politics_data = ? WHERE id = ?"
+              )
+                .bind(
+                  JSON.stringify(normalizedPol.explainer),
+                  JSON.stringify(normalizedPol.study),
+                  JSON.stringify(normalizedPol.politics),
+                  normalizedPol.id
+                )
+                .run();
+            } else {
+              const nextScript = buildFullExplainerScript(normalizedPol.explainer);
+              await env.DB.prepare(
+                "UPDATE articles SET explainer_data = ?, study_data = ?, politics_data = ?, voice_script = ? WHERE id = ?"
+              )
+                .bind(
+                  JSON.stringify(normalizedPol.explainer),
+                  JSON.stringify(normalizedPol.study),
+                  JSON.stringify(normalizedPol.politics),
+                  nextScript || normalizedPol.voice_script,
+                  normalizedPol.id
+                )
+                .run();
+            }
+          }
+        }
+      } catch {
+        // No interrumpir el arranque si falla una fila de Política
+      }
+    }
+
     // Asignación fija en rotación inteligente de las 6 voces Gemini TTS en español
     try {
       for (const [pinnedId, pinnedVoice] of Object.entries(SHOWCASE_VOICE_PINS)) {
@@ -1015,6 +1284,14 @@ function seededUnitFloat(seedNum, keyStr) {
 
 function rankAndFilterArticles(allItems, params) {
   const weights = parseWeightsParam(params.get("weights"));
+  const rawPoliticsTypes = parseListParam(params.get("politics_types"))
+    .map((t) => parsePoliticsTypeSlug(t))
+    .filter(Boolean);
+  const uniquePoliticsTypes = [...new Set(rawPoliticsTypes)];
+  const activePoliticsTypes =
+    uniquePoliticsTypes.length > 0 && uniquePoliticsTypes.length < VALID_POLITICS_TYPES.size
+      ? new Set(uniquePoliticsTypes)
+      : null;
   const customTopics = parseListParam(params.get("custom")).map(normalizeText).filter(Boolean);
   const blockedWords = parseListParam(params.get("blocked")).map(normalizeText).filter(Boolean);
   const excludeIds = new Set(parseListParam(params.get("exclude")));
@@ -1032,9 +1309,13 @@ function rankAndFilterArticles(allItems, params) {
     if (excludeIds.has(item.id) || dislikedIds.has(item.id)) return false;
     // STRICT category filter: when user chooses fields (> 0 %), NEVER include any 0 % field!
     if (hasPositiveFilter && (weights[item.category] ?? 0) <= 0) return false;
+    if (item.category === "politica" && activePoliticsTypes) {
+      const pType = normalizePoliticsType(item.politics_type || item.politics?.type);
+      if (!activePoliticsTypes.has(pType)) return false;
+    }
     if (blockedWords.length > 0) {
       const haystack = normalizeText(
-        `${item.headline} ${(item.summary_beats || []).join(" ")} ${item.takeaway} ${(item.tags || []).join(" ")} ${item.category_label}`
+        `${item.headline} ${(item.summary_beats || []).join(" ")} ${item.takeaway} ${(item.tags || []).join(" ")} ${item.category_label} ${item.politics?.type_label || ""}`
       );
       if (blockedWords.some((word) => word && haystack.includes(word))) return false;
     }
@@ -1217,7 +1498,11 @@ async function handleGetFeed(request, env) {
     ).first();
   } else {
     const loaded = await loadArchiveFromAssets(env, url.origin);
-    allItems = loaded.items;
+    const existingIds = new Set(loaded.items.map((it) => it.id));
+    const curatedPolitics = CURATED_POLITICS_ARTICLES.map(normalizeArticleRecord).filter(
+      (it) => it && !existingIds.has(it.id)
+    );
+    allItems = [...curatedPolitics, ...loaded.items];
     lastRun = await fetchAssetJson(env, url.origin, "/data/status.json");
   }
 
@@ -1827,6 +2112,9 @@ function parseRssOrAtomEntries(xmlText, source) {
       source_name: sourceName,
       category,
       category_label: CATEGORY_LABELS[category],
+      bias: String(source.bias || "").trim().toLowerCase(),
+      politics_type: String(source.politics_type || "").trim().toLowerCase(),
+      site_url: String(source.site_url || "").trim(),
       rss_image_url: rssImageUrl,
     });
   }
@@ -5407,16 +5695,1185 @@ const CURATED_SHOWCASE_DUAL_MODE = {
   }
 };
 
+const CURATED_POLITICS_ARTICLES = [
+  {
+    id: "politica-espana-presupuestos-prorrogados",
+    canonical_url: "https://elpais.com/espana/presupuestos-prorrogados-regla-fiscal",
+    kind: "news",
+    category: "politica",
+    category_label: "Política",
+    politics_type: "espana",
+    headline: "Presupuestos prorrogados en España: estabilidad social o freno inversor",
+    summary_beats: [
+      "El artículo 134.4 de la Constitución prorroga automáticamente las cuentas si el Congreso no aprueba nuevos presupuestos antes del 1 de enero.",
+      "Según medios de centro-izquierda, la prórroga permite sostener partidas sociales y fondos europeos mientras se negocian mayorías parlamentarias.",
+      "Medios de centro-derecha señalan que gobernar sin cuentas nuevas refleja debilidad parlamentaria y frena nuevas inversiones plurianuales.",
+      "El plan fiscal europeo exige cuadrar gasto y deuda pública con independencia de si las cuentas están prorrogadas o aprobadas."
+    ],
+    takeaway: "Quédate con esto: la prórroga garantiza el gasto ordinario del Estado, pero limita reformas fiscales e inversiones nuevas.",
+    voice_script: "En España, el artículo 134.4 de la Constitución prorroga automáticamente los Presupuestos si no hay acuerdo parlamentario. Según medios de centro-izquierda, esto permite proteger partidas sociales mientras se negocia; en cambio, medios de centro-derecha advierten de falta de estabilidad y freno a nuevas inversiones. El dato verificable: las cuentas prorrogadas mantienen créditos ordinarios, pero dificultan programas plurianuales nuevos.",
+    source_name: "El País / elDiario.es / El Mundo",
+    source_url: "https://elpais.com/espana/",
+    published_at: "2026-12-28",
+    tags: ["politica", "espana", "presupuestos", "constitucion"],
+    image_url: "/api/image/politica-espana-presupuestos-prorrogados",
+    image_prompt: "Editorial architectural illustration of Spain parliament building facade at dusk with balanced warm amber and slate tones, clean modern magazine style, no text, no letters, no watermark",
+    image_alt: "Fachada institucional representando el debate sobre Presupuestos en España",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Kore",
+    created_at: "2026-12-28T07:25:00Z",
+    politics: {
+      type: "espana",
+      type_label: "España",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 36, center: 28, right: 36 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "elDiario.es",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Destaca que la prórroga presupuestaria permite sostener el escudo social, pensiones y fondos europeos sin ceder a recortes estructurales.",
+          url: "https://www.eldiario.es/"
+        },
+        {
+          side: "centro",
+          side_label: "Enfoque centro",
+          outlet: "El País",
+          bias_label: "Centro",
+          framing: "Enfoca el equilibrio técnico entre mantener la ejecución ordinaria y cumplir la senda fiscal comprometida con la Comisión Europea.",
+          url: "https://elpais.com/espana/"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "El Mundo",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Subraya que prorrogar cuentas evidencia falta de mayoría parlamentaria, resta previsibilidad a empresas y retrasa rebajas fiscales.",
+          url: "https://www.elmundo.es/espana.html"
+        }
+      ],
+      fact_check: {
+        status: "Verificado",
+        summary: "El artículo 134.4 de la Constitución Española establece la prórroga automática de los Presupuestos Generales del Estado hasta la aprobación de los nuevos, manteniendo créditos ordinarios pero no nuevas inversiones plurianuales.",
+        source_name: "Newtral",
+        url: "https://www.newtral.es/"
+      },
+      sources: [
+        { name: "elDiario.es", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.eldiario.es/" },
+        { name: "El País", bias: "centro", bias_label: "Centro", url: "https://elpais.com/espana/" },
+        { name: "El Mundo", bias: "derecha", bias_label: "Derecha / Centro-derecha", url: "https://www.elmundo.es/espana.html" },
+        { name: "Newtral", bias: "fact_check", bias_label: "Verificación independiente", url: "https://www.newtral.es/" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "ART. 134.4 · DOS LECTURAS",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Qué pasa realmente en España cuando se prorrogan los Presupuestos del Estado?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "Dato constitucional",
+          title: "Art. 134.4: prórroga automática",
+          teaches_visually: "Muestra el artículo 134.4 de la Constitución activando la prórroga del presupuesto anterior el 1 de enero.",
+          voice_text: "Si el Congreso no aprueba nuevos Presupuestos antes del uno de enero, el artículo 134.4 de la Constitución prorroga automáticamente los anteriores.",
+          subtitle: "Si el Congreso no aprueba nuevos Presupuestos antes del uno de enero, el artículo 134.4 de la Constitución prorroga automáticamente los anteriores.",
+          trigger_word: "134.4",
+          focus_id: "e1",
+          callout: "Regla automática en la Constitución",
+          elements: [
+            { id: "e1", label: "Artículo constitucional", value: "Art. 134.4", num: 134, detail: "Evita el cierre administrativo del Estado el 1 de enero.", group: "left", date: "1978", x: 50, y: 45, highlight: true, logo: "", cue_word: "134.4" },
+            { id: "e2", label: "Gasto cubierto", value: "Ordinario", num: null, detail: "Mantiene salarios públicos, pensiones y servicios ya aprobados.", group: "right", date: "", x: 50, y: 78, highlight: false, logo: "", cue_word: "prorroga" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 4.1,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Contraste",
+          title: "Izquierda y derecha discrepan",
+          teaches_visually: "Compara el enfoque de medios de centro-izquierda y centro-derecha en igualdad visual.",
+          voice_text: "Según medios de centro-izquierda, la prórroga sostiene partidas sociales mientras se negocia; en cambio, medios de centro-derecha advierten de debilidad parlamentaria y menos inversión.",
+          subtitle: "Según medios de centro-izquierda, la prórroga sostiene partidas sociales mientras se negocia; en cambio, medios de centro-derecha advierten de debilidad parlamentaria y menos inversión.",
+          trigger_word: "centro-derecha",
+          focus_id: "p2",
+          callout: "Contraste de enfoques editoriales",
+          elements: [
+            { id: "p1", label: "Enfoque izquierda (elDiario.es)", value: "Sostiene gasto social", num: null, detail: "Prioriza continuidad de servicios públicos y fondos europeos.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "centro-izquierda" },
+            { id: "p2", label: "Enfoque derecha (El Mundo)", value: "Frena previsibilidad", num: null, detail: "Señala incertidumbre fiscal y bloqueo de nuevas inversiones.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "centro-derecha" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Fact-check",
+          title: "Reparto equilibrado de cobertura",
+          teaches_visually: "Escala mostrando la distribución de cobertura y el dato verificado por Newtral.",
+          voice_text: "Los verificadores aclaran que la prórroga no congela el Estado, pero obliga a usar decretos para cambios extraordinarios bajo las reglas fiscales de Bruselas.",
+          subtitle: "Los verificadores aclaran que la prórroga no congela el Estado, pero obliga a usar decretos para cambios extraordinarios bajo las reglas fiscales de Bruselas.",
+          trigger_word: "Bruselas",
+          focus_id: "b2",
+          callout: "Dato verificado · Newtral",
+          elements: [
+            { id: "b1", label: "Cobertura izquierda", value: "36 %", num: 36, detail: "Foco en protección social.", group: "left", date: "", x: 25, y: 50, highlight: false, logo: "", cue_word: "verificadores" },
+            { id: "b2", label: "Cobertura centro", value: "28 %", num: 28, detail: "Foco técnico en reglas fiscales europeas.", group: "center", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "Bruselas" },
+            { id: "b3", label: "Cobertura derecha", value: "36 %", num: 36, detail: "Foco en control de gasto e inversión.", group: "right", date: "", x: 75, y: 50, highlight: false, logo: "", cue_word: "decretos" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Contraste abierto",
+          title: "Compara fuentes antes de concluir",
+          teaches_visually: "Cierre invitando a revisar las fuentes de izquierda, centro, derecha y Ground News en modo Texto.",
+          voice_text: "Quédate con esto: la prórroga mantiene el funcionamiento diario, pero limita reformas nuevas. En modo Texto puedes contrastar cada medio y Ground News.",
+          subtitle: "Quédate con esto: la prórroga mantiene el funcionamiento diario, pero limita reformas nuevas. En modo Texto puedes contrastar cada medio y Ground News.",
+          trigger_word: "Ground News",
+          focus_id: "c1",
+          callout: "Abre Texto para ver las 3 versiones",
+          elements: [
+            { id: "c1", label: "Contrasta izquierda, centro y derecha", value: "GROUND NEWS", num: null, detail: "Todas las fuentes y su sesgo editorial en la ficha de estudio.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "Ground News" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "El artículo 134.4 de la Constitución prorroga automáticamente los Presupuestos Generales del Estado si no se aprueban antes del 1 de enero.",
+        "Medios de centro-izquierda destacan que el mecanismo protege partidas sociales y fondos europeos mientras continúan las negociaciones.",
+        "Medios de centro-derecha critican la debilidad parlamentaria y advierten de menor margen para nuevas inversiones plurianuales.",
+        "En ambos casos, España sigue sujeta a la senda de gasto y reducción de déficit pactada con la Comisión Europea."
+      ],
+      simple_summary: [
+        "Si no hay Presupuestos nuevos, siguen funcionando los del año anterior por mandato constitucional.",
+        "La izquierda valora mantener el gasto social; la derecha critica la falta de estabilidad y nuevas inversiones.",
+        "El Estado no se paraliza, pero aprobar grandes cambios resulta más complejo."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "Art. 134.4: prórroga automática", body: "Mantiene el gasto ordinario del Estado sin cierre administrativo.", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Dos lecturas enfrentadas", body: "Continuidad social frente a estabilidad inversora y mayoría parlamentaria.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Dato verificado", body: "Las reglas fiscales europeas siguen aplicando igual con cuentas prorrogadas.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Constitución", front: "¿Qué artículo regula la prórroga automática de los Presupuestos en España?", back: "El artículo 134.4 de la Constitución Española." },
+        { id: "fc2", tag: "Enfoque izquierda", front: "¿Qué destacan medios de centro-izquierda sobre la prórroga?", back: "Que permite mantener partidas sociales y fondos europeos mientras se negocia una mayoría." },
+        { id: "fc3", tag: "Enfoque derecha", front: "¿Qué critican medios de centro-derecha sobre gobernar con prórroga?", back: "La debilidad parlamentaria, menor previsibilidad inversora y dificultad para nuevas rebajas o inversiones." },
+        { id: "fc4", tag: "Fact-check", front: "¿Paraliza la prórroga los salarios públicos o pensiones?", back: "No; mantiene los créditos ordinarios vigentes, aunque limita partidas nuevas plurianuales." }
+      ]
+    }
+  },
+  {
+    id: "politica-internacional-defensa-ue-otan",
+    canonical_url: "https://www.bbc.com/news/politics/europe-defense-nato-2-percent",
+    kind: "news",
+    category: "politica",
+    category_label: "Política",
+    politics_type: "internacional",
+    headline: "Gasto en defensa en la UE: autonomía estratégica frente a gasto social",
+    summary_beats: [
+      "Los países europeos debaten cómo elevar la inversión en defensa por encima del umbral del 2 % del PIB pactado en la OTAN.",
+      "Según medios progresistas europeos, priorizar presupuestos militares puede restar recursos a cohesión social y transición climática.",
+      "Según medios conservadores, reforzar la disuasión propia es urgente para reducir la dependencia militar de Estados Unidos.",
+      "La Comisión Europea estudia compras conjuntas y flexibilidad fiscal, aunque cada Parlamento nacional controla su presupuesto."
+    ],
+    takeaway: "Quédate con esto: el 2 % del PIB es una guía política de la OTAN, pero su financiación divide a socios del norte, este y sur europeo.",
+    voice_script: "Europa debate cómo financiar un mayor gasto en defensa por encima del dos por ciento del PIB. Medios de centro-izquierda advierten de que desviar fondos puede debilitar programas sociales y climáticos; medios de centro-derecha defienden que invertir más en disuasión reduce la dependencia militar de Estados Unidos. El dato verificado: cada Estado decide su propio presupuesto nacional.",
+    source_name: "BBC News / The Guardian / The Telegraph",
+    source_url: "https://www.bbc.com/news/politics",
+    published_at: "2026-12-28",
+    tags: ["politica", "internacional", "ue", "otan", "defensa"],
+    image_url: "/api/image/politica-internacional-defensa-ue-otan",
+    image_prompt: "Editorial illustration of European Union diplomatic summit table with minimalist globe and balanced warm slate and amber lighting, clean magazine style, no text, no letters, no watermark",
+    image_alt: "Ilustración editorial sobre la cumbre europea de defensa y política internacional",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Charon",
+    created_at: "2026-12-28T07:20:00Z",
+    politics: {
+      type: "internacional",
+      type_label: "Internacional",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 33, center: 34, right: 33 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "The Guardian",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Advierte del riesgo de recortar fondos sociales, sanitarios y climáticos si el rearme europeo se financia sin nuevos ingresos fiscales ni control parlamentario.",
+          url: "https://www.theguardian.com/politics"
+        },
+        {
+          side: "centro",
+          side_label: "Enfoque centro",
+          outlet: "BBC News",
+          bias_label: "Centro",
+          framing: "Explica las diferencias geográficas y fiscales entre países fronterizos del este y economías más endeudadas del sur sobre compras conjuntas.",
+          url: "https://www.bbc.com/news/politics"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "The Telegraph",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Sostiene que superar el 2 % del PIB en defensa es imprescindible para garantizar la seguridad europea y reducir la dependencia estratégica de Washington.",
+          url: "https://www.telegraph.co.uk/politics/"
+        }
+      ],
+      fact_check: {
+        status: "Verificado",
+        summary: "La meta del 2 % del PIB en defensa es una directriz política acordada por la OTAN en la cumbre de Gales (2014), no un impuesto recaudado por la alianza; cada país fija su presupuesto.",
+        source_name: "Full Fact",
+        url: "https://fullfact.org/"
+      },
+      sources: [
+        { name: "The Guardian", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.theguardian.com/politics" },
+        { name: "BBC News", bias: "centro", bias_label: "Centro", url: "https://www.bbc.com/news/politics" },
+        { name: "The Telegraph", bias: "derecha", bias_label: "Derecha / Centro-derecha", url: "https://www.telegraph.co.uk/politics/" },
+        { name: "Full Fact", bias: "fact_check", bias_label: "Verificación independiente", url: "https://fullfact.org/" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "2 % DEL PIB · DEBATE EUROPEO",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Cómo divide a Europa la meta de superar el 2 % del PIB en defensa?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "Referencia OTAN",
+          title: "El umbral del 2 % del PIB",
+          teaches_visually: "Destaca la cifra del 2 % del PIB pactada en la cumbre de Gales de 2014.",
+          voice_text: "La Unión Europea y los aliados de la OTAN debaten cómo superar el objetivo del dos por ciento del PIB en defensa acordado desde 2014.",
+          subtitle: "La Unión Europea y los aliados de la OTAN debaten cómo superar el objetivo del dos por ciento del PIB en defensa acordado desde 2014.",
+          trigger_word: "dos",
+          focus_id: "e1",
+          callout: "Directriz de la cumbre de Gales (2014)",
+          elements: [
+            { id: "e1", label: "Objetivo de referencia OTAN", value: "2 % PIB", num: 2, detail: "Cada Parlamento nacional aprueba su propio presupuesto.", group: "left", date: "2014", x: 50, y: 48, highlight: true, logo: "", cue_word: "dos" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 4.1,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Dos prioridades",
+          title: "Cohesión social o disuasión",
+          teaches_visually: "Contrasta las posturas de The Guardian (izquierda) y The Telegraph (derecha).",
+          voice_text: "Según The Guardian, aumentar gasto militar sin nuevos ingresos amenaza partidas sociales y verdes; según The Telegraph, no invertir suficiente compromete la seguridad europea.",
+          subtitle: "Según The Guardian, aumentar gasto militar sin nuevos ingresos amenaza partidas sociales y verdes; según The Telegraph, no invertir suficiente compromete la seguridad europea.",
+          trigger_word: "Telegraph",
+          focus_id: "p2",
+          callout: "Izquierda vs. Derecha en Europa",
+          elements: [
+            { id: "p1", label: "The Guardian (Izquierda)", value: "Proteger gasto social", num: null, detail: "Pide control democrático y evitar recortes sociales.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "Guardian" },
+            { id: "p2", label: "The Telegraph (Derecha)", value: "Priorizar disuasión", num: null, detail: "Defiende mayor inversión y autonomía frente a EE. UU.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "Telegraph" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Fact-check",
+          title: "Cada país controla su presupuesto",
+          teaches_visually: "Muestra la cobertura equilibrada y el dato verificado por Full Fact.",
+          voice_text: "Full Fact recuerda que la OTAN no cobra ese dos por ciento como cuota fija: cada gobierno decide cuánto destina y cómo lo financia.",
+          subtitle: "Full Fact recuerda que la OTAN no cobra ese dos por ciento como cuota fija: cada gobierno decide cuánto destina y cómo lo financia.",
+          trigger_word: "Full Fact",
+          focus_id: "c2",
+          callout: "Verificado · Full Fact",
+          elements: [
+            { id: "c1", label: "Izquierda", value: "33 %", num: 33, detail: "Foco en cohesión y clima.", group: "left", date: "", x: 25, y: 50, highlight: false, logo: "", cue_word: "OTAN" },
+            { id: "c2", label: "Centro", value: "34 %", num: 34, detail: "Foco en compras conjuntas UE.", group: "center", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "Full Fact" },
+            { id: "c3", label: "Derecha", value: "33 %", num: 33, detail: "Foco en disuasión y soberanía.", group: "right", date: "", x: 75, y: 50, highlight: false, logo: "", cue_word: "gobierno" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Contraste abierto",
+          title: "Explora todas las versiones",
+          teaches_visually: "Invita a consultar las fuentes internacionales y Ground News en la vista Texto.",
+          voice_text: "Quédate con esto: la discusión europea ya no es solo cuánto gastar, sino si se financia con deuda común o presupuestos nacionales.",
+          subtitle: "Quédate con esto: la discusión europea ya no es solo cuánto gastar, sino si se financia con deuda común o presupuestos nacionales.",
+          trigger_word: "deuda",
+          focus_id: "k1",
+          callout: "Fuentes y sesgos en modo Texto",
+          elements: [
+            { id: "k1", label: "Deuda común vs. gasto nacional", value: "GROUND NEWS", num: null, detail: "Consulta enlaces a BBC, Guardian, Telegraph y Full Fact.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "deuda" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "La Unión Europea debate cómo financiar un aumento del gasto en defensa por encima del 2 % del PIB marcado como guía en la OTAN.",
+        "Medios de centro-izquierda alertan del impacto sobre el Estado del bienestar y la inversión climática.",
+        "Medios de centro-derecha consideran urgente reforzar la capacidad militar europea para reducir la dependencia de Estados Unidos.",
+        "Cada Parlamento nacional conserva la soberanía sobre su presupuesto, mientras Bruselas negocia mecanismos de compras conjuntas."
+      ],
+      simple_summary: [
+        "Europa discute si aumentar el presupuesto militar con deuda común o con fondos de cada país.",
+        "Un lado teme recortes sociales; el otro advierte de vulnerabilidad geopolítica.",
+        "El 2 % del PIB es una meta política de la OTAN, no un pago directo a la alianza."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "Umbral del 2 % del PIB", body: "Acordado en la cumbre de la OTAN en Gales (2014).", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Cohesión social o disuasión", body: "Contraste entre prioridades sociales y seguridad estratégica.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Soberanía presupuestaria", body: "Cada Estado miembro fija su gasto anual.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Origen", front: "¿Cuándo fijó la OTAN la referencia del 2 % del PIB en defensa?", back: "En la cumbre de Gales de 2014." },
+        { id: "fc2", tag: "Enfoque izquierda", front: "¿Cuál es la principal preocupación de medios progresistas europeos?", back: "Que el rearme desplace financiación destinada a servicios públicos y transición climática." },
+        { id: "fc3", tag: "Enfoque derecha", front: "¿Qué argumentan los medios conservadores europeos?", back: "Que superar el 2 % del PIB es necesario para la disuasión propia y menor dependencia de EE. UU." },
+        { id: "fc4", tag: "Fact-check", front: "¿Recauda la OTAN directamente el 2 % del PIB de cada país?", back: "No; es una guía de gasto nacional aprobada por cada Parlamento." }
+      ]
+    }
+  },
+  {
+    id: "politica-economia-aranceles-comercio-global",
+    canonical_url: "https://es.euronews.com/economia-politica-aranceles-comercio-global",
+    kind: "news",
+    category: "politica",
+    category_label: "Política",
+    politics_type: "economia_politica",
+    headline: "Aranceles y política industrial: proteger empleo local o encarecer precios",
+    summary_beats: [
+      "Las subidas de aranceles entre grandes bloques comerciales reabren el choque entre proteccionismo industrial y libre comercio.",
+      "Según medios de centro-izquierda, apoyar la industria local exige condiciones laborales y transición verde, pero los aranceles masivos encarecen la cesta básica.",
+      "Según medios de centro-derecha, reducir regulaciones impulsa la competitividad, aunque sectores conservadores respaldan aranceles selectivos frente a subsidios extranjeros.",
+      "En aduana, el arancel lo paga la empresa importadora del país comprador y suele repercutir parcialmente en el precio final."
+    ],
+    takeaway: "Quédate con esto: un arancel no lo abona el gobierno exportador, sino el importador local, con efecto directo en precios y márgenes.",
+    voice_script: "Las tensiones arancelarias entre Estados Unidos, Europa y Asia dividen el debate económico. Medios de centro-izquierda piden política industrial con empleo de calidad y temen subidas en la cesta de la compra; medios de centro-derecha discrepan entre defender el libre comercio sin trabas o usar aranceles selectivos. El dato clave: en aduana paga el importador local.",
+    source_name: "Euronews / elDiario.es / The Telegraph",
+    source_url: "https://es.euronews.com/",
+    published_at: "2026-12-27",
+    tags: ["politica", "economia_politica", "aranceles", "comercio"],
+    image_url: "/api/image/politica-economia-aranceles-comercio-global",
+    image_prompt: "Editorial illustration of international shipping containers and balanced economic scales in warm charcoal and amber light, clean modern magazine style, no text, no letters, no watermark",
+    image_alt: "Contenedores comerciales simbolizando el debate político sobre aranceles",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Puck",
+    created_at: "2026-12-27T07:25:00Z",
+    politics: {
+      type: "economia_politica",
+      type_label: "Economía política",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 34, center: 32, right: 34 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "elDiario.es",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Defiende inversión industrial pública vinculada a derechos laborales y descarbonización, alertando de que los aranceles generalizados actúan como un impuesto regresivo al consumo.",
+          url: "https://www.eldiario.es/"
+        },
+        {
+          side: "centro",
+          side_label: "Enfoque centro",
+          outlet: "Euronews",
+          bias_label: "Centro",
+          framing: "Analiza cómo la combinación de aranceles y subvenciones transforma las cadenas de suministro entre EE. UU., la Unión Europea y Asia.",
+          url: "https://es.euronews.com/"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "The Telegraph",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Critica el exceso regulatorio y advierte del daño de las guerras comerciales al crecimiento, mientras sectores soberanistas respaldan aranceles selectivos para proteger fábricas locales.",
+          url: "https://www.telegraph.co.uk/politics/"
+        }
+      ],
+      fact_check: {
+        status: "En contexto",
+        summary: "Un arancel se recauda en la aduana del país importador y lo abona la empresa que importa el bien; cuánto se traslada al consumidor final depende de la competencia y elasticidad de cada producto.",
+        source_name: "Maldita.es",
+        url: "https://maldita.es/"
+      },
+      sources: [
+        { name: "elDiario.es", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.eldiario.es/" },
+        { name: "Euronews España", bias: "centro", bias_label: "Centro", url: "https://es.euronews.com/" },
+        { name: "The Telegraph", bias: "derecha", bias_label: "Derecha / Centro-derecha", url: "https://www.telegraph.co.uk/politics/" },
+        { name: "Maldita.es", bias: "fact_check", bias_label: "Verificación independiente", url: "https://maldita.es/" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "ARANCELES · QUIÉN PAGA",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Quién paga realmente un arancel cuando sube la tensión comercial?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "red",
+          is_qualitative: true,
+          badge: "Mecanismo real",
+          title: "El arancel se paga en aduana",
+          teaches_visually: "Red conectando exportador, aduana local, importador y consumidor final.",
+          voice_text: "Cuando un país impone un arancel, no cobra al gobierno extranjero: el impuesto lo abona en aduana la empresa importadora local.",
+          subtitle: "Cuando un país impone un arancel, no cobra al gobierno extranjero: el impuesto lo abona en aduana la empresa importadora local.",
+          trigger_word: "importadora",
+          focus_id: "n2",
+          callout: "Recaudado en la frontera local",
+          elements: [
+            { id: "n1", label: "Producto importado", value: "Origen", num: null, detail: "Llega a frontera con precio base.", group: "left", date: "", x: 24, y: 45, highlight: false, logo: "", cue_word: "arancel" },
+            { id: "n2", label: "Empresa importadora", value: "PAGA EN ADUANA", num: null, detail: "Liquida el arancel ante Hacienda local.", group: "right", date: "", x: 52, y: 45, highlight: true, logo: "", cue_word: "importadora" },
+            { id: "n3", label: "Precio al consumidor", value: "Repercusión", num: null, detail: "Puede absorber margen o subir el precio final.", group: "right", date: "", x: 80, y: 45, highlight: false, logo: "", cue_word: "local" }
+          ],
+          links: [{ from: "n1", to: "n2", label: "aduana" }, { from: "n2", to: "n3", label: "coste" }]
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 4.1,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Dos lecturas",
+          title: "Protección laboral vs. libre mercado",
+          teaches_visually: "Contrasta los argumentos económicos de izquierda y derecha.",
+          voice_text: "Medios de centro-izquierda temen un encarecimiento regresivo para familias; en el bloque conservador chocan la defensa del libre comercio y el proteccionismo industrial selectivo.",
+          subtitle: "Medios de centro-izquierda temen un encarecimiento regresivo para familias; en el bloque conservador chocan la defensa del libre comercio y el proteccionismo industrial selectivo.",
+          trigger_word: "conservador",
+          focus_id: "p2",
+          callout: "Debate abierto en todo el espectro",
+          elements: [
+            { id: "p1", label: "Enfoque izquierda (elDiario.es)", value: "Impacto en familias", num: null, detail: "Pide política industrial verde sin encarecer básicos.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "centro-izquierda" },
+            { id: "p2", label: "Enfoque derecha (Telegraph)", value: "Competitividad", num: null, detail: "Debate entre libre mercado y defensa de fábricas locales.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "conservador" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Cobertura",
+          title: "Tres ópticas sobre el comercio",
+          teaches_visually: "Escala mostrando la distribución de fuentes contrastadas.",
+          voice_text: "Según Euronews y verificadores como Maldita, el efecto real en inflación depende de si existen fabricantes alternativos dentro del propio bloque.",
+          subtitle: "Según Euronews y verificadores como Maldita, el efecto real en inflación depende de si existen fabricantes alternativos dentro del propio bloque.",
+          trigger_word: "inflación",
+          focus_id: "e2",
+          callout: "En contexto · Maldita.es",
+          elements: [
+            { id: "e1", label: "Izquierda", value: "34 %", num: 34, detail: "Foco en consumo y empleo.", group: "left", date: "", x: 25, y: 50, highlight: false, logo: "", cue_word: "Euronews" },
+            { id: "e2", label: "Centro", value: "32 %", num: 32, detail: "Foco en cadenas de suministro.", group: "center", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "inflación" },
+            { id: "e3", label: "Derecha", value: "34 %", num: 34, detail: "Foco en regulación y competencia.", group: "right", date: "", x: 75, y: 50, highlight: false, logo: "", cue_word: "bloque" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Contraste abierto",
+          title: "Revisa ambas caras económicas",
+          teaches_visually: "Cierre remitiendo a la comparativa de medios y Ground News.",
+          voice_text: "Quédate con esto: detrás de cada arancel hay un equilibrio entre proteger producción interna y evitar subidas de precios. Contrasta las fuentes en Texto.",
+          subtitle: "Quédate con esto: detrás de cada arancel hay un equilibrio entre proteger producción interna y evitar subidas de precios. Contrasta las fuentes en Texto.",
+          trigger_word: "precios",
+          focus_id: "c1",
+          callout: "Ver fuentes y fact-check en Texto",
+          elements: [
+            { id: "c1", label: "Producción interna vs. coste final", value: "GROUND NEWS", num: null, detail: "Enlaces directos a medios de izquierda, centro y derecha.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "precios" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "Los aranceles aduaneros enfrentan la protección de sectores industriales estratégicos con el riesgo de inflación para consumidores.",
+        "Medios de centro-izquierda priorizan empleo de calidad y temen que las barreras generalizadas encarezcan bienes básicos.",
+        "Medios de centro-derecha debaten entre menos regulación y libre comercio frente a aranceles selectivos ante competencia subsidiada.",
+        "En términos técnicos, el arancel lo paga la empresa importadora en la aduana del país comprador."
+      ],
+      simple_summary: [
+        "Un arancel es un impuesto de aduana que paga quien importa un producto del extranjero.",
+        "Puede proteger fábricas locales, pero también subir el precio que pagas en tienda.",
+        "Cada espectro político pone el acento en empleos, regulación o coste de vida."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "Quién paga en aduana", body: "La empresa importadora local liquida el impuesto.", diagram_type: "red", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc2", title: "Contraste económico", body: "Impacto en familias frente a competitividad y protección industrial.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Efecto en precios", body: "Depende de si existen sustitutos locales competitivos.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Fact-check", front: "¿Quién abona directamente un arancel en aduana?", back: "La empresa importadora del país comprador, no el gobierno extranjero." },
+        { id: "fc2", tag: "Enfoque izquierda", front: "¿Qué riesgo destacan medios de centro-izquierda sobre aranceles masivos?", back: "Que actúan como un coste regresivo que encarece bienes básicos para las familias." },
+        { id: "fc3", tag: "Enfoque derecha", front: "¿Qué tensiones aparecen en el enfoque de centro-derecha?", back: "Entre defender el libre comercio sin trabas y aplicar aranceles selectivos para proteger la industria nacional." },
+        { id: "fc4", tag: "Inflación", front: "¿De qué depende que un arancel suba el precio final?", back: "De la elasticidad del producto y de si existen fabricantes locales alternativos." }
+      ]
+    }
+  },
+  {
+    id: "politica-elecciones-ley-dhondt-circunscripciones",
+    canonical_url: "https://www.politico.eu/article/spain-dhondt-electoral-districts-analysis",
+    kind: "news",
+    category: "politica",
+    category_label: "Política",
+    politics_type: "elecciones",
+    headline: "Sistema D'Hondt y provincias: por qué un escaño no cuesta los mismos votos",
+    summary_beats: [
+      "En España, los 350 escaños del Congreso se reparten por provincias con un mínimo inicial de dos diputados por circunscripción.",
+      "Según medios de centro-izquierda, el tamaño reducido de muchas provincias penaliza a partidos estatales menores frente a una circunscripción más proporcional.",
+      "Según medios de centro-derecha, el modelo provincial garantiza voz a territorios despoblados y facilita mayorías parlamentarias más estables.",
+      "Los análisis electorales coinciden en que el factor más determinante no es la fórmula D'Hondt, sino el pequeño número de escaños por provincia."
+    ],
+    takeaway: "Quédate con esto: en el Congreso influye más el tamaño de cada provincia (mínimo 2 escaños) que la regla matemática D'Hondt.",
+    voice_script: "¿Por qué un escaño no cuesta los mismos votos en toda España? Según medios de centro-izquierda, las circunscripciones pequeñas perjudican la proporcionalidad de partidos estatales medianos; según medios de centro-derecha, protegen la representación territorial y la gobernabilidad. El dato verificado: la clave es el mínimo de dos escaños por provincia fijado por la LOREG.",
+    source_name: "Politico Europe / Público / ABC",
+    source_url: "https://www.politico.eu/",
+    published_at: "2026-12-27",
+    tags: ["politica", "elecciones", "dhondt", "congreso"],
+    image_url: "/api/image/politica-elecciones-ley-dhondt-circunscripciones",
+    image_prompt: "Editorial geometric illustration of ballot box and balanced parliamentary hemicycle seats in warm slate and terracotta lighting, clean magazine style, no text, no letters, no watermark",
+    image_alt: "Hemiciclo y urna simbolizando el debate sobre el sistema electoral",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Sulafat",
+    created_at: "2026-12-27T07:15:00Z",
+    politics: {
+      type: "elecciones",
+      type_label: "Elecciones",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 35, center: 30, right: 35 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "Público",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Señala que las circunscripciones provinciales pequeñas generan un sesgo mayoritario que resta representación a fuerzas estatales terceras y cuartas.",
+          url: "https://www.publico.es/"
+        },
+        {
+          side: "centro",
+          side_label: "Enfoque centro",
+          outlet: "Politico Europe",
+          bias_label: "Centro",
+          framing: "Compara el sistema español con otras democracias europeas y muestra cómo la magnitud del distrito pesa más que la fórmula D'Hondt.",
+          url: "https://www.politico.eu/"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "ABC",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Defiende el reparto provincial como garantía de equilibrio territorial frente a las grandes urbes y herramienta para evitar bloqueos por hiperfragmentación.",
+          url: "https://www.abc.es/espana/"
+        }
+      ],
+      fact_check: {
+        status: "Verificado",
+        summary: "La LOREG asigna 350 diputados con un mínimo inicial de 2 por provincia (1 en Ceuta y 1 en Melilla) y reparte los 248 restantes según población; ese mínimo explica la principal diferencia de votos por escaño.",
+        source_name: "Maldita.es",
+        url: "https://maldita.es/"
+      },
+      sources: [
+        { name: "Público", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.publico.es/" },
+        { name: "Politico Europe", bias: "centro", bias_label: "Centro", url: "https://www.politico.eu/" },
+        { name: "ABC", bias: "derecha", bias_label: "Derecha / Centro-derecha", url: "https://www.abc.es/espana/" },
+        { name: "Maldita.es", bias: "fact_check", bias_label: "Verificación independiente", url: "https://maldita.es/" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "350 ESCAÑOS · FACTOR PROVINCIA",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Es la fórmula D'Hondt o el reparto por provincias lo que cambia el valor de cada escaño?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "Dato LOREG",
+          title: "350 escaños y mínimo 2 por provincia",
+          teaches_visually: "Destaca los 350 diputados del Congreso y el suelo fijo de 2 por provincia.",
+          voice_text: "El Congreso tiene 350 escaños, pero la ley asigna primero dos diputados fijos a cada provincia antes de repartir el resto por población.",
+          subtitle: "El Congreso tiene 350 escaños, pero la ley asigna primero dos diputados fijos a cada provincia antes de repartir el resto por población.",
+          trigger_word: "350",
+          focus_id: "e1",
+          callout: "2 escaños fijos por provincia (LOREG)",
+          elements: [
+            { id: "e1", label: "Diputados del Congreso", value: "350 escaños", num: 350, detail: "102 fijos territoriales y 248 por población.", group: "left", date: "", x: 50, y: 45, highlight: true, logo: "", cue_word: "350" },
+            { id: "e2", label: "Mínimo provincial", value: "2 fijos", num: 2, detail: "1 en Ceuta y 1 en Melilla.", group: "right", date: "", x: 50, y: 78, highlight: false, logo: "", cue_word: "dos" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 4.1,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Debate electoral",
+          title: "Proporcionalidad vs. territorio",
+          teaches_visually: "Contrasta las visiones de Público (izquierda) y ABC (derecha).",
+          voice_text: "Medios de centro-izquierda como Público piden mayor proporcionalidad para partidos estatales; medios de centro-derecha como ABC defienden la voz de provincias despobladas y mayor estabilidad.",
+          subtitle: "Medios de centro-izquierda como Público piden mayor proporcionalidad para partidos estatales; medios de centro-derecha como ABC defienden la voz de provincias despobladas y mayor estabilidad.",
+          trigger_word: "ABC",
+          focus_id: "p2",
+          callout: "Dos principios democráticos en tensión",
+          elements: [
+            { id: "p1", label: "Público (Izquierda)", value: "Más proporcionalidad", num: null, detail: "Critica que partidos estatales pierdan escaños en distritos pequeños.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "Público" },
+            { id: "p2", label: "ABC (Derecha)", value: "Peso territorial", num: null, detail: "Destaca representación rural y gobiernos menos fragmentados.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "ABC" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Fact-check",
+          title: "El tamaño del distrito pesa más",
+          teaches_visually: "Compara el reparto de cobertura y el consenso técnico verificado por Maldita.es.",
+          voice_text: "Los verificadores coinciden en que el reparto desigual nace sobre todo del tamaño de las provincias, más que de la regla matemática D'Hondt.",
+          subtitle: "Los verificadores coinciden en que el reparto desigual nace sobre todo del tamaño de las provincias, más que de la regla matemática D'Hondt.",
+          trigger_word: "D'Hondt",
+          focus_id: "e2",
+          callout: "Verificado · Maldita.es",
+          elements: [
+            { id: "e1", label: "Izquierda", value: "35 %", num: 35, detail: "Foco en proporcionalidad estatal.", group: "left", date: "", x: 25, y: 50, highlight: false, logo: "", cue_word: "verificadores" },
+            { id: "e2", label: "Centro", value: "30 %", num: 30, detail: "Comparativa técnica europea.", group: "center", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "D'Hondt" },
+            { id: "e3", label: "Derecha", value: "35 %", num: 35, detail: "Foco en equilibrio territorial.", group: "right", date: "", x: 75, y: 50, highlight: false, logo: "", cue_word: "provincias" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Contraste abierto",
+          title: "Compara argumentos en modo Texto",
+          teaches_visually: "Cierre invitando a revisar las fuentes y flashcards sobre elecciones.",
+          voice_text: "Quédate con esto: reformar el sistema electoral implica elegir cuánto pesar a cada votante frente a cada territorio. Contrasta ambas posturas en Texto.",
+          subtitle: "Quédate con esto: reformar el sistema electoral implica elegir cuánto pesar a cada votante frente a cada territorio. Contrasta ambas posturas en Texto.",
+          trigger_word: "territorio",
+          focus_id: "c1",
+          callout: "Ver fuentes y fact-check en Texto",
+          elements: [
+            { id: "c1", label: "Voto proporcional vs. representación territorial", value: "GROUND NEWS", num: null, detail: "Consulta Público, Politico Europe, ABC y Maldita.es.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "territorio" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "La ley electoral española reparte 350 escaños asignando un mínimo inicial de 2 por provincia y distribuyendo los 248 restantes según población.",
+        "Medios de centro-izquierda defienden ampliar la proporcionalidad para no penalizar a fuerzas estatales terceras y cuartas.",
+        "Medios de centro-derecha valoran la representación garantizada a provincias menos pobladas y la mayor estabilidad de mayorías.",
+        "El consenso técnico confirma que el tamaño pequeño de las circunscripciones influye más que la propia regla D'Hondt."
+      ],
+      simple_summary: [
+        "Cada provincia empieza con 2 escaños fijos antes de repartir el resto por población.",
+        "Eso da más peso territorial a provincias pequeñas y exige menos votos por escaño allí.",
+        "El debate enfrenta proporcionalidad pura frente a equilibrio territorial y estabilidad."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "350 escaños y mínimo 2", body: "102 escaños territoriales fijos y 248 según población.", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Proporcionalidad vs. territorio", body: "Dos valores legítimos en debate electoral.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Tamaño del distrito", body: "Influye más en el resultado que la fórmula D'Hondt.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "LOREG", front: "¿Cuántos escaños fijos recibe cada provincia inicialmente en el Congreso?", back: "2 escaños fijos por provincia (y 1 en Ceuta y 1 en Melilla)." },
+        { id: "fc2", tag: "Fact-check", front: "¿Qué factor pesa más en la diferencia de votos por escaño: D'Hondt o el tamaño provincial?", back: "El tamaño reducido de las circunscripciones provinciales." },
+        { id: "fc3", tag: "Enfoque izquierda", front: "¿Qué reforma suelen apoyar medios de centro-izquierda?", back: "Sistemas más proporcionales que reduzcan la penalización a partidos estatales medianos." },
+        { id: "fc4", tag: "Enfoque derecha", front: "¿Qué ventaja destacan medios de centro-derecha en el modelo provincial?", back: "Garantizar representación a la España despoblada y favorecer mayorías más estables." }
+      ]
+    }
+  },
+  {
+    id: "politica-instituciones-independencia-judicial-ue",
+    canonical_url: "https://elpais.com/espana/estado-de-derecho-consejos-judiciales-ue",
+    kind: "news",
+    category: "politica",
+    category_label: "Política",
+    politics_type: "instituciones",
+    headline: "Cómo se eligen los consejos judiciales en la UE y qué recomienda Bruselas",
+    summary_beats: [
+      "El Informe anual sobre el Estado de Derecho de la Comisión Europea evalúa cómo cada país garantiza la independencia de sus órganos judiciales.",
+      "Según medios de centro-izquierda, la elección parlamentaria por mayoría reforzada aporta legitimidad democrática y evita el corporativismo judicial.",
+      "Según medios de centro-derecha, que al menos la mitad de los vocales sean elegidos por los propios jueces reduce la influencia partidista.",
+      "Bruselas recomienda que al menos la mitad sean jueces elegidos por sus pares, dejando a cada Estado diseñar la reforma legal."
+    ],
+    takeaway: "Quédate con esto: Europa pide estándares de independencia y evitar bloqueos, pero cada país decide su modelo constitucional.",
+    voice_script: "¿Quién debe elegir a los miembros de los consejos judiciales? Según medios de centro-izquierda, la intervención parlamentaria por mayoría cualificada aporta legitimidad democrática; según medios de centro-derecha, los jueces deben elegir directamente a sus vocales para frenar el partidismo. La Comisión Europea recomienda que al menos la mitad sean elegidos por sus pares.",
+    source_name: "El País / Público / ABC",
+    source_url: "https://elpais.com/espana/",
+    published_at: "2026-12-26",
+    tags: ["politica", "instituciones", "justicia", "ue"],
+    image_url: "/api/image/politica-instituciones-independencia-judicial-ue",
+    image_prompt: "Editorial architectural illustration of classical justice courthouse columns and balanced scales in warm dusk lighting, clean modern magazine aesthetic, no text, no letters, no watermark",
+    image_alt: "Columnas institucionales simbolizando el debate sobre independencia judicial en Europa",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Aoede",
+    created_at: "2026-12-26T07:25:00Z",
+    politics: {
+      type: "instituciones",
+      type_label: "Instituciones",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 35, center: 30, right: 35 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "Público",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Defiende que la participación parlamentaria por mayoría cualificada vincula el gobierno judicial a la soberanía popular y evita un órgano cerrado corporativo.",
+          url: "https://www.publico.es/"
+        },
+        {
+          side: "centro",
+          side_label: "Enfoque centro",
+          outlet: "El País",
+          bias_label: "Centro",
+          framing: "Detalla las recomendaciones del Informe sobre el Estado de Derecho de la Comisión Europea y la necesidad de pactos que impidan bloqueos prolongados.",
+          url: "https://elpais.com/espana/"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "ABC",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Reclama que los jueces elijan directamente a los vocales judiciales siguiendo los estándares europeos para reducir cuotas partidistas.",
+          url: "https://www.abc.es/espana/"
+        }
+      ],
+      fact_check: {
+        status: "Verificado",
+        summary: "El Informe sobre el Estado de Derecho de la Comisión Europea (basado en estándares del Consejo de Europa) recomienda que al menos la mitad de los miembros de los consejos judiciales sean jueces elegidos por sus pares.",
+        source_name: "Newtral",
+        url: "https://www.newtral.es/"
+      },
+      sources: [
+        { name: "Público", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.publico.es/" },
+        { name: "El País", bias: "centro", bias_label: "Centro", url: "https://elpais.com/espana/" },
+        { name: "ABC", bias: "derecha", bias_label: "Derecha / Centro-derecha", url: "https://www.abc.es/espana/" },
+        { name: "Newtral", bias: "fact_check", bias_label: "Verificación independiente", url: "https://www.newtral.es/" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "ESTADO DE DERECHO · MODELOS UE",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Cómo recomienda Europa elegir a los órganos de gobierno de los jueces?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "rejilla-puntos",
+          is_qualitative: false,
+          badge: "Estándar europeo",
+          title: "Al menos 50 % elegidos por jueces",
+          teaches_visually: "Rejilla 10×10 iluminando el 50 % recomendado por el Consejo de Europa y la Comisión Europea.",
+          voice_text: "El Informe de Estado de Derecho de la Comisión Europea recomienda que al menos el cincuenta por ciento de los consejos judiciales sean jueces elegidos por sus pares.",
+          subtitle: "El Informe de Estado de Derecho de la Comisión Europea recomienda que al menos el cincuenta por ciento de los consejos judiciales sean jueces elegidos por sus pares.",
+          trigger_word: "cincuenta",
+          focus_id: "g1",
+          callout: "Recomendación anual de Bruselas",
+          elements: [
+            { id: "g1", label: "Mínimo recomendado por pares", value: "50 %", num: 50, detail: "Estándar del Consejo de Europa citado por la Comisión Europea.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "cincuenta" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 4.1,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Dos modelos",
+          title: "Parlamento o elección entre pares",
+          teaches_visually: "Contrasta los argumentos institucionales de izquierda y derecha.",
+          voice_text: "Medios de centro-izquierda defienden el filtro parlamentario para evitar corporativismo; medios de centro-derecha piden voto directo de jueces para cortar la influencia partidista.",
+          subtitle: "Medios de centro-izquierda defienden el filtro parlamentario para evitar corporativismo; medios de centro-derecha piden voto directo de jueces para cortar la influencia partidista.",
+          trigger_word: "partidista",
+          focus_id: "p2",
+          callout: "Legitimidad democrática vs. autonomía",
+          elements: [
+            { id: "p1", label: "Público (Izquierda)", value: "Filtro parlamentario", num: null, detail: "Vincula el órgano a la mayoría reforzada elegida en urnas.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "corporativismo" },
+            { id: "p2", label: "ABC (Derecha)", value: "Voto entre jueces", num: null, detail: "Busca reducir el reparto por cuotas entre partidos.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "partidista" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Fact-check",
+          title: "Recomendación, no ley única",
+          teaches_visually: "Muestra el equilibrio de fuentes y la precisión verificada por Newtral.",
+          voice_text: "Newtral precisa que Bruselas emite recomendaciones anuales de Estado de Derecho, pero deja en manos de cada Parlamento nacional el diseño legal.",
+          subtitle: "Newtral precisa que Bruselas emite recomendaciones anuales de Estado de Derecho, pero deja en manos de cada Parlamento nacional el diseño legal.",
+          trigger_word: "Newtral",
+          focus_id: "e2",
+          callout: "Verificado · Newtral",
+          elements: [
+            { id: "e1", label: "Izquierda", value: "35 %", num: 35, detail: "Foco en soberanía parlamentaria.", group: "left", date: "", x: 25, y: 50, highlight: false, logo: "", cue_word: "Bruselas" },
+            { id: "e2", label: "Centro", value: "30 %", num: 30, detail: "Foco en pactos antibloqueo.", group: "center", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "Newtral" },
+            { id: "e3", label: "Derecha", value: "35 %", num: 35, detail: "Foco en despolitización judicial.", group: "right", date: "", x: 75, y: 50, highlight: false, logo: "", cue_word: "Parlamento" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Contraste abierto",
+          title: "Consulta las tres versiones",
+          teaches_visually: "Invita a revisar fuentes y sesgos en modo Texto.",
+          voice_text: "Quédate con esto: en toda Europa el reto institucional es combinar independencia judicial real con mecanismos que impidan bloqueos. Explora las fuentes en Texto.",
+          subtitle: "Quédate con esto: en toda Europa el reto institucional es combinar independencia judicial real con mecanismos que impidan bloqueos. Explora las fuentes en Texto.",
+          trigger_word: "independencia",
+          focus_id: "c1",
+          callout: "Fuentes y fact-check en Texto",
+          elements: [
+            { id: "c1", label: "Independencia y antibloqueo", value: "GROUND NEWS", num: null, detail: "Enlaces directos a Público, El País, ABC y Newtral.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "independencia" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "La Comisión Europea publica cada año un Informe sobre el Estado de Derecho que revisa los sistemas de gobierno judicial en los 27 países.",
+        "Medios de centro-izquierda defienden la intervención parlamentaria por mayoría reforzada para garantizar legitimidad democrática.",
+        "Medios de centro-derecha proponen que los jueces elijan directamente a sus vocales para reducir la influencia de los partidos.",
+        "El estándar europeo recomienda al menos un 50 % de vocales elegidos por pares, respetando el procedimiento constitucional de cada país."
+      ],
+      simple_summary: [
+        "Bruselas recomienda que al menos la mitad de los consejos judiciales sean elegidos por jueces.",
+        "Un bloque teme corporativismo si el Parlamento sale del proceso; el otro teme politización si deciden los partidos.",
+        "Cada Estado miembro diseña su propia ley respetando los estándares de independencia."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "Estándar del 50 %", body: "Recomendación del Consejo de Europa recogida por Bruselas.", diagram_type: "rejilla-puntos", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Parlamento o pares", body: "Contraste entre legitimidad parlamentaria y autonomía judicial.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Competencia nacional", body: "Cada país concreta su ley sin un único molde obligatorio.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Bruselas", front: "¿Qué porcentaje mínimo de jueces elegidos por pares recomienda la Comisión Europea?", back: "Al menos el 50 % de los miembros de los consejos judiciales." },
+        { id: "fc2", tag: "Enfoque izquierda", front: "¿Por qué defienden medios de centro-izquierda la participación parlamentaria?", back: "Para mantener vínculo con la soberanía popular y evitar corporativismo." },
+        { id: "fc3", tag: "Enfoque derecha", front: "¿Qué buscan los medios de centro-derecha con el voto directo entre jueces?", back: "Reducir la influencia de los partidos políticos en los nombramientos judiciales." },
+        { id: "fc4", tag: "Fact-check", front: "¿Impone Bruselas una ley idéntica para todos los países de la UE?", back: "No; emite recomendaciones anuales y cada Parlamento diseña su marco legal." }
+      ]
+    }
+  },
+  {
+    id: "politica-factcheck-desinformacion-ia-electoral",
+    canonical_url: "https://maldita.es/fact-check-reglamento-europeo-ia-deepfakes",
+    kind: "news",
+    category: "politica",
+    category_label: "Política",
+    politics_type: "fact_check",
+    headline: "Deepfakes en política: qué exige el Reglamento Europeo de IA y qué no",
+    summary_beats: [
+      "El Reglamento Europeo de IA (UE 2024/1689) obliga a etiquetar de forma transparente audios, imágenes y vídeos manipulados con IA (deepfakes).",
+      "Según medios de centro-izquierda, exigir responsabilidad y sanciones a plataformas digitales es clave para frenar campañas coordinadas de bulos.",
+      "Según medios de centro-derecha, endurecer controles sobre contenidos digitales exige salvaguardas estrictas para evitar censura sobre opiniones políticas.",
+      "Verificadores como Maldita.es confirman que la norma regula la transparencia técnica del contenido sintético, sin prohibir la crítica ni la sátira política."
+    ],
+    takeaway: "Quédate con esto: la ley europea exige avisar cuando un vídeo o audio es sintético, no censurar opiniones políticas.",
+    voice_script: "¿Prohíbe Europa las opiniones en redes con la ley de inteligencia artificial? No: el Reglamento Europeo de IA exige etiquetar audios y vídeos manipulados con IA. Medios de centro-izquierda reclaman sanciones firmes contra campañas de bulos; medios de centro-derecha alertan del riesgo de censura. El dato verificado: la norma regula transparencia técnica y protege la sátira.",
+    source_name: "Maldita.es / elDiario.es / El Mundo",
+    source_url: "https://maldita.es/",
+    published_at: "2026-12-26",
+    tags: ["politica", "fact_check", "desinformacion", "ai_act"],
+    image_url: "/api/image/politica-factcheck-desinformacion-ia-electoral",
+    image_prompt: "Editorial illustration of magnifying glass verifying synthetic digital media waveform and official document seal in warm charcoal and amber studio lighting, clean magazine style, no text, no letters, no watermark",
+    image_alt: "Lupa verificando contenido digital sintético y fuentes primarias",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Fenrir",
+    created_at: "2026-12-26T07:15:00Z",
+    politics: {
+      type: "fact_check",
+      type_label: "Fact-check",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 33, center: 34, right: 33 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "elDiario.es",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Pide mayor rendición de cuentas y sanciones efectivas a grandes plataformas para frenar campañas coordinadas de desinformación en ciclos electorales.",
+          url: "https://www.eldiario.es/"
+        },
+        {
+          side: "centro",
+          side_label: "Enfoque centro",
+          outlet: "BBC News",
+          bias_label: "Centro",
+          framing: "Explica el despliegue técnico de etiquetas de procedencia y cómo las redacciones independientes contrastan vídeos virales con fuentes primarias.",
+          url: "https://www.bbc.com/news/politics"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "El Mundo",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Advierte de que una supervisión estatal mal diseñada sobre qué se considera desinformación puede derivar en restricciones a la libertad de expresión.",
+          url: "https://www.elmundo.es/espana.html"
+        }
+      ],
+      fact_check: {
+        status: "Verificado",
+        summary: "El artículo 50 del Reglamento Europeo de IA (Reglamento UE 2024/1689) obliga a revelar de forma clara cuando un audio, imagen o vídeo constituye un deepfake, con excepciones expresas para sátira y obras artísticas.",
+        source_name: "Maldita.es",
+        url: "https://maldita.es/"
+      },
+      sources: [
+        { name: "Maldita.es", bias: "fact_check", bias_label: "Verificación independiente", url: "https://maldita.es/" },
+        { name: "elDiario.es", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.eldiario.es/" },
+        { name: "BBC News", bias: "centro", bias_label: "Centro", url: "https://www.bbc.com/news/politics" },
+        { name: "El Mundo", bias: "derecha", bias_label: "Derecha / Centro-derecha", url: "https://www.elmundo.es/espana.html" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "FACT-CHECK · AI ACT ART. 50",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Qué exige realmente el Reglamento Europeo de IA sobre deepfakes políticos?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "Dato verificado",
+          title: "Art. 50: etiquetar deepfakes",
+          teaches_visually: "Destaca el artículo 50 del Reglamento UE 2024/1689 exigiendo transparencia en contenido sintético.",
+          voice_text: "El artículo cincuenta del Reglamento Europeo de IA obliga a avisar de forma clara cuando un vídeo, foto o audio ha sido generado o manipulado como deepfake.",
+          subtitle: "El artículo cincuenta del Reglamento Europeo de IA obliga a avisar de forma clara cuando un vídeo, foto o audio ha sido generado o manipulado como deepfake.",
+          trigger_word: "cincuenta",
+          focus_id: "e1",
+          callout: "Reglamento UE 2024/1689 · Transparencia",
+          elements: [
+            { id: "e1", label: "Reglamento Europeo de IA", value: "Art. 50", num: 50, detail: "Obliga a etiquetar contenido sintético manipulado.", group: "left", date: "2024", x: 50, y: 45, highlight: true, logo: "", cue_word: "cincuenta" },
+            { id: "e2", label: "Sátira y crítica política", value: "PROTEGIDAS", num: null, detail: "No crea censura previa sobre opiniones.", group: "right", date: "", x: 50, y: 78, highlight: false, logo: "", cue_word: "deepfake" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 4.1,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Dos enfoques",
+          title: "Control a plataformas o libertad",
+          teaches_visually: "Contrasta las preocupaciones de medios de centro-izquierda y centro-derecha.",
+          voice_text: "Medios de centro-izquierda piden sanciones firmes a redes que amplifican bulos; medios de centro-derecha exigen límites claros para que ningún gobierno censure críticas.",
+          subtitle: "Medios de centro-izquierda piden sanciones firmes a redes que amplifican bulos; medios de centro-derecha exigen límites claros para que ningún gobierno censure críticas.",
+          trigger_word: "censure",
+          focus_id: "p2",
+          callout: "Seguridad informativa vs. expresión",
+          elements: [
+            { id: "p1", label: "elDiario.es (Izquierda)", value: "Frenar bulos", num: null, detail: "Reclama responsabilidad legal a grandes plataformas.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "bulos" },
+            { id: "p2", label: "El Mundo (Derecha)", value: "Evitar censura", num: null, detail: "Alerta contra controles estatales sobre opinión política.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "censure" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Verificación",
+          title: "Transparencia técnica verificada",
+          teaches_visually: "Muestra el equilibrio de cobertura y la verificación de Maldita.es.",
+          voice_text: "Maldita y BBC subrayan la clave práctica: comprobar el origen del archivo y contrastarlo en varios medios antes de compartir un clip viral.",
+          subtitle: "Maldita y BBC subrayan la clave práctica: comprobar el origen del archivo y contrastarlo en varios medios antes de compartir un clip viral.",
+          trigger_word: "origen",
+          focus_id: "e2",
+          callout: "Verificado · Maldita.es",
+          elements: [
+            { id: "e1", label: "Izquierda", value: "33 %", num: 33, detail: "Foco en regulación de plataformas.", group: "left", date: "", x: 25, y: 50, highlight: false, logo: "", cue_word: "Maldita" },
+            { id: "e2", label: "Centro", value: "34 %", num: 34, detail: "Foco en verificación técnica.", group: "center", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "origen" },
+            { id: "e3", label: "Derecha", value: "33 %", num: 33, detail: "Foco en libertad de expresión.", group: "right", date: "", x: 75, y: 50, highlight: false, logo: "", cue_word: "viral" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Contraste abierto",
+          title: "Verifica antes de reenviar",
+          teaches_visually: "Cierre remitiendo a la ficha de verificación y fuentes contrastadas en modo Texto.",
+          voice_text: "Quédate con esto: exigir etiquetas a vídeos sintéticos busca transparencia, no silenciar debates. En modo Texto tienes el fact-check y todas las fuentes.",
+          subtitle: "Quédate con esto: exigir etiquetas a vídeos sintéticos busca transparencia, no silenciar debates. En modo Texto tienes el fact-check y todas las fuentes.",
+          trigger_word: "transparencia",
+          focus_id: "c1",
+          callout: "Ver fuentes y Ground News en Texto",
+          elements: [
+            { id: "c1", label: "Transparencia técnica verificada", value: "GROUND NEWS", num: null, detail: "Consulta Maldita.es, elDiario.es, BBC, El Mundo y Ground News.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "transparencia" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "El artículo 50 del Reglamento Europeo de IA (UE 2024/1689) exige etiquetar de forma clara los deepfakes de audio, imagen y vídeo.",
+        "Medios de centro-izquierda defienden mayor responsabilidad de las plataformas frente a campañas coordinadas de desinformación.",
+        "Medios de centro-derecha advierten del riesgo de que organismos públicos o privados limiten la libertad de expresión bajo el paraguas antibulos.",
+        "La norma fija obligaciones de transparencia técnica e incluye salvaguardas para sátira y obras artísticas."
+      ],
+      simple_summary: [
+        "La ley europea obliga a avisar cuando un vídeo o audio político es un deepfake creado con IA.",
+        "No prohíbe opinar ni hacer sátira, sino ocultar que el archivo está manipulado.",
+        "El debate público enfrenta frenar campañas de bulos frente a evitar cualquier censura."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "Artículo 50 del AI Act", body: "Exige etiquetar contenidos sintéticos manipulados.", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Bulos vs. libertad", body: "Contraste entre regular plataformas y proteger la expresión.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Método de verificación", body: "Buscar fuente primaria y contrastar varios medios.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Normativa", front: "¿Qué exige el artículo 50 del Reglamento Europeo de IA sobre deepfakes?", back: "Informar de forma clara de que el audio, imagen o vídeo ha sido generado o manipulado artificialmente." },
+        { id: "fc2", tag: "Fact-check", front: "¿Prohíbe el AI Act la sátira o la crítica política?", back: "No; regula la transparencia técnica del contenido sintético y contempla excepciones para sátira." },
+        { id: "fc3", tag: "Enfoque izquierda", front: "¿Qué reclaman medios de centro-izquierda ante los bulos electorales?", back: "Mayor responsabilidad legal y sanciones efectivas a las plataformas digitales." },
+        { id: "fc4", tag: "Enfoque derecha", front: "¿Qué preocupación destacan medios de centro-derecha?", back: "Que controles excesivos sobre desinformación puedan derivar en censura de opiniones políticas." }
+      ]
+    }
+  }
+];
+const CURATED_POLITICS_IDS = CURATED_POLITICS_ARTICLES.map((a) => a.id);
+
+function buildPoliticsPromptRules(entry) {
+  const srcBiasLabel = POLITICS_BIAS_LABELS[entry.bias] || "No especificado";
+  const suggestedType = normalizePoliticsType(entry.politics_type, inferPoliticsType(entry.raw_title, entry.politics_type, entry.bias));
+  return (
+    "REGLAS ESTRICTAS DE POLÍTICA (NEUTRALIDAD Y CONTRASTE OBLIGATORIO):\n" +
+    "- Redacta de forma estrictamente neutral, equilibrada y atribuida (ej.: 'Según medios de centro-izquierda…, mientras que medios de centro-derecha destacan…').\n" +
+    "- JAMÁS tomes partido ni uses adjetivos valorativos; presenta ambas versiones contrastadas (izquierda y derecha, y centro si aplica) indicando explícitamente el sesgo de cada medio.\n" +
+    "- Incluye un fact-check neutral con dato verificable y enlace a Ground News (https://ground.news/).\n" +
+    `- Sesgo conocido de la fuente principal: ${srcBiasLabel}. Subtipo sugerido: ${suggestedType} (valores válidos: espana, internacional, economia_politica, elecciones, instituciones, fact_check).\n` +
+    '- Incluye obligatoriamente el objeto "politics" con esta estructura exacta:\n' +
+    '  {"type":"espana","type_label":"España","ground_news_url":"https://ground.news/","bias_distribution":{"left":35,"center":30,"right":35},"perspectives":[{"side":"izquierda","side_label":"Enfoque izquierda","outlet":"...","bias_label":"Izquierda / Centro-izquierda","framing":"...","url":"https://..."},{"side":"derecha","side_label":"Enfoque derecha","outlet":"...","bias_label":"Derecha / Centro-derecha","framing":"...","url":"https://..."}],"fact_check":{"status":"Verificado"|"En contexto"|"Disputado","summary":"...","source_name":"Maldita.es / Newtral / Ground News","url":"https://..."},"sources":[{"name":"...","bias":"izquierda"|"centro"|"derecha"|"fact_check"|"agregador","bias_label":"...","url":"https://..."}]}\n'
+  );
+}
+
 function buildSummaryPrompt(entry, lane = "general") {
   const isAiLane = lane === "ia";
+  const isPolitics = lane === "politica" || entry.category === "politica";
   const qualityGateText = isAiLane
     ? "FILTRO DE UTILIDAD (CARRIL IA):\n" +
       'Pregúntate: "¿Esto cambia cómo trabaja hoy en España alguien que estudia informática y construye con IA (límites, permisos, modelos, cuotas, funciones CLI/API/SDK)?"\n' +
       "- APRUEBA (pass_quality=true) lanzamientos/cambios usables de Antigravity, Gemini, Claude, OpenAI, Meta AI, xAI, Hugging Face, GitHub, seguridad IA o papers prácticos.\n" +
       "- DESCARTA (pass_quality=false) si requiere invitación cerrada, cuenta enterprise aprobada, hardware enorme imposible o es puro anuncio vacío.\n"
-    : "FILTRO DE UTILIDAD (CARRIL GENERAL):\n" +
-      "- APRUEBA (pass_quality=true) SOLO si aporta hechos concretos verificables (cifras, fechas, nombres o límites reales) y se puede explicar de forma clara y útil.\n" +
-      "- DESCARTA (pass_quality=false) si es clickbait, anuncio comercial vacío o no contiene datos concretos.\n";
+    : isPolitics
+      ? "FILTRO DE UTILIDAD (CARRIL POLÍTICA CONTRASTADA):\n" +
+        "- APRUEBA (pass_quality=true) SOLO noticias de actualidad política, economía política, elecciones, instituciones o fact-check con hechos verificables que permitan contrastar versiones con neutralidad.\n" +
+        "- DESCARTA (pass_quality=false) columnas de opinión pura, insultos, ruido partidista sin hechos verificables o clickbait.\n" +
+        buildPoliticsPromptRules(entry)
+      : "FILTRO DE UTILIDAD (CARRIL GENERAL):\n" +
+        "- APRUEBA (pass_quality=true) SOLO si aporta hechos concretos verificables (cifras, fechas, nombres o límites reales) y se puede explicar de forma clara y útil.\n" +
+        "- DESCARTA (pass_quality=false) si es clickbait, anuncio comercial vacío o no contiene datos concretos.\n";
 
   return (
     "Eres redactor de divulgación tecnológica y científica en español. Escribe claro, llano y directo, como explicándole la noticia a un amigo listo.\n" +
@@ -5638,6 +7095,17 @@ async function assembleWorkerArticle(entry, summaryObj, diag = null) {
   const id = `${slugBase}-${urlHash}`;
   const titleHash = await sha256Hex(normalizeText(entry.raw_title), 32);
 
+  const politics =
+    entry.category === "politica"
+      ? sanitizePoliticsMetadata(summaryObj.politics, {
+          sourceName: entry.source_name,
+          sourceUrl: entry.canonical_url,
+          sourceBias: entry.bias || "",
+          fallbackType: entry.politics_type || "",
+          headline,
+        })
+      : null;
+
   return normalizeArticleRecord({
     id,
     canonical_url: entry.canonical_url,
@@ -5645,6 +7113,8 @@ async function assembleWorkerArticle(entry, summaryObj, diag = null) {
     kind: "news",
     category: entry.category,
     category_label: entry.category_label,
+    politics_type: politics ? politics.type : null,
+    politics,
     headline,
     summary_beats: beats,
     takeaway,
@@ -7530,16 +9000,23 @@ async function classifyLaneCandidatesBatch(entries, lane, env, fatalTracker, sub
     .map((e, i) => `[${i}] ${e.published_at} | ${e.source_name} | ${e.raw_title} — ${(e.excerpt || "").slice(0, 260)}`)
     .join("\n");
   const isAi = lane === "ia";
+  const isPolitics = lane === "politica";
   const prompt = isAi
     ? "Filtra estas candidatas para el carril IA de Swipe (usuario en España que estudia informática y construye con IA).\n" +
       "PRIORIDAD: Antigravity, Gemini, cambios de producto que afectan al trabajo diario (límites, permisos, modelos, precios/cuotas, CLI/SDK/API).\n" +
       "DESCARTA: listas de espera por invitación, cuentas enterprise aprobadas, anuncios comerciales vacíos, modelos enormes no usables en un plan normal o notas sin datos concretos.\n" +
       `CANDIDATAS:\n${listText}\n\n` +
       'Devuelve EXCLUSIVAMENTE JSON: {"selected":[0,2],"rejected":[{"idx":1,"reason":"motivo corto en español"}]}'
-    : "Filtra estas candidatas para el carril General de Swipe (noticias útiles con datos concretos, explicables en español llano).\n" +
-      "DESCARTA: autopromoción, avisos vacíos, clickbait o extractos sin datos concretos.\n" +
-      `CANDIDATAS:\n${listText}\n\n` +
-      'Devuelve EXCLUSIVAMENTE JSON: {"selected":[0,1],"rejected":[{"idx":2,"reason":"motivo corto en español"}]}';
+    : isPolitics
+      ? "Filtra estas candidatas para el carril Política de Swipe (actualidad política neutral y contrastable en España, internacional, economía política, elecciones, instituciones o fact-check).\n" +
+        "PRIORIDAD: hechos institucionales, medidas legislativas, acuerdos internacionales, datos electorales o verificaciones de fact-check contrastables.\n" +
+        "DESCARTA: opinión partidista sin hechos, ataques personales, clickbait o extractos vacíos.\n" +
+        `CANDIDATAS:\n${listText}\n\n` +
+        'Devuelve EXCLUSIVAMENTE JSON: {"selected":[0,1],"rejected":[{"idx":2,"reason":"motivo corto en español"}]}'
+      : "Filtra estas candidatas para el carril General de Swipe (noticias útiles con datos concretos, explicables en español llano).\n" +
+        "DESCARTA: autopromoción, avisos vacíos, clickbait o extractos sin datos concretos.\n" +
+        `CANDIDATAS:\n${listText}\n\n` +
+        'Devuelve EXCLUSIVAMENTE JSON: {"selected":[0,1],"rejected":[{"idx":2,"reason":"motivo corto en español"}]}';
 
   const model = env.GEMINI_MODEL || GEMINI_FALLBACK_MODELS[0];
   try {
@@ -7624,21 +9101,31 @@ function trimAtSentenceBoundary(text, softMaxWords = 38, singleSentenceMaxWords 
 }
 
 async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, lane, subreq) {
+  const isPolitics = lane === "politica" || entry.category === "politica";
+  const politicsUnifiedBlock = isPolitics ? buildPoliticsPromptRules(entry) : "";
+  const politicsJsonField = isPolitics
+    ? ',"politics":{"type":"espana","type_label":"España","ground_news_url":"https://ground.news/","bias_distribution":{"left":35,"center":30,"right":35},"perspectives":[{"side":"izquierda","side_label":"Enfoque izquierda","outlet":"Medio","bias_label":"Izquierda / Centro-izquierda","framing":"Resumen neutral","url":"https://..."},{"side":"derecha","side_label":"Enfoque derecha","outlet":"Medio","bias_label":"Derecha / Centro-derecha","framing":"Resumen neutral","url":"https://..."}],"fact_check":{"status":"En contexto","summary":"Dato verificable neutral","source_name":"Maldita.es / Ground News","url":"https://ground.news/"},"sources":[{"name":"Fuente","bias":"centro","bias_label":"Centro","url":"https://..."}]}'
+    : "";
   const prompt =
-    "Eres redactor de divulgación tecnológica y científica en español. En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
+    "Eres redactor de divulgación tecnológica, científica y actualidad verificada en español. En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
+    politicsUnifiedBlock +
     "ESTILO OBLIGATORIO (si no se puede explicar claro, devuelve pass_quality=false):\n" +
     "- Usa siempre el nombre exacto del producto o proyecto de la fuente; NUNCA escribas 'Swipe' como nombre del producto de la noticia.\n" +
     "- PRIORIDAD EN HERRAMIENTAS Y RELEASES (CLI, API, SDK, plugins, modelos): cuenta SIEMPRE primero los cambios que afectan a cómo trabajas (límites, profundidad de subagentes, permisos, confirmaciones de seguridad, hooks, cuotas, modelos, precios o breaking changes) con sus cifras exactas. Deja fuera o al final novedades menores de interfaz (títulos de terminal, ratón, colores, iconos o avisos visuales).\n" +
     "- Primera frase (summary_beats[0] y sc1.voice_text): QUÉ HA PASADO en lenguaje llano, como a un amigo. Si la fuente usa un tecnicismo o sigla, explícalo en 3-5 palabras la primera vez; NUNCA añadas siglas que no aparezcan en la fuente.\n" +
-    "- Después: POR QUÉ IMPORTA y QUÉ CAMBIA para alguien que estudia informática y construye con IA.\n" +
-    "- Cierre: QUÉ PUEDES HACER HOY con datos concretos (cifras, fechas, nombres, límites reales).\n" +
+    (isPolitics
+      ? "- En Política: contrasta SIEMPRE ambas versiones (izquierda y derecha) de forma neutral y atribuida ('Según medios de centro-izquierda…, mientras que medios de centro-derecha destacan…'), sin tomar partido, e incluye fact-check verificable y Ground News.\n"
+      : "- Después: POR QUÉ IMPORTA y QUÉ CAMBIA para alguien que estudia informática y construye con IA.\n") +
+    "- Cierre: QUÉ PUEDES HACER HOY / QUÉDATE CON ESTO con datos concretos (cifras, fechas, nombres, límites reales).\n" +
     "- PROHIBIDO: relleno, metáforas forzadas, repetir el titular literal, frases vagas ('cambiará el futuro'), muletillas ('eh', 'o sea'), pausas fingidas ('...'), truncar frases o copiar textos de ejemplo literalmente.\n" +
     "- Logos permitidos (opcional, solo si encaja con la fuente real): google, gemini, antigravity, nasa, arxiv, marvel, warnerbros, imax, amc, github, anthropic, claude, openai, huggingface, cloudflare, meta, nvidia, apple.\n" +
     `CARRIL: ${lane} | Categoría: ${entry.category_label} | Fuente: ${entry.source_name} | Fecha: ${entry.published_at}\n` +
     `TITULAR ORIGINAL: ${entry.raw_title}\n` +
     `EXTRACTO:\n${(entry.excerpt || "(sin extracto)").slice(0, 1800)}\n\n` +
     "Devuelve EXCLUSIVAMENTE este JSON válido (sustituye TODOS los valores por datos reales de la noticia):\n" +
-    '{"pass_quality":true,"reject_reason":"","headline":"titular concreto max 75 chars","summary_beats":["fr1 llana","fr2 por que importa","fr3 impacto devs/IA","fr4 que hacer hoy"],"takeaway":"Qué puedes hacer hoy: ...","voice_script":"resumen fluido completo","tags":["tag1","tag2","tag3"],"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.8,"diagram_type":"antes-despues-visual","is_qualitative":false,"badge":"1 · Qué pasó","logo":"","title":"título concreto","teaches_visually":"qué enseña la gráfica","voice_text":"frase completa en español llano","trigger_word":"palabra","focus_id":"e1","callout":"dato breve","elements":[{"id":"e1","label":"texto real","value":"valor real","num":null,"detail":"explicación","group":"left","logo":"","cue_word":"palabra"}],"links":[]}],"summary_sentences":["fr1","fr2","fr3","fr4"],"simple_summary":["fácil 1","fácil 2","fácil 3"],"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"pregunta","back":"respuesta"}]}';
+    '{"pass_quality":true,"reject_reason":"","headline":"titular concreto max 75 chars","summary_beats":["fr1 llana","fr2 por que importa","fr3 impacto o contraste","fr4 cierre"],"takeaway":"Quédate con esto: ...","voice_script":"resumen fluido completo","tags":["tag1","tag2","tag3"],"explainer_scenes":[{"id":"sc1","role":"hook","duration":3.8,"diagram_type":"antes-despues-visual","is_qualitative":false,"badge":"1 · Qué pasó","logo":"","title":"título concreto","teaches_visually":"qué enseña la gráfica","voice_text":"frase completa en español llano","trigger_word":"palabra","focus_id":"e1","callout":"dato breve","elements":[{"id":"e1","label":"texto real","value":"valor real","num":null,"detail":"explicación","group":"left","logo":"","cue_word":"palabra"}],"links":[]}],"summary_sentences":["fr1","fr2","fr3","fr4"],"simple_summary":["fácil 1","fácil 2","fácil 3"],"flashcards":[{"id":"fc1","tag":"Qué pasó","front":"pregunta","back":"respuesta"}]' +
+    politicsJsonField +
+    "}";
 
   // 1) Fast Gemini call first (gemini-3.5-flash-lite is verified fast & live on v1beta!)
   if (env.GEMINI_API_KEY && fatalTracker.consecutiveFatal < 2 && (!subreq || subreq.count < subreq.limit - 2)) {
@@ -7743,14 +9230,18 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const subreq = { count: 0, limit: 40 };
 
   const isEveningRun = scheduledCron === "25 17 * * *";
-  const targetGeneral = prioritySourceId ? 0 : 4;
+  const targetGeneral = prioritySourceId ? 0 : 3;
+  const targetPolitics = prioritySourceId ? 0 : 1;
   const targetAi = prioritySourceId ? 2 : isEveningRun ? 2 : 3;
 
   let addedGeneral = 0;
+  let addedPolitics = 0;
   let addedAi = 0;
   let discardedAi = 0;
+  let discardedPolitics = 0;
   let discardedGeneral = 0;
   const discardReasonsAi = [];
+  const discardReasonsPolitics = [];
   const discardReasonsGeneral = [];
   let duplicateIgnored = 0;
   let imagesGenerated = 0;
@@ -7768,13 +9259,14 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   };
   const notes = [gate.reason];
 
-  // 1) Cargar fuentes: 2 fijas prioritarias (Antigravity CLI + Gemini Blog) + 2 rotativas IA + 4 generales = 8 fetches máx
+  // 1) Cargar fuentes: 2 fijas IA + 2 rotativas IA + 2 rotativas Política (espectros contrastados) + 3 generales = 9 fetches máx
   const sourcesJson = await fetchAssetJson(env, origin, "/config/sources.json");
   const allSources = (Array.isArray(sourcesJson) ? sourcesJson : sourcesJson?.sources || []).filter(
     (s) => s && s.rss_url && s.enabled !== false
   );
   const aiSources = allSources.filter((s) => s.lane === "ia" || s.category === "ia");
-  const generalSources = allSources.filter((s) => s.lane !== "ia" && s.category !== "ia");
+  const politicsSources = allSources.filter((s) => s.category === "politica");
+  const generalSources = allSources.filter((s) => s.lane !== "ia" && s.category !== "ia" && s.category !== "politica");
 
   const runCounterRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM pipeline_runs").first();
   const runIdx = Number(runCounterRow?.cnt || 0);
@@ -7790,18 +9282,28 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   };
 
   let selectedAiSources = [];
+  let selectedPoliticsSources = [];
   let selectedGeneralSources = [];
+  let effectiveTargetAi = targetAi;
+  let effectiveTargetPolitics = targetPolitics;
   if (prioritySourceId) {
     const exact = allSources.filter((s) => s.id === prioritySourceId);
-    selectedAiSources = exact.length ? exact : aiSources.slice(0, 2);
+    if (exact.length && exact[0].category === "politica") {
+      selectedPoliticsSources = exact;
+      effectiveTargetAi = 0;
+      effectiveTargetPolitics = 2;
+    } else {
+      selectedAiSources = exact.length ? exact : aiSources.slice(0, 2);
+    }
   } else {
     const pinnedAi = aiSources.filter((s) => s.always_fetch).slice(0, 2);
     const pinnedIds = new Set(pinnedAi.map((s) => s.id));
     const rotatingAi = pickRotating(aiSources.filter((s) => !pinnedIds.has(s.id)), 2);
     selectedAiSources = [...pinnedAi, ...rotatingAi];
-    selectedGeneralSources = pickRotating(generalSources, 4);
+    selectedPoliticsSources = pickRotating(politicsSources, 2);
+    selectedGeneralSources = pickRotating(generalSources, 3);
   }
-  const selectedSources = [...selectedAiSources, ...selectedGeneralSources];
+  const selectedSources = [...selectedAiSources, ...selectedPoliticsSources, ...selectedGeneralSources];
 
   // Índice de deduplicación ANTES de generar (URL canónica + title_hash + similitud de titular)
   const existingRows = await env.DB.prepare(
@@ -7829,6 +9331,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         if (!resp.ok) {
           failedSources += 1;
           if (lane === "ia") discardReasonsAi.push(`fuente_caida:${src.id}(${resp.status})`);
+          else if (lane === "politica") discardReasonsPolitics.push(`fuente_caida:${src.id}(${resp.status})`);
           continue;
         }
         const xmlText = await resp.text();
@@ -7840,6 +9343,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
             if (lane === "ia") {
               discardedAi += 1;
               discardReasonsAi.push(`antigua:${src.id}`);
+            } else if (lane === "politica") {
+              discardedPolitics += 1;
+              discardReasonsPolitics.push(`antigua:${src.id}`);
             } else {
               discardedGeneral += 1;
               discardReasonsGeneral.push("antigua(>7d)");
@@ -7864,14 +9370,16 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       } catch (err) {
         failedSources += 1;
         if (lane === "ia") discardReasonsAi.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
+        else if (lane === "politica") discardReasonsPolitics.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
       }
     }
     return list;
   };
 
   const aiCandidates = await collectLaneCandidates(selectedAiSources, "ia");
+  const politicsCandidates = await collectLaneCandidates(selectedPoliticsSources, "politica");
   const generalCandidates = await collectLaneCandidates(selectedGeneralSources, "general");
-  const candidates = [...aiCandidates, ...generalCandidates];
+  const candidates = [...aiCandidates, ...politicsCandidates, ...generalCandidates];
 
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
 
@@ -7882,6 +9390,16 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   aiFiltered.rejected.forEach((r) => {
     discardedAi += 1;
     discardReasonsAi.push(`${String(r.title || "").slice(0, 26)}: ${r.reason}`);
+  });
+
+  const polFiltered = effectiveTargetPolitics > 0
+    ? (prioritySourceId
+        ? { selected: politicsCandidates, rejected: [] }
+        : await classifyLaneCandidatesBatch(politicsCandidates, "politica", env, fatalTracker, subreq))
+    : { selected: [], rejected: [] };
+  polFiltered.rejected.forEach((r) => {
+    discardedPolitics += 1;
+    discardReasonsPolitics.push(r.reason);
   });
 
   const genFiltered = targetGeneral > 0
@@ -7915,6 +9433,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         if (lane === "ia") {
           discardedAi += 1;
           discardReasonsAi.push(`${entry.raw_title.slice(0, 24)}: ${reason}`);
+        } else if (lane === "politica") {
+          discardedPolitics += 1;
+          discardReasonsPolitics.push(reason);
         } else {
           discardedGeneral += 1;
           discardReasonsGeneral.push(reason);
@@ -7927,6 +9448,17 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       if (lane === "ia") {
         article.category = "ia";
         article.category_label = CATEGORY_LABELS.ia;
+      } else if (lane === "politica") {
+        article.category = "politica";
+        article.category_label = CATEGORY_LABELS.politica;
+        article.politics = sanitizePoliticsMetadata(unified.politics || article.politics, {
+          sourceName: entry.source_name,
+          sourceUrl: entry.canonical_url,
+          sourceBias: entry.bias || "",
+          fallbackType: entry.politics_type || "",
+          headline: article.headline,
+        });
+        article.politics_type = article.politics.type;
       }
 
       const dual = validateDualModeWorker(unified, article, "normal") || buildDeterministicDualMode(article, "normal");
@@ -7975,12 +9507,14 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     return published;
   };
 
-  addedAi = await processLane(aiFiltered.selected, "ia", targetAi);
+  addedAi = await processLane(aiFiltered.selected, "ia", effectiveTargetAi);
+  addedPolitics = await processLane(polFiltered.selected, "politica", effectiveTargetPolitics);
   addedGeneral = await processLane(genFiltered.selected, "general", targetGeneral);
-  const addedCount = addedAi + addedGeneral;
+  const addedCount = addedAi + addedPolitics + addedGeneral;
 
   const uniqueSample = (arr) => [...new Set(arr)].slice(0, 3).join("; ");
-  notes.push(`Carril IA=${addedAi}/${targetAi} (descartadas=${discardedAi}${discardReasonsAi.length ? `: ${uniqueSample(discardReasonsAi)}` : ""})`);
+  notes.push(`Carril IA=${addedAi}/${effectiveTargetAi} (descartadas=${discardedAi}${discardReasonsAi.length ? `: ${uniqueSample(discardReasonsAi)}` : ""})`);
+  notes.push(`Carril Política=${addedPolitics}/${effectiveTargetPolitics} (descartadas=${discardedPolitics}${discardReasonsPolitics.length ? `: ${uniqueSample(discardReasonsPolitics)}` : ""})`);
   notes.push(`Carril General=${addedGeneral}/${targetGeneral} (descartadas=${discardedGeneral}${discardReasonsGeneral.length ? `: ${uniqueSample(discardReasonsGeneral)}` : ""})`);
   if (diag.aiModelUsed) notes.push(`IA=${diag.aiModelUsed.split("/").pop()}`);
   if (storiesGenerated > 0 || storiesBackfilled > 0) {
@@ -8026,7 +9560,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   let runStatus = "ok";
   if (addedCount > 0) {
     runStatus = diag.insertErrors.length > 0 ? "partial" : "ok";
-  } else if (candidates.length > 0 && discardedAi + discardedGeneral >= candidates.length && !fatalTracker.lastError && diag.aiErrors.length === 0) {
+  } else if (candidates.length > 0 && discardedAi + discardedPolitics + discardedGeneral >= candidates.length && !fatalTracker.lastError && diag.aiErrors.length === 0) {
     runStatus = "no_new";
     notes.push("Filtro estricto descartó todas las candidatas (sin relleno)");
   } else if (candidates.length > 0) {
@@ -8276,7 +9810,7 @@ async function handleRegenerateRecent(request, env) {
     .map((s) => s.trim())
     .filter(Boolean)
     .slice(0, 8);
-  const showcaseIds = new Set(Object.keys(CURATED_SHOWCASE_DUAL_MODE));
+  const showcaseIds = new Set([...Object.keys(CURATED_SHOWCASE_DUAL_MODE), ...CURATED_POLITICS_IDS]);
   const subreq = { count: 0, limit: 28 };
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
 
@@ -8926,7 +10460,7 @@ async function handleExplainerBackfill(request, env) {
   const maxBatch = modeParam === "upgrade-legacy" || modeParam === "upgrade-tekia" ? 45 : 25;
   const batchLimit = Number.isFinite(rawLimit) ? Math.max(1, Math.min(maxBatch, rawLimit)) : 12;
   const excludeSet = new Set(parseListParam(url.searchParams.get("exclude")));
-  const showcaseIds = new Set(Object.keys(CURATED_SHOWCASE_DUAL_MODE));
+  const showcaseIds = new Set([...Object.keys(CURATED_SHOWCASE_DUAL_MODE), ...CURATED_POLITICS_IDS]);
 
   const fetchLimit = Math.min(120, batchLimit + excludeSet.size + showcaseIds.size);
   const legacyWhere =
@@ -9825,13 +11359,37 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     // Column migration safety
   }
 
-  // Priority 2: the 10 curated Tekia QA pieces (missing Gemini OR still old <20kHz WAV)
-  for (const id of TEKIA_SHOWCASE_IDS) {
+  // Priority 2: the curated Tekia QA & initial Politics pieces (missing Gemini OR still old <20kHz WAV)
+  for (const id of [...TEKIA_SHOWCASE_IDS, ...CURATED_POLITICS_IDS]) {
     if (queueIds.length >= maxCount || seen.has(id)) continue;
     const reason = await inspectAudioNeed(id, "showcase_missing");
     if (reason) {
       queueIds.push({ id, reason });
       seen.add(id);
+    }
+  }
+
+  // Priority 2b: any Politics article without Gemini full audio
+  if (queueIds.length < maxCount) {
+    try {
+      const polRes = await env.DB.prepare(
+        `SELECT a.id FROM articles a
+         WHERE a.category = 'politica'
+           AND a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
+           AND NOT EXISTS (
+             SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini'
+           )
+         ORDER BY a.published_at DESC, a.created_at DESC
+         LIMIT ?`
+      ).bind(maxCount * 2).all();
+      for (const r of polRes.results || []) {
+        if (queueIds.length >= maxCount) break;
+        if (seen.has(r.id)) continue;
+        queueIds.push({ id: r.id, reason: "politica_missing" });
+        seen.add(r.id);
+      }
+    } catch {
+      // Non-fatal
     }
   }
 

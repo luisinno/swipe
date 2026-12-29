@@ -12,7 +12,265 @@
 
 import { renderStaticMiniDiagram } from '../diagrams/diagramEngine.js?v=13.3';
 import { buildFallbackStudyFromItem } from '../diagrams/diagramSchema.js?v=11.0';
-import { formatShortDate, safeUrl } from '../utils.js?v=11.0';
+import { POLITICS_TYPE_MAP, formatShortDate, safeUrl } from '../utils.js?v=14.0';
+
+function buildPoliticsContrastBlock(politics) {
+  if (!politics || typeof politics !== 'object') return null;
+
+  const hasBias = Boolean(politics.bias_distribution);
+  const perspectives = Array.isArray(politics.perspectives) ? politics.perspectives : [];
+  const factCheck = politics.fact_check && typeof politics.fact_check === 'object' ? politics.fact_check : null;
+  const sources = Array.isArray(politics.sources) ? politics.sources : [];
+
+  if (!hasBias && perspectives.length === 0 && !factCheck && sources.length === 0) {
+    return null;
+  }
+
+  const section = document.createElement('section');
+  section.className = 'politics-contrast-card';
+  section.setAttribute('aria-label', 'Cobertura contrastada de Política');
+
+  // Header: "Cobertura contrastada" + attributed Ground News link
+  const head = document.createElement('div');
+  head.className = 'politics-contrast-head';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'politics-contrast-head__left';
+
+  const eyebrow = document.createElement('span');
+  eyebrow.className = 'study-section-eyebrow politics-contrast-eyebrow';
+  eyebrow.textContent = 'Cobertura contrastada';
+  titleWrap.appendChild(eyebrow);
+
+  if (politics.type_label) {
+    const subTag = document.createElement('span');
+    subTag.className = 'politics-contrast-subtag';
+    subTag.textContent = politics.type_label;
+    titleWrap.appendChild(subTag);
+  }
+
+  head.appendChild(titleWrap);
+
+  const gnUrl = safeUrl(politics.ground_news_url) || 'https://ground.news/';
+  const gnLink = document.createElement('a');
+  gnLink.className = 'politics-gn-link';
+  gnLink.href = gnUrl;
+  gnLink.target = '_blank';
+  gnLink.rel = 'noopener noreferrer';
+  gnLink.textContent = 'Ground News ↗';
+  gnLink.addEventListener('click', (e) => e.stopPropagation());
+  head.appendChild(gnLink);
+
+  section.appendChild(head);
+
+  // Bias distribution bar (Izquierda / Centro / Derecha)
+  if (hasBias) {
+    const { left = 0, center = 0, right = 0 } = politics.bias_distribution;
+    const distWrap = document.createElement('div');
+    distWrap.className = 'politics-bias-wrap';
+
+    const bar = document.createElement('div');
+    bar.className = 'politics-bias-bar';
+    bar.setAttribute('role', 'img');
+    bar.setAttribute(
+      'aria-label',
+      `Distribución de cobertura: Izquierda ${left} %, Centro ${center} %, Derecha ${right} %`
+    );
+
+    const segLeft = document.createElement('span');
+    segLeft.className = 'politics-bias-bar__seg politics-bias-bar__seg--left';
+    segLeft.style.width = `${left}%`;
+
+    const segCenter = document.createElement('span');
+    segCenter.className = 'politics-bias-bar__seg politics-bias-bar__seg--center';
+    segCenter.style.width = `${center}%`;
+
+    const segRight = document.createElement('span');
+    segRight.className = 'politics-bias-bar__seg politics-bias-bar__seg--right';
+    segRight.style.width = `${right}%`;
+
+    bar.append(segLeft, segCenter, segRight);
+
+    const legend = document.createElement('div');
+    legend.className = 'politics-bias-legend';
+
+    const items = [
+      { cls: 'left', label: `Izquierda ${left} %` },
+      { cls: 'center', label: `Centro ${center} %` },
+      { cls: 'right', label: `Derecha ${right} %` }
+    ];
+    items.forEach(({ cls, label }) => {
+      const span = document.createElement('span');
+      span.className = `politics-bias-legend__item politics-bias-legend__item--${cls}`;
+      const dot = document.createElement('span');
+      dot.className = 'politics-bias-legend__dot';
+      dot.setAttribute('aria-hidden', 'true');
+      const txt = document.createElement('span');
+      txt.textContent = label;
+      span.append(dot, txt);
+      legend.appendChild(span);
+    });
+
+    distWrap.append(bar, legend);
+    section.appendChild(distWrap);
+  }
+
+  // Perspectives grid (both versions side-by-side / stacked)
+  if (perspectives.length > 0) {
+    const grid = document.createElement('div');
+    grid.className = 'politics-perspectives-grid';
+
+    perspectives.forEach((p) => {
+      const card = document.createElement('article');
+      card.className = `politics-perspective-card politics-perspective-card--${p.side || 'centro'}`;
+
+      const top = document.createElement('div');
+      top.className = 'politics-perspective-card__top';
+
+      const sideEl = document.createElement('span');
+      sideEl.className = 'politics-perspective-side';
+      sideEl.textContent = p.side_label || 'Enfoque';
+
+      const badge = document.createElement('span');
+      badge.className = `politics-bias-badge politics-bias-badge--${p.side || 'centro'}`;
+      badge.textContent = p.bias_label || '';
+
+      top.append(sideEl);
+      if (badge.textContent) top.appendChild(badge);
+      card.appendChild(top);
+
+      if (p.outlet || p.url) {
+        const outletRow = document.createElement('div');
+        outletRow.className = 'politics-perspective-outlet-row';
+
+        if (p.outlet) {
+          const outletEl = document.createElement('strong');
+          outletEl.className = 'politics-perspective-outlet';
+          outletEl.textContent = p.outlet;
+          outletRow.appendChild(outletEl);
+        }
+
+        const safePerspectiveUrl = safeUrl(p.url);
+        if (safePerspectiveUrl) {
+          const link = document.createElement('a');
+          link.className = 'politics-perspective-link';
+          link.href = safePerspectiveUrl;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Fuente ↗';
+          link.addEventListener('click', (e) => e.stopPropagation());
+          outletRow.appendChild(link);
+        }
+
+        card.appendChild(outletRow);
+      }
+
+      if (p.framing) {
+        const framingEl = document.createElement('p');
+        framingEl.className = 'politics-perspective-framing';
+        framingEl.textContent = p.framing;
+        card.appendChild(framingEl);
+      }
+
+      grid.appendChild(card);
+    });
+
+    section.appendChild(grid);
+  }
+
+  // Fact-check box
+  if (factCheck && (factCheck.summary || factCheck.status)) {
+    const fcBox = document.createElement('div');
+    fcBox.className = 'politics-factcheck-box';
+
+    const fcHead = document.createElement('div');
+    fcHead.className = 'politics-factcheck-head';
+
+    const fcTitle = document.createElement('span');
+    fcTitle.className = 'politics-factcheck-label';
+    fcTitle.textContent = 'Fact-check';
+
+    const fcStatus = document.createElement('span');
+    fcStatus.className = 'politics-factcheck-status';
+    fcStatus.textContent = factCheck.status || 'Verificación';
+
+    fcHead.append(fcTitle, fcStatus);
+    fcBox.appendChild(fcHead);
+
+    if (factCheck.summary) {
+      const fcSummary = document.createElement('p');
+      fcSummary.className = 'politics-factcheck-summary';
+      fcSummary.textContent = factCheck.summary;
+      fcBox.appendChild(fcSummary);
+    }
+
+    const safeFcUrl = safeUrl(factCheck.url);
+    if (safeFcUrl || factCheck.source_name) {
+      const fcFoot = document.createElement('div');
+      fcFoot.className = 'politics-factcheck-foot';
+      if (safeFcUrl) {
+        const fcLink = document.createElement('a');
+        fcLink.className = 'politics-factcheck-link';
+        fcLink.href = safeFcUrl;
+        fcLink.target = '_blank';
+        fcLink.rel = 'noopener noreferrer';
+        fcLink.textContent = `Verificación: ${factCheck.source_name || 'Abrir fuente'} ↗`;
+        fcLink.addEventListener('click', (e) => e.stopPropagation());
+        fcFoot.appendChild(fcLink);
+      } else {
+        const fcSrc = document.createElement('span');
+        fcSrc.className = 'politics-factcheck-src';
+        fcSrc.textContent = `Verificación: ${factCheck.source_name}`;
+        fcFoot.appendChild(fcSrc);
+      }
+      fcBox.appendChild(fcFoot);
+    }
+
+    section.appendChild(fcBox);
+  }
+
+  // Compact list of all sources with bias badges
+  if (sources.length > 0) {
+    const srcWrap = document.createElement('div');
+    srcWrap.className = 'politics-sources-wrap';
+
+    const srcTitle = document.createElement('span');
+    srcTitle.className = 'politics-sources-title';
+    srcTitle.textContent = 'Todas las fuentes';
+
+    const srcList = document.createElement('div');
+    srcList.className = 'politics-sources-list';
+
+    sources.forEach((src) => {
+      const validUrl = safeUrl(src.url);
+      const itemEl = document.createElement(validUrl ? 'a' : 'span');
+      itemEl.className = 'politics-source-item';
+      if (validUrl) {
+        itemEl.href = validUrl;
+        itemEl.target = '_blank';
+        itemEl.rel = 'noopener noreferrer';
+        itemEl.addEventListener('click', (e) => e.stopPropagation());
+      }
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'politics-source-item__name';
+      nameEl.textContent = validUrl ? `${src.name} ↗` : src.name;
+
+      const biasEl = document.createElement('span');
+      biasEl.className = `politics-bias-badge politics-bias-badge--${src.bias || 'centro'}`;
+      biasEl.textContent = src.bias_label || src.bias || '';
+
+      itemEl.append(nameEl);
+      if (biasEl.textContent) itemEl.appendChild(biasEl);
+      srcList.appendChild(itemEl);
+    });
+
+    srcWrap.append(srcTitle, srcList);
+    section.appendChild(srcWrap);
+  }
+
+  return section;
+}
 
 export function buildStudySurface(
   item,
@@ -61,7 +319,21 @@ export function buildStudySurface(
   simpleBtn.setAttribute('aria-pressed', String(isSimpleLocal));
   simpleBtn.textContent = isSimpleLocal ? 'Modo normal' : 'Explícamelo más simple';
 
-  metaRow.append(topicBtn, dateEl, simpleBtn);
+  metaRow.append(topicBtn);
+
+  if (item.category === 'politica') {
+    const typeLabel =
+      item.politics?.type_label ||
+      (item.politics_type ? POLITICS_TYPE_MAP[item.politics_type]?.label : '');
+    if (typeLabel) {
+      const pTypePill = document.createElement('span');
+      pTypePill.className = 'study-politics-type-pill';
+      pTypePill.textContent = typeLabel;
+      metaRow.appendChild(pTypePill);
+    }
+  }
+
+  metaRow.append(dateEl, simpleBtn);
 
   // 2) Headline
   const titleEl = document.createElement('h2');
@@ -312,7 +584,14 @@ export function buildStudySurface(
     foot.appendChild(srcLink);
   }
 
-  scroller.append(metaRow, titleEl, summaryBox, stepsSection, fcSection, foot);
+  const politicsContrastBlock =
+    item.category === 'politica' && item.politics
+      ? buildPoliticsContrastBlock(item.politics)
+      : null;
+
+  scroller.append(metaRow, titleEl);
+  if (politicsContrastBlock) scroller.appendChild(politicsContrastBlock);
+  scroller.append(summaryBox, stepsSection, fcSection, foot);
   root.appendChild(scroller);
 
   return {

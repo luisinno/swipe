@@ -96,7 +96,7 @@
   --quiz-err-border: rgba(242, 109, 133, 0.50);
 
   /* ------------------------------------------------------------------------
-     3. 16 Warm Editorial Category Palettes (+ 3 Legacy Aliases)
+     3. 17 Warm Editorial Category Palettes (+ 3 Legacy Aliases)
         Zero blues, zero cyan, zero neons.
         - *-accent: WCAG AA/AAA editorial ink for Light Mode pills & sliders
         - *-reel:   WCAG AAA luminous warm tint for Dark Mode & Reels overlays
@@ -246,6 +246,15 @@
   --cat-curiosidades-border: rgba(166, 50, 89, 0.28);
   --cat-curiosidades-glow: rgba(166, 50, 89, 0.22);
   --cat-curiosidades-bg: linear-gradient(155deg, #1d1218 0%, #311d29 48%, #1c1419 100%);
+
+  /* 17. Política (Sober Editorial Burgundy-Slate & Antique Ochre) */
+  --cat-politica-accent: #6e3b46;
+  --cat-politica-reel: #dfc0c7;
+  --cat-politica-accent-2: #b88c5a;
+  --cat-politica-soft: rgba(110, 59, 70, 0.11);
+  --cat-politica-border: rgba(110, 59, 70, 0.28);
+  --cat-politica-glow: rgba(110, 59, 70, 0.20);
+  --cat-politica-bg: linear-gradient(155deg, #191416 0%, #2a2024 48%, #181615 100%);
 
   /* Legacy Compatibility Aliases (historical data: tecnologia, habitos, desarrollo) */
   --cat-tecnologia-accent: #7d3c8d;
@@ -466,7 +475,7 @@
 }
 
 /* ==========================================================================
-   Category Context Mapping — 16 Active Categories + 3 Legacy Aliases
+   Category Context Mapping — 17 Active Categories + 3 Legacy Aliases
    Use either [data-category="<slug>"] or .cat-<slug>
    ========================================================================== */
 
@@ -852,6 +861,30 @@
   --card-accent: var(--cat-curiosidades-reel);
   --card-soft: rgba(242, 162, 189, 0.16);
   --card-border: rgba(242, 162, 189, 0.34);
+}
+
+/* 17. Política */
+[data-category="politica"],
+.cat-politica {
+  --card-accent: var(--cat-politica-accent);
+  --card-accent-2: var(--cat-politica-accent-2);
+  --card-soft: var(--cat-politica-soft);
+  --card-border: var(--cat-politica-border);
+  --card-glow: var(--cat-politica-glow);
+  --card-bg: var(--cat-politica-bg);
+  --card-orb-1: rgba(146, 86, 99, 0.24);
+  --card-orb-2: rgba(184, 140, 90, 0.18);
+  --card-wave: rgba(223, 192, 199, 0.14);
+  --card-particle: rgba(245, 236, 238, 0.25);
+  --card-anim-speed: 20s;
+}
+[data-theme="dark"] [data-category="politica"],
+[data-theme="dark"] .cat-politica,
+.swipe-card[data-category="politica"],
+.swipe-card.cat-politica {
+  --card-accent: var(--cat-politica-reel);
+  --card-soft: rgba(223, 192, 199, 0.16);
+  --card-border: rgba(223, 192, 199, 0.34);
 }
 
 /* Legacy Aliases — Preserved for historical feeds (tecnologia, habitos, desarrollo) */

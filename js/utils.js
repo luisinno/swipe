@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Swipe v3 — Shared Utilities, 16 Categories & Safe Sanitization Helpers
+   Swipe v3 — Shared Utilities, 17 Categories & Safe Sanitization Helpers
    ========================================================================== */
 
 import { validateExplainer, validateStudy } from './diagrams/diagramSchema.js?v=11.0';
@@ -127,8 +127,35 @@ export const CATEGORIES = [
     shortLabel: 'Curiosidades',
     defaultWeight: 70,
     description: 'Datos sorprendentes verificados que abren nuevas preguntas.'
+  },
+  {
+    slug: 'politica',
+    label: 'Política',
+    shortLabel: 'Política',
+    defaultWeight: 65,
+    description: 'Actualidad contrastada de España, internacional, economía política, elecciones, instituciones y fact-check.'
   }
 ];
+
+export const POLITICS_TYPES = [
+  { slug: 'espana', label: 'España' },
+  { slug: 'internacional', label: 'Internacional' },
+  { slug: 'economia_politica', label: 'Economía política' },
+  { slug: 'elecciones', label: 'Elecciones' },
+  { slug: 'instituciones', label: 'Instituciones' },
+  { slug: 'fact_check', label: 'Fact-check' }
+];
+
+export const POLITICS_TYPE_MAP = Object.fromEntries(
+  POLITICS_TYPES.map((t) => [t.slug, t])
+);
+
+export const VALID_POLITICS_TYPE_SLUGS = new Set(POLITICS_TYPES.map((t) => t.slug));
+
+export function normalizePoliticsType(raw) {
+  const norm = normalizeText(String(raw || '')).replace(/[\s-]+/g, '_');
+  return VALID_POLITICS_TYPE_SLUGS.has(norm) ? norm : '';
+}
 
 export const CATEGORY_MAP = Object.fromEntries(
   CATEGORIES.map((cat) => [cat.slug, cat])
@@ -181,6 +208,165 @@ export function safeUrl(raw) {
   } catch {
     return null;
   }
+}
+
+export const sanitizeUrl = safeUrl;
+
+const POLITICS_SIDE_ALIAS = {
+  izquierda: 'izquierda',
+  left: 'izquierda',
+  centro: 'centro',
+  center: 'centro',
+  centre: 'centro',
+  derecha: 'derecha',
+  right: 'derecha'
+};
+
+const POLITICS_SIDE_DEFAULT_LABEL = {
+  izquierda: 'Enfoque izquierda',
+  centro: 'Enfoque centro',
+  derecha: 'Enfoque derecha'
+};
+
+const POLITICS_SOURCE_BIAS_ALIAS = {
+  izquierda: 'izquierda',
+  left: 'izquierda',
+  centro: 'centro',
+  center: 'centro',
+  centre: 'centro',
+  derecha: 'derecha',
+  right: 'derecha',
+  fact_check: 'fact_check',
+  factcheck: 'fact_check',
+  verificacion: 'fact_check',
+  agregador: 'agregador',
+  aggregator: 'agregador'
+};
+
+const POLITICS_SOURCE_BIAS_DEFAULT_LABEL = {
+  izquierda: 'Izquierda',
+  centro: 'Centro',
+  derecha: 'Derecha',
+  fact_check: 'Fact-check',
+  agregador: 'Agregador'
+};
+
+function cleanPlainText(value, maxLen = 400) {
+  if (typeof value !== 'string') return '';
+  return value.replace(/\s+/g, ' ').trim().slice(0, maxLen);
+}
+
+function normalizePoliticsMetadata(rawPolitics, rawType) {
+  const fallbackType = normalizePoliticsType(rawType);
+  if (!rawPolitics || typeof rawPolitics !== 'object') {
+    if (!fallbackType) return null;
+    return {
+      type: fallbackType,
+      type_label: POLITICS_TYPE_MAP[fallbackType]?.label || '',
+      ground_news_url: 'https://ground.news/',
+      bias_distribution: null,
+      perspectives: [],
+      fact_check: null,
+      sources: []
+    };
+  }
+
+  const type = normalizePoliticsType(rawPolitics.type || rawType) || fallbackType;
+  const typeLabel =
+    cleanPlainText(rawPolitics.type_label, 48) ||
+    (type ? POLITICS_TYPE_MAP[type]?.label || '' : '');
+  const groundNewsUrl = safeUrl(rawPolitics.ground_news_url) || 'https://ground.news/';
+
+  let biasDistribution = null;
+  if (rawPolitics.bias_distribution && typeof rawPolitics.bias_distribution === 'object') {
+    const rawLeft = Math.round(clamp(rawPolitics.bias_distribution.left ?? 0, 0, 100));
+    const rawCenter = Math.round(clamp(rawPolitics.bias_distribution.center ?? 0, 0, 100));
+    const rawRight = Math.round(clamp(rawPolitics.bias_distribution.right ?? 0, 0, 100));
+    const total = rawLeft + rawCenter + rawRight;
+    if (total > 0) {
+      const left = Math.round((rawLeft / total) * 100);
+      const center = Math.round((rawCenter / total) * 100);
+      const right = Math.max(0, 100 - left - center);
+      biasDistribution = { left, center, right };
+    }
+  }
+
+  const perspectives = Array.isArray(rawPolitics.perspectives)
+    ? rawPolitics.perspectives
+        .map((p) => {
+          if (!p || typeof p !== 'object') return null;
+          const sideNorm = normalizeText(String(p.side || '')).replace(/[\s-]+/g, '_');
+          const side = POLITICS_SIDE_ALIAS[sideNorm] || 'centro';
+          const sideLabel = cleanPlainText(p.side_label, 48) || POLITICS_SIDE_DEFAULT_LABEL[side];
+          const outlet = cleanPlainText(p.outlet, 80);
+          const biasLabel = cleanPlainText(p.bias_label, 64) || POLITICS_SOURCE_BIAS_DEFAULT_LABEL[side];
+          const framing = cleanPlainText(p.framing, 420);
+          const url = safeUrl(p.url);
+          if (!framing && !outlet) return null;
+          return {
+            side,
+            side_label: sideLabel,
+            outlet,
+            bias_label: biasLabel,
+            framing,
+            url
+          };
+        })
+        .filter(Boolean)
+        .slice(0, 4)
+    : [];
+
+  let factCheck = null;
+  if (rawPolitics.fact_check && typeof rawPolitics.fact_check === 'object') {
+    const status = cleanPlainText(rawPolitics.fact_check.status, 48);
+    const summary = cleanPlainText(rawPolitics.fact_check.summary, 420);
+    const sourceName = cleanPlainText(rawPolitics.fact_check.source_name, 80);
+    const url = safeUrl(rawPolitics.fact_check.url);
+    if (summary || status) {
+      factCheck = {
+        status: status || 'Verificación',
+        summary,
+        source_name: sourceName,
+        url
+      };
+    }
+  }
+
+  const sources = Array.isArray(rawPolitics.sources)
+    ? rawPolitics.sources
+        .map((s) => {
+          if (!s || typeof s !== 'object') return null;
+          const name = cleanPlainText(s.name, 80);
+          const biasNorm = normalizeText(String(s.bias || '')).replace(/[\s-]+/g, '_');
+          const bias = POLITICS_SOURCE_BIAS_ALIAS[biasNorm] || 'centro';
+          const biasLabel =
+            cleanPlainText(s.bias_label, 48) || POLITICS_SOURCE_BIAS_DEFAULT_LABEL[bias];
+          const url = safeUrl(s.url);
+          if (!name && !url) return null;
+          return {
+            name: name || (url ? new URL(url).hostname.replace(/^www\./, '') : 'Fuente'),
+            bias,
+            bias_label: biasLabel,
+            url
+          };
+        })
+        .filter(Boolean)
+        .slice(0, 12)
+    : [];
+
+  if (!type && !perspectives.length && !factCheck && !sources.length && !biasDistribution) {
+    return null;
+  }
+
+  return {
+    type,
+    type_label: typeLabel,
+    ground_news_url: groundNewsUrl,
+    bias_distribution: biasDistribution,
+    perspectives,
+    fact_check: factCheck,
+    sources
+  };
 }
 
 /**
@@ -474,6 +660,11 @@ export function normalizeFeedItem(raw) {
     : [];
 
   const normalizedImage = normalizeImageMetadata(raw.image, raw, headline);
+  const normalizedPolitics = normalizePoliticsMetadata(
+    raw.politics || raw.politics_data,
+    raw.politics_type
+  );
+  const politicsType = normalizedPolitics?.type || normalizePoliticsType(raw.politics_type);
 
   return {
     id,
@@ -482,6 +673,8 @@ export function normalizeFeedItem(raw) {
     kind,
     category,
     category_label: categoryMeta.label,
+    politics_type: politicsType,
+    politics: normalizedPolitics,
     headline,
     summary_beats: beats,
     takeaway,
@@ -504,3 +697,5 @@ export function normalizeFeedItem(raw) {
     created_at: typeof raw.created_at === 'string' ? raw.created_at : ''
   };
 }
+
+export const sanitizeItem = normalizeFeedItem;

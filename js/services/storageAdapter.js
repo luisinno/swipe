@@ -9,15 +9,17 @@
    ========================================================================== */
 
 import {
+  POLITICS_TYPES,
   extractDatePart,
   getNextScheduledSpainFallback,
-  normalizeFeedItem
-} from '../utils.js?v=11.0';
+  normalizeFeedItem,
+  normalizePoliticsType
+} from '../utils.js?v=14.0';
 import {
   DEFAULT_PREFERENCES,
   migratePreferences,
   rankFeed
-} from '../algorithm.js?v=11.0';
+} from '../algorithm.js?v=14.0';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',
@@ -372,6 +374,13 @@ export function createStorageAdapter(authService) {
           params.set('seen', seenList.slice(-120).join(','));
         }
         params.set('weights', JSON.stringify(cleanPrefs.weights));
+        const isFilteringPolitics =
+          Array.isArray(cleanPrefs.politics_types) &&
+          cleanPrefs.politics_types.length > 0 &&
+          cleanPrefs.politics_types.length < POLITICS_TYPES.length;
+        if (isFilteringPolitics) {
+          params.set('politics_types', cleanPrefs.politics_types.join(','));
+        }
         if (cleanPrefs.custom_topics.length > 0) {
           params.set('custom', cleanPrefs.custom_topics.join(','));
         }
@@ -404,7 +413,19 @@ export function createStorageAdapter(authService) {
           const payload = await res.json();
           if (payload && Array.isArray(payload.items)) {
             workerFeedAvailable = true;
-            const items = payload.items.map(normalizeFeedItem).filter(Boolean);
+            const activePolSet = isFilteringPolitics
+              ? new Set(cleanPrefs.politics_types)
+              : null;
+            const items = payload.items
+              .map(normalizeFeedItem)
+              .filter((it) => {
+                if (!it) return false;
+                if (activePolSet && it.category === 'politica') {
+                  const pt = normalizePoliticsType(it.politics_type || it.politics?.type || '');
+                  if (pt && !activePolSet.has(pt)) return false;
+                }
+                return true;
+              });
             return {
               items,
               next_cursor: payload.next_cursor || null,
@@ -519,7 +540,11 @@ export function createStorageAdapter(authService) {
         true
       );
       if (Array.isArray(rows) && rows.length > 0) {
-        const remote = migratePreferences(rows[0]);
+        const mergedRemote = {
+          ...rows[0],
+          politics_types: rows[0]?.politics_types ?? local.politics_types
+        };
+        const remote = migratePreferences(mergedRemote);
         writeJsonLocal(KEYS.PREFERENCES, remote);
         return remote;
       }

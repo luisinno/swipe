@@ -3,12 +3,14 @@
    - Light Mode Default + Optional Warm Dark Mode (`swipe_theme`)
    - 5 Tabs: Inicio, Buscar, Guardados, Mi algoritmo, Cuenta
    - Full-Bleed Reels Cards + Bottom Progress Bar + Fine Right Action Rail
-   - 16 Categories + 6 Quick Modes + Real Cursor Pagination + Robot Status
+   - 17 Categories (incl. Política) + 6 Quick Modes + Real Cursor Pagination
    ========================================================================== */
 
 import {
   CATEGORIES,
   CATEGORY_MAP,
+  POLITICS_TYPES,
+  POLITICS_TYPE_MAP,
   VOICE_CATALOG,
   clamp,
   debounce,
@@ -18,9 +20,10 @@ import {
   normalizeText,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=11.0';
+} from './utils.js?v=14.0';
 import {
   ALGORITHM_MODES,
+  ALL_POLITICS_TYPE_SLUGS,
   DISLIKE_DELTA,
   LIKE_DELTA,
   applyQuickMode,
@@ -34,7 +37,7 @@ import {
   rankFeed,
   rebalanceWeightsTo100,
   setSingleCategoryWeight
-} from './algorithm.js?v=11.0';
+} from './algorithm.js?v=14.0';
 import { VoiceEngine } from './voice.js?v=11.0';
 import { CardVideoPlayer } from './videoPlayer.js?v=13.9';
 import {
@@ -43,9 +46,9 @@ import {
   createRevealPillElement
 } from './interactiveMedia.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=12.4';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.0';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
-import { buildStudySurface } from './study/studyView.js?v=13.3';
+import { buildStudySurface } from './study/studyView.js?v=14.0';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
 import { ChatService } from './chat/chatService.js?v=13.5';
@@ -783,9 +786,17 @@ function buildSwipeCard(item, index) {
   catPill.type = 'button';
   catPill.className = 'category-pill category-pill--interactive';
   catPill.dataset.action = 'topic-sheet';
-  catPill.textContent =
+  const baseCatLabel =
     item.category_label || CATEGORY_MAP[item.category]?.label || item.category;
-  catPill.setAttribute('aria-label', `Ajustar tema ${catPill.textContent} y ver fuente`);
+  const politicsTypeLabel =
+    item.category === 'politica'
+      ? item.politics?.type_label ||
+        (item.politics_type ? POLITICS_TYPE_MAP[item.politics_type]?.label : '')
+      : '';
+  catPill.textContent = politicsTypeLabel
+    ? `${baseCatLabel} · ${politicsTypeLabel}`
+    : baseCatLabel;
+  catPill.setAttribute('aria-label', `Ajustar tema ${baseCatLabel} y ver fuente`);
   meta.appendChild(catPill);
 
   const simplePill = document.createElement('button');
@@ -910,6 +921,26 @@ function buildSwipeCard(item, index) {
   sourceExtIcon.setAttribute('aria-hidden', 'true');
   sourceLink.append(sourceLabel, sourceExtIcon);
   sourceRow.appendChild(sourceLink);
+
+  if (
+    item.category === 'politica' &&
+    item.politics &&
+    (item.politics.perspectives?.length > 0 ||
+      item.politics.fact_check ||
+      item.politics.bias_distribution ||
+      item.politics.sources?.length > 0)
+  ) {
+    const contrastBtn = document.createElement('button');
+    contrastBtn.type = 'button';
+    contrastBtn.className = 'politics-contrast-chip';
+    contrastBtn.dataset.action = 'open-politics-contrast';
+    contrastBtn.textContent = 'Ver contraste';
+    contrastBtn.setAttribute(
+      'aria-label',
+      'Abrir cobertura contrastada y fuentes en modo Texto'
+    );
+    sourceRow.appendChild(contrastBtn);
+  }
 
   const whyEl = document.createElement('p');
   whyEl.className = 'card-why';
@@ -1983,7 +2014,13 @@ function bindFeedInteractions() {
         videoPlayer.resume();
         updateVoiceUI();
       } else if (action === 'topic-sheet') openTopicSheet(item);
-      else if (action === 'toggle-mode') {
+      else if (action === 'open-politics-contrast') {
+        setConsumptionMode('text', { persist: true, fromCardEl: cardEl, targetStep: 0 });
+        requestAnimationFrame(() => {
+          const surf = state.studySurfaces.get(cardEl);
+          if (surf?.scroller) surf.scroller.scrollTop = 0;
+        });
+      } else if (action === 'toggle-mode') {
         const nextMode = cardEl.classList.contains('is-text-mode') ? 'video' : 'text';
         setConsumptionMode(nextMode, { persist: true, fromCardEl: cardEl });
       } else if (action === 'toggle-simple') {
@@ -2072,7 +2109,7 @@ function renderSearchCategoryChips() {
   if (!dom.searchCategoryChips) return;
   dom.searchCategoryChips.replaceChildren();
 
-  const chips = [{ slug: 'all', label: 'Todos (16)' }];
+  const chips = [{ slug: 'all', label: `Todos (${CATEGORIES.length})` }];
   CATEGORIES.forEach((cat) => {
     chips.push({ slug: cat.slug, label: cat.label });
   });
@@ -2139,7 +2176,7 @@ function renderSearchResults() {
     title.textContent = 'Sin coincidencias';
     const desc = document.createElement('p');
     desc.textContent =
-      'Prueba con otra palabra clave o explora otra de las 16 categorías.';
+      `Prueba con otra palabra clave o explora otra de las ${CATEGORIES.length} categorías.`;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'btn btn-primary btn-sm';
@@ -2485,6 +2522,153 @@ function syncAllWeightSlidersInPlace(weights) {
   });
 }
 
+function getActivePoliticsTypes() {
+  const list = Array.isArray(state.preferences?.politics_types)
+    ? state.preferences.politics_types
+    : ALL_POLITICS_TYPE_SLUGS;
+  return list.length > 0 ? list : [...ALL_POLITICS_TYPE_SLUGS];
+}
+
+function syncPoliticsTypesUI() {
+  const active = getActivePoliticsTypes();
+  const activeSet = new Set(active);
+  const total = POLITICS_TYPES.length;
+  const allSelected = activeSet.size >= total;
+
+  document.querySelectorAll('[data-politics-count]').forEach((el) => {
+    el.textContent = `Tipos de Política (${activeSet.size}/${total})`;
+  });
+  document.querySelectorAll('[data-politics-type]').forEach((btn) => {
+    const slug = btn.dataset.politicsType;
+    const isSelected = activeSet.has(slug);
+    btn.classList.toggle('is-selected', isSelected);
+    btn.setAttribute('aria-pressed', String(isSelected));
+  });
+  document.querySelectorAll('[data-politics-all]').forEach((btn) => {
+    btn.classList.toggle('is-active', allSelected);
+    btn.disabled = allSelected;
+  });
+}
+
+function handleTogglePoliticsType(slug) {
+  const current = getActivePoliticsTypes();
+  const currentSet = new Set(current);
+  let next;
+  let restoredAll = false;
+
+  if (currentSet.has(slug)) {
+    currentSet.delete(slug);
+    if (currentSet.size === 0) {
+      next = [...ALL_POLITICS_TYPE_SLUGS];
+      restoredAll = true;
+    } else {
+      next = POLITICS_TYPES.map((t) => t.slug).filter((s) => currentSet.has(s));
+    }
+  } else {
+    currentSet.add(slug);
+    next = POLITICS_TYPES.map((t) => t.slug).filter((s) => currentSet.has(s));
+  }
+
+  state.preferences = {
+    ...state.preferences,
+    politics_types: next
+  };
+  syncPoliticsTypesUI();
+  syncSliderChangesDebounced();
+
+  if (restoredAll) {
+    showToast(`Política: todos los tipos activos (${POLITICS_TYPES.length}/${POLITICS_TYPES.length})`);
+  }
+}
+
+function handleSelectAllPoliticsTypes() {
+  state.preferences = {
+    ...state.preferences,
+    politics_types: [...ALL_POLITICS_TYPE_SLUGS]
+  };
+  syncPoliticsTypesUI();
+  syncSliderChangesDebounced();
+  showToast(`Política: todos los tipos activos (${POLITICS_TYPES.length}/${POLITICS_TYPES.length})`);
+}
+
+function buildPoliticsSubmenuElement(idPrefix) {
+  const active = getActivePoliticsTypes();
+  const activeSet = new Set(active);
+  const total = POLITICS_TYPES.length;
+  const panelId = `${idPrefix}-politics-types-panel`;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'politics-submenu';
+
+  const toggleBtn = document.createElement('button');
+  toggleBtn.type = 'button';
+  toggleBtn.className = 'politics-submenu-toggle';
+  toggleBtn.setAttribute('aria-expanded', 'false');
+  toggleBtn.setAttribute('aria-controls', panelId);
+
+  const countSpan = document.createElement('span');
+  countSpan.className = 'politics-submenu-toggle__count';
+  countSpan.dataset.politicsCount = '1';
+  countSpan.textContent = `Tipos de Política (${activeSet.size}/${total})`;
+
+  const chevron = document.createElement('span');
+  chevron.className = 'politics-submenu-toggle__chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '▾';
+
+  toggleBtn.append(countSpan, chevron);
+
+  const panel = document.createElement('div');
+  panel.className = 'politics-submenu-panel';
+  panel.id = panelId;
+  panel.hidden = true;
+
+  toggleBtn.addEventListener('click', () => {
+    const willOpen = panel.hidden;
+    panel.hidden = !willOpen;
+    toggleBtn.classList.toggle('is-open', willOpen);
+    toggleBtn.setAttribute('aria-expanded', String(willOpen));
+  });
+
+  const panelHead = document.createElement('div');
+  panelHead.className = 'politics-submenu-head';
+
+  const hint = document.createElement('span');
+  hint.className = 'politics-submenu-hint';
+  hint.textContent = 'Elige qué subtipos ver en Política';
+
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.className = `politics-submenu-all${activeSet.size >= total ? ' is-active' : ''}`;
+  allBtn.dataset.politicsAll = '1';
+  allBtn.textContent = 'Todos';
+  allBtn.disabled = activeSet.size >= total;
+  allBtn.addEventListener('click', handleSelectAllPoliticsTypes);
+
+  panelHead.append(hint, allBtn);
+
+  const chipsWrap = document.createElement('div');
+  chipsWrap.className = 'politics-type-chips';
+  chipsWrap.setAttribute('role', 'group');
+  chipsWrap.setAttribute('aria-label', 'Subtipos de Política');
+
+  POLITICS_TYPES.forEach((pType) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    const selected = activeSet.has(pType.slug);
+    chip.className = `politics-type-chip${selected ? ' is-selected' : ''}`;
+    chip.dataset.politicsType = pType.slug;
+    chip.setAttribute('aria-pressed', String(selected));
+    chip.textContent = pType.label;
+    chip.addEventListener('click', () => handleTogglePoliticsType(pType.slug));
+    chipsWrap.appendChild(chip);
+  });
+
+  panel.append(panelHead, chipsWrap);
+  wrap.append(toggleBtn, panel);
+  return wrap;
+}
+
 function buildRebalancingSliderRow(cat, val, idPrefix) {
   const row = document.createElement('div');
   row.className = `slider-row feed-picker-row cat-${cat.slug}${val > 0 ? ' is-active-field' : ' is-zero-field'}`;
@@ -2578,6 +2762,9 @@ function buildRebalancingSliderRow(cat, val, idPrefix) {
   });
 
   row.append(top, input);
+  if (cat.slug === 'politica') {
+    row.appendChild(buildPoliticsSubmenuElement(idPrefix));
+  }
   return row;
 }
 
@@ -2778,6 +2965,7 @@ function bindAlgorithmForms() {
     await storage.savePreferences(state.preferences);
     await reloadFeedFromStart();
     renderAlgorithmView();
+    syncPoliticsTypesUI();
     showToast('Algoritmo restablecido a valores equilibrados');
   });
 
@@ -3723,8 +3911,11 @@ async function pullAccountSyncState() {
       }
       if (JSON.stringify(state.preferences.weights || {}) !== prevWeightsJson) {
         syncAllWeightSlidersInPlace(state.preferences.weights);
+        syncPoliticsTypesUI();
         updateAlgorithmSummary();
         await reloadFeedFromStart();
+      } else {
+        syncPoliticsTypesUI();
       }
     }
   } catch {
@@ -3898,8 +4089,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v34') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v34');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v63') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v63');
     } catch {
       // Ignore private-mode storage restrictions
     }

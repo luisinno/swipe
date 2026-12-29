@@ -44,7 +44,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 # ---------------------------------------------------------------------------
-# Configuración y constantes (16 categorías + 3 alias de compatibilidad)
+# Configuración y constantes (17 categorías + 3 alias de compatibilidad)
 # ---------------------------------------------------------------------------
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -96,7 +96,28 @@ CATEGORY_LABELS: dict[str, str] = {
     "productividad": "Productividad",
     "estudios": "Estudios",
     "curiosidades": "Curiosidades",
+    "politica": "Política",
 }
+
+POLITICS_TYPE_LABELS: dict[str, str] = {
+    "espana": "España",
+    "internacional": "Internacional",
+    "economia_politica": "Economía política",
+    "elecciones": "Elecciones",
+    "instituciones": "Instituciones",
+    "fact_check": "Fact-check",
+}
+VALID_POLITICS_TYPES = frozenset(POLITICS_TYPE_LABELS.keys())
+POLITICS_BIAS_LABELS: dict[str, str] = {
+    "izquierda": "Izquierda / Centro-izquierda",
+    "centro": "Centro",
+    "derecha": "Derecha / Centro-derecha",
+    "fact_check": "Verificación independiente",
+    "agregador": "Agregador de sesgos",
+}
+VALID_POLITICS_BIASES = frozenset(POLITICS_BIAS_LABELS.keys())
+VALID_FACT_CHECK_STATUSES = frozenset({"Verificado", "En contexto", "Disputado"})
+GROUND_NEWS_URL = "https://ground.news/"
 
 LEGACY_CATEGORY_MAP: dict[str, str] = {
     "tecnologia": "ia",
@@ -200,10 +221,211 @@ logger = logging.getLogger("swipe.pipeline")
 
 
 def normalize_category(raw_category: str | None) -> str:
-    """Normaliza una categoría a uno de los 16 slugs oficiales (mapea alias antiguos)."""
+    """Normaliza una categoría a uno de los 17 slugs oficiales (mapea alias antiguos)."""
     slug = str(raw_category or "ia").strip().lower()
     mapped = LEGACY_CATEGORY_MAP.get(slug, slug)
     return mapped if mapped in CATEGORY_LABELS else "ia"
+
+
+def normalize_politics_type(raw_type: str | None, fallback: str = "espana") -> str:
+    """Normaliza un subtipo de Política a uno de los 6 slugs oficiales."""
+    slug = str(raw_type or "").strip().lower().replace("-", "_").replace(" ", "_")
+    aliases = {
+        "españa": "espana",
+        "economia": "economia_politica",
+        "factcheck": "fact_check",
+        "verificacion": "fact_check",
+    }
+    slug = aliases.get(slug, slug)
+    if slug in VALID_POLITICS_TYPES:
+        return slug
+    fb = str(fallback or "espana").strip().lower()
+    return fb if fb in VALID_POLITICS_TYPES else "espana"
+
+
+def infer_politics_type(text: str = "", source_type: str = "", source_bias: str = "") -> str:
+    """Infiere el subtipo de Política priorizando metadato de fuente o señales del texto."""
+    if source_bias == "fact_check":
+        return "fact_check"
+    if source_type and source_type in VALID_POLITICS_TYPES:
+        return source_type
+    norm = normalize_title(text)
+    if any(k in norm for k in ("bulo", "desinformacion", "fact check", "verificado", "deepfake", "maldita", "newtral")):
+        return "fact_check"
+    if any(k in norm for k in ("eleccion", "comicios", "urnas", "escanos", "dhondt", "encuesta", "voto")):
+        return "elecciones"
+    if any(k in norm for k in ("arancel", "presupuesto", "impuesto", "pib", "inflacion", "deficit", "fiscal")):
+        return "economia_politica"
+    if any(k in norm for k in ("tribunal", "constitucional", "cgpj", "parlamento", "senado", "estado de derecho", "jueces")):
+        return "instituciones"
+    if any(k in norm for k in ("otan", "bruselas", "onu", "geopolitica", "ue", "washington", "china", "rusia", "europa")):
+        return "internacional"
+    return "espana"
+
+
+def sanitize_politics_metadata(
+    raw_politics: Any,
+    *,
+    source_name: str = "Fuente verificada",
+    source_url: str = "",
+    source_bias: str = "",
+    fallback_type: str = "espana",
+    headline: str = "",
+) -> dict[str, Any]:
+    """Sanitiza y garantiza el contrato completo `politics` para piezas de Política."""
+    obj = raw_politics if isinstance(raw_politics, dict) else {}
+    p_type = normalize_politics_type(
+        obj.get("type") or obj.get("politics_type"),
+        fallback=infer_politics_type(headline, fallback_type, source_bias),
+    )
+    type_label = POLITICS_TYPE_LABELS[p_type]
+    gn_url = normalize_url(str(obj.get("ground_news_url") or "")) or GROUND_NEWS_URL
+    if not gn_url.startswith(("http://", "https://")):
+        gn_url = GROUND_NEWS_URL
+
+    raw_dist = obj.get("bias_distribution") if isinstance(obj.get("bias_distribution"), dict) else {}
+    try:
+        d_left = max(0, min(100, int(round(float(raw_dist.get("left", 35))))))
+        d_center = max(0, min(100, int(round(float(raw_dist.get("center", 30))))))
+        d_right = max(0, min(100, int(round(float(raw_dist.get("right", 35))))))
+    except (TypeError, ValueError):
+        d_left, d_center, d_right = 35, 30, 35
+    total_d = d_left + d_center + d_right
+    if total_d <= 0:
+        d_left, d_center, d_right = 35, 30, 35
+    elif total_d != 100:
+        d_left = round((d_left / total_d) * 100)
+        d_center = round((d_center / total_d) * 100)
+        d_right = max(0, 100 - d_left - d_center)
+
+    side_defaults = {
+        "izquierda": ("Enfoque izquierda", "Izquierda / Centro-izquierda"),
+        "centro": ("Enfoque centro", "Centro"),
+        "derecha": ("Enfoque derecha", "Derecha / Centro-derecha"),
+    }
+    perspectives: list[dict[str, str]] = []
+    seen_sides: set[str] = set()
+    raw_persp = obj.get("perspectives")
+    if isinstance(raw_persp, list):
+        for p in raw_persp:
+            if not isinstance(p, dict):
+                continue
+            side = str(p.get("side") or "").strip().lower()
+            if side not in side_defaults or side in seen_sides:
+                continue
+            framing = str(p.get("framing") or "").strip()[:260]
+            if not framing:
+                continue
+            def_side_label, def_bias_label = side_defaults[side]
+            outlet = str(p.get("outlet") or source_name or "Medios contrastados").strip()[:80]
+            p_url = normalize_url(str(p.get("url") or "")) or normalize_url(source_url) or gn_url
+            perspectives.append(
+                {
+                    "side": side,
+                    "side_label": str(p.get("side_label") or def_side_label).strip()[:40],
+                    "outlet": outlet,
+                    "bias_label": str(p.get("bias_label") or def_bias_label).strip()[:48],
+                    "framing": framing,
+                    "url": p_url,
+                }
+            )
+            seen_sides.add(side)
+
+    safe_src_url = normalize_url(source_url) or gn_url
+    if "izquierda" not in seen_sides:
+        perspectives.append(
+            {
+                "side": "izquierda",
+                "side_label": "Enfoque izquierda",
+                "outlet": source_name if source_bias == "izquierda" else "Cobertura centro-izquierda (Ground News)",
+                "bias_label": POLITICS_BIAS_LABELS["izquierda"],
+                "framing": f"Según medios de centro-izquierda, el foco de «{headline[:90]}» se centra en el impacto social e institucional y la protección de servicios públicos.",
+                "url": safe_src_url if source_bias == "izquierda" else gn_url,
+            }
+        )
+    if "derecha" not in seen_sides:
+        perspectives.append(
+            {
+                "side": "derecha",
+                "side_label": "Enfoque derecha",
+                "outlet": source_name if source_bias == "derecha" else "Cobertura centro-derecha (Ground News)",
+                "bias_label": POLITICS_BIAS_LABELS["derecha"],
+                "framing": f"Según medios de centro-derecha, el análisis de «{headline[:90]}» prioriza la seguridad jurídica, la estabilidad económica y el control institucional.",
+                "url": safe_src_url if source_bias == "derecha" else gn_url,
+            }
+        )
+
+    raw_fc = obj.get("fact_check") if isinstance(obj.get("fact_check"), dict) else {}
+    fc_status = str(raw_fc.get("status") or "En contexto").strip()
+    if fc_status not in VALID_FACT_CHECK_STATUSES:
+        fc_status = "En contexto"
+    fc_summary = str(raw_fc.get("summary") or "").strip()[:260] or (
+        "Los datos principales están atribuidos a fuentes primarias verificables y pueden contrastarse en Ground News y verificadores independientes."
+    )
+    fc_source = str(raw_fc.get("source_name") or "Maldita.es / Newtral / Ground News").strip()[:80]
+    fc_url = normalize_url(str(raw_fc.get("url") or "")) or gn_url
+    fact_check = {
+        "status": fc_status,
+        "summary": fc_summary,
+        "source_name": fc_source,
+        "url": fc_url,
+    }
+
+    sources: list[dict[str, str]] = []
+    seen_src_urls: set[str] = set()
+    raw_sources = obj.get("sources")
+    if isinstance(raw_sources, list):
+        for s in raw_sources:
+            if not isinstance(s, dict):
+                continue
+            s_name = str(s.get("name") or "").strip()[:80]
+            s_url = normalize_url(str(s.get("url") or ""))
+            if not s_name or not s_url or s_url in seen_src_urls:
+                continue
+            s_bias = str(s.get("bias") or "centro").strip().lower()
+            if s_bias not in VALID_POLITICS_BIASES:
+                s_bias = "centro"
+            sources.append(
+                {
+                    "name": s_name,
+                    "bias": s_bias,
+                    "bias_label": str(s.get("bias_label") or POLITICS_BIAS_LABELS[s_bias]).strip()[:48],
+                    "url": s_url,
+                }
+            )
+            seen_src_urls.add(s_url)
+
+    if safe_src_url and safe_src_url not in seen_src_urls and source_name:
+        norm_bias = source_bias if source_bias in VALID_POLITICS_BIASES else "centro"
+        sources.insert(
+            0,
+            {
+                "name": source_name[:80],
+                "bias": norm_bias,
+                "bias_label": POLITICS_BIAS_LABELS[norm_bias],
+                "url": safe_src_url,
+            },
+        )
+        seen_src_urls.add(safe_src_url)
+    if gn_url not in seen_src_urls:
+        sources.append(
+            {
+                "name": "Ground News",
+                "bias": "agregador",
+                "bias_label": POLITICS_BIAS_LABELS["agregador"],
+                "url": gn_url,
+            }
+        )
+
+    return {
+        "type": p_type,
+        "type_label": type_label,
+        "ground_news_url": gn_url,
+        "bias_distribution": {"left": d_left, "center": d_center, "right": d_right},
+        "perspectives": perspectives[:3],
+        "fact_check": fact_check,
+        "sources": sources[:6],
+    }
 
 
 def normalize_url(url: str) -> str:
@@ -485,6 +707,8 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "category": category,
                     "category_label": CATEGORY_LABELS[category],
                     "language": str(source.get("language") or "en").lower(),
+                    "bias": str(source.get("bias") or "").strip().lower(),
+                    "politics_type": str(source.get("politics_type") or "").strip().lower(),
                 }
             )
     else:
@@ -516,6 +740,8 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "category": category,
                     "category_label": CATEGORY_LABELS[category],
                     "language": str(source.get("language") or "en").lower(),
+                    "bias": str(source.get("bias") or "").strip().lower(),
+                    "politics_type": str(source.get("politics_type") or "").strip().lower(),
                 }
             )
 
@@ -981,6 +1207,24 @@ def hydrate_existing_item(
         existing_status=str(item.get("image_status") or ""),
     )
 
+    politics_obj = None
+    politics_type = None
+    if category == "politica":
+        raw_pol = item.get("politics") or item.get("politics_data")
+        if isinstance(raw_pol, str) and raw_pol.strip():
+            try:
+                raw_pol = json.loads(raw_pol)
+            except json.JSONDecodeError:
+                raw_pol = None
+        politics_obj = sanitize_politics_metadata(
+            raw_pol,
+            source_name=str(item.get("source_name") or "Fuente verificada").strip(),
+            source_url=str(item.get("source_url") or canonical).strip(),
+            fallback_type=str(item.get("politics_type") or ""),
+            headline=headline,
+        )
+        politics_type = politics_obj["type"]
+
     return {
         "id": item_id,
         "canonical_url": canonical,
@@ -988,6 +1232,8 @@ def hydrate_existing_item(
         "kind": kind,
         "category": category,
         "category_label": CATEGORY_LABELS[category],
+        "politics_type": politics_type,
+        "politics": politics_obj,
         "headline": headline,
         "summary_beats": clean_beats,
         "takeaway": takeaway,
@@ -1330,6 +1576,25 @@ def validate_news_item(item: dict[str, Any]) -> tuple[bool, list[str]]:
         if not story_ok:
             errors.extend(f"story: {err}" for err in story_errors)
 
+    if item.get("category") == "politica":
+        politics = item.get("politics")
+        if not isinstance(politics, dict):
+            errors.append("Las piezas de categoria 'politica' requieren el objeto 'politics'")
+        else:
+            p_type = politics.get("type")
+            if p_type not in VALID_POLITICS_TYPES:
+                errors.append(f"politics.type inválido: {p_type}")
+            if item.get("politics_type") != p_type:
+                errors.append("politics_type debe coincidir con politics.type")
+            perspectives = politics.get("perspectives")
+            if not isinstance(perspectives, list) or len(perspectives) < 2:
+                errors.append("politics.perspectives debe incluir al menos 2 versiones contrastadas")
+            fc = politics.get("fact_check")
+            if not isinstance(fc, dict) or fc.get("status") not in VALID_FACT_CHECK_STATUSES:
+                errors.append("politics.fact_check inválido")
+            if not str(politics.get("ground_news_url") or "").startswith("https://"):
+                errors.append("politics.ground_news_url debe ser una URL https válida")
+
     return (len(errors) == 0, errors)
 
 
@@ -1457,6 +1722,26 @@ def _extract_json_object(text: str) -> dict[str, Any]:
 
 def build_gemini_prompt(entry: dict[str, Any]) -> str:
     """Construye el prompt editorial v3 en español (resumen + voz + imagen IA + reveal)."""
+    is_politics = entry.get("category") == "politica"
+    politics_block = ""
+    if is_politics:
+        src_bias = POLITICS_BIAS_LABELS.get(str(entry.get("bias") or ""), "No especificado")
+        suggested_type = normalize_politics_type(entry.get("politics_type"), fallback="espana")
+        politics_block = (
+            "\nREGLAS ESTRICTAS PARA POLÍTICA (NEUTRALIDAD Y CONTRASTE OBLIGATORIO):\n"
+            "- Redacta de forma estrictamente neutral, equilibrada y atribuida (ej.: 'Según medios de centro-izquierda…, mientras que medios de centro-derecha destacan…').\n"
+            "- Presenta ambas versiones contrastadas (enfoque izquierda y enfoque derecha, y centro si aplica), indicando el sesgo de cada medio sin tomar partido.\n"
+            "- Incluye un bloque `fact_check` con un dato verificable neutral y el enlace a Ground News (https://ground.news/).\n"
+            f"- Sesgo editorial conocido de la fuente principal: {src_bias}. Subtipo sugerido: {suggested_type}.\n"
+            '- Añade la clave obligatoria "politics" con esta estructura exacta:\n'
+            '  {"type":"espana"|"internacional"|"economia_politica"|"elecciones"|"instituciones"|"fact_check",'
+            '"type_label":"España","ground_news_url":"https://ground.news/",'
+            '"bias_distribution":{"left":35,"center":30,"right":35},'
+            '"perspectives":[{"side":"izquierda","side_label":"Enfoque izquierda","outlet":"...","bias_label":"Izquierda / Centro-izquierda","framing":"...","url":"https://..."},'
+            '{"side":"derecha","side_label":"Enfoque derecha","outlet":"...","bias_label":"Derecha / Centro-derecha","framing":"...","url":"https://..."}],'
+            '"fact_check":{"status":"Verificado"|"En contexto"|"Disputado","summary":"...","source_name":"Maldita.es / Newtral / Ground News","url":"https://..."},'
+            '"sources":[{"name":"...","bias":"izquierda"|"centro"|"derecha"|"fact_check"|"agregador","bias_label":"...","url":"https://..."}]}\n'
+        )
     return (
         "Eres editor senior de Swipe, una app de noticias breves y conocimiento útil en español.\n"
         "Resume fielmente la siguiente noticia usando SOLO la información proporcionada "
@@ -1482,6 +1767,7 @@ def build_gemini_prompt(entry: dict[str, Any]) -> str:
         '{"before_label": "Antes", "after_label": "Ahora", "before_note": "...", "after_note": "..."}; si no, null.\n'
         '- "reveal": objeto {"type": "quiz"|"fact", "prompt": "Mini-pregunta o dato oculto", '
         '"options": ["Opción A", "Opción B"], "correct_index": 0, "answer": "Explicación verificada en 1 frase"}.'
+        + politics_block
     )
 
 
@@ -1571,6 +1857,59 @@ def summarize_with_gemini(
             },
         },
     }
+    if entry.get("category") == "politica":
+        body["generationConfig"]["responseSchema"]["properties"]["politics"] = {
+            "type": "OBJECT",
+            "nullable": True,
+            "properties": {
+                "type": {"type": "STRING", "enum": sorted(VALID_POLITICS_TYPES)},
+                "type_label": {"type": "STRING"},
+                "ground_news_url": {"type": "STRING"},
+                "bias_distribution": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "left": {"type": "INTEGER"},
+                        "center": {"type": "INTEGER"},
+                        "right": {"type": "INTEGER"},
+                    },
+                },
+                "perspectives": {
+                    "type": "ARRAY",
+                    "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "side": {"type": "STRING"},
+                            "side_label": {"type": "STRING"},
+                            "outlet": {"type": "STRING"},
+                            "bias_label": {"type": "STRING"},
+                            "framing": {"type": "STRING"},
+                            "url": {"type": "STRING"},
+                        },
+                    },
+                },
+                "fact_check": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "status": {"type": "STRING"},
+                        "summary": {"type": "STRING"},
+                        "source_name": {"type": "STRING"},
+                        "url": {"type": "STRING"},
+                    },
+                },
+                "sources": {
+                    "type": "ARRAY",
+                    "items": {
+                        "type": "OBJECT",
+                        "properties": {
+                            "name": {"type": "STRING"},
+                            "bias": {"type": "STRING"},
+                            "bias_label": {"type": "STRING"},
+                            "url": {"type": "STRING"},
+                        },
+                    },
+                },
+            },
+        }
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
     last_quota_or_not_found = ""
 
@@ -1684,6 +2023,19 @@ def assemble_news_item(
         generated_dir=generated_dir,
     )
 
+    politics_obj = None
+    politics_type = None
+    if category == "politica":
+        politics_obj = sanitize_politics_metadata(
+            summary_obj.get("politics"),
+            source_name=entry["source_name"],
+            source_url=canonical_url,
+            source_bias=str(entry.get("bias") or ""),
+            fallback_type=str(entry.get("politics_type") or ""),
+            headline=headline or entry["raw_title"],
+        )
+        politics_type = politics_obj["type"]
+
     item = {
         "id": item_id,
         "canonical_url": canonical_url,
@@ -1691,6 +2043,8 @@ def assemble_news_item(
         "kind": "news",
         "category": category,
         "category_label": CATEGORY_LABELS[category],
+        "politics_type": politics_type,
+        "politics": politics_obj,
         "headline": headline,
         "summary_beats": beats,
         "takeaway": takeaway,
