@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-25T14:10:50Z",
+  "timestamp": "2026-12-29T14:01:00Z",
   "status": "ok",
-  "trigger": "schedule",
-  "added_count": 5,
+  "trigger": "workflow_dispatch",
+  "added_count": 0,
   "total_items": 78,
   "blocks_count": 8,
   "sources_loaded": 70,
   "failed_sources": 0,
   "fast_aborted": false,
-  "error_summary": ""
+  "error_summary": "HTTP 404 en gemini-2.5-flash: This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements. We rec"
 }
