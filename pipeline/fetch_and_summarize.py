@@ -39,9 +39,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from pathlib import Path
 from typing import Any, Callable
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # ---------------------------------------------------------------------------
 # Configuración y constantes (17 categorías + 3 alias de compatibilidad)
@@ -63,7 +64,6 @@ GEMINI_FALLBACK_MODELS: tuple[str, ...] = (
     "gemini-3.8-flash",
     "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
-    "gemini-2.5-flash",
 )
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
@@ -71,10 +71,39 @@ DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_PAGE_SIZE = 10
 DEFAULT_FEED_MIRROR_LIMIT = 30
 DEFAULT_MAX_NEW_ITEMS = 20
+DEFAULT_MAX_CURIOSITIES_PER_CAT = 1
 DEFAULT_MAX_PER_SOURCE = 2
 DEFAULT_GEMINI_DELAY_SECONDS = 3.0
 DEFAULT_TITLE_SIMILARITY_THRESHOLD = 0.82
 MAX_CONSECUTIVE_GEMINI_FATAL = 2
+
+REPUBLICATION_PHRASE_RE = re.compile(
+    r"\b(originally\s+published|first\s+published|re-?published|publicado\s+originalmente|"
+    r"publicado\s+por\s+primera\s+vez|republicad[oa]|reeditad[oa]|"
+    r"actualizado\s+(?:de|desde)\s+20\d{2}|updated\s+from\s+20\d{2}|"
+    r"from\s+the\s+archive|del\s+archivo|re-?run|throwback|"
+    r"best\s+of\s+20\d{2}|lo\s+mejor\s+de\s+20\d{2}|revisiting\s+our\s+20\d{2}|"
+    r"archive\s+edition)\b",
+    flags=re.IGNORECASE,
+)
+REGULATION_YEAR_RE = re.compile(
+    r"\b(?:ue|eu|reglamento|regulation|directive|directiva|ley|real\s+decreto|iso|ieee|rfc)\s*20\d{2}\s*/\s*\d+",
+    flags=re.IGNORECASE,
+)
+EVERGREEN_CURIOSITY_CUE_RE = re.compile(
+    r"\b(c[oó]mo\s+funciona|por\s+qu[eé]|qu[eé]\s+es|historia\s+de|origen\s+de|gu[ií]a|"
+    r"explicado|explicamos|curiosidad|ciencia\s+de|efecto\s+|paradoja|teorema|misterio|"
+    r"ley\s+d'?hondt|constituci[oó]n|fact[- ]?check|verificaci[oó]n|mito\s+o\s+realidad|"
+    r"how\s+(?:to|the|do|does|did|our)|why\s+(?:do|does|did|we|the|some)|what\s+is|"
+    r"history\s+of|origin\s+of|guide\s+to|explained|the\s+science\s+of|deep\s+dive|"
+    r"secret\s+history|fascinating|phenomenon|psychology\s+of|brain\s+science)\b",
+    flags=re.IGNORECASE,
+)
+EPHEMERAL_BREAKING_RE = re.compile(
+    r"\b(en\s+directo|minuto\s+a\s+minuto|[uú]ltima\s+hora|breaking\s+news|live\s+updates?|"
+    r"marcador\s+de\s+hoy|resultados?\s+de\s+hoy|jornada\s+\d+|match\s+report)\b",
+    flags=re.IGNORECASE,
+)
 
 AD_PROMO_RE = re.compile(
     r"\b(sponsored|patrocinad[oa]|publicidad|advertorial|branded\s+content|partner\s+content|"
@@ -561,21 +590,77 @@ def strip_html(raw_text: str, max_chars: int = 1600) -> str:
     return text
 
 
-def parse_publication_date(raw_date: str | None) -> str:
-    """Convierte fechas RSS (RFC 2822) o Atom (ISO-8601) a formato YYYY-MM-DD (UTC)."""
-    today_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+class _EuropeMadridFallbackTz(tzinfo):
+    """Fallback puro stdlib para Europe/Madrid (CET +1 / CEST +2) si falta tzdata en Windows."""
+
+    @staticmethod
+    def _last_sunday_utc(year: int, month: int) -> datetime:
+        next_month = datetime(year + 1, 1, 1, 1, 0, tzinfo=timezone.utc) if month == 12 else datetime(year, month + 1, 1, 1, 0, tzinfo=timezone.utc)
+        last_day = next_month - timedelta(days=1)
+        days_back = (last_day.weekday() + 1) % 7  # Sunday == 6 -> 0
+        return last_day - timedelta(days=days_back)
+
+    def _is_cest(self, dt: datetime | None) -> bool:
+        if dt is None:
+            return False
+        utc_dt = dt.replace(tzinfo=timezone.utc) - timedelta(hours=1)
+        start = self._last_sunday_utc(utc_dt.year, 3)
+        end = self._last_sunday_utc(utc_dt.year, 10)
+        return start <= utc_dt < end
+
+    def utcoffset(self, dt: datetime | None) -> timedelta:
+        return timedelta(hours=2 if self._is_cest(dt) else 1)
+
+    def dst(self, dt: datetime | None) -> timedelta:
+        return timedelta(hours=1 if self._is_cest(dt) else 0)
+
+    def tzname(self, dt: datetime | None) -> str:
+        return "CEST" if self._is_cest(dt) else "CET"
+
+
+def get_spain_tz() -> tzinfo:
+    """Devuelve la zona horaria oficial Europe/Madrid (con fallback stdlib si falta tzdata)."""
+    try:
+        return ZoneInfo("Europe/Madrid")
+    except (ZoneInfoNotFoundError, KeyError, OSError):
+        return _EuropeMadridFallbackTz()
+
+
+def get_spain_dates(now: datetime | None = None) -> tuple[str, str]:
+    """Devuelve `(spain_today, spain_yesterday)` en formato YYYY-MM-DD para Europe/Madrid."""
+    spain_tz = get_spain_tz()
+    ref = now if now is not None else datetime.now(timezone.utc)
+    if ref.tzinfo is None:
+        ref = ref.replace(tzinfo=timezone.utc)
+    local_now = ref.astimezone(spain_tz)
+    today_date = local_now.date()
+    yesterday_date = today_date - timedelta(days=1)
+    return today_date.strftime("%Y-%m-%d"), yesterday_date.strftime("%Y-%m-%d")
+
+
+def to_spain_date_str(
+    raw_date: str | None,
+    *,
+    now: datetime | None = None,
+    fallback: str | None = None,
+) -> str:
+    """Convierte una fecha ISO-8601 / RFC-2822 / YYYY-MM-DD al día civil YYYY-MM-DD en Europe/Madrid."""
+    default_day = fallback if fallback is not None else get_spain_dates(now)[0]
     if not raw_date:
-        return today_utc
+        return default_day
 
-    cleaned = raw_date.strip()
+    cleaned = str(raw_date).strip()
     if not cleaned:
-        return today_utc
+        return default_day
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cleaned):
+        return cleaned
 
+    spain_tz = get_spain_tz()
     iso_candidate = cleaned.replace("Z", "+00:00")
     try:
         dt = datetime.fromisoformat(iso_candidate)
         if dt.tzinfo is not None:
-            dt = dt.astimezone(timezone.utc)
+            dt = dt.astimezone(spain_tz)
         return dt.strftime("%Y-%m-%d")
     except ValueError:
         pass
@@ -584,7 +669,7 @@ def parse_publication_date(raw_date: str | None) -> str:
         dt = email.utils.parsedate_to_datetime(cleaned)
         if dt is not None:
             if dt.tzinfo is not None:
-                dt = dt.astimezone(timezone.utc)
+                dt = dt.astimezone(spain_tz)
             return dt.strftime("%Y-%m-%d")
     except (TypeError, ValueError):
         pass
@@ -593,7 +678,85 @@ def parse_publication_date(raw_date: str | None) -> str:
     if match:
         return match.group(1)
 
-    return today_utc
+    return default_day
+
+
+def parse_publication_date(raw_date: str | None) -> str:
+    """Convierte fechas RSS (RFC 2822) o Atom (ISO-8601) a formato YYYY-MM-DD en hora de España."""
+    return to_spain_date_str(raw_date)
+
+
+def detect_old_republication(
+    entry: dict[str, Any],
+    *,
+    reference_date: str | None = None,
+) -> tuple[bool, str]:
+    """Detecta republicaciones viejas con fecha nueva en RSS/Atom.
+
+    Descarta entradas cuya URL o texto contenga años anteriores (`2015..target_year-1`,
+    p. ej. `2015..2025` cuando `spain_yesterday` es `2026`) o frases explícitas de
+    republicación (`originally published`, `republished`, `publicado originalmente`,
+    `actualizado de 2024`, `from the archive`, `re-run`), registrando `republicacion_vieja`.
+    """
+    ref_day = reference_date or get_spain_dates()[1]
+    try:
+        target_year = int(str(ref_day)[:4])
+    except ValueError:
+        target_year = datetime.now(timezone.utc).year
+
+    url_str = str(entry.get("canonical_url") or entry.get("source_url") or "").strip()
+    title = str(entry.get("raw_title") or entry.get("headline") or "").strip()
+    excerpt = str(entry.get("excerpt") or "").strip()
+    combined_text = f"{title} {excerpt}".strip()
+
+    if REPUBLICATION_PHRASE_RE.search(combined_text):
+        return True, "republicacion_vieja"
+
+    # 1) Año antiguo en la ruta/slug de la URL (ej. /2023/05/post o -2024/)
+    if url_str:
+        parsed_url = urllib.parse.urlsplit(url_str)
+        url_check_part = f"{parsed_url.path} {parsed_url.query}"
+        for yr_match in re.finditer(r"(?<![0-9])(20\d{2})(?![0-9])", url_check_part):
+            yr = int(yr_match.group(1))
+            if 2015 <= yr < target_year:
+                return True, "republicacion_vieja"
+
+    # 2) Año antiguo en titular o en texto (excluyendo códigos legislativos tipo "UE 2024/1689")
+    cleaned_title = REGULATION_YEAR_RE.sub(" ", title)
+    for yr_match in re.finditer(r"(?<![0-9])(20\d{2})(?![0-9])", cleaned_title):
+        yr = int(yr_match.group(1))
+        if 2015 <= yr < target_year:
+            return True, "republicacion_vieja"
+
+    cleaned_excerpt = REGULATION_YEAR_RE.sub(" ", excerpt)
+    for yr_match in re.finditer(
+        r"(?:\b(?:en|de|desde|in|from|since|copyright|©|updated|actualizado|published|publicado)\s+|\(|\[|\b\d{1,2}[/-]\d{1,2}[/-])(20\d{2})(?![0-9])"
+        r"|(?<![0-9])(20\d{2})-\d{2}-\d{2}",
+        cleaned_excerpt,
+        flags=re.IGNORECASE,
+    ):
+        yr_str = yr_match.group(1) or yr_match.group(2)
+        if yr_str:
+            yr = int(yr_str)
+            if 2015 <= yr < target_year:
+                return True, "republicacion_vieja"
+
+    return False, ""
+
+
+def is_evergreen_curiosity_candidate(entry: dict[str, Any]) -> bool:
+    """Determina si una entrada corresponde a una curiosidad / pieza evergreen útil (Criterio 2)."""
+    content_kind = str(entry.get("content_kind") or "news").strip().lower()
+    if content_kind == "evergreen":
+        return True
+    if content_kind != "both":
+        return False
+    title = str(entry.get("raw_title") or "").strip()
+    excerpt = str(entry.get("excerpt") or "").strip()
+    combined = f"{title} {excerpt}".strip()
+    if EPHEMERAL_BREAKING_RE.search(combined):
+        return False
+    return bool(EVERGREEN_CURIOSITY_CUE_RE.search(combined))
 
 
 def build_voice_script(headline: str, summary_beats: list[str], takeaway: str) -> str:
@@ -705,6 +868,9 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
     entries: list[dict[str, Any]] = []
     source_name = str(source.get("name") or source.get("id") or "Fuente oficial").strip()
     category = normalize_category(str(source.get("category") or "ia"))
+    content_kind = str(source.get("content_kind") or "news").strip().lower()
+    if content_kind not in ("news", "evergreen", "both"):
+        content_kind = "news"
 
     if root_name == "feed":
         for child in root:
@@ -728,9 +894,11 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "canonical_url": canonical,
                     "excerpt": summary,
                     "published_at": parse_publication_date(pub_raw),
+                    "has_pub_date": bool(pub_raw.strip()),
                     "source_name": source_name,
                     "category": category,
                     "category_label": CATEGORY_LABELS[category],
+                    "content_kind": content_kind,
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -761,9 +929,11 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "canonical_url": canonical,
                     "excerpt": summary,
                     "published_at": parse_publication_date(pub_raw),
+                    "has_pub_date": bool(pub_raw.strip()),
                     "source_name": source_name,
                     "category": category,
                     "category_label": CATEGORY_LABELS[category],
+                    "content_kind": content_kind,
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -1250,6 +1420,15 @@ def hydrate_existing_item(
         )
         politics_type = politics_obj["type"]
 
+    created_at_str = str(
+        item.get("created_at") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    )
+    published_at_str = parse_publication_date(str(item.get("published_at") or ""))
+    ingested_at_str = to_spain_date_str(
+        str(item.get("ingested_at") or created_at_str),
+        fallback=published_at_str,
+    )
+
     return {
         "id": item_id,
         "canonical_url": canonical,
@@ -1265,7 +1444,8 @@ def hydrate_existing_item(
         "voice_script": voice_script,
         "source_name": str(item.get("source_name") or "Fuente verificada").strip(),
         "source_url": str(item.get("source_url") or canonical).strip(),
-        "published_at": parse_publication_date(str(item.get("published_at") or "")),
+        "published_at": published_at_str,
+        "ingested_at": ingested_at_str,
         "tags": clean_tags,
         "image_url": image_url,
         "image_prompt": visual["image_prompt"],
@@ -1277,9 +1457,7 @@ def hydrate_existing_item(
         "reveal": reveal,
         "story": validated_story,
         "image": image_obj,
-        "created_at": str(
-            item.get("created_at") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        ),
+        "created_at": created_at_str,
     }
 
 
@@ -1492,6 +1670,10 @@ def write_status_and_step_summary(
 
     summary_file = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
     if summary_file:
+        news_by_cat = status_payload.get("news_by_category") or {}
+        cur_by_cat = status_payload.get("curiosities_by_category") or {}
+        news_cat_str = ", ".join(f"`{k}`: {v}" for k, v in sorted(news_by_cat.items())) or "Ninguna"
+        cur_cat_str = ", ".join(f"`{k}`: {v}" for k, v in sorted(cur_by_cat.items())) or "Ninguna"
         md_lines = [
             "## Swipe — Resumen del Pipeline Diario",
             "",
@@ -1500,8 +1682,13 @@ def write_status_and_step_summary(
             f"| Estado | `{status_payload['status']}` |",
             f"| Disparador | `{status_payload['trigger']}` |",
             f"| Fecha (UTC) | `{status_payload['timestamp']}` |",
-            f"| Nuevas piezas añadidas | **{status_payload['added_count']}** / máx {status_payload.get('max_new', DEFAULT_MAX_NEW_ITEMS)} |",
+            f"| Calendario España (hoy / ayer) | `{status_payload.get('spain_today', '')}` / `{status_payload.get('spain_yesterday', '')}` |",
+            f"| Noticias nuevas de ayer añadidas | **{status_payload.get('news_added_count', status_payload['added_count'])}** / máx {status_payload.get('max_new', DEFAULT_MAX_NEW_ITEMS)} ({news_cat_str}) |",
+            f"| Curiosidades útiles del día añadidas | **{status_payload.get('curiosities_added_count', 0)}** / máx {status_payload.get('max_curiosities_per_cat', DEFAULT_MAX_CURIOSITIES_PER_CAT)} por campo ({cur_cat_str}) |",
+            f"| Total añadidas hoy | **{status_payload['added_count']}** |",
             f"| Descartadas por duplicado | **{status_payload.get('duplicates_skipped', 0)}** |",
+            f"| Descartadas por republicación vieja | **{status_payload.get('republications_rejected', 0)}** |",
+            f"| Descartadas por fecha distinta de ayer | **{status_payload.get('wrong_date_skipped', 0)}** |",
             f"| Descartadas por utilidad / relleno | **{status_payload.get('utility_rejected', 0)}** |",
             f"| Motivos de descarte | {status_payload.get('utility_reject_summary') or 'Ninguno'} |",
             f"| Total en archivo histórico | **{status_payload['total_items']}** ({status_payload['blocks_count']} bloques) |",
@@ -1751,6 +1938,13 @@ def _extract_json_object(text: str) -> dict[str, Any]:
 def build_gemini_prompt(entry: dict[str, Any]) -> str:
     """Construye el prompt editorial v3 en español (resumen + voz + imagen IA + reveal)."""
     is_politics = entry.get("category") == "politica"
+    is_evergreen = entry.get("target_kind") == "evergreen"
+    kind_instruction = (
+        "Redacta esta pieza como una CURIOSIDAD / CONOCIMIENTO ÚTIL verificable y atemporal (sin relleno ni exageraciones), explicando claramente el mecanismo o dato sorprendente.\n"
+        if is_evergreen
+        else "Resume fielmente la siguiente noticia publicada ayer usando SOLO la información proporcionada "
+        "(no inventes cifras, fechas, URLs ni afirmaciones que no estén en el texto).\n"
+    )
     politics_block = ""
     if is_politics:
         src_bias = POLITICS_BIAS_LABELS.get(str(entry.get("bias") or ""), "No especificado")
@@ -1772,8 +1966,8 @@ def build_gemini_prompt(entry: dict[str, Any]) -> str:
         )
     return (
         "Eres editor senior de Swipe, una app de noticias breves y conocimiento útil en español.\n"
-        "Resume fielmente la siguiente noticia usando SOLO la información proporcionada "
-        "(no inventes cifras, fechas, URLs ni afirmaciones que no estén en el texto).\n\n"
+        + kind_instruction
+        + "\n"
         f"Categoría: {entry['category_label']} ({entry['category']})\n"
         f"Fuente oficial: {entry['source_name']}\n"
         f"Titular original: {entry['raw_title']}\n"
@@ -2008,6 +2202,8 @@ def assemble_news_item(
     summary_obj: dict[str, Any],
     *,
     generated_dir: Path = DEFAULT_GENERATED_IMAGES_DIR,
+    target_kind: str | None = None,
+    ingested_at: str | None = None,
 ) -> dict[str, Any] | None:
     """Combina la entrada RSS/Atom con el JSON de Gemini al contrato completo de Swipe v3."""
     headline = str(summary_obj.get("headline") or "").strip().strip('"«»')
@@ -2030,6 +2226,10 @@ def assemble_news_item(
         voice_script = voice_script[:477].rsplit(" ", 1)[0].strip() + "..."
 
     category = normalize_category(str(entry.get("category") or "ia"))
+    resolved_kind = str(target_kind or entry.get("target_kind") or "news").strip().lower()
+    if resolved_kind not in VALID_KINDS:
+        resolved_kind = "news"
+
     canonical_url = entry["canonical_url"]
     tags = _sanitize_tags(summary_obj.get("tags"), category)
     item_id = build_item_id(canonical_url, headline or entry["raw_title"])
@@ -2064,11 +2264,14 @@ def assemble_news_item(
         )
         politics_type = politics_obj["type"]
 
+    created_at_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    resolved_ingested_at = ingested_at or entry.get("ingested_at") or to_spain_date_str(created_at_iso)
+
     item = {
         "id": item_id,
         "canonical_url": canonical_url,
         "title_hash": entry.get("title_hash") or compute_title_hash(entry["raw_title"]),
-        "kind": "news",
+        "kind": resolved_kind,
         "category": category,
         "category_label": CATEGORY_LABELS[category],
         "politics_type": politics_type,
@@ -2080,6 +2283,7 @@ def assemble_news_item(
         "source_name": entry["source_name"],
         "source_url": canonical_url,
         "published_at": entry["published_at"],
+        "ingested_at": resolved_ingested_at,
         "tags": tags,
         "image_url": image_url,
         "image_prompt": visual["image_prompt"],
@@ -2091,7 +2295,7 @@ def assemble_news_item(
         "reveal": reveal,
         "story": summary_obj.get("story") if isinstance(summary_obj.get("story"), dict) and validate_story(summary_obj.get("story"))[0] else None,
         "image": image_obj,
-        "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "created_at": created_at_iso,
     }
 
     is_valid, errors = validate_news_item(item)
@@ -2403,6 +2607,33 @@ def select_balanced_candidates(candidates: list[dict[str, Any]], max_count: int)
     return selected
 
 
+def select_curiosity_candidates_by_category(
+    candidates: list[dict[str, Any]],
+    *,
+    existing_today_by_cat: dict[str, int],
+    max_per_cat: int = DEFAULT_MAX_CURIOSITIES_PER_CAT,
+    candidates_per_slot: int = 2,
+) -> list[dict[str, Any]]:
+    """Selecciona candidatas de Criterio 2 (curiosidades evergreen) respetando el cupo por campo y día."""
+    if not candidates or max_per_cat <= 0:
+        return []
+    by_cat: dict[str, list[dict[str, Any]]] = {}
+    for entry in candidates:
+        cat = normalize_category(str(entry.get("category") or "ia"))
+        if existing_today_by_cat.get(cat, 0) >= max_per_cat:
+            continue
+        by_cat.setdefault(cat, []).append(entry)
+
+    selected: list[dict[str, Any]] = []
+    for cat in sorted(by_cat.keys(), key=lambda c: (0 if c == "politica" else 1, c)):
+        remaining_slots = max(0, max_per_cat - existing_today_by_cat.get(cat, 0))
+        if remaining_slots <= 0:
+            continue
+        ordered_cat = sorted(by_cat[cat], key=score_entry_utility, reverse=True)
+        selected.extend(ordered_cat[: remaining_slots * max(1, candidates_per_slot)])
+    return selected
+
+
 def run_pipeline(
     *,
     sources_path: Path = DEFAULT_SOURCES_PATH,
@@ -2415,14 +2646,20 @@ def run_pipeline(
     page_size: int = DEFAULT_PAGE_SIZE,
     feed_mirror_limit: int = DEFAULT_FEED_MIRROR_LIMIT,
     max_new: int = DEFAULT_MAX_NEW_ITEMS,
+    max_curiosities_per_cat: int = DEFAULT_MAX_CURIOSITIES_PER_CAT,
     max_per_source: int = DEFAULT_MAX_PER_SOURCE,
     timeout: int = DEFAULT_TIMEOUT_SECONDS,
     dry_run: bool = False,
+    reference_now: datetime | None = None,
     fetch_fn: Callable[[str, int], bytes] = fetch_url_bytes,
     summarize_fn: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None,
     request_delay: float | None = None,
 ) -> dict[str, Any]:
-    """Ejecuta el pipeline diario v3 con corte rápido ante errores de Gemini y diagnóstico real."""
+    """Ejecuta el pipeline diario v3 con doble criterio separado (Noticias de ayer + Curiosidades 1/campo/día),
+    detección de republicaciones viejas, corte rápido ante errores de Gemini y diagnóstico real.
+    """
+    spain_today, spain_yesterday = get_spain_dates(reference_now)
+
     existing_items = load_all_existing_items(
         index_path=index_path,
         blocks_dir=blocks_dir,
@@ -2431,6 +2668,18 @@ def run_pipeline(
         generated_dir=generated_dir,
     )
     dedup_index = DeduplicationIndex(existing_items)
+
+    # Control estricto de cupo diario de curiosidades ya ingresadas hoy (hora España) por campo
+    existing_curiosities_today_by_cat: dict[str, int] = {}
+    for prev in existing_items:
+        if prev.get("kind") == "evergreen":
+            prev_ingested = str(
+                prev.get("ingested_at")
+                or to_spain_date_str(str(prev.get("created_at") or ""), now=reference_now, fallback="")
+            )[:10]
+            if prev_ingested == spain_today:
+                cat = normalize_category(str(prev.get("category") or "ia"))
+                existing_curiosities_today_by_cat[cat] = existing_curiosities_today_by_cat.get(cat, 0) + 1
 
     supabase_url = os.environ.get("SUPABASE_URL", "").strip()
     supabase_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
@@ -2445,30 +2694,47 @@ def run_pipeline(
             )
 
     sources = load_sources(sources_path)
-    raw_candidates: list[dict[str, Any]] = []
+    raw_news_candidates: list[dict[str, Any]] = []
+    raw_curiosity_candidates: list[dict[str, Any]] = []
     failed_sources = 0
     duplicates_skipped = 0
+    republications_rejected = 0
+    wrong_date_skipped = 0
     utility_rejected = 0
     utility_reject_reasons: dict[str, int] = {}
     error_notes: list[str] = []
+
+    def _record_reject(reason: str, *, is_repub: bool = False) -> None:
+        nonlocal republications_rejected, utility_rejected
+        if is_repub:
+            republications_rejected += 1
+        utility_rejected += 1
+        utility_reject_reasons[reason] = utility_reject_reasons.get(reason, 0) + 1
 
     if dry_run:
         logger.info("Modo --dry-run activo: sin llamadas de red ni claves API.")
         sample_source = (
             sources[0]
             if sources
-            else {"id": "dry-run-ia", "name": "Google AI Blog (Demo)", "category": "ia", "language": "es"}
+            else {"id": "dry-run-ia", "name": "Google AI Blog (Demo)", "category": "ia", "language": "es", "content_kind": "news"}
         )
         for entry in parse_feed_xml(DRY_RUN_RSS_FIXTURE, sample_source):
+            entry["published_at"] = spain_yesterday
+            entry["has_pub_date"] = True
+            entry["target_kind"] = "news"
+            entry["ingested_at"] = spain_today
             if dedup_index.is_duplicate(entry["canonical_url"], entry["raw_title"], entry["title_hash"]):
                 duplicates_skipped += 1
                 continue
+            is_repub, repub_reason = detect_old_republication(entry, reference_date=spain_yesterday)
+            if is_repub:
+                _record_reject(repub_reason, is_repub=True)
+                continue
             ok_util, reject_reason = evaluate_entry_utility(entry)
             if not ok_util:
-                utility_rejected += 1
-                utility_reject_reasons[reject_reason] = utility_reject_reasons.get(reject_reason, 0) + 1
+                _record_reject(reject_reason)
                 continue
-            raw_candidates.append(entry)
+            raw_news_candidates.append(entry)
     else:
         for source in sources:
             rss_url = str(source.get("rss_url") or "").strip()
@@ -2482,25 +2748,71 @@ def run_pipeline(
                 logger.warning("Error descargando fuente '%s' (%s): %s", source.get("name"), rss_url, exc)
                 continue
 
-            added_for_source = 0
+            added_news_for_source = 0
+            added_cur_for_source = 0
+            source_content_kind = str(source.get("content_kind") or "news").strip().lower()
+
             for entry in parsed_entries:
-                if added_for_source >= max_per_source:
+                if added_news_for_source >= max_per_source and added_cur_for_source >= 1:
                     break
                 if dedup_index.is_duplicate(entry["canonical_url"], entry["raw_title"], entry["title_hash"]):
                     duplicates_skipped += 1
                     continue
+
+                is_repub, repub_reason = detect_old_republication(entry, reference_date=spain_yesterday)
+                if is_repub:
+                    _record_reject(repub_reason, is_repub=True)
+                    logger.info("Candidata descartada (%s): %s", repub_reason, entry.get("raw_title", "")[:80])
+                    continue
+
                 ok_util, reject_reason = evaluate_entry_utility(entry)
                 if not ok_util:
-                    utility_rejected += 1
-                    utility_reject_reasons[reject_reason] = utility_reject_reasons.get(reject_reason, 0) + 1
+                    _record_reject(reject_reason)
                     logger.info("Candidata descartada (%s): %s", reject_reason, entry.get("raw_title", "")[:80])
                     continue
-                raw_candidates.append(entry)
-                dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
-                added_for_source += 1
 
-    # Equilibra hasta 2x max_new entre las 17 categorías y los 6 subtipos de Política, priorizando utilidad
-    candidates = select_balanced_candidates(raw_candidates, max_new * 2)
+                # Criterio 1 (Noticias nuevas): SOLO published_at == spain_yesterday y fuente no-evergreen
+                is_yesterday_news = (
+                    source_content_kind != "evergreen"
+                    and entry.get("has_pub_date", True)
+                    and entry.get("published_at") == spain_yesterday
+                )
+                if is_yesterday_news and added_news_for_source < max_per_source:
+                    entry["target_kind"] = "news"
+                    entry["ingested_at"] = spain_today
+                    raw_news_candidates.append(entry)
+                    dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
+                    added_news_for_source += 1
+                    continue
+
+                # Criterio 2 (Curiosidades evergreen): máx. max_curiosities_per_cat por campo y día, sin relleno
+                cat = normalize_category(str(entry.get("category") or "ia"))
+                if (
+                    max_curiosities_per_cat > 0
+                    and added_cur_for_source < 1
+                    and existing_curiosities_today_by_cat.get(cat, 0) < max_curiosities_per_cat
+                    and is_evergreen_curiosity_candidate(entry)
+                ):
+                    entry["target_kind"] = "evergreen"
+                    entry["ingested_at"] = spain_today
+                    raw_curiosity_candidates.append(entry)
+                    dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
+                    added_cur_for_source += 1
+                    continue
+
+                # No cumplió fecha de ayer para noticias ni calificó como curiosidad útil
+                if source_content_kind != "evergreen" and (
+                    not entry.get("has_pub_date", True) or entry.get("published_at") != spain_yesterday
+                ):
+                    wrong_date_skipped += 1
+
+    # Equilibra Criterio 1 (máx 20 noticias de ayer) y Criterio 2 (máx 1 curiosidad/campo/día) por separado
+    news_candidates = select_balanced_candidates(raw_news_candidates, max_new * 2) if max_new > 0 else []
+    curiosity_candidates = select_curiosity_candidates_by_category(
+        raw_curiosity_candidates,
+        existing_today_by_cat=existing_curiosities_today_by_cat,
+        max_per_cat=max_curiosities_per_cat,
+    )
 
     missing_api_key = False
     if summarize_fn is None:
@@ -2535,43 +2847,72 @@ def run_pipeline(
             except ValueError:
                 request_delay = DEFAULT_GEMINI_DELAY_SECONDS
 
-    new_items: list[dict[str, Any]] = []
+    new_news_items: list[dict[str, Any]] = []
+    new_curiosity_items: list[dict[str, Any]] = []
+    news_by_category: dict[str, int] = {}
+    curiosities_by_category: dict[str, int] = {}
     consecutive_fatal = 0
     fast_aborted = False
+    gemini_calls_made = 0
+
+    def _summarize_entry(entry: dict[str, Any], forced_kind: str) -> dict[str, Any] | None:
+        nonlocal consecutive_fatal, fast_aborted, duplicates_skipped, gemini_calls_made
+        if gemini_calls_made > 0 and request_delay > 0:
+            time.sleep(request_delay)
+        gemini_calls_made += 1
+        try:
+            item = summarize_fn(entry)
+        except GeminiFatalError as fatal_exc:
+            consecutive_fatal = MAX_CONSECUTIVE_GEMINI_FATAL if fatal_exc.immediate_abort else consecutive_fatal + 1
+            error_notes.append(str(fatal_exc))
+            if consecutive_fatal >= MAX_CONSECUTIVE_GEMINI_FATAL:
+                fast_aborted = True
+                logger.error(
+                    "Corte rápido activado tras %d fallos fatales consecutivos de Gemini: %s",
+                    consecutive_fatal,
+                    fatal_exc,
+                )
+            return None
+
+        if item is None:
+            return None
+
+        consecutive_fatal = 0
+        item["kind"] = forced_kind
+        item["ingested_at"] = spain_today
+        all_prior = [*existing_items, *new_news_items, *new_curiosity_items]
+        if any(are_titles_similar(item["headline"], prev["headline"]) for prev in all_prior):
+            duplicates_skipped += 1
+            logger.info("Omitida pieza por titular resumido muy similar: %s", item["headline"])
+            return None
+        return item
 
     if not missing_api_key:
-        for idx, entry in enumerate(candidates):
-            if len(new_items) >= max_new:
+        # Criterio 1: Noticias nuevas de ayer (máx. max_new = 20)
+        for entry in news_candidates:
+            if fast_aborted or len(new_news_items) >= max_new:
                 break
-            if idx > 0 and request_delay > 0:
-                time.sleep(request_delay)
+            item = _summarize_entry(entry, "news")
+            if item is not None:
+                new_news_items.append(item)
+                cat = item["category"]
+                news_by_category[cat] = news_by_category.get(cat, 0) + 1
 
-            try:
-                item = summarize_fn(entry)
-            except GeminiFatalError as fatal_exc:
-                consecutive_fatal = MAX_CONSECUTIVE_GEMINI_FATAL if fatal_exc.immediate_abort else consecutive_fatal + 1
-                error_notes.append(str(fatal_exc))
-                if consecutive_fatal >= MAX_CONSECUTIVE_GEMINI_FATAL:
-                    fast_aborted = True
-                    logger.error(
-                        "Corte rápido activado tras %d fallos fatales consecutivos de Gemini: %s",
-                        consecutive_fatal,
-                        fatal_exc,
-                    )
-                    break
+        # Criterio 2: Curiosidades evergreen (máx. max_curiosities_per_cat = 1 por campo y día)
+        for entry in curiosity_candidates:
+            if fast_aborted:
+                break
+            cat = normalize_category(str(entry.get("category") or "ia"))
+            already_today = existing_curiosities_today_by_cat.get(cat, 0) + curiosities_by_category.get(cat, 0)
+            if already_today >= max_curiosities_per_cat:
                 continue
+            item = _summarize_entry(entry, "evergreen")
+            if item is not None:
+                new_curiosity_items.append(item)
+                item_cat = item["category"]
+                curiosities_by_category[item_cat] = curiosities_by_category.get(item_cat, 0) + 1
 
-            if item is None:
-                continue
-
-            consecutive_fatal = 0
-            if any(are_titles_similar(item["headline"], prev["headline"]) for prev in [*existing_items, *new_items]):
-                duplicates_skipped += 1
-                logger.info("Omitida pieza por titular resumido muy similar: %s", item["headline"])
-                continue
-
-            new_items.append(item)
-
+    new_items = [*new_news_items, *new_curiosity_items]
     merged_items = merge_archive(new_items, existing_items)
     blocks_count = math.ceil(len(merged_items) / page_size) if merged_items else 0
     supabase_synced = False
@@ -2594,8 +2935,9 @@ def run_pipeline(
             blocks_count = len(index_payload["blocks"])
             wrote_feed = True
             logger.info(
-                "Archivo histórico actualizado: %d nuevas, %d totales en %d bloques.",
-                len(new_items),
+                "Archivo histórico actualizado: %d noticias + %d curiosidades nuevas, %d totales en %d bloques.",
+                len(new_news_items),
+                len(new_curiosity_items),
                 len(merged_items),
                 blocks_count,
             )
@@ -2624,9 +2966,18 @@ def run_pipeline(
         "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "status": run_status,
         "trigger": trigger_name,
+        "spain_today": spain_today,
+        "spain_yesterday": spain_yesterday,
         "max_new": max_new,
+        "max_curiosities_per_cat": max_curiosities_per_cat,
         "added_count": len(new_items),
+        "news_added_count": len(new_news_items),
+        "news_by_category": news_by_category,
+        "curiosities_added_count": len(new_curiosity_items),
+        "curiosities_by_category": curiosities_by_category,
         "duplicates_skipped": duplicates_skipped,
+        "republications_rejected": republications_rejected,
+        "wrong_date_skipped": wrong_date_skipped,
         "utility_rejected": utility_rejected,
         "utility_reject_summary": reject_summary,
         "total_items": len(merged_items),
@@ -2641,14 +2992,25 @@ def run_pipeline(
     return {
         "dry_run": dry_run,
         "status": run_status,
+        "spain_today": spain_today,
+        "spain_yesterday": spain_yesterday,
         "max_new": max_new,
+        "max_curiosities_per_cat": max_curiosities_per_cat,
         "sources_loaded": len(sources),
         "failed_sources": failed_sources,
-        "candidates": len(candidates),
+        "candidates": len(news_candidates) + len(curiosity_candidates),
+        "news_candidates": len(news_candidates),
+        "curiosity_candidates": len(curiosity_candidates),
         "duplicates_skipped": duplicates_skipped,
+        "republications_rejected": republications_rejected,
+        "wrong_date_skipped": wrong_date_skipped,
         "utility_rejected": utility_rejected,
         "utility_reject_reasons": utility_reject_reasons,
         "new_items_count": len(new_items),
+        "news_added_count": len(new_news_items),
+        "news_by_category": news_by_category,
+        "curiosities_added_count": len(new_curiosity_items),
+        "curiosities_by_category": curiosities_by_category,
         "total_items_count": len(merged_items),
         "blocks_count": blocks_count,
         "wrote_feed": wrote_feed,
@@ -2661,7 +3023,7 @@ def run_pipeline(
 
 def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Pipeline diario v3 de Swipe: RSS/Atom, 16 categorías, bloques permanentes e imagen IA."
+        description="Pipeline diario v3 de Swipe: RSS/Atom, 17 categorías, bloques permanentes e imagen IA."
     )
     parser.add_argument("--dry-run", action="store_true", help="Ejecuta pruebas offline sin red ni claves API.")
     parser.add_argument(
@@ -2675,7 +3037,13 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--blocks-dir", type=Path, default=DEFAULT_BLOCKS_DIR, help="Directorio data/blocks/")
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS_PATH, help="Ruta a data/status.json")
     parser.add_argument("--page-size", type=int, default=DEFAULT_PAGE_SIZE, help="Piezas por bloque (por defecto 10)")
-    parser.add_argument("--max-new", type=int, default=DEFAULT_MAX_NEW_ITEMS, help="Máximo de nuevas piezas por ejecución")
+    parser.add_argument("--max-new", type=int, default=DEFAULT_MAX_NEW_ITEMS, help="Máximo de noticias nuevas de ayer (por defecto 20)")
+    parser.add_argument(
+        "--max-curiosities-per-cat",
+        type=int,
+        default=DEFAULT_MAX_CURIOSITIES_PER_CAT,
+        help="Máximo de curiosidades nuevas por campo y día (por defecto 1)",
+    )
     parser.add_argument("--max-per-source", type=int, default=DEFAULT_MAX_PER_SOURCE, help="Máximo de candidatas por fuente")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS, help="Timeout HTTP en segundos")
     parser.add_argument("--verbose", action="store_true", help="Muestra logs detallados (DEBUG)")
@@ -2710,6 +3078,7 @@ def main(argv: list[str] | None = None) -> int:
         status_path=args.status,
         page_size=args.page_size,
         max_new=args.max_new,
+        max_curiosities_per_cat=args.max_curiosities_per_cat,
         max_per_source=args.max_per_source,
         timeout=args.timeout,
         dry_run=args.dry_run,

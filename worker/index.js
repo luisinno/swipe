@@ -104,6 +104,9 @@ const SHOWCASE_VOICE_PINS = {
   "politica-elecciones-ley-dhondt-circunscripciones": "Sulafat",
   "politica-instituciones-independencia-judicial-ue": "Aoede",
   "politica-factcheck-desinformacion-ia-electoral": "Fenrir",
+  "politica-curiosidad-filibusterismo-parlamento": "Sulafat",
+  "cumple-tus-propositos-de-2027-con-google-search-2962f1a0": "Puck",
+  "ia-curiosidad-ventana-contexto-atencion": "Aoede",
 };
 const STORY_CATEGORY_SCENE = {
   ia: "oficina-tech",
@@ -680,6 +683,66 @@ function getSpainDateKey(now = new Date()) {
   }
 }
 
+function getSpainDateString(offsetDays = 0, now = new Date()) {
+  const baseKey = getSpainDateKey(now);
+  if (!offsetDays) return baseKey;
+  const parts = baseKey.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return baseKey;
+  const shifted = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + Number(offsetDays)));
+  return shifted.toISOString().slice(0, 10);
+}
+
+function getSpainDates(now = new Date()) {
+  return {
+    spainToday: getSpainDateString(0, now),
+    spainYesterday: getSpainDateString(-1, now),
+  };
+}
+
+function toSpainDateKeyFromIso(rawDate, fallbackDate = "") {
+  const str = String(rawDate || "").trim();
+  if (!str) return fallbackDate || getSpainDateString(0);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const ts = Date.parse(str);
+  if (Number.isFinite(ts)) {
+    return getSpainDateKey(new Date(ts));
+  }
+  const match = str.match(/(\d{4}-\d{2}-\d{2})/);
+  if (match) return match[1];
+  return fallbackDate || getSpainDateString(0);
+}
+
+function normalizeContentMode(raw) {
+  const slug = String(raw || "").trim().toLowerCase();
+  if (slug === "nuevas" || slug === "curiosidades" || slug === "todas") return slug;
+  return "todas";
+}
+
+function decorateArticleContentFields(item, { spainToday, spainYesterday }) {
+  const kind = item.kind === "evergreen" ? "evergreen" : "news";
+  const publishedAt = String(item.published_at || "").slice(0, 10);
+  const ingestedAt = toSpainDateKeyFromIso(item.ingested_at || item.created_at, publishedAt || spainToday);
+  const isNew =
+    (kind === "news" && publishedAt === spainYesterday) ||
+    (kind === "evergreen" && ingestedAt === spainToday);
+  const contentType = kind === "evergreen" ? "curiosidad" : "noticia";
+  let contentTypeLabel = "Noticia · Archivo";
+  if (kind === "news") {
+    contentTypeLabel = publishedAt === spainYesterday ? "Noticia nueva" : "Noticia · Archivo";
+  } else {
+    contentTypeLabel = ingestedAt === spainToday ? "Curiosidad del día" : "Curiosidad · Archivo";
+  }
+  return {
+    ...item,
+    kind,
+    content_type: contentType,
+    content_type_label: contentTypeLabel,
+    published_at: publishedAt,
+    ingested_at: ingestedAt,
+    is_new: isNew,
+  };
+}
+
 function formatSpainTime(now = new Date()) {
   try {
     return new Intl.DateTimeFormat("es-ES", {
@@ -829,14 +892,31 @@ function normalizeArticleRecord(raw) {
       ? "ready"
       : "pending";
 
-  const publishedAt = String(raw.published_at || new Date().toISOString().slice(0, 10)).slice(0, 10);
+  const publishedAt = String(raw.published_at || getSpainDateString(0)).slice(0, 10);
   const createdAt = String(raw.created_at || `${publishedAt}T06:25:00Z`);
+  const ingestedAt = toSpainDateKeyFromIso(raw.ingested_at || createdAt, publishedAt);
+  const { spainToday, spainYesterday } = getSpainDates();
+  const isNewDefault =
+    (kind === "news" && publishedAt === spainYesterday) ||
+    (kind === "evergreen" && ingestedAt === spainToday);
+  const contentType = kind === "evergreen" ? "curiosidad" : "noticia";
+  const contentTypeLabel =
+    kind === "news"
+      ? publishedAt === spainYesterday
+        ? "Noticia nueva"
+        : "Noticia · Archivo"
+      : ingestedAt === spainToday
+        ? "Curiosidad del día"
+        : "Curiosidad · Archivo";
 
   return {
     id,
     canonical_url: canonical,
     title_hash: String(raw.title_hash || ""),
     kind,
+    content_type: contentType,
+    content_type_label: contentTypeLabel,
+    is_new: isNewDefault,
     category,
     category_label: categoryLabel,
     politics_type: politicsType,
@@ -848,6 +928,7 @@ function normalizeArticleRecord(raw) {
     source_name: String(raw.source_name || "Fuente verificada").trim(),
     source_url: String(raw.source_url || canonical).trim(),
     published_at: publishedAt,
+    ingested_at: ingestedAt,
     tags,
     image_url: imageUrl,
     image_prompt: imagePrompt,
@@ -1127,13 +1208,13 @@ async function ensureDbInitialized(env, origin) {
       }
     }
 
-    // Bootstrap idempotente de las 6 piezas iniciales contrastadas de Política (1 por subtipo, sin borrar nada)
-    for (const polArticle of CURATED_POLITICS_ARTICLES) {
+    // Bootstrap idempotente de las piezas iniciales contrastadas de Política y cobertura diaria (sin borrar nada)
+    for (const polArticle of [...CURATED_POLITICS_ARTICLES, ...CURATED_DAILY_COVERAGE_ARTICLES]) {
       try {
         const normalizedPol = normalizeArticleRecord(polArticle);
         if (!normalizedPol) continue;
         const existingPol = await env.DB.prepare(
-          "SELECT id, explainer_data, politics_data FROM articles WHERE id = ?"
+          "SELECT id, kind, explainer_data, politics_data FROM articles WHERE id = ?"
         )
           .bind(normalizedPol.id)
           .first();
@@ -1142,8 +1223,11 @@ async function ensureDbInitialized(env, origin) {
         } else {
           const curExp = safeJsonParse(existingPol.explainer_data, null);
           const curPol = safeJsonParse(existingPol.politics_data, null);
+          const needsPolData = normalizedPol.category === "politica" && !curPol;
+          const needsKindSync = existingPol.kind !== normalizedPol.kind;
           const needsUpgrade =
-            !curPol ||
+            needsPolData ||
+            needsKindSync ||
             Number(curExp?.revision || 0) < Number(normalizedPol.explainer?.revision || 1);
           if (needsUpgrade) {
             const hasGeminiRow = await env.DB.prepare(
@@ -1153,24 +1237,26 @@ async function ensureDbInitialized(env, origin) {
               .first();
             if (hasGeminiRow?.ok) {
               await env.DB.prepare(
-                "UPDATE articles SET explainer_data = ?, study_data = ?, politics_data = ? WHERE id = ?"
+                "UPDATE articles SET kind = ?, explainer_data = ?, study_data = ?, politics_data = ? WHERE id = ?"
               )
                 .bind(
+                  normalizedPol.kind,
                   JSON.stringify(normalizedPol.explainer),
                   JSON.stringify(normalizedPol.study),
-                  JSON.stringify(normalizedPol.politics),
+                  normalizedPol.politics ? JSON.stringify(normalizedPol.politics) : null,
                   normalizedPol.id
                 )
                 .run();
             } else {
               const nextScript = buildFullExplainerScript(normalizedPol.explainer);
               await env.DB.prepare(
-                "UPDATE articles SET explainer_data = ?, study_data = ?, politics_data = ?, voice_script = ? WHERE id = ?"
+                "UPDATE articles SET kind = ?, explainer_data = ?, study_data = ?, politics_data = ?, voice_script = ? WHERE id = ?"
               )
                 .bind(
+                  normalizedPol.kind,
                   JSON.stringify(normalizedPol.explainer),
                   JSON.stringify(normalizedPol.study),
-                  JSON.stringify(normalizedPol.politics),
+                  normalizedPol.politics ? JSON.stringify(normalizedPol.politics) : null,
                   nextScript || normalizedPol.voice_script,
                   normalizedPol.id
                 )
@@ -1179,7 +1265,7 @@ async function ensureDbInitialized(env, origin) {
           }
         }
       } catch {
-        // No interrumpir el arranque si falla una fila de Política
+        // No interrumpir el arranque si falla una fila curada
       }
     }
 
@@ -1282,7 +1368,10 @@ function seededUnitFloat(seedNum, keyStr) {
   return ((h >>> 0) + 1) / 4294967298; // strictly inside (0, 1)
 }
 
-function rankAndFilterArticles(allItems, params) {
+function rankAndFilterArticles(allItems, params, options = {}) {
+  const now = options?.now instanceof Date ? options.now : new Date();
+  const { spainToday, spainYesterday } = getSpainDates(now);
+  const contentMode = normalizeContentMode(params.get("content_mode"));
   const weights = parseWeightsParam(params.get("weights"));
   const rawPoliticsTypes = parseListParam(params.get("politics_types"))
     .map((t) => parsePoliticsTypeSlug(t))
@@ -1305,144 +1394,183 @@ function rankAndFilterArticles(allItems, params) {
   const hasPositiveFilter = Object.values(weights).some((v) => v > 0);
   const totalPositiveWeight = Object.values(weights).reduce((s, v) => s + (v > 0 ? v : 0), 0) || 1;
 
-  const eligible = allItems.filter((item) => {
-    if (excludeIds.has(item.id) || dislikedIds.has(item.id)) return false;
-    // STRICT category filter: when user chooses fields (> 0 %), NEVER include any 0 % field!
-    if (hasPositiveFilter && (weights[item.category] ?? 0) <= 0) return false;
-    if (item.category === "politica" && activePoliticsTypes) {
-      const pType = normalizePoliticsType(item.politics_type || item.politics?.type);
-      if (!activePoliticsTypes.has(pType)) return false;
-    }
-    if (blockedWords.length > 0) {
-      const haystack = normalizeText(
-        `${item.headline} ${(item.summary_beats || []).join(" ")} ${item.takeaway} ${(item.tags || []).join(" ")} ${item.category_label} ${item.politics?.type_label || ""}`
-      );
-      if (blockedWords.some((word) => word && haystack.includes(word))) return false;
-    }
-    return true;
-  });
+  const userEligible = allItems
+    .filter((item) => {
+      if (excludeIds.has(item.id) || dislikedIds.has(item.id)) return false;
+      // STRICT category filter: when user chooses fields (> 0 %), NEVER include any 0 % field!
+      if (hasPositiveFilter && (weights[item.category] ?? 0) <= 0) return false;
+      if (item.category === "politica" && activePoliticsTypes) {
+        const pType = normalizePoliticsType(item.politics_type || item.politics?.type);
+        if (!activePoliticsTypes.has(pType)) return false;
+      }
+      if (blockedWords.length > 0) {
+        const haystack = normalizeText(
+          `${item.headline} ${(item.summary_beats || []).join(" ")} ${item.takeaway} ${(item.tags || []).join(" ")} ${item.category_label} ${item.politics?.type_label || ""}`
+        );
+        if (blockedWords.some((word) => word && haystack.includes(word))) return false;
+      }
+      return true;
+    })
+    .map((item) => decorateArticleContentFields(item, { spainToday, spainYesterday }));
+
+  const feedMeta = {
+    content_mode: contentMode,
+    spain_today: spainToday,
+    spain_yesterday: spainYesterday,
+    news_yesterday_count: userEligible.filter(
+      (i) => i.kind === "news" && i.published_at === spainYesterday
+    ).length,
+    curiosities_today_count: userEligible.filter(
+      (i) => i.kind === "evergreen" && i.ingested_at === spainToday
+    ).length,
+    curiosities_total_count: userEligible.filter((i) => i.kind === "evergreen").length,
+  };
+
+  let eligible = userEligible;
+  if (contentMode === "nuevas") {
+    // STRICT: ONLY news published yesterday in Spain timezone; NEVER curiosities, NEVER older archive, ZERO filler!
+    eligible = userEligible.filter((i) => i.kind === "news" && i.published_at === spainYesterday);
+  } else if (contentMode === "curiosidades") {
+    // STRICT: ONLY evergreen curiosities
+    eligible = userEligible.filter((i) => i.kind === "evergreen");
+  }
 
   const newsDates = eligible
     .filter((i) => i.kind === "news" && i.published_at)
     .map((i) => i.published_at)
     .sort()
     .reverse();
-  const latestDate = newsDates[0] || eligible[0]?.published_at || "";
-  const latestTs = latestDate ? Date.parse(`${latestDate}T00:00:00Z`) : Date.now();
+  const latestDate = newsDates[0] || eligible[0]?.published_at || spainYesterday;
+  const latestTs = latestDate ? Date.parse(`${latestDate}T00:00:00Z`) : now.getTime();
 
-  // Build per-category shuffled queues so proportions match user percentages exactly
-  const buckets = new Map();
-  for (const item of eligible) {
-    const isNew = Boolean(latestDate && item.kind === "news" && item.published_at >= latestDate);
-    const rawW = weights[item.category] ?? 0;
-    const sharePct = Math.round((rawW / totalPositiveWeight) * 100);
-    let reason = `Tu feed: ${item.category_label} (${sharePct} %)`;
+  const scheduleProportionally = (tierItems, tierSeedSalt = "") => {
+    if (!tierItems.length) return [];
+    const buckets = new Map();
+    for (const item of tierItems) {
+      const isNew = Boolean(item.is_new);
+      const rawW = weights[item.category] ?? 0;
+      const sharePct = Math.round((rawW / totalPositiveWeight) * 100);
+      let reason = `Tu feed: ${item.category_label} (${sharePct} %)`;
 
-    const haystack = normalizeText(
-      `${item.headline} ${(item.tags || []).join(" ")} ${item.category_label} ${item.takeaway}`
-    );
-    let topicBoost = 0;
-    for (const topic of customTopics) {
-      if (haystack.includes(topic)) {
-        topicBoost = 25;
-        reason = `Coincide con tu tema «${topic}» · ${item.category_label} (${sharePct} %)`;
-        break;
-      }
-    }
-
-    const itemTs = Date.parse(`${item.published_at}T00:00:00Z`);
-    const ageDays = Number.isFinite(itemTs) ? Math.max(0, (latestTs - itemTs) / 86_400_000) : 5;
-    if (isNew) {
-      reason = `Novedad de hoy · ${reason}`;
-    } else if (item.kind === "evergreen") {
-      reason = `Conocimiento clave · ${reason}`;
-    }
-
-    const wasSeenBefore = seenSet.has(item.id);
-    // Keep ranking strictly invariant with respect to `seen` so paginated pages
-    // within the same round NEVER reshuffle or duplicate items across cursors.
-    const inBucketWeight = Math.max(
-      1,
-      (isNew ? 1.8 : 1.0) +
-        (likedSet.has(item.id) ? 0.5 : 0) +
-        (topicBoost > 0 ? 1.5 : 0)
-    );
-    const randKey = useRandomSeed
-      ? Math.pow(seededUnitFloat(seedRaw, item.id), 1 / inBucketWeight)
-      : Number.isFinite(itemTs)
-        ? itemTs
-        : 0;
-
-    const enriched = {
-      ...item,
-      is_new: isNew,
-      was_seen: wasSeenBefore,
-      score: Math.round((sharePct + topicBoost + Math.max(0, 14 - ageDays * 0.4)) * 10) / 10,
-      _randKey: randKey,
-      reason,
-    };
-    if (!buckets.has(item.category)) buckets.set(item.category, []);
-    buckets.get(item.category).push(enriched);
-  }
-
-  for (const list of buckets.values()) {
-    list.sort((a, b) => b._randKey - a._randKey || a.id.localeCompare(b.id));
-  }
-
-  // Proportional random category-slot scheduler (zero repeats within the round!)
-  const combined = [];
-  const pickedPerCat = {};
-  let pickedTotal = 0;
-  while (buckets.size > 0) {
-    const activeCats = Array.from(buckets.keys());
-    let activeWeightSum = 0;
-    for (const c of activeCats) activeWeightSum += Math.max(0.01, weights[c] || 0);
-
-    let maxDef = -1e9;
-    const defs = {};
-    for (const c of activeCats) {
-      const targetRatio = (weights[c] || 0) / activeWeightSum;
-      const def = targetRatio * (pickedTotal + 1) - (pickedPerCat[c] || 0);
-      defs[c] = def;
-      if (def > maxDef) maxDef = def;
-    }
-
-    let chosenCat = activeCats[0];
-    if (useRandomSeed && activeCats.length > 1) {
-      const candidates = activeCats.filter((c) => defs[c] >= maxDef - 0.55);
-      if (candidates.length === 1) {
-        chosenCat = candidates[0];
-      } else {
-        const cWeights = candidates.map((c) => Math.max(0.05, defs[c] + 0.65));
-        const cSum = cWeights.reduce((a, b) => a + b, 0);
-        let roll = seededUnitFloat(seedRaw, `slot:${pickedTotal}`) * cSum;
-        chosenCat = candidates[candidates.length - 1];
-        for (let k = 0; k < candidates.length; k += 1) {
-          roll -= cWeights[k];
-          if (roll <= 0) {
-            chosenCat = candidates[k];
-            break;
-          }
+      const haystack = normalizeText(
+        `${item.headline} ${(item.tags || []).join(" ")} ${item.category_label} ${item.takeaway}`
+      );
+      let topicBoost = 0;
+      for (const topic of customTopics) {
+        if (haystack.includes(topic)) {
+          topicBoost = 25;
+          reason = `Coincide con tu tema «${topic}» · ${item.category_label} (${sharePct} %)`;
+          break;
         }
       }
-    } else {
-      for (const c of activeCats) {
-        if (defs[c] > defs[chosenCat]) chosenCat = c;
-      }
+
+      const dateBasis = item.kind === "evergreen" ? item.ingested_at || item.published_at : item.published_at;
+      const itemTs = Date.parse(`${dateBasis}T00:00:00Z`);
+      const ageDays = Number.isFinite(itemTs) ? Math.max(0, (latestTs - itemTs) / 86_400_000) : 5;
+      reason = `${item.content_type_label} · ${reason}`;
+
+      const wasSeenBefore = seenSet.has(item.id);
+      const inBucketWeight = Math.max(
+        1,
+        (isNew ? 1.8 : 1.0) +
+          (likedSet.has(item.id) ? 0.5 : 0) +
+          (topicBoost > 0 ? 1.5 : 0)
+      );
+      const randKey = useRandomSeed
+        ? Math.pow(seededUnitFloat(seedRaw, `${tierSeedSalt}${item.id}`), 1 / inBucketWeight)
+        : Number.isFinite(itemTs)
+          ? itemTs + (isNew ? 86_400_000 * 365 : 0)
+          : 0;
+
+      const enriched = {
+        ...item,
+        is_new: isNew,
+        was_seen: wasSeenBefore,
+        score: Math.round((sharePct + topicBoost + Math.max(0, 14 - ageDays * 0.4)) * 10) / 10,
+        _randKey: randKey,
+        reason,
+      };
+      if (!buckets.has(item.category)) buckets.set(item.category, []);
+      buckets.get(item.category).push(enriched);
     }
 
-    const q = buckets.get(chosenCat);
-    const nextItem = q.shift();
-    if (q.length === 0) buckets.delete(chosenCat);
-    pickedPerCat[chosenCat] = (pickedPerCat[chosenCat] || 0) + 1;
-    pickedTotal += 1;
-    combined.push(nextItem);
+    for (const list of buckets.values()) {
+      list.sort((a, b) => b._randKey - a._randKey || a.id.localeCompare(b.id));
+    }
+
+    const tierCombined = [];
+    const pickedPerCat = {};
+    let pickedTotal = 0;
+    while (buckets.size > 0) {
+      const activeCats = Array.from(buckets.keys());
+      let activeWeightSum = 0;
+      for (const c of activeCats) activeWeightSum += Math.max(0.01, weights[c] || 0);
+
+      let maxDef = -1e9;
+      const defs = {};
+      for (const c of activeCats) {
+        const targetRatio = (weights[c] || 0) / activeWeightSum;
+        const def = targetRatio * (pickedTotal + 1) - (pickedPerCat[c] || 0);
+        defs[c] = def;
+        if (def > maxDef) maxDef = def;
+      }
+
+      let chosenCat = activeCats[0];
+      if (useRandomSeed && activeCats.length > 1) {
+        const candidates = activeCats.filter((c) => defs[c] >= maxDef - 0.55);
+        if (candidates.length === 1) {
+          chosenCat = candidates[0];
+        } else {
+          const cWeights = candidates.map((c) => Math.max(0.05, defs[c] + 0.65));
+          const cSum = cWeights.reduce((a, b) => a + b, 0);
+          let roll = seededUnitFloat(seedRaw, `${tierSeedSalt}slot:${pickedTotal}`) * cSum;
+          chosenCat = candidates[candidates.length - 1];
+          for (let k = 0; k < candidates.length; k += 1) {
+            roll -= cWeights[k];
+            if (roll <= 0) {
+              chosenCat = candidates[k];
+              break;
+            }
+          }
+        }
+      } else {
+        for (const c of activeCats) {
+          if (defs[c] > defs[chosenCat]) chosenCat = c;
+        }
+      }
+
+      const q = buckets.get(chosenCat);
+      const nextItem = q.shift();
+      if (q.length === 0) buckets.delete(chosenCat);
+      pickedPerCat[chosenCat] = (pickedPerCat[chosenCat] || 0) + 1;
+      pickedTotal += 1;
+      tierCombined.push(nextItem);
+    }
+    return tierCombined;
+  };
+
+  let combined = [];
+  if (contentMode === "curiosidades") {
+    // Today's curiosities ALWAYS come before archive curiosities, preserving category weights within each tier
+    const todayTier = eligible.filter((i) => i.ingested_at === spainToday);
+    const archiveTier = eligible.filter((i) => i.ingested_at !== spainToday);
+    combined = [
+      ...scheduleProportionally(todayTier, "cur_today:"),
+      ...scheduleProportionally(archiveTier, "cur_archive:"),
+    ];
+  } else {
+    combined = scheduleProportionally(eligible, `${contentMode}:`);
   }
 
-  // Avoid repeating the previous round's last card as this round's first card (preserving category mix if possible)
+  // Avoid repeating the previous round's last card as this round's first card (preserving category & today-first priority)
   if (lastFirstId && combined.length >= 2 && combined[0].id === lastFirstId) {
-    let swapIdx = combined.findIndex((it, idx) => idx >= 1 && it.id !== lastFirstId && it.category === combined[0].category);
-    if (swapIdx === -1) swapIdx = combined.findIndex((it, idx) => idx >= 1 && it.id !== lastFirstId);
+    const firstIsNew = combined[0].is_new;
+    let swapIdx = combined.findIndex(
+      (it, idx) => idx >= 1 && it.id !== lastFirstId && it.category === combined[0].category && it.is_new === firstIsNew
+    );
+    if (swapIdx === -1) {
+      swapIdx = combined.findIndex((it, idx) => idx >= 1 && it.id !== lastFirstId && it.is_new === firstIsNew);
+    }
     if (swapIdx >= 1) {
       const tmp = combined[0];
       combined[0] = combined[swapIdx];
@@ -1450,12 +1578,13 @@ function rankAndFilterArticles(allItems, params) {
     }
   }
 
-  // Decluster adjacent voices ONLY within the SAME category so category proportions never drift!
+  // Decluster adjacent voices ONLY within the SAME category & same freshness tier so proportions and today-first order never drift!
   for (let i = 1; i < combined.length; i += 1) {
     if (combined[i].voice_name && combined[i].voice_name === combined[i - 1].voice_name) {
       for (let j = i + 1; j < Math.min(i + 8, combined.length); j += 1) {
         if (
           combined[j].category === combined[i].category &&
+          combined[j].is_new === combined[i].is_new &&
           combined[j].voice_name !== combined[i - 1].voice_name
         ) {
           const tmp = combined[i];
@@ -1470,6 +1599,7 @@ function rankAndFilterArticles(allItems, params) {
   return {
     ordered: combined.map(({ _randKey, ...rest }) => rest),
     latestDate,
+    feedMeta,
   };
 }
 
@@ -1498,15 +1628,16 @@ async function handleGetFeed(request, env) {
     ).first();
   } else {
     const loaded = await loadArchiveFromAssets(env, url.origin);
-    const existingIds = new Set(loaded.items.map((it) => it.id));
-    const curatedPolitics = CURATED_POLITICS_ARTICLES.map(normalizeArticleRecord).filter(
-      (it) => it && !existingIds.has(it.id)
-    );
-    allItems = [...curatedPolitics, ...loaded.items];
+    const curatedAll = [...CURATED_POLITICS_ARTICLES, ...CURATED_DAILY_COVERAGE_ARTICLES]
+      .map(normalizeArticleRecord)
+      .filter(Boolean);
+    const curatedIds = new Set(curatedAll.map((it) => it.id));
+    const remainingLoaded = loaded.items.filter((it) => !curatedIds.has(it.id));
+    allItems = [...curatedAll, ...remainingLoaded];
     lastRun = await fetchAssetJson(env, url.origin, "/data/status.json");
   }
 
-  const { ordered, latestDate } = rankAndFilterArticles(allItems, url.searchParams);
+  const { ordered, latestDate, feedMeta } = rankAndFilterArticles(allItems, url.searchParams);
   const commentCounts = new Map();
   const alignmentMap = new Map();
   if (env.DB) {
@@ -1556,6 +1687,7 @@ async function handleGetFeed(request, env) {
     has_more: hasMore,
     total_count: ordered.length,
     latest_date: latestDate,
+    feed_meta: feedMeta,
     storage_mode: storageMode,
     last_run: lastRun || null,
   });
@@ -1982,13 +2114,15 @@ function extractRssImageUrl(block) {
 }
 
 function parsePubDateIso(raw) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getSpainDateString(0);
   if (!raw) return today;
   const cleaned = stripXmlText(raw, 80);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) return cleaned;
+  const ts = Date.parse(cleaned);
+  if (Number.isFinite(ts)) return getSpainDateKey(new Date(ts));
   const direct = cleaned.match(/(\d{4}-\d{2}-\d{2})/);
   if (direct) return direct[1];
-  const ts = Date.parse(cleaned);
-  return Number.isFinite(ts) ? new Date(ts).toISOString().slice(0, 10) : today;
+  return today;
 }
 
 function parseHtmlChangelogEntries(htmlText, source) {
@@ -2102,16 +2236,22 @@ function parseRssOrAtomEntries(xmlText, source) {
     const excerpt = rawExcerptTag.length > 1500
       ? extractHighSignalExcerpt(rawExcerptTag, 1800)
       : stripXmlText(rawExcerptTag, 1400);
-    const pubDate = parsePubDateIso(extractXmlTag(block, ["pubDate", "published", "updated", "dc:date"]));
+    const rawPubTag = extractXmlTag(block, ["pubDate", "published", "updated", "dc:date"]);
+    const pubDate = parsePubDateIso(rawPubTag);
     const rssImageUrl = extractRssImageUrl(block);
+    const contentKind = ["news", "evergreen", "both"].includes(String(source.content_kind || "").trim().toLowerCase())
+      ? String(source.content_kind).trim().toLowerCase()
+      : "news";
     entries.push({
       raw_title: rawTitle,
       canonical_url: canonical,
       excerpt,
       published_at: pubDate,
+      has_pub_date: Boolean(rawPubTag && stripXmlText(rawPubTag, 80)),
       source_name: sourceName,
       category,
       category_label: CATEGORY_LABELS[category],
+      content_kind: contentKind,
       bias: String(source.bias || "").trim().toLowerCase(),
       politics_type: String(source.politics_type || "").trim().toLowerCase(),
       site_url: String(source.site_url || "").trim(),
@@ -6840,9 +6980,498 @@ const CURATED_POLITICS_ARTICLES = [
         { id: "fc4", tag: "Enfoque derecha", front: "¿Qué preocupación destacan medios de centro-derecha?", back: "Que controles excesivos sobre desinformación puedan derivar en censura de opiniones políticas." }
       ]
     }
+  },
+  {
+    id: "politica-curiosidad-filibusterismo-parlamento",
+    canonical_url: "https://www.bbc.com/news/politics/filibuster-parliamentary-rules-explained",
+    kind: "evergreen",
+    category: "politica",
+    category_label: "Política",
+    politics_type: "instituciones",
+    headline: "Filibusterismo parlamentario: por qué un discurso puede frenar una ley",
+    summary_beats: [
+      "En el Senado de Estados Unidos, la Regla XXII exige 60 votos de 100 para cerrar el debate (cloture), permitiendo bloquear leyes mediante obstrucción parlamentaria.",
+      "El discurso ininterrumpido más largo registrado duró 24 horas y 18 minutos en 1957; en contraste, el Congreso de España tasa los tiempos de intervención por grupo.",
+      "Según medios de centro-izquierda, el filibusterismo bloquea reformas sociales y derechos civiles que ya cuentan con mayoría simple.",
+      "Según medios de centro-derecha, esta regla protege a las minorías institucionales y obliga a negociar consensos amplios entre partidos."
+    ],
+    takeaway: "Quédate con esto: las reglas de tiempo en un Parlamento deciden tanto como los votos si una ley se aprueba o queda bloqueada.",
+    voice_script: "¿Cómo puede un solo discurso frenar una ley durante horas? En el Senado de Estados Unidos, la Regla veintidós exige sesenta votos para cerrar el debate, un mecanismo conocido como filibusterismo. Medios de centro-izquierda advierten de que bloquea reformas con mayoría simple; medios de centro-derecha defienden que protege a las minorías y obliga a pactar. En España, el Congreso limita el tiempo de cada grupo.",
+    source_name: "BBC News / The Guardian / The Telegraph",
+    source_url: "https://www.bbc.com/news/politics",
+    published_at: "2026-12-28",
+    tags: ["politica", "instituciones", "parlamento", "filibusterismo"],
+    image_url: "/api/image/politica-curiosidad-filibusterismo-parlamento",
+    image_prompt: "Editorial architectural illustration of a classic parliamentary chamber podium with an hourglass glowing in warm amber and slate studio light, clean magazine style, no text, no letters, no watermark",
+    image_alt: "Tribuna parlamentaria con reloj de arena simbolizando el filibusterismo institucional",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Sulafat",
+    created_at: "2026-12-29T07:25:00Z",
+    politics: {
+      type: "instituciones",
+      type_label: "Instituciones",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 34, center: 33, right: 33 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "The Guardian",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Señala que exigir supermayorías de 60 votos paraliza la agenda legislativa y frustra reformas sociales respaldadas por la mayoría de votantes.",
+          url: "https://www.theguardian.com/politics"
+        },
+        {
+          side: "centro",
+          side_label: "Enfoque centro",
+          outlet: "BBC News",
+          bias_label: "Centro",
+          framing: "Compara las reglas procedimentales del Senado estadounidense con parlamentos europeos que fijan tiempos tasados por grupo parlamentario.",
+          url: "https://www.bbc.com/news/politics"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "The Telegraph",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Destaca que el filibusterismo actúa como contrapeso institucional, frena cambios bruscos y fuerza consensos bipartidistas duraderos.",
+          url: "https://www.telegraph.co.uk/politics/"
+        }
+      ],
+      fact_check: {
+        status: "Verificado",
+        summary: "La Regla XXII del Senado de EE. UU. fija actualmente en 60 senadores (tres quintos) el umbral para cerrar el debate, mientras que el Reglamento del Congreso de los Diputados en España asigna turnos cronometrados por grupo.",
+        source_name: "BBC News / Ground News",
+        url: "https://ground.news/"
+      },
+      sources: [
+        { name: "The Guardian", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.theguardian.com/politics" },
+        { name: "BBC News", bias: "centro", bias_label: "Centro", url: "https://www.bbc.com/news/politics" },
+        { name: "The Telegraph", bias: "derecha", bias_label: "Derecha / Centro-derecha", url: "https://www.telegraph.co.uk/politics/" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "CURIOSIDAD · REGLA XXII",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Cómo puede un discurso parlamentario frenar una ley entera?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "Curiosidad institucional",
+          title: "60 votos para cerrar el debate",
+          teaches_visually: "Muestra el umbral de 60 sobre 100 senadores de la Regla XXII frente a la mayoría simple de 51.",
+          voice_text: "En el Senado de Estados Unidos no basta con cincuenta y un votos para votar una ley: la Regla veintidós exige sesenta senadores para cerrar el debate.",
+          subtitle: "En el Senado de Estados Unidos no basta con cincuenta y un votos para votar una ley: la Regla veintidós exige sesenta senadores para cerrar el debate.",
+          trigger_word: "sesenta",
+          focus_id: "e1",
+          callout: "Regla XXII · Cloture = 60/100",
+          elements: [
+            { id: "e1", label: "Cerrar debate (Cloture)", value: "60 votos", num: 60, detail: "Tres quintos del Senado necesarios para pasar a votación.", group: "left", date: "", x: 50, y: 42, highlight: true, logo: "", cue_word: "sesenta" },
+            { id: "e2", label: "Mayoría simple", value: "51 votos", num: 51, detail: "Suficiente para aprobar la ley una vez cerrado el debate.", group: "right", date: "", x: 50, y: 76, highlight: false, logo: "", cue_word: "ley" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 4.0,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Dos lecturas",
+          title: "Bloqueo mayoritario o contrapeso",
+          teaches_visually: "Contrasta la postura de medios de centro-izquierda y centro-derecha sobre el filibusterismo.",
+          voice_text: "Medios de centro-izquierda denuncian que bloquea reformas con mayoría social; medios de centro-derecha defienden que protege a las minorías y fuerza pactos.",
+          subtitle: "Medios de centro-izquierda denuncian que bloquea reformas con mayoría social; medios de centro-derecha defienden que protege a las minorías y fuerza pactos.",
+          trigger_word: "minorías",
+          focus_id: "p2",
+          callout: "Reforma ágil vs. consenso amplio",
+          elements: [
+            { id: "p1", label: "The Guardian (Izquierda)", value: "Frena reformas", num: null, detail: "Critica que una minoría paralice leyes con respaldo mayoritario.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "reformas" },
+            { id: "p2", label: "The Telegraph (Derecha)", value: "Obliga a pactar", num: null, detail: "Defiende el contrapeso frente a mayorías ajustadas.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "minorías" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.9,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Comparativa",
+          title: "24 h 18 min frente a turnos tasados",
+          teaches_visually: "Compara el récord histórico de 24 horas y 18 minutos en 1957 con los tiempos reglados del Congreso español.",
+          voice_text: "El récord histórico alcanzó veinticuatro horas y dieciocho minutos en el Senado; en cambio, el Congreso de España limita los minutos de cada grupo.",
+          subtitle: "El récord histórico alcanzó veinticuatro horas y dieciocho minutos en el Senado; en cambio, el Congreso de España limita los minutos de cada grupo.",
+          trigger_word: "veinticuatro",
+          focus_id: "e1",
+          callout: "EE. UU. vs. Congreso de España",
+          elements: [
+            { id: "e1", label: "Récord Senado EE. UU.", value: "24 h 18 m", num: 24, detail: "Discurso continuo registrado en 1957.", group: "left", date: "1957", x: 30, y: 50, highlight: true, logo: "", cue_word: "veinticuatro" },
+            { id: "e2", label: "Congreso España", value: "Turnos tasados", num: 15, detail: "El Reglamento fija tiempos estrictos por grupo parlamentario.", group: "right", date: "", x: 70, y: 50, highlight: false, logo: "", cue_word: "España" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Curiosidad política",
+          title: "El reglamento también legisla",
+          teaches_visually: "Cierre invitando a revisar las fuentes contrastadas y flashcards en modo Texto.",
+          voice_text: "Quédate con esto: en democracia, las normas de tiempo y cierre de debate pesan tanto como los escaños. En modo Texto tienes el contraste y Ground News.",
+          subtitle: "Quédate con esto: en democracia, las normas de tiempo y cierre de debate pesan tanto como los escaños. En modo Texto tienes el contraste y Ground News.",
+          trigger_word: "escaños",
+          focus_id: "c1",
+          callout: "Ver contraste y fuentes en Texto",
+          elements: [
+            { id: "c1", label: "Reglas parlamentarias verificadas", value: "GROUND NEWS", num: null, detail: "Consulta The Guardian, BBC, The Telegraph y Ground News.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "", cue_word: "escaños" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "La Regla XXII del Senado de EE. UU. exige 60 votos de 100 para cerrar el debate (cloture) y pasar a votar la mayoría de leyes.",
+        "El discurso de filibusterismo más largo documentado duró 24 horas y 18 minutos en 1957.",
+        "Medios de centro-izquierda critican que bloquea reformas con mayoría simple, mientras medios de centro-derecha lo defienden como protección de minorías.",
+        "En España, el Reglamento del Congreso asigna tiempos cerrados por grupo parlamentario, impidiendo discursos ilimitados."
+      ],
+      simple_summary: [
+        "El filibusterismo consiste en alargar o bloquear el debate para impedir que una ley se vote.",
+        "En EE. UU. hacen falta 60 senadores para cortar el debate; en España cada grupo tiene minutos tasados.",
+        "Unos lo ven como un freno a la mayoría y otros como una garantía de consenso."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "Umbral de 60 votos", body: "Regla XXII del Senado para cerrar el debate.", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Contraste político", body: "Bloqueo de reformas frente a protección de minorías.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "EE. UU. vs. España", body: "Debate ilimitado frente a turnos cronometrados.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Senado EE. UU.", front: "¿Cuántos votos exige la Regla XXII para cerrar un debate (cloture)?", back: "60 senadores de 100 (tres quintos de la cámara)." },
+        { id: "fc2", tag: "Historia", front: "¿Cuánto duró el discurso de filibusterismo individual más largo registrado?", back: "24 horas y 18 minutos, pronunciado en el Senado en 1957." },
+        { id: "fc3", tag: "España", front: "¿Por qué no funciona igual el filibusterismo en el Congreso español?", back: "Porque su Reglamento establece tiempos de intervención tasados para cada grupo." },
+        { id: "fc4", tag: "Contraste", front: "¿Qué defiende cada espectro sobre el filibusterismo?", back: "Centro-izquierda alerta del bloqueo a mayorías; centro-derecha defiende la protección de minorías y el pacto." }
+      ]
+    }
   }
 ];
 const CURATED_POLITICS_IDS = CURATED_POLITICS_ARTICLES.map((a) => a.id);
+
+const CURATED_DAILY_COVERAGE_ARTICLES = [
+  {
+    id: "cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
+    canonical_url: "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027",
+    kind: "news",
+    category: "ia",
+    category_label: "IA y tecnología",
+    headline: "Google Search reúne seis funciones con IA para organizar propósitos de 2027",
+    summary_beats: [
+      "Google publicó seis formas prácticas de usar Search y herramientas con IA para planificar hábitos y metas de 2027.",
+      "Combina búsquedas conversacionales, planificación de rutinas y comparación rápida de recursos desde la propia barra de búsqueda.",
+      "Permite convertir objetivos generales en pasos semanales concretos sin cambiar de aplicación.",
+      "La guía oficial está disponible de forma gratuita directamente en Google Search."
+    ],
+    takeaway: "Quédate con esto: divide cada propósito de 2027 en consultas concretas dentro de Search para convertir ideas en un plan semanal.",
+    voice_script: "Google ha publicado seis formas prácticas de usar su buscador con inteligencia artificial para organizar propósitos de dos mil veintisiete. La guía combina búsquedas conversacionales, seguimiento de rutinas y comparación rápida de recursos directamente desde la barra de búsqueda. Quédate con esto: transformar un objetivo amplio en pasos semanales concretos multiplica las opciones de cumplirlo.",
+    source_name: "Google Blog — AI",
+    source_url: "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027",
+    published_at: "2026-12-28",
+    tags: ["ia", "google", "search", "productividad"],
+    image_url: "/api/image/cumple-tus-propositos-de-2027-con-google-search-2962f1a0",
+    image_prompt: "Editorial digital illustration of a sleek glowing search bar organizing calendar milestones for 2027 in warm studio lighting, clean magazine style, no text, no letters, no watermark",
+    image_alt: "Barra de búsqueda de Google organizando metas y rutinas para 2027",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Puck",
+    created_at: "2026-12-29T07:25:00Z",
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "GOOGLE SEARCH · 6 CLAVES IA",
+      level: "normal",
+      total_duration: 15.2,
+      hook_question: "¿Cómo propone Google usar Search con IA para cumplir propósitos en 2027?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.8,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "1 · Qué anunció",
+          logo: "google",
+          title: "6 usos de Search para 2027",
+          teaches_visually: "Destaca las 6 técnicas oficiales publicadas por Google Blog para convertir propósitos en acciones.",
+          voice_text: "Google ha reunido seis formas prácticas de usar el buscador con inteligencia artificial para preparar y seguir tus propósitos de dos mil veintisiete.",
+          subtitle: "Google ha reunido seis formas prácticas de usar el buscador con inteligencia artificial para preparar y seguir tus propósitos de dos mil veintisiete.",
+          trigger_word: "seis",
+          focus_id: "e1",
+          callout: "Google Blog · 28 dic 2026",
+          elements: [
+            { id: "e1", label: "Guía Google Search", value: "6 claves", num: 6, detail: "Métodos prácticos desde la barra de búsqueda.", group: "left", date: "2026-12-28", x: 50, y: 45, highlight: true, logo: "google", cue_word: "seis" },
+            { id: "e2", label: "Acceso gratuito", value: "Search + IA", num: null, detail: "Disponible sin instalar apps adicionales.", group: "right", date: "", x: 50, y: 78, highlight: false, logo: "gemini", cue_word: "inteligencia" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "flujo",
+          is_qualitative: true,
+          badge: "2 · Cómo funciona",
+          logo: "gemini",
+          title: "De meta vaga a plan semanal",
+          teaches_visually: "Muestra el flujo de consulta conversacional a pasos semanales accionables.",
+          voice_text: "En lugar de búsquedas sueltas, puedes pedir planes paso a paso, comparar opciones y ajustar horarios directamente desde la misma ventana.",
+          subtitle: "En lugar de búsquedas sueltas, puedes pedir planes paso a paso, comparar opciones y ajustar horarios directamente desde la misma ventana.",
+          trigger_word: "planes",
+          focus_id: "f2",
+          callout: "Consulta -> Plan -> Seguimiento",
+          elements: [
+            { id: "f1", label: "Meta inicial", value: "1 consulta", num: null, detail: "Defines objetivo, nivel y tiempo disponible.", group: "left", date: "", x: 25, y: 50, highlight: false, logo: "google", cue_word: "búsquedas" },
+            { id: "f2", label: "Plan por semanas", value: "Pasos claros", num: null, detail: "La IA organiza hitos medibles y comparativas.", group: "right", date: "", x: 75, y: 50, highlight: true, logo: "gemini", cue_word: "planes" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "compare",
+          duration: 3.8,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "3 · Qué cambia",
+          logo: "google",
+          title: "Menos fricción al empezar",
+          teaches_visually: "Compara abrir decenas de pestañas frente a centralizar la planificación en Search.",
+          voice_text: "Así evitas abrir veinte pestañas distintas para investigar: recibes un resumen estructurado y enlaces directos a las fuentes oficiales.",
+          subtitle: "Así evitas abrir veinte pestañas distintas para investigar: recibes un resumen estructurado y enlaces directos a las fuentes oficiales.",
+          trigger_word: "pestañas",
+          focus_id: "c2",
+          callout: "Resumen + enlaces verificables",
+          elements: [
+            { id: "c1", label: "Búsqueda dispersa", value: "20 pestañas", num: 20, detail: "Comparar guías manualmente consume tiempo.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "pestañas" },
+            { id: "c2", label: "Search asistido", value: "1 guía", num: 1, detail: "Plan resumido con enlaces a fuentes originales.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "google", cue_word: "resumen" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Quédate con esto",
+          logo: "google",
+          title: "Convierte metas en pasos",
+          teaches_visually: "Cierre práctico para aplicar la función hoy mismo.",
+          voice_text: "Quédate con esto: escribe tu meta con plazo y tiempo diario en Search para empezar enero con un plan realista y medible.",
+          subtitle: "Quédate con esto: escribe tu meta con plazo y tiempo diario en Search para empezar enero con un plan realista y medible.",
+          trigger_word: "plazo",
+          focus_id: "end1",
+          callout: "Fuente oficial: Google Blog",
+          elements: [
+            { id: "end1", label: "Plan medible en Search", value: "2027", num: 2027, detail: "Define objetivo, plazo y horas semanales.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "google", cue_word: "plazo" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "Google publicó el 28 de diciembre de 2026 una guía con 6 formas de usar Search y herramientas de IA para propósitos de 2027.",
+        "El enfoque prioriza consultas conversacionales que devuelven planes semanales y comparativas rápidas.",
+        "Reduce la fricción de investigar en decenas de pestañas al agrupar pasos y enlaces en un solo sitio.",
+        "Todas las funciones están integradas directamente en el buscador gratuito."
+      ],
+      simple_summary: [
+        "Google explica 6 trucos con su buscador para cumplir propósitos en 2027.",
+        "Puedes pedir planes paso a paso según tu tiempo disponible.",
+        "Ayuda a pasar de una idea general a tareas semanales concretas."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "6 claves oficiales", body: "Guía de Google Blog publicada el 28 dic 2026.", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Plan semanal", body: "Convierte objetivos amplios en hitos concretos.", diagram_type: "flujo", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Menos pestañas", body: "Centraliza comparativas con enlaces a fuentes.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Google Search", front: "¿Cuántas formas prácticas presenta Google en su guía para propósitos de 2027?", back: "Seis formas prácticas integradas directamente en Google Search." },
+        { id: "fc2", tag: "Aplicación", front: "¿Qué información conviene incluir en una consulta de planificación con IA?", back: "El objetivo concreto, el plazo deseado y el tiempo real disponible cada semana." },
+        { id: "fc3", tag: "Ventaja", front: "¿Qué problema reduce usar consultas estructuradas en Search?", back: "Evita dispersarse abriendo decenas de pestañas y agrupa pasos junto a enlaces verificables." },
+        { id: "fc4", tag: "Coste", front: "¿Requiere instalar software de pago esta guía de Search?", back: "No; utiliza funciones integradas gratuitamente en el buscador." }
+      ]
+    }
+  },
+  {
+    id: "ia-curiosidad-ventana-contexto-atencion",
+    canonical_url: "https://research.google/blog/why-transformer-context-windows-scale-quadratically",
+    kind: "evergreen",
+    category: "ia",
+    category_label: "IA y tecnología",
+    headline: "Por qué duplicar el contexto de una IA cuesta cuatro veces más cálculo",
+    summary_beats: [
+      "En la arquitectura Transformer clásica, cada token compara su relevancia con todos los demás tokens de la ventana mediante atención (self-attention).",
+      "Esa comparación todos-contra-todos hace que el cálculo crezca de forma cuadrática: al duplicar la longitud, las operaciones se multiplican por cuatro.",
+      "Técnicas como FlashAttention y la caché clave-valor (KV-cache) optimizan cómo se leen los bloques en memoria de la GPU para acelerar respuestas largas.",
+      "Por eso enviar solo el contexto relevante en un prompt ahorra latencia, memoria y cuota de tokens."
+    ],
+    takeaway: "Quédate con esto: en modelos de lenguaje, duplicar el texto enviado cuadruplica las comparaciones de atención; ser conciso mejora velocidad y precisión.",
+    voice_script: "¿Por qué una inteligencia artificial tarda mucho más cuando le pegas un documento gigante? En un Transformer clásico, cada palabra o token se compara con todos los demás mediante atención. Si duplicas el texto, esas comparaciones no se duplican: se multiplican por cuatro. Técnicas como FlashAttention y la caché clave-valor aceleran la memoria, pero enviar solo el contexto relevante siempre ahorra tiempo y cuota.",
+    source_name: "Google Research Blog",
+    source_url: "https://research.google/blog/",
+    published_at: "2026-12-28",
+    tags: ["ia", "transformers", "atencion", "contexto"],
+    image_url: "/api/image/ia-curiosidad-ventana-contexto-atencion",
+    image_prompt: "Editorial visual of a glowing geometric matrix grid expanding from 2x2 to 4x4 luminous nodes representing transformer attention scaling, warm dark studio aesthetic, no text, no letters, no watermark",
+    image_alt: "Matriz luminosa ilustrando el crecimiento cuadrático de la atención en IA",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Aoede",
+    created_at: "2026-12-29T07:25:00Z",
+    explainer: {
+      version: 3,
+      revision: 12,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "CURIOSIDAD IA · COSTO O(N²)",
+      level: "normal",
+      total_duration: 15.2,
+      hook_question: "¿Por qué duplicar el texto de un prompt cuadruplica el coste de atención?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.8,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "Curiosidad IA",
+          logo: "google",
+          title: "2× texto = 4× comparaciones",
+          teaches_visually: "Ilustra el salto cuadrático de atención: duplicar tokens multiplica por 4 los pares comparados.",
+          voice_text: "En un modelo Transformer clásico, duplicar el texto que envías no duplica el trabajo de atención: lo multiplica por cuatro.",
+          subtitle: "En un modelo Transformer clásico, duplicar el texto que envías no duplica el trabajo de atención: lo multiplica por cuatro.",
+          trigger_word: "cuatro",
+          focus_id: "e1",
+          callout: "Complejidad cuadrática O(n²)",
+          elements: [
+            { id: "e1", label: "Longitud 2×", value: "4× cálculo", num: 4, detail: "Cada token atiende a todos los demás tokens.", group: "left", date: "", x: 50, y: 44, highlight: true, logo: "google", cue_word: "cuatro" },
+            { id: "e2", label: "Longitud 10×", value: "100× pares", num: 100, detail: "Crece como el cuadrado del número de tokens.", group: "right", date: "", x: 50, y: 78, highlight: false, logo: "", cue_word: "texto" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "build",
+          duration: 3.8,
+          diagram_type: "escala-visual",
+          is_qualitative: false,
+          badge: "Mecanismo",
+          logo: "",
+          title: "Todos contra todos (Self-Attention)",
+          teaches_visually: "Compara el número de pares de atención entre 1.000 y 2.000 tokens.",
+          voice_text: "Esto pasa porque cada token calcula su relación con cada otro token de la ventana, formando una tabla cuadrada que crece muy rápido.",
+          subtitle: "Esto pasa porque cada token calcula su relación con cada otro token de la ventana, formando una tabla cuadrada que crece muy rápido.",
+          trigger_word: "cuadrada",
+          focus_id: "b2",
+          callout: "Matriz n × n en memoria",
+          elements: [
+            { id: "b1", label: "1.000 tokens", value: "1 M pares", num: 25, detail: "1.000 × 1.000 relaciones de atención.", group: "left", date: "", x: 30, y: 50, highlight: false, logo: "", cue_word: "token" },
+            { id: "b2", label: "2.000 tokens", value: "4 M pares", num: 100, detail: "2.000 × 2.000: cuatro millones de comparaciones.", group: "right", date: "", x: 70, y: 50, highlight: true, logo: "", cue_word: "cuadrada" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "compare",
+          duration: 3.8,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Optimización",
+          logo: "nvidia",
+          title: "FlashAttention y KV-cache",
+          teaches_visually: "Explica cómo el hardware moderno procesa bloques en memoria rápida para acelerar contextos largos.",
+          voice_text: "Para domar ese coste, los modelos usan FlashAttention y caché clave-valor, que reutilizan cálculos previos y evitan cuellos de botella en la GPU.",
+          subtitle: "Para domar ese coste, los modelos usan FlashAttention y caché clave-valor, que reutilizan cálculos previos y evitan cuellos de botella en la GPU.",
+          trigger_word: "reutilizan",
+          focus_id: "o2",
+          callout: "Bloques en SRAM + caché KV",
+          elements: [
+            { id: "o1", label: "Atención ingenua", value: "Recalcula todo", num: null, detail: "Mueve matrices enormes entre memoria lenta y GPU.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "coste" },
+            { id: "o2", label: "FlashAttention + KV", value: "Por bloques", num: null, detail: "Reutiliza claves/valores previos en memoria ultrarrápida.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "nvidia", cue_word: "reutilizan" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.8,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Uso práctico",
+          logo: "gemini",
+          title: "Contexto limpio = IA más rápida",
+          teaches_visually: "Cierre práctico para ahorrar latencia y cuota al trabajar con modelos de IA.",
+          voice_text: "Quédate con esto: pasar solo los archivos y datos que importan reduce latencia, ahorra cuota y mejora la precisión de cualquier modelo.",
+          subtitle: "Quédate con esto: pasar solo los archivos y datos que importan reduce latencia, ahorra cuota y mejora la precisión de cualquier modelo.",
+          trigger_word: "precisión",
+          focus_id: "end1",
+          callout: "Menos ruido -> Mejor atención",
+          elements: [
+            { id: "end1", label: "Prompts enfocados", value: "O(n²) bajo control", num: null, detail: "Menos tokens irrelevantes significa respuestas más rápidas.", group: "right", date: "", x: 50, y: 50, highlight: true, logo: "gemini", cue_word: "precisión" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "En la atención estándar de un Transformer, cada token se compara con todos los demás, generando complejidad cuadrática O(n²).",
+        "Duplicar la longitud del contexto multiplica por cuatro el número de pares de atención.",
+        "FlashAttention y KV-cache reducen el cuello de botella de memoria procesando bloques en SRAM y reutilizando tokens ya calculados.",
+        "Mantener prompts concisos ahorra latencia, memoria y cuota de tokens."
+      ],
+      simple_summary: [
+        "Si doblas el texto que envías a una IA, las comparaciones internas se multiplican por cuatro.",
+        "Trucos como FlashAttention y KV-cache lo hacen mucho más rápido.",
+        "Enviar solo lo relevante mejora tanto la velocidad como la calidad de la respuesta."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "Escala O(n²)", body: "Duplicar tokens cuadruplica comparaciones.", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Self-Attention", body: "Matriz cuadrada de relaciones entre tokens.", diagram_type: "escala-visual", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc3", title: "FlashAttention + KV", body: "Reutilización de caché y bloques rápidos.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Transformers", front: "¿Por qué la atención estándar tiene coste cuadrático O(n²)?", back: "Porque cada uno de los n tokens calcula su relación con todos los demás n tokens." },
+        { id: "fc2", tag: "Cálculo", front: "Si pasas de 1.000 a 2.000 tokens, ¿cuánto aumentan los pares de atención?", back: "Se multiplican por 4: pasan de 1 millón a 4 millones de pares." },
+        { id: "fc3", tag: "Optimización", front: "¿Para qué sirve la KV-cache durante la generación de texto?", back: "Para reutilizar claves y valores de tokens anteriores sin recalcularlos en cada paso." },
+        { id: "fc4", tag: "Práctica", front: "¿Por qué conviene enviar solo el contexto relevante en un prompt?", back: "Reduce latencia, consume menos cuota de tokens y evita distraer la atención del modelo." }
+      ]
+    }
+  }
+];
+const CURATED_DAILY_COVERAGE_IDS = CURATED_DAILY_COVERAGE_ARTICLES.map((a) => a.id);
 
 function buildPoliticsPromptRules(entry) {
   const srcBiasLabel = POLITICS_BIAS_LABELS[entry.bias] || "No especificado";
@@ -7110,7 +7739,7 @@ async function assembleWorkerArticle(entry, summaryObj, diag = null) {
     id,
     canonical_url: entry.canonical_url,
     title_hash: titleHash,
-    kind: "news",
+    kind: entry.target_kind === "evergreen" ? "evergreen" : "news",
     category: entry.category,
     category_label: entry.category_label,
     politics_type: politics ? politics.type : null,
@@ -8981,6 +9610,66 @@ function isArticleFreshEnough(publishedAtIso, maxAgeDays = 7) {
   return ageDays <= maxAgeDays && ageDays >= -2;
 }
 
+const REPUBLICATION_PHRASE_RE = /\b(originally\s+published|first\s+published|re-?published|publicado\s+originalmente|publicado\s+por\s+primera\s+vez|republicad[oa]|reeditad[oa]|actualizado\s+(?:de|desde)\s+20\d{2}|updated\s+from\s+20\d{2}|from\s+the\s+archive|del\s+archivo|re-?run|throwback|best\s+of\s+20\d{2}|lo\s+mejor\s+de\s+20\d{2}|revisiting\s+our\s+20\d{2}|archive\s+edition)\b/i;
+const REGULATION_YEAR_RE = /\b(?:ue|eu|reglamento|regulation|directive|directiva|ley|real\s+decreto|iso|ieee|rfc)\s*20\d{2}\s*\/\s*\d+/gi;
+const EVERGREEN_CURIOSITY_CUE_RE = /\b(c[oó]mo\s+funciona|por\s+qu[eé]|qu[eé]\s+es|historia\s+de|origen\s+de|gu[ií]a|explicado|explicamos|curiosidad|ciencia\s+de|efecto\s+|paradoja|teorema|misterio|ley\s+d'?hondt|constituci[oó]n|fact[- ]?check|verificaci[oó]n|mito\s+o\s+realidad|how\s+(?:to|the|do|does|did|our)|why\s+(?:do|does|did|we|the|some)|what\s+is|history\s+of|origin\s+of|guide\s+to|explained|the\s+science\s+of|deep\s+dive|secret\s+history|fascinating|phenomenon|psychology\s+of|brain\s+science)\b/i;
+const EPHEMERAL_BREAKING_RE = /\b(en\s+directo|minuto\s+a\s+minuto|[uú]ltima\s+hora|breaking\s+news|live\s+updates?|marcador\s+de\s+hoy|resultados?\s+de\s+hoy|jornada\s+\d+|match\s+report)\b/i;
+
+function detectOldRepublication(entry, referenceDate = getSpainDateString(-1)) {
+  const targetYear = Number.parseInt(String(referenceDate || "").slice(0, 4), 10) || new Date().getUTCFullYear();
+  const urlStr = String(entry?.canonical_url || entry?.source_url || "").trim();
+  const title = String(entry?.raw_title || entry?.headline || "").trim();
+  const excerpt = String(entry?.excerpt || "").trim();
+  const combined = `${title} ${excerpt}`.trim();
+
+  if (REPUBLICATION_PHRASE_RE.test(combined)) {
+    return { rejected: true, reason: "republicacion_vieja" };
+  }
+
+  if (urlStr) {
+    try {
+      const parsed = new URL(urlStr);
+      const urlCheck = `${parsed.pathname} ${parsed.search}`;
+      for (const m of urlCheck.matchAll(/(?<![0-9])(20\d{2})(?![0-9])/g)) {
+        const yr = Number.parseInt(m[1], 10);
+        if (yr >= 2015 && yr < targetYear) {
+          return { rejected: true, reason: "republicacion_vieja" };
+        }
+      }
+    } catch {
+      // Ignore invalid URL
+    }
+  }
+
+  const cleanedTitle = title.replace(REGULATION_YEAR_RE, " ");
+  for (const m of cleanedTitle.matchAll(/(?<![0-9])(20\d{2})(?![0-9])/g)) {
+    const yr = Number.parseInt(m[1], 10);
+    if (yr >= 2015 && yr < targetYear) {
+      return { rejected: true, reason: "republicacion_vieja" };
+    }
+  }
+
+  const cleanedExcerpt = excerpt.replace(REGULATION_YEAR_RE, " ");
+  const excerptYearRe = /(?:\b(?:en|de|desde|in|from|since|copyright|©|updated|actualizado|published|publicado)\s+|\(|\[|\b\d{1,2}[/-]\d{1,2}[/-])(20\d{2})(?![0-9])|(?<![0-9])(20\d{2})-\d{2}-\d{2}/gi;
+  for (const m of cleanedExcerpt.matchAll(excerptYearRe)) {
+    const yr = Number.parseInt(m[1] || m[2] || "", 10);
+    if (yr >= 2015 && yr < targetYear) {
+      return { rejected: true, reason: "republicacion_vieja" };
+    }
+  }
+
+  return { rejected: false, reason: "" };
+}
+
+function isEvergreenCuriosityCandidate(entry) {
+  const contentKind = String(entry?.content_kind || "news").trim().toLowerCase();
+  if (contentKind === "evergreen") return true;
+  if (contentKind !== "both") return false;
+  const combined = `${String(entry?.raw_title || "").trim()} ${String(entry?.excerpt || "").trim()}`.trim();
+  if (EPHEMERAL_BREAKING_RE.test(combined)) return false;
+  return EVERGREEN_CURIOSITY_CUE_RE.test(combined);
+}
+
 async function countedFetch(url, options, subreq) {
   if (subreq) {
     if (subreq.count >= subreq.limit) {
@@ -9258,22 +9947,30 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
 
   // Strict Cloudflare Free Tier subrequest budget guard (limit = 50 external fetches per invocation)
   const subreq = { count: 0, limit: 40 };
+  const { spainToday, spainYesterday } = getSpainDates(new Date(startedMs));
 
   const isEveningRun = scheduledCron === "25 17 * * *";
-  // Máximo diario razonable: 20 piezas útiles/día (11 mañana + 9 tarde), sin relleno si no hay suficientes útiles
+  // Criterio 1: Noticias nuevas de ayer (máx. 20/día en total, sin relleno)
+  // Criterio 2: Curiosidades evergreen (máx. 1/campo/día, máx. 17/día, sin relleno)
   const targetGeneral = prioritySourceId ? 0 : 4;
   const targetPolitics = prioritySourceId ? 0 : isEveningRun ? 2 : 3;
   const targetAi = prioritySourceId ? 2 : isEveningRun ? 3 : 4;
+  const targetCuriosities = prioritySourceId ? 0 : 3;
 
   let addedGeneral = 0;
   let addedPolitics = 0;
   let addedAi = 0;
+  let addedCuriosities = 0;
   let discardedAi = 0;
   let discardedPolitics = 0;
   let discardedGeneral = 0;
+  let discardedCuriosities = 0;
+  let republicationsRejected = 0;
+  let wrongDateSkipped = 0;
   const discardReasonsAi = [];
   const discardReasonsPolitics = [];
   const discardReasonsGeneral = [];
+  const discardReasonsCuriosities = [];
   let duplicateIgnored = 0;
   let imagesGenerated = 0;
   let storiesGenerated = 0;
@@ -9288,16 +9985,39 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     parseRejects: [],
     insertErrors: [],
   };
-  const notes = [gate.reason];
+  const notes = [gate.reason, `España hoy=${spainToday} ayer=${spainYesterday}`];
 
-  // 1) Cargar fuentes: 2 fijas IA + 2 rotativas IA + 2 rotativas Política (espectros contrastados) + 3 generales = 9 fetches máx
+  // Control diario en D1: cuántas noticias nuevas y curiosidades por campo entraron hoy (hora España)
+  const recentIngestedRows = await env.DB.prepare(
+    `SELECT kind, category, created_at FROM articles ORDER BY created_at DESC LIMIT 250`
+  ).all();
+  let newsAddedTodayInDb = 0;
+  const curiositiesTodayByCat = {};
+  for (const r of recentIngestedRows.results || []) {
+    const ingDay = toSpainDateKeyFromIso(r.created_at, "");
+    if (ingDay !== spainToday) continue;
+    if (r.kind === "evergreen") {
+      const cat = normalizeCategory(r.category);
+      curiositiesTodayByCat[cat] = (curiositiesTodayByCat[cat] || 0) + 1;
+    } else {
+      newsAddedTodayInDb += 1;
+    }
+  }
+  const remainingDailyNewsQuota = Math.max(0, 20 - newsAddedTodayInDb);
+
+  // 1) Cargar fuentes: 2 fijas IA + 2 rotativas IA + 2 rotativas Política + 3 generales + 2 curiosidades = máx 11 fetches
   const sourcesJson = await fetchAssetJson(env, origin, "/config/sources.json");
   const allSources = (Array.isArray(sourcesJson) ? sourcesJson : sourcesJson?.sources || []).filter(
     (s) => s && s.rss_url && s.enabled !== false
   );
-  const aiSources = allSources.filter((s) => s.lane === "ia" || s.category === "ia");
-  const politicsSources = allSources.filter((s) => s.category === "politica");
-  const generalSources = allSources.filter((s) => s.lane !== "ia" && s.category !== "ia" && s.category !== "politica");
+  const aiSources = allSources.filter((s) => (s.lane === "ia" || s.category === "ia") && s.content_kind !== "evergreen");
+  const politicsSources = allSources.filter((s) => s.category === "politica" && s.content_kind !== "evergreen");
+  const generalSources = allSources.filter(
+    (s) => s.lane !== "ia" && s.category !== "ia" && s.category !== "politica" && s.content_kind !== "evergreen"
+  );
+  const curiositySources = allSources.filter(
+    (s) => (s.content_kind === "evergreen" || s.content_kind === "both") && (curiositiesTodayByCat[normalizeCategory(s.category)] || 0) < 1
+  );
 
   const runCounterRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM pipeline_runs").first();
   const runIdx = Number(runCounterRow?.cnt || 0);
@@ -9315,16 +10035,22 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   let selectedAiSources = [];
   let selectedPoliticsSources = [];
   let selectedGeneralSources = [];
-  let effectiveTargetAi = targetAi;
-  let effectiveTargetPolitics = targetPolitics;
+  let selectedCuriositySources = [];
+  let effectiveTargetAi = Math.min(targetAi, remainingDailyNewsQuota);
+  let effectiveTargetPolitics = Math.min(targetPolitics, Math.max(0, remainingDailyNewsQuota - effectiveTargetAi));
+  let effectiveTargetGeneral = Math.min(targetGeneral, Math.max(0, remainingDailyNewsQuota - effectiveTargetAi - effectiveTargetPolitics));
   if (prioritySourceId) {
     const exact = allSources.filter((s) => s.id === prioritySourceId);
     if (exact.length && exact[0].category === "politica") {
       selectedPoliticsSources = exact;
       effectiveTargetAi = 0;
-      effectiveTargetPolitics = 2;
+      effectiveTargetPolitics = Math.min(2, remainingDailyNewsQuota || 2);
+      effectiveTargetGeneral = 0;
     } else {
       selectedAiSources = exact.length ? exact : aiSources.slice(0, 2);
+      effectiveTargetAi = Math.min(2, remainingDailyNewsQuota || 2);
+      effectiveTargetPolitics = 0;
+      effectiveTargetGeneral = 0;
     }
   } else {
     const pinnedAi = aiSources.filter((s) => s.always_fetch).slice(0, 2);
@@ -9333,8 +10059,20 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     selectedAiSources = [...pinnedAi, ...rotatingAi];
     selectedPoliticsSources = pickRotating(politicsSources, 2);
     selectedGeneralSources = pickRotating(generalSources, 3);
+    const alreadyPickedSrcIds = new Set(
+      [...selectedAiSources, ...selectedPoliticsSources, ...selectedGeneralSources].map((s) => s.id)
+    );
+    selectedCuriositySources = pickRotating(
+      curiositySources.filter((s) => !alreadyPickedSrcIds.has(s.id)),
+      2
+    );
   }
-  const selectedSources = [...selectedAiSources, ...selectedPoliticsSources, ...selectedGeneralSources];
+  const selectedSources = [
+    ...selectedAiSources,
+    ...selectedPoliticsSources,
+    ...selectedGeneralSources,
+    ...selectedCuriositySources,
+  ];
 
   // Índice de deduplicación ANTES de generar (URL canónica + title_hash + similitud de titular)
   const existingRows = await env.DB.prepare(
@@ -9343,6 +10081,8 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const seenUrls = new Set((existingRows.results || []).map((r) => r.canonical_url));
   const seenHashes = new Set((existingRows.results || []).map((r) => r.title_hash));
   const seenTitleSets = (existingRows.results || []).map((r) => titleWordSet(r.headline));
+
+  const curiosityCandidates = [];
 
   const collectLaneCandidates = async (sources, lane) => {
     const list = [];
@@ -9363,26 +10103,17 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
           failedSources += 1;
           if (lane === "ia") discardReasonsAi.push(`fuente_caida:${src.id}(${resp.status})`);
           else if (lane === "politica") discardReasonsPolitics.push(`fuente_caida:${src.id}(${resp.status})`);
+          else if (lane === "curiosidades") discardReasonsCuriosities.push(`fuente_caida:${src.id}(${resp.status})`);
           continue;
         }
         const xmlText = await resp.text();
         const parsed = parseRssOrAtomEntries(xmlText, src);
         let perSource = 0;
+        let perSourceCuriosity = 0;
         for (const entry of parsed) {
-          if (perSource >= 2) break;
-          if (!isArticleFreshEnough(entry.published_at, 7)) {
-            if (lane === "ia") {
-              discardedAi += 1;
-              discardReasonsAi.push(`antigua:${src.id}`);
-            } else if (lane === "politica") {
-              discardedPolitics += 1;
-              discardReasonsPolitics.push(`antigua:${src.id}`);
-            } else {
-              discardedGeneral += 1;
-              discardReasonsGeneral.push("antigua(>7d)");
-            }
-            continue;
-          }
+          if (lane === "curiosidades" && perSourceCuriosity >= 1) break;
+          if (lane !== "curiosidades" && perSource >= 2 && perSourceCuriosity >= 1) break;
+
           const tHash = await sha256Hex(normalizeText(entry.raw_title), 32);
           if (
             seenUrls.has(entry.canonical_url) ||
@@ -9392,6 +10123,26 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
             duplicateIgnored += 1;
             continue;
           }
+
+          const repubCheck = detectOldRepublication(entry, spainYesterday);
+          if (repubCheck.rejected) {
+            republicationsRejected += 1;
+            if (lane === "ia") {
+              discardedAi += 1;
+              discardReasonsAi.push(`republicacion_vieja:${src.id}`);
+            } else if (lane === "politica") {
+              discardedPolitics += 1;
+              discardReasonsPolitics.push(`republicacion_vieja:${src.id}`);
+            } else if (lane === "curiosidades") {
+              discardedCuriosities += 1;
+              discardReasonsCuriosities.push(`republicacion_vieja:${src.id}`);
+            } else {
+              discardedGeneral += 1;
+              discardReasonsGeneral.push("republicacion_vieja");
+            }
+            continue;
+          }
+
           const utilCheck = evaluateCandidateUtility(entry);
           if (!utilCheck.ok) {
             if (lane === "ia") {
@@ -9400,22 +10151,73 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
             } else if (lane === "politica") {
               discardedPolitics += 1;
               discardReasonsPolitics.push(`${utilCheck.reason}:${src.id}`);
+            } else if (lane === "curiosidades") {
+              discardedCuriosities += 1;
+              discardReasonsCuriosities.push(`${utilCheck.reason}:${src.id}`);
             } else {
               discardedGeneral += 1;
               discardReasonsGeneral.push(utilCheck.reason);
             }
             continue;
           }
-          seenUrls.add(entry.canonical_url);
-          seenHashes.add(tHash);
-          seenTitleSets.push(titleWordSet(entry.raw_title));
-          list.push({ ...entry, _lane: lane });
-          perSource += 1;
+
+          const cat = normalizeCategory(entry.category);
+          if (lane === "curiosidades") {
+            if ((curiositiesTodayByCat[cat] || 0) < 1 && isEvergreenCuriosityCandidate(entry)) {
+              seenUrls.add(entry.canonical_url);
+              seenHashes.add(tHash);
+              seenTitleSets.push(titleWordSet(entry.raw_title));
+              list.push({ ...entry, _lane: "curiosidades", target_kind: "evergreen" });
+              perSourceCuriosity += 1;
+            } else {
+              discardedCuriosities += 1;
+              discardReasonsCuriosities.push(`cupo_o_no_curiosidad:${cat}`);
+            }
+            continue;
+          }
+
+          // Criterio 1 (Noticias nuevas): EXCLUSIVAMENTE published_at === spainYesterday (hora España)
+          if (entry.has_pub_date !== false && entry.published_at === spainYesterday && perSource < 2) {
+            seenUrls.add(entry.canonical_url);
+            seenHashes.add(tHash);
+            seenTitleSets.push(titleWordSet(entry.raw_title));
+            list.push({ ...entry, _lane: lane, target_kind: "news" });
+            perSource += 1;
+            continue;
+          }
+
+          // Criterio 2 (Curiosidades desde fuentes 'both' si el campo aún no tiene curiosidad hoy)
+          if (
+            targetCuriosities > 0 &&
+            perSourceCuriosity < 1 &&
+            (curiositiesTodayByCat[cat] || 0) < 1 &&
+            isEvergreenCuriosityCandidate(entry)
+          ) {
+            seenUrls.add(entry.canonical_url);
+            seenHashes.add(tHash);
+            seenTitleSets.push(titleWordSet(entry.raw_title));
+            curiosityCandidates.push({ ...entry, _lane: "curiosidades", target_kind: "evergreen" });
+            perSourceCuriosity += 1;
+            continue;
+          }
+
+          wrongDateSkipped += 1;
+          if (lane === "ia") {
+            discardedAi += 1;
+            discardReasonsAi.push(`fecha_no_ayer:${src.id}`);
+          } else if (lane === "politica") {
+            discardedPolitics += 1;
+            discardReasonsPolitics.push(`fecha_no_ayer:${src.id}`);
+          } else {
+            discardedGeneral += 1;
+            discardReasonsGeneral.push(`fecha_no_ayer(${entry.published_at})`);
+          }
         }
       } catch (err) {
         failedSources += 1;
         if (lane === "ia") discardReasonsAi.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
         else if (lane === "politica") discardReasonsPolitics.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
+        else if (lane === "curiosidades") discardReasonsCuriosities.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
       }
     }
     return list;
@@ -9424,7 +10226,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const aiCandidates = await collectLaneCandidates(selectedAiSources, "ia");
   const politicsCandidates = await collectLaneCandidates(selectedPoliticsSources, "politica");
   const generalCandidates = await collectLaneCandidates(selectedGeneralSources, "general");
-  const candidates = [...aiCandidates, ...politicsCandidates, ...generalCandidates];
+  const directCuriosityCandidates = await collectLaneCandidates(selectedCuriositySources, "curiosidades");
+  const allCuriosityCandidates = [...directCuriosityCandidates, ...curiosityCandidates];
+  const candidates = [...aiCandidates, ...politicsCandidates, ...generalCandidates, ...allCuriosityCandidates];
 
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
 
@@ -9447,7 +10251,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     discardReasonsPolitics.push(r.reason);
   });
 
-  const genFiltered = targetGeneral > 0
+  const genFiltered = effectiveTargetGeneral > 0
     ? await classifyLaneCandidatesBatch(generalCandidates, "general", env, fatalTracker, subreq)
     : { selected: [], rejected: [] };
   genFiltered.rejected.forEach((r) => {
@@ -9467,10 +10271,20 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
 
   const processLane = async (laneEntries, lane, maxPublish) => {
     let published = 0;
-    const maxAttempts = Math.min(laneEntries.length, maxPublish + 1);
+    const isCuriosityLane = lane === "curiosidades";
+    const maxAttempts = Math.min(laneEntries.length, maxPublish + 2);
     for (let i = 0; i < maxAttempts && published < maxPublish; i += 1) {
       const entry = laneEntries[i];
-      const unified = await generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, lane, subreq);
+      const entryCat = normalizeCategory(entry.category);
+      if (isCuriosityLane && (curiositiesTodayByCat[entryCat] || 0) >= 1) {
+        continue;
+      }
+      const effectivePromptLane = isCuriosityLane
+        ? entryCat === "politica"
+          ? "politica"
+          : "general"
+        : lane;
+      const unified = await generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, effectivePromptLane, subreq);
       if (!unified) continue;
 
       if (unified.pass_quality === false) {
@@ -9481,6 +10295,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         } else if (lane === "politica") {
           discardedPolitics += 1;
           discardReasonsPolitics.push(reason);
+        } else if (lane === "curiosidades") {
+          discardedCuriosities += 1;
+          discardReasonsCuriosities.push(reason);
         } else {
           discardedGeneral += 1;
           discardReasonsGeneral.push(reason);
@@ -9488,12 +10305,17 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         continue;
       }
 
-      const article = await assembleWorkerArticle(entry, unified, diag);
+      const article = await assembleWorkerArticle(
+        { ...entry, target_kind: isCuriosityLane ? "evergreen" : "news" },
+        unified,
+        diag
+      );
       if (!article) continue;
+      article.kind = isCuriosityLane ? "evergreen" : "news";
       if (lane === "ia") {
         article.category = "ia";
         article.category_label = CATEGORY_LABELS.ia;
-      } else if (lane === "politica") {
+      } else if (lane === "politica" || article.category === "politica") {
         article.category = "politica";
         article.category_label = CATEGORY_LABELS.politica;
         article.politics = sanitizePoliticsMetadata(unified.politics || article.politics, {
@@ -9533,6 +10355,9 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         const changes = Number(insertRes?.meta?.changes ?? 1);
         if (changes > 0) {
           published += 1;
+          if (isCuriosityLane) {
+            curiositiesTodayByCat[article.category] = (curiositiesTodayByCat[article.category] || 0) + 1;
+          }
         } else {
           duplicateIgnored += 1;
           continue;
@@ -9554,13 +10379,20 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
 
   addedAi = await processLane(aiFiltered.selected, "ia", effectiveTargetAi);
   addedPolitics = await processLane(polFiltered.selected, "politica", effectiveTargetPolitics);
-  addedGeneral = await processLane(genFiltered.selected, "general", targetGeneral);
-  const addedCount = addedAi + addedPolitics + addedGeneral;
+  addedGeneral = await processLane(genFiltered.selected, "general", effectiveTargetGeneral);
+  addedCuriosities = targetCuriosities > 0
+    ? await processLane(allCuriosityCandidates, "curiosidades", targetCuriosities)
+    : 0;
+  const newsAddedCount = addedAi + addedPolitics + addedGeneral;
+  const addedCount = newsAddedCount + addedCuriosities;
 
   const uniqueSample = (arr) => [...new Set(arr)].slice(0, 3).join("; ");
   notes.push(`Carril IA=${addedAi}/${effectiveTargetAi} (descartadas=${discardedAi}${discardReasonsAi.length ? `: ${uniqueSample(discardReasonsAi)}` : ""})`);
   notes.push(`Carril Política=${addedPolitics}/${effectiveTargetPolitics} (descartadas=${discardedPolitics}${discardReasonsPolitics.length ? `: ${uniqueSample(discardReasonsPolitics)}` : ""})`);
-  notes.push(`Carril General=${addedGeneral}/${targetGeneral} (descartadas=${discardedGeneral}${discardReasonsGeneral.length ? `: ${uniqueSample(discardReasonsGeneral)}` : ""})`);
+  notes.push(`Carril General=${addedGeneral}/${effectiveTargetGeneral} (descartadas=${discardedGeneral}${discardReasonsGeneral.length ? `: ${uniqueSample(discardReasonsGeneral)}` : ""})`);
+  notes.push(`Curiosidades=${addedCuriosities}/${targetCuriosities} (descartadas=${discardedCuriosities}${discardReasonsCuriosities.length ? `: ${uniqueSample(discardReasonsCuriosities)}` : ""})`);
+  if (republicationsRejected > 0) notes.push(`republicacion_vieja=${republicationsRejected}`);
+  if (wrongDateSkipped > 0) notes.push(`fecha_no_ayer=${wrongDateSkipped}`);
   if (diag.aiModelUsed) notes.push(`IA=${diag.aiModelUsed.split("/").pop()}`);
   if (storiesGenerated > 0 || storiesBackfilled > 0) {
     notes.push(`2D+Texto nuevas=${storiesGenerated} convertidas=${storiesBackfilled} audios=${audioPrecached}`);
@@ -9654,9 +10486,15 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     status: runStatus,
     trigger_source: triggerSource,
     scheduled_cron: scheduledCron || null,
+    spain_today: spainToday,
+    spain_yesterday: spainYesterday,
     started_at: startedAt,
     finished_at: finishedAt,
     added_count: addedCount,
+    news_added_count: newsAddedCount,
+    curiosities_added_count: addedCuriosities,
+    republications_rejected: republicationsRejected,
+    wrong_date_skipped: wrongDateSkipped,
     images_generated: imagesGenerated,
     images_pending: imagesPending,
     stories_generated: storiesGenerated,
@@ -11371,7 +12209,54 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     return "";
   };
 
-  // Priority 0: Explicit top-priority user pieces (Qubot, Tardígrados, Piedra Rosetta 1 & 2, Microduck)
+  // Priority 0a: Yesterday's news (kind='news' published_at = spainYesterday, then newest news) — SOLO voz Gemini
+  const { spainToday, spainYesterday } = getSpainDates();
+  try {
+    const yesterdayNewsRes = await env.DB.prepare(
+      `SELECT a.id FROM articles a
+       WHERE a.kind = 'news'
+         AND a.published_at = ?
+         AND a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
+       ORDER BY a.published_at DESC, a.created_at DESC
+       LIMIT ?`
+    ).bind(spainYesterday, Math.max(12, maxCount * 2)).all();
+    for (const r of yesterdayNewsRes.results || []) {
+      if (queueIds.length >= maxCount || seen.has(r.id)) continue;
+      const reason = await inspectAudioNeed(r.id, "yesterday_news_missing");
+      if (reason) {
+        queueIds.push({ id: r.id, reason });
+        seen.add(r.id);
+      }
+    }
+  } catch {
+    // Non-fatal
+  }
+
+  // Priority 0b: Today's curiosities (kind='evergreen' ingested today in Spain timezone) — SOLO voz Gemini
+  if (queueIds.length < maxCount) {
+    try {
+      const todayCurRes = await env.DB.prepare(
+        `SELECT a.id, a.created_at FROM articles a
+         WHERE a.kind = 'evergreen'
+           AND a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
+         ORDER BY a.created_at DESC
+         LIMIT 40`
+      ).all();
+      for (const r of todayCurRes.results || []) {
+        if (queueIds.length >= maxCount || seen.has(r.id)) continue;
+        if (toSpainDateKeyFromIso(r.created_at, "") !== spainToday) continue;
+        const reason = await inspectAudioNeed(r.id, "today_curiosity_missing");
+        if (reason) {
+          queueIds.push({ id: r.id, reason });
+          seen.add(r.id);
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  // Priority 0c: Explicit top-priority user pieces (Qubot, Tardígrados, Piedra Rosetta 1 & 2, Microduck)
   for (const id of PRIORITY_PINNED_AUDIO_IDS) {
     if (queueIds.length >= maxCount || seen.has(id)) continue;
     const reason = await inspectAudioNeed(id, "pinned_top_missing");
@@ -11404,8 +12289,8 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     // Column migration safety
   }
 
-  // Priority 2: the curated Tekia QA & initial Politics pieces (missing Gemini OR still old <20kHz WAV)
-  for (const id of [...TEKIA_SHOWCASE_IDS, ...CURATED_POLITICS_IDS]) {
+  // Priority 2: the curated Tekia QA, initial Politics & daily coverage pieces (missing Gemini OR still old <20kHz WAV)
+  for (const id of [...CURATED_DAILY_COVERAGE_IDS, ...CURATED_POLITICS_IDS, ...TEKIA_SHOWCASE_IDS]) {
     if (queueIds.length >= maxCount || seen.has(id)) continue;
     const reason = await inspectAudioNeed(id, "showcase_missing");
     if (reason) {
@@ -12046,4 +12931,18 @@ export default {
       })
     );
   },
+};
+
+export {
+  CURATED_DAILY_COVERAGE_ARTICLES,
+  CURATED_POLITICS_ARTICLES,
+  decorateArticleContentFields,
+  detectOldRepublication,
+  getSpainDateString,
+  getSpainDates,
+  isEvergreenCuriosityCandidate,
+  normalizeArticleRecord,
+  normalizeContentMode,
+  rankAndFilterArticles,
+  toSpainDateKeyFromIso,
 };

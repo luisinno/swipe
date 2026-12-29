@@ -2,31 +2,100 @@
   "version": 5,
   "updated_at": "2026-12-29",
   "categories": [
-    { "id": "ia", "label": "IA y tecnología" },
-    { "id": "ciencia", "label": "Ciencia" },
-    { "id": "historia", "label": "Historia" },
-    { "id": "geografia", "label": "Geografía" },
-    { "id": "economia", "label": "Economía y dinero" },
-    { "id": "psicologia", "label": "Psicología" },
-    { "id": "salud", "label": "Salud y hábitos" },
-    { "id": "deporte", "label": "Deporte" },
-    { "id": "cine", "label": "Cine" },
-    { "id": "musica", "label": "Música" },
-    { "id": "idiomas", "label": "Idiomas" },
-    { "id": "matematicas", "label": "Matemáticas" },
-    { "id": "filosofia", "label": "Filosofía" },
-    { "id": "productividad", "label": "Productividad" },
-    { "id": "estudios", "label": "Estudios" },
-    { "id": "curiosidades", "label": "Curiosidades" },
-    { "id": "politica", "label": "Política" }
+    {
+      "id": "ia",
+      "label": "IA y tecnología"
+    },
+    {
+      "id": "ciencia",
+      "label": "Ciencia"
+    },
+    {
+      "id": "historia",
+      "label": "Historia"
+    },
+    {
+      "id": "geografia",
+      "label": "Geografía"
+    },
+    {
+      "id": "economia",
+      "label": "Economía y dinero"
+    },
+    {
+      "id": "psicologia",
+      "label": "Psicología"
+    },
+    {
+      "id": "salud",
+      "label": "Salud y hábitos"
+    },
+    {
+      "id": "deporte",
+      "label": "Deporte"
+    },
+    {
+      "id": "cine",
+      "label": "Cine"
+    },
+    {
+      "id": "musica",
+      "label": "Música"
+    },
+    {
+      "id": "idiomas",
+      "label": "Idiomas"
+    },
+    {
+      "id": "matematicas",
+      "label": "Matemáticas"
+    },
+    {
+      "id": "filosofia",
+      "label": "Filosofía"
+    },
+    {
+      "id": "productividad",
+      "label": "Productividad"
+    },
+    {
+      "id": "estudios",
+      "label": "Estudios"
+    },
+    {
+      "id": "curiosidades",
+      "label": "Curiosidades"
+    },
+    {
+      "id": "politica",
+      "label": "Política"
+    }
   ],
   "politics_types": [
-    { "id": "espana", "label": "España" },
-    { "id": "internacional", "label": "Internacional" },
-    { "id": "economia_politica", "label": "Economía política" },
-    { "id": "elecciones", "label": "Elecciones" },
-    { "id": "instituciones", "label": "Instituciones" },
-    { "id": "fact_check", "label": "Fact-check" }
+    {
+      "id": "espana",
+      "label": "España"
+    },
+    {
+      "id": "internacional",
+      "label": "Internacional"
+    },
+    {
+      "id": "economia_politica",
+      "label": "Economía política"
+    },
+    {
+      "id": "elecciones",
+      "label": "Elecciones"
+    },
+    {
+      "id": "instituciones",
+      "label": "Instituciones"
+    },
+    {
+      "id": "fact_check",
+      "label": "Fact-check"
+    }
   ],
   "sources": [
     {
@@ -38,7 +107,8 @@
       "rss_url": "https://github.com/google-antigravity/antigravity-cli/releases.atom",
       "site_url": "https://github.com/google-antigravity/antigravity-cli/releases",
       "language": "en",
-      "priority": 100
+      "priority": 100,
+      "content_kind": "news"
     },
     {
       "id": "google-gemini-blog",
@@ -49,7 +119,8 @@
       "rss_url": "https://blog.google/products-and-platforms/products/gemini/rss/",
       "site_url": "https://blog.google/products-and-platforms/products/gemini/",
       "language": "en",
-      "priority": 100
+      "priority": 100,
+      "content_kind": "news"
     },
     {
       "id": "google-gemini-cli",
@@ -59,7 +130,8 @@
       "rss_url": "https://github.com/google-gemini/gemini-cli/releases.atom",
       "site_url": "https://github.com/google-gemini/gemini-cli/releases",
       "language": "en",
-      "priority": 98
+      "priority": 98,
+      "content_kind": "news"
     },
     {
       "id": "google-ai-blog",
@@ -69,7 +141,8 @@
       "rss_url": "https://blog.google/technology/ai/rss/",
       "site_url": "https://blog.google/technology/ai/",
       "language": "en",
-      "priority": 96
+      "priority": 96,
+      "content_kind": "news"
     },
     {
       "id": "google-deepmind-blog",
@@ -79,7 +152,8 @@
       "rss_url": "https://deepmind.google/blog/rss.xml",
       "site_url": "https://deepmind.google/blog/",
       "language": "en",
-      "priority": 95
+      "priority": 95,
+      "content_kind": "news"
     },
     {
       "id": "google-antigravity-blog",
@@ -89,7 +163,8 @@
       "rss_url": "https://antigravity.google/blog/rss.xml",
       "site_url": "https://antigravity.google/blog/",
       "language": "en",
-      "priority": 97
+      "priority": 97,
+      "content_kind": "news"
     },
     {
       "id": "google-developers-blog",
@@ -99,7 +174,8 @@
       "rss_url": "https://developers.googleblog.com/feeds/posts/default/?alt=rss",
       "site_url": "https://developers.googleblog.com/",
       "language": "en",
-      "priority": 90
+      "priority": 90,
+      "content_kind": "news"
     },
     {
       "id": "google-research-blog",
@@ -109,7 +185,8 @@
       "rss_url": "https://research.google/blog/rss/",
       "site_url": "https://research.google/blog/",
       "language": "en",
-      "priority": 89
+      "priority": 89,
+      "content_kind": "both"
     },
     {
       "id": "anthropic-claude-code",
@@ -119,7 +196,8 @@
       "rss_url": "https://github.com/anthropics/claude-code/releases.atom",
       "site_url": "https://github.com/anthropics/claude-code/releases",
       "language": "en",
-      "priority": 96
+      "priority": 96,
+      "content_kind": "news"
     },
     {
       "id": "anthropic-news",
@@ -129,7 +207,8 @@
       "rss_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml",
       "site_url": "https://www.anthropic.com/news",
       "language": "en",
-      "priority": 95
+      "priority": 95,
+      "content_kind": "news"
     },
     {
       "id": "openai-codex",
@@ -139,7 +218,8 @@
       "rss_url": "https://github.com/openai/codex/releases.atom",
       "site_url": "https://github.com/openai/codex/releases",
       "language": "en",
-      "priority": 95
+      "priority": 95,
+      "content_kind": "news"
     },
     {
       "id": "openai-news",
@@ -149,7 +229,8 @@
       "rss_url": "https://openai.com/news/rss.xml",
       "site_url": "https://openai.com/news/",
       "language": "en",
-      "priority": 92
+      "priority": 92,
+      "content_kind": "news"
     },
     {
       "id": "meta-ai-blog",
@@ -159,7 +240,8 @@
       "rss_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_meta_ai.xml",
       "site_url": "https://ai.meta.com/blog/",
       "language": "en",
-      "priority": 92
+      "priority": 92,
+      "content_kind": "news"
     },
     {
       "id": "meta-llama-releases",
@@ -169,7 +251,8 @@
       "rss_url": "https://github.com/meta-llama/llama-models/releases.atom",
       "site_url": "https://github.com/meta-llama/llama-models/releases",
       "language": "en",
-      "priority": 91
+      "priority": 91,
+      "content_kind": "news"
     },
     {
       "id": "xai-release-notes",
@@ -180,7 +263,8 @@
       "rss_url": "https://docs.x.ai/docs/release-notes",
       "site_url": "https://docs.x.ai/docs/release-notes",
       "language": "en",
-      "priority": 90
+      "priority": 90,
+      "content_kind": "news"
     },
     {
       "id": "huggingface-transformers",
@@ -190,7 +274,8 @@
       "rss_url": "https://github.com/huggingface/transformers/releases.atom",
       "site_url": "https://github.com/huggingface/transformers/releases",
       "language": "en",
-      "priority": 91
+      "priority": 91,
+      "content_kind": "news"
     },
     {
       "id": "huggingface-blog",
@@ -200,7 +285,8 @@
       "rss_url": "https://huggingface.co/blog/feed.xml",
       "site_url": "https://huggingface.co/blog",
       "language": "en",
-      "priority": 93
+      "priority": 93,
+      "content_kind": "both"
     },
     {
       "id": "simon-willison",
@@ -210,7 +296,8 @@
       "rss_url": "https://simonwillison.net/atom/everything/",
       "site_url": "https://simonwillison.net/",
       "language": "en",
-      "priority": 91
+      "priority": 91,
+      "content_kind": "news"
     },
     {
       "id": "github-ai-ml",
@@ -220,7 +307,8 @@
       "rss_url": "https://github.blog/ai-and-ml/feed/",
       "site_url": "https://github.blog/ai-and-ml/",
       "language": "en",
-      "priority": 90
+      "priority": 90,
+      "content_kind": "news"
     },
     {
       "id": "arxiv-cs-ai",
@@ -230,7 +318,8 @@
       "rss_url": "https://rss.arxiv.org/rss/cs.AI",
       "site_url": "https://arxiv.org/list/cs.AI/recent",
       "language": "en",
-      "priority": 88
+      "priority": 88,
+      "content_kind": "news"
     },
     {
       "id": "the-hacker-news-ai",
@@ -240,7 +329,8 @@
       "rss_url": "https://feeds.feedburner.com/TheHackersNews",
       "site_url": "https://thehackernews.com/",
       "language": "en",
-      "priority": 85
+      "priority": 85,
+      "content_kind": "news"
     },
     {
       "id": "mit-tech-review",
@@ -249,7 +339,8 @@
       "rss_url": "https://www.technologyreview.com/feed",
       "site_url": "https://www.technologyreview.com/",
       "language": "en",
-      "priority": 84
+      "priority": 84,
+      "content_kind": "both"
     },
     {
       "id": "ars-technica",
@@ -258,7 +349,8 @@
       "rss_url": "https://feeds.arstechnica.com/arstechnica/index",
       "site_url": "https://arstechnica.com/",
       "language": "en",
-      "priority": 82
+      "priority": 82,
+      "content_kind": "news"
     },
     {
       "id": "xataka",
@@ -267,7 +359,8 @@
       "rss_url": "https://feeds.weblogssl.com/xataka2",
       "site_url": "https://www.xataka.com/",
       "language": "es",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "news"
     },
     {
       "id": "nature-journal",
@@ -276,7 +369,8 @@
       "rss_url": "https://www.nature.com/nature.rss",
       "site_url": "https://www.nature.com/",
       "language": "en",
-      "priority": 86
+      "priority": 86,
+      "content_kind": "both"
     },
     {
       "id": "quanta-magazine",
@@ -285,7 +379,8 @@
       "rss_url": "https://www.quantamagazine.org/feed/",
       "site_url": "https://www.quantamagazine.org/",
       "language": "en",
-      "priority": 84
+      "priority": 84,
+      "content_kind": "both"
     },
     {
       "id": "nasa-breaking-news",
@@ -294,7 +389,8 @@
       "rss_url": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
       "site_url": "https://www.nasa.gov/news/",
       "language": "en",
-      "priority": 82
+      "priority": 82,
+      "content_kind": "news"
     },
     {
       "id": "sciencedaily-science",
@@ -303,7 +399,8 @@
       "rss_url": "https://www.sciencedaily.com/rss/top/science.xml",
       "site_url": "https://www.sciencedaily.com/news/top/science/",
       "language": "en",
-      "priority": 79
+      "priority": 79,
+      "content_kind": "news"
     },
     {
       "id": "smithsonian-history",
@@ -312,7 +409,8 @@
       "rss_url": "https://www.smithsonianmag.com/rss/history/",
       "site_url": "https://www.smithsonianmag.com/category/history/",
       "language": "en",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "both"
     },
     {
       "id": "history-today",
@@ -321,7 +419,8 @@
       "rss_url": "https://www.historytoday.com/feed/rss.xml",
       "site_url": "https://www.historytoday.com/",
       "language": "en",
-      "priority": 77
+      "priority": 77,
+      "content_kind": "evergreen"
     },
     {
       "id": "nasa-earth-feed",
@@ -330,7 +429,8 @@
       "rss_url": "https://www.nasa.gov/feed/",
       "site_url": "https://earthobservatory.nasa.gov/",
       "language": "en",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "both"
     },
     {
       "id": "sciencedaily-earth-climate",
@@ -339,7 +439,8 @@
       "rss_url": "https://www.sciencedaily.com/rss/earth_climate.xml",
       "site_url": "https://www.sciencedaily.com/news/earth_climate/",
       "language": "en",
-      "priority": 78
+      "priority": 78,
+      "content_kind": "both"
     },
     {
       "id": "usgs-earthquakes",
@@ -348,7 +449,8 @@
       "rss_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/rss.php",
       "site_url": "https://earthquake.usgs.gov/",
       "language": "en",
-      "priority": 74
+      "priority": 74,
+      "content_kind": "news"
     },
     {
       "id": "imf-publications",
@@ -357,7 +459,8 @@
       "rss_url": "https://www.imf.org/en/publications/rss?language=eng",
       "site_url": "https://www.imf.org/",
       "language": "en",
-      "priority": 84
+      "priority": 84,
+      "content_kind": "both"
     },
     {
       "id": "ecb-press",
@@ -366,7 +469,8 @@
       "rss_url": "https://www.ecb.europa.eu/rss/press.html",
       "site_url": "https://www.ecb.europa.eu/",
       "language": "en",
-      "priority": 82
+      "priority": 82,
+      "content_kind": "news"
     },
     {
       "id": "federal-reserve-press",
@@ -375,7 +479,8 @@
       "rss_url": "https://www.federalreserve.gov/feeds/press_all.xml",
       "site_url": "https://www.federalreserve.gov/",
       "language": "en",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "news"
     },
     {
       "id": "npr-business",
@@ -384,7 +489,8 @@
       "rss_url": "https://feeds.npr.org/1006/rss.xml",
       "site_url": "https://www.npr.org/sections/business/",
       "language": "en",
-      "priority": 77
+      "priority": 77,
+      "content_kind": "news"
     },
     {
       "id": "greater-good-berkeley",
@@ -393,7 +499,8 @@
       "rss_url": "https://greatergood.berkeley.edu/site/rss/articles",
       "site_url": "https://greatergood.berkeley.edu/",
       "language": "en",
-      "priority": 82
+      "priority": 82,
+      "content_kind": "both"
     },
     {
       "id": "psyche",
@@ -402,7 +509,8 @@
       "rss_url": "https://psyche.co/feed.rss",
       "site_url": "https://psyche.co/",
       "language": "en",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "evergreen"
     },
     {
       "id": "psychology-today",
@@ -411,7 +519,8 @@
       "rss_url": "https://www.psychologytoday.com/intl/front/feed",
       "site_url": "https://www.psychologytoday.com/intl",
       "language": "en",
-      "priority": 78
+      "priority": 78,
+      "content_kind": "both"
     },
     {
       "id": "farnam-street",
@@ -420,7 +529,8 @@
       "rss_url": "https://fs.blog/feed/",
       "site_url": "https://fs.blog/",
       "language": "en",
-      "priority": 77
+      "priority": 77,
+      "content_kind": "evergreen"
     },
     {
       "id": "nih-news-in-health",
@@ -429,7 +539,8 @@
       "rss_url": "https://newsinhealth.nih.gov/rss",
       "site_url": "https://newsinhealth.nih.gov/",
       "language": "en",
-      "priority": 85
+      "priority": 85,
+      "content_kind": "both"
     },
     {
       "id": "harvard-gazette-health",
@@ -438,7 +549,8 @@
       "rss_url": "https://news.harvard.edu/gazette/section/health-medicine/feed/",
       "site_url": "https://news.harvard.edu/gazette/section/health-medicine/",
       "language": "en",
-      "priority": 83
+      "priority": 83,
+      "content_kind": "both"
     },
     {
       "id": "sciencedaily-health",
@@ -447,7 +559,8 @@
       "rss_url": "https://www.sciencedaily.com/rss/top/health.xml",
       "site_url": "https://www.sciencedaily.com/news/top/health/",
       "language": "en",
-      "priority": 81
+      "priority": 81,
+      "content_kind": "news"
     },
     {
       "id": "medlineplus-new",
@@ -456,7 +569,8 @@
       "rss_url": "https://www.medlineplus.gov/groupfeeds/new.xml",
       "site_url": "https://medlineplus.gov/",
       "language": "en",
-      "priority": 76
+      "priority": 76,
+      "content_kind": "news"
     },
     {
       "id": "james-clear",
@@ -465,7 +579,8 @@
       "rss_url": "https://jamesclear.com/feed",
       "site_url": "https://jamesclear.com/",
       "language": "en",
-      "priority": 75
+      "priority": 75,
+      "content_kind": "evergreen"
     },
     {
       "id": "bbc-sport-football",
@@ -474,7 +589,8 @@
       "rss_url": "https://feeds.bbci.co.uk/sport/football/rss.xml",
       "site_url": "https://www.bbc.com/sport",
       "language": "en",
-      "priority": 81
+      "priority": 81,
+      "content_kind": "news"
     },
     {
       "id": "espn-top-news",
@@ -483,7 +599,8 @@
       "rss_url": "https://www.espn.com/espn/rss/news",
       "site_url": "https://www.espn.com/",
       "language": "en",
-      "priority": 79
+      "priority": 79,
+      "content_kind": "news"
     },
     {
       "id": "sciencedaily-fitness",
@@ -492,7 +609,8 @@
       "rss_url": "https://www.sciencedaily.com/rss/health_medicine/fitness.xml",
       "site_url": "https://www.sciencedaily.com/news/health_medicine/fitness/",
       "language": "en",
-      "priority": 77
+      "priority": 77,
+      "content_kind": "both"
     },
     {
       "id": "indiewire",
@@ -501,7 +619,8 @@
       "rss_url": "https://www.indiewire.com/feed/",
       "site_url": "https://www.indiewire.com/",
       "language": "en",
-      "priority": 78
+      "priority": 78,
+      "content_kind": "both"
     },
     {
       "id": "espinof",
@@ -510,7 +629,8 @@
       "rss_url": "https://www.espinof.com/index.xml",
       "site_url": "https://www.espinof.com/",
       "language": "es",
-      "priority": 76
+      "priority": 76,
+      "content_kind": "news"
     },
     {
       "id": "npr-music",
@@ -519,7 +639,8 @@
       "rss_url": "https://feeds.npr.org/1039/rss.xml",
       "site_url": "https://www.npr.org/music/",
       "language": "en",
-      "priority": 78
+      "priority": 78,
+      "content_kind": "both"
     },
     {
       "id": "pitchfork",
@@ -528,7 +649,8 @@
       "rss_url": "https://pitchfork.com/feed/rss",
       "site_url": "https://pitchfork.com/",
       "language": "en",
-      "priority": 76
+      "priority": 76,
+      "content_kind": "news"
     },
     {
       "id": "duolingo-blog",
@@ -537,7 +659,8 @@
       "rss_url": "https://blog.duolingo.com/rss/",
       "site_url": "https://blog.duolingo.com/",
       "language": "en",
-      "priority": 78
+      "priority": 78,
+      "content_kind": "both"
     },
     {
       "id": "cambridge-dictionary-blog",
@@ -546,7 +669,8 @@
       "rss_url": "https://dictionaryblog.cambridge.org/feed/",
       "site_url": "https://dictionaryblog.cambridge.org/",
       "language": "en",
-      "priority": 76
+      "priority": 76,
+      "content_kind": "evergreen"
     },
     {
       "id": "quanta-mathematics",
@@ -555,7 +679,8 @@
       "rss_url": "https://www.quantamagazine.org/mathematics/feed/",
       "site_url": "https://www.quantamagazine.org/mathematics/",
       "language": "en",
-      "priority": 82
+      "priority": 82,
+      "content_kind": "evergreen"
     },
     {
       "id": "sciencedaily-computers-math",
@@ -564,7 +689,8 @@
       "rss_url": "https://www.sciencedaily.com/rss/computers_math.xml",
       "site_url": "https://www.sciencedaily.com/news/computers_math/",
       "language": "en",
-      "priority": 77
+      "priority": 77,
+      "content_kind": "both"
     },
     {
       "id": "stanford-encyclopedia-philosophy",
@@ -573,7 +699,8 @@
       "rss_url": "https://plato.stanford.edu/rss/sep.xml",
       "site_url": "https://plato.stanford.edu/",
       "language": "en",
-      "priority": 81
+      "priority": 81,
+      "content_kind": "evergreen"
     },
     {
       "id": "aeon",
@@ -582,7 +709,8 @@
       "rss_url": "https://aeon.co/feed.rss",
       "site_url": "https://aeon.co/",
       "language": "en",
-      "priority": 79
+      "priority": 79,
+      "content_kind": "both"
     },
     {
       "id": "daily-nous",
@@ -591,7 +719,8 @@
       "rss_url": "https://dailynous.com/feed/",
       "site_url": "https://dailynous.com/",
       "language": "en",
-      "priority": 75
+      "priority": 75,
+      "content_kind": "news"
     },
     {
       "id": "cal-newport",
@@ -600,7 +729,8 @@
       "rss_url": "https://calnewport.com/blog/feed/",
       "site_url": "https://calnewport.com/blog/",
       "language": "en",
-      "priority": 81
+      "priority": 81,
+      "content_kind": "both"
     },
     {
       "id": "ness-labs",
@@ -609,7 +739,8 @@
       "rss_url": "https://nesslabs.com/feed",
       "site_url": "https://nesslabs.com/",
       "language": "en",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "both"
     },
     {
       "id": "zen-habits",
@@ -618,7 +749,8 @@
       "rss_url": "https://zenhabits.net/feed/",
       "site_url": "https://zenhabits.net/",
       "language": "en",
-      "priority": 75
+      "priority": 75,
+      "content_kind": "evergreen"
     },
     {
       "id": "learning-scientists",
@@ -627,7 +759,8 @@
       "rss_url": "https://www.learningscientists.org/blog?format=rss",
       "site_url": "https://www.learningscientists.org/blog",
       "language": "en",
-      "priority": 83
+      "priority": 83,
+      "content_kind": "evergreen"
     },
     {
       "id": "scott-young",
@@ -636,7 +769,8 @@
       "rss_url": "https://www.scotthyoung.com/blog/feed/",
       "site_url": "https://www.scotthyoung.com/blog/",
       "language": "en",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "evergreen"
     },
     {
       "id": "sciencedaily-mind-brain",
@@ -645,7 +779,8 @@
       "rss_url": "https://www.sciencedaily.com/rss/mind_brain.xml",
       "site_url": "https://www.sciencedaily.com/news/mind_brain/",
       "language": "en",
-      "priority": 78
+      "priority": 78,
+      "content_kind": "both"
     },
     {
       "id": "edutopia",
@@ -654,7 +789,8 @@
       "rss_url": "https://www.edutopia.org/rss.xml",
       "site_url": "https://www.edutopia.org/",
       "language": "en",
-      "priority": 76
+      "priority": 76,
+      "content_kind": "both"
     },
     {
       "id": "atlas-obscura",
@@ -663,7 +799,8 @@
       "rss_url": "https://www.atlasobscura.com/feeds/latest",
       "site_url": "https://www.atlasobscura.com/",
       "language": "en",
-      "priority": 80
+      "priority": 80,
+      "content_kind": "evergreen"
     },
     {
       "id": "livescience",
@@ -672,7 +809,8 @@
       "rss_url": "https://www.livescience.com/feeds/all",
       "site_url": "https://www.livescience.com/",
       "language": "en",
-      "priority": 78
+      "priority": 78,
+      "content_kind": "both"
     },
     {
       "id": "mental-floss",
@@ -681,7 +819,8 @@
       "rss_url": "https://www.mentalfloss.com/rss.xml",
       "site_url": "https://www.mentalfloss.com/",
       "language": "en",
-      "priority": 75
+      "priority": 75,
+      "content_kind": "evergreen"
     },
     {
       "id": "eldiario-politica",
@@ -692,7 +831,8 @@
       "rss_url": "https://www.eldiario.es/rss/",
       "site_url": "https://www.eldiario.es/",
       "language": "es",
-      "priority": 86
+      "priority": 86,
+      "content_kind": "news"
     },
     {
       "id": "the-guardian-politics",
@@ -703,7 +843,8 @@
       "rss_url": "https://www.theguardian.com/politics/rss",
       "site_url": "https://www.theguardian.com/politics",
       "language": "en",
-      "priority": 84
+      "priority": 84,
+      "content_kind": "news"
     },
     {
       "id": "publico-politica",
@@ -714,7 +855,8 @@
       "rss_url": "https://www.publico.es/rss",
       "site_url": "https://www.publico.es/",
       "language": "es",
-      "priority": 82
+      "priority": 82,
+      "content_kind": "news"
     },
     {
       "id": "bbc-news-politics",
@@ -725,7 +867,8 @@
       "rss_url": "https://feeds.bbci.co.uk/news/politics/rss.xml",
       "site_url": "https://www.bbc.com/news/politics",
       "language": "en",
-      "priority": 87
+      "priority": 87,
+      "content_kind": "both"
     },
     {
       "id": "euronews-espana",
@@ -736,7 +879,8 @@
       "rss_url": "https://es.euronews.com/rss",
       "site_url": "https://es.euronews.com/",
       "language": "es",
-      "priority": 85
+      "priority": 85,
+      "content_kind": "both"
     },
     {
       "id": "politico-europe",
@@ -747,7 +891,8 @@
       "rss_url": "https://www.politico.eu/feed/",
       "site_url": "https://www.politico.eu/",
       "language": "en",
-      "priority": 86
+      "priority": 86,
+      "content_kind": "news"
     },
     {
       "id": "el-pais-espana",
@@ -758,7 +903,8 @@
       "rss_url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",
       "site_url": "https://elpais.com/espana/",
       "language": "es",
-      "priority": 86
+      "priority": 86,
+      "content_kind": "news"
     },
     {
       "id": "el-mundo-espana",
@@ -769,7 +915,8 @@
       "rss_url": "https://e00-elmundo.uecdn.es/elmundo/rss/espana.xml",
       "site_url": "https://www.elmundo.es/espana.html",
       "language": "es",
-      "priority": 85
+      "priority": 85,
+      "content_kind": "news"
     },
     {
       "id": "abc-espana",
@@ -780,7 +927,8 @@
       "rss_url": "https://www.abc.es/rss/2.0/espana/",
       "site_url": "https://www.abc.es/espana/",
       "language": "es",
-      "priority": 84
+      "priority": 84,
+      "content_kind": "news"
     },
     {
       "id": "telegraph-politics",
@@ -791,7 +939,8 @@
       "rss_url": "https://www.telegraph.co.uk/politics/rss.xml",
       "site_url": "https://www.telegraph.co.uk/politics/",
       "language": "en",
-      "priority": 83
+      "priority": 83,
+      "content_kind": "news"
     },
     {
       "id": "maldita-factcheck",
@@ -802,7 +951,8 @@
       "rss_url": "https://maldita.es/feed/",
       "site_url": "https://maldita.es/",
       "language": "es",
-      "priority": 86
+      "priority": 86,
+      "content_kind": "both"
     },
     {
       "id": "newtral-factcheck",
@@ -813,7 +963,8 @@
       "rss_url": "https://www.newtral.es/feed/",
       "site_url": "https://www.newtral.es/",
       "language": "es",
-      "priority": 85
+      "priority": 85,
+      "content_kind": "both"
     },
     {
       "id": "full-fact",
@@ -824,7 +975,8 @@
       "rss_url": "https://fullfact.org/feed/",
       "site_url": "https://fullfact.org/",
       "language": "en",
-      "priority": 82
+      "priority": 82,
+      "content_kind": "both"
     },
     {
       "id": "ground-news",
@@ -835,7 +987,8 @@
       "rss_url": "https://ground.news/rss",
       "site_url": "https://ground.news/",
       "language": "en",
-      "priority": 85
+      "priority": 85,
+      "content_kind": "news"
     }
   ]
 }

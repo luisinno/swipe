@@ -388,6 +388,81 @@ export function safeImageUrl(raw) {
   return safeUrl(trimmed);
 }
 
+export const VALID_CONTENT_MODES = ['nuevas', 'todas', 'curiosidades'];
+
+export function normalizeContentMode(raw) {
+  const norm = normalizeText(String(raw || ''));
+  return VALID_CONTENT_MODES.includes(norm) ? norm : 'nuevas';
+}
+
+export function getSpainDateString(offsetDays = 0, now = new Date()) {
+  const base = now instanceof Date ? now : new Date(now);
+  const safeBase = Number.isNaN(base.getTime()) ? new Date() : base;
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+  const todayStr = fmt.format(safeBase);
+  const delta = Math.trunc(Number(offsetDays) || 0);
+  if (delta === 0) return todayStr;
+  const [y, m, d] = todayStr.split('-').map(Number);
+  const shifted = new Date(Date.UTC(y, m - 1, d + delta, 12, 0, 0));
+  return fmt.format(shifted);
+}
+
+export function toSpainDateString(isoString) {
+  if (!isoString) return '';
+  const raw = String(isoString).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+  const parsed = new Date(raw);
+  if (!Number.isNaN(parsed.getTime())) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Madrid',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(parsed);
+    } catch {
+      // Fall through to regex extraction
+    }
+  }
+  return extractDatePart(raw);
+}
+
+export function resolveContentMeta(
+  item,
+  { spainToday = getSpainDateString(0), spainYesterday = getSpainDateString(-1) } = {}
+) {
+  const kind = item?.kind === 'evergreen' ? 'evergreen' : 'news';
+  const publishedAt = extractDatePart(item?.published_at || '');
+  const ingestedAt = toSpainDateString(item?.ingested_at || item?.created_at || '');
+  const isNewsYesterday = kind === 'news' && Boolean(publishedAt && publishedAt === spainYesterday);
+  const isCuriosityToday =
+    kind === 'evergreen' && Boolean(ingestedAt && ingestedAt === spainToday);
+  const isNew = item?.is_new === false ? false : isNewsYesterday || isCuriosityToday;
+  const contentType = kind === 'evergreen' ? 'curiosidad' : 'noticia';
+  const contentTypeLabel =
+    kind === 'evergreen'
+      ? isNew
+        ? 'Curiosidad del día'
+        : 'Curiosidad · Archivo'
+      : isNew
+        ? 'Noticia nueva'
+        : 'Noticia · Archivo';
+
+  return {
+    kind,
+    content_type: contentType,
+    content_type_label: contentTypeLabel,
+    published_at: publishedAt,
+    ingested_at: ingestedAt,
+    is_new: isNew
+  };
+}
+
 export function extractDatePart(isoString) {
   if (!isoString) return '';
   const match = String(isoString).trim().match(/^(\d{4}-\d{2}-\d{2})/);
@@ -666,11 +741,25 @@ export function normalizeFeedItem(raw) {
   );
   const politicsType = normalizedPolitics?.type || normalizePoliticsType(raw.politics_type);
 
+  const publishedAt =
+    extractDatePart(raw.published_at || '') ||
+    (typeof raw.published_at === 'string' ? raw.published_at.trim() : '');
+  const createdAt = typeof raw.created_at === 'string' ? raw.created_at.trim() : '';
+  const contentMeta = resolveContentMeta({
+    kind,
+    published_at: publishedAt,
+    ingested_at: raw.ingested_at,
+    created_at: createdAt,
+    is_new: raw.is_new
+  });
+
   return {
     id,
     canonical_url: safeUrl(raw.canonical_url) || sourceUrl,
     title_hash: typeof raw.title_hash === 'string' ? raw.title_hash : '',
     kind,
+    content_type: contentMeta.content_type,
+    content_type_label: contentMeta.content_type_label,
     category,
     category_label: categoryMeta.label,
     politics_type: politicsType,
@@ -681,7 +770,8 @@ export function normalizeFeedItem(raw) {
     voice_script: voiceScript,
     source_name: sourceName,
     source_url: sourceUrl,
-    published_at: typeof raw.published_at === 'string' ? raw.published_at : '',
+    published_at: publishedAt,
+    ingested_at: contentMeta.ingested_at,
     tags,
     image_url: normalizedImage?.url || '',
     image_alt: normalizedImage?.alt || headline,
@@ -692,9 +782,10 @@ export function normalizeFeedItem(raw) {
     study: validateStudy(raw.study || raw.study_data),
     voice_name: VALID_VOICE_IDS.has(String(raw.voice_name || '')) ? String(raw.voice_name) : '',
     story: null, // 3D characters disabled in Swipe v7; legacy story_data preserved in D1 without deletion
-    isNew: Boolean(raw.is_new || raw.isNew),
+    is_new: contentMeta.is_new,
+    isNew: contentMeta.is_new,
     whyShown: typeof raw.reason === 'string' && raw.reason.trim() ? raw.reason.trim() : '',
-    created_at: typeof raw.created_at === 'string' ? raw.created_at : ''
+    created_at: createdAt
   };
 }
 

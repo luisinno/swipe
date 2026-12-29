@@ -17,10 +17,13 @@ import {
   formatDateTimeSpain,
   formatShortDate,
   getNextScheduledSpainFallback,
+  getSpainDateString,
+  normalizeContentMode,
   normalizeText,
+  resolveContentMeta,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=14.0';
+} from './utils.js?v=14.1';
 import {
   ALGORITHM_MODES,
   ALL_POLITICS_TYPE_SLUGS,
@@ -33,11 +36,12 @@ import {
   formatWeightAdjustmentToast,
   getModeDisplayLabel,
   getTopCategory,
+  migratePreferences,
   normalizeWeightsTo100,
   rankFeed,
   rebalanceWeightsTo100,
   setSingleCategoryWeight
-} from './algorithm.js?v=14.0';
+} from './algorithm.js?v=14.1';
 import { VoiceEngine } from './voice.js?v=11.0';
 import { CardVideoPlayer } from './videoPlayer.js?v=13.9';
 import {
@@ -46,9 +50,9 @@ import {
   createRevealPillElement
 } from './interactiveMedia.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.0';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.1';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
-import { buildStudySurface } from './study/studyView.js?v=14.0';
+import { buildStudySurface } from './study/studyView.js?v=14.1';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
 import { ChatService } from './chat/chatService.js?v=13.5';
@@ -73,7 +77,23 @@ let restoreSettingsStickyHeader = null;
 let mobileNavPill = null;
 let modeSwitchPill = null;
 let themePill = null;
+let contentModePill = null;
 let appIconPill = null;
+
+const CONTENT_MODE_COPY = {
+  nuevas: {
+    label: 'Nuevas',
+    desc: 'Solo noticias publicadas ayer en hora de España en tus campos. Sin curiosidades ni relleno.'
+  },
+  todas: {
+    label: 'Todas',
+    desc: 'Mezcla noticias nuevas y curiosidades según tus porcentajes de Elegir feed.'
+  },
+  curiosidades: {
+    label: 'Curiosidades',
+    desc: '1 curiosidad útil al día por campo (máx. 17) más archivo de curiosidades fechado.'
+  }
+};
 
 let chatService = null;
 let chatView = null;
@@ -158,6 +178,7 @@ const state = {
   hasEndCard: false,
   totalFeedCount: 0,
   latestDate: '',
+  feedMeta: null,
   storageMode: 'assets',
   feedSource: '',
   blockedCount: 0,
@@ -264,6 +285,8 @@ const dom = {
   btnThemeLight: document.getElementById('btn-theme-light'),
   btnThemeDark: document.getElementById('btn-theme-dark'),
   themeSystemHint: document.getElementById('theme-system-hint'),
+  contentModeBtns: () => document.querySelectorAll('[data-content-mode]'),
+  contentModeDesc: document.getElementById('content-mode-desc'),
   accountModeBadge: document.getElementById('account-mode-badge'),
   btnInstallPwa: document.getElementById('btn-install-pwa'),
   toastRegion: document.getElementById('toast-region')
@@ -663,6 +686,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
     renderAccountView();
     requestAnimationFrame(() => {
       themePill?.sync({ animate: false });
+      contentModePill?.sync({ animate: false });
       appIconPill?.sync({ animate: false });
     });
   }
@@ -782,6 +806,18 @@ function buildSwipeCard(item, index) {
   const meta = document.createElement('div');
   meta.className = 'card-meta';
 
+  const contentMeta = resolveContentMeta(item);
+  const typePill = document.createElement('span');
+  const typeLabelText = item.content_type_label || contentMeta.content_type_label;
+  const typeToneClass = contentMeta.is_new
+    ? contentMeta.kind === 'evergreen'
+      ? 'content-type-pill--curiosity-new'
+      : 'content-type-pill--news-new'
+    : 'content-type-pill--archive';
+  typePill.className = `content-type-pill ${typeToneClass}`;
+  typePill.textContent = typeLabelText;
+  meta.appendChild(typePill);
+
   const catPill = document.createElement('button');
   catPill.type = 'button';
   catPill.className = 'category-pill category-pill--interactive';
@@ -812,11 +848,6 @@ function buildSwipeCard(item, index) {
     fallbackBadge.textContent = 'Resumen · Gráficas en cola';
     meta.appendChild(fallbackBadge);
   }
-
-  const dateEl = document.createElement('span');
-  dateEl.className = 'card-date';
-  dateEl.textContent = formatShortDate(item.published_at) || 'Verificada';
-  meta.appendChild(dateEl);
 
   const headline = document.createElement('h2');
   headline.className = 'card-headline';
@@ -942,6 +973,17 @@ function buildSwipeCard(item, index) {
     sourceRow.appendChild(contrastBtn);
   }
 
+  const datesRow = document.createElement('p');
+  datesRow.className = 'card-dates-row';
+  const pubShort = formatShortDate(item.published_at || contentMeta.published_at);
+  const ingShort = formatShortDate(item.ingested_at || contentMeta.ingested_at || item.created_at);
+  const dateParts = [];
+  dateParts.push(pubShort ? `Fuente: ${pubShort}` : 'Fuente: Verificada');
+  if (ingShort) {
+    dateParts.push(`En Swipe: ${ingShort}`);
+  }
+  datesRow.textContent = dateParts.join(' · ');
+
   const whyEl = document.createElement('p');
   whyEl.className = 'card-why';
   const whyText = document.createElement('span');
@@ -949,7 +991,7 @@ function buildSwipeCard(item, index) {
   whyText.textContent = item.whyShown || '';
   whyEl.append(whyText);
 
-  footer.append(sourceRow, whyEl);
+  footer.append(sourceRow, datesRow, whyEl);
   content.append(header);
   if (actedSubtitleEl) content.append(actedSubtitleEl);
   content.append(stageMiddle, footer);
@@ -1292,6 +1334,113 @@ function renderEmptyFeedState() {
   const empty = document.createElement('div');
   empty.className = 'feed-empty-card';
 
+  const contentMode = normalizeContentMode(state.preferences?.content_mode);
+  const hasBlockedOnly =
+    state.preferences.blocked_words.length > 0 && state.blockedCount > 0;
+
+  if (!hasBlockedOnly && contentMode === 'nuevas') {
+    const yesterdayIso = state.feedMeta?.spain_yesterday || getSpainDateString(-1);
+    const yesterdayLabel = formatShortDate(yesterdayIso) || yesterdayIso;
+
+    const badge = document.createElement('span');
+    badge.className = 'feed-empty-badge';
+    badge.textContent = 'Modo Nuevas · Sin relleno';
+
+    const title = document.createElement('h2');
+    title.textContent = `Sin noticias de ayer (${yesterdayLabel}) para tu selección — no añadimos relleno`;
+
+    const desc = document.createElement('p');
+    desc.textContent =
+      'En el modo Nuevas solo mostramos noticias publicadas ayer en hora de España en tus campos activos. Puedes cambiar de modo o ampliar tu selección al instante.';
+
+    const actions = document.createElement('div');
+    actions.className = 'feed-empty-actions';
+
+    const btnTodas = document.createElement('button');
+    btnTodas.type = 'button';
+    btnTodas.className = 'btn btn-primary btn-sm';
+    btnTodas.textContent = 'Cambiar a Todas';
+    btnTodas.addEventListener('click', () => {
+      setContentMode('todas', { toast: 'Modo de contenido: Todas' });
+    });
+
+    const btnCuriosidades = document.createElement('button');
+    btnCuriosidades.type = 'button';
+    btnCuriosidades.className = 'btn btn-ghost btn-sm';
+    btnCuriosidades.textContent = 'Ver Curiosidades';
+    btnCuriosidades.addEventListener('click', () => {
+      setContentMode('curiosidades', { toast: 'Modo de contenido: Curiosidades' });
+    });
+
+    const btnElegir = document.createElement('button');
+    btnElegir.type = 'button';
+    btnElegir.className = 'btn btn-ghost btn-sm';
+    btnElegir.textContent = 'Elegir feed';
+    btnElegir.addEventListener('click', () => {
+      switchView('account');
+      requestAnimationFrame(() => {
+        document
+          .getElementById('settings-feed-picker-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    actions.append(btnTodas, btnCuriosidades, btnElegir);
+    empty.append(badge, title, desc, actions);
+    dom.feedViewport.appendChild(empty);
+    return;
+  }
+
+  if (!hasBlockedOnly && contentMode === 'curiosidades') {
+    const badge = document.createElement('span');
+    badge.className = 'feed-empty-badge';
+    badge.textContent = 'Modo Curiosidades · Sin relleno';
+
+    const title = document.createElement('h2');
+    title.textContent = 'Sin curiosidades disponibles para tu selección actual';
+
+    const desc = document.createElement('p');
+    desc.textContent =
+      'No mezclamos otros campos fuera de tu selección. Cambia a Todas o ajusta tus porcentajes en Elegir feed.';
+
+    const actions = document.createElement('div');
+    actions.className = 'feed-empty-actions';
+
+    const btnTodas = document.createElement('button');
+    btnTodas.type = 'button';
+    btnTodas.className = 'btn btn-primary btn-sm';
+    btnTodas.textContent = 'Cambiar a Todas';
+    btnTodas.addEventListener('click', () => {
+      setContentMode('todas', { toast: 'Modo de contenido: Todas' });
+    });
+
+    const btnNuevas = document.createElement('button');
+    btnNuevas.type = 'button';
+    btnNuevas.className = 'btn btn-ghost btn-sm';
+    btnNuevas.textContent = 'Ver Nuevas';
+    btnNuevas.addEventListener('click', () => {
+      setContentMode('nuevas', { toast: 'Modo de contenido: Nuevas' });
+    });
+
+    const btnElegir = document.createElement('button');
+    btnElegir.type = 'button';
+    btnElegir.className = 'btn btn-ghost btn-sm';
+    btnElegir.textContent = 'Elegir feed';
+    btnElegir.addEventListener('click', () => {
+      switchView('account');
+      requestAnimationFrame(() => {
+        document
+          .getElementById('settings-feed-picker-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    actions.append(btnTodas, btnNuevas, btnElegir);
+    empty.append(badge, title, desc, actions);
+    dom.feedViewport.appendChild(empty);
+    return;
+  }
+
   const title = document.createElement('h2');
   title.textContent =
     state.preferences.blocked_words.length > 0
@@ -1396,6 +1545,7 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
     state.hasMore = Boolean(page.has_more);
     state.totalFeedCount = page.total_count;
     state.latestDate = page.latest_date || state.latestDate;
+    state.feedMeta = page.feed_meta || null;
     state.storageMode = page.storage_mode || state.storageMode;
     state.feedSource = page.source || state.feedSource;
     state.blockedCount = page.blocked_count || 0;
@@ -2223,17 +2373,17 @@ function renderSearchResults() {
       meta.appendChild(b2d);
     }
 
-    if (item.isNew) {
-      const nb = document.createElement('span');
-      nb.className = 'new-badge new-badge--light';
-      nb.textContent = 'Nuevo';
-      meta.appendChild(nb);
-    } else if (item.kind === 'evergreen') {
-      const sb = document.createElement('span');
-      sb.className = 'kind-badge kind-badge--evergreen-light';
-      sb.textContent = 'Saber';
-      meta.appendChild(sb);
-    }
+    const cMeta = resolveContentMeta(item);
+    const typeChip = document.createElement('span');
+    typeChip.className = `content-type-pill ${
+      cMeta.is_new
+        ? cMeta.kind === 'evergreen'
+          ? 'content-type-pill--curiosity-new'
+          : 'content-type-pill--news-new'
+        : 'content-type-pill--archive'
+    }`;
+    typeChip.textContent = item.content_type_label || cMeta.content_type_label;
+    meta.appendChild(typeChip);
 
     const title = document.createElement('h3');
     title.className = 'search-result-card__title';
@@ -2241,7 +2391,15 @@ function renderSearchResults() {
 
     const foot = document.createElement('span');
     foot.className = 'search-result-card__source';
-    foot.textContent = `${item.source_name} · ${formatShortDate(item.published_at)}`;
+    const pubDate = formatShortDate(item.published_at || cMeta.published_at);
+    const ingDate = formatShortDate(item.ingested_at || cMeta.ingested_at || item.created_at);
+    const dateSuffix = [
+      pubDate ? `Fuente: ${pubDate}` : '',
+      ingDate ? `En Swipe: ${ingDate}` : ''
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    foot.textContent = dateSuffix ? `${item.source_name} · ${dateSuffix}` : item.source_name;
 
     body.append(meta, title, foot);
     card.append(accentBar, body);
@@ -2966,6 +3124,7 @@ function bindAlgorithmForms() {
     await reloadFeedFromStart();
     renderAlgorithmView();
     syncPoliticsTypesUI();
+    syncContentModeUI();
     showToast('Algoritmo restablecido a valores equilibrados');
   });
 
@@ -2991,6 +3150,7 @@ function syncAccountModeBadge(userOverride) {
 }
 
 function renderAccountView() {
+  syncContentModeUI({ animate: false });
   syncModeAndLevelUI();
   renderFeedPickerSliders();
   renderSavedFlashcardsSummary();
@@ -3374,6 +3534,12 @@ function bindGlobalControls() {
   dom.levelOptionBtns().forEach((btn) => {
     btn.addEventListener('click', () => {
       setExplanationLevel(btn.dataset.levelChoice);
+    });
+  });
+
+  dom.contentModeBtns().forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setContentMode(btn.dataset.contentMode);
     });
   });
 
@@ -3902,17 +4068,24 @@ async function pullAccountSyncState() {
     }
     if (data.preferences && data.preferences.weights && typeof data.preferences.weights === 'object') {
       const prevWeightsJson = JSON.stringify(state.preferences.weights || {});
-      state.preferences = { ...state.preferences, ...data.preferences };
+      const prevContentMode = normalizeContentMode(state.preferences.content_mode);
+      state.preferences = migratePreferences({ ...state.preferences, ...data.preferences });
       isHydratingCloudPrefs = true;
       try {
         await storage.savePreferences(state.preferences);
       } finally {
         isHydratingCloudPrefs = false;
       }
-      if (JSON.stringify(state.preferences.weights || {}) !== prevWeightsJson) {
+      const nextContentMode = normalizeContentMode(state.preferences.content_mode);
+      syncContentModeUI({ animate: false });
+      if (
+        JSON.stringify(state.preferences.weights || {}) !== prevWeightsJson ||
+        nextContentMode !== prevContentMode
+      ) {
         syncAllWeightSlidersInPlace(state.preferences.weights);
         syncPoliticsTypesUI();
         updateAlgorithmSummary();
+        storage.clearFeedCache?.();
         await reloadFeedFromStart();
       } else {
         syncPoliticsTypesUI();
@@ -4089,8 +4262,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v63') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v63');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v64') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v64');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -4450,6 +4623,10 @@ async function init() {
     itemSelector: '.theme-option-btn',
     pillClass: 'lg-slider-pill--theme',
   });
+  contentModePill = createLiquidPillController(document.querySelector('#settings-content-mode-card .theme-segmented--3'), {
+    itemSelector: '.theme-option-btn',
+    pillClass: 'lg-slider-pill--theme',
+  });
   appIconPill = createLiquidPillController(document.getElementById('settings-app-icon-grid'), {
     itemSelector: '.app-icon-option',
     pillClass: 'lg-slider-pill--icon',
@@ -4458,6 +4635,7 @@ async function init() {
     mobileNavPill?.sync({ animate: false });
     modeSwitchPill?.sync({ animate: false });
     themePill?.sync({ animate: false });
+    contentModePill?.sync({ animate: false });
     appIconPill?.sync({ animate: false });
   });
 
@@ -4643,6 +4821,7 @@ async function init() {
   state.consumptionMode = state.preferences.consumption_mode === 'text' ? 'text' : 'video';
   state.explanationLevel = state.preferences.explanation_level || 'normal';
   videoPlayer.setBaseSpeed(state.preferences.playback_speed || 1);
+  syncContentModeUI({ animate: false });
   syncModeAndLevelUI();
 
   bindGlobalControls();
@@ -4680,6 +4859,7 @@ async function init() {
       state.profile = await storage.loadProfile();
       state.consumptionMode = state.preferences.consumption_mode === 'text' ? 'text' : 'video';
       state.explanationLevel = state.preferences.explanation_level || 'normal';
+      syncContentModeUI({ animate: false });
       syncModeAndLevelUI();
     }
   }
@@ -4921,6 +5101,50 @@ async function setConsumptionMode(nextMode, { persist = true, fromCardEl = null,
   if (persist) {
     await storage.savePreferences(state.preferences);
   }
+}
+
+function syncContentModeUI({ animate = false } = {}) {
+  const activeMode = normalizeContentMode(state.preferences?.content_mode);
+  const copy = CONTENT_MODE_COPY[activeMode] || CONTENT_MODE_COPY.nuevas;
+
+  dom.contentModeBtns().forEach((btn) => {
+    const isMatch = btn.dataset.contentMode === activeMode;
+    btn.classList.toggle('is-active', isMatch);
+    btn.setAttribute('aria-pressed', String(isMatch));
+  });
+
+  if (dom.contentModeDesc) {
+    dom.contentModeDesc.textContent = copy.desc;
+  }
+
+  contentModePill?.sync({ animate });
+}
+
+async function setContentMode(nextMode, { persist = true, toast = null } = {}) {
+  const clean = normalizeContentMode(nextMode);
+  const prev = normalizeContentMode(state.preferences?.content_mode);
+
+  state.preferences = {
+    ...state.preferences,
+    content_mode: clean
+  };
+  syncContentModeUI({ animate: true });
+
+  if (persist) {
+    await storage.savePreferences(state.preferences);
+  }
+
+  if (prev !== clean || state.rankedItems.length === 0) {
+    storage.clearFeedCache?.();
+    state.sessionSeenIds.clear();
+    state.rankedItems = [];
+    state.nextCursor = null;
+    state.hasMore = true;
+    await reloadFeedFromStart();
+  }
+
+  const label = CONTENT_MODE_COPY[clean]?.label || clean;
+  showToast(toast || `Modo de contenido: ${label}`);
 }
 
 async function setExplanationLevel(level) {
@@ -5887,7 +6111,7 @@ async function openArticleFromChat(articleId) {
   let item = state.rankedItems.find((x) => x.id === articleId);
   if (!item) {
     try {
-      const res = await fetch('/api/feed?limit=100');
+      const res = await fetch('/api/feed?limit=100&content_mode=todas');
       if (res.ok) {
         const data = await res.json();
         item = (data.items || []).find((x) => x.id === articleId) || null;

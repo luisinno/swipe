@@ -53,7 +53,7 @@
     </script>
 
     <link rel="stylesheet" href="css/tokens.css?v=14.0" />
-    <link rel="stylesheet" href="css/styles.css?v=14.0" />
+    <link rel="stylesheet" href="css/styles.css?v=14.1" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -741,6 +741,52 @@
                 </div>
               </section>
 
+              <!-- Content Mode Selector Card (Nuevas / Todas / Curiosidades) -->
+              <section class="panel-card" id="settings-content-mode-card" aria-labelledby="heading-content-mode">
+                <div class="panel-card__head">
+                  <div>
+                    <h2 class="panel-card__title" id="heading-content-mode">Modo de contenido</h2>
+                    <p class="panel-card__desc">
+                      Elige si prefieres solo noticias nuevas de ayer, curiosidades o ambas.
+                    </p>
+                  </div>
+                </div>
+                <div class="theme-segmented theme-segmented--3" role="group" aria-label="Selector de modo de contenido">
+                  <button
+                    type="button"
+                    class="theme-option-btn is-active"
+                    id="btn-content-mode-nuevas"
+                    data-content-mode="nuevas"
+                    aria-pressed="true"
+                  >
+                    <span>Nuevas</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="theme-option-btn"
+                    id="btn-content-mode-todas"
+                    data-content-mode="todas"
+                    aria-pressed="false"
+                  >
+                    <span>Todas</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="theme-option-btn"
+                    id="btn-content-mode-curiosidades"
+                    data-content-mode="curiosidades"
+                    aria-pressed="false"
+                  >
+                    <span>Curiosidades</span>
+                  </button>
+                </div>
+                <p class="content-mode-desc" id="content-mode-desc" role="status" aria-live="polite">
+                  Solo noticias publicadas ayer en hora de España en tus campos. Sin curiosidades ni relleno.
+                </p>
+              </section>
+
               <!-- Consumption Mode & Explanation Level Card -->
               <section class="panel-card" id="settings-mode-card" aria-labelledby="heading-consumption-mode">
                 <div class="panel-card__head">
@@ -1365,7 +1411,7 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=14.0"></script>
+    <script type="module" src="js/app.js?v=14.1"></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"199062dbe650400381284db0e1c697e6"}'></script>
   </body>
 </html>

@@ -12,14 +12,17 @@ import {
   POLITICS_TYPES,
   extractDatePart,
   getNextScheduledSpainFallback,
+  getSpainDateString,
+  normalizeContentMode,
   normalizeFeedItem,
-  normalizePoliticsType
-} from '../utils.js?v=14.0';
+  normalizePoliticsType,
+  resolveContentMeta
+} from '../utils.js?v=14.1';
 import {
   DEFAULT_PREFERENCES,
   migratePreferences,
   rankFeed
-} from '../algorithm.js?v=14.0';
+} from '../algorithm.js?v=14.1';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',
@@ -149,7 +152,39 @@ function sanitizeBlockPath(rawPath) {
 export function createStorageAdapter(authService) {
   let currentIndex = null;
   const blockCache = new Map();
+  let lastFeedContentMode = null;
   let workerFeedAvailable = null; // null = unknown, true = Worker live, false = static fallback
+
+  function clearFeedCache() {
+    searchArchiveCache = null;
+    lastFeedContentMode = null;
+    if (typeof caches !== 'undefined' && caches?.keys) {
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((k) => k.startsWith('swipe-data-'))
+              .map(async (k) => {
+                const c = await caches.open(k);
+                const reqs = await c.keys();
+                await Promise.all(
+                  reqs
+                    .filter((req) => {
+                      try {
+                        return new URL(req.url).pathname === '/api/feed';
+                      } catch {
+                        return false;
+                      }
+                    })
+                    .map((req) => c.delete(req))
+                );
+              })
+          )
+        )
+        .catch(() => {});
+    }
+  }
 
   async function restFetch(path, options = {}, requireAuth = false) {
     const { baseUrl, anonKey, configured } = authService.getConfig();
@@ -350,12 +385,18 @@ export function createStorageAdapter(authService) {
     lastFirstId = ''
   } = {}) {
     const cleanPrefs = migratePreferences(preferences);
+    const contentMode = normalizeContentMode(cleanPrefs.content_mode);
+    if (lastFeedContentMode && lastFeedContentMode !== contentMode) {
+      clearFeedCache();
+    }
+    lastFeedContentMode = contentMode;
 
     // 1. Try Cloudflare Worker `GET /api/feed` unless already detected unavailable
     if (workerFeedAvailable !== false) {
       try {
         const params = new URLSearchParams();
         params.set('limit', String(limit));
+        params.set('content_mode', contentMode);
         if (cursor && typeof cursor === 'string' && !cursor.startsWith('block:')) {
           params.set('cursor', cursor);
         }
@@ -413,6 +454,10 @@ export function createStorageAdapter(authService) {
           const payload = await res.json();
           if (payload && Array.isArray(payload.items)) {
             workerFeedAvailable = true;
+            const spainToday =
+              extractDatePart(payload.feed_meta?.spain_today || '') || getSpainDateString(0);
+            const spainYesterday =
+              extractDatePart(payload.feed_meta?.spain_yesterday || '') || getSpainDateString(-1);
             const activePolSet = isFilteringPolitics
               ? new Set(cleanPrefs.politics_types)
               : null;
@@ -424,16 +469,41 @@ export function createStorageAdapter(authService) {
                   const pt = normalizePoliticsType(it.politics_type || it.politics?.type || '');
                   if (pt && !activePolSet.has(pt)) return false;
                 }
+                if (contentMode === 'nuevas') {
+                  if (it.kind !== 'news' || extractDatePart(it.published_at) !== spainYesterday) {
+                    return false;
+                  }
+                } else if (contentMode === 'curiosidades') {
+                  if (it.kind !== 'evergreen') return false;
+                }
                 return true;
+              })
+              .map((it) => {
+                const meta = resolveContentMeta(it, { spainToday, spainYesterday });
+                return {
+                  ...it,
+                  content_type: meta.content_type,
+                  content_type_label: meta.content_type_label,
+                  ingested_at: meta.ingested_at || it.ingested_at || '',
+                  is_new: meta.is_new,
+                  isNew: meta.is_new
+                };
               });
             return {
               items,
               next_cursor: payload.next_cursor || null,
               has_more: Boolean(payload.has_more),
-              total_count: Number(payload.total_count) || items.length,
+              total_count: Number.isFinite(Number(payload.total_count))
+                ? Number(payload.total_count)
+                : items.length,
               latest_date: extractDatePart(payload.latest_date || ''),
               storage_mode: payload.storage_mode || 'assets',
               last_run: payload.last_run || null,
+              feed_meta: payload.feed_meta || {
+                content_mode: contentMode,
+                spain_today: spainToday,
+                spain_yesterday: spainYesterday
+              },
               source: 'api'
             };
           }
@@ -453,6 +523,8 @@ export function createStorageAdapter(authService) {
       if (Number.isFinite(parsed) && parsed >= 0) startBlockIdx = parsed;
     }
 
+    const spainToday = getSpainDateString(0);
+    const spainYesterday = getSpainDateString(-1);
     const collected = [];
     let blockedTotal = 0;
     let nextBlockIdx = startBlockIdx;
@@ -466,6 +538,9 @@ export function createStorageAdapter(authService) {
         cleanPrefs,
         interactions,
         {
+          contentMode,
+          spainToday,
+          spainYesterday,
           latestDate: index.latest_date,
           excludeIds
         }
@@ -479,11 +554,19 @@ export function createStorageAdapter(authService) {
       items: collected,
       next_cursor: hasMore ? `block:${nextBlockIdx}` : null,
       has_more: hasMore,
-      total_count: Math.max(index.total_items - blockedTotal, collected.length),
+      total_count:
+        contentMode === 'todas'
+          ? Math.max(index.total_items - blockedTotal, collected.length)
+          : collected.length,
       latest_date: index.latest_date,
       storage_mode: 'assets',
       last_run: null,
       blocked_count: blockedTotal,
+      feed_meta: {
+        content_mode: contentMode,
+        spain_today: spainToday,
+        spain_yesterday: spainYesterday
+      },
       source: index.source
     };
   }
@@ -542,7 +625,8 @@ export function createStorageAdapter(authService) {
       if (Array.isArray(rows) && rows.length > 0) {
         const mergedRemote = {
           ...rows[0],
-          politics_types: rows[0]?.politics_types ?? local.politics_types
+          politics_types: rows[0]?.politics_types ?? local.politics_types,
+          content_mode: rows[0]?.content_mode ?? local.content_mode
         };
         const remote = migratePreferences(mergedRemote);
         writeJsonLocal(KEYS.PREFERENCES, remote);
@@ -714,15 +798,14 @@ export function createStorageAdapter(authService) {
 
     const byId = new Map();
 
-    // 1. Primary: Load all live D1 articles via paginated `/api/feed?limit=30`
+    // 1. Primary: Load all live D1 articles via paginated `/api/feed?limit=30&content_mode=todas`
     if (workerFeedAvailable !== false) {
       try {
         let cursor = null;
         let pages = 0;
-        let latestDate = '';
         while (pages < 10) {
           pages += 1;
-          const params = new URLSearchParams({ limit: '30' });
+          const params = new URLSearchParams({ limit: '30', content_mode: 'todas' });
           if (cursor) params.set('cursor', cursor);
           const res = await fetch(`/api/feed?${params.toString()}`, {
             cache: 'no-store',
@@ -732,16 +815,21 @@ export function createStorageAdapter(authService) {
           if (!res.ok || !ct.includes('application/json')) break;
           const payload = await res.json();
           if (!payload || !Array.isArray(payload.items)) break;
-          if (!latestDate && payload.latest_date) {
-            latestDate = extractDatePart(payload.latest_date);
-          }
+          const spainToday =
+            extractDatePart(payload.feed_meta?.spain_today || '') || getSpainDateString(0);
+          const spainYesterday =
+            extractDatePart(payload.feed_meta?.spain_yesterday || '') || getSpainDateString(-1);
           payload.items.map(normalizeFeedItem).filter(Boolean).forEach((item) => {
             if (!item?.id || byId.has(item.id)) return;
-            const itemDate = extractDatePart(item.published_at || '');
-            const isNew = Boolean(
-              item.kind !== 'evergreen' && latestDate && itemDate && itemDate >= latestDate
-            );
-            byId.set(item.id, { ...item, isNew });
+            const meta = resolveContentMeta(item, { spainToday, spainYesterday });
+            byId.set(item.id, {
+              ...item,
+              content_type: meta.content_type,
+              content_type_label: meta.content_type_label,
+              ingested_at: meta.ingested_at || item.ingested_at || '',
+              is_new: meta.is_new,
+              isNew: meta.is_new
+            });
           });
           if (!payload.has_more || !payload.next_cursor) break;
           cursor = payload.next_cursor;
@@ -755,17 +843,22 @@ export function createStorageAdapter(authService) {
     if (byId.size === 0) {
       const index = await loadFeedIndex();
       const totalBlocks = index?.blocks?.length || 0;
-      const latestDate = index?.latest_date || '';
+      const spainToday = getSpainDateString(0);
+      const spainYesterday = getSpainDateString(-1);
 
       for (let i = 0; i < totalBlocks; i += 1) {
         const items = await loadBlockByIndex(i);
         items.forEach((item) => {
           if (!item?.id || byId.has(item.id)) return;
-          const itemDate = extractDatePart(item.published_at || '');
-          const isNew = Boolean(
-            item.kind !== 'evergreen' && latestDate && itemDate && itemDate >= latestDate
-          );
-          byId.set(item.id, { ...item, isNew });
+          const meta = resolveContentMeta(item, { spainToday, spainYesterday });
+          byId.set(item.id, {
+            ...item,
+            content_type: meta.content_type,
+            content_type_label: meta.content_type_label,
+            ingested_at: meta.ingested_at || item.ingested_at || '',
+            is_new: meta.is_new,
+            isNew: meta.is_new
+          });
         });
       }
     }
@@ -776,6 +869,7 @@ export function createStorageAdapter(authService) {
 
   return {
     fetchFeedPage,
+    clearFeedCache,
     loadFeedIndex,
     loadBlockByIndex,
     loadAllSearchableItems,

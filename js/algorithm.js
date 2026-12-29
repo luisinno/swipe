@@ -7,13 +7,17 @@ import {
   CATEGORY_MAP,
   LEGACY_CATEGORY_MAP,
   POLITICS_TYPES,
+  VALID_CONTENT_MODES,
   VALID_POLITICS_TYPE_SLUGS,
   clamp,
   extractDatePart,
+  getSpainDateString,
   normalizeCategorySlug,
+  normalizeContentMode,
   normalizePoliticsType,
-  normalizeText
-} from './utils.js?v=14.0';
+  normalizeText,
+  resolveContentMeta
+} from './utils.js?v=14.1';
 
 export const ALL_POLITICS_TYPE_SLUGS = POLITICS_TYPES.map((t) => t.slug);
 
@@ -129,6 +133,7 @@ export const DEFAULT_WEIGHTS = normalizeWeightsTo100(
 export const DEFAULT_PREFERENCES = {
   weights: { ...DEFAULT_WEIGHTS },
   politics_types: [...ALL_POLITICS_TYPE_SLUGS],
+  content_mode: 'nuevas', // 'nuevas' | 'todas' | 'curiosidades'
   active_mode: 'equilibrado',
   custom_topics: [],
   blocked_words: [],
@@ -239,6 +244,7 @@ export function createDefaultPreferences() {
   return {
     weights: { ...DEFAULT_WEIGHTS },
     politics_types: [...ALL_POLITICS_TYPE_SLUGS],
+    content_mode: 'nuevas',
     active_mode: 'equilibrado',
     custom_topics: [],
     blocked_words: [],
@@ -309,6 +315,10 @@ export function migratePreferences(raw) {
       : [];
 
   const consumptionMode = raw?.consumption_mode === 'text' ? 'text' : 'video';
+  const rawContentMode = String(raw?.content_mode || '').trim().toLowerCase();
+  const contentMode = VALID_CONTENT_MODES.includes(rawContentMode)
+    ? rawContentMode
+    : normalizeContentMode(raw?.content_mode);
   const rawLevel = String(raw?.explanation_level || 'normal').trim().toLowerCase();
   const explanationLevel = ['simple', 'normal', 'tecnico'].includes(rawLevel) ? rawLevel : 'normal';
   const onboardingCompleted = Boolean(raw?.onboarding_completed);
@@ -327,6 +337,7 @@ export function migratePreferences(raw) {
   return {
     weights: normalizedWeights,
     politics_types: politicsTypes,
+    content_mode: contentMode,
     active_mode: activeMode,
     custom_topics: cleanList(raw?.custom_topics),
     blocked_words: cleanList(raw?.blocked_words),
@@ -472,7 +483,9 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
         ? new Set(options.excludeIds)
         : null;
 
-  const latestDateNorm = extractDatePart(options?.latestDate || '');
+  const contentMode = normalizeContentMode(options?.contentMode ?? prefs.content_mode);
+  const spainToday = extractDatePart(options?.spainToday || '') || getSpainDateString(0);
+  const spainYesterday = extractDatePart(options?.spainYesterday || '') || getSpainDateString(-1);
 
   const likesByCategory = {};
   items.forEach((item) => {
@@ -499,6 +512,21 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
       return;
     }
 
+    const contentMeta = resolveContentMeta(item, { spainToday, spainYesterday });
+    const isEvergreen = contentMeta.kind === 'evergreen';
+    const itemDateNorm = contentMeta.published_at;
+
+    // Enforce content_mode strictly on client too (zero filler!)
+    if (contentMode === 'nuevas') {
+      if (isEvergreen || !itemDateNorm || itemDateNorm !== spainYesterday) {
+        return;
+      }
+    } else if (contentMode === 'curiosidades') {
+      if (!isEvergreen) {
+        return;
+      }
+    }
+
     const searchable = buildSearchableText(item);
 
     if (blockedWords.length > 0 && blockedWords.some((word) => searchable.includes(word))) {
@@ -520,11 +548,7 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     }
     const catMeta = CATEGORY_MAP[catSlug] || { label: item.category_label || catSlug };
 
-    const itemDateNorm = extractDatePart(item.published_at || '');
-    const isEvergreen = item.kind === 'evergreen';
-    const isNew = Boolean(
-      !isEvergreen && latestDateNorm && itemDateNorm && itemDateNorm >= latestDateNorm
-    );
+    const isNew = contentMeta.is_new;
 
     const matchedTopics = customTopics
       .filter((topic) => searchable.includes(topic.norm))
@@ -553,26 +577,30 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
       whyShown = `Movida al final porque marcaste «No me interesa» (${catMeta.label} al ${weight} %)`;
     } else if (matchedTopics.length > 0) {
       whyShown = `Coincide con tu tema «${matchedTopics[0]}» · ${catMeta.label} al ${weight} %`;
-    } else if (isNew && activeModeObj && weight >= 80) {
-      whyShown = `Novedad de hoy · ${activeModeObj.name} (${catMeta.label} al ${weight} %)`;
-    } else if (isNew) {
-      whyShown = `Novedad de hoy · ${catMeta.label} al ${weight} % en tu algoritmo`;
+    } else if (isNew && !isEvergreen && activeModeObj && weight >= 80) {
+      whyShown = `Noticia nueva · ${activeModeObj.name} (${catMeta.label} al ${weight} %)`;
+    } else if (isNew && !isEvergreen) {
+      whyShown = `Noticia nueva · ${catMeta.label} al ${weight} % en tu algoritmo`;
+    } else if (isNew && isEvergreen) {
+      whyShown = `Curiosidad del día · ${catMeta.label} al ${weight} %`;
     } else if (isEvergreen) {
-      whyShown = `Conocimiento clave · ${catMeta.label} al ${weight} %`;
+      whyShown = `Curiosidad · Archivo · ${catMeta.label} al ${weight} %`;
     } else if (activeModeObj && weight >= 80) {
       whyShown = `${activeModeObj.name} activo · ${catMeta.label} priorizado al ${weight} %`;
     } else if (catLikes > 0 && weight >= 65) {
       whyShown = `Reforzado por tus «Me gusta» en ${catMeta.label} (${weight} %)`;
-    } else if (weight >= 80) {
-      whyShown = `Prioridad alta en tu algoritmo: ${catMeta.label} al ${weight} %`;
     } else {
-      whyShown = `Tu algoritmo tiene ${catMeta.label} al ${weight} %`;
+      whyShown = `Noticia · Archivo · ${catMeta.label} al ${weight} %`;
     }
 
     const bucket = interaction.disliked ? 2 : isNew ? 0 : 1;
 
     scored.push({
       ...item,
+      content_type: contentMeta.content_type,
+      content_type_label: contentMeta.content_type_label,
+      ingested_at: contentMeta.ingested_at || item.ingested_at || '',
+      is_new: isNew,
       isNew,
       _bucket: bucket,
       _score: score,
