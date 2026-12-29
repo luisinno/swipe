@@ -724,6 +724,37 @@ export async function saveAudioAlignment(db, articleId, voiceName, alignment) {
     .run();
 }
 
+export async function saveVoiceAudioAlignment(db, articleId, voiceName, audioVersion, alignment) {
+  if (!db || !articleId || !alignment?.ok) return;
+  const safeVoice = String(voiceName || "Kore");
+  const safeVer = String(audioVersion || "v8-es");
+  const nowIso = new Date().toISOString();
+  try {
+    await db
+      .prepare(
+        `INSERT OR REPLACE INTO audio_voice_alignments
+          (article_id, voice_name, audio_version, script_hash, duration_sec, aligner, match_ratio, scenes_json, words_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        articleId,
+        safeVoice,
+        safeVer,
+        alignment.script_hash,
+        alignment.duration_sec,
+        alignment.aligner,
+        alignment.match_ratio,
+        JSON.stringify(alignment.scenes),
+        JSON.stringify(alignment.words),
+        nowIso
+      )
+      .run();
+  } catch {
+    // Table migration safety
+  }
+  await saveAudioAlignment(db, articleId, safeVoice, alignment);
+}
+
 export function formatAlignmentRow(row) {
   if (!row) return null;
   try {
@@ -736,6 +767,7 @@ export function formatAlignmentRow(row) {
       aligner: String(row.aligner || ""),
       match_ratio: Number(row.match_ratio || 0),
       voice_name: String(row.voice_name || ""),
+      audio_version: String(row.audio_version || ""),
       scenes,
       words,
     };
@@ -744,7 +776,45 @@ export function formatAlignmentRow(row) {
   }
 }
 
-export async function readAudioAlignment(db, articleId, expectedScriptHash = "") {
+export async function readVoiceAudioAlignment(db, articleId, voiceName = "", audioVersion = "", expectedScriptHash = "") {
+  if (!db || !articleId) return null;
+  const safeVoice = String(voiceName || "").trim();
+  const safeVer = String(audioVersion || "").trim();
+  if (safeVoice) {
+    try {
+      const row = safeVer
+        ? await db
+            .prepare(
+              `SELECT article_id, voice_name, audio_version, script_hash, duration_sec, aligner, match_ratio, scenes_json, words_json
+               FROM audio_voice_alignments
+               WHERE article_id = ? AND voice_name = ? AND audio_version = ?
+               LIMIT 1`
+            )
+            .bind(articleId, safeVoice, safeVer)
+            .first()
+        : await db
+            .prepare(
+              `SELECT article_id, voice_name, audio_version, script_hash, duration_sec, aligner, match_ratio, scenes_json, words_json
+               FROM audio_voice_alignments
+               WHERE article_id = ? AND voice_name = ?
+               ORDER BY created_at DESC
+               LIMIT 1`
+            )
+            .bind(articleId, safeVoice)
+            .first();
+      if (row) {
+        if (!expectedScriptHash || row.script_hash === expectedScriptHash) {
+          return formatAlignmentRow(row);
+        }
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  return null;
+}
+
+export async function readAudioAlignment(db, articleId, expectedScriptHash = "", expectedVoiceName = "") {
   if (!db || !articleId) return null;
   try {
     const row = await db
@@ -756,6 +826,7 @@ export async function readAudioAlignment(db, articleId, expectedScriptHash = "")
       .first();
     if (!row) return null;
     if (expectedScriptHash && row.script_hash !== expectedScriptHash) return null;
+    if (expectedVoiceName && String(row.voice_name || "") !== String(expectedVoiceName)) return null;
     return formatAlignmentRow(row);
   } catch {
     return null;

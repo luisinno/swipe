@@ -23,13 +23,19 @@ import {
   extractRealWordTimingsFromWav,
   formatAlignmentRow,
   readAudioAlignment,
+  readVoiceAudioAlignment,
   saveAudioAlignment,
+  saveVoiceAudioAlignment,
 } from "./audioSync.js";
 
 const FLUX_MODEL = "@cf/black-forest-labs/flux-1-schnell";
 const TTS_MODEL = "@cf/deepgram/aura-2-es";
 const GEMINI_TTS_MODEL = "gemini-3.8-flash-lite-tts";
 const GEMINI_INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const GEMINI_VOICES_URL = "https://generativelanguage.googleapis.com/v1beta/voices";
+const AUDIO_VERSION_CURRENT = "v8-es";
+const PREVIEW_VERSION_CURRENT = "v2-es";
+const VOICE_LANGUAGE_CODE = "es-ES";
 const LEGACY_STORY_BACKFILL_PER_RUN = 10;
 const SPEAKER_VOICES = {
   cora: "celeste",
@@ -44,42 +50,42 @@ const GEMINI_SPEAKER_VOICES = {
   naro: "Puck",
 };
 const VOICE_CATALOG = [
-  { id: "Kore", gender: "F", tone: "Firme", label: "Kore · F · Firme", style: "clear, articulate, confident Spanish narrator with smooth diction and zero hesitations or filler words", aura2: "celeste" },
-  { id: "Puck", gender: "M", tone: "Enérgica", label: "Puck · M · Enérgica", style: "energetic, upbeat, crisp Spanish narrator speaking smoothly and directly with zero filler words", aura2: "nestor" },
-  { id: "Aoede", gender: "F", tone: "Cercana", label: "Aoede · F · Cercana", style: "warm, friendly, natural Spanish narrator speaking fluently and clearly with zero hesitations", aura2: "diana" },
-  { id: "Charon", gender: "M", tone: "Seria", label: "Charon · M · Seria", style: "informative, grounded, serious Spanish science narrator with steady fluent delivery and zero filler words", aura2: "javier" },
-  { id: "Sulafat", gender: "F", tone: "Tranquila", label: "Sulafat · F · Tranquila", style: "calm, warm, smooth Spanish narrator with clean natural pacing and zero hesitations", aura2: "estrella" },
-  { id: "Fenrir", gender: "M", tone: "Dinámica", label: "Fenrir · M · Dinámica", style: "dynamic, enthusiastic, clear Spanish explainer with crisp fluent delivery and zero filler words", aura2: "alvaro" },
+  { id: "Kore", gender: "F", tone: "Firme", lang: "es-ES", label: "Kore · F · Firme (es-ES)", style: "clear, articulate, confident delivery with smooth pacing and zero hesitations", aura2: "celeste" },
+  { id: "Puck", gender: "M", tone: "Enérgica", lang: "es-ES", label: "Puck · M · Enérgica (es-ES)", style: "energetic, upbeat, crisp delivery speaking smoothly and directly", aura2: "nestor" },
+  { id: "Aoede", gender: "F", tone: "Cercana", lang: "es-ES", label: "Aoede · F · Cercana (es-ES)", style: "warm, friendly, natural conversational delivery speaking fluently and clearly", aura2: "diana" },
+  { id: "Charon", gender: "M", tone: "Seria", lang: "es-ES", label: "Charon · M · Seria (es-ES)", style: "informative, grounded, serious documentary delivery with steady fluent pacing", aura2: "javier" },
+  { id: "Sulafat", gender: "F", tone: "Tranquila", lang: "es-ES", label: "Sulafat · F · Tranquila (es-ES)", style: "calm, warm, smooth delivery with clean natural pacing", aura2: "estrella" },
+  { id: "Fenrir", gender: "M", tone: "Dinámica", lang: "es-ES", label: "Fenrir · M · Dinámica (es-ES)", style: "dynamic, enthusiastic, clear explainer delivery with crisp pacing", aura2: "alvaro" },
 ];
 const VOICE_PREVIEW_PHRASES = {
   Kore: [
-    "Hola, soy Kore. Así sonaré contándote las novedades de hoy.",
-    "Qué tal, soy Kore. Te resumo tecnología, ciencia e inteligencia artificial en pocos segundos.",
+    "Hola, soy Kore. Así sonaré contándote las novedades de hoy en español de España.",
+    "¿Qué tal? Soy Kore. Te resumo tecnología, ciencia y actualidad en pocos segundos.",
     "Soy Kore, tu voz en Swipe. Datos concretos, al grano y sin relleno.",
   ],
   Puck: [
-    "Hola, soy Puck. Así sonaré contándote las novedades de hoy.",
-    "Qué tal, soy Puck. Te traigo lo más útil de inteligencia artificial y tecnología, rápido y claro.",
+    "Hola, soy Puck. Así sonaré contándote las novedades de hoy en español de España.",
+    "¿Qué tal? Soy Puck. Te traigo lo más útil de inteligencia artificial y tecnología, rápido y claro.",
     "Soy Puck, tu voz en Swipe. Vamos directos a lo importante de cada noticia.",
   ],
   Aoede: [
-    "Hola, soy Aoede. Así sonaré contándote las novedades de hoy.",
-    "Qué tal, soy Aoede. Te explico ciencia, tecnología y curiosidades de forma clara y cercana.",
+    "Hola, soy Aoede. Así sonaré contándote las novedades de hoy en español de España.",
+    "¿Qué tal? Soy Aoede. Te explico ciencia, política y curiosidades de forma clara y cercana.",
     "Soy Aoede, tu voz en Swipe. Noticias verificadas y explicadas para entenderlas a la primera.",
   ],
   Charon: [
-    "Hola, soy Charon. Así sonaré contándote las novedades de hoy.",
-    "Qué tal, soy Charon. Analizamos cada avance de ciencia e inteligencia artificial con rigor y claridad.",
+    "Hola, soy Charon. Así sonaré contándote las novedades de hoy en español de España.",
+    "¿Qué tal? Soy Charon. Analizamos cada avance de ciencia e inteligencia artificial con rigor y claridad.",
     "Soy Charon, tu voz en Swipe. Información verificada, datos reales y conclusiones útiles.",
   ],
   Sulafat: [
-    "Hola, soy Sulafat. Así sonaré contándote las novedades de hoy.",
-    "Qué tal, soy Sulafat. Te cuento las claves del día con calma, claridad y sin distracciones.",
+    "Hola, soy Sulafat. Así sonaré contándote las novedades de hoy en español de España.",
+    "¿Qué tal? Soy Sulafat. Te cuento las claves del día con calma, claridad y sin distracciones.",
     "Soy Sulafat, tu voz en Swipe. Aprende algo útil cada día en menos de medio minuto.",
   ],
   Fenrir: [
-    "Hola, soy Fenrir. Así sonaré contándote las novedades de hoy.",
-    "Qué tal, soy Fenrir. Desglosamos los cambios más importantes en tecnología y ciencia con energía.",
+    "Hola, soy Fenrir. Así sonaré contándote las novedades de hoy en español de España.",
+    "¿Qué tal? Soy Fenrir. Desglosamos los cambios más importantes en tecnología, ciencia y política.",
     "Soy Fenrir, tu voz en Swipe. Cifras claras, fuentes fiables y pasos concretos para hoy.",
   ],
 };
@@ -311,6 +317,25 @@ const D1_INIT_STATEMENTS = [
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_story_audio_article ON story_audio (article_id)`,
+  `CREATE TABLE IF NOT EXISTS audio_voice_alignments (
+    article_id TEXT NOT NULL,
+    voice_name TEXT NOT NULL,
+    audio_version TEXT NOT NULL DEFAULT 'v8-es',
+    script_hash TEXT NOT NULL,
+    duration_sec REAL NOT NULL,
+    aligner TEXT NOT NULL,
+    match_ratio REAL NOT NULL DEFAULT 1,
+    scenes_json TEXT NOT NULL,
+    words_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (article_id, voice_name, audio_version)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_audio_voice_alignments_article ON audio_voice_alignments (article_id, audio_version)`,
+  `CREATE TABLE IF NOT EXISTS voice_library_cache (
+    cache_key TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS pipeline_runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     trigger_source TEXT NOT NULL,
@@ -8352,16 +8377,200 @@ function extractAudioPartFromInteractionsBody(body) {
   return null;
 }
 
-async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle, diagErrors = null, explicitVoiceName = "") {
+let _cachedEsEsVoiceMap = null;
+let _cachedEsEsVoiceMapAt = 0;
+
+function scoreEsEsCandidateVoice(v, slot) {
+  let score = 0;
+  const lang = String(v?.language_code || "").toLowerCase();
+  const region = String(v?.region_code || "").toUpperCase();
+  const accent = String(v?.accent || "").toLowerCase();
+  const desc = `${v?.display_name || ""} ${v?.description || ""} ${v?.persona || ""} ${v?.context || ""}`.toLowerCase();
+  const gender = String(v?.gender || "").toLowerCase();
+
+  if (lang === "es-es") score += 100;
+  if (region === "ES") score += 80;
+  if (/(spain|spanish|castilian|castellano|peninsular|madrid|european|iberian)/i.test(accent) || /(spain|castilian|castellano|peninsular|madrid|european)/i.test(desc)) {
+    score += 60;
+  }
+  if (/(latin|mexic|colomb|argentin|peru|chile|venezuel|latam|es-419|es-mx|es-us)/i.test(`${lang} ${accent} ${desc}`)) {
+    score -= 120;
+  }
+  if (slot.gender === "F" && gender === "female") score += 45;
+  if (slot.gender === "M" && gender === "male") score += 45;
+  if (/(news|conversational|audiobook|narrator|podcast|informative)/i.test(desc)) score += 15;
+
+  if (slot.id === "Kore" && /(firm|confident|clear|authoritative|crisp|news)/i.test(desc)) score += 20;
+  if (slot.id === "Puck" && /(upbeat|energetic|lively|bright|young|dynamic)/i.test(desc)) score += 20;
+  if (slot.id === "Aoede" && /(warm|friendly|breezy|natural|conversational)/i.test(desc)) score += 20;
+  if (slot.id === "Charon" && /(informative|serious|deep|low|documentary|mature)/i.test(desc)) score += 20;
+  if (slot.id === "Sulafat" && /(calm|soft|warm|smooth|gentle|relaxed)/i.test(desc)) score += 20;
+  if (slot.id === "Fenrir" && /(dynamic|enthusiastic|expressive|clear|engaging)/i.test(desc)) score += 20;
+
+  return score;
+}
+
+async function resolveEsEsGeminiVoiceMap(env, apiKey, { forceRefresh = false } = {}) {
+  const now = Date.now();
+  if (!forceRefresh && _cachedEsEsVoiceMap && now - _cachedEsEsVoiceMapAt < 6 * 3600_000) {
+    return _cachedEsEsVoiceMap;
+  }
+
+  if (!forceRefresh && env?.DB) {
+    try {
+      const row = await env.DB.prepare(
+        "SELECT payload_json, updated_at FROM voice_library_cache WHERE cache_key = 'es-ES:v1' LIMIT 1"
+      ).first();
+      if (row?.payload_json && row?.updated_at) {
+        const ageMs = now - Date.parse(row.updated_at);
+        if (Number.isFinite(ageMs) && ageMs < 24 * 3600_000) {
+          const parsed = safeJsonParse(row.payload_json, null);
+          if (parsed?.slots && Object.keys(parsed.slots).length > 0) {
+            _cachedEsEsVoiceMap = parsed;
+            _cachedEsEsVoiceMapAt = now;
+            return parsed;
+          }
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  const effectiveKey = String(apiKey || env?.GEMINI_API_KEY || "").trim();
+  const fallbackResult = {
+    source: "fallback-prebuilt",
+    language_code: "es-ES",
+    library_count: 0,
+    slots: Object.fromEntries(
+      VOICE_CATALOG.map((v) => [
+        v.id,
+        {
+          slot_id: v.id,
+          gemini_voice_id: v.id,
+          display_name: v.id,
+          language_code: "es-ES",
+          accent: "Peninsular Spanish (es-ES)",
+          gender: v.gender === "F" ? "female" : "male",
+          native_es_es: false,
+        },
+      ])
+    ),
+    available_es_es: [],
+  };
+  if (!effectiveKey) return fallbackResult;
+
+  const queries = [
+    `${GEMINI_VOICES_URL}?language_code=es-ES&type=prebuilt&page_size=100`,
+    `${GEMINI_VOICES_URL}?region_code=ES&type=prebuilt&page_size=100`,
+  ];
+  const collected = [];
+  const seenVoiceIds = new Set();
+  const fetchErrors = [];
+
+  for (const qUrl of queries) {
+    try {
+      const res = await fetch(qUrl, {
+        method: "GET",
+        headers: { "x-goog-api-key": effectiveKey },
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        fetchErrors.push(`HTTP ${res.status}: ${sanitizeDiagMsg(txt)}`);
+        continue;
+      }
+      const data = await res.json();
+      for (const v of data?.voices || []) {
+        const vid = String(v?.id || "").trim();
+        if (!vid || seenVoiceIds.has(vid)) continue;
+        seenVoiceIds.add(vid);
+        collected.push(v);
+      }
+      if (collected.length >= 6) break;
+    } catch (err) {
+      fetchErrors.push(sanitizeDiagMsg(err?.message || err));
+    }
+  }
+
+  const esEsVoices = collected.filter((v) => {
+    const lang = String(v?.language_code || "").toLowerCase();
+    const region = String(v?.region_code || "").toUpperCase();
+    const accent = String(v?.accent || "").toLowerCase();
+    const isLatam = /(latin|mexic|colomb|argentin|peru|chile|venezuel|latam|es-419|es-mx|es-us)/i.test(`${lang} ${accent}`);
+    return !isLatam && (lang === "es-es" || region === "ES" || /(spain|castilian|peninsular|madrid)/i.test(accent));
+  });
+
+  if (esEsVoices.length === 0) {
+    fallbackResult.fetch_errors = fetchErrors.slice(0, 3);
+    return fallbackResult;
+  }
+
+  const usedIds = new Set();
+  const slots = {};
+  for (const slot of VOICE_CATALOG) {
+    const ranked = esEsVoices
+      .slice()
+      .sort((a, b) => scoreEsEsCandidateVoice(b, slot) - scoreEsEsCandidateVoice(a, slot));
+    const pick = ranked.find((v) => !usedIds.has(v.id)) || ranked[0];
+    usedIds.add(pick.id);
+    slots[slot.id] = {
+      slot_id: slot.id,
+      gemini_voice_id: String(pick.id),
+      display_name: String(pick.display_name || pick.id),
+      language_code: String(pick.language_code || "es-ES"),
+      accent: String(pick.accent || "Castilian Spanish (Spain)"),
+      gender: String(pick.gender || (slot.gender === "F" ? "female" : "male")),
+      description: String(pick.description || "").slice(0, 140),
+      native_es_es: true,
+    };
+  }
+
+  const resolved = {
+    source: "gemini-extended-voice-library",
+    language_code: "es-ES",
+    library_count: esEsVoices.length,
+    slots,
+    available_es_es: esEsVoices.slice(0, 20).map((v) => ({
+      id: v.id,
+      display_name: v.display_name || v.id,
+      language_code: v.language_code || "",
+      region_code: v.region_code || "",
+      accent: v.accent || "",
+      gender: v.gender || "",
+      context: v.context || "",
+    })),
+  };
+
+  _cachedEsEsVoiceMap = resolved;
+  _cachedEsEsVoiceMapAt = now;
+  if (env?.DB) {
+    try {
+      await env.DB.prepare(
+        "INSERT OR REPLACE INTO voice_library_cache (cache_key, payload_json, updated_at) VALUES ('es-ES:v1', ?, ?)"
+      )
+        .bind(JSON.stringify(resolved), new Date(now).toISOString())
+        .run();
+    } catch {
+      // Non-fatal
+    }
+  }
+  return resolved;
+}
+
+async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle, diagErrors = null, explicitVoiceName = "", env = null) {
   if (!apiKey || !dialogue) return null;
   const catalogEntry = explicitVoiceName ? VOICE_CATALOG_MAP[explicitVoiceName] : null;
-  const voiceName = catalogEntry?.id || GEMINI_SPEAKER_VOICES[speakerKey] || "Kore";
+  const slotId = catalogEntry?.id || GEMINI_SPEAKER_VOICES[speakerKey] || "Kore";
+  const esMap = await resolveEsEsGeminiVoiceMap(env, apiKey);
+  const slotResolved = esMap?.slots?.[slotId] || null;
+  const geminiVoiceId = slotResolved?.gemini_voice_id || slotId;
+  const isNativeEsEs = Boolean(slotResolved?.native_es_es);
   const styleCue =
     catalogEntry?.style ||
     voiceStyle ||
-    "warm, natural, energetic Spanish explainer speaking clearly to a friend";
+    "clear, articulate, confident delivery with smooth pacing";
 
-  // 1) Gemini 3.8 TTS vía Interactions API (esquema oficial actual: user_input + response_format)
+  // 1) Gemini 3.8 TTS vía Interactions API (esquema oficial actual: user_input + response_format + voz nativa es-ES)
   const interactionModels = [GEMINI_TTS_MODEL, "gemini-3.8-flash-tts"];
   for (const model of interactionModels) {
     try {
@@ -8383,7 +8592,9 @@ async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle,
                   annotations: [
                     {
                       type: "speech_metadata",
-                      style: styleCue,
+                      style: isNativeEsEs
+                        ? styleCue
+                        : `${styleCue}, European Spanish from Spain (es-ES, Castilian accent from Madrid)`,
                     },
                   ],
                 },
@@ -8395,14 +8606,14 @@ async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle,
             mime_type: "audio/wav",
           },
           generation_config: {
-            speech_config: [{ voice: voiceName }],
+            speech_config: [{ voice: geminiVoiceId }],
           },
         }),
       });
       if (!res.ok) {
         const errText = await res.text().catch(() => "");
         if (diagErrors) {
-          diagErrors.push(`${model} HTTP ${res.status}: ${sanitizeDiagMsg(errText)}`);
+          diagErrors.push(`${model}(${geminiVoiceId}) HTTP ${res.status}: ${sanitizeDiagMsg(errText)}`);
         }
         continue;
       }
@@ -8421,6 +8632,9 @@ async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle,
           bytes: playable.bytes,
           contentType: playable.contentType,
           sourceTag: `gemini-${model}`,
+          geminiVoiceId,
+          nativeEsEs: isNativeEsEs,
+          lang: VOICE_LANGUAGE_CODE,
         };
       }
     } catch (err) {
@@ -8430,7 +8644,7 @@ async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle,
     }
   }
 
-  // 2) Respaldo Gemini classic generateContent TTS (PCM 24kHz -> WAV RIFF para iPhone)
+  // 2) Respaldo Gemini classic generateContent TTS (PCM 24kHz -> WAV RIFF para iPhone, explícitamente es-ES)
   const classicModels = ["gemini-2.5-flash-preview-tts"];
   for (const model of classicModels) {
     try {
@@ -8442,12 +8656,20 @@ async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle,
           "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: `Lee en español natural y cercano: ${dialogue}` }] }],
+          contents: [
+            {
+              parts: [
+                {
+                  text: `Lee en español de España (castellano peninsular, es-ES, acento y entonación de Madrid/España, sin acento latinoamericano): ${dialogue}`,
+                },
+              ],
+            },
+          ],
           generationConfig: {
             responseModalities: ["AUDIO"],
             speechConfig: {
               voiceConfig: {
-                prebuiltVoiceConfig: { voiceName },
+                prebuiltVoiceConfig: { voiceName: slotId },
               },
             },
           },
@@ -8474,6 +8696,9 @@ async function synthesizeWithGeminiTts(apiKey, dialogue, speakerKey, voiceStyle,
           bytes: playable.bytes,
           contentType: playable.contentType,
           sourceTag: `gemini-${model}`,
+          geminiVoiceId: slotId,
+          nativeEsEs: false,
+          lang: VOICE_LANGUAGE_CODE,
         };
       }
     } catch (err) {
@@ -8577,7 +8802,7 @@ async function synthesizeVoiceForScene(env, dialogue, voiceStyle = "", speakerKe
   // Swipe v9.0 + v13.0 BYOK: 100% Gemini-only voice (uses user's key if connected, otherwise Swipe's).
   const effectiveKey = String(opts?.apiKeyOverride || env?.GEMINI_API_KEY || "").trim();
   if (effectiveKey) {
-    const gAudio = await synthesizeWithGeminiTts(effectiveKey, text, speakerKey, voiceStyle, diagErrors, explicitVoiceName);
+    const gAudio = await synthesizeWithGeminiTts(effectiveKey, text, speakerKey, voiceStyle, diagErrors, explicitVoiceName, env);
     if (Array.isArray(diagErrors)) {
       for (let i = 0; i < diagErrors.length; i += 1) {
         diagErrors[i] = redactGeminiKeys(diagErrors[i]);
@@ -9463,7 +9688,7 @@ async function readD1AudioChunked(db, cacheKey) {
 async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "Kore", { forceRegenerate = false, diagErrors = null } = {}) {
   if (!env.DB || !explainer?.scenes?.length) return { cached: 0, provider: "", error: "" };
   const safeVoice = VOICE_CATALOG_MAP[voiceName]?.id || "Kore";
-  const cacheKey = `${articleId}:full:${safeVoice}:v7`;
+  const cacheKey = `${articleId}:full:${safeVoice}:${AUDIO_VERSION_CURRENT}`;
 
   if (!forceRegenerate) {
     try {
@@ -9517,8 +9742,10 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
 
   const nowIso = new Date().toISOString();
   try {
-    // Replace old rows ONLY AFTER new 24 kHz Gemini WAV succeeds!
-    await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
+    // Replace old non-es-ES rows ONLY AFTER new 24 kHz Gemini es-ES WAV succeeds!
+    await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ? AND cache_key NOT LIKE ?")
+      .bind(articleId, `%:${AUDIO_VERSION_CURRENT}%`)
+      .run();
     await writeD1AudioChunked(env.DB, cacheKey, articleId, "full", safeVoice, "gemini", audio.contentType, audio.bytes, nowIso);
     // Extract REAL word-level timestamps directly from the Gemini WAV audio (0 Gemini calls!)
     let synced = false;
@@ -9527,7 +9754,7 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     try {
       const alignment = await extractRealWordTimingsFromWav(env, audio.bytes, canonical);
       if (alignment.ok) {
-        await saveAudioAlignment(env.DB, articleId, safeVoice, alignment);
+        await saveVoiceAudioAlignment(env.DB, articleId, safeVoice, AUDIO_VERSION_CURRENT, alignment);
         synced = true;
         aligner = alignment.aligner;
         matchRatio = alignment.match_ratio;
@@ -9538,6 +9765,9 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     return {
       cached: 1,
       provider: "gemini",
+      lang: VOICE_LANGUAGE_CODE,
+      gemini_voice_id: audio.geminiVoiceId || safeVoice,
+      native_es_es: Boolean(audio.nativeEsEs),
       bytes: audio.bytes.byteLength,
       sample_rate: getWavSampleRate(audio.bytes),
       synced,
@@ -11604,11 +11834,13 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   }
 
   const url = new URL(request.url);
-  const rawVer = (url.searchParams.get("v") || "v7").trim();
-  const audioVersion = /^[a-zA-Z0-9._-]{1,12}$/.test(rawVer) ? rawVer : "v7";
+  const rawVer = (url.searchParams.get("v") || AUDIO_VERSION_CURRENT).trim();
+  const audioVersion = /^[a-zA-Z0-9._-]{1,16}$/.test(rawVer) ? rawVer : AUDIO_VERSION_CURRENT;
   const reqVoiceRaw = (url.searchParams.get("voice") || "").trim();
-  const strictVoice = url.searchParams.get("strict_voice") === "1" && Boolean(VOICE_CATALOG_MAP[reqVoiceRaw]?.id);
+  const hasExplicitVoice = Boolean(VOICE_CATALOG_MAP[reqVoiceRaw]?.id);
+  const strictVoice = (url.searchParams.get("strict_voice") === "1" || hasExplicitVoice) && hasExplicitVoice;
   const isFullArticle = shotId === "full";
+  const isEsEsVersion = audioVersion === AUDIO_VERSION_CURRENT || url.searchParams.get("lang") === VOICE_LANGUAGE_CODE;
 
   // Resolver voz fija de la pieza o voz favorita explícita solicitada por el usuario
   let resolvedVoice = VOICE_CATALOG_MAP[reqVoiceRaw]?.id || "";
@@ -11638,11 +11870,11 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
 
   const cache = caches.default;
   const cacheReq = new Request(
-    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${encodeURIComponent(audioVersion)}&voice=${encodeURIComponent(resolvedVoice)}`,
+    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${encodeURIComponent(audioVersion)}&voice=${encodeURIComponent(resolvedVoice)}&lang=${encodeURIComponent(VOICE_LANGUAGE_CODE)}&strict=${strictVoice ? "1" : "0"}`,
     { method: "GET" }
   );
 
-  const buildAudioResponse = (bytes, contentType, sourceTag, providerTag = "") => {
+  const buildAudioResponse = (bytes, contentType, sourceTag, providerTag = "", extraHeaders = {}) => {
     const total = bytes.byteLength;
     const rangeHeader = request.headers.get("Range") || request.headers.get("range");
     const safeProvider = providerTag || (String(contentType || "").includes("wav") ? "gemini" : "workers-ai");
@@ -11654,6 +11886,9 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       "X-Swipe-Audio-Source": sourceTag,
       "X-Swipe-Audio-Provider": safeProvider,
       "X-Swipe-Audio-Voice": resolvedVoice,
+      "X-Swipe-Audio-Lang": VOICE_LANGUAGE_CODE,
+      "X-Swipe-Audio-Version": audioVersion,
+      ...extraHeaders,
     };
     if (rangeHeader) {
       const m = rangeHeader.match(/bytes=(\d+)-(\d*)/i);
@@ -11699,12 +11934,21 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   const canonicalData = isFullArticle ? buildCanonicalScript(explainerObj, storyObj) : null;
   let existingAlignment = null;
   if (isFullArticle && env.DB && canonicalData?.scriptHash) {
-    existingAlignment = await readAudioAlignment(env.DB, articleId, canonicalData.scriptHash);
+    existingAlignment =
+      (await readVoiceAudioAlignment(env.DB, articleId, resolvedVoice, audioVersion, canonicalData.scriptHash)) ||
+      (await readAudioAlignment(env.DB, articleId, canonicalData.scriptHash, resolvedVoice));
   }
 
-  // 2) Edge CDN Cache (solo para peticiones completas o extrayendo bytes para Range)
+  // 2) Edge CDN Cache — NEVER return a mismatched voice or non-es-ES version!
   const cached = await cache.match(cacheReq);
-  if (cached && (!isFullArticle || existingAlignment)) {
+  const cachedVoiceHdr = cached?.headers?.get("X-Swipe-Audio-Voice") || "";
+  const cachedLangHdr = cached?.headers?.get("X-Swipe-Audio-Lang") || "";
+  const cachedVerHdr = cached?.headers?.get("X-Swipe-Audio-Version") || "";
+  const edgeMatches =
+    Boolean(cached) &&
+    cachedVoiceHdr === resolvedVoice &&
+    (!isEsEsVersion || (cachedLangHdr === VOICE_LANGUAGE_CODE && cachedVerHdr === audioVersion));
+  if (edgeMatches && (!isFullArticle || existingAlignment)) {
     const rangeHeader = request.headers.get("Range") || request.headers.get("range");
     if (!rangeHeader) return cached;
     const cachedBytes = new Uint8Array(await cached.arrayBuffer());
@@ -11712,14 +11956,17 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       cachedBytes,
       cached.headers.get("Content-Type") || "audio/wav",
       cached.headers.get("X-Swipe-Audio-Source") || "edge",
-      cached.headers.get("X-Swipe-Audio-Provider") || ""
+      cached.headers.get("X-Swipe-Audio-Provider") || "",
+      cached.headers.get("X-Swipe-Audio-Gemini-Voice")
+        ? { "X-Swipe-Audio-Gemini-Voice": cached.headers.get("X-Swipe-Audio-Gemini-Voice") }
+        : {}
     );
   }
 
   const cacheKey = `${articleId}:${shotId}:${resolvedVoice}:${audioVersion}`;
 
   // 3) Cloudflare D1 (`story_audio`) — exact cache_key first, verify real-word alignment against canonical text
-  const serveD1AudioRow = (audioRow, sourceTag, syncedFlag = false) => {
+  const serveD1AudioRow = (audioRow, sourceTag, syncedFlag = false, allowEdgeCache = true) => {
     const bytes =
       audioRow.data instanceof Uint8Array
         ? audioRow.data
@@ -11736,91 +11983,84 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     const voiceUsed = audioRow.speaker || resolvedVoice;
     const providerUsed =
       audioRow.provider || (String(audioRow.content_type || "").includes("wav") ? "gemini" : "workers-ai");
+    const extra = {
+      "X-Swipe-Audio-Voice": voiceUsed,
+      "X-Swipe-Audio-Sample-Rate": String(sr || 0),
+      "X-Swipe-Audio-Synced": syncedFlag ? "1" : "0",
+    };
     const fullResp = new Response(bytes, {
       status: 200,
       headers: {
         "Content-Type": audioRow.content_type || "audio/wav",
-        "Cache-Control": "public, max-age=31536000, immutable",
+        "Cache-Control": allowEdgeCache ? "public, max-age=31536000, immutable" : "no-store",
         "Accept-Ranges": "bytes",
         "Content-Length": String(bytes.byteLength),
         "X-Content-Type-Options": "nosniff",
         "X-Swipe-Audio-Source": sourceTag,
         "X-Swipe-Audio-Provider": providerUsed,
-        "X-Swipe-Audio-Voice": voiceUsed,
-        "X-Swipe-Audio-Sample-Rate": String(sr || 0),
-        "X-Swipe-Audio-Synced": syncedFlag ? "1" : "0",
+        "X-Swipe-Audio-Lang": VOICE_LANGUAGE_CODE,
+        "X-Swipe-Audio-Version": audioVersion,
+        ...extra,
       },
     });
-    ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
-    return buildAudioResponse(bytes, audioRow.content_type || "audio/wav", sourceTag, providerUsed);
+    if (allowEdgeCache && voiceUsed === resolvedVoice) {
+      ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
+    }
+    return buildAudioResponse(bytes, audioRow.content_type || "audio/wav", sourceTag, providerUsed, extra);
   };
 
   let fallbackCachedRow = null;
   if (env.DB) {
     try {
-      const maybeVerifyCachedRow = async (row, tag) => {
+      const maybeVerifyCachedRow = async (row, tag, allowEdgeCache = true) => {
         if (!isFullArticle || !canonicalData?.words?.length) {
-          return serveD1AudioRow(row, tag, false);
+          return serveD1AudioRow(row, tag, false, allowEdgeCache);
         }
         if (existingAlignment) {
-          return serveD1AudioRow(row, tag, true);
+          return serveD1AudioRow(row, tag, true, allowEdgeCache);
         }
         const rawBytes = row.data instanceof Uint8Array
           ? row.data
           : new Uint8Array(Array.isArray(row.data) ? row.data : row.data);
         const alignRes = await extractRealWordTimingsFromWav(env, rawBytes, canonicalData);
         if (alignRes.ok) {
-          await saveAudioAlignment(env.DB, articleId, row.speaker || resolvedVoice, alignRes);
-          return serveD1AudioRow(row, tag, true);
+          await saveVoiceAudioAlignment(env.DB, articleId, row.speaker || resolvedVoice, audioVersion, alignRes);
+          return serveD1AudioRow(row, tag, true, allowEdgeCache);
         }
         if (alignRes.mismatched) {
-          // Stale audio speaks outdated text -> purge so Gemini regenerates matching voice + subtitles!
           await env.DB.batch([
-            env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId),
-            env.DB.prepare("DELETE FROM audio_alignments WHERE article_id = ?").bind(articleId),
+            env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?").bind(cacheKey, `${cacheKey}#c%`),
+            env.DB.prepare("DELETE FROM audio_voice_alignments WHERE article_id = ? AND voice_name = ? AND audio_version = ?").bind(articleId, resolvedVoice, audioVersion),
           ]);
           return null;
         }
-        // Transient ASR error -> serve audio cleanly without deleting
-        return serveD1AudioRow(row, tag, false);
+        return serveD1AudioRow(row, tag, false, allowEdgeCache);
       };
 
       const audioRow = await readD1AudioChunked(env.DB, cacheKey);
       if (audioRow?.data && (audioRow.provider === "gemini" || String(audioRow.content_type || "").includes("wav"))) {
-        const resp = await maybeVerifyCachedRow(audioRow, "d1");
+        const resp = await maybeVerifyCachedRow(audioRow, "d1", true);
         if (resp) return resp;
       }
-      if (isFullArticle) {
+      if (isFullArticle && !strictVoice) {
         const reusedMeta = await env.DB.prepare(
-          "SELECT cache_key, speaker, provider, content_type FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' ORDER BY created_at DESC LIMIT 1"
+          "SELECT cache_key, speaker, provider, content_type FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' AND cache_key LIKE ? ORDER BY created_at DESC LIMIT 1"
         )
-          .bind(articleId)
+          .bind(articleId, `%:${AUDIO_VERSION_CURRENT}`)
           .first();
-        if (reusedMeta?.cache_key && !strictVoice) {
+        if (reusedMeta?.cache_key) {
           const reusedFull = await readD1AudioChunked(env.DB, reusedMeta.cache_key);
           if (reusedFull?.data) {
             if (!reqVoiceRaw) {
-              const resp = await maybeVerifyCachedRow(reusedFull, "d1-reused");
+              const resp = await maybeVerifyCachedRow(reusedFull, "d1-reused", false);
               if (resp) return resp;
             }
             fallbackCachedRow = reusedFull;
           }
         }
-      } else {
-        const reusedRow = await env.DB.prepare(
-          "SELECT content_type, data, speaker, provider FROM story_audio WHERE article_id = ? AND shot_id = ? AND provider = 'gemini' ORDER BY created_at DESC LIMIT 1"
-        )
-          .bind(articleId, shotId)
-          .first();
-        if (reusedRow?.data) {
-          if (!reqVoiceRaw) {
-            return serveD1AudioRow(reusedRow, "d1-reused");
-          }
-          fallbackCachedRow = reusedRow;
-        }
       }
     } catch {
-      // Continuar hacia generación con TTS Gemini
+      // Continuar hacia generación con TTS Gemini es-ES
     }
   }
 
@@ -11908,18 +12148,24 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         try {
           const alignment = await extractRealWordTimingsFromWav(env, generated.bytes, canonicalData);
           if (alignment.ok) {
-            await saveAudioAlignment(env.DB, articleId, resolvedVoice, alignment);
+            await saveVoiceAudioAlignment(env.DB, articleId, resolvedVoice, audioVersion, alignment);
             syncedNow = true;
           }
         } catch {
           // Non-fatal
         }
       }
-      if (isFullArticle && providerUsed === "gemini" && getWavSampleRate(generated.bytes) >= 20000) {
+      if (isFullArticle && providerUsed === "gemini" && getWavSampleRate(generated.bytes) >= 20000 && audioVersion === AUDIO_VERSION_CURRENT) {
         await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(articleId).run();
       }
     }
 
+    const extraGenHeaders = {
+      "X-Swipe-Audio-Key-Source": effKey.isUserKey ? "user" : "swipe",
+      "X-Swipe-Audio-Synced": syncedNow ? "1" : "0",
+      "X-Swipe-Audio-Gemini-Voice": generated.geminiVoiceId || resolvedVoice,
+      "X-Swipe-Audio-Native-EsEs": generated.nativeEsEs ? "1" : "0",
+    };
     const fullResp = new Response(generated.bytes, {
       status: 200,
       headers: {
@@ -11931,14 +12177,13 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "X-Swipe-Audio-Source": generated.sourceTag,
         "X-Swipe-Audio-Provider": providerUsed,
         "X-Swipe-Audio-Voice": resolvedVoice,
-        "X-Swipe-Audio-Key-Source": effKey.isUserKey ? "user" : "swipe",
-        "X-Swipe-Audio-Synced": syncedNow ? "1" : "0",
+        "X-Swipe-Audio-Lang": VOICE_LANGUAGE_CODE,
+        "X-Swipe-Audio-Version": audioVersion,
+        ...extraGenHeaders,
       },
     });
     ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
-    const outResp = buildAudioResponse(generated.bytes, generated.contentType, generated.sourceTag, providerUsed);
-    outResp.headers.set("X-Swipe-Audio-Key-Source", effKey.isUserKey ? "user" : "swipe");
-    return outResp;
+    return buildAudioResponse(generated.bytes, generated.contentType, generated.sourceTag, providerUsed, extraGenHeaders);
   } catch (err) {
     return jsonResponse(
       {
@@ -11962,15 +12207,17 @@ async function handleGetVoicePreview(request, env, ctx, rawVoiceId) {
   const phraseIdx = Number.isFinite(rawIdx) ? ((rawIdx % phrases.length) + phrases.length) % phrases.length : 0;
   const text = sanitizeSpeechText(phrases[phraseIdx]);
   const shotId = `p${phraseIdx}`;
-  const cacheKey = `preview:${entry.id}:${shotId}:v1`;
+  const previewVer = (url.searchParams.get("v") || PREVIEW_VERSION_CURRENT).trim() || PREVIEW_VERSION_CURRENT;
+  const cacheKey = `preview:${entry.id}:${shotId}:${previewVer}`;
 
   if (env.DB) await ensureDbInitialized(env, url.origin);
   const cache = caches.default;
-  const cacheReq = new Request(`${url.origin}/api/audio/preview/${encodeURIComponent(entry.id)}?phrase=${phraseIdx}&v=v1`, {
-    method: "GET",
-  });
+  const cacheReq = new Request(
+    `${url.origin}/api/audio/preview/${encodeURIComponent(entry.id)}?phrase=${phraseIdx}&v=${encodeURIComponent(previewVer)}&lang=${encodeURIComponent(VOICE_LANGUAGE_CODE)}`,
+    { method: "GET" }
+  );
 
-  const buildResp = (bytes, contentType, sourceTag, providerTag) => {
+  const buildResp = (bytes, contentType, sourceTag, providerTag, extra = {}) => {
     const total = bytes.byteLength;
     const rangeHeader = request.headers.get("Range") || request.headers.get("range");
     const baseHeaders = {
@@ -11981,6 +12228,9 @@ async function handleGetVoicePreview(request, env, ctx, rawVoiceId) {
       "X-Swipe-Audio-Source": sourceTag,
       "X-Swipe-Audio-Provider": providerTag || (String(contentType || "").includes("wav") ? "gemini" : "workers-ai"),
       "X-Swipe-Audio-Voice": entry.id,
+      "X-Swipe-Audio-Lang": VOICE_LANGUAGE_CODE,
+      "X-Swipe-Audio-Version": previewVer,
+      ...extra,
     };
     if (rangeHeader) {
       const m = rangeHeader.match(/bytes=(\d+)-(\d*)/i);
@@ -12059,9 +12309,40 @@ async function handleGetVoicePreview(request, env, ctx, rawVoiceId) {
         .run()
     );
   }
-  const fullResp = buildResp(generated.bytes, generated.contentType, generated.sourceTag, prov);
+  const fullResp = buildResp(generated.bytes, generated.contentType, generated.sourceTag, prov, {
+    "X-Swipe-Audio-Gemini-Voice": generated.geminiVoiceId || entry.id,
+    "X-Swipe-Audio-Native-EsEs": generated.nativeEsEs ? "1" : "0",
+  });
   ctx.waitUntil(cache.put(cacheReq, fullResp.clone()));
   return fullResp;
+}
+
+async function handleGetAudioVoices(request, env) {
+  const url = new URL(request.url);
+  const forceRefresh = url.searchParams.get("refresh") === "1";
+  if (env.DB) await ensureDbInitialized(env, url.origin);
+  const esMap = await resolveEsEsGeminiVoiceMap(env, env.GEMINI_API_KEY, { forceRefresh });
+  return jsonResponse({
+    ok: true,
+    language_code: VOICE_LANGUAGE_CODE,
+    audio_version: AUDIO_VERSION_CURRENT,
+    preview_version: PREVIEW_VERSION_CURRENT,
+    source: esMap.source,
+    library_count: esMap.library_count,
+    voices: VOICE_CATALOG.map((v) => ({
+      id: v.id,
+      gender: v.gender,
+      tone: v.tone,
+      lang: VOICE_LANGUAGE_CODE,
+      label: v.label,
+      gemini_voice_id: esMap.slots?.[v.id]?.gemini_voice_id || v.id,
+      gemini_display_name: esMap.slots?.[v.id]?.display_name || v.id,
+      accent: esMap.slots?.[v.id]?.accent || "Español de España (es-ES)",
+      native_es_es: Boolean(esMap.slots?.[v.id]?.native_es_es),
+    })),
+    available_es_es_sample: (esMap.available_es_es || []).slice(0, 12),
+    fetch_errors: esMap.fetch_errors || [],
+  });
 }
 
 async function handlePrewarmVoicePreviews(request, env) {
@@ -12196,8 +12477,8 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
 
   const inspectAudioNeed = async (id, missingTag) => {
     const row = await env.DB.prepare(
-      "SELECT cache_key, data, provider FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' LIMIT 1"
-    ).bind(id).first();
+      "SELECT cache_key, data, provider FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' AND cache_key LIKE ? ORDER BY created_at DESC LIMIT 1"
+    ).bind(id, `%:${AUDIO_VERSION_CURRENT}`).first();
     if (!row?.data) return missingTag;
     const b = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data);
     const sr = getWavSampleRate(b);
@@ -12307,11 +12588,11 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
          WHERE a.category = 'politica'
            AND a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
            AND NOT EXISTS (
-             SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini'
+             SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' AND s.cache_key LIKE ?
            )
          ORDER BY a.published_at DESC, a.created_at DESC
          LIMIT ?`
-      ).bind(maxCount * 2).all();
+      ).bind(`%:${AUDIO_VERSION_CURRENT}`, maxCount * 2).all();
       for (const r of polRes.results || []) {
         if (queueIds.length >= maxCount) break;
         if (seen.has(r.id)) continue;
@@ -12323,17 +12604,17 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     }
   }
 
-  // Priority 3: newest articles without Gemini full audio
+  // Priority 3: newest articles without es-ES (v8-es) Gemini full audio
   if (queueIds.length < maxCount) {
     const remRes = await env.DB.prepare(
       `SELECT a.id FROM articles a
        WHERE a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
          AND NOT EXISTS (
-           SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini'
+           SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' AND s.cache_key LIKE ?
          )
        ORDER BY a.published_at DESC, a.created_at DESC
        LIMIT ?`
-    ).bind(maxCount * 2).all();
+    ).bind(`%:${AUDIO_VERSION_CURRENT}`, maxCount * 2).all();
     for (const r of remRes.results || []) {
       if (queueIds.length >= maxCount) break;
       if (seen.has(r.id)) continue;
@@ -12371,14 +12652,58 @@ async function handleGetAudioSync(request, env, rawArticleId) {
   if (!articleId || !env.DB) return jsonResponse({ ok: false, synced: false }, 404);
   const url = new URL(request.url);
   await ensureDbInitialized(env, url.origin);
-  const art = await env.DB.prepare("SELECT explainer_data, story_data FROM articles WHERE id = ?").bind(articleId).first();
+  const reqVoiceRaw = (url.searchParams.get("voice") || "").trim();
+  const reqVoice = VOICE_CATALOG_MAP[reqVoiceRaw]?.id || "";
+  const rawVer = (url.searchParams.get("v") || AUDIO_VERSION_CURRENT).trim();
+  const audioVersion = /^[a-zA-Z0-9._-]{1,16}$/.test(rawVer) ? rawVer : AUDIO_VERSION_CURRENT;
+
+  const art = await env.DB.prepare("SELECT explainer_data, story_data, voice_name FROM articles WHERE id = ?").bind(articleId).first();
   if (!art) return jsonResponse({ ok: false, synced: false, error: "not_found" }, 404);
   const exp = safeJsonParse(art.explainer_data, null);
   const st = safeJsonParse(art.story_data, null);
   const canonical = buildCanonicalScript(exp, st);
-  const alignment = await readAudioAlignment(env.DB, articleId, canonical.scriptHash);
+  const targetVoice = reqVoice || VOICE_CATALOG_MAP[art.voice_name]?.id || SHOWCASE_VOICE_PINS[articleId] || "";
+
+  let alignment = targetVoice
+    ? await readVoiceAudioAlignment(env.DB, articleId, targetVoice, audioVersion, canonical.scriptHash)
+    : null;
+  if (!alignment && targetVoice && canonical.words.length > 0) {
+    const exactKey = `${articleId}:full:${targetVoice}:${audioVersion}`;
+    const audioRow = await readD1AudioChunked(env.DB, exactKey);
+    if (audioRow?.data) {
+      const wavBytes =
+        audioRow.data instanceof Uint8Array
+          ? audioRow.data
+          : new Uint8Array(Array.isArray(audioRow.data) ? audioRow.data : audioRow.data);
+      const res = await extractRealWordTimingsFromWav(env, wavBytes, canonical);
+      if (res.ok) {
+        await saveVoiceAudioAlignment(env.DB, articleId, targetVoice, audioVersion, res);
+        alignment = {
+          script_hash: res.script_hash,
+          duration_sec: res.duration_sec,
+          aligner: res.aligner,
+          match_ratio: res.match_ratio,
+          voice_name: targetVoice,
+          audio_version: audioVersion,
+          scenes: res.scenes,
+          words: res.words,
+        };
+      }
+    }
+  }
   if (!alignment) {
-    return jsonResponse({ ok: true, synced: false, script_hash: canonical.scriptHash, words: [], scenes: [] });
+    alignment = await readAudioAlignment(env.DB, articleId, canonical.scriptHash, reqVoice || "");
+  }
+  if (!alignment) {
+    return jsonResponse({
+      ok: true,
+      synced: false,
+      voice_name: targetVoice,
+      audio_version: audioVersion,
+      script_hash: canonical.scriptHash,
+      words: [],
+      scenes: [],
+    });
   }
   return jsonResponse({ ok: true, synced: true, ...alignment });
 }
@@ -12460,10 +12785,11 @@ async function handleAudioSyncBackfill(request, env) {
     }
   }
 
-  const [totRow, syncRow, gemRow, prioRow, unalRow] = await Promise.all([
+  const [totRow, syncRow, gemRow, esEsRow, prioRow, unalRow] = await Promise.all([
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles").first(),
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM audio_alignments").first(),
     env.DB.prepare("SELECT COUNT(DISTINCT article_id) AS cnt FROM story_audio WHERE shot_id = 'full' AND provider = 'gemini'").first(),
+    env.DB.prepare("SELECT COUNT(DISTINCT article_id) AS cnt FROM story_audio WHERE shot_id = 'full' AND provider = 'gemini' AND cache_key LIKE ?").bind(`%:${AUDIO_VERSION_CURRENT}`).first(),
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE audio_priority_at IS NOT NULL AND audio_priority_at != ''").first(),
     env.DB.prepare(
       `SELECT COUNT(*) AS cnt FROM articles a
@@ -12474,10 +12800,13 @@ async function handleAudioSyncBackfill(request, env) {
 
   const totalArticles = Number(totRow?.cnt || 0);
   const syncedTotal = Number(syncRow?.cnt || 0);
+  const esEsReadyCount = Number(esEsRow?.cnt || 0);
 
   return jsonResponse({
     ok: true,
     mode,
+    audio_version: AUDIO_VERSION_CURRENT,
+    language_code: VOICE_LANGUAGE_CODE,
     aligned_count: aligned.length,
     aligned,
     mismatched_purged_count: mismatchedPurged.length,
@@ -12489,6 +12818,8 @@ async function handleAudioSyncBackfill(request, env) {
     reset_spain_time: resetHint?.reset_spain_time || "~09:00 hora de España",
     total_articles: totalArticles,
     full_audio_gemini: Number(gemRow?.cnt || 0),
+    es_es_ready_count: esEsReadyCount,
+    es_es_pending_count: Math.max(0, totalArticles - esEsReadyCount),
     synced_total: syncedTotal,
     pending_total: Math.max(0, totalArticles - syncedTotal),
     unaligned_existing: Number(unalRow?.cnt || 0),
@@ -12829,6 +13160,10 @@ export default {
       if (pathname.startsWith("/api/image/") && request.method === "GET") {
         const rawId = pathname.slice("/api/image/".length);
         return await handleGetImage(request, env, ctx, rawId);
+      }
+
+      if (pathname === "/api/audio/voices" && request.method === "GET") {
+        return await handleGetAudioVoices(request, env);
       }
 
       if (pathname.startsWith("/api/audio/preview/") && request.method === "GET") {

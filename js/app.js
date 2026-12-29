@@ -23,7 +23,7 @@ import {
   resolveContentMeta,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=14.1';
+} from './utils.js?v=14.2';
 import {
   ALGORITHM_MODES,
   ALL_POLITICS_TYPE_SLUGS,
@@ -41,18 +41,18 @@ import {
   rankFeed,
   rebalanceWeightsTo100,
   setSingleCategoryWeight
-} from './algorithm.js?v=14.1';
+} from './algorithm.js?v=14.2';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=13.9';
+import { CardVideoPlayer } from './videoPlayer.js?v=14.2';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
 } from './interactiveMedia.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.1';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.2';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
-import { buildStudySurface } from './study/studyView.js?v=14.1';
+import { buildStudySurface } from './study/studyView.js?v=14.2';
 import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
 import { ChatService } from './chat/chatService.js?v=13.5';
@@ -2114,7 +2114,8 @@ function bindFeedInteractions() {
       const step = Number(segBtn.dataset.step);
       if (!Number.isNaN(step)) {
         if (videoPlayer.activeCard !== cardEl) {
-          videoPlayer.playCard(cardEl, item);
+          const vo = getActiveVoiceOverride();
+          videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
         }
         videoPlayer.goToStep(step);
       }
@@ -2126,7 +2127,8 @@ function bindFeedInteractions() {
     if (beatNavBtn) {
       event.stopPropagation();
       if (videoPlayer.activeCard !== cardEl) {
-        videoPlayer.playCard(cardEl, item);
+        const vo = getActiveVoiceOverride();
+        videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
       }
       if (beatNavBtn.dataset.beatNav === 'prev') {
         videoPlayer.prevStep();
@@ -3639,7 +3641,11 @@ function bindGlobalControls() {
       const activeCard = cards[state.activeCardIndex];
       if (!activeCard || activeCard.dataset.endCard === 'true') return;
       if (videoPlayer.activeCard !== activeCard && state.rankedItems[state.activeCardIndex]) {
-        videoPlayer.playCard(activeCard, state.rankedItems[state.activeCardIndex]);
+        const vo = getActiveVoiceOverride();
+        videoPlayer.playCard(activeCard, state.rankedItems[state.activeCardIndex], {
+          voiceOverride: vo,
+          strictVoice: Boolean(vo)
+        });
         return;
       }
       const paused = videoPlayer.togglePause();
@@ -4262,8 +4268,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v64') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v64');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v65') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v65');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -4991,9 +4997,11 @@ function preloadAdjacentCardPreviews(activeIdx) {
     }
     // Warm up next 2 cards' single continuous `full` audio so rapid swiping feels instant
     if (neighborIdx > activeIdx && neighborItem.explainer.scenes.length >= 3 && videoPlayer?.diagramPlayer?.audio) {
+      const vo = getActiveVoiceOverride();
       videoPlayer.diagramPlayer.audio.preloadArticleFull(
         neighborItem.id,
-        getActiveVoiceOverride() || neighborItem.voice_name || ''
+        vo || neighborItem.voice_name || '',
+        Boolean(vo)
       );
     }
   });
@@ -5734,7 +5742,7 @@ function preloadVoicePreviewAudio() {
     [0, 1].forEach((pIdx) => {
       const key = `${v.id}:${pIdx}`;
       if (voicePreviewBlobCache.has(key)) return;
-      const url = `/api/audio/preview/${encodeURIComponent(v.id)}?phrase=${pIdx}`;
+      const url = `/api/audio/preview/${encodeURIComponent(v.id)}?phrase=${pIdx}&v=v2-es&lang=es-ES`;
       fetch(url, { method: 'GET', cache: 'default' })
         .then(async (res) => {
           const ct = res.headers.get('content-type') || '';
@@ -5812,7 +5820,7 @@ async function playVoicePreview(voiceId, btnEl) {
     return;
   }
 
-  const previewUrl = `/api/audio/preview/${encodeURIComponent(voiceId)}?phrase=${nextIdx}`;
+  const previewUrl = `/api/audio/preview/${encodeURIComponent(voiceId)}?phrase=${nextIdx}&v=v2-es&lang=es-ES`;
   setVoicePreviewStatus(`Cargando saludo de ${voiceId}…`);
   try {
     const res = await fetch(previewUrl, { method: 'GET', cache: 'default' });
@@ -5919,7 +5927,7 @@ function renderVoicePreferencesUI() {
     const title = document.createElement('strong');
     title.textContent = voice.name || voice.id;
     const meta = document.createElement('span');
-    meta.textContent = `${voice.gender === 'F' ? 'Femenina' : 'Masculina'} · ${voice.tone || ''}`;
+    meta.textContent = `${voice.gender === 'F' ? 'Femenina' : 'Masculina'} · ${voice.tone || ''} · es-ES`;
     btn.append(title, meta);
 
     const playBtn = document.createElement('button');
@@ -5944,14 +5952,30 @@ function bindVoicePreferencesControls() {
   const chipsWrap = document.getElementById('settings-voice-chips');
 
   const saveVoicePref = async (nextPref, toastMsg) => {
-    state.preferences = { ...state.preferences, voice_preference: nextPref };
+    state.preferences = { ...state.preferences, voice_preference: nextPref, voice_language: 'es-ES' };
     renderVoicePreferencesUI();
     await storage.savePreferences(state.preferences);
-    // Clear audio preload cache & stop active card so new fixed voice takes effect immediately on next play!
-    if (videoPlayer?.diagramPlayer?.audio?.preloadedKeys) {
+    // Invalidate cached sync timings that belonged to a different voice so subtitles resync immediately
+    [state.rankedItems, state.rawItems, state.searchPool].forEach((list) => {
+      if (!Array.isArray(list)) return;
+      list.forEach((it) => {
+        if (it?.audio_sync && nextPref !== 'varied' && it.audio_sync.voice_name !== nextPref) {
+          it.audio_sync = null;
+        }
+      });
+    });
+    // Hard-reset audio element + preload keys + Service Worker audio cache so old voice NEVER replays
+    if (videoPlayer?.diagramPlayer?.audio?.resetForVoiceChange) {
+      videoPlayer.diagramPlayer.audio.resetForVoiceChange();
+    } else if (videoPlayer?.diagramPlayer?.audio?.preloadedKeys) {
       videoPlayer.diagramPlayer.audio.preloadedKeys.clear();
     }
     videoPlayer.stop();
+    if (typeof caches !== 'undefined' && caches.keys) {
+      caches.keys().then((keys) => {
+        keys.filter((k) => k.startsWith('swipe-audio-')).forEach((k) => caches.delete(k).catch(() => {}));
+      }).catch(() => {});
+    }
     showToast(toastMsg);
     if (state.currentView === 'feed' && state.rankedItems[state.activeCardIndex]) {
       const cardEl = dom.feedViewport?.querySelector(`.swipe-card[data-index="${state.activeCardIndex}"]`);

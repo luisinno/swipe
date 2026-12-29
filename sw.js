@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v64';
-const DATA_CACHE = 'swipe-data-v64';
-const AUDIO_CACHE = 'swipe-audio-v64';
+const SHELL_CACHE = 'swipe-shell-v65';
+const DATA_CACHE = 'swipe-data-v65';
+const AUDIO_CACHE = 'swipe-audio-v65';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -18,14 +18,14 @@ const SHELL_ASSETS = [
   './manifest.webmanifest',
   './css/tokens.css?v=14.0',
   './css/styles.css?v=14.1',
-  './js/utils.js?v=14.1',
-  './js/algorithm.js?v=14.1',
+  './js/utils.js?v=14.2',
+  './js/algorithm.js?v=14.2',
   './js/voice.js?v=11.0',
   './js/diagrams/diagramSchema.js?v=11.0',
   './js/diagrams/diagramEngine.js?v=13.3',
-  './js/diagrams/diagramPlayer.js?v=13.9',
+  './js/diagrams/diagramPlayer.js?v=14.2',
   './js/study/flashcardStore.js?v=11.0',
-  './js/study/studyView.js?v=14.1',
+  './js/study/studyView.js?v=14.2',
   './js/chat/chatService.js?v=13.5',
   './js/chat/chatView.js?v=13.8',
   './js/media/mediaCatalog.js?v=13.8',
@@ -33,15 +33,15 @@ const SHELL_ASSETS = [
   './js/comments/commentsSheet.js?v=13.8',
   './js/community/communityView.js?v=13.8',
   './js/social/profileView.js?v=13.8',
-  './js/story/audioEngine.js?v=13.3',
-  './js/videoPlayer.js?v=13.9',
+  './js/story/audioEngine.js?v=14.2',
+  './js/videoPlayer.js?v=14.2',
   './js/interactiveMedia.js?v=11.0',
   './js/services/plans.js?v=13.9',
   './js/services/authService.js?v=11.0',
-  './js/services/storageAdapter.js?v=14.1',
+  './js/services/storageAdapter.js?v=14.2',
   './js/services/userAiKey.js?v=13.8',
   './js/services/liquidPill.js?v=13.2',
-  './js/app.js?v=14.1',
+  './js/app.js?v=14.2',
   './assets/icons/swipe-icon.svg',
   './assets/icons/swipe-icon-claro.svg',
   './assets/icons/swipe-icon-cristal.svg',
@@ -126,16 +126,26 @@ async function cacheFirstImage(request) {
 async function cacheFirstAudio(request) {
   const reqUrl = new URL(request.url);
   const bypass = reqUrl.searchParams.has('r');
+  const reqVoice = reqUrl.searchParams.get('voice') || '';
+  const reqLang = reqUrl.searchParams.get('lang') || '';
   const cache = await caches.open(AUDIO_CACHE);
   if (!bypass) {
     const cached = await cache.match(request);
-    if (cached) return cached;
+    if (cached) {
+      const cachedVoice = cached.headers.get('X-Swipe-Audio-Voice') || '';
+      const cachedLang = cached.headers.get('X-Swipe-Audio-Lang') || '';
+      const voiceOk = !reqVoice || !cachedVoice || cachedVoice === reqVoice;
+      const langOk = !reqLang || cachedLang === reqLang;
+      if (voiceOk && langOk) return cached;
+    }
   }
 
   try {
     const response = await fetch(request);
     const ct = response?.headers?.get('content-type') || '';
-    if (response && response.status === 200 && ct.startsWith('audio/')) {
+    const respVoice = response?.headers?.get('X-Swipe-Audio-Voice') || '';
+    const voiceMatches = !reqVoice || !respVoice || respVoice === reqVoice;
+    if (response && response.status === 200 && ct.startsWith('audio/') && voiceMatches) {
       cache.put(request, response.clone()).catch(() => {});
     }
     return response;

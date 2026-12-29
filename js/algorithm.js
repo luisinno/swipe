@@ -17,7 +17,7 @@ import {
   normalizePoliticsType,
   normalizeText,
   resolveContentMeta
-} from './utils.js?v=14.1';
+} from './utils.js?v=14.2';
 
 export const ALL_POLITICS_TYPE_SLUGS = POLITICS_TYPES.map((t) => t.slug);
 
@@ -140,6 +140,7 @@ export const DEFAULT_PREFERENCES = {
   consumption_mode: 'video', // 'video' | 'text'
   explanation_level: 'normal', // 'simple' | 'normal' | 'tecnico'
   voice_preference: 'varied', // 'varied' | 'Kore' | 'Puck' | 'Aoede' | 'Charon' | 'Sulafat' | 'Fenrir'
+  voice_language: 'es-ES',
   playback_speed: 1, // 0.25 .. 5.0
   onboarding_completed: false
 };
@@ -251,6 +252,7 @@ export function createDefaultPreferences() {
     consumption_mode: 'video',
     explanation_level: 'normal',
     voice_preference: 'varied',
+    voice_language: 'es-ES',
     playback_speed: 1,
     onboarding_completed: false
   };
@@ -344,6 +346,7 @@ export function migratePreferences(raw) {
     consumption_mode: consumptionMode,
     explanation_level: explanationLevel,
     voice_preference: voicePreference,
+    voice_language: 'es-ES',
     playback_speed: playbackSpeed,
     onboarding_completed: onboardingCompleted
   };

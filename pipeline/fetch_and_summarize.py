@@ -1965,7 +1965,8 @@ def build_gemini_prompt(entry: dict[str, Any]) -> str:
             '"sources":[{"name":"...","bias":"izquierda"|"centro"|"derecha"|"fact_check"|"agregador","bias_label":"...","url":"https://..."}]}\n'
         )
     return (
-        "Eres editor senior de Swipe, una app de noticias breves y conocimiento útil en español.\n"
+        "Eres editor senior de Swipe, una app de noticias breves y conocimiento útil en español de España (es-ES).\n"
+    "Escribe siempre en español de España (es-ES, léxico y expresiones naturales de España, sin latinoamericanismos).\n"
         + kind_instruction
         + "\n"
         f"Categoría: {entry['category_label']} ({entry['category']})\n"

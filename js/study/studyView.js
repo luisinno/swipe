@@ -17,7 +17,7 @@ import {
   formatShortDate,
   resolveContentMeta,
   safeUrl
-} from '../utils.js?v=14.1';
+} from '../utils.js?v=14.2';
 
 function buildPoliticsContrastBlock(politics) {
   if (!politics || typeof politics !== 'object') return null;

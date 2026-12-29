@@ -8,7 +8,7 @@
    ========================================================================== */
 
 import { DiagramEngine, renderPreviewDiagram } from './diagramEngine.js?v=13.3';
-import { StoryAudioEngine } from '../story/audioEngine.js?v=13.3';
+import { AUDIO_CACHE_VERSION, StoryAudioEngine } from '../story/audioEngine.js?v=14.2';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -240,7 +240,15 @@ export class DiagramVideoPlayer {
     this.activeStrictVoice = Boolean(strictVoice && voiceOverride);
     this.scenes = explainer.scenes;
     this.realSync = null;
-    if (item.audio_sync && Array.isArray(item.audio_sync.words) && item.audio_sync.words.length > 0 && Array.isArray(item.audio_sync.scenes) && item.audio_sync.scenes.length > 0) {
+    const syncMatchesActiveVoice =
+      item.audio_sync &&
+      Array.isArray(item.audio_sync.words) &&
+      item.audio_sync.words.length > 0 &&
+      Array.isArray(item.audio_sync.scenes) &&
+      item.audio_sync.scenes.length > 0 &&
+      (!this.activeVoiceName || String(item.audio_sync.voice_name || '') === String(this.activeVoiceName)) &&
+      String(item.audio_sync.audio_version || '') === AUDIO_CACHE_VERSION;
+    if (syncMatchesActiveVoice) {
       this._setRealSyncState(item.audio_sync);
     } else {
       const sceneWeights = this.scenes.map((s) => {
@@ -325,7 +333,11 @@ export class DiagramVideoPlayer {
       strictVoice: this.activeStrictVoice,
       onAudioReady: () => {
         if (!this.isActive || this.activeItem?.id !== mountedArtId) return;
-        if (!this.realSync) this._fetchRealAudioSync(mountedArtId);
+        const needVoiceSync =
+          !this.realSync ||
+          (this.activeVoiceName && String(this.realSync.voice_name || '') !== String(this.activeVoiceName)) ||
+          String(this.realSync.audio_version || '') !== AUDIO_CACHE_VERSION;
+        if (needVoiceSync) this._fetchRealAudioSync(mountedArtId, this.activeVoiceName);
       },
       onEnded: () => {
         if (!this.isActive || this.isPaused || this.isScrubbing) return;
@@ -348,13 +360,17 @@ export class DiagramVideoPlayer {
     return true;
   }
 
-  async _fetchRealAudioSync(articleId) {
+  async _fetchRealAudioSync(articleId, voiceName = '') {
     if (!articleId) return;
+    const targetVoice = voiceName || this.activeVoiceName || '';
     try {
-      const res = await fetch(`/api/audio/${encodeURIComponent(articleId)}/sync`, { cache: 'no-store' });
+      const qs = new URLSearchParams({ v: AUDIO_CACHE_VERSION });
+      if (targetVoice) qs.set('voice', targetVoice);
+      const res = await fetch(`/api/audio/${encodeURIComponent(articleId)}/sync?${qs.toString()}`, { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json().catch(() => null);
       if (!data?.synced || !this.isActive || this.activeItem?.id !== articleId) return;
+      if (targetVoice && this.activeVoiceName && targetVoice !== this.activeVoiceName) return;
       if (this._setRealSyncState(data)) {
         if (this.activeItem) this.activeItem.audio_sync = data;
         const curSc = this.scenes[this.currentSceneIndex];

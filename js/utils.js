@@ -4,13 +4,15 @@
 
 import { validateExplainer, validateStudy } from './diagrams/diagramSchema.js?v=11.0';
 
+export const VOICE_LANGUAGE_DEFAULT = 'es-ES';
+
 export const VOICE_CATALOG = [
-  { id: 'Kore', name: 'Kore', gender: 'F', tone: 'Firme', label: 'Kore · F · Firme', aura2: 'celeste' },
-  { id: 'Puck', name: 'Puck', gender: 'M', tone: 'Enérgica', label: 'Puck · M · Enérgica', aura2: 'nestor' },
-  { id: 'Aoede', name: 'Aoede', gender: 'F', tone: 'Cercana', label: 'Aoede · F · Cercana', aura2: 'diana' },
-  { id: 'Charon', name: 'Charon', gender: 'M', tone: 'Seria', label: 'Charon · M · Seria', aura2: 'javier' },
-  { id: 'Sulafat', name: 'Sulafat', gender: 'F', tone: 'Tranquila', label: 'Sulafat · F · Tranquila', aura2: 'estrella' },
-  { id: 'Fenrir', name: 'Fenrir', gender: 'M', tone: 'Dinámica', label: 'Fenrir · M · Dinámica', aura2: 'alvaro' }
+  { id: 'Kore', name: 'Kore', gender: 'F', tone: 'Firme', lang: 'es-ES', label: 'Kore · F · Firme (es-ES)', aura2: 'celeste' },
+  { id: 'Puck', name: 'Puck', gender: 'M', tone: 'Enérgica', lang: 'es-ES', label: 'Puck · M · Enérgica (es-ES)', aura2: 'nestor' },
+  { id: 'Aoede', name: 'Aoede', gender: 'F', tone: 'Cercana', lang: 'es-ES', label: 'Aoede · F · Cercana (es-ES)', aura2: 'diana' },
+  { id: 'Charon', name: 'Charon', gender: 'M', tone: 'Seria', lang: 'es-ES', label: 'Charon · M · Seria (es-ES)', aura2: 'javier' },
+  { id: 'Sulafat', name: 'Sulafat', gender: 'F', tone: 'Tranquila', lang: 'es-ES', label: 'Sulafat · F · Tranquila (es-ES)', aura2: 'estrella' },
+  { id: 'Fenrir', name: 'Fenrir', gender: 'M', tone: 'Dinámica', lang: 'es-ES', label: 'Fenrir · M · Dinámica (es-ES)', aura2: 'alvaro' }
 ];
 
 export const VALID_VOICE_IDS = new Set(VOICE_CATALOG.map((v) => v.id));

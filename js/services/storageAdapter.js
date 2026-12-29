@@ -17,12 +17,12 @@ import {
   normalizeFeedItem,
   normalizePoliticsType,
   resolveContentMeta
-} from '../utils.js?v=14.1';
+} from '../utils.js?v=14.2';
 import {
   DEFAULT_PREFERENCES,
   migratePreferences,
   rankFeed
-} from '../algorithm.js?v=14.1';
+} from '../algorithm.js?v=14.2';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',

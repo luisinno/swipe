@@ -11,7 +11,8 @@
 import { getUserGeminiRequestHeaders, hasLocalUserGeminiKey } from '../services/userAiKey.js?v=13.8';
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
-export const AUDIO_CACHE_VERSION = 'v7';
+export const AUDIO_CACHE_VERSION = 'v8-es';
+export const AUDIO_VOICE_LANG = 'es-ES';
 const DEFAULT_PLAYBACK_RATE = 1.0;
 
 export class StoryAudioEngine {
@@ -477,8 +478,25 @@ export class StoryAudioEngine {
   _buildAudioUrl(articleId, shotId, voiceName = '', bustCache = false, strictVoice = false) {
     const vParam = voiceName ? `&voice=${encodeURIComponent(voiceName)}` : '';
     const sParam = strictVoice && voiceName ? '&strict_voice=1' : '';
+    const lParam = `&lang=${encodeURIComponent(AUDIO_VOICE_LANG)}`;
     const rParam = bustCache ? `&r=${Date.now()}` : '';
-    return `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}${vParam}${sParam}${rParam}`;
+    return `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}${vParam}${sParam}${lParam}${rParam}`;
+  }
+
+  resetForVoiceChange() {
+    this.preloadedKeys.clear();
+    this.stop();
+    if (this.audioEl) {
+      try {
+        this.audioEl.pause();
+        this.audioEl.removeAttribute('src');
+        delete this.audioEl.dataset.audioUrl;
+        this.audioEl.load();
+      } catch {
+        // Ignore
+      }
+    }
+    this._revokeActiveBlobUrl();
   }
 
   preloadShot(articleId, shotId, voiceName = '', strictVoice = false) {
