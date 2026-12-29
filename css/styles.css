@@ -9501,3 +9501,9 @@ body.is-comments-open {
   text-overflow: ellipsis;
 }
 
+.acted-subtitle-line.is-sync-pending .acted-word {
+  color: inherit !important;
+  opacity: 0.92;
+  text-shadow: none !important;
+}
+

@@ -7,7 +7,7 @@
    ========================================================================== */
 
 import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=11.0';
-import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=13.4';
+import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=13.9';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')

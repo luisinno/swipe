@@ -577,9 +577,13 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "/api/cron/run",
             "/api/stories/backfill",
             "/api/explainer/backfill",
+            "/api/audio/sync-backfill",
+            "/api/analytics/visit",
             "handleExplainerBackfill",
             "generateDualModeForArticle",
-            "VOICE_PROVIDER",
+            "voice_provider",
+            "GEMINI_TTS_MODEL",
+            "gemini-2.5-flash-preview-tts",
             "video_diagrams_ready",
             "text_flashcards_ready",
             "handleStoriesBackfill",
@@ -607,23 +611,32 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
         ):
             self.assertIn(needle, src)
 
-        # Cero dependencias npm, parámetro obsoleto num_steps ni restos de Wikimedia Commons
-        self.assertNotRegex(src, r"^\s*import\s+.*from\s+", msg="worker/index.js no debe tener imports npm")
+        # Cero dependencias npm (solo módulos locales ./) y sin num_steps obsoleto
+        self.assertNotRegex(
+            src,
+            r'^\s*import\s+.*from\s+["\'](?!\./|\.\./)',
+            msg="worker/index.js no debe tener imports npm",
+        )
         self.assertNotIn("num_steps:", src)
-        self.assertNotIn("wikimedia.org", src.lower())
+        # Wikimedia Commons está permitido exclusivamente para fotos científicas reales vía handleRealPhotoProxy
+        self.assertIn("handleRealPhotoProxy", src)
 
-        # Verifica sintaxis con node si está disponible en el entorno (p. ej. GitHub Actions)
+        # Verifica sintaxis con node de todos los módulos del Worker si está disponible
         import shutil
         import subprocess
         node_bin = shutil.which("node")
         if node_bin:
-            proc = subprocess.run(
-                [node_bin, "--check", str(REPO_ROOT / "worker" / "index.js")],
-                capture_output=True,
-                text=True,
-                timeout=15,
-            )
-            self.assertEqual(proc.returncode, 0, msg=f"Error de sintaxis JS en worker/index.js: {proc.stderr}")
+            for worker_mod in ("index.js", "chat.js", "comments.js", "community.js", "social.js"):
+                mod_path = REPO_ROOT / "worker" / worker_mod
+                if not mod_path.exists():
+                    continue
+                proc = subprocess.run(
+                    [node_bin, "--check", str(mod_path)],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                )
+                self.assertEqual(proc.returncode, 0, msg=f"Error de sintaxis JS en worker/{worker_mod}: {proc.stderr}")
 
 
 class TestSwipe3DStorySchemaPhase1(unittest.TestCase):

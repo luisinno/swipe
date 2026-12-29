@@ -7,29 +7,29 @@ export const BILLING_ENABLED = false;
 export const PLANS = [
   {
     id: 'free',
-    name: 'Plan Gratuito',
+    name: 'Swipe',
     badge: 'Actual',
-    priceLabel: '0 €/mes',
-    priceSublabel: 'Gratis hoy · Sin tarjeta',
+    priceLabel: 'Activo',
+    priceSublabel: 'Disponible ahora',
     isCurrentDefault: true,
     billingActive: false,
-    ctaLabel: 'Plan activo',
+    ctaLabel: 'Activo',
     features: [
       'Feed diario en formato corto con fuentes verificadas',
       'Control transparente de tu algoritmo (modos, pesos, temas y bloqueos)',
-      'Voz en off en español integrada gratis en tu navegador',
+      'Voz natural en español con Gemini y sincronía palabra a palabra',
       'Noticias guardadas e instalación PWA en iPhone y ordenador'
     ]
   },
   {
     id: 'pro',
-    name: 'Plan Pro',
-    badge: 'Próximamente',
-    priceLabel: 'Próximamente',
-    priceSublabel: 'Sin pagos activos ni tarjeta todavía',
+    name: 'Próximamente',
+    badge: 'En camino',
+    priceLabel: 'En camino',
+    priceSublabel: 'Funciones futuras en desarrollo',
     isCurrentDefault: false,
     billingActive: false,
-    ctaLabel: 'Próximamente · Sin pagos activos',
+    ctaLabel: 'Próximamente',
     features: [
       'Sincronización multi-dispositivo y colecciones avanzadas de guardados',
       'Resúmenes ampliados a la carta y exportación de notas de estudio',

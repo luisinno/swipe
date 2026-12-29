@@ -36,7 +36,7 @@ import {
   setSingleCategoryWeight
 } from './algorithm.js?v=11.0';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=13.4';
+import { CardVideoPlayer } from './videoPlayer.js?v=13.9';
 import {
   createCardMediaElement,
   createMediaLightbox,
@@ -4228,6 +4228,15 @@ function bindDataAndPrivacyControls() {
 }
 
 async function init() {
+  // Lightweight cookieless visit analytics ping (once per tab session; zero cookies, never blocks UI)
+  try {
+    if (!sessionStorage.getItem('swipe_visit_pinged_v1')) {
+      sessionStorage.setItem('swipe_visit_pinged_v1', '1');
+      fetch('/api/analytics/visit', { method: 'POST', keepalive: true }).catch(() => {});
+    }
+  } catch {
+    // Ignore storage restrictions
+  }
   // Initialize Theme (auto | light | dark) & saved App Icon (claro | cristal | oscuro | cuarzo)
   let savedTheme = 'light';
   try {

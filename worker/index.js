@@ -326,6 +326,16 @@ const D1_INIT_STATEMENTS = [
     updated_at TEXT NOT NULL,
     UNIQUE (user_id, item_id)
   )`,
+  `CREATE TABLE IF NOT EXISTS site_analytics_visitors (
+    spain_day TEXT NOT NULL,
+    visitor_hash TEXT NOT NULL,
+    country TEXT NOT NULL DEFAULT 'XX',
+    visits_count INTEGER NOT NULL DEFAULT 1,
+    first_seen_at TEXT NOT NULL,
+    last_seen_at TEXT NOT NULL,
+    PRIMARY KEY (spain_day, visitor_hash)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_site_analytics_day_country ON site_analytics_visitors(spain_day, country)`,
 ];
 
 let dbBootstrapped = false;
@@ -1068,12 +1078,13 @@ function rankAndFilterArticles(allItems, params) {
     }
 
     const wasSeenBefore = seenSet.has(item.id);
+    // Keep ranking strictly invariant with respect to `seen` so paginated pages
+    // within the same round NEVER reshuffle or duplicate items across cursors.
     const inBucketWeight = Math.max(
       1,
-      (isNew && !wasSeenBefore ? 2.2 : 1.0) +
+      (isNew ? 1.8 : 1.0) +
         (likedSet.has(item.id) ? 0.5 : 0) +
-        (topicBoost > 0 ? 1.5 : 0) +
-        (wasSeenBefore ? -0.4 : 0)
+        (topicBoost > 0 ? 1.5 : 0)
     );
     const randKey = useRandomSeed
       ? Math.pow(seededUnitFloat(seedRaw, item.id), 1 / inBucketWeight)
@@ -6407,19 +6418,17 @@ async function synthesizeShotAudio(env, shot, speakerKey) {
   const dialogue = String(shot?.dialogue || "").trim();
   if (!dialogue) return null;
 
-  // Prioridad 1 (si GEMINI_API_KEY está configurado en Cloudflare): Gemini 3.8 Flash-Lite TTS expresivo (0 € capa gratuita)
+  // Swipe v13.9: 100% Gemini-only natural voice (ZERO robotic Workers AI fallback).
+  // If GEMINI_API_KEY is missing or quota is exhausted, return null so the item queues cleanly.
   if (env.GEMINI_API_KEY) {
-    const geminiAudio = await synthesizeWithGeminiTts(
+    return await synthesizeWithGeminiTts(
       env.GEMINI_API_KEY,
       dialogue,
       speakerKey,
       shot?.voice_style
     );
-    if (geminiAudio) return geminiAudio;
   }
-
-  // Prioridad 2 (0 € sin tarjeta ni claves extra): Deepgram Aura-2 ES (`celeste` / `nestor`)
-  return synthesizeWithWorkersAiTts(env, dialogue, speakerKey);
+  return null;
 }
 
 async function synthesizeWithElevenLabs(apiKey, voiceId, dialogue) {
@@ -8104,6 +8113,11 @@ async function sendDailyRobotStatusEmailIfDue(env, { runResult, triggerSource })
   let textReady = 0;
   let fullAudioGemini = 0;
   let syncedCount = 0;
+  let analyticsTodayUsers = 0;
+  let analyticsTodayVisits = 0;
+  let analyticsWeekUsers = 0;
+  let analyticsWeekVisits = 0;
+  let analyticsTopCountries = [];
   try {
     const totals = await env.DB.prepare(
       `SELECT
@@ -8127,6 +8141,31 @@ async function sendDailyRobotStatusEmailIfDue(env, { runResult, triggerSource })
 
     const alignRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM audio_alignments").first();
     syncedCount = Number(alignRow?.cnt || 0);
+
+    const weekStartDay = getSpainDateKey(new Date(now.getTime() - 6 * 86_400_000));
+    const [todayRow, weekRow, countryRows] = await Promise.all([
+      env.DB.prepare(
+        `SELECT COUNT(*) AS users, COALESCE(SUM(visits_count), 0) AS visits
+         FROM site_analytics_visitors WHERE spain_day = ?`
+      ).bind(spainDay).first(),
+      env.DB.prepare(
+        `SELECT COUNT(DISTINCT visitor_hash) AS users, COALESCE(SUM(visits_count), 0) AS visits
+         FROM site_analytics_visitors WHERE spain_day >= ?`
+      ).bind(weekStartDay).first(),
+      env.DB.prepare(
+        `SELECT country, COUNT(DISTINCT visitor_hash) AS users
+         FROM site_analytics_visitors
+         WHERE spain_day >= ?
+         GROUP BY country
+         ORDER BY users DESC
+         LIMIT 5`
+      ).bind(weekStartDay).all(),
+    ]);
+    analyticsTodayUsers = Number(todayRow?.users || 0);
+    analyticsTodayVisits = Number(todayRow?.visits || 0);
+    analyticsWeekUsers = Number(weekRow?.users || 0);
+    analyticsWeekVisits = Number(weekRow?.visits || 0);
+    analyticsTopCountries = (countryRows?.results || []).map((r) => `${r.country || "XX"}: ${Number(r.users || 0)}`);
   } catch {
     // Send email even if a secondary metric query fails
   }
@@ -8137,6 +8176,7 @@ async function sendDailyRobotStatusEmailIfDue(env, { runResult, triggerSource })
   const detailsText = String(runResult?.details || "").slice(0, 500);
   const nextRunLabel = getNextScheduledSpainLabel(now);
   const pendingGemini = Math.max(0, totalArticles - fullAudioGemini);
+  const countriesSummary = analyticsTopCountries.length ? analyticsTopCountries.join(", ") : "Sin datos aún";
 
   const subject = `[Swipe] Estado diario del robot · ${totalArticles} piezas (${spainDay})`;
   const text = [
@@ -8148,6 +8188,11 @@ async function sendDailyRobotStatusEmailIfDue(env, { runResult, triggerSource })
     `Modo Texto (flashcards): ${textReady} / ${totalArticles}`,
     `Audio Gemini listo: ${fullAudioGemini} / ${totalArticles} (pendientes: ${pendingGemini})`,
     `Subtítulos sincronizados: ${syncedCount} / ${totalArticles}`,
+    "",
+    "Audiencia real (sin cookies ni IP en claro; NO son invocaciones):",
+    `Hoy: ${analyticsTodayUsers} personas únicas · ${analyticsTodayVisits} visitas`,
+    `Últimos 7 días: ${analyticsWeekUsers} personas únicas · ${analyticsWeekVisits} visitas`,
+    `Países (7 días): ${countriesSummary}`,
     "",
     `Última ejecución: ${lastWhenSpain} · estado=${lastStatus} · +${added} piezas`,
     `Detalle: ${detailsText || "-"}`,
@@ -8165,6 +8210,12 @@ async function sendDailyRobotStatusEmailIfDue(env, { runResult, triggerSource })
       <strong>Modo Texto (flashcards):</strong> ${textReady} / ${totalArticles}<br />
       <strong>Voz Gemini lista:</strong> ${fullAudioGemini} / ${totalArticles} (pendientes: ${pendingGemini})<br />
       <strong>Subtítulos sincronizados:</strong> ${syncedCount} / ${totalArticles}
+    </div>
+    <div style="background:#ffffff;padding:14px 16px;border-radius:10px;border:1px solid #e4ddd5;font-size:14px;line-height:1.7;margin-bottom:14px;">
+      <strong style="color:#ef5a6f;">Audiencia real (sin cookies)</strong><br />
+      <strong>Hoy:</strong> ${analyticsTodayUsers} personas únicas · ${analyticsTodayVisits} visitas<br />
+      <strong>Últimos 7 días:</strong> ${analyticsWeekUsers} personas únicas · ${analyticsWeekVisits} visitas<br />
+      <strong>Países (7 días):</strong> ${escMailHtml(countriesSummary)}
     </div>
     <p style="margin:0;font-size:13px;color:#5a524d;line-height:1.6;">
       <strong>Última ejecución:</strong> ${escMailHtml(lastWhenSpain)} · estado <code>${escMailHtml(lastStatus)}</code> · <strong>+${added}</strong> piezas<br />
@@ -10256,6 +10307,31 @@ export default {
           readD1AudioChunked,
           writeD1AudioChunked,
         });
+      }
+
+      if (pathname === "/api/analytics/visit" && request.method === "POST") {
+        if (!env.DB) return jsonResponse({ ok: false }, 503);
+        await ensureDbInitialized(env, url.origin);
+        const now = new Date();
+        const spainDay = getSpainDateKey(now);
+        const nowIso = now.toISOString();
+        const country = String(request.cf?.country || "XX").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2) || "XX";
+        const ip = String(request.headers.get("CF-Connecting-IP") || "").trim();
+        const ua = String(request.headers.get("User-Agent") || "").slice(0, 180);
+        const visitorHash = await sha256Hex(`${spainDay}|${env.ANALYTICS_SALT || "swipe-anon-v1"}|${ip}|${ua}`, 32);
+        const cutoffDay = getSpainDateKey(new Date(now.getTime() - 35 * 86_400_000));
+        await env.DB.batch([
+          env.DB.prepare(
+            `INSERT INTO site_analytics_visitors (spain_day, visitor_hash, country, visits_count, first_seen_at, last_seen_at)
+             VALUES (?, ?, ?, 1, ?, ?)
+             ON CONFLICT(spain_day, visitor_hash) DO UPDATE SET
+               visits_count = visits_count + 1,
+               country = excluded.country,
+               last_seen_at = excluded.last_seen_at`
+          ).bind(spainDay, visitorHash, country, nowIso, nowIso),
+          env.DB.prepare("DELETE FROM site_analytics_visitors WHERE spain_day < ?").bind(cutoffDay),
+        ]);
+        return jsonResponse({ ok: true });
       }
 
       if (pathname === "/api/feed" && request.method === "GET") {

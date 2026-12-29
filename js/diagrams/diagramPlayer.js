@@ -362,6 +362,7 @@ export class DiagramVideoPlayer {
           this._renderSubtitle(curSc, this.currentSceneIndex);
           this.engine.prepareVoiceTimeline(this.wordTimeline, curSc);
         }
+        this._updateAudioHintUI(this.audio.getStatus());
       }
     } catch {
       // Non-fatal
@@ -389,6 +390,9 @@ export class DiagramVideoPlayer {
     } else if (!status.unlocked) {
       pill.hidden = false;
       pill.textContent = 'Toca para activar voz natural';
+    } else if (this.isActive && !this.realSync) {
+      pill.hidden = false;
+      pill.textContent = 'En cola de sincronización voz-subtítulos';
     } else {
       pill.hidden = true;
     }
@@ -591,6 +595,13 @@ export class DiagramVideoPlayer {
 
   _highlightWordAtProgress(prog, realTimeSec = null) {
     if (!this.wordTimeline.length) return -1;
+    // Honest sync: when real word timestamps are not ready yet, never fake karaoke highlighting
+    if (!this.realSync || !this.wordTimeline[0]?.isRealSec) {
+      if (this.activeSubtitleChunkIdx !== 0) {
+        this._renderSubtitleChunk(0);
+      }
+      return -1;
+    }
     let activeIdx = 0;
     if (realTimeSec !== null && this.wordTimeline[0]?.isRealSec) {
       // Exact word-level timestamp lookup from actual Gemini WAV alignment!
@@ -769,6 +780,10 @@ export class DiagramVideoPlayer {
     } else {
       const subEl = this.activeCard.querySelector('.acted-subtitle-line');
       if (subEl) subEl.replaceChildren();
+    }
+    const subElSync = this.activeCard.querySelector('.acted-subtitle-line');
+    if (subElSync) {
+      subElSync.classList.toggle('is-sync-pending', !this.realSync);
     }
   }
 

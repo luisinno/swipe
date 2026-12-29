@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v61';
-const DATA_CACHE = 'swipe-data-v61';
-const AUDIO_CACHE = 'swipe-audio-v61';
+const SHELL_CACHE = 'swipe-shell-v62';
+const DATA_CACHE = 'swipe-data-v62';
+const AUDIO_CACHE = 'swipe-audio-v62';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -17,13 +17,13 @@ const SHELL_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/tokens.css?v=13.1',
-  './css/styles.css?v=13.7',
+  './css/styles.css?v=13.9',
   './js/utils.js?v=11.0',
   './js/algorithm.js?v=11.0',
   './js/voice.js?v=11.0',
   './js/diagrams/diagramSchema.js?v=11.0',
   './js/diagrams/diagramEngine.js?v=13.3',
-  './js/diagrams/diagramPlayer.js?v=13.4',
+  './js/diagrams/diagramPlayer.js?v=13.9',
   './js/study/flashcardStore.js?v=11.0',
   './js/study/studyView.js?v=13.3',
   './js/chat/chatService.js?v=13.5',
@@ -34,14 +34,14 @@ const SHELL_ASSETS = [
   './js/community/communityView.js?v=13.8',
   './js/social/profileView.js?v=13.8',
   './js/story/audioEngine.js?v=13.3',
-  './js/videoPlayer.js?v=13.4',
+  './js/videoPlayer.js?v=13.9',
   './js/interactiveMedia.js?v=11.0',
-  './js/services/plans.js?v=11.0',
+  './js/services/plans.js?v=13.9',
   './js/services/authService.js?v=11.0',
   './js/services/storageAdapter.js?v=12.4',
   './js/services/userAiKey.js?v=13.8',
   './js/services/liquidPill.js?v=13.2',
-  './js/app.js?v=13.8',
+  './js/app.js?v=13.9',
   './assets/icons/swipe-icon.svg',
   './assets/icons/swipe-icon-claro.svg',
   './assets/icons/swipe-icon-cristal.svg',
@@ -144,10 +144,10 @@ async function cacheFirstAudio(request) {
   }
 }
 
-async function networkFirst(request, cacheName) {
+async function networkFirst(request, cacheName, { bypassHttpCache = false } = {}) {
   const cache = await caches.open(cacheName);
   try {
-    const response = await fetch(request);
+    const response = await (bypassHttpCache ? fetch(request, { cache: 'no-store' }) : fetch(request));
     if (response && response.status === 200) {
       cache.put(request, response.clone()).catch(() => {});
     }
@@ -192,31 +192,27 @@ self.addEventListener('fetch', (event) => {
 
   const pathname = url.pathname;
 
-  // Dynamic / authenticated APIs (profiles, avatars, chat, social, community, comments, media, recommendations)
-  // must NEVER be cached by the Service Worker!
-  if (
-    pathname.startsWith('/api/chat/') ||
-    pathname.startsWith('/api/social/') ||
-    pathname.startsWith('/api/community/') ||
-    pathname.startsWith('/api/comments/') ||
-    pathname.startsWith('/api/media/') ||
-    pathname.startsWith('/api/recommendations')
-  ) {
-    return;
-  }
-
   if (pathname.startsWith('/api/image/')) {
     event.respondWith(cacheFirstImage(request));
     return;
   }
 
-  if (pathname.startsWith('/api/audio/')) {
+  if (pathname.startsWith('/api/audio/') && !pathname.endsWith('/sync')) {
     event.respondWith(cacheFirstAudio(request));
     return;
   }
 
+  if (pathname === '/api/feed') {
+    event.respondWith(networkFirst(request, DATA_CACHE, { bypassHttpCache: true }));
+    return;
+  }
+
+  // Never serve stale cached responses for any other /api/* endpoint (sync, chat, social, analytics, auth, media)
+  if (pathname.startsWith('/api/')) {
+    return;
+  }
+
   if (
-    pathname === '/api/feed' ||
     pathname.endsWith('/data/index.json') ||
     pathname.includes('/data/blocks/') ||
     pathname.endsWith('/data/feed.json') ||
