@@ -304,7 +304,6 @@ const D1_INIT_STATEMENTS = [
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles (published_at DESC, created_at DESC)`,
-  `CREATE INDEX IF NOT EXISTS idx_articles_feed_fast ON articles (has_explainer, published_at DESC, importance_score DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_articles_category ON articles (category, published_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_articles_image_status ON articles (image_status, published_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_articles_title_hash ON articles (title_hash)`,
@@ -1942,6 +1941,13 @@ async function ensureDbInitialized(env, origin) {
     }
 
     // Backfill único de columnas escalares ligeras (`has_explainer`, `politics_type_fast`, `importance_*`) para Stage 1 sin 503
+    try {
+      await env.DB.prepare(
+        "CREATE INDEX IF NOT EXISTS idx_articles_feed_fast ON articles (has_explainer, published_at DESC, importance_score DESC)"
+      ).run();
+    } catch {
+      // Non-fatal
+    }
     try {
       await env.DB.prepare(
         `UPDATE articles
