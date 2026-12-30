@@ -10283,9 +10283,8 @@ function buildLevelVariantDeterministic(article, rawLevel) {
       ? baseDual.study.simple_summary.map((s) => simplifySentenceForSuperficial(s)).filter(Boolean)
       : [];
 
-    const s1Text = simplifySentenceForSuperficial(
-      `En sencillo: ${simpleBase[0] || beats[0] || article.headline}`
-    );
+    const s1Raw = String(simpleBase[0] || beats[0] || article.headline).replace(/^(?:En\s+pocas\s+palabras|En\s+sencillo|En\s+resumen)\s*:\s*/i, "");
+    const s1Text = simplifySentenceForSuperficial(`En sencillo: ${s1Raw}`);
     const s2Source = isPolitics
       ? `Hay dos lecturas distintas según el medio: ${article.politics.perspectives?.[0]?.side_label || "izquierda"} y ${article.politics.perspectives?.[1]?.side_label || "derecha"} ponen el foco en aspectos diferentes.`
       : simpleBase[1] || beats[1] || beats[0] || takeawayClean || article.headline;
@@ -11181,8 +11180,8 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ? AND cache_key NOT LIKE ?")
       .bind(articleId, `%:${AUDIO_VERSION_CURRENT}%`)
       .run();
-    await env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?")
-      .bind(cacheKey, `${cacheKey}#c%`)
+    await env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR (cache_key >= ? AND cache_key < ?)")
+      .bind(cacheKey, `${cacheKey}#c`, `${cacheKey}#c\uffff`)
       .run();
     await writeD1AudioChunked(env.DB, cacheKey, articleId, "full", safeVoice, "gemini", audio.contentType, audio.bytes, nowIso);
     try {
@@ -13497,7 +13496,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         }
         if (alignRes.mismatched) {
           await env.DB.batch([
-            env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?").bind(cacheKey, `${cacheKey}#c%`),
+            env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR (cache_key >= ? AND cache_key < ?)").bind(cacheKey, `${cacheKey}#c`, `${cacheKey}#c\uffff`),
             env.DB.prepare("DELETE FROM audio_voice_alignments WHERE article_id = ? AND voice_name = ? AND audio_version = ?").bind(articleId, resolvedVoice, levelKey),
           ]);
           return null;
@@ -13622,8 +13621,8 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     if (env.DB) {
       const nowIso = new Date().toISOString();
       // NEVER wipe other levels! Replace ONLY exact cacheKey (and legacy non-v8-es rows on normal)
-      await env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?")
-        .bind(cacheKey, `${cacheKey}#c%`)
+      await env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR (cache_key >= ? AND cache_key < ?)")
+        .bind(cacheKey, `${cacheKey}#c`, `${cacheKey}#c\uffff`)
         .run();
       if (isFullArticle && level === "normal" && !reqVoiceRaw) {
         await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ? AND cache_key NOT LIKE ?")
@@ -14266,7 +14265,7 @@ async function handleAudioSyncBackfill(request, env) {
         aligned.push({ id: row.id, aligner: res.aligner, match_ratio: res.match_ratio, duration_sec: res.duration_sec, words: res.words.length });
       } else if (res.mismatched) {
         await env.DB.batch([
-          env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?").bind(row.audio_key, `${row.audio_key}#c%`),
+          env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR (cache_key >= ? AND cache_key < ?)").bind(row.audio_key, `${row.audio_key}#c`, `${row.audio_key}#c\uffff`),
           env.DB.prepare("DELETE FROM audio_alignments WHERE article_id = ?").bind(row.id),
           env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?").bind(new Date().toISOString(), row.id),
         ]);
