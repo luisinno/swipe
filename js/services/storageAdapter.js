@@ -13,16 +13,19 @@ import {
   extractDatePart,
   getNextScheduledSpainFallback,
   getSpainDateString,
+  isPublishedWithinRange,
   normalizeContentMode,
+  normalizeExplanationLevel,
   normalizeFeedItem,
+  normalizeNewsRange,
   normalizePoliticsType,
   resolveContentMeta
-} from '../utils.js?v=14.2';
+} from '../utils.js?v=14.3';
 import {
   DEFAULT_PREFERENCES,
   migratePreferences,
   rankFeed
-} from '../algorithm.js?v=14.2';
+} from '../algorithm.js?v=14.3';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',
@@ -152,12 +155,12 @@ function sanitizeBlockPath(rawPath) {
 export function createStorageAdapter(authService) {
   let currentIndex = null;
   const blockCache = new Map();
-  let lastFeedContentMode = null;
+  let lastFeedFilterKey = null;
   let workerFeedAvailable = null; // null = unknown, true = Worker live, false = static fallback
 
   function clearFeedCache() {
     searchArchiveCache = null;
-    lastFeedContentMode = null;
+    lastFeedFilterKey = null;
     if (typeof caches !== 'undefined' && caches?.keys) {
       caches
         .keys()
@@ -386,10 +389,13 @@ export function createStorageAdapter(authService) {
   } = {}) {
     const cleanPrefs = migratePreferences(preferences);
     const contentMode = normalizeContentMode(cleanPrefs.content_mode);
-    if (lastFeedContentMode && lastFeedContentMode !== contentMode) {
+    const newsRange = normalizeNewsRange(cleanPrefs.news_range);
+    const explanationLevel = normalizeExplanationLevel(cleanPrefs.explanation_level);
+    const filterKey = `${contentMode}:${newsRange}:${explanationLevel}`;
+    if (lastFeedFilterKey && lastFeedFilterKey !== filterKey) {
       clearFeedCache();
     }
-    lastFeedContentMode = contentMode;
+    lastFeedFilterKey = filterKey;
 
     // 1. Try Cloudflare Worker `GET /api/feed` unless already detected unavailable
     if (workerFeedAvailable !== false) {
@@ -397,6 +403,8 @@ export function createStorageAdapter(authService) {
         const params = new URLSearchParams();
         params.set('limit', String(limit));
         params.set('content_mode', contentMode);
+        params.set('news_range', newsRange);
+        params.set('level', explanationLevel);
         if (cursor && typeof cursor === 'string' && !cursor.startsWith('block:')) {
           params.set('cursor', cursor);
         }
@@ -470,11 +478,18 @@ export function createStorageAdapter(authService) {
                   if (pt && !activePolSet.has(pt)) return false;
                 }
                 if (contentMode === 'nuevas') {
-                  if (it.kind !== 'news' || extractDatePart(it.published_at) !== spainYesterday) {
-                    return false;
+                  if (newsRange === 'diarias') {
+                    if (it.kind !== 'news' || extractDatePart(it.published_at) !== spainYesterday) {
+                      return false;
+                    }
+                  } else {
+                    if (
+                      (it.kind !== 'news' && !it.is_breakthrough) ||
+                      !isPublishedWithinRange(it.published_at, newsRange, { spainToday, spainYesterday })
+                    ) {
+                      return false;
+                    }
                   }
-                } else if (contentMode === 'curiosidades') {
-                  if (it.kind !== 'evergreen') return false;
                 }
                 return true;
               })
@@ -486,7 +501,8 @@ export function createStorageAdapter(authService) {
                   content_type_label: meta.content_type_label,
                   ingested_at: meta.ingested_at || it.ingested_at || '',
                   is_new: meta.is_new,
-                  isNew: meta.is_new
+                  isNew: meta.is_new,
+                  is_breakthrough: Boolean(it.is_breakthrough)
                 };
               });
             return {
@@ -501,6 +517,8 @@ export function createStorageAdapter(authService) {
               last_run: payload.last_run || null,
               feed_meta: payload.feed_meta || {
                 content_mode: contentMode,
+                news_range: newsRange,
+                level: explanationLevel,
                 spain_today: spainToday,
                 spain_yesterday: spainYesterday
               },
@@ -539,6 +557,7 @@ export function createStorageAdapter(authService) {
         interactions,
         {
           contentMode,
+          newsRange,
           spainToday,
           spainYesterday,
           latestDate: index.latest_date,
@@ -564,6 +583,8 @@ export function createStorageAdapter(authService) {
       blocked_count: blockedTotal,
       feed_meta: {
         content_mode: contentMode,
+        news_range: newsRange,
+        level: explanationLevel,
         spain_today: spainToday,
         spain_yesterday: spainYesterday
       },
@@ -626,7 +647,9 @@ export function createStorageAdapter(authService) {
         const mergedRemote = {
           ...rows[0],
           politics_types: rows[0]?.politics_types ?? local.politics_types,
-          content_mode: rows[0]?.content_mode ?? local.content_mode
+          content_mode: rows[0]?.content_mode ?? local.content_mode,
+          news_range: rows[0]?.news_range ?? local.news_range,
+          explanation_level: rows[0]?.explanation_level ?? local.explanation_level
         };
         const remote = migratePreferences(mergedRemote);
         writeJsonLocal(KEYS.PREFERENCES, remote);

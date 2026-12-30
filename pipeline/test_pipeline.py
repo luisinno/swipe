@@ -754,6 +754,11 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "async scheduled(",
             "ALTER TABLE articles ADD COLUMN story_data TEXT",
             "ALTER TABLE articles ADD COLUMN politics_data TEXT",
+            "ALTER TABLE articles ADD COLUMN is_breakthrough INTEGER NOT NULL DEFAULT 0",
+            "article_level_variants",
+            "audio_level_queue",
+            "X-Swipe-Audio-Level",
+            "handleGetArticleLevel",
             "story_data",
             "politics_data",
             "POLITICS_TYPE_LABELS",
@@ -906,9 +911,10 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
 
 
 class TestUtilityFilterAndDailyCap(unittest.TestCase):
-    def test_daily_cap_is_20_and_workflow_matches(self) -> None:
+    def test_daily_cap_is_20_no_curiosity_filler_and_breakthrough_slots_match_workflow(self) -> None:
         self.assertEqual(fp.DEFAULT_MAX_NEW_ITEMS, 20)
-        self.assertEqual(fp.DEFAULT_MAX_CURIOSITIES_PER_CAT, 1)
+        self.assertEqual(fp.DEFAULT_MAX_CURIOSITIES_PER_CAT, 0)
+        self.assertGreaterEqual(fp.DEFAULT_BREAKTHROUGH_RESERVED_SLOTS, 2)
         self.assertEqual(
             fp.GEMINI_FALLBACK_MODELS,
             ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"),
@@ -917,9 +923,8 @@ class TestUtilityFilterAndDailyCap(unittest.TestCase):
         wf = (REPO_ROOT / ".github" / "workflows" / "daily-digest.yml").read_text(encoding="utf-8")
         self.assertIn("default: '20'", wf)
         self.assertIn("inputs.max_new || '20'", wf)
-        self.assertIn("max_curiosities_per_cat", wf)
-        self.assertIn("inputs.max_curiosities_per_cat || '1'", wf)
-        self.assertIn("--max-curiosities-per-cat", wf)
+        self.assertNotIn("max_curiosities_per_cat", wf)
+        self.assertNotIn("--max-curiosities-per-cat", wf)
 
     def test_utility_filter_rejects_ads_clickbait_rumors_and_empty_titles(self) -> None:
         base = {
@@ -1052,30 +1057,12 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
             (False, ""),
         )
 
-    def test_dual_criteria_strict_separation_news_yesterday_vs_evergreen_1_per_cat_per_day(self) -> None:
+    def test_no_filler_curiosities_and_protected_breakthrough_slots_with_real_dates(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             sources_path = root / "sources.json"
             data_dir = root / "data"
             summary_path = root / "summary.md"
-
-            # 1) Seed previo: el campo `ciencia` YA recibió 1 curiosidad HOY (2026-12-29)
-            existing_curiosity_today = _make_valid_item(
-                item_id="ciencia-cur-hoy",
-                url="https://example.org/ciencia/ya-ingresada-hoy",
-                headline="Curiosidad científica ya ingresada hoy",
-                category="ciencia",
-                kind="evergreen",
-                published_at="2026-12-28",
-            )
-            existing_curiosity_today["created_at"] = "2026-12-29T06:10:00Z"
-            existing_curiosity_today["ingested_at"] = "2026-12-29"
-            fp.save_archive_blocks(
-                [existing_curiosity_today],
-                index_path=data_dir / "index.json",
-                blocks_dir=data_dir / "blocks",
-                feed_path=data_dir / "feed.json",
-            )
 
             sources_path.write_text(
                 json.dumps(
@@ -1090,14 +1077,23 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                                 "priority": 100,
                             },
                             {
-                                "id": "pol-both-src",
+                                "id": "pol-news-src",
                                 "name": "Política Contrastada",
                                 "category": "politica",
                                 "bias": "centro",
                                 "politics_type": "instituciones",
-                                "content_kind": "both",
-                                "rss_url": "https://example.org/pol-both.xml",
+                                "content_kind": "news",
+                                "rss_url": "https://example.org/pol-news.xml",
                                 "priority": 95,
+                            },
+                            {
+                                "id": "nature-journal",
+                                "name": "Nature",
+                                "category": "ciencia",
+                                "breakthrough_source": True,
+                                "content_kind": "news",
+                                "rss_url": "https://www.nature.com/nature.rss",
+                                "priority": 92,
                             },
                             {
                                 "id": "hist-evergreen-src",
@@ -1106,14 +1102,6 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                                 "content_kind": "evergreen",
                                 "rss_url": "https://example.org/hist-cur.xml",
                                 "priority": 90,
-                            },
-                            {
-                                "id": "ciencia-evergreen-src",
-                                "name": "Ciencia Curiosa",
-                                "category": "ciencia",
-                                "content_kind": "evergreen",
-                                "rss_url": "https://example.org/ciencia-cur.xml",
-                                "priority": 85,
                             },
                         ]
                     }
@@ -1128,10 +1116,10 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                     <title>Lanzamiento oficial del nuevo motor de inferencia abierta 2026</title>
                     <link>https://example.org/2026/12/motor-inferencia</link>
                     <description>Benchmark oficial muestra 40% menos latencia con datos verificados.</description>
-                    <pubDate>Mon, 28 Dec 2026 10:00:00 GMT</pubDate>
+                    <pubDate>Tue, 29 Dec 2026 10:00:00 GMT</pubDate>
                   </item>
                   <item>
-                    <title>Noticia vieja de hace tres dias que no debe entrar en Nuevas</title>
+                    <title>Noticia general vieja de hace cuatro dias que no debe entrar</title>
                     <link>https://example.org/2026/12/noticia-vieja</link>
                     <description>Informe tecnico publicado el 25 de diciembre con datos oficiales.</description>
                     <pubDate>Fri, 25 Dec 2026 10:00:00 GMT</pubDate>
@@ -1140,22 +1128,31 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                     <title>Guia actualizada con fecha nueva pero URL vieja</title>
                     <link>https://example.org/2023/08/guia-antigua</link>
                     <description>Originally published en nuestra web en 2023 con trucos basicos.</description>
-                    <pubDate>Mon, 28 Dec 2026 11:00:00 GMT</pubDate>
+                    <pubDate>Tue, 29 Dec 2026 11:00:00 GMT</pubDate>
                   </item>
                 </channel></rss>""",
-                "https://example.org/pol-both.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
+                "https://example.org/pol-news.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
                 <rss version="2.0"><channel><title>Politica</title>
                   <item>
                     <title>El Parlamento aprueba la nueva regla de transparencia presupuestaria</title>
                     <link>https://example.org/2026/12/regla-transparencia</link>
                     <description>Grupos de izquierda y derecha presentan lecturas distintas sobre el decreto.</description>
-                    <pubDate>Mon, 28 Dec 2026 14:00:00 GMT</pubDate>
+                    <pubDate>Tue, 29 Dec 2026 14:00:00 GMT</pubDate>
+                  </item>
+                </channel></rss>""",
+                "https://www.nature.com/nature.rss": b"""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel><title>Nature</title>
+                  <item>
+                    <title>Researchers develop solid-state battery electrolyte with 35% higher conductivity</title>
+                    <link>https://www.nature.com/articles/s41586-026-solid-state</link>
+                    <description>Laboratory prototype study demonstrates faster lithium transport; tested only in coin cells so far.</description>
+                    <pubDate>Tue, 29 Dec 2026 09:00:00 GMT</pubDate>
                   </item>
                   <item>
-                    <title>Como funciona el reparto de escanos y por que cambia segun la provincia</title>
-                    <link>https://example.org/2026/12/como-funciona-reparto-escanos</link>
-                    <description>Explicamos paso a paso con datos verificados la formula electoral y sus efectos.</description>
-                    <pubDate>Sat, 26 Dec 2026 12:00:00 GMT</pubDate>
+                    <title>New CRISPR enzyme discovery enables precise RNA editing in mouse study</title>
+                    <link>https://www.nature.com/articles/s41586-026-crispr-rna</link>
+                    <description>Study finds targeted editing with reduced off-target effects; tested in mice, not yet in humans.</description>
+                    <pubDate>Thu, 24 Dec 2026 09:00:00 GMT</pubDate>
                   </item>
                 </channel></rss>""",
                 "https://example.org/hist-cur.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
@@ -1164,25 +1161,26 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                     <title>Por que los mapas medievales orientaban el este en la parte superior</title>
                     <link>https://example.org/historia/mapas-medievales-oriente</link>
                     <description>Estudio historico detallado sobre cartografia clasica y sus simbolos.</description>
-                    <pubDate>Sun, 27 Dec 2026 09:00:00 GMT</pubDate>
-                  </item>
-                  <item>
-                    <title>Segunda curiosidad historica del mismo dia que excede el cupo de 1</title>
-                    <link>https://example.org/historia/segunda-curiosidad-mismo-dia</link>
-                    <description>Estudio adicional sobre archivos antiguos y comercio maritimo.</description>
-                    <pubDate>Sun, 27 Dec 2026 11:00:00 GMT</pubDate>
-                  </item>
-                </channel></rss>""",
-                "https://example.org/ciencia-cur.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
-                <rss version="2.0"><channel><title>Ciencia</title>
-                  <item>
-                    <title>Por que el hielo flota sobre el agua liquida segun los enlaces de hidrogeno</title>
-                    <link>https://example.org/ciencia/hielo-flota-hidrogeno</link>
-                    <description>Explicacion fisica verificada sobre densidad molecular a cero grados.</description>
-                    <pubDate>Sun, 27 Dec 2026 09:00:00 GMT</pubDate>
+                    <pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate>
                   </item>
                 </channel></rss>""",
             }
+
+            # Verifica también que el prompt para «nuevo de verdad» exige capas, comparación y límites
+            bt_prompt = fp.build_gemini_prompt(
+                {
+                    "raw_title": "New CRISPR enzyme discovery in mice",
+                    "excerpt": "Tested in mice, not yet in humans.",
+                    "source_name": "Nature",
+                    "category": "ciencia",
+                    "category_label": "Ciencia",
+                    "is_breakthrough": True,
+                }
+            )
+            self.assertIn("NUEVO DE VERDAD", bt_prompt)
+            self.assertIn("Mecanismo explicado por capas", bt_prompt)
+            self.assertIn("Comparación con lo conocido", bt_prompt)
+            self.assertIn("Límites claros", bt_prompt)
 
             with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary_path)}):
                 res = fp.run_pipeline(
@@ -1193,53 +1191,39 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                     blocks_dir=data_dir / "blocks",
                     status_path=data_dir / "status.json",
                     max_new=20,
-                    max_curiosities_per_cat=1,
                     max_per_source=5,
-                    reference_now=datetime(2026, 12, 29, 8, 0, tzinfo=timezone.utc),
+                    reference_now=datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc),
                     fetch_fn=lambda url, timeout: feeds[url],
                     summarize_fn=fp.mock_summarize_for_dry_run,
                     request_delay=0.0,
                 )
 
-            self.assertEqual(res["spain_today"], "2026-12-29")
-            self.assertEqual(res["spain_yesterday"], "2026-12-28")
-            # Criterio 1: SOLO las 2 noticias de ayer (ia + politica); la del 25-dic se salta y la de 2023 se rechaza
-            self.assertEqual(res["news_added_count"], 2)
-            self.assertEqual(res["news_by_category"], {"ia": 1, "politica": 1})
+            self.assertEqual(res["spain_today"], "2026-12-30")
+            self.assertEqual(res["spain_yesterday"], "2026-12-29")
+            # Cero curiosidades de relleno diarias
+            self.assertEqual(res["curiosities_added_count"], 0)
+            self.assertTrue(all(it["kind"] == "news" for it in res["new_items"]))
+            # 2 noticias de ayer (ia + politica) + 2 breakthroughs de Nature (1 de ayer 29 dic + 1 del 24 dic con su fecha real!)
+            self.assertEqual(res["news_added_count"], 4)
+            self.assertEqual(res["breakthroughs_added_count"], 2)
             self.assertEqual(res["republications_rejected"], 1)
             self.assertEqual(res["wrong_date_skipped"], 1)
-            # Criterio 2: 1 curiosidad en politica + 1 en historia (la 2ª de historia NO entra; ciencia YA tenía 1 hoy)
-            self.assertEqual(res["curiosities_added_count"], 2)
-            self.assertEqual(res["curiosities_by_category"], {"politica": 1, "historia": 1})
 
-            news_items = [it for it in res["new_items"] if it["kind"] == "news"]
-            evergreen_items = [it for it in res["new_items"] if it["kind"] == "evergreen"]
-            self.assertEqual(len(news_items), 2)
-            self.assertEqual(len(evergreen_items), 2)
-            self.assertTrue(all(it["published_at"] == "2026-12-28" for it in news_items))
-            self.assertTrue(all(it["ingested_at"] == "2026-12-29" for it in evergreen_items))
+            bt_items = [it for it in res["new_items"] if it.get("is_breakthrough")]
+            self.assertEqual(len(bt_items), 2)
+            bt_dates = sorted(it["published_at"] for it in bt_items)
+            # El descubrimiento del 24 dic conserva EXACTAMENTE su fecha real 2026-12-24 (NUNCA disfrazado de ayer)
+            self.assertEqual(bt_dates, ["2026-12-24", "2026-12-29"])
 
             status_json = json.loads((data_dir / "status.json").read_text(encoding="utf-8"))
-            for key in (
-                "spain_today",
-                "spain_yesterday",
-                "news_added_count",
-                "news_by_category",
-                "curiosities_added_count",
-                "curiosities_by_category",
-                "duplicates_skipped",
-                "republications_rejected",
-                "wrong_date_skipped",
-                "utility_rejected",
-                "utility_reject_summary",
-            ):
-                self.assertIn(key, status_json)
+            self.assertEqual(status_json["breakthroughs_added_count"], 2)
+            self.assertEqual(status_json["curiosities_added_count"], 0)
             summary_md = summary_path.read_text(encoding="utf-8")
+            self.assertIn("2026-12-30", summary_md)
             self.assertIn("2026-12-29", summary_md)
-            self.assertIn("2026-12-28", summary_md)
-            self.assertIn("Curiosidades útiles del día añadidas", summary_md)
+            self.assertIn("Hueco «nuevo de verdad»", summary_md)
 
-    def test_worker_content_modes_nuevas_curiosidades_todas_and_politics_50_50(self) -> None:
+    def test_worker_closed_vision_ranges_and_three_real_explanation_levels(self) -> None:
         import shutil
         import subprocess
 
@@ -1252,134 +1236,231 @@ import assert from 'node:assert/strict';
 import worker, {
   CURATED_DAILY_COVERAGE_ARTICLES,
   CURATED_POLITICS_ARTICLES,
+  buildAudioVersionForLevel,
+  buildLevelVariantDeterministic,
   detectOldRepublication,
   getSpainDates,
   normalizeArticleRecord,
+  normalizeContentMode,
+  normalizeExplanationLevel,
+  normalizeNewsRange,
   rankAndFilterArticles,
 } from './worker/index.js';
 
-const fixedNow = new Date('2026-12-29T08:30:00Z'); // 2026-12-29 09:30 CET
+// Hoy 30 dic 2026 en España -> ayer es 2026-12-29
+const fixedNow = new Date('2026-12-30T08:30:00Z');
 const { spainToday, spainYesterday } = getSpainDates(fixedNow);
-assert.equal(spainToday, '2026-12-29');
-assert.equal(spainYesterday, '2026-12-28');
+assert.equal(spainToday, '2026-12-30');
+assert.equal(spainYesterday, '2026-12-29');
+
+// Normalización de modos, rangos, niveles y versiones de audio por nivel
+assert.equal(normalizeContentMode(''), 'nuevas');
+assert.equal(normalizeContentMode('curiosidades'), 'nuevas');
+assert.equal(normalizeContentMode('nuevas'), 'nuevas');
+assert.equal(normalizeContentMode('todas'), 'todas');
+assert.equal(normalizeNewsRange(''), 'diarias');
+assert.equal(normalizeNewsRange('semanales'), 'semanales');
+assert.equal(normalizeNewsRange('mensuales'), 'mensuales');
+assert.equal(normalizeExplanationLevel('simple'), 'superficial');
+assert.equal(normalizeExplanationLevel('superficial'), 'superficial');
+assert.equal(normalizeExplanationLevel('normal'), 'normal');
+assert.equal(normalizeExplanationLevel('técnico'), 'tecnico');
+assert.equal(buildAudioVersionForLevel('v8-es', 'normal'), 'v8-es');
+assert.equal(buildAudioVersionForLevel('v8-es', 'superficial'), 'v8-es:superficial');
+assert.equal(buildAudioVersionForLevel('v8-es', 'tecnico'), 'v8-es:tecnico');
 
 // Republication check in Worker
 assert.equal(
-  detectOldRepublication({ canonical_url: 'https://example.org/2024/03/old', raw_title: 'Post', excerpt: 'Body' }, '2026-12-28').rejected,
+  detectOldRepublication({ canonical_url: 'https://example.org/2024/03/old', raw_title: 'Post', excerpt: 'Body' }, '2026-12-29').rejected,
   true
 );
 assert.equal(
-  detectOldRepublication({ canonical_url: 'https://example.org/post', raw_title: 'Post', excerpt: 'Originally published earlier' }, '2026-12-28').reason,
-  'republicacion_vieja'
-);
-assert.equal(
-  detectOldRepublication({ canonical_url: 'https://example.org/2026/12/new', raw_title: 'Avance de 2026', excerpt: 'Reglamento UE 2024/1689 vigente' }, '2026-12-28').rejected,
+  detectOldRepublication({ canonical_url: 'https://example.org/2026/12/new', raw_title: 'Avance de 2026', excerpt: 'Reglamento UE 2024/1689 vigente' }, '2026-12-29').rejected,
   false
 );
-
-// Curated politics includes at least 1 evergreen curiosity + yesterday news
-const polEvergreen = CURATED_POLITICS_ARTICLES.filter((a) => a.kind === 'evergreen');
-assert.ok(polEvergreen.length >= 1, 'Falta curiosidad evergreen en CURATED_POLITICS_ARTICLES');
-assert.ok(polEvergreen[0].politics?.ground_news_url === 'https://ground.news/');
-assert.ok(polEvergreen[0].explainer?.scenes?.length >= 4);
-assert.ok(polEvergreen[0].study?.flashcards?.length >= 4);
 
 const pool = [
   ...CURATED_POLITICS_ARTICLES,
   ...CURATED_DAILY_COVERAGE_ARTICLES,
   {
+    id: 'science-breakthrough-5d-ago',
+    canonical_url: 'https://www.nature.com/articles/s41586-026-test-5d',
+    kind: 'news',
+    is_breakthrough: true,
+    category: 'ciencia',
+    headline: 'Nuevo catalizador solar probado en laboratorio duplica la eficiencia',
+    summary_beats: ['Estudio en Nature describe catalizador en capas.', 'Probado solo en laboratorio, aún sin escala industrial.'],
+    takeaway: 'Quédate con esto: avance prometedor en laboratorio con límites claros.',
+    source_name: 'Nature',
+    published_at: '2026-12-25',
+    created_at: '2026-12-30T07:00:00Z',
+  },
+  {
+    id: 'ia-monthly-18d-ago',
+    canonical_url: 'https://example.org/ia/monthly-18d',
+    kind: 'news',
+    category: 'ia',
+    headline: 'Noticia IA publicada hace 18 días',
+    summary_beats: ['Uno.', 'Dos.', 'Tres.'],
+    takeaway: 'Quédate con esto: mensual.',
+    published_at: '2026-12-12',
+    created_at: '2026-12-12T08:00:00Z',
+  },
+  {
     id: 'ia-old-archive-news',
     canonical_url: 'https://example.org/ia/old-archive',
     kind: 'news',
     category: 'ia',
-    headline: 'Noticia antigua de archivo IA',
+    headline: 'Noticia antigua de archivo IA fuera de 30 días',
     summary_beats: ['Uno.', 'Dos.', 'Tres.'],
     takeaway: 'Quédate con esto: archivo.',
-    published_at: '2026-12-20',
-    created_at: '2026-12-20T08:00:00Z',
+    published_at: '2026-10-15',
+    created_at: '2026-10-15T08:00:00Z',
   },
   {
-    id: 'ia-old-archive-curiosity',
-    canonical_url: 'https://example.org/ia/old-curiosity',
+    id: 'ia-evergreen-yesterday-date',
+    canonical_url: 'https://example.org/ia/evergreen-no-diarias',
     kind: 'evergreen',
+    is_breakthrough: false,
     category: 'ia',
-    headline: 'Curiosidad antigua de archivo IA',
+    headline: 'Curiosidad atemporal que jamás debe entrar en Diarias',
     summary_beats: ['Uno.', 'Dos.', 'Tres.'],
-    takeaway: 'Quédate con esto: curiosidad archivo.',
-    published_at: '2026-06-15',
-    created_at: '2026-06-15T08:00:00Z',
+    takeaway: 'Quédate con esto: curiosidad.',
+    published_at: '2026-12-29',
+    created_at: '2026-12-30T08:00:00Z',
   },
 ].map(normalizeArticleRecord);
 
-const weights5050 = JSON.stringify({ politica: 50, ia: 50 });
-
-// 1) content_mode=nuevas -> SOLO news con published_at === spainYesterday (2026-12-28), cero curiosidades, cero archivo
-const resNuevas = rankAndFilterArticles(
+// 1) content_mode=nuevas & news_range=diarias -> SOLO kind==='news' && published_at==='2026-12-29' (CERO curiosidades, CERO relleno)
+const resDiarias = rankAndFilterArticles(
   pool,
-  new URLSearchParams({ content_mode: 'nuevas', weights: weights5050 }),
+  new URLSearchParams({ content_mode: 'nuevas', news_range: 'diarias', level: 'normal' }),
   { now: fixedNow }
 );
-assert.ok(resNuevas.ordered.length >= 3);
-assert.ok(resNuevas.ordered.every((it) => it.kind === 'news' && it.published_at === '2026-12-28' && it.is_new === true));
-assert.ok(resNuevas.ordered.every((it) => it.content_type === 'noticia' && it.content_type_label === 'Noticia nueva'));
-assert.ok(resNuevas.ordered.some((it) => it.category === 'politica'));
-assert.ok(resNuevas.ordered.some((it) => it.category === 'ia'));
-assert.ok(resNuevas.ordered.every((it) => it.category === 'politica' || it.category === 'ia'));
-assert.equal(resNuevas.feedMeta.content_mode, 'nuevas');
-assert.equal(resNuevas.feedMeta.spain_today, '2026-12-29');
-assert.equal(resNuevas.feedMeta.spain_yesterday, '2026-12-28');
-assert.equal(resNuevas.feedMeta.news_yesterday_count, resNuevas.ordered.length);
-assert.equal(resNuevas.feedMeta.curiosities_today_count, 2);
-assert.equal(resNuevas.feedMeta.curiosities_total_count, 3);
+assert.ok(resDiarias.ordered.length >= 2, 'Debe haber piezas reales del 29 dic 2026 en diarias');
+assert.ok(resDiarias.ordered.every((it) => it.kind === 'news' && it.published_at === '2026-12-29'));
+assert.ok(!resDiarias.ordered.some((it) => it.id === 'ia-evergreen-yesterday-date'));
+assert.equal(resDiarias.feedMeta.content_mode, 'nuevas');
+assert.equal(resDiarias.feedMeta.news_range, 'diarias');
+assert.equal(resDiarias.feedMeta.level, 'normal');
+assert.equal(resDiarias.feedMeta.spain_today, '2026-12-30');
+assert.equal(resDiarias.feedMeta.spain_yesterday, '2026-12-29');
+assert.equal(resDiarias.feedMeta.daily_count, resDiarias.ordered.length);
+assert.ok(resDiarias.feedMeta.weekly_count >= resDiarias.feedMeta.daily_count);
+assert.ok(resDiarias.feedMeta.monthly_count >= resDiarias.feedMeta.weekly_count);
+assert.ok(resDiarias.feedMeta.total_archive_count >= resDiarias.feedMeta.monthly_count);
 
-// 1b) content_mode=nuevas sin piezas para una categoría -> 0 piezas, SIN relleno
-const resNuevasEmpty = rankAndFilterArticles(
+// 1b) content_mode=curiosidades migra a 'nuevas' (diarias por defecto)
+const resMigrated = rankAndFilterArticles(
   pool,
-  new URLSearchParams({ content_mode: 'nuevas', weights: JSON.stringify({ musica: 100 }) }),
+  new URLSearchParams({ content_mode: 'curiosidades' }),
   { now: fixedNow }
 );
-assert.equal(resNuevasEmpty.ordered.length, 0);
+assert.equal(resMigrated.feedMeta.content_mode, 'nuevas');
+assert.equal(resMigrated.feedMeta.news_range, 'diarias');
 
-// 2) content_mode=curiosidades -> SOLO evergreen, las de hoy primero, archivo después con is_new=false
-const resCur = rankAndFilterArticles(
+// 2) content_mode=nuevas & news_range=semanales -> últimos 7 días [2026-12-23..2026-12-30], ordenadas por fecha original DESC
+const resSemanales = rankAndFilterArticles(
   pool,
-  new URLSearchParams({ content_mode: 'curiosidades', weights: weights5050 }),
+  new URLSearchParams({ content_mode: 'nuevas', news_range: 'semanales' }),
   { now: fixedNow }
 );
-assert.equal(resCur.ordered.length, 3);
-assert.ok(resCur.ordered.every((it) => it.kind === 'evergreen' && it.content_type === 'curiosidad'));
-// Primeras 2 son las de hoy (ingested_at === 2026-12-29), última es archivo (2026-06-15)
-assert.equal(resCur.ordered[0].ingested_at, '2026-12-29');
-assert.equal(resCur.ordered[0].is_new, true);
-assert.equal(resCur.ordered[0].content_type_label, 'Curiosidad del día');
-assert.equal(resCur.ordered[1].ingested_at, '2026-12-29');
-assert.equal(resCur.ordered[1].is_new, true);
-assert.equal(resCur.ordered[2].id, 'ia-old-archive-curiosity');
-assert.equal(resCur.ordered[2].is_new, false);
-assert.equal(resCur.ordered[2].content_type_label, 'Curiosidad · Archivo');
+assert.ok(resSemanales.ordered.some((it) => it.id === 'science-breakthrough-5d-ago'));
+assert.ok(!resSemanales.ordered.some((it) => it.id === 'ia-monthly-18d-ago'));
+assert.ok(resSemanales.ordered.every((it) => it.published_at >= '2026-12-23' && it.published_at <= '2026-12-30'));
+for (let i = 1; i < resSemanales.ordered.length; i += 1) {
+  assert.ok(resSemanales.ordered[i - 1].published_at >= resSemanales.ordered[i].published_at, 'Semanales debe ir en fecha DESC');
+}
 
-// 3) content_mode=todas -> mezcla noticias y curiosidades respetando Política 50 / IA 50 y nunca is_new=true en archivo viejo
+// 3) content_mode=nuevas & news_range=mensuales -> últimos 30 días [2026-11-30..2026-12-30], ordenadas por fecha original DESC
+const resMensuales = rankAndFilterArticles(
+  pool,
+  new URLSearchParams({ content_mode: 'nuevas', news_range: 'mensuales' }),
+  { now: fixedNow }
+);
+assert.ok(resMensuales.ordered.some((it) => it.id === 'ia-monthly-18d-ago'));
+assert.ok(!resMensuales.ordered.some((it) => it.id === 'ia-old-archive-news'));
+for (let i = 1; i < resMensuales.ordered.length; i += 1) {
+  assert.ok(resMensuales.ordered[i - 1].published_at >= resMensuales.ordered[i].published_at, 'Mensuales debe ir en fecha DESC');
+}
+
+// 4) content_mode=todas -> archivo completo fechado respetando weights y politics_types
 const resTodas = rankAndFilterArticles(
   pool,
-  new URLSearchParams({ content_mode: 'todas', weights: weights5050 }),
+  new URLSearchParams({ content_mode: 'todas', weights: JSON.stringify({ ia: 50, politica: 50 }), politics_types: 'espana' }),
   { now: fixedNow }
 );
-assert.ok(resTodas.ordered.some((it) => it.kind === 'news'));
-assert.ok(resTodas.ordered.some((it) => it.kind === 'evergreen'));
-const oldNews = resTodas.ordered.find((it) => it.id === 'ia-old-archive-news');
-assert.equal(oldNews.is_new, false);
-assert.equal(oldNews.content_type_label, 'Noticia · Archivo');
+assert.ok(resTodas.ordered.some((it) => it.id === 'ia-old-archive-news'));
+assert.ok(resTodas.ordered.every((it) => it.category === 'ia' || (it.category === 'politica' && it.politics_type === 'espana')));
 
-// 4) Respeta politics_types (solo fact_check)
-const resFactCheck = rankAndFilterArticles(
-  pool,
-  new URLSearchParams({ content_mode: 'todas', weights: JSON.stringify({ politica: 100 }), politics_types: 'fact_check' }),
-  { now: fixedNow }
+// 5) Endpoint HTTP live via worker.fetch: GET /api/feed y GET /api/article/:id/level?level=superficial|normal|tecnico
+const mockEnv = { ASSETS: null, DB: null };
+const feedResp = await worker.fetch(
+  new Request('https://swipe.test/api/feed?content_mode=nuevas&news_range=mensuales&level=tecnico'),
+  mockEnv,
+  { waitUntil() {} }
 );
-assert.ok(resFactCheck.ordered.length >= 1);
-assert.ok(resFactCheck.ordered.every((it) => it.category === 'politica' && it.politics_type === 'fact_check'));
+assert.equal(feedResp.status, 200);
+const feedJson = await feedResp.json();
+assert.equal(feedJson.feed_meta.content_mode, 'nuevas');
+assert.equal(feedJson.feed_meta.news_range, 'mensuales');
+assert.equal(feedJson.feed_meta.level, 'tecnico');
+assert.ok(feedJson.items.length >= 2);
+assert.ok(feedJson.items.every((it) => it.explanation_level === 'tecnico' && it.explainer?.level === 'tecnico'));
 
-console.log('WORKER_MODES_OK');
+// Misma pieza en los 3 niveles: superficial (3 escenas, 3 flashcards), normal, tecnico (4 escenas, 4 flashcards)
+const testArtId = 'servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25';
+const [rSup, rNorm, rTec, rSimpleAlias] = await Promise.all([
+  worker.fetch(new Request(`https://swipe.test/api/article/${testArtId}/level?level=superficial`), mockEnv, { waitUntil() {} }).then((r) => r.json()),
+  worker.fetch(new Request(`https://swipe.test/api/article/${testArtId}/level?level=normal`), mockEnv, { waitUntil() {} }).then((r) => r.json()),
+  worker.fetch(new Request(`https://swipe.test/api/article/${testArtId}/level?level=tecnico`), mockEnv, { waitUntil() {} }).then((r) => r.json()),
+  worker.fetch(new Request(`https://swipe.test/api/article/${testArtId}/level?level=simple`), mockEnv, { waitUntil() {} }).then((r) => r.json()),
+]);
+
+assert.equal(rSup.ok, true);
+assert.equal(rNorm.ok, true);
+assert.equal(rTec.ok, true);
+assert.equal(rSimpleAlias.level, 'superficial');
+assert.equal(rSup.level, 'superficial');
+assert.equal(rNorm.level, 'normal');
+assert.equal(rTec.level, 'tecnico');
+assert.equal(rSup.audio_version, 'v8-es:superficial');
+assert.equal(rNorm.audio_version, 'v8-es');
+assert.equal(rTec.audio_version, 'v8-es:tecnico');
+
+// Exactamente la misma noticia, fecha original y fuentes
+for (const field of ['article_id', 'headline', 'published_at', 'source_name', 'source_url']) {
+  assert.equal(rSup[field], rNorm[field], `Campo ${field} debe coincidir entre superficial y normal`);
+  assert.equal(rTec[field], rNorm[field], `Campo ${field} debe coincidir entre tecnico y normal`);
+}
+assert.equal(rNorm.is_breakthrough, true);
+
+// 3 textos, escenas y flashcards claramente distintos
+assert.equal(rSup.explainer.scenes.length, 3);
+assert.equal(rSup.study.flashcards.length, 3);
+assert.equal(rTec.explainer.scenes.length, 4);
+assert.equal(rTec.study.flashcards.length, 4);
+
+const scriptSup = rSup.explainer.scenes.map((s) => s.voice_text).join(' ');
+const scriptNorm = rNorm.explainer.scenes.map((s) => s.voice_text).join(' ');
+const scriptTec = rTec.explainer.scenes.map((s) => s.voice_text).join(' ');
+assert.notEqual(scriptSup, scriptNorm);
+assert.notEqual(scriptTec, scriptNorm);
+assert.notEqual(scriptSup, scriptTec);
+assert.notEqual(JSON.stringify(rSup.study.flashcards), JSON.stringify(rNorm.study.flashcards));
+assert.notEqual(JSON.stringify(rTec.study.flashcards), JSON.stringify(rNorm.study.flashcards));
+assert.notEqual(JSON.stringify(rSup.study.summary_sentences), JSON.stringify(rTec.study.summary_sentences));
+
+// También probamos con una pieza de Política para verificar preservación exacta de `politics`
+const polId = 'abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77';
+const [pSup, pTec] = await Promise.all([
+  worker.fetch(new Request(`https://swipe.test/api/article/${polId}/level?level=superficial`), mockEnv, { waitUntil() {} }).then((r) => r.json()),
+  worker.fetch(new Request(`https://swipe.test/api/article/${polId}/level?level=tecnico`), mockEnv, { waitUntil() {} }).then((r) => r.json()),
+]);
+assert.deepEqual(pSup.politics, pTec.politics);
+assert.equal(pSup.politics.ground_news_url, 'https://ground.news/');
+
+console.log('WORKER_CLOSED_VISION_OK');
 """
         proc = subprocess.run(
             [node_bin, "--input-type=module", "-e", script],
@@ -1389,7 +1470,7 @@ console.log('WORKER_MODES_OK');
             timeout=20,
         )
         self.assertEqual(proc.returncode, 0, msg=f"Fallo en prueba ESM de worker/index.js:\n{proc.stderr}\n{proc.stdout}")
-        self.assertIn("WORKER_MODES_OK", proc.stdout)
+        self.assertIn("WORKER_CLOSED_VISION_OK", proc.stdout)
 
 
 if __name__ == "__main__":

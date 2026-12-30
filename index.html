@@ -53,7 +53,7 @@
     </script>
 
     <link rel="stylesheet" href="css/tokens.css?v=14.0" />
-    <link rel="stylesheet" href="css/styles.css?v=14.1" />
+    <link rel="stylesheet" href="css/styles.css?v=14.3" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -294,6 +294,44 @@
                   <line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
               </button>
+
+              <!-- Compact Liquid Glass News Range Selector (visible ONLY when content_mode === 'nuevas') -->
+              <div
+                class="feed-news-range-bar"
+                id="feed-news-range-bar"
+                role="group"
+                aria-label="Rango de noticias nuevas"
+              >
+                <div class="feed-news-range-pill" id="feed-news-range-pill">
+                  <button
+                    type="button"
+                    class="feed-news-range-btn is-active"
+                    id="btn-feed-range-diarias"
+                    data-news-range="diarias"
+                    aria-pressed="true"
+                  >
+                    Diarias
+                  </button>
+                  <button
+                    type="button"
+                    class="feed-news-range-btn"
+                    id="btn-feed-range-semanales"
+                    data-news-range="semanales"
+                    aria-pressed="false"
+                  >
+                    Semanales
+                  </button>
+                  <button
+                    type="button"
+                    class="feed-news-range-btn"
+                    id="btn-feed-range-mensuales"
+                    data-news-range="mensuales"
+                    aria-pressed="false"
+                  >
+                    Mensuales
+                  </button>
+                </div>
+              </div>
 
               <!-- Vertical Snap Feed Viewport -->
               <div
@@ -741,17 +779,17 @@
                 </div>
               </section>
 
-              <!-- Content Mode Selector Card (Nuevas / Todas / Curiosidades) -->
+              <!-- Content Mode Selector Card (Noticias nuevas / Todas + synchronized Diarias/Semanales/Mensuales) -->
               <section class="panel-card" id="settings-content-mode-card" aria-labelledby="heading-content-mode">
                 <div class="panel-card__head">
                   <div>
                     <h2 class="panel-card__title" id="heading-content-mode">Modo de contenido</h2>
                     <p class="panel-card__desc">
-                      Elige si prefieres solo noticias nuevas de ayer, curiosidades o ambas.
+                      Elige entre Noticias nuevas por rango de fecha o el archivo completo fechado en Todas.
                     </p>
                   </div>
                 </div>
-                <div class="theme-segmented theme-segmented--3" role="group" aria-label="Selector de modo de contenido">
+                <div class="theme-segmented theme-segmented--2" role="group" aria-label="Selector de modo de contenido">
                   <button
                     type="button"
                     class="theme-option-btn is-active"
@@ -759,7 +797,7 @@
                     data-content-mode="nuevas"
                     aria-pressed="true"
                   >
-                    <span>Nuevas</span>
+                    <span>Noticias nuevas</span>
                   </button>
 
                   <button
@@ -771,20 +809,50 @@
                   >
                     <span>Todas</span>
                   </button>
-
-                  <button
-                    type="button"
-                    class="theme-option-btn"
-                    id="btn-content-mode-curiosidades"
-                    data-content-mode="curiosidades"
-                    aria-pressed="false"
-                  >
-                    <span>Curiosidades</span>
-                  </button>
                 </div>
                 <p class="content-mode-desc" id="content-mode-desc" role="status" aria-live="polite">
-                  Solo noticias publicadas ayer en hora de España en tus campos. Sin curiosidades ni relleno.
+                  Solo noticias con fecha original de ayer en hora de España en tus campos. Sin curiosidades ni relleno.
                 </p>
+
+                <div class="settings-subblock" id="settings-news-range-block">
+                  <div class="panel-card__head">
+                    <div>
+                      <h3 class="panel-card__title panel-card__title--sm">Rango de Noticias nuevas</h3>
+                      <p class="panel-card__desc" id="settings-news-range-desc">
+                        Sincronizado con el selector superior de Inicio: ayer en hora de España, últimos 7 días o últimos 30 días.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="theme-segmented theme-segmented--3" id="settings-news-range-group" role="group" aria-label="Rango de noticias nuevas">
+                    <button
+                      type="button"
+                      class="theme-option-btn is-active"
+                      id="btn-settings-range-diarias"
+                      data-news-range="diarias"
+                      aria-pressed="true"
+                    >
+                      <span>Diarias</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-option-btn"
+                      id="btn-settings-range-semanales"
+                      data-news-range="semanales"
+                      aria-pressed="false"
+                    >
+                      <span>Semanales</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="theme-option-btn"
+                      id="btn-settings-range-mensuales"
+                      data-news-range="mensuales"
+                      aria-pressed="false"
+                    >
+                      <span>Mensuales</span>
+                    </button>
+                  </div>
+                </div>
               </section>
 
               <!-- Consumption Mode & Explanation Level Card -->
@@ -822,15 +890,15 @@
                   <div class="panel-card__head">
                     <div>
                       <h3 class="panel-card__title panel-card__title--sm">Nivel de explicación</h3>
-                      <p class="panel-card__desc">
-                        Se aplica a textos, resúmenes y guiones nuevos generados por el robot.
+                      <p class="panel-card__desc" id="settings-level-desc">
+                        Se aplica al instante a Vídeo, Texto, flashcards, voz es-ES y subtítulos sin perder tu noticia.
                       </p>
                     </div>
                   </div>
-                  <div class="level-segmented" role="group" aria-label="Nivel de explicación">
-                    <button type="button" class="level-option-btn" data-level-choice="simple" aria-pressed="false">Simple</button>
-                    <button type="button" class="level-option-btn is-active" data-level-choice="normal" aria-pressed="true">Normal</button>
-                    <button type="button" class="level-option-btn" data-level-choice="tecnico" aria-pressed="false">Técnico</button>
+                  <div class="level-segmented" id="settings-level-group" role="group" aria-label="Nivel de explicación">
+                    <button type="button" class="level-option-btn" data-explanation-level="superficial" data-level-choice="superficial" aria-pressed="false">Superficial</button>
+                    <button type="button" class="level-option-btn is-active" data-explanation-level="normal" data-level-choice="normal" aria-pressed="true">Normal</button>
+                    <button type="button" class="level-option-btn" data-explanation-level="tecnico" data-level-choice="tecnico" aria-pressed="false">Técnico</button>
                   </div>
                 </div>
 
@@ -1411,7 +1479,7 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=14.2"></script>
+    <script type="module" src="js/app.js?v=14.3"></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"199062dbe650400381284db0e1c697e6"}'></script>
   </body>
 </html>

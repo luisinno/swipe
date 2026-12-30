@@ -9,6 +9,7 @@
    ========================================================================== */
 
 import { getUserGeminiRequestHeaders, hasLocalUserGeminiKey } from '../services/userAiKey.js?v=13.8';
+import { normalizeExplanationLevel } from '../utils.js?v=14.3';
 
 const AUDIO_PREF_KEY = 'swipe_story_sound_v1';
 export const AUDIO_CACHE_VERSION = 'v8-es';
@@ -61,6 +62,7 @@ export class StoryAudioEngine {
     this.currentShotId = '';
     this.currentVoiceName = '';
     this.currentStrictVoice = false;
+    this.currentLevel = 'normal';
     this.audioError = false;
     this.audioErrorMessage = '';
     this.retrying = false;
@@ -252,7 +254,8 @@ export class StoryAudioEngine {
           this.getProgress(),
           false,
           this.currentVoiceName,
-          this.currentStrictVoice
+          this.currentStrictVoice,
+          this.currentLevel
         );
       }
     }
@@ -291,7 +294,16 @@ export class StoryAudioEngine {
         this.unlock();
         if (this.bgRunning) this._ensureBgNodes();
         if (this.isPlaying && !this.isPaused && this.currentArticleId && this.currentShotId) {
-          this._tryPlayMp3(this.currentArticleId, this.currentShotId, this.currentRequestId);
+          this._tryPlayMp3(
+            this.currentArticleId,
+            this.currentShotId,
+            this.currentRequestId,
+            this.getProgress(),
+            false,
+            this.currentVoiceName,
+            this.currentStrictVoice,
+            this.currentLevel
+          );
         }
       }
     }
@@ -353,7 +365,14 @@ export class StoryAudioEngine {
 
     // Probe JSON error body ONCE immediately so user always sees the REAL reason & reset time (no mid-sentence retry loop!)
     if (typeof fetch === 'function' && this.currentArticleId && this.currentShotId) {
-      const probeUrl = this._buildAudioUrl(this.currentArticleId, this.currentShotId, this.currentVoiceName, false, this.currentStrictVoice);
+      const probeUrl = this._buildAudioUrl(
+        this.currentArticleId,
+        this.currentShotId,
+        this.currentVoiceName,
+        false,
+        this.currentStrictVoice,
+        this.currentLevel
+      );
       this._buildAudioAuthHeaders()
         .then((hdrs) => fetch(probeUrl, { method: 'GET', cache: 'no-store', headers: hdrs }))
         .then(async (r) => {
@@ -391,7 +410,8 @@ export class StoryAudioEngine {
       this.getProgress(),
       true,
       this.currentVoiceName,
-      this.currentStrictVoice
+      this.currentStrictVoice,
+      this.currentLevel
     );
     this.onStateChange(this.getStatus());
   }
@@ -475,12 +495,21 @@ export class StoryAudioEngine {
     }
   }
 
-  _buildAudioUrl(articleId, shotId, voiceName = '', bustCache = false, strictVoice = false) {
+  _buildAudioUrl(
+    articleId,
+    shotId,
+    voiceName = '',
+    bustCache = false,
+    strictVoice = false,
+    level = 'normal'
+  ) {
+    const cleanLevel = normalizeExplanationLevel(level);
     const vParam = voiceName ? `&voice=${encodeURIComponent(voiceName)}` : '';
     const sParam = strictVoice && voiceName ? '&strict_voice=1' : '';
     const lParam = `&lang=${encodeURIComponent(AUDIO_VOICE_LANG)}`;
+    const lvlParam = `&level=${encodeURIComponent(cleanLevel)}`;
     const rParam = bustCache ? `&r=${Date.now()}` : '';
-    return `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}${vParam}${sParam}${lParam}${rParam}`;
+    return `/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${AUDIO_CACHE_VERSION}${vParam}${sParam}${lParam}${lvlParam}${rParam}`;
   }
 
   resetForVoiceChange() {
@@ -499,12 +528,13 @@ export class StoryAudioEngine {
     this._revokeActiveBlobUrl();
   }
 
-  preloadShot(articleId, shotId, voiceName = '', strictVoice = false) {
+  preloadShot(articleId, shotId, voiceName = '', strictVoice = false, level = 'normal') {
     if (!articleId || !shotId || typeof fetch !== 'function') return;
-    const key = `${articleId}:${shotId}:${voiceName || 'auto'}:${strictVoice ? 's' : 'v'}:${AUDIO_CACHE_VERSION}`;
+    const cleanLevel = normalizeExplanationLevel(level);
+    const key = `${articleId}:${shotId}:${voiceName || 'auto'}:${strictVoice ? 's' : 'v'}:${cleanLevel}:${AUDIO_CACHE_VERSION}`;
     if (this.preloadedKeys.has(key)) return;
     this.preloadedKeys.add(key);
-    const url = this._buildAudioUrl(articleId, shotId, voiceName, false, strictVoice);
+    const url = this._buildAudioUrl(articleId, shotId, voiceName, false, strictVoice, cleanLevel);
     fetch(url, { method: 'GET', cache: 'default' })
       .then((res) => {
         const ct = res?.headers?.get('content-type') || '';
@@ -720,7 +750,16 @@ export class StoryAudioEngine {
     }
   }
 
-  async _tryPlayMp3(articleId, shotId, reqId, startFrac = 0, bustCache = false, voiceName = '', strictVoice = false) {
+  async _tryPlayMp3(
+    articleId,
+    shotId,
+    reqId,
+    startFrac = 0,
+    bustCache = false,
+    voiceName = '',
+    strictVoice = false,
+    level = this.currentLevel
+  ) {
     const isUnfocused =
       typeof document !== 'undefined' &&
       (document.hidden || (typeof document.hasFocus === 'function' && !document.hasFocus()));
@@ -729,7 +768,7 @@ export class StoryAudioEngine {
       return;
     }
     if (reqId !== this.currentRequestId) return;
-    const url = this._buildAudioUrl(articleId, shotId, voiceName, bustCache, strictVoice);
+    const url = this._buildAudioUrl(articleId, shotId, voiceName, bustCache, strictVoice, level);
 
     try {
       this.audioEl.muted = false;
@@ -843,7 +882,17 @@ export class StoryAudioEngine {
     }
   }
 
-  playShot({ articleId, shotId, nextShotId = null, durationSec = 5.0, startFrac = 0, voiceName = '', strictVoice = false, onEnded } = {}) {
+  playShot({
+    articleId,
+    shotId,
+    nextShotId = null,
+    durationSec = 5.0,
+    startFrac = 0,
+    voiceName = '',
+    strictVoice = false,
+    level = 'normal',
+    onEnded
+  } = {}) {
     this.stop();
 
     this.currentRequestId += 1;
@@ -852,6 +901,7 @@ export class StoryAudioEngine {
     this.currentShotId = shotId || '';
     this.currentVoiceName = voiceName || '';
     this.currentStrictVoice = Boolean(strictVoice && voiceName);
+    this.currentLevel = normalizeExplanationLevel(level);
     this.audioErrorMessage = '';
     this.shotDurationMs = Math.max(1400, Math.round(Number(durationSec || 3.2) * 1000));
     const safeFrac = Math.min(0.95, Math.max(0, Number(startFrac) || 0));
@@ -868,7 +918,7 @@ export class StoryAudioEngine {
     this.onEnded = typeof onEnded === 'function' ? onEnded : null;
 
     if (nextShotId && articleId && !this.muted) {
-      this.preloadShot(articleId, nextShotId, voiceName);
+      this.preloadShot(articleId, nextShotId, voiceName, this.currentStrictVoice, this.currentLevel);
     }
 
     // STRICT COLD-START RULE: nothing sounds or auto-advances until first explicit tap!
@@ -893,11 +943,20 @@ export class StoryAudioEngine {
       this.lastTickAt = performance.now();
       this._scheduleFallbackRemaining();
     }, 2400);
-    this._tryPlayMp3(articleId, shotId, reqId, safeFrac, false, voiceName, this.currentStrictVoice);
+    this._tryPlayMp3(
+      articleId,
+      shotId,
+      reqId,
+      safeFrac,
+      false,
+      voiceName,
+      this.currentStrictVoice,
+      this.currentLevel
+    );
   }
 
-  preloadArticleFull(articleId, voiceName = '', strictVoice = false) {
-    this.preloadShot(articleId, 'full', voiceName, strictVoice);
+  preloadArticleFull(articleId, voiceName = '', strictVoice = false, level = 'normal') {
+    this.preloadShot(articleId, 'full', voiceName, strictVoice, level);
   }
 
   getRealDurationSec() {
@@ -952,7 +1011,16 @@ export class StoryAudioEngine {
     }
   }
 
-  playFullArticle({ articleId, totalDurationSec = 14.0, startFrac = 0, voiceName = '', strictVoice = false, onEnded, onAudioReady } = {}) {
+  playFullArticle({
+    articleId,
+    totalDurationSec = 14.0,
+    startFrac = 0,
+    voiceName = '',
+    strictVoice = false,
+    level = 'normal',
+    onEnded,
+    onAudioReady
+  } = {}) {
     this.onAudioReadyCb = typeof onAudioReady === 'function' ? onAudioReady : null;
     this.playShot({
       articleId,
@@ -962,6 +1030,7 @@ export class StoryAudioEngine {
       startFrac,
       voiceName,
       strictVoice,
+      level,
       onEnded
     });
   }
@@ -1048,7 +1117,8 @@ export class StoryAudioEngine {
             targetFrac,
             false,
             this.currentVoiceName,
-            this.currentStrictVoice
+            this.currentStrictVoice,
+            this.currentLevel
           );
         }
       }
@@ -1094,7 +1164,8 @@ export class StoryAudioEngine {
         resumeFrac,
         false,
         this.currentVoiceName,
-        this.currentStrictVoice
+        this.currentStrictVoice,
+        this.currentLevel
       );
     } else {
       this.isLoadingRealAudio = false;

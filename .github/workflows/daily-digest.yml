@@ -15,14 +15,9 @@ on:
         default: false
         type: boolean
       max_new:
-        description: 'Máximo de noticias útiles nuevas a resumir en esta ejecución (sin relleno)'
+        description: 'Máximo de noticias relevantes nuevas a resumir en esta ejecución (hasta 20, con hueco protegido «nuevo de verdad», sin relleno ni curiosidades)'
         required: false
         default: '20'
-        type: string
-      max_curiosities_per_cat:
-        description: 'Máximo de curiosidades útiles nuevas por campo y día (máx. 17/día, sin relleno)'
-        required: false
-        default: '1'
         type: string
 
 permissions:
@@ -90,12 +85,11 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_MAX_NEW: ${{ inputs.max_new || '20' }}
-          INPUT_MAX_CURIOSITIES_PER_CAT: ${{ inputs.max_curiosities_per_cat || '1' }}
         run: |
           if [ "$INPUT_DRY_RUN" = "true" ]; then
             python pipeline/fetch_and_summarize.py --dry-run
           else
-            python pipeline/fetch_and_summarize.py --max-new "$INPUT_MAX_NEW" --max-curiosities-per-cat "$INPUT_MAX_CURIOSITIES_PER_CAT"
+            python pipeline/fetch_and_summarize.py --max-new "$INPUT_MAX_NEW"
           fi
 
       - name: Ping opcional de respaldo al Worker de Cloudflare (/api/cron/run)

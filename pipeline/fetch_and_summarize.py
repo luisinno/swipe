@@ -71,11 +71,57 @@ DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_PAGE_SIZE = 10
 DEFAULT_FEED_MIRROR_LIMIT = 30
 DEFAULT_MAX_NEW_ITEMS = 20
-DEFAULT_MAX_CURIOSITIES_PER_CAT = 1
+DEFAULT_MAX_CURIOSITIES_PER_CAT = 0
+DEFAULT_BREAKTHROUGH_RESERVED_SLOTS = 3
+DEFAULT_BREAKTHROUGH_LOOKBACK_DAYS = 30
 DEFAULT_MAX_PER_SOURCE = 2
 DEFAULT_GEMINI_DELAY_SECONDS = 3.0
 DEFAULT_TITLE_SIMILARITY_THRESHOLD = 0.82
 MAX_CONSECUTIVE_GEMINI_FATAL = 2
+
+BREAKTHROUGH_SOURCE_DOMAINS: tuple[str, ...] = (
+    "nature.com",
+    "science.org",
+    "arxiv.org",
+    "nasa.gov",
+    "news.mit.edu",
+    "technologyreview.com",
+    "quantamagazine.org",
+    "sciencedaily.com",
+    "nih.gov",
+    "news.harvard.edu",
+    "research.google",
+    "deepmind.google",
+    "esa.int",
+    "home.cern",
+)
+BREAKTHROUGH_SOURCE_NAMES: tuple[str, ...] = (
+    "nature",
+    "science (aaas)",
+    "sciencedaily",
+    "arxiv",
+    "nasa",
+    "mit news",
+    "mit technology review",
+    "quanta magazine",
+    "nih news",
+    "harvard gazette",
+    "google research",
+    "deepmind",
+    "cern",
+)
+BREAKTHROUGH_CUE_RE = re.compile(
+    r"\b(discover(?:y|ed|s|ing)?|breakthrough|invent(?:ion|ed|s)?|new\s+(?:method|material|device|drug|vaccine|algorithm|model|chip|battery|enzyme|sensor|technique)|"
+    r"clinical\s+trial|study\s+(?:finds|shows|reveals|demonstrates)|researchers?\s+(?:develop|create|find|discover|build|demonstrate)|"
+    r"scientist(?:s)?\s+(?:find|discover|develop|create|reveal)|quantum|fusion|genome|crispr|exoplanet|telescope|satellite|prototype|catalyst|"
+    r"descubr(?:e|en|imiento|ieron)|hallazgo|invent(?:o|an|aron)|estudio\s+(?:revela|demuestra|halla)|ensayo\s+cl[ií]nico|prototipo|mol[eé]cula|"
+    r"telescopio|exoplaneta|bater[ií]a|vacuna|genoma|cu[aá]ntic[oa]|fusi[oó]n|superconductor|nuevo\s+material|nueva\s+t[eé]cnica|paper|benchmark)\b",
+    flags=re.IGNORECASE,
+)
+BREAKTHROUGH_EXCLUDE_RE = re.compile(
+    r"\b(podcast|newsletter|opinion|editorial|book\s+review|best\s+of\s+20\d{2}|top\s+\d+|roundup|weekly\s+digest|obituary|careers?|job\s+opening)\b",
+    flags=re.IGNORECASE,
+)
 
 REPUBLICATION_PHRASE_RE = re.compile(
     r"\b(originally\s+published|first\s+published|re-?published|publicado\s+originalmente|"
@@ -745,7 +791,7 @@ def detect_old_republication(
 
 
 def is_evergreen_curiosity_candidate(entry: dict[str, Any]) -> bool:
-    """Determina si una entrada corresponde a una curiosidad / pieza evergreen útil (Criterio 2)."""
+    """Determina si una entrada corresponde a una curiosidad / pieza evergreen útil."""
     content_kind = str(entry.get("content_kind") or "news").strip().lower()
     if content_kind == "evergreen":
         return True
@@ -757,6 +803,30 @@ def is_evergreen_curiosity_candidate(entry: dict[str, Any]) -> bool:
     if EPHEMERAL_BREAKING_RE.search(combined):
         return False
     return bool(EVERGREEN_CURIOSITY_CUE_RE.search(combined))
+
+
+def is_breakthrough_candidate(entry: dict[str, Any]) -> bool:
+    """Detecta candidatos reales para el hueco protegido «nuevo de verdad»:
+    inventos, estudios científicos y descubrimientos verificables de fuentes primarias o fiables.
+    """
+    if entry.get("category") == "politica":
+        return False
+    title = str(entry.get("raw_title") or entry.get("headline") or "").strip()
+    excerpt = str(entry.get("excerpt") or "").strip()
+    combined = f"{title} {excerpt}".strip()
+    if not combined or BREAKTHROUGH_EXCLUDE_RE.search(title):
+        return False
+
+    url_lower = str(entry.get("canonical_url") or entry.get("source_url") or "").lower()
+    source_lower = str(entry.get("source_name") or "").lower()
+    trusted_primary = (
+        bool(entry.get("breakthrough_source"))
+        or any(dom in url_lower for dom in BREAKTHROUGH_SOURCE_DOMAINS)
+        or any(name in source_lower for name in BREAKTHROUGH_SOURCE_NAMES)
+    )
+    if not trusted_primary:
+        return False
+    return bool(BREAKTHROUGH_CUE_RE.search(combined))
 
 
 def build_voice_script(headline: str, summary_beats: list[str], takeaway: str) -> str:
@@ -895,10 +965,12 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "excerpt": summary,
                     "published_at": parse_publication_date(pub_raw),
                     "has_pub_date": bool(pub_raw.strip()),
+                    "source_id": str(source.get("id") or "").strip(),
                     "source_name": source_name,
                     "category": category,
                     "category_label": CATEGORY_LABELS[category],
                     "content_kind": content_kind,
+                    "breakthrough_source": bool(source.get("breakthrough_source", False)),
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -930,10 +1002,12 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "excerpt": summary,
                     "published_at": parse_publication_date(pub_raw),
                     "has_pub_date": bool(pub_raw.strip()),
+                    "source_id": str(source.get("id") or "").strip(),
                     "source_name": source_name,
                     "category": category,
                     "category_label": CATEGORY_LABELS[category],
                     "content_kind": content_kind,
+                    "breakthrough_source": bool(source.get("breakthrough_source", False)),
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -1434,6 +1508,7 @@ def hydrate_existing_item(
         "canonical_url": canonical,
         "title_hash": str(item.get("title_hash") or compute_title_hash(headline)).strip(),
         "kind": kind,
+        "is_breakthrough": bool(item.get("is_breakthrough", False)),
         "category": category,
         "category_label": CATEGORY_LABELS[category],
         "politics_type": politics_type,
@@ -1683,8 +1758,9 @@ def write_status_and_step_summary(
             f"| Disparador | `{status_payload['trigger']}` |",
             f"| Fecha (UTC) | `{status_payload['timestamp']}` |",
             f"| Calendario España (hoy / ayer) | `{status_payload.get('spain_today', '')}` / `{status_payload.get('spain_yesterday', '')}` |",
-            f"| Noticias nuevas de ayer añadidas | **{status_payload.get('news_added_count', status_payload['added_count'])}** / máx {status_payload.get('max_new', DEFAULT_MAX_NEW_ITEMS)} ({news_cat_str}) |",
-            f"| Curiosidades útiles del día añadidas | **{status_payload.get('curiosities_added_count', 0)}** / máx {status_payload.get('max_curiosities_per_cat', DEFAULT_MAX_CURIOSITIES_PER_CAT)} por campo ({cur_cat_str}) |",
+            f"| Noticias relevantes añadidas | **{status_payload.get('news_added_count', status_payload['added_count'])}** / máx {status_payload.get('max_new', DEFAULT_MAX_NEW_ITEMS)} ({news_cat_str}) |",
+            f"| Hueco «nuevo de verdad» (descubrimientos/estudios) | **{status_payload.get('breakthroughs_added_count', 0)}** |",
+            f"| Curiosidades de relleno añadidas | **{status_payload.get('curiosities_added_count', 0)}** (desactivado: {cur_cat_str}) |",
             f"| Total añadidas hoy | **{status_payload['added_count']}** |",
             f"| Descartadas por duplicado | **{status_payload.get('duplicates_skipped', 0)}** |",
             f"| Descartadas por republicación vieja | **{status_payload.get('republications_rejected', 0)}** |",
@@ -1938,13 +2014,29 @@ def _extract_json_object(text: str) -> dict[str, Any]:
 def build_gemini_prompt(entry: dict[str, Any]) -> str:
     """Construye el prompt editorial v3 en español (resumen + voz + imagen IA + reveal)."""
     is_politics = entry.get("category") == "politica"
+    is_breakthrough = bool(entry.get("is_breakthrough"))
     is_evergreen = entry.get("target_kind") == "evergreen"
     kind_instruction = (
-        "Redacta esta pieza como una CURIOSIDAD / CONOCIMIENTO ÚTIL verificable y atemporal (sin relleno ni exageraciones), explicando claramente el mecanismo o dato sorprendente.\n"
-        if is_evergreen
-        else "Resume fielmente la siguiente noticia publicada ayer usando SOLO la información proporcionada "
-        "(no inventes cifras, fechas, URLs ni afirmaciones que no estén en el texto).\n"
+        "Redacta esta pieza como un hallazgo verificable «NUEVO DE VERDAD» (estudio científico, invento o descubrimiento real) usando SOLO los datos de la fuente.\n"
+        if is_breakthrough
+        else (
+            "Redacta esta pieza como conocimiento verificable sin relleno ni exageraciones.\n"
+            if is_evergreen
+            else "Resume fielmente la siguiente noticia publicada usando SOLO la información proporcionada "
+            "(no inventes cifras, fechas, URLs ni afirmaciones que no estén en el texto).\n"
+        )
     )
+    breakthrough_block = ""
+    if is_breakthrough:
+        breakthrough_block = (
+            "\nREGLAS OBLIGATORIAS «NUEVO DE VERDAD» (CERO HUMO NI DATOS INVENTADOS):\n"
+            "- 1) Gancho claro: qué se ha descubierto, demostrado o inventado exactamente según la fuente primaria.\n"
+            "- 2) Mecanismo explicado por capas: explica paso a paso cómo funciona, de lo más intuitivo al detalle clave.\n"
+            "- 3) Comparación con lo conocido: qué mejora o cambia frente al método/tecnología/conocimiento previo.\n"
+            "- 4) Límites claros obligatorios: indica explícitamente fase preliminar, tamaño de muestra o alcance real "
+            "(ej. 'probado solo en ratones, aún no en humanos', 'prueba en laboratorio', 'sin replicación independiente aún').\n"
+            "- NUNCA exageres promesas ni inventes cifras que no estén en la fuente.\n"
+        )
     politics_block = ""
     if is_politics:
         src_bias = POLITICS_BIAS_LABELS.get(str(entry.get("bias") or ""), "No especificado")
@@ -1990,6 +2082,7 @@ def build_gemini_prompt(entry: dict[str, Any]) -> str:
         '{"before_label": "Antes", "after_label": "Ahora", "before_note": "...", "after_note": "..."}; si no, null.\n'
         '- "reveal": objeto {"type": "quiz"|"fact", "prompt": "Mini-pregunta o dato oculto", '
         '"options": ["Opción A", "Opción B"], "correct_index": 0, "answer": "Explicación verificada en 1 frase"}.'
+        + breakthrough_block
         + politics_block
     )
 
@@ -2273,6 +2366,7 @@ def assemble_news_item(
         "canonical_url": canonical_url,
         "title_hash": entry.get("title_hash") or compute_title_hash(entry["raw_title"]),
         "kind": resolved_kind,
+        "is_breakthrough": bool(entry.get("is_breakthrough", False)),
         "category": category,
         "category_label": CATEGORY_LABELS[category],
         "politics_type": politics_type,
@@ -2550,7 +2644,7 @@ def evaluate_entry_utility(entry: dict[str, Any]) -> tuple[bool, str]:
 
 
 def score_entry_utility(entry: dict[str, Any]) -> int:
-    """Prioriza novedades verificables, datos concretos, extractos ricos y equilibrio temático."""
+    """Prioriza novedades verificables, descubrimientos «nuevo de verdad», datos concretos y equilibrio temático."""
     title = str(entry.get("raw_title") or "")
     excerpt = str(entry.get("excerpt") or "")
     score = 0
@@ -2560,6 +2654,8 @@ def score_entry_utility(entry: dict[str, Any]) -> int:
         score += 12
     fact_hits = len(FACT_CUE_RE.findall(f"{title} {excerpt}"))
     score += min(30, fact_hits * 8)
+    if entry.get("is_breakthrough"):
+        score += 18
     if entry.get("category") == "politica":
         score += 10
         if entry.get("politics_type") == "fact_check":
@@ -2575,12 +2671,50 @@ def score_entry_utility(entry: dict[str, Any]) -> int:
     return score
 
 
-def select_balanced_candidates(candidates: list[dict[str, Any]], max_count: int) -> list[dict[str, Any]]:
-    """Ordena por utilidad y reparte por rondas entre las 17 categorías y los 6 tipos de Política."""
+def select_balanced_candidates(
+    candidates: list[dict[str, Any]],
+    max_count: int,
+    *,
+    breakthrough_slots: int = DEFAULT_BREAKTHROUGH_RESERVED_SLOTS,
+    spain_yesterday: str = "",
+) -> list[dict[str, Any]]:
+    """Reserva huecos protegidos «nuevo de verdad» (2–3 si hay candidatos reales) y reasigna
+    el resto hasta `max_count` por importancia/utilidad entre los 17 campos y 6 tipos de Política,
+    sin relleno si hay menos útiles.
+    """
     if not candidates or max_count <= 0:
         return []
+
+    selected: list[dict[str, Any]] = []
+    selected_urls: set[str] = set()
+
+    # 1) Hueco protegido «nuevo de verdad» (prioriza los de ayer primero, luego verificados de 2–30 días)
+    reserved_limit = min(max(0, breakthrough_slots), max_count)
+    if reserved_limit > 0:
+        bt_pool = [e for e in candidates if e.get("is_breakthrough")]
+        bt_pool.sort(
+            key=lambda e: (
+                0 if (spain_yesterday and e.get("published_at") == spain_yesterday) else 1,
+                -score_entry_utility(e),
+                str(e.get("published_at") or ""),
+            )
+        )
+        for entry in bt_pool:
+            if len(selected) >= reserved_limit:
+                break
+            url_key = str(entry.get("canonical_url") or entry.get("raw_title") or "")
+            if url_key in selected_urls:
+                continue
+            selected.append(entry)
+            selected_urls.add(url_key)
+
+    # 2) Reparto equilibrado por rondas y utilidad del resto de candidatas
+    remaining_pool = [
+        e for e in candidates
+        if str(e.get("canonical_url") or e.get("raw_title") or "") not in selected_urls
+    ]
     buckets: dict[str, list[dict[str, Any]]] = {}
-    for entry in candidates:
+    for entry in remaining_pool:
         cat = str(entry.get("category") or "ia")
         key = f"politica:{entry.get('politics_type') or 'espana'}" if cat == "politica" else cat
         buckets.setdefault(key, []).append(entry)
@@ -2591,7 +2725,6 @@ def select_balanced_candidates(candidates: list[dict[str, Any]], max_count: int)
         buckets.keys(),
         key=lambda k: (0 if k.startswith("politica:") else 1, -score_entry_utility(buckets[k][0]), k),
     )
-    selected: list[dict[str, Any]] = []
     round_idx = 0
     while len(selected) < max_count:
         added_in_round = False
@@ -2648,6 +2781,7 @@ def run_pipeline(
     feed_mirror_limit: int = DEFAULT_FEED_MIRROR_LIMIT,
     max_new: int = DEFAULT_MAX_NEW_ITEMS,
     max_curiosities_per_cat: int = DEFAULT_MAX_CURIOSITIES_PER_CAT,
+    breakthrough_slots: int = DEFAULT_BREAKTHROUGH_RESERVED_SLOTS,
     max_per_source: int = DEFAULT_MAX_PER_SOURCE,
     timeout: int = DEFAULT_TIMEOUT_SECONDS,
     dry_run: bool = False,
@@ -2656,10 +2790,14 @@ def run_pipeline(
     summarize_fn: Callable[[dict[str, Any]], dict[str, Any] | None] | None = None,
     request_delay: float | None = None,
 ) -> dict[str, Any]:
-    """Ejecuta el pipeline diario v3 con doble criterio separado (Noticias de ayer + Curiosidades 1/campo/día),
-    detección de republicaciones viejas, corte rápido ante errores de Gemini y diagnóstico real.
+    """Ejecuta el pipeline diario v4 de Swipe: hasta 20 noticias relevantes de ayer sin curiosidades
+    de relleno, con hueco protegido «nuevo de verdad» (2–3 descubrimientos/estudios verificables;
+    si se publicaron hace 2–30 días conservan su fecha original real para Semanales/Mensuales).
     """
     spain_today, spain_yesterday = get_spain_dates(reference_now)
+    spain_month_start = (
+        datetime.strptime(spain_today, "%Y-%m-%d") - timedelta(days=DEFAULT_BREAKTHROUGH_LOOKBACK_DAYS)
+    ).strftime("%Y-%m-%d")
 
     existing_items = load_all_existing_items(
         index_path=index_path,
@@ -2772,21 +2910,42 @@ def run_pipeline(
                     logger.info("Candidata descartada (%s): %s", reject_reason, entry.get("raw_title", "")[:80])
                     continue
 
-                # Criterio 1 (Noticias nuevas): SOLO published_at == spain_yesterday y fuente no-evergreen
+                # Detecta si es un hallazgo verificable «nuevo de verdad»
+                is_bt = is_breakthrough_candidate(entry)
+                pub_day = str(entry.get("published_at") or "")
+                has_pub = bool(entry.get("has_pub_date", True))
+
+                # Criterio principal (Diarias): SOLO published_at == spain_yesterday y fuente no-evergreen
                 is_yesterday_news = (
                     source_content_kind != "evergreen"
-                    and entry.get("has_pub_date", True)
-                    and entry.get("published_at") == spain_yesterday
+                    and has_pub
+                    and pub_day == spain_yesterday
                 )
                 if is_yesterday_news and added_news_for_source < max_per_source:
                     entry["target_kind"] = "news"
+                    entry["is_breakthrough"] = is_bt
                     entry["ingested_at"] = spain_today
                     raw_news_candidates.append(entry)
                     dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
                     added_news_for_source += 1
                     continue
 
-                # Criterio 2 (Curiosidades evergreen): máx. max_curiosities_per_cat por campo y día, sin relleno
+                # Hueco protegido «nuevo de verdad» (2–30 días): entra con su fecha original REAL (NUNCA disfrazado de ayer)
+                is_recent_breakthrough = (
+                    is_bt
+                    and has_pub
+                    and spain_month_start <= pub_day < spain_yesterday
+                )
+                if is_recent_breakthrough and added_news_for_source < max_per_source:
+                    entry["target_kind"] = "news"
+                    entry["is_breakthrough"] = True
+                    entry["ingested_at"] = spain_today
+                    raw_news_candidates.append(entry)
+                    dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
+                    added_news_for_source += 1
+                    continue
+
+                # Curiosidades de relleno desactivadas por defecto (max_curiosities_per_cat == 0)
                 cat = normalize_category(str(entry.get("category") or "ia"))
                 if (
                     max_curiosities_per_cat > 0
@@ -2801,18 +2960,29 @@ def run_pipeline(
                     added_cur_for_source += 1
                     continue
 
-                # No cumplió fecha de ayer para noticias ni calificó como curiosidad útil
-                if source_content_kind != "evergreen" and (
-                    not entry.get("has_pub_date", True) or entry.get("published_at") != spain_yesterday
-                ):
+                # No cumplió fecha de ayer para noticias ni calificó como descubrimiento verificable reciente
+                if source_content_kind != "evergreen" and (not has_pub or pub_day != spain_yesterday):
                     wrong_date_skipped += 1
 
-    # Equilibra Criterio 1 (máx 20 noticias de ayer) y Criterio 2 (máx 1 curiosidad/campo/día) por separado
-    news_candidates = select_balanced_candidates(raw_news_candidates, max_new * 2) if max_new > 0 else []
-    curiosity_candidates = select_curiosity_candidates_by_category(
-        raw_curiosity_candidates,
-        existing_today_by_cat=existing_curiosities_today_by_cat,
-        max_per_cat=max_curiosities_per_cat,
+    # Equilibra hasta 20 noticias relevantes reservando 2–3 huecos protegidos «nuevo de verdad»
+    news_candidates = (
+        select_balanced_candidates(
+            raw_news_candidates,
+            max_new * 2,
+            breakthrough_slots=breakthrough_slots,
+            spain_yesterday=spain_yesterday,
+        )
+        if max_new > 0
+        else []
+    )
+    curiosity_candidates = (
+        select_curiosity_candidates_by_category(
+            raw_curiosity_candidates,
+            existing_today_by_cat=existing_curiosities_today_by_cat,
+            max_per_cat=max_curiosities_per_cat,
+        )
+        if max_curiosities_per_cat > 0
+        else []
     )
 
     missing_api_key = False
@@ -2852,6 +3022,7 @@ def run_pipeline(
     new_curiosity_items: list[dict[str, Any]] = []
     news_by_category: dict[str, int] = {}
     curiosities_by_category: dict[str, int] = {}
+    breakthroughs_added_count = 0
     consecutive_fatal = 0
     fast_aborted = False
     gemini_calls_made = 0
@@ -2889,19 +3060,22 @@ def run_pipeline(
         return item
 
     if not missing_api_key:
-        # Criterio 1: Noticias nuevas de ayer (máx. max_new = 20)
+        # Hasta max_new (20) noticias relevantes con hueco protegido «nuevo de verdad»
         for entry in news_candidates:
             if fast_aborted or len(new_news_items) >= max_new:
                 break
             item = _summarize_entry(entry, "news")
             if item is not None:
+                item["is_breakthrough"] = bool(entry.get("is_breakthrough", False))
                 new_news_items.append(item)
                 cat = item["category"]
                 news_by_category[cat] = news_by_category.get(cat, 0) + 1
+                if item["is_breakthrough"]:
+                    breakthroughs_added_count += 1
 
-        # Criterio 2: Curiosidades evergreen (máx. max_curiosities_per_cat = 1 por campo y día)
+        # Curiosidades de relleno desactivadas por defecto (solo si max_curiosities_per_cat > 0)
         for entry in curiosity_candidates:
-            if fast_aborted:
+            if fast_aborted or max_curiosities_per_cat <= 0:
                 break
             cat = normalize_category(str(entry.get("category") or "ia"))
             already_today = existing_curiosities_today_by_cat.get(cat, 0) + curiosities_by_category.get(cat, 0)
@@ -2971,8 +3145,10 @@ def run_pipeline(
         "spain_yesterday": spain_yesterday,
         "max_new": max_new,
         "max_curiosities_per_cat": max_curiosities_per_cat,
+        "breakthrough_slots": breakthrough_slots,
         "added_count": len(new_items),
         "news_added_count": len(new_news_items),
+        "breakthroughs_added_count": breakthroughs_added_count,
         "news_by_category": news_by_category,
         "curiosities_added_count": len(new_curiosity_items),
         "curiosities_by_category": curiosities_by_category,
@@ -3009,6 +3185,7 @@ def run_pipeline(
         "utility_reject_reasons": utility_reject_reasons,
         "new_items_count": len(new_items),
         "news_added_count": len(new_news_items),
+        "breakthroughs_added_count": breakthroughs_added_count,
         "news_by_category": news_by_category,
         "curiosities_added_count": len(new_curiosity_items),
         "curiosities_by_category": curiosities_by_category,
@@ -3043,7 +3220,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         "--max-curiosities-per-cat",
         type=int,
         default=DEFAULT_MAX_CURIOSITIES_PER_CAT,
-        help="Máximo de curiosidades nuevas por campo y día (por defecto 1)",
+        help="Desactivado por defecto (0: sin curiosidades de relleno diarias)",
     )
     parser.add_argument("--max-per-source", type=int, default=DEFAULT_MAX_PER_SOURCE, help="Máximo de candidatas por fuente")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS, help="Timeout HTTP en segundos")

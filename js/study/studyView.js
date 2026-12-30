@@ -13,11 +13,13 @@
 import { renderStaticMiniDiagram } from '../diagrams/diagramEngine.js?v=13.3';
 import { buildFallbackStudyFromItem } from '../diagrams/diagramSchema.js?v=11.0';
 import {
+  EXPLANATION_LEVEL_LABELS,
   POLITICS_TYPE_MAP,
   formatShortDate,
+  normalizeExplanationLevel,
   resolveContentMeta,
   safeUrl
-} from '../utils.js?v=14.2';
+} from '../utils.js?v=14.3';
 
 function buildPoliticsContrastBlock(politics) {
   if (!politics || typeof politics !== 'object') return null;
@@ -283,17 +285,20 @@ export function buildStudySurface(
     globalLevel = 'normal',
     flashcardStore,
     onOpenTopicSheet,
+    onCycleLevel,
     onSwitchToVideo,
     onFlashcardAction,
     onSaveDeck
   } = {}
 ) {
+  const activeLevel = normalizeExplanationLevel(globalLevel || item.explanation_level || 'normal');
   const study = item.study || buildFallbackStudyFromItem(item);
   const root = document.createElement('div');
   root.className = 'study-surface';
   root.dataset.itemId = item.id;
+  root.dataset.explanationLevel = activeLevel;
 
-  let isSimpleLocal = globalLevel === 'simple';
+  let isSimpleLocal = false;
 
   // Inner smooth-scrollable reading area (keeps vertical card snap working at boundaries)
   const scroller = document.createElement('div');
@@ -333,6 +338,13 @@ export function buildStudySurface(
 
   metaRow.append(typePill, topicBtn);
 
+  if (item.is_breakthrough) {
+    const btPill = document.createElement('span');
+    btPill.className = 'breakthrough-pill';
+    btPill.textContent = 'Nuevo de verdad';
+    metaRow.appendChild(btPill);
+  }
+
   if (item.category === 'politica') {
     const typeLabel =
       item.politics?.type_label ||
@@ -347,7 +359,7 @@ export function buildStudySurface(
 
   metaRow.append(simpleBtn);
 
-  // 1b) Clear Dual Dates Row: Source publication date + Swipe ingestion date
+  // 1b) Clear Dual Dates Row: Original Source Date + Active Explanation Level Badge (+ Swipe date)
   const datesRow = document.createElement('div');
   datesRow.className = 'study-dates-row';
   const pubShort = formatShortDate(item.published_at || contentMeta.published_at);
@@ -357,6 +369,19 @@ export function buildStudySurface(
   pubChip.className = 'study-date-chip';
   pubChip.textContent = pubShort ? `Fuente: ${pubShort}` : 'Fuente: Verificada';
   datesRow.appendChild(pubChip);
+
+  const levelBadge = document.createElement(typeof onCycleLevel === 'function' ? 'button' : 'span');
+  if (levelBadge.tagName === 'BUTTON') {
+    levelBadge.type = 'button';
+    levelBadge.setAttribute('aria-label', `Nivel actual: ${EXPLANATION_LEVEL_LABELS[activeLevel]}. Toca para cambiar`);
+    levelBadge.addEventListener('click', (e) => {
+      e.stopPropagation();
+      onCycleLevel(item, activeLevel);
+    });
+  }
+  levelBadge.className = `study-level-badge study-level-badge--${activeLevel}`;
+  levelBadge.textContent = `Nivel: ${EXPLANATION_LEVEL_LABELS[activeLevel]}`;
+  datesRow.appendChild(levelBadge);
 
   if (ingShort) {
     const ingChip = document.createElement('span');

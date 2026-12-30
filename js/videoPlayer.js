@@ -6,8 +6,8 @@
      has not yet generated its `explainer` (NEVER loads 3D characters).
    ========================================================================== */
 
-import { clamp, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=14.2';
-import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=14.2';
+import { clamp, normalizeExplanationLevel, prefersReducedMotion, stripTakeawayPrefix } from './utils.js?v=14.3';
+import { DiagramVideoPlayer } from './diagrams/diagramPlayer.js?v=14.3';
 
 function computeStepDurationMs(text, isTakeaway = false) {
   const words = String(text || '')
@@ -213,10 +213,27 @@ export class CardVideoPlayer {
     this.onStateChange({ paused: false, finished: false, itemId: item.id, diagram2d: false });
   }
 
-  playCard(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '', strictVoice = false } = {}) {
+  playCard(
+    cardEl,
+    item,
+    {
+      startSceneIndex = 0,
+      nextItem = null,
+      voiceOverride = '',
+      strictVoice = false,
+      level = 'normal',
+      forceRemount = false
+    } = {}
+  ) {
     if (!cardEl || !item) return;
+    const cleanLevel = normalizeExplanationLevel(level || item.explanation_level || 'normal');
 
-    if (this.activeCard === cardEl && this.activeItem?.id === item.id) {
+    if (
+      !forceRemount &&
+      this.activeCard === cardEl &&
+      this.activeItem?.id === item.id &&
+      this.diagramPlayer.activeLevel === cleanLevel
+    ) {
       return;
     }
 
@@ -239,7 +256,8 @@ export class CardVideoPlayer {
         startSceneIndex,
         nextItem,
         voiceOverride,
-        strictVoice
+        strictVoice,
+        level: cleanLevel
       });
       if (mounted2D) {
         this.isStoryMode = true;

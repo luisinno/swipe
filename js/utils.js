@@ -390,11 +390,69 @@ export function safeImageUrl(raw) {
   return safeUrl(trimmed);
 }
 
-export const VALID_CONTENT_MODES = ['nuevas', 'todas', 'curiosidades'];
+export const VALID_CONTENT_MODES = ['nuevas', 'todas'];
 
 export function normalizeContentMode(raw) {
   const norm = normalizeText(String(raw || ''));
-  return VALID_CONTENT_MODES.includes(norm) ? norm : 'nuevas';
+  if (norm === 'todas') return 'todas';
+  // Legacy 'curiosidades' mode and any unknown value migrate to 'nuevas'
+  return 'nuevas';
+}
+
+export const VALID_NEWS_RANGES = ['diarias', 'semanales', 'mensuales'];
+
+export const NEWS_RANGE_LABELS = {
+  diarias: 'Diarias',
+  semanales: 'Semanales',
+  mensuales: 'Mensuales'
+};
+
+export function normalizeNewsRange(raw) {
+  const norm = normalizeText(String(raw || ''));
+  return VALID_NEWS_RANGES.includes(norm) ? norm : 'diarias';
+}
+
+export const VALID_EXPLANATION_LEVELS = ['superficial', 'normal', 'tecnico'];
+
+export const EXPLANATION_LEVEL_LABELS = {
+  superficial: 'Superficial',
+  normal: 'Normal',
+  tecnico: 'Técnico'
+};
+
+export function normalizeExplanationLevel(raw) {
+  const norm = normalizeText(String(raw || ''));
+  if (norm === 'simple' || norm === 'superficial') return 'superficial';
+  if (norm === 'tecnico') return 'tecnico';
+  return 'normal';
+}
+
+export function shiftIsoDate(isoDate, offsetDays = 0) {
+  const base = extractDatePart(isoDate || '') || getSpainDateString(0);
+  const delta = Math.trunc(Number(offsetDays) || 0);
+  if (delta === 0) return base;
+  const [y, m, d] = base.split('-').map(Number);
+  const shifted = new Date(Date.UTC(y, m - 1, d + delta, 12, 0, 0));
+  const yy = String(shifted.getUTCFullYear()).padStart(4, '0');
+  const mm = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(shifted.getUTCDate()).padStart(2, '0');
+  return `${yy}-${mm}-${dd}`;
+}
+
+export function isPublishedWithinRange(
+  publishedAt,
+  newsRange = 'diarias',
+  { spainToday = getSpainDateString(0), spainYesterday = getSpainDateString(-1) } = {}
+) {
+  const datePart = extractDatePart(publishedAt || '');
+  if (!datePart) return false;
+  const range = normalizeNewsRange(newsRange);
+  if (range === 'diarias') {
+    return datePart === spainYesterday;
+  }
+  const days = range === 'semanales' ? 7 : 30;
+  const minDate = shiftIsoDate(spainToday, -days);
+  return datePart >= minDate && datePart <= spainToday;
 }
 
 export function getSpainDateString(offsetDays = 0, now = new Date()) {
@@ -445,6 +503,7 @@ export function resolveContentMeta(
   const isCuriosityToday =
     kind === 'evergreen' && Boolean(ingestedAt && ingestedAt === spainToday);
   const isNew = item?.is_new === false ? false : isNewsYesterday || isCuriosityToday;
+  const isBreakthrough = Boolean(item?.is_breakthrough);
   const contentType = kind === 'evergreen' ? 'curiosidad' : 'noticia';
   const contentTypeLabel =
     kind === 'evergreen'
@@ -461,7 +520,8 @@ export function resolveContentMeta(
     content_type_label: contentTypeLabel,
     published_at: publishedAt,
     ingested_at: ingestedAt,
-    is_new: isNew
+    is_new: isNew,
+    is_breakthrough: isBreakthrough
   };
 }
 
@@ -755,6 +815,15 @@ export function normalizeFeedItem(raw) {
     is_new: raw.is_new
   });
 
+  const explanationLevel = normalizeExplanationLevel(
+    raw.explanation_level || raw.explainer?.level || raw.explainer_data?.level || 'normal'
+  );
+  const validatedExplainer = validateExplainer(raw.explainer || raw.explainer_data);
+  if (validatedExplainer) {
+    validatedExplainer.level = explanationLevel;
+  }
+  const validatedStudy = validateStudy(raw.study || raw.study_data);
+
   return {
     id,
     canonical_url: safeUrl(raw.canonical_url) || sourceUrl,
@@ -780,8 +849,12 @@ export function normalizeFeedItem(raw) {
     image_status: normalizedImage?.status || 'pending',
     image: normalizedImage,
     reveal: normalizeRevealMetadata(raw.reveal),
-    explainer: validateExplainer(raw.explainer || raw.explainer_data),
-    study: validateStudy(raw.study || raw.study_data),
+    explainer: validatedExplainer,
+    study: validatedStudy,
+    audio_sync: raw.audio_sync && typeof raw.audio_sync === 'object' ? raw.audio_sync : null,
+    explanation_level: explanationLevel,
+    level_ready: raw.level_ready !== undefined ? Boolean(raw.level_ready) : undefined,
+    is_breakthrough: Boolean(raw.is_breakthrough),
     voice_name: VALID_VOICE_IDS.has(String(raw.voice_name || '')) ? String(raw.voice_name) : '',
     story: null, // 3D characters disabled in Swipe v7; legacy story_data preserved in D1 without deletion
     is_new: contentMeta.is_new,

@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "updated_at": "2026-12-29",
+  "version": 6,
+  "updated_at": "2026-12-30",
   "categories": [
     {
       "id": "ia",
@@ -182,11 +182,12 @@
       "name": "Google Research Blog",
       "category": "ia",
       "lane": "ia",
+      "breakthrough_source": true,
       "rss_url": "https://research.google/blog/rss/",
       "site_url": "https://research.google/blog/",
       "language": "en",
       "priority": 89,
-      "content_kind": "both"
+      "content_kind": "news"
     },
     {
       "id": "anthropic-claude-code",
@@ -315,6 +316,7 @@
       "name": "arXiv — cs.AI Papers",
       "category": "ia",
       "lane": "ia",
+      "breakthrough_source": true,
       "rss_url": "https://rss.arxiv.org/rss/cs.AI",
       "site_url": "https://arxiv.org/list/cs.AI/recent",
       "language": "en",
@@ -336,11 +338,12 @@
       "id": "mit-tech-review",
       "name": "MIT Technology Review",
       "category": "ia",
+      "breakthrough_source": true,
       "rss_url": "https://www.technologyreview.com/feed",
       "site_url": "https://www.technologyreview.com/",
       "language": "en",
       "priority": 84,
-      "content_kind": "both"
+      "content_kind": "news"
     },
     {
       "id": "ars-technica",
@@ -366,40 +369,66 @@
       "id": "nature-journal",
       "name": "Nature",
       "category": "ciencia",
+      "breakthrough_source": true,
       "rss_url": "https://www.nature.com/nature.rss",
       "site_url": "https://www.nature.com/",
       "language": "en",
-      "priority": 86,
-      "content_kind": "both"
+      "priority": 92,
+      "content_kind": "news"
+    },
+    {
+      "id": "science-aaas",
+      "name": "Science (AAAS)",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.science.org/rss/news_current.xml",
+      "site_url": "https://www.science.org/news",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news"
+    },
+    {
+      "id": "mit-news-research",
+      "name": "MIT News — Research",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://news.mit.edu/rss/research",
+      "site_url": "https://news.mit.edu/",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news"
     },
     {
       "id": "quanta-magazine",
       "name": "Quanta Magazine",
       "category": "ciencia",
+      "breakthrough_source": true,
       "rss_url": "https://www.quantamagazine.org/feed/",
       "site_url": "https://www.quantamagazine.org/",
       "language": "en",
-      "priority": 84,
-      "content_kind": "both"
+      "priority": 86,
+      "content_kind": "news"
     },
     {
       "id": "nasa-breaking-news",
       "name": "NASA Breaking News",
       "category": "ciencia",
+      "breakthrough_source": true,
       "rss_url": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
       "site_url": "https://www.nasa.gov/news/",
       "language": "en",
-      "priority": 82,
+      "priority": 85,
       "content_kind": "news"
     },
     {
       "id": "sciencedaily-science",
       "name": "ScienceDaily — Top Science",
       "category": "ciencia",
+      "breakthrough_source": true,
       "rss_url": "https://www.sciencedaily.com/rss/top/science.xml",
       "site_url": "https://www.sciencedaily.com/news/top/science/",
       "language": "en",
-      "priority": 79,
+      "priority": 82,
       "content_kind": "news"
     },
     {
@@ -536,26 +565,29 @@
       "id": "nih-news-in-health",
       "name": "NIH News in Health",
       "category": "salud",
+      "breakthrough_source": true,
       "rss_url": "https://newsinhealth.nih.gov/rss",
       "site_url": "https://newsinhealth.nih.gov/",
       "language": "en",
       "priority": 85,
-      "content_kind": "both"
+      "content_kind": "news"
     },
     {
       "id": "harvard-gazette-health",
       "name": "Harvard Gazette — Health & Medicine",
       "category": "salud",
+      "breakthrough_source": true,
       "rss_url": "https://news.harvard.edu/gazette/section/health-medicine/feed/",
       "site_url": "https://news.harvard.edu/gazette/section/health-medicine/",
       "language": "en",
       "priority": 83,
-      "content_kind": "both"
+      "content_kind": "news"
     },
     {
       "id": "sciencedaily-health",
       "name": "ScienceDaily — Top Health News",
       "category": "salud",
+      "breakthrough_source": true,
       "rss_url": "https://www.sciencedaily.com/rss/top/health.xml",
       "site_url": "https://www.sciencedaily.com/news/top/health/",
       "language": "en",

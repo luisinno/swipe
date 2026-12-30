@@ -752,7 +752,11 @@ export async function saveVoiceAudioAlignment(db, articleId, voiceName, audioVer
   } catch {
     // Table migration safety
   }
-  await saveAudioAlignment(db, articleId, safeVoice, alignment);
+  // Only mirror to legacy `audio_alignments` (keyed by article_id alone) for the default `normal` level
+  // so `superficial` or `tecnico` alignments NEVER overwrite or cross-contaminate `normal`.
+  if (!safeVer.includes(":")) {
+    await saveAudioAlignment(db, articleId, safeVoice, alignment);
+  }
 }
 
 export function formatAlignmentRow(row) {
@@ -761,13 +765,17 @@ export function formatAlignmentRow(row) {
     const scenes = JSON.parse(row.scenes_json || "[]");
     const words = JSON.parse(row.words_json || "[]");
     if (!Array.isArray(scenes) || !Array.isArray(words) || words.length === 0) return null;
+    const audioVersion = String(row.audio_version || "");
+    const levelMatch = audioVersion.match(/:(superficial|tecnico)$/);
+    const level = levelMatch ? levelMatch[1] : "normal";
     return {
       script_hash: row.script_hash,
       duration_sec: Number(row.duration_sec || 0),
       aligner: String(row.aligner || ""),
       match_ratio: Number(row.match_ratio || 0),
       voice_name: String(row.voice_name || ""),
-      audio_version: String(row.audio_version || ""),
+      audio_version: audioVersion,
+      level,
       scenes,
       words,
     };

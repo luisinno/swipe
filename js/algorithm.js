@@ -7,17 +7,19 @@ import {
   CATEGORY_MAP,
   LEGACY_CATEGORY_MAP,
   POLITICS_TYPES,
-  VALID_CONTENT_MODES,
   VALID_POLITICS_TYPE_SLUGS,
   clamp,
   extractDatePart,
   getSpainDateString,
+  isPublishedWithinRange,
   normalizeCategorySlug,
   normalizeContentMode,
+  normalizeExplanationLevel,
+  normalizeNewsRange,
   normalizePoliticsType,
   normalizeText,
   resolveContentMeta
-} from './utils.js?v=14.2';
+} from './utils.js?v=14.3';
 
 export const ALL_POLITICS_TYPE_SLUGS = POLITICS_TYPES.map((t) => t.slug);
 
@@ -133,12 +135,13 @@ export const DEFAULT_WEIGHTS = normalizeWeightsTo100(
 export const DEFAULT_PREFERENCES = {
   weights: { ...DEFAULT_WEIGHTS },
   politics_types: [...ALL_POLITICS_TYPE_SLUGS],
-  content_mode: 'nuevas', // 'nuevas' | 'todas' | 'curiosidades'
+  content_mode: 'nuevas', // 'nuevas' | 'todas'
+  news_range: 'diarias', // 'diarias' | 'semanales' | 'mensuales'
   active_mode: 'equilibrado',
   custom_topics: [],
   blocked_words: [],
   consumption_mode: 'video', // 'video' | 'text'
-  explanation_level: 'normal', // 'simple' | 'normal' | 'tecnico'
+  explanation_level: 'normal', // 'superficial' | 'normal' | 'tecnico'
   voice_preference: 'varied', // 'varied' | 'Kore' | 'Puck' | 'Aoede' | 'Charon' | 'Sulafat' | 'Fenrir'
   voice_language: 'es-ES',
   playback_speed: 1, // 0.25 .. 5.0
@@ -246,6 +249,7 @@ export function createDefaultPreferences() {
     weights: { ...DEFAULT_WEIGHTS },
     politics_types: [...ALL_POLITICS_TYPE_SLUGS],
     content_mode: 'nuevas',
+    news_range: 'diarias',
     active_mode: 'equilibrado',
     custom_topics: [],
     blocked_words: [],
@@ -317,12 +321,9 @@ export function migratePreferences(raw) {
       : [];
 
   const consumptionMode = raw?.consumption_mode === 'text' ? 'text' : 'video';
-  const rawContentMode = String(raw?.content_mode || '').trim().toLowerCase();
-  const contentMode = VALID_CONTENT_MODES.includes(rawContentMode)
-    ? rawContentMode
-    : normalizeContentMode(raw?.content_mode);
-  const rawLevel = String(raw?.explanation_level || 'normal').trim().toLowerCase();
-  const explanationLevel = ['simple', 'normal', 'tecnico'].includes(rawLevel) ? rawLevel : 'normal';
+  const contentMode = normalizeContentMode(raw?.content_mode);
+  const newsRange = normalizeNewsRange(raw?.news_range);
+  const explanationLevel = normalizeExplanationLevel(raw?.explanation_level);
   const onboardingCompleted = Boolean(raw?.onboarding_completed);
   const validVoices = new Set(['varied', 'Kore', 'Puck', 'Aoede', 'Charon', 'Sulafat', 'Fenrir']);
   const rawVoicePref = String(raw?.voice_preference || 'varied').trim();
@@ -340,6 +341,7 @@ export function migratePreferences(raw) {
     weights: normalizedWeights,
     politics_types: politicsTypes,
     content_mode: contentMode,
+    news_range: newsRange,
     active_mode: activeMode,
     custom_topics: cleanList(raw?.custom_topics),
     blocked_words: cleanList(raw?.blocked_words),
@@ -487,6 +489,7 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
         : null;
 
   const contentMode = normalizeContentMode(options?.contentMode ?? prefs.content_mode);
+  const newsRange = normalizeNewsRange(options?.newsRange ?? prefs.news_range);
   const spainToday = extractDatePart(options?.spainToday || '') || getSpainDateString(0);
   const spainYesterday = extractDatePart(options?.spainYesterday || '') || getSpainDateString(-1);
 
@@ -519,14 +522,16 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     const isEvergreen = contentMeta.kind === 'evergreen';
     const itemDateNorm = contentMeta.published_at;
 
-    // Enforce content_mode strictly on client too (zero filler!)
+    // Enforce content_mode & news_range strictly on client too (zero filler!)
     if (contentMode === 'nuevas') {
-      if (isEvergreen || !itemDateNorm || itemDateNorm !== spainYesterday) {
-        return;
-      }
-    } else if (contentMode === 'curiosidades') {
-      if (!isEvergreen) {
-        return;
+      if (newsRange === 'diarias') {
+        if (isEvergreen || !itemDateNorm || itemDateNorm !== spainYesterday) {
+          return;
+        }
+      } else {
+        if ((isEvergreen && !item.is_breakthrough) || !isPublishedWithinRange(itemDateNorm, newsRange, { spainToday, spainYesterday })) {
+          return;
+        }
       }
     }
 

@@ -113,6 +113,8 @@ const SHOWCASE_VOICE_PINS = {
   "politica-curiosidad-filibusterismo-parlamento": "Sulafat",
   "cumple-tus-propositos-de-2027-con-google-search-2962f1a0": "Puck",
   "ia-curiosidad-ventana-contexto-atencion": "Aoede",
+  "servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25": "Fenrir",
+  "abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77": "Charon",
 };
 const STORY_CATEGORY_SCENE = {
   ia: "oficina-tech",
@@ -293,12 +295,30 @@ const D1_INIT_STATEMENTS = [
     study_data TEXT,
     politics_data TEXT,
     voice_name TEXT,
+    is_breakthrough INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS idx_articles_published_at ON articles (published_at DESC, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_articles_category ON articles (category, published_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_articles_image_status ON articles (image_status, published_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_articles_title_hash ON articles (title_hash)`,
+  `CREATE TABLE IF NOT EXISTS article_level_variants (
+    article_id TEXT NOT NULL,
+    level TEXT NOT NULL,
+    explainer_data TEXT NOT NULL,
+    study_data TEXT NOT NULL,
+    script_hash TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (article_id, level)
+  )`,
+  `CREATE TABLE IF NOT EXISTS audio_level_queue (
+    article_id TEXT NOT NULL,
+    level TEXT NOT NULL,
+    voice_name TEXT NOT NULL DEFAULT '',
+    priority INTEGER NOT NULL DEFAULT 10,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (article_id, level)
+  )`,
   `CREATE TABLE IF NOT EXISTS article_images (
     article_id TEXT PRIMARY KEY REFERENCES articles(id) ON DELETE CASCADE,
     content_type TEXT NOT NULL,
@@ -739,23 +759,107 @@ function toSpainDateKeyFromIso(rawDate, fallbackDate = "") {
 
 function normalizeContentMode(raw) {
   const slug = String(raw || "").trim().toLowerCase();
-  if (slug === "nuevas" || slug === "curiosidades" || slug === "todas") return slug;
-  return "todas";
+  if (slug === "todas") return "todas";
+  // Visión cerrada: solo 'nuevas' (por defecto) o 'todas' (migra 'curiosidades' -> 'nuevas')
+  return "nuevas";
 }
 
-function decorateArticleContentFields(item, { spainToday, spainYesterday }) {
+function normalizeNewsRange(raw) {
+  const slug = String(raw || "").trim().toLowerCase();
+  if (slug === "semanales" || slug === "mensuales") return slug;
+  return "diarias";
+}
+
+function normalizeExplanationLevel(raw) {
+  const slug = String(raw || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (slug === "simple" || slug === "superficial") return "superficial";
+  if (slug === "tecnico") return "tecnico";
+  return "normal";
+}
+
+function buildAudioVersionForLevel(baseVersion = AUDIO_VERSION_CURRENT, level = "normal") {
+  const normLevel = normalizeExplanationLevel(level);
+  const cleanedBase = String(baseVersion || AUDIO_VERSION_CURRENT)
+    .trim()
+    .replace(/:(superficial|normal|tecnico)$/i, "");
+  const safeBase = /^[a-zA-Z0-9._-]{1,16}$/.test(cleanedBase) ? cleanedBase : AUDIO_VERSION_CURRENT;
+  return normLevel === "normal" ? safeBase : `${safeBase}:${normLevel}`;
+}
+
+const BREAKTHROUGH_SOURCE_DOMAINS = [
+  "nature.com",
+  "science.org",
+  "arxiv.org",
+  "nasa.gov",
+  "news.mit.edu",
+  "technologyreview.com",
+  "quantamagazine.org",
+  "sciencedaily.com",
+  "nih.gov",
+  "news.harvard.edu",
+  "research.google",
+  "deepmind.google",
+  "developers.googleblog.com",
+  "esa.int",
+  "home.cern",
+];
+const BREAKTHROUGH_SOURCE_NAMES = [
+  "nature",
+  "science (aaas)",
+  "sciencedaily",
+  "arxiv",
+  "nasa",
+  "mit news",
+  "mit technology review",
+  "quanta magazine",
+  "nih news",
+  "harvard gazette",
+  "google research",
+  "deepmind",
+  "cern",
+];
+const BREAKTHROUGH_CUE_RE = /\b(discover(?:y|ed|s|ing)?|breakthrough|invent(?:ion|ed|s)?|new\s+(?:method|material|device|drug|vaccine|algorithm|model|chip|battery|enzyme|sensor|technique)|clinical\s+trial|study\s+(?:finds|shows|reveals|demonstrates)|researchers?\s+(?:develop|create|find|discover|build|demonstrate)|scientist(?:s)?\s+(?:find|discover|develop|create|reveal)|quantum|fusion|genome|crispr|exoplanet|telescope|satellite|prototype|catalyst|disaggregated|moe|tpu|descubr(?:e|en|imiento|ieron)|hallazgo|invent(?:o|an|aron)|estudio\s+(?:revela|demuestra|halla)|ensayo\s+cl[ií]nico|prototipo|mol[eé]cula|telescopio|webb|hubble|gaia|exoplaneta|bater[ií]a|vacuna|genoma|cu[aá]ntic[oa]|fusi[oó]n|superconductor|magnetismo|mineral|sat[eé]lite|nuevo\s+material|nueva\s+t[eé]cnica|paper|benchmark|desagregad[oa])\b/i;
+const BREAKTHROUGH_EXCLUDE_RE = /\b(podcast|newsletter|opinion|editorial|book\s+review|best\s+of\s+20\d{2}|top\s+\d+|roundup|weekly\s+digest|obituary|careers?|job\s+opening)\b/i;
+
+function isBreakthroughCandidate(entry) {
+  if (!entry || entry.category === "politica") return false;
+  const title = String(entry.raw_title || entry.headline || "").trim();
+  const excerpt = String(entry.excerpt || (Array.isArray(entry.summary_beats) ? entry.summary_beats.join(" ") : "")).trim();
+  const combined = `${title} ${excerpt}`.trim();
+  if (!combined || BREAKTHROUGH_EXCLUDE_RE.test(title)) return false;
+  const urlLower = String(entry.canonical_url || entry.source_url || "").toLowerCase();
+  const sourceLower = String(entry.source_name || "").toLowerCase();
+  const trustedPrimary =
+    Boolean(entry.breakthrough_source) ||
+    BREAKTHROUGH_SOURCE_DOMAINS.some((dom) => urlLower.includes(dom)) ||
+    BREAKTHROUGH_SOURCE_NAMES.some((name) => sourceLower.includes(name));
+  if (!trustedPrimary) return false;
+  return BREAKTHROUGH_CUE_RE.test(combined);
+}
+
+function detectIsBreakthrough(item) {
+  if (!item || typeof item !== "object") return false;
+  if (item.is_breakthrough === true || item.is_breakthrough === 1 || item.is_breakthrough === "1") return true;
+  if (item.is_breakthrough === false || item.is_breakthrough === 0 || item.is_breakthrough === "0") return false;
+  return isBreakthroughCandidate(item);
+}
+
+function decorateArticleContentFields(item, { spainToday, spainYesterday, level = "normal" }) {
   const kind = item.kind === "evergreen" ? "evergreen" : "news";
   const publishedAt = String(item.published_at || "").slice(0, 10);
   const ingestedAt = toSpainDateKeyFromIso(item.ingested_at || item.created_at, publishedAt || spainToday);
-  const isNew =
-    (kind === "news" && publishedAt === spainYesterday) ||
-    (kind === "evergreen" && ingestedAt === spainToday);
+  const isBreakthrough = detectIsBreakthrough(item);
+  const isNew = kind === "news" && publishedAt === spainYesterday;
   const contentType = kind === "evergreen" ? "curiosidad" : "noticia";
   let contentTypeLabel = "Noticia · Archivo";
   if (kind === "news") {
-    contentTypeLabel = publishedAt === spainYesterday ? "Noticia nueva" : "Noticia · Archivo";
+    contentTypeLabel = publishedAt === spainYesterday ? "Noticia nueva" : isBreakthrough ? "Nuevo de verdad" : "Noticia · Archivo";
   } else {
-    contentTypeLabel = ingestedAt === spainToday ? "Curiosidad del día" : "Curiosidad · Archivo";
+    contentTypeLabel = isBreakthrough ? "Nuevo de verdad" : "Archivo";
   }
   return {
     ...item,
@@ -765,6 +869,8 @@ function decorateArticleContentFields(item, { spainToday, spainYesterday }) {
     published_at: publishedAt,
     ingested_at: ingestedAt,
     is_new: isNew,
+    is_breakthrough: isBreakthrough,
+    explanation_level: normalizeExplanationLevel(item.explanation_level || level),
   };
 }
 
@@ -920,19 +1026,28 @@ function normalizeArticleRecord(raw) {
   const publishedAt = String(raw.published_at || getSpainDateString(0)).slice(0, 10);
   const createdAt = String(raw.created_at || `${publishedAt}T06:25:00Z`);
   const ingestedAt = toSpainDateKeyFromIso(raw.ingested_at || createdAt, publishedAt);
-  const { spainToday, spainYesterday } = getSpainDates();
-  const isNewDefault =
-    (kind === "news" && publishedAt === spainYesterday) ||
-    (kind === "evergreen" && ingestedAt === spainToday);
+  const { spainYesterday } = getSpainDates();
+  const isBreakthrough = detectIsBreakthrough({
+    is_breakthrough: raw.is_breakthrough,
+    category,
+    headline,
+    summary_beats: summaryBeats,
+    canonical_url: canonical,
+    source_url: String(raw.source_url || canonical).trim(),
+    source_name: String(raw.source_name || "Fuente verificada").trim(),
+  });
+  const isNewDefault = kind === "news" && publishedAt === spainYesterday;
   const contentType = kind === "evergreen" ? "curiosidad" : "noticia";
   const contentTypeLabel =
     kind === "news"
       ? publishedAt === spainYesterday
         ? "Noticia nueva"
-        : "Noticia · Archivo"
-      : ingestedAt === spainToday
-        ? "Curiosidad del día"
-        : "Curiosidad · Archivo";
+        : isBreakthrough
+          ? "Nuevo de verdad"
+          : "Noticia · Archivo"
+      : isBreakthrough
+        ? "Nuevo de verdad"
+        : "Archivo";
 
   return {
     id,
@@ -942,6 +1057,8 @@ function normalizeArticleRecord(raw) {
     content_type: contentType,
     content_type_label: contentTypeLabel,
     is_new: isNewDefault,
+    is_breakthrough: isBreakthrough,
+    explanation_level: normalizeExplanationLevel(raw.explanation_level || explainer?.level || "normal"),
     category,
     category_label: categoryLabel,
     politics_type: politicsType,
@@ -1072,8 +1189,8 @@ async function insertArticleIntoD1(db, item) {
         headline, summary_beats, takeaway, voice_script,
         source_name, source_url, published_at, tags,
         image_url, image_prompt, image_alt, image_status,
-        interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data, politics_data, voice_name, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data, politics_data, voice_name, is_breakthrough, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       item.id,
@@ -1103,6 +1220,7 @@ async function insertArticleIntoD1(db, item) {
       item.study ? JSON.stringify(item.study) : null,
       item.politics ? JSON.stringify(item.politics) : null,
       item.voice_name || VOICE_CATALOG[Math.abs(hashString(item.id)) % VOICE_CATALOG.length].id,
+      item.is_breakthrough ? 1 : 0,
       item.created_at || new Date().toISOString()
     )
     .run();
@@ -1120,6 +1238,7 @@ async function ensureDbInitialized(env, origin) {
       "ALTER TABLE articles ADD COLUMN politics_data TEXT",
       "ALTER TABLE articles ADD COLUMN voice_name TEXT",
       "ALTER TABLE articles ADD COLUMN audio_priority_at TEXT",
+      "ALTER TABLE articles ADD COLUMN is_breakthrough INTEGER NOT NULL DEFAULT 0",
       "ALTER TABLE story_audio ADD COLUMN provider TEXT DEFAULT ''",
       "ALTER TABLE chat_users ADD COLUMN recovery_code_hash TEXT",
       "ALTER TABLE chat_users ADD COLUMN recovery_code_confirmed INTEGER NOT NULL DEFAULT 0",
@@ -1157,21 +1276,43 @@ async function ensureDbInitialized(env, origin) {
       }
     }
 
-    // Backfill no destructivo de historias 3D desde los primeros bloques estáticos
-    // Actualiza si story_data es NULL/vacío, sube de versión (1 -> 2) o sube de revisión (1 -> 3)
+    // Backfill no destructivo desde los bloques estáticos recientes (importa piezas reales sin duplicar ni borrar nada)
     if (env.ASSETS) {
       for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
         const blockJson = await fetchAssetJson(env, origin, blkPath);
         const blockItems = Array.isArray(blockJson?.items) ? blockJson.items : [];
         for (const item of blockItems) {
-          if (item?.id && item?.story && typeof item.story === "object") {
-            try {
-              const existingRow = await env.DB.prepare(
-                "SELECT story_data FROM articles WHERE id = ?"
-              )
-                .bind(item.id)
-                .first();
-              if (!existingRow) continue;
+          if (!item?.id) continue;
+          try {
+            const existingRow = await env.DB.prepare(
+              "SELECT id, story_data, explainer_data, study_data FROM articles WHERE id = ? OR canonical_url = ? LIMIT 1"
+            )
+              .bind(item.id, normalizeUrl(item.canonical_url || item.source_url || ""))
+              .first();
+            if (!existingRow) {
+              const norm = normalizeArticleRecord(item);
+              if (norm) {
+                if (!norm.explainer || !norm.study) {
+                  const dual = buildDeterministicDualMode(norm, "normal");
+                  if (dual) {
+                    norm.explainer = dual.explainer;
+                    norm.study = dual.study;
+                  }
+                }
+                await insertArticleIntoD1(env.DB, norm);
+              }
+              continue;
+            }
+            if ((!existingRow.explainer_data || existingRow.explainer_data.length <= 20) && item.headline) {
+              const norm = normalizeArticleRecord(item);
+              const dual = norm ? buildDeterministicDualMode(norm, "normal") : null;
+              if (dual) {
+                await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
+                  .bind(JSON.stringify(dual.explainer), JSON.stringify(dual.study), existingRow.id)
+                  .run();
+              }
+            }
+            if (item.story && typeof item.story === "object") {
               const existingStory = safeJsonParse(existingRow.story_data, null);
               const incomingVersion = Number(item.story.version || 1);
               const existingVersion = Number(existingStory?.version || 0);
@@ -1183,15 +1324,39 @@ async function ensureDbInitialized(env, origin) {
                 (incomingVersion === existingVersion && incomingRevision > existingRevision);
               if (shouldUpgrade) {
                 await env.DB.prepare("UPDATE articles SET story_data = ? WHERE id = ?")
-                  .bind(JSON.stringify(item.story), item.id)
+                  .bind(JSON.stringify(item.story), existingRow.id)
                   .run();
               }
-            } catch {
-              // No interrumpir el arranque si una fila falla
             }
+          } catch {
+            // No interrumpir el arranque si una fila falla
           }
         }
       }
+    }
+
+    // Hidratación no destructiva de noticias recientes en D1 que aún no tengan explainer_data/study_data
+    try {
+      const spainMonthStart = getSpainDateString(-30);
+      const missingExpRes = await env.DB.prepare(
+        `SELECT * FROM articles
+         WHERE kind = 'news' AND published_at >= ?
+           AND (explainer_data IS NULL OR length(explainer_data) <= 20 OR study_data IS NULL OR length(study_data) <= 20)
+         ORDER BY published_at DESC LIMIT 40`
+      )
+        .bind(spainMonthStart)
+        .all();
+      for (const rawRow of missingExpRes.results || []) {
+        const norm = normalizeArticleRecord(rawRow);
+        const dual = norm ? buildDeterministicDualMode(norm, "normal") : null;
+        if (dual) {
+          await env.DB.prepare("UPDATE articles SET explainer_data = ?, study_data = ? WHERE id = ?")
+            .bind(JSON.stringify(dual.explainer), JSON.stringify(dual.study), norm.id)
+            .run();
+        }
+      }
+    } catch {
+      // No interrumpir el arranque
     }
 
     // Actualización no destructiva de las piezas muestra Tekia (revisión 11)
@@ -1396,7 +1561,11 @@ function seededUnitFloat(seedNum, keyStr) {
 function rankAndFilterArticles(allItems, params, options = {}) {
   const now = options?.now instanceof Date ? options.now : new Date();
   const { spainToday, spainYesterday } = getSpainDates(now);
+  const spainWeekStart = getSpainDateString(-7, now);
+  const spainMonthStart = getSpainDateString(-30, now);
   const contentMode = normalizeContentMode(params.get("content_mode"));
+  const newsRange = normalizeNewsRange(params.get("news_range"));
+  const level = normalizeExplanationLevel(params.get("level") || params.get("explanation_level"));
   const weights = parseWeightsParam(params.get("weights"));
   const rawPoliticsTypes = parseListParam(params.get("politics_types"))
     .map((t) => parsePoliticsTypeSlug(t))
@@ -1436,32 +1605,45 @@ function rankAndFilterArticles(allItems, params, options = {}) {
       }
       return true;
     })
-    .map((item) => decorateArticleContentFields(item, { spainToday, spainYesterday }));
+    .map((item) => decorateArticleContentFields(item, { spainToday, spainYesterday, level }));
+
+  const isDatedNewsOrBreakthrough = (i) =>
+    i.kind === "news" || (Boolean(i.is_breakthrough) && /^\d{4}-\d{2}-\d{2}$/.test(i.published_at));
+
+  const dailyItems = userEligible.filter((i) => i.kind === "news" && i.published_at === spainYesterday);
+  const weeklyItems = userEligible.filter(
+    (i) => isDatedNewsOrBreakthrough(i) && i.published_at >= spainWeekStart && i.published_at <= spainToday
+  );
+  const monthlyItems = userEligible.filter(
+    (i) => isDatedNewsOrBreakthrough(i) && i.published_at >= spainMonthStart && i.published_at <= spainToday
+  );
 
   const feedMeta = {
     content_mode: contentMode,
+    news_range: newsRange,
+    level,
     spain_today: spainToday,
     spain_yesterday: spainYesterday,
-    news_yesterday_count: userEligible.filter(
-      (i) => i.kind === "news" && i.published_at === spainYesterday
-    ).length,
-    curiosities_today_count: userEligible.filter(
-      (i) => i.kind === "evergreen" && i.ingested_at === spainToday
-    ).length,
-    curiosities_total_count: userEligible.filter((i) => i.kind === "evergreen").length,
+    daily_count: dailyItems.length,
+    weekly_count: weeklyItems.length,
+    monthly_count: monthlyItems.length,
+    total_archive_count: userEligible.length,
   };
 
   let eligible = userEligible;
   if (contentMode === "nuevas") {
-    // STRICT: ONLY news published yesterday in Spain timezone; NEVER curiosities, NEVER older archive, ZERO filler!
-    eligible = userEligible.filter((i) => i.kind === "news" && i.published_at === spainYesterday);
-  } else if (contentMode === "curiosidades") {
-    // STRICT: ONLY evergreen curiosities
-    eligible = userEligible.filter((i) => i.kind === "evergreen");
+    if (newsRange === "semanales") {
+      eligible = weeklyItems;
+    } else if (newsRange === "mensuales") {
+      eligible = monthlyItems;
+    } else {
+      // STRICT diarias: ONLY news published yesterday in Spain timezone; ZERO filler, ZERO evergreen!
+      eligible = dailyItems;
+    }
   }
 
   const newsDates = eligible
-    .filter((i) => i.kind === "news" && i.published_at)
+    .filter((i) => i.published_at)
     .map((i) => i.published_at)
     .sort()
     .reverse();
@@ -1489,7 +1671,7 @@ function rankAndFilterArticles(allItems, params, options = {}) {
         }
       }
 
-      const dateBasis = item.kind === "evergreen" ? item.ingested_at || item.published_at : item.published_at;
+      const dateBasis = item.published_at || item.ingested_at;
       const itemTs = Date.parse(`${dateBasis}T00:00:00Z`);
       const ageDays = Number.isFinite(itemTs) ? Math.max(0, (latestTs - itemTs) / 86_400_000) : 5;
       reason = `${item.content_type_label} · ${reason}`;
@@ -1498,6 +1680,7 @@ function rankAndFilterArticles(allItems, params, options = {}) {
       const inBucketWeight = Math.max(
         1,
         (isNew ? 1.8 : 1.0) +
+          (item.is_breakthrough ? 0.6 : 0) +
           (likedSet.has(item.id) ? 0.5 : 0) +
           (topicBoost > 0 ? 1.5 : 0)
       );
@@ -1575,26 +1758,43 @@ function rankAndFilterArticles(allItems, params, options = {}) {
   };
 
   let combined = [];
-  if (contentMode === "curiosidades") {
-    // Today's curiosities ALWAYS come before archive curiosities, preserving category weights within each tier
-    const todayTier = eligible.filter((i) => i.ingested_at === spainToday);
-    const archiveTier = eligible.filter((i) => i.ingested_at !== spainToday);
-    combined = [
-      ...scheduleProportionally(todayTier, "cur_today:"),
-      ...scheduleProportionally(archiveTier, "cur_archive:"),
-    ];
+  if (contentMode === "nuevas" && (newsRange === "semanales" || newsRange === "mensuales")) {
+    // Semanales / Mensuales: ordenadas por fecha original descendente, preservando reparto proporcional dentro de cada día
+    const byDate = new Map();
+    for (const item of eligible) {
+      const dayKey = item.published_at || "0000-00-00";
+      if (!byDate.has(dayKey)) byDate.set(dayKey, []);
+      byDate.get(dayKey).push(item);
+    }
+    const sortedDates = Array.from(byDate.keys()).sort((a, b) => b.localeCompare(a));
+    for (const dayKey of sortedDates) {
+      combined.push(...scheduleProportionally(byDate.get(dayKey), `${newsRange}:${dayKey}:`));
+    }
   } else {
-    combined = scheduleProportionally(eligible, `${contentMode}:`);
+    combined = scheduleProportionally(eligible, `${contentMode}:${newsRange}:`);
   }
 
-  // Avoid repeating the previous round's last card as this round's first card (preserving category & today-first priority)
+  // Avoid repeating the previous round's last card as this round's first card (preserving date-desc & freshness tier)
   if (lastFirstId && combined.length >= 2 && combined[0].id === lastFirstId) {
     const firstIsNew = combined[0].is_new;
+    const firstDate = combined[0].published_at;
+    const lockDate = contentMode === "nuevas" && (newsRange === "semanales" || newsRange === "mensuales");
     let swapIdx = combined.findIndex(
-      (it, idx) => idx >= 1 && it.id !== lastFirstId && it.category === combined[0].category && it.is_new === firstIsNew
+      (it, idx) =>
+        idx >= 1 &&
+        it.id !== lastFirstId &&
+        it.category === combined[0].category &&
+        it.is_new === firstIsNew &&
+        (!lockDate || it.published_at === firstDate)
     );
     if (swapIdx === -1) {
-      swapIdx = combined.findIndex((it, idx) => idx >= 1 && it.id !== lastFirstId && it.is_new === firstIsNew);
+      swapIdx = combined.findIndex(
+        (it, idx) =>
+          idx >= 1 &&
+          it.id !== lastFirstId &&
+          it.is_new === firstIsNew &&
+          (!lockDate || it.published_at === firstDate)
+      );
     }
     if (swapIdx >= 1) {
       const tmp = combined[0];
@@ -1603,13 +1803,15 @@ function rankAndFilterArticles(allItems, params, options = {}) {
     }
   }
 
-  // Decluster adjacent voices ONLY within the SAME category & same freshness tier so proportions and today-first order never drift!
+  // Decluster adjacent voices ONLY within the SAME category, same freshness tier, and same date (for semanales/mensuales)
+  const lockDateForVoice = contentMode === "nuevas" && (newsRange === "semanales" || newsRange === "mensuales");
   for (let i = 1; i < combined.length; i += 1) {
     if (combined[i].voice_name && combined[i].voice_name === combined[i - 1].voice_name) {
       for (let j = i + 1; j < Math.min(i + 8, combined.length); j += 1) {
         if (
           combined[j].category === combined[i].category &&
           combined[j].is_new === combined[i].is_new &&
+          (!lockDateForVoice || combined[j].published_at === combined[i].published_at) &&
           combined[j].voice_name !== combined[i - 1].voice_name
         ) {
           const tmp = combined[i];
@@ -1633,6 +1835,11 @@ async function handleGetFeed(request, env) {
   const limitRaw = Number.parseInt(url.searchParams.get("limit") || "10", 10);
   const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(30, limitRaw)) : 10;
   const { offset } = decodeCursor(url.searchParams.get("cursor"));
+  const requestedLevel = normalizeExplanationLevel(
+    url.searchParams.get("level") || url.searchParams.get("explanation_level")
+  );
+  const requestedVoice = VOICE_CATALOG_MAP[String(url.searchParams.get("voice") || "").trim()]?.id || "";
+  const levelAudioVersion = buildAudioVersionForLevel(AUDIO_VERSION_CURRENT, requestedLevel);
 
   let allItems = [];
   let storageMode = "assets";
@@ -1657,45 +1864,136 @@ async function handleGetFeed(request, env) {
       .map(normalizeArticleRecord)
       .filter(Boolean);
     const curatedIds = new Set(curatedAll.map((it) => it.id));
-    const remainingLoaded = loaded.items.filter((it) => !curatedIds.has(it.id));
+    const remainingLoaded = loaded.items
+      .filter((it) => !curatedIds.has(it.id))
+      .map((it) => {
+        if (Array.isArray(it.explainer?.scenes) && it.explainer.scenes.length >= 3) return it;
+        const dual = buildDeterministicDualMode(it, "normal");
+        return dual ? { ...it, explainer: dual.explainer, study: dual.study } : it;
+      });
     allItems = [...curatedAll, ...remainingLoaded];
     lastRun = await fetchAssetJson(env, url.origin, "/data/status.json");
   }
 
   const { ordered, latestDate, feedMeta } = rankAndFilterArticles(allItems, url.searchParams);
+  const rawSlice = ordered.slice(offset, offset + limit);
+  const sliceIds = rawSlice.map((it) => it.id);
   const commentCounts = new Map();
-  const alignmentMap = new Map();
-  if (env.DB) {
+  const levelVariantMap = new Map();
+  const voiceAlignmentMap = new Map();
+  const legacyAlignmentMap = new Map();
+
+  if (env.DB && sliceIds.length > 0) {
     try {
-      const [cntRes, alignRes] = await Promise.all([
+      const placeholders = sliceIds.map(() => "?").join(",");
+      const queries = [
         env.DB.prepare(
-          "SELECT article_id, COUNT(*) AS cnt FROM article_comments WHERE deleted_at IS NULL GROUP BY article_id"
-        ).all(),
+          `SELECT article_id, COUNT(*) AS cnt FROM article_comments
+           WHERE deleted_at IS NULL AND article_id IN (${placeholders})
+           GROUP BY article_id`
+        )
+          .bind(...sliceIds)
+          .all(),
         env.DB.prepare(
-          "SELECT article_id, voice_name, script_hash, duration_sec, aligner, match_ratio, scenes_json, words_json FROM audio_alignments"
-        ).all(),
-      ]);
+          `SELECT article_id, voice_name, audio_version, script_hash, duration_sec, aligner, match_ratio, scenes_json, words_json
+           FROM audio_voice_alignments
+           WHERE article_id IN (${placeholders}) AND audio_version = ?`
+        )
+          .bind(...sliceIds, levelAudioVersion)
+          .all(),
+      ];
+      if (requestedLevel !== "normal") {
+        queries.push(
+          env.DB.prepare(
+            `SELECT article_id, explainer_data, study_data, script_hash
+             FROM article_level_variants
+             WHERE article_id IN (${placeholders}) AND level = ?`
+          )
+            .bind(...sliceIds, requestedLevel)
+            .all()
+        );
+      } else {
+        queries.push(
+          env.DB.prepare(
+            `SELECT article_id, voice_name, script_hash, duration_sec, aligner, match_ratio, scenes_json, words_json
+             FROM audio_alignments
+             WHERE article_id IN (${placeholders})`
+          )
+            .bind(...sliceIds)
+            .all()
+        );
+      }
+      const [cntRes, voiceAlignRes, thirdRes] = await Promise.all(queries);
       for (const r of cntRes.results || []) {
         commentCounts.set(r.article_id, Number(r.cnt || 0));
       }
-      for (const r of alignRes.results || []) {
+      for (const r of voiceAlignRes.results || []) {
         const formatted = formatAlignmentRow(r);
-        if (formatted) alignmentMap.set(r.article_id, formatted);
+        if (formatted) {
+          voiceAlignmentMap.set(`${r.article_id}:${r.voice_name}`, formatted);
+        }
+      }
+      if (requestedLevel !== "normal") {
+        for (const r of thirdRes.results || []) {
+          const exp = safeJsonParse(r.explainer_data, null);
+          const stu = safeJsonParse(r.study_data, null);
+          if (exp?.scenes?.length && stu) {
+            levelVariantMap.set(r.article_id, { explainer: exp, study: stu, script_hash: r.script_hash || "" });
+          }
+        }
+      } else {
+        for (const r of thirdRes.results || []) {
+          const formatted = formatAlignmentRow(r);
+          if (formatted) legacyAlignmentMap.set(r.article_id, formatted);
+        }
       }
     } catch {
       // Non-fatal
     }
   }
-  const slice = ordered.slice(offset, offset + limit).map((item) => {
-    const canon = item.explainer ? buildCanonicalScript(item.explainer, item.story) : null;
-    const aligned = alignmentMap.get(item.id);
-    const validSync = canon && aligned && aligned.script_hash === canon.scriptHash ? aligned : null;
-    const normalizedExplainer = canon && canon.scenes.length > 0
-      ? { ...item.explainer, scenes: canon.scenes }
-      : item.explainer;
+
+  const slice = rawSlice.map((item) => {
+    let activeExplainer = item.explainer;
+    let activeStudy = item.study;
+    let levelReady = true;
+
+    if (requestedLevel !== "normal") {
+      const storedVariant = levelVariantMap.get(item.id);
+      if (storedVariant) {
+        activeExplainer = storedVariant.explainer;
+        activeStudy = storedVariant.study;
+        levelReady = true;
+      } else {
+        // Immediate faithful deterministic variant so frontend NEVER shows text from another level
+        const detVariant = buildLevelVariantDeterministic(item, requestedLevel);
+        if (detVariant) {
+          activeExplainer = detVariant.explainer;
+          activeStudy = detVariant.study;
+        }
+        levelReady = false;
+      }
+    }
+
+    const canon = activeExplainer ? buildCanonicalScript(activeExplainer, requestedLevel === "normal" ? item.story : null) : null;
+    const effectiveVoice = requestedVoice || item.voice_name || "Kore";
+    const voiceAligned = voiceAlignmentMap.get(`${item.id}:${effectiveVoice}`) || null;
+    const legacyAligned = requestedLevel === "normal" ? legacyAlignmentMap.get(item.id) || null : null;
+    const candidateSync = voiceAligned || (legacyAligned && (!requestedVoice || legacyAligned.voice_name === effectiveVoice) ? legacyAligned : null);
+    const validSync = canon && candidateSync && candidateSync.script_hash === canon.scriptHash ? candidateSync : null;
+    const normalizedExplainer =
+      canon && canon.scenes.length > 0
+        ? { ...activeExplainer, level: requestedLevel, scenes: canon.scenes }
+        : activeExplainer
+          ? { ...activeExplainer, level: requestedLevel }
+          : null;
+    const normalizedStudy = activeStudy ? { ...activeStudy, level: requestedLevel } : null;
+
     return {
       ...item,
+      explanation_level: requestedLevel,
+      level_ready: levelReady,
       explainer: normalizedExplainer,
+      study: normalizedStudy,
       audio_sync: validSync,
       comment_count: commentCounts.get(item.id) || 0,
       // 3D characters permanently disabled in feed responses; legacy story_data preserved in D1 without deletion
@@ -2277,6 +2575,7 @@ function parseRssOrAtomEntries(xmlText, source) {
       category,
       category_label: CATEGORY_LABELS[category],
       content_kind: contentKind,
+      breakthrough_source: Boolean(source.breakthrough_source),
       bias: String(source.bias || "").trim().toLowerCase(),
       politics_type: String(source.politics_type || "").trim().toLowerCase(),
       site_url: String(source.site_url || "").trim(),
@@ -7494,6 +7793,339 @@ const CURATED_DAILY_COVERAGE_ARTICLES = [
         { id: "fc4", tag: "Práctica", front: "¿Por qué conviene enviar solo el contexto relevante en un prompt?", back: "Reduce latencia, consume menos cuota de tokens y evita distraer la atención del modelo." }
       ]
     }
+  },
+  {
+    id: "servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+    canonical_url: "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
+    kind: "news",
+    is_breakthrough: true,
+    category: "ia",
+    category_label: "IA y tecnología",
+    headline: "Servicio desagregado en TPU Ironwood acelera modelos MoE hasta 45.000 tok/s",
+    summary_beats: [
+      "Google Developers Blog detalló cómo servir el modelo híbrido MoE GLM-5.3-Flash separando prefill y decode en chips Ironwood TPU con SGLang-TorchTPU.",
+      "Al separar la lectura inicial del prompt (prefill) de la generación token a token (decode) con fusiones XLA, evitan cuellos de botella de memoria.",
+      "En sus pruebas, esta arquitectura alcanza hasta 45.000 tokens por segundo por chip, entre un 15 % y un 62 % más rendimiento que configuraciones juntas.",
+      "Límite claro: el rendimiento medido depende de clústeres Ironwood TPU específicos y cargas de inferencia a gran escala, no de GPUs domésticas."
+    ],
+    takeaway: "Quédate con esto: separar prefill y decode en hardware especializado desbloquea hasta un 62 % más de rendimiento en modelos MoE a escala.",
+    voice_script: "Google ha publicado cómo escalar el modelo híbrido MoE GLM cinco punto tres Flash en chips Ironwood TPU separando la fase de lectura del texto de la fase de generación. Con fusiones XLA y SGLang TorchTPU alcanzan hasta cuarenta y cinco mil tokens por segundo por chip, entre un quince y un sesenta y dos por ciento más que los despliegues tradicionales. Eso sí, el avance está probado en infraestructura Ironwood de centro de datos, no en equipos domésticos.",
+    source_name: "Google Developers Blog",
+    source_url: "https://developers.googleblog.com/disaggregated-serving-for-hybrid-moe-models-scaling-glm-53-flash-on-ironwood-tpu-with-sglang-torchtpu",
+    published_at: "2026-12-29",
+    tags: ["ia", "google", "tpu", "moe", "hardware"],
+    image_url: "/api/image/servicio-desagregado-para-modelos-moe-glm-5-3-fl-19e5bf25",
+    image_prompt: "Editorial visual illustration of next-generation Ironwood TPU compute clusters splitting prefill and decode light streams, dark atmospheric studio lighting, no text, no letters, no watermark",
+    image_alt: "Arquitectura desagregada de chips TPU procesando inferencia de IA",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Fenrir",
+    created_at: "2026-12-29T18:52:09Z",
+    explainer: {
+      version: 3,
+      revision: 13,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "45K TOK/S · TPU DESAGREGADO",
+      level: "normal",
+      total_duration: 16.0,
+      hook_question: "¿Cómo alcanza Google 45.000 tokens por segundo por chip en modelos MoE?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 4.0,
+          diagram_type: "medidor",
+          is_qualitative: false,
+          badge: "Nuevo de verdad",
+          logo: "google",
+          title: "45.000 tok/s por chip Ironwood",
+          teaches_visually: "Medidor mostrando el pico de 45.000 tokens/s por chip y la mejora de 15 % a 62 %.",
+          voice_text: "Google ha logrado servir el modelo GLM cinco punto tres Flash a cuarenta y cinco mil tokens por segundo por chip Ironwood TPU.",
+          subtitle: "Google ha logrado servir el modelo GLM cinco punto tres Flash a cuarenta y cinco mil tokens por segundo por chip Ironwood TPU.",
+          trigger_word: "cuarenta",
+          focus_id: "e1",
+          callout: "Google Developers · 29 dic 2026",
+          elements: [
+            { id: "e1", label: "Ironwood TPU desagregado", value: "45k tok/s", num: 45, max_num: 50, detail: "Rendimiento máximo por chip en pruebas de Google con SGLang-TorchTPU.", group: "left", date: "2026-12-29", x: 50, y: 45, highlight: true, logo: "google", cue_word: "cuarenta" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "build",
+          duration: 4.0,
+          diagram_type: "red",
+          is_qualitative: true,
+          badge: "Mecanismo por capas",
+          logo: "google",
+          title: "Separar prefill y decode",
+          teaches_visually: "Red de 3 bloques mostrando cómo separar lectura (prefill) y escritura (decode) evita atascos.",
+          voice_text: "El truco está en separar la lectura inicial del mensaje, llamada prefill, de la generación palabra a palabra, usando fusiones XLA específicas.",
+          subtitle: "El truco está en separar la lectura inicial del mensaje, llamada prefill, de la generación palabra a palabra, usando fusiones XLA específicas.",
+          trigger_word: "separar",
+          focus_id: "m2",
+          callout: "SGLang-TorchTPU + fusiones XLA",
+          elements: [
+            { id: "m1", label: "Prefill (lectura)", value: "Cómputo puro", num: null, detail: "Procesa el prompt completo en nodos dedicados.", group: "left", date: "", x: 25, y: 45, highlight: false, logo: "google", cue_word: "lectura" },
+            { id: "m2", label: "Decode (respuesta)", value: "Ancho banda", num: null, detail: "Genera tokens sin competir con prompts nuevos.", group: "right", date: "", x: 75, y: 45, highlight: true, logo: "google", cue_word: "generación" },
+            { id: "m3", label: "Fusiones XLA", value: "Menos latencia", num: null, detail: "Compactan operaciones de expertos MoE en el compilador.", group: "right", date: "", x: 50, y: 78, highlight: false, logo: "", cue_word: "fusiones" }
+          ],
+          links: [{ from: "m1", to: "m2", label: "KV" }, { from: "m2", to: "m3", label: "XLA" }]
+        },
+        {
+          id: "sc3",
+          role: "compare",
+          duration: 4.0,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: false,
+          badge: "Frente a lo clásico",
+          logo: "google",
+          title: "Hasta 62 % más rendimiento",
+          teaches_visually: "Compara despliegues colocados tradicionales frente al servicio desagregado.",
+          voice_text: "Frente a servidores tradicionales que mezclan ambas fases en el mismo chip, esta topología gana entre un quince y un sesenta y dos por ciento de rendimiento.",
+          subtitle: "Frente a servidores tradicionales que mezclan ambas fases en el mismo chip, esta topología gana entre un quince y un sesenta y dos por ciento de rendimiento.",
+          trigger_word: "sesenta",
+          focus_id: "c2",
+          callout: "+15 % a +62 % en throughput",
+          elements: [
+            { id: "c1", label: "Despliegue colocado", value: "Fases mezcladas", num: 100, detail: "Prefill bloquea la latencia de los usuarios en decode.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "mezclan" },
+            { id: "c2", label: "Servicio desagregado", value: "+15 % a +62 %", num: 162, detail: "Escala cada fase según su cuello de botella real.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "google", cue_word: "sesenta" }
+          ],
+          links: []
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 4.0,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Límites claros",
+          logo: "google",
+          title: "Solo a escala Ironwood TPU",
+          teaches_visually: "Deja claro el alcance real del avance: centros de datos con TPU Ironwood.",
+          voice_text: "El límite está claro: las cifras corresponden a centros de datos con TPU Ironwood y modelos MoE grandes, no a ordenadores domésticos.",
+          subtitle: "El límite está claro: las cifras corresponden a centros de datos con TPU Ironwood y modelos MoE grandes, no a ordenadores domésticos.",
+          trigger_word: "límite",
+          focus_id: "end1",
+          callout: "Fuente: Google Developers Blog",
+          elements: [
+            { id: "end1", label: "Alcance real: infraestructura cloud TPU", value: "29 dic 2026", num: null, detail: "Requiere red rápida entre nodos prefill y decode.", group: "right", date: "2026-12-29", x: 50, y: 50, highlight: true, logo: "google", cue_word: "límite" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "Google Developers Blog publicó el 29 de diciembre de 2026 una arquitectura de servicio desagregado para el modelo híbrido MoE GLM-5.3-Flash sobre Ironwood TPU.",
+        "Mediante SGLang-TorchTPU y fusiones XLA específicas, separa la fase de prefill (lectura del prompt) de decode (generación token a token).",
+        "Alcanza hasta 45.000 tokens por segundo por chip, logrando entre un 15 % y un 62 % más rendimiento frente a configuraciones colocadas.",
+        "Su límite principal es que está validado en clústeres de centro de datos Ironwood TPU y requiere transferencias rápidas entre nodos."
+      ],
+      simple_summary: [
+        "Google separa en dos tipos de chips la lectura del texto y la escritura de la respuesta de una IA.",
+        "Con ese truco consigue hasta un 62 % más de velocidad en centros de datos con chips TPU Ironwood."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "45.000 tok/s por chip", body: "Pico medido en Ironwood TPU para GLM-5.3-Flash.", diagram_type: "medidor", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Prefill y decode separados", body: "SGLang-TorchTPU y fusiones XLA evitan cuellos de botella.", diagram_type: "red", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "+15 % a +62 % frente a clásico", body: "Supera despliegues colocados donde ambas fases compiten.", diagram_type: "antes-despues-visual", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc4", title: "Límite de infraestructura", body: "Probado en centros de datos Ironwood, no en GPUs domésticas.", diagram_type: "cierre", is_qualitative: true, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Mecanismo", front: "¿Qué dos fases separa el servicio desagregado de Google en Ironwood TPU?", back: "Separa prefill (lectura inicial del prompt) de decode (generación secuencial de tokens)." },
+        { id: "fc2", tag: "Rendimiento", front: "¿Qué ganancia logra frente a despliegues colocados tradicionales?", back: "Entre un 15 % y un 62 % más rendimiento, alcanzando hasta 45.000 tok/s por chip." },
+        { id: "fc3", tag: "Software", front: "¿Qué pila de software y compilación usa el experimento?", back: "SGLang-TorchTPU junto con heurísticas de ejecución y fusiones del compilador XLA." },
+        { id: "fc4", tag: "Límites", front: "¿Qué limitación clave tiene este avance para usuarios individuales?", back: "Está diseñado y probado en clústeres cloud de TPU Ironwood, no en equipos domésticos." }
+      ]
+    }
+  },
+  {
+    id: "abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+    canonical_url: "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
+    kind: "news",
+    is_breakthrough: false,
+    category: "politica",
+    category_label: "Política",
+    politics_type: "espana",
+    politics: {
+      type: "espana",
+      type_label: "España",
+      ground_news_url: "https://ground.news/",
+      bias_distribution: { left: 36, center: 30, right: 34 },
+      perspectives: [
+        {
+          side: "izquierda",
+          side_label: "Enfoque izquierda",
+          outlet: "elDiario.es — Política",
+          bias_label: "Izquierda / Centro-izquierda",
+          framing: "Según medios de centro-izquierda, el compromiso sin pacto previo de los 52 diputados de Vox evidencia la dependencia parlamentaria del PP y el secretismo en las negociaciones.",
+          url: "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html"
+        },
+        {
+          side: "derecha",
+          side_label: "Enfoque derecha",
+          outlet: "Cobertura centro-derecha (Ground News)",
+          bias_label: "Derecha / Centro-derecha",
+          framing: "Según medios de centro-derecha, la confirmación del voto favorable facilita la estabilidad de la investidura tras la ronda con Felipe VI, manteniendo discreción mientras se cierran flecos de política exterior.",
+          url: "https://ground.news/"
+        }
+      ],
+      fact_check: {
+        status: "Verificado",
+        summary: "Vox dispone de 52 escaños en el Congreso y Santiago Abascal confirmó el 29 de diciembre de 2026 su voto favorable a la investidura tras la ronda de contactos con el rey Felipe VI.",
+        source_name: "elDiario.es / Ground News",
+        url: "https://ground.news/"
+      },
+      sources: [
+        { name: "elDiario.es — Política", bias: "izquierda", bias_label: "Izquierda / Centro-izquierda", url: "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html" },
+        { name: "Ground News", bias: "agregador", bias_label: "Agregador de sesgos", url: "https://ground.news/" }
+      ]
+    },
+    headline: "Abascal confirma el apoyo de sus 52 diputados a Feijóo en la investidura",
+    summary_beats: [
+      "Tras reunirse con el rey Felipe VI el 29 de diciembre de 2026, Santiago Abascal confirmó que los 52 diputados de Vox votarán a favor de investir a Alberto Núñez Feijóo.",
+      "El respaldo se mantiene incluso sin un acuerdo programático cerrado mientras siguen abiertas las conversaciones entre PP y Vox.",
+      "Según medios de centro-izquierda el énfasis recae en el secretismo y la dependencia parlamentaria; medios de centro-derecha destacan la disposición a desbloquear la investidura.",
+      "Persisten discrepancias concretas en política exterior que ambos partidos mantienen bajo reserva."
+    ],
+    takeaway: "Quédate con esto: Vox asegura 52 votos para la investidura de Feijóo aunque las negociaciones con el PP siguen abiertas y sin acuerdo público cerrado.",
+    voice_script: "El líder de Vox, Santiago Abascal, confirmó el veintinueve de diciembre tras reunirse con el rey Felipe Sexto que sus cincuenta y dos diputados votarán a favor de la investidura de Alberto Núñez Feijóo incluso sin pacto cerrado. Según medios de centro-izquierda, el foco está en el secretismo y la dependencia del PP, mientras que medios de centro-derecha subrayan la voluntad de facilitar la investidura pese a las diferencias en política exterior.",
+    source_name: "elDiario.es — Política",
+    source_url: "https://www.eldiario.es/politica/abascal-confirma-reapaldo-feijoo-verse-rey-pide-comprension-secretismo-negociaciones-pp_1_13763951.html",
+    published_at: "2026-12-29",
+    tags: ["politica", "espana", "investidura", "congreso"],
+    image_url: "/api/image/abascal-confirma-el-apoyo-a-feijoo-en-cualquier--c3a41e77",
+    image_prompt: "Editorial neutral architectural illustration of the Spanish Congress of Deputies facade at dusk in warm studio tones, balanced journalistic mood, no text, no letters, no watermark",
+    image_alt: "Congreso de los Diputados en Madrid durante las negociaciones de investidura",
+    image_status: "pending",
+    interaction_type: "parallax",
+    voice_name: "Charon",
+    created_at: "2026-12-29T18:52:19Z",
+    explainer: {
+      version: 3,
+      revision: 13,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: "POLÍTICA · 52 VOTOS INVESTIDURA",
+      level: "normal",
+      total_duration: 15.6,
+      hook_question: "¿Qué confirmó Santiago Abascal tras la ronda con Felipe VI?",
+      scenes: [
+        {
+          id: "sc1",
+          role: "hook",
+          duration: 3.9,
+          diagram_type: "dato-clave",
+          is_qualitative: false,
+          badge: "Política · España",
+          logo: "",
+          title: "52 diputados confirman el sí",
+          teaches_visually: "Dato verificado: 52 escaños de Vox comprometidos para la investidura tras la ronda real.",
+          voice_text: "Tras reunirse con el rey Felipe Sexto el veintinueve de diciembre, Santiago Abascal confirmó que los cincuenta y dos diputados de Vox votarán a favor de investir a Feijóo.",
+          subtitle: "Tras reunirse con el rey Felipe Sexto el veintinueve de diciembre, Santiago Abascal confirmó que los cincuenta y dos diputados de Vox votarán a favor de investir a Feijóo.",
+          trigger_word: "cincuenta",
+          focus_id: "e1",
+          callout: "Ronda de contactos · 29 dic 2026",
+          elements: [
+            { id: "e1", label: "Escaños de Vox confirmados", value: "52 votos", num: 52, detail: "Respaldo anunciado incluso sin pacto cerrado con el PP.", group: "left", date: "2026-12-29", x: 50, y: 48, highlight: true, logo: "", cue_word: "cincuenta" }
+          ],
+          links: []
+        },
+        {
+          id: "sc2",
+          role: "compare",
+          duration: 3.9,
+          diagram_type: "antes-despues-visual",
+          is_qualitative: true,
+          badge: "Dos lecturas",
+          logo: "",
+          title: "Contraste de cobertura",
+          teaches_visually: "Presenta de forma equilibrada la lectura de medios de centro-izquierda y centro-derecha.",
+          voice_text: "Medios de centro-izquierda señalan el secretismo y la dependencia del Partido Popular, mientras que medios de centro-derecha destacan la voluntad de dar estabilidad a la investidura.",
+          subtitle: "Medios de centro-izquierda señalan el secretismo y la dependencia del Partido Popular, mientras que medios de centro-derecha destacan la voluntad de dar estabilidad a la investidura.",
+          trigger_word: "secretismo",
+          focus_id: "p2",
+          callout: "Contraste en Ground News",
+          elements: [
+            { id: "p1", label: "Centro-izquierda: secretismo y dependencia", value: "Izquierda", num: null, detail: "Cuestiona negociaciones cerradas sin pacto transparente.", group: "left", date: "", x: 50, y: 30, highlight: false, logo: "", cue_word: "secretismo" },
+            { id: "p2", label: "Centro-derecha: estabilidad e investidura", value: "Derecha", num: null, detail: "Valora desbloquear el voto mientras se cierran detalles.", group: "right", date: "", x: 50, y: 72, highlight: true, logo: "", cue_word: "estabilidad" }
+          ],
+          links: []
+        },
+        {
+          id: "sc3",
+          role: "build",
+          duration: 3.9,
+          diagram_type: "red",
+          is_qualitative: true,
+          badge: "Qué sigue abierto",
+          logo: "",
+          title: "Política exterior sin cerrar",
+          teaches_visually: "Muestra los tres factores abiertos: ronda real, voto confirmado y flecos exteriores.",
+          voice_text: "Pese al voto asegurado, las conversaciones entre Partido Popular y Vox siguen encalladas en política exterior y bajo petición de discreción.",
+          subtitle: "Pese al voto asegurado, las conversaciones entre Partido Popular y Vox siguen encalladas en política exterior y bajo petición de discreción.",
+          trigger_word: "exterior",
+          focus_id: "n2",
+          callout: "Negociación en curso",
+          elements: [
+            { id: "n1", label: "Voto investidura", value: "Confirmado", num: null, detail: "52 diputados a favor.", group: "left", date: "", x: 25, y: 45, highlight: false, logo: "", cue_word: "asegurado" },
+            { id: "n2", label: "Política exterior", value: "Discrepancias", num: null, detail: "Principal escollo abierto entre ambos partidos.", group: "right", date: "", x: 75, y: 45, highlight: true, logo: "", cue_word: "exterior" },
+            { id: "n3", label: "Discreción", value: "Sin pacto público", num: null, detail: "Piden comprensión por el secretismo de las charlas.", group: "right", date: "", x: 50, y: 78, highlight: false, logo: "", cue_word: "discreción" }
+          ],
+          links: [{ from: "n1", to: "n2", label: "tensión" }, { from: "n2", to: "n3", label: "reserva" }]
+        },
+        {
+          id: "sc4",
+          role: "closing",
+          duration: 3.9,
+          diagram_type: "cierre",
+          is_qualitative: true,
+          badge: "Dato verificado",
+          logo: "",
+          title: "Apoyo asegurado, pacto pendiente",
+          teaches_visually: "Resumen neutral verificable con enlace de contraste a Ground News.",
+          voice_text: "Quédate con esto: el voto de los cincuenta y dos diputados está confirmado, pero el contenido final del acuerdo entre ambos partidos sigue sin conocerse.",
+          subtitle: "Quédate con esto: el voto de los cincuenta y dos diputados está confirmado, pero el contenido final del acuerdo entre ambos partidos sigue sin conocerse.",
+          trigger_word: "confirmado",
+          focus_id: "end1",
+          callout: "Contraste: Ground News",
+          elements: [
+            { id: "end1", label: "52 votos confirmados · negociación abierta", value: "29 dic 2026", num: 52, detail: "Contrasta enfoques en elDiario.es y Ground News.", group: "right", date: "2026-12-29", x: 50, y: 50, highlight: true, logo: "", cue_word: "confirmado" }
+          ],
+          links: []
+        }
+      ]
+    },
+    study: {
+      version: 1,
+      level: "normal",
+      summary_sentences: [
+        "El 29 de diciembre de 2026, Santiago Abascal confirmó tras reunirse con Felipe VI que los 52 diputados de Vox votarán a favor de la investidura de Alberto Núñez Feijóo.",
+        "El apoyo se mantendrá incluso sin un pacto previo cerrado, mientras siguen las conversaciones con el PP.",
+        "Medios de centro-izquierda ponen el foco en el secretismo y la dependencia parlamentaria; medios de centro-derecha destacan la disposición a desbloquear la investidura.",
+        "Las diferencias en política exterior siguen siendo uno de los puntos pendientes en la negociación."
+      ],
+      simple_summary: [
+        "Vox confirma que sus 52 diputados votarán a favor de investir a Feijóo incluso sin acuerdo cerrado.",
+        "Las negociaciones entre PP y Vox siguen abiertas con diferencias en política exterior."
+      ],
+      steps: [
+        { scene_id: "sc1", title: "52 diputados confirmados", body: "Anuncio tras la ronda de contactos con Felipe VI el 29 dic 2026.", diagram_type: "dato-clave", is_qualitative: false, elements: [], links: [] },
+        { scene_id: "sc2", title: "Cobertura contrastada", body: "Enfoque izquierda vs enfoque derecha atribuido en Ground News.", diagram_type: "antes-despues-visual", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc3", title: "Escollo exterior", body: "Persisten discrepancias de política exterior bajo reserva.", diagram_type: "red", is_qualitative: true, elements: [], links: [] },
+        { scene_id: "sc4", title: "Conclusión neutral", body: "Voto asegurado, términos del acuerdo todavía pendientes.", diagram_type: "cierre", is_qualitative: true, elements: [], links: [] }
+      ],
+      flashcards: [
+        { id: "fc1", tag: "Dato verificado", front: "¿Cuántos diputados de Vox ha confirmado Abascal para la investidura de Feijóo?", back: "52 diputados, confirmados el 29 de diciembre de 2026 tras reunirse con el rey Felipe VI." },
+        { id: "fc2", tag: "Negociación", front: "¿Requiere Vox tener un acuerdo cerrado antes de votar a favor?", back: "Según lo declarado por su líder, votarán a favor incluso sin acuerdo previo cerrado." },
+        { id: "fc3", tag: "Escollos", front: "¿Qué área genera actualmente las principales diferencias entre PP y Vox?", back: "La política exterior, además del debate sobre el secretismo de las conversaciones." },
+        { id: "fc4", tag: "Contraste", front: "¿Cómo difieren las lecturas editoriales sobre este anuncio?", back: "Centro-izquierda destaca secretismo y dependencia parlamentaria; centro-derecha subraya la estabilidad para la investidura." }
+      ]
+    }
   }
 ];
 const CURATED_DAILY_COVERAGE_IDS = CURATED_DAILY_COVERAGE_ARTICLES.map((a) => a.id);
@@ -7765,6 +8397,7 @@ async function assembleWorkerArticle(entry, summaryObj, diag = null) {
     canonical_url: entry.canonical_url,
     title_hash: titleHash,
     kind: entry.target_kind === "evergreen" ? "evergreen" : "news",
+    is_breakthrough: Boolean(entry.is_breakthrough),
     category: entry.category,
     category_label: entry.category_label,
     politics_type: politics ? politics.type : null,
@@ -8893,12 +9526,13 @@ function extractVerifiedDates(text) {
 }
 
 function buildDualModePrompt(article, level = "normal") {
+  const normLevel = normalizeExplanationLevel(level);
   const levelGuide =
-    level === "simple"
-      ? "Nivel SIMPLE: lenguaje muy cercano, frases muy cortas, cero tecnicismos sin explicar."
-      : level === "tecnico"
-        ? "Nivel TÉCNICO: precisión conceptual manteniendo claridad y ritmo ágil."
-        : "Nivel NORMAL: explica como un colega listo que hace fácil lo complejo con ejemplos reales.";
+    normLevel === "superficial"
+      ? "Nivel SUPERFICIAL: idea principal en lenguaje llano de España (es-ES), EXACTAMENTE 3 escenas cortas y directas, cero jerga sin explicar, pocos datos, resumen claro de 2-3 frases y 3 flashcards sencillas de idea clave."
+      : normLevel === "tecnico"
+        ? "Nivel TÉCNICO: mecanismo paso a paso en español de España (es-ES), términos técnicos explicados con claridad, cifras exactas presentes en la fuente (JAMÁS inventes cifras nuevas), comparación con lo conocido y límites/matices explícitos; EXACTAMENTE 4 escenas técnicas, resumen técnico de 4-5 frases y 4 flashcards técnicas."
+        : "Nivel NORMAL: explica como un colega listo en español de España (es-ES) que hace fácil lo complejo con ejemplos reales.";
 
   return (
     "Eres director editorial de Swipe (shorts animados estilo tekia: gráficas que dibujan el dato en vivo + tarjetas de estudio en español).\n" +
@@ -9584,6 +10218,791 @@ async function generateDualModeForArticle(article, env, diag = null, level = "no
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// 3 niveles reales de explicación: `superficial` | `normal` | `tecnico`
+// ---------------------------------------------------------------------------
+
+function simplifySentenceForSuperficial(raw) {
+  let s = stripEllipsisClean(String(raw || ""))
+    .replace(/\([^)]{18,}\)/g, "")
+    .replace(/\b(SGLang-TorchTPU|XLA|KV-cache|FlashAttention|self-attention|throughput|prefill|decode)\b/gi, (m) => {
+      const low = m.toLowerCase();
+      if (low === "prefill") return "lectura inicial";
+      if (low === "decode") return "escritura de la respuesta";
+      if (low === "throughput") return "velocidad total";
+      if (low === "kv-cache") return "memoria rápida";
+      if (low === "flashattention") return "atención rápida";
+      if (low === "self-attention") return "atención interna";
+      if (low === "xla") return "optimización interna";
+      return "software optimizado";
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+  s = trimAtSentenceBoundary(s, 22, 26);
+  return s;
+}
+
+function buildLevelVariantDeterministic(article, rawLevel) {
+  const level = normalizeExplanationLevel(rawLevel);
+  if (!article) return null;
+
+  const baseDual =
+    article.explainer?.scenes?.length >= 3 && article.study
+      ? { explainer: article.explainer, study: article.study }
+      : buildDeterministicDualMode(article, "normal");
+  if (!baseDual) return null;
+  if (level === "normal") {
+    return {
+      explainer: { ...baseDual.explainer, level: "normal" },
+      study: { ...baseDual.study, level: "normal" },
+    };
+  }
+
+  const beats = Array.isArray(article.summary_beats) ? article.summary_beats.filter(Boolean) : [];
+  const baseScenes = Array.isArray(baseDual.explainer?.scenes) ? baseDual.explainer.scenes : [];
+  const takeawayClean = stripEllipsisClean(
+    String(article.takeaway || "").replace(/^\s*qu[eé]date\s+con\s+esto\s*:\s*/i, "")
+  );
+  const logos = detectArticleLogos(article);
+  const primaryLogo = logos[0] || "";
+  const sourceName = String(article.source_name || "la fuente original").trim();
+  const publishedAt = String(article.published_at || "").slice(0, 10);
+  const isPolitics = article.category === "politica" && article.politics;
+  const allFactText = [article.headline || "", ...beats, takeawayClean].join(" ");
+  const realNum = extractVerifiedNumber(allFactText);
+  const verifiedDates = extractVerifiedDates(allFactText);
+  const concepts = extractConceptNodes(article, primaryLogo);
+  const firstTrig = (txt) =>
+    (String(txt || "").split(/\s+/).find((w) => w.replace(/[^a-záéíóúüñ0-9]/gi, "").length >= 4) || "clave").replace(
+      /[^a-záéíóúüñ0-9]/gi,
+      ""
+    );
+
+  if (level === "superficial") {
+    const simpleBase = Array.isArray(baseDual.study?.simple_summary) && baseDual.study.simple_summary.length >= 2
+      ? baseDual.study.simple_summary.map((s) => simplifySentenceForSuperficial(s)).filter(Boolean)
+      : [];
+
+    const s1Text = simplifySentenceForSuperficial(
+      `En sencillo: ${simpleBase[0] || beats[0] || article.headline}`
+    );
+    const s2Source = isPolitics
+      ? `Hay dos lecturas distintas según el medio: ${article.politics.perspectives?.[0]?.side_label || "izquierda"} y ${article.politics.perspectives?.[1]?.side_label || "derecha"} ponen el foco en aspectos diferentes.`
+      : simpleBase[1] || beats[1] || beats[0] || takeawayClean || article.headline;
+    const s2Text = simplifySentenceForSuperficial(`Por qué importa: ${s2Source}`);
+    const s3Text = simplifySentenceForSuperficial(
+      `Lo esencial: ${takeawayClean || simpleBase[simpleBase.length - 1] || beats[beats.length - 1] || article.headline}`
+    );
+
+    const baseSc1 = baseScenes[0] || {};
+    const scenes = [
+      {
+        id: "sc1",
+        role: "hook",
+        duration: 3.4,
+        diagram_type: realNum ? "dato-clave" : "red",
+        is_qualitative: !realNum,
+        badge: "En 10 segundos",
+        title: shortenIdea(article.headline, 38),
+        teaches_visually: "Idea principal sin tecnicismos.",
+        voice_text: s1Text,
+        subtitle: s1Text,
+        trigger_word: firstTrig(s1Text),
+        focus_id: "sup1",
+        zoom_target: "",
+        callout: `Idea clave · ${article.category_label || "Swipe"}`,
+        logo: primaryLogo || baseSc1.logo || "",
+        image_url: "",
+        elements: [
+          {
+            id: "sup1",
+            label: shortenIdea(article.headline, 44),
+            value: realNum ? realNum.value : "En sencillo",
+            num: realNum ? realNum.num : null,
+            detail: s1Text.slice(0, 140),
+            group: "left",
+            date: publishedAt,
+            x: 50,
+            y: 48,
+            highlight: true,
+            logo: primaryLogo,
+            cue_word: firstTrig(s1Text),
+          },
+        ],
+        links: [],
+      },
+      {
+        id: "sc2",
+        role: "compare",
+        duration: 3.4,
+        diagram_type: "antes-despues-visual",
+        is_qualitative: true,
+        badge: "Qué cambia",
+        title: isPolitics ? "Dos puntos de vista" : "Por qué te importa",
+        teaches_visually: "Contraste sencillo sin jerga.",
+        voice_text: s2Text,
+        subtitle: s2Text,
+        trigger_word: firstTrig(s2Text),
+        focus_id: "sup2b",
+        zoom_target: "",
+        callout: isPolitics ? "Cobertura contrastada" : sourceName,
+        logo: primaryLogo,
+        image_url: "",
+        elements: [
+          {
+            id: "sup2a",
+            label: shortenIdea(isPolitics ? (article.politics.perspectives?.[0]?.framing || "Enfoque izquierda") : (beats[0] || article.headline), 46),
+            value: isPolitics ? "Enfoque 1" : "Antes",
+            num: null,
+            detail: s1Text.slice(0, 140),
+            group: "left",
+            date: "",
+            x: 50,
+            y: 30,
+            highlight: false,
+            logo: "",
+            cue_word: firstTrig(s1Text),
+          },
+          {
+            id: "sup2b",
+            label: shortenIdea(isPolitics ? (article.politics.perspectives?.[1]?.framing || "Enfoque derecha") : (beats[1] || takeawayClean || article.headline), 46),
+            value: isPolitics ? "Enfoque 2" : "Ahora",
+            num: null,
+            detail: s2Text.slice(0, 140),
+            group: "right",
+            date: "",
+            x: 50,
+            y: 72,
+            highlight: true,
+            logo: primaryLogo,
+            cue_word: firstTrig(s2Text),
+          },
+        ],
+        links: [],
+      },
+      {
+        id: "sc3",
+        role: "closing",
+        duration: 3.4,
+        diagram_type: "cierre",
+        is_qualitative: true,
+        badge: "Lo esencial",
+        title: "Quédate con una idea",
+        teaches_visually: "Resumen de una sola idea fácil de recordar.",
+        voice_text: s3Text,
+        subtitle: s3Text,
+        trigger_word: firstTrig(s3Text),
+        focus_id: "sup3",
+        zoom_target: "",
+        callout: `Fuente: ${sourceName}`,
+        logo: primaryLogo,
+        image_url: "",
+        elements: [
+          {
+            id: "sup3",
+            label: shortenIdea(takeawayClean || article.headline, 64),
+            value: "IDEA CLAVE",
+            num: null,
+            detail: s3Text.slice(0, 140),
+            group: "right",
+            date: publishedAt,
+            x: 50,
+            y: 50,
+            highlight: true,
+            logo: primaryLogo,
+            cue_word: firstTrig(s3Text),
+          },
+        ],
+        links: [],
+      },
+    ];
+
+    const summarySentences = [s1Text, s2Text, s3Text].filter(Boolean).slice(0, 3);
+    const flashcards = [
+      {
+        id: "fc1",
+        tag: "Idea clave",
+        front: `En una frase sencilla, ¿de qué trata «${shortenIdea(article.headline, 54)}»?`,
+        back: s1Text.replace(/^En sencillo:\s*/i, ""),
+      },
+      {
+        id: "fc2",
+        tag: "En la práctica",
+        front: "¿Por qué importa esta noticia en el día a día?",
+        back: s2Text.replace(/^Por qué importa:\s*/i, ""),
+      },
+      {
+        id: "fc3",
+        tag: "Resumen rápido",
+        front: "¿Cuál es la única idea que merece la pena recordar?",
+        back: s3Text.replace(/^Lo esencial:\s*/i, ""),
+      },
+    ];
+    const steps = scenes.map((sc) => ({
+      scene_id: sc.id,
+      title: sc.title,
+      body: sc.voice_text,
+      diagram_type: sc.diagram_type,
+      is_qualitative: sc.is_qualitative,
+      elements: sc.elements,
+      links: sc.links,
+    }));
+
+    return {
+      explainer: {
+        version: 3,
+        revision: 14,
+        format: "diagram-2d",
+        style: "tekia-short",
+        hook_banner: `EN SENCILLO · ${shortenIdea(article.headline, 24)}`.toUpperCase().slice(0, 42),
+        level: "superficial",
+        total_duration: 10.2,
+        hook_question: s1Text,
+        scenes,
+      },
+      study: {
+        version: 1,
+        level: "superficial",
+        summary_sentences: summarySentences,
+        simple_summary: summarySentences.slice(0, 2),
+        steps,
+        flashcards,
+      },
+    };
+  }
+
+  // NIVEL TÉCNICO: mecanismo paso a paso, conceptos explicados, cifras exactas presentes en la fuente, comparativa y límites claros
+  const exactMetricNote = realNum
+    ? `La fuente registra la cifra verificable de ${realNum.value}`
+    : verifiedDates.length
+      ? `La referencia documentada sitúa el marco temporal en ${verifiedDates.join(" y ")}`
+      : `Los hechos verificados proceden directamente de ${sourceName}`;
+
+  const t1Text = trimAtSentenceBoundary(
+    sanitizeSpeechText(
+      `Análisis técnico de ${sourceName} (${publishedAt || "fecha original"}): ${beats[0] || article.headline} ${exactMetricNote}.`
+    ),
+    42,
+    46
+  );
+  const t2Text = trimAtSentenceBoundary(
+    sanitizeSpeechText(
+      isPolitics
+        ? `Mecanismo institucional y atribución: ${beats[1] || beats[0] || article.headline} La cobertura se reparte en ${article.politics.bias_distribution?.left ?? 35} % izquierda, ${article.politics.bias_distribution?.center ?? 30} % centro y ${article.politics.bias_distribution?.right ?? 35} % derecha.`
+        : `Mecanismo paso a paso: ${beats[1] || beats[0] || article.headline} Los conceptos clave (${concepts.slice(0, 3).map((c) => c.label).join(", ")}) actúan de forma encadenada según lo publicado.`
+    ),
+    42,
+    46
+  );
+  const t3Text = trimAtSentenceBoundary(
+    sanitizeSpeechText(
+      isPolitics
+        ? `Comparativa de marcos editoriales: ${article.politics.perspectives?.[0]?.outlet || "centro-izquierda"} señala «${shortenIdea(article.politics.perspectives?.[0]?.framing || "", 90)}», frente a ${article.politics.perspectives?.[1]?.outlet || "centro-derecha"}, que destaca «${shortenIdea(article.politics.perspectives?.[1]?.framing || "", 90)}».`
+        : `Comparación con lo conocido: ${beats[2] || takeawayClean || beats[1] || article.headline} Frente al enfoque anterior, el cambio concreto documentado se apoya solo en las evidencias citadas por ${sourceName}.`
+    ),
+    42,
+    46
+  );
+  const t4Text = trimAtSentenceBoundary(
+    sanitizeSpeechText(
+      isPolitics
+        ? `Verificación y límites (${article.politics.fact_check?.status || "En contexto"}): ${article.politics.fact_check?.summary || takeawayClean} Contraste trazable en ${article.politics.fact_check?.source_name || "Ground News"}.`
+        : `Límites y alcance verificable: ${beats[3] || takeawayClean || article.headline} Conviene interpretar estos resultados dentro del alcance y condiciones exactas recogidas por ${sourceName}, sin extrapolar cifras no publicadas.`
+    ),
+    42,
+    46
+  );
+
+  const techScenes = [
+    {
+      id: "sc1",
+      role: "hook",
+      duration: 4.5,
+      diagram_type: realNum ? (realNum.kind === "speed" ? "medidor" : realNum.kind === "percent" ? "rejilla-puntos" : "dato-clave") : "dato-clave",
+      is_qualitative: !realNum,
+      badge: "Análisis técnico",
+      title: shortenIdea(`Cifras y fuente: ${article.headline}`, 44),
+      teaches_visually: "Sitúa el hecho verificado, la fecha original y los datos exactos de la fuente.",
+      voice_text: t1Text,
+      subtitle: t1Text,
+      trigger_word: firstTrig(t1Text),
+      focus_id: "tec1",
+      zoom_target: "",
+      callout: `${sourceName} · ${publishedAt}`,
+      logo: primaryLogo,
+      image_url: "",
+      elements: [
+        {
+          id: "tec1",
+          label: shortenIdea(article.headline, 48),
+          value: realNum ? realNum.value : publishedAt || "Fuente primaria",
+          num: realNum ? realNum.num : null,
+          max_num: realNum && realNum.kind === "speed" ? Math.max(realNum.num * 1.15, 5) : undefined,
+          detail: t1Text.slice(0, 160),
+          group: "left",
+          date: publishedAt,
+          x: 50,
+          y: 46,
+          highlight: true,
+          logo: primaryLogo,
+          cue_word: firstTrig(t1Text),
+        },
+      ],
+      links: [],
+    },
+    {
+      id: "sc2",
+      role: "build",
+      duration: 4.5,
+      diagram_type: "red",
+      is_qualitative: true,
+      badge: "Mecanismo por capas",
+      title: "Cómo funciona paso a paso",
+      teaches_visually: "Descompone los componentes y términos técnicos del proceso en una red causal.",
+      voice_text: t2Text,
+      subtitle: t2Text,
+      trigger_word: firstTrig(t2Text),
+      focus_id: concepts[1]?.id || concepts[0]?.id || "n1",
+      zoom_target: "",
+      callout: "Componentes verificados",
+      logo: primaryLogo,
+      image_url: "",
+      elements: concepts,
+      links: concepts.slice(1).map((c) => ({ from: concepts[0].id, to: c.id, label: "" })),
+    },
+    {
+      id: "sc3",
+      role: "compare",
+      duration: 4.5,
+      diagram_type: "antes-despues-visual",
+      is_qualitative: true,
+      badge: "Comparativa técnica",
+      title: isPolitics ? "Marcos y sesgos atribuidos" : "Frente a lo conocido",
+      teaches_visually: "Contrasta el estado previo con el avance o marcos documentados en la fuente.",
+      voice_text: t3Text,
+      subtitle: t3Text,
+      trigger_word: firstTrig(t3Text),
+      focus_id: "tec3b",
+      zoom_target: "",
+      callout: isPolitics ? "Ground News · Contraste" : "Línea base vs cambio",
+      logo: primaryLogo,
+      image_url: "",
+      elements: [
+        {
+          id: "tec3a",
+          label: shortenIdea(isPolitics ? (article.politics.perspectives?.[0]?.framing || "Enfoque izquierda") : (beats[0] || "Estado previo"), 52),
+          value: isPolitics ? "Izquierda" : "BASE PREVIA",
+          num: null,
+          detail: stripEllipsisClean(isPolitics ? (article.politics.perspectives?.[0]?.framing || "") : (beats[0] || "")).slice(0, 160),
+          group: "left",
+          date: "",
+          x: 50,
+          y: 30,
+          highlight: false,
+          logo: "",
+          cue_word: firstTrig(t3Text),
+        },
+        {
+          id: "tec3b",
+          label: shortenIdea(isPolitics ? (article.politics.perspectives?.[1]?.framing || "Enfoque derecha") : (beats[2] || beats[1] || takeawayClean), 52),
+          value: isPolitics ? "Derecha" : "NUEVO ENFOQUE",
+          num: null,
+          detail: stripEllipsisClean(isPolitics ? (article.politics.perspectives?.[1]?.framing || "") : (beats[2] || beats[1] || takeawayClean)).slice(0, 160),
+          group: "right",
+          date: publishedAt,
+          x: 50,
+          y: 72,
+          highlight: true,
+          logo: primaryLogo,
+          cue_word: firstTrig(t3Text),
+        },
+      ],
+      links: [],
+    },
+    {
+      id: "sc4",
+      role: "closing",
+      duration: 4.5,
+      diagram_type: "cierre",
+      is_qualitative: true,
+      badge: "Límites y matices",
+      title: "Alcance y verificación",
+      teaches_visually: "Explicita límites, fase de evidencia y trazabilidad a la fuente original.",
+      voice_text: t4Text,
+      subtitle: t4Text,
+      trigger_word: firstTrig(t4Text),
+      focus_id: "tec4",
+      zoom_target: "",
+      callout: `Trazabilidad: ${sourceName}`,
+      logo: primaryLogo,
+      image_url: "",
+      elements: [
+        {
+          id: "tec4",
+          label: shortenIdea(t4Text.replace(/^Límites y alcance verificable:\s*/i, ""), 78),
+          value: "LÍMITES",
+          num: null,
+          detail: t4Text.slice(0, 160),
+          group: "right",
+          date: publishedAt,
+          x: 50,
+          y: 50,
+          highlight: true,
+          logo: primaryLogo,
+          cue_word: firstTrig(t4Text),
+        },
+      ],
+      links: [],
+    },
+  ];
+
+  const techSummary = [t1Text, t2Text, t3Text, t4Text].filter(Boolean);
+  const techFlashcards = [
+    {
+      id: "fc1",
+      tag: "Mecanismo",
+      front: `¿Cuál es el mecanismo técnico central descrito por ${sourceName} en «${shortenIdea(article.headline, 48)}»?`,
+      back: t2Text.replace(/^Mecanismo (?:paso a paso|institucional y atribución):\s*/i, ""),
+    },
+    {
+      id: "fc2",
+      tag: "Datos exactos",
+      front: "¿Qué cifras, fechas o hechos verificables respaldan esta pieza?",
+      back: t1Text.replace(/^Análisis técnico de [^:]+:\s*/i, ""),
+    },
+    {
+      id: "fc3",
+      tag: "Comparativa",
+      front: isPolitics
+        ? "¿Cómo contrastan los distintos enfoques editoriales sobre este tema?"
+        : "¿Qué cambia exactamente frente al enfoque o conocimiento previo?",
+      back: t3Text.replace(/^Compar(?:ación con lo conocido|ativa de marcos editoriales):\s*/i, ""),
+    },
+    {
+      id: "fc4",
+      tag: "Límites y matices",
+      front: "¿Qué límites, condiciones o matices de verificación impone la fuente?",
+      back: t4Text.replace(/^(?:Límites y alcance verificable|Verificación y límites [^:]*):\s*/i, ""),
+    },
+  ];
+  const techSteps = techScenes.map((sc) => ({
+    scene_id: sc.id,
+    title: sc.title,
+    body: sc.voice_text,
+    diagram_type: sc.diagram_type,
+    is_qualitative: sc.is_qualitative,
+    elements: sc.elements,
+    links: sc.links,
+  }));
+
+  return {
+    explainer: {
+      version: 3,
+      revision: 14,
+      format: "diagram-2d",
+      style: "tekia-short",
+      hook_banner: `TÉCNICO · ${shortenIdea(article.headline, 26)}`.toUpperCase().slice(0, 42),
+      level: "tecnico",
+      total_duration: 18.0,
+      hook_question: t1Text,
+      scenes: techScenes,
+    },
+    study: {
+      version: 1,
+      level: "tecnico",
+      summary_sentences: techSummary,
+      simple_summary: [t1Text, t4Text],
+      steps: techSteps,
+      flashcards: techFlashcards,
+    },
+  };
+}
+
+function buildLevelVariantPrompt(article, level) {
+  const normLevel = normalizeExplanationLevel(level);
+  const normalBeats = (article.summary_beats || []).join(" | ");
+  const normalScript = article.explainer ? buildCanonicalScript(article.explainer).fullText : "";
+  const politicsHint =
+    article.category === "politica" && article.politics
+      ? `\nCONTEXTO POLÍTICA (MANTÉN ESTRICTA NEUTRALIDAD): Enfoque izquierda: ${article.politics.perspectives?.[0]?.framing || ""}. Enfoque derecha: ${article.politics.perspectives?.[1]?.framing || ""}. Fact-check: ${article.politics.fact_check?.summary || ""}.\n`
+      : "";
+
+  if (normLevel === "superficial") {
+    return (
+      "Eres editor divulgativo de Swipe en español de España (es-ES). Reescribe esta misma noticia en NIVEL SUPERFICIAL.\n" +
+      "REGLAS ESTRICTAS NIVEL SUPERFICIAL:\n" +
+      "1. Idea principal en lenguaje totalmente llano y directo, CERO jerga técnica sin explicar, pocos datos (solo lo imprescindible).\n" +
+      "2. EXACTAMENTE 3 escenas cortas y directas (`sc1`, `sc2`, `sc3`, 12–22 palabras cada voice_text), claramente más breves y distintas del guion normal.\n" +
+      "3. `summary_sentences`: 2 o 3 frases llanas y cortas.\n" +
+      "4. `flashcards`: EXACTAMENTE 3 flashcards sencillas de idea clave (preguntas fáciles y respuestas de 1 frase).\n" +
+      "5. 100 % fiel a los hechos de la noticia; JAMÁS inventes datos, cifras ni nombres nuevos.\n" +
+      politicsHint +
+      `\nNOTICIA EXACTA (${article.published_at} · ${article.source_name}):\n` +
+      `Titular: ${article.headline}\nPuntos: ${normalBeats}\nTakeaway: ${article.takeaway}\nGuion nivel normal (NO lo copies literal, hazlo mucho más sencillo): ${normalScript.slice(0, 650)}\n\n` +
+      'Devuelve EXCLUSIVAMENTE JSON válido: {"hook_banner":"EN SENCILLO · ...","explainer_scenes":[{"id":"sc1","role":"hook","duration":3.4,"diagram_type":"dato-clave","is_qualitative":true,"badge":"En 10 segundos","title":"Idea clara","teaches_visually":"...","voice_text":"...","trigger_word":"...","focus_id":"e1","callout":"...","logo":"","elements":[{"id":"e1","label":"...","value":"...","num":null,"detail":"...","group":"left","date":""}],"links":[]}],"summary_sentences":["...","..."],"simple_summary":["...","..."],"flashcards":[{"id":"fc1","tag":"Idea clave","front":"...","back":"..."}]}'
+    );
+  }
+
+  return (
+    "Eres editor científico-técnico de Swipe en español de España (es-ES). Reescribe esta misma noticia en NIVEL TÉCNICO.\n" +
+    "REGLAS ESTRICTAS NIVEL TÉCNICO:\n" +
+    "1. Explica el mecanismo paso a paso y por capas, aclarando cada término técnico con precisión y rigor.\n" +
+    "2. Incluye las cifras, fechas y entidades exactas presentes en la fuente (JAMÁS inventes cifras, porcentajes ni muestras fuera de la fuente).\n" +
+    "3. Incluye comparación explícita con lo conocido y límites/matices claros (fase preliminar, alcance, condiciones o verificación).\n" +
+    "4. EXACTAMENTE 4 escenas técnicas (`sc1`..`sc4`, 24–40 palabras cada voice_text), claramente más profundas y distintas del guion normal.\n" +
+    "5. `summary_sentences`: 4 o 5 frases rigurosas y claras.\n" +
+    "6. `flashcards`: EXACTAMENTE 4 flashcards técnicas (Mecanismo, Datos exactos, Comparativa, Límites y matices).\n" +
+    politicsHint +
+    `\nNOTICIA EXACTA (${article.published_at} · ${article.source_name}):\n` +
+    `Titular: ${article.headline}\nPuntos: ${normalBeats}\nTakeaway: ${article.takeaway}\nGuion nivel normal (profundiza con mecanismo, comparativa y límites): ${normalScript.slice(0, 650)}\n\n` +
+    'Devuelve EXCLUSIVAMENTE JSON válido: {"hook_banner":"TÉCNICO · ...","explainer_scenes":[{"id":"sc1","role":"hook","duration":4.5,"diagram_type":"dato-clave","is_qualitative":false,"badge":"Análisis técnico","title":"Mecanismo y cifras","teaches_visually":"...","voice_text":"...","trigger_word":"...","focus_id":"e1","callout":"...","logo":"","elements":[{"id":"e1","label":"...","value":"...","num":null,"detail":"...","group":"left","date":""}],"links":[]}],"summary_sentences":["...","...","...","..."],"simple_summary":["...","..."],"flashcards":[{"id":"fc1","tag":"Mecanismo","front":"...","back":"..."}]}'
+  );
+}
+
+async function generateLevelVariantWithAi(article, level, env, apiKeyOverride = "") {
+  const normLevel = normalizeExplanationLevel(level);
+  if (normLevel === "normal" || !article) return null;
+  const apiKey = apiKeyOverride || env?.GEMINI_API_KEY || "";
+  if (!apiKey) return null;
+
+  const prompt = buildLevelVariantPrompt(article, normLevel);
+  const normalHash = article.explainer ? buildCanonicalScript(article.explainer).scriptHash : "";
+  const models = [env?.GEMINI_MODEL, ...GEMINI_FALLBACK_MODELS].filter(
+    (m, i, arr) => m && arr.indexOf(m) === i
+  );
+
+  for (const model of models) {
+    try {
+      const res = await fetch(`${GEMINI_API_BASE}/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "x-goog-api-key": apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.35, responseMimeType: "application/json" },
+        }),
+        signal: AbortSignal.timeout(18_000),
+      });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403 || res.status === 429) break;
+        continue;
+      }
+      const body = await res.json();
+      const text = (body?.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
+      const parsed = extractJsonObjectFromText(text);
+      const validated = parsed ? validateDualModeWorker(parsed, article, normLevel) : null;
+      if (!validated) continue;
+
+      // Enforce exact structural expectations per level
+      if (normLevel === "superficial") {
+        validated.explainer.scenes = validated.explainer.scenes.slice(0, 3);
+        validated.study.steps = validated.study.steps.slice(0, 3);
+        validated.study.summary_sentences = validated.study.summary_sentences.slice(0, 3);
+        validated.study.flashcards = validated.study.flashcards.slice(0, 3);
+        if (validated.explainer.scenes.length < 3 || validated.study.flashcards.length < 3) continue;
+      } else if (normLevel === "tecnico") {
+        if (validated.explainer.scenes.length < 4 || validated.study.flashcards.length < 4) continue;
+        validated.explainer.scenes = validated.explainer.scenes.slice(0, 4);
+        validated.study.steps = validated.study.steps.slice(0, 4);
+        validated.study.flashcards = validated.study.flashcards.slice(0, 4);
+      }
+
+      const canon = buildCanonicalScript(validated.explainer);
+      if (!canon.words.length || (normalHash && canon.scriptHash === normalHash)) {
+        continue;
+      }
+      validated.explainer.scenes = canon.scenes;
+      validated.explainer.level = normLevel;
+      validated.study.level = normLevel;
+      return {
+        explainer: validated.explainer,
+        study: validated.study,
+        script_hash: canon.scriptHash,
+        source: "gemini",
+      };
+    } catch {
+      // Try next model or fall back deterministically
+    }
+  }
+  return null;
+}
+
+async function getOrCreateArticleLevelVariant(
+  article,
+  rawLevel,
+  env,
+  { allowAi = true, persist = true, apiKeyOverride = "" } = {}
+) {
+  const level = normalizeExplanationLevel(rawLevel);
+  if (!article) return null;
+
+  if (level === "normal") {
+    const baseDual =
+      article.explainer?.scenes?.length >= 3 && article.study
+        ? { explainer: article.explainer, study: article.study }
+        : buildDeterministicDualMode(article, "normal");
+    if (!baseDual) return null;
+    const canon = buildCanonicalScript(baseDual.explainer, article.story);
+    const normExp = canon.scenes.length > 0 ? { ...baseDual.explainer, level: "normal", scenes: canon.scenes } : { ...baseDual.explainer, level: "normal" };
+    return {
+      level: "normal",
+      explainer: normExp,
+      study: { ...baseDual.study, level: "normal" },
+      script_hash: canon.scriptHash,
+      source: "base",
+    };
+  }
+
+  // 1) Check saved variant in D1 (`article_level_variants`)
+  if (env?.DB) {
+    try {
+      const row = await env.DB.prepare(
+        "SELECT explainer_data, study_data, script_hash FROM article_level_variants WHERE article_id = ? AND level = ? LIMIT 1"
+      )
+        .bind(article.id, level)
+        .first();
+      if (row?.explainer_data && row?.study_data) {
+        const exp = safeJsonParse(row.explainer_data, null);
+        const stu = safeJsonParse(row.study_data, null);
+        if (exp?.scenes?.length >= 3 && stu) {
+          const canon = buildCanonicalScript(exp);
+          return {
+            level,
+            explainer: { ...exp, level, scenes: canon.scenes.length > 0 ? canon.scenes : exp.scenes },
+            study: { ...stu, level },
+            script_hash: row.script_hash || canon.scriptHash,
+            source: "d1",
+          };
+        }
+      }
+    } catch {
+      // Fall through to generation
+    }
+  }
+
+  // 2) Generate via Gemini if allowed, else faithful deterministic transformation
+  let generated = allowAi ? await generateLevelVariantWithAi(article, level, env, apiKeyOverride) : null;
+  if (!generated) {
+    const det = buildLevelVariantDeterministic(article, level);
+    if (!det) return null;
+    const canon = buildCanonicalScript(det.explainer);
+    generated = {
+      explainer: { ...det.explainer, level, scenes: canon.scenes.length > 0 ? canon.scenes : det.explainer.scenes },
+      study: { ...det.study, level },
+      script_hash: canon.scriptHash,
+      source: "deterministic",
+    };
+  }
+
+  // 3) Persist in D1 `article_level_variants`
+  if (persist && env?.DB) {
+    try {
+      await env.DB.prepare(
+        `INSERT OR REPLACE INTO article_level_variants
+          (article_id, level, explainer_data, study_data, script_hash, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+        .bind(
+          article.id,
+          level,
+          JSON.stringify(generated.explainer),
+          JSON.stringify(generated.study),
+          generated.script_hash,
+          new Date().toISOString()
+        )
+        .run();
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  return {
+    level,
+    explainer: generated.explainer,
+    study: generated.study,
+    script_hash: generated.script_hash,
+    source: generated.source,
+  };
+}
+
+async function loadArticleByIdForApi(env, origin, articleId) {
+  if (env?.DB) {
+    await ensureDbInitialized(env, origin);
+    const row = await env.DB.prepare("SELECT * FROM articles WHERE id = ? LIMIT 1").bind(articleId).first();
+    if (row) return normalizeArticleRecord(row);
+  }
+  const curatedHit = [...CURATED_POLITICS_ARTICLES, ...CURATED_DAILY_COVERAGE_ARTICLES].find((a) => a.id === articleId);
+  if (curatedHit) return normalizeArticleRecord(curatedHit);
+  if (env?.ASSETS) {
+    const loaded = await loadArchiveFromAssets(env, origin);
+    const hit = (loaded.items || []).find((it) => it.id === articleId);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+async function handleGetArticleLevel(request, env, rawArticleId) {
+  const articleId = decodeURIComponent(String(rawArticleId || "")).trim();
+  if (!articleId || articleId.length > 120 || !/^[a-zA-Z0-9._-]+$/.test(articleId)) {
+    return jsonResponse({ ok: false, error: "invalid_article_id" }, 400);
+  }
+
+  const url = new URL(request.url);
+  const level = normalizeExplanationLevel(url.searchParams.get("level"));
+  const reqVoiceRaw = String(url.searchParams.get("voice") || "").trim();
+  const article = await loadArticleByIdForApi(env, url.origin, articleId);
+  if (!article) {
+    return jsonResponse({ ok: false, error: "not_found" }, 404);
+  }
+
+  const authUser = env.DB ? await requireAuth(request, env.DB, url).catch(() => null) : null;
+  const effKey = env.DB ? await resolveEffectiveGeminiKey(request, env.DB, env, authUser) : { apiKey: env.GEMINI_API_KEY || "" };
+  const variant = await getOrCreateArticleLevelVariant(article, level, env, {
+    allowAi: Boolean(effKey.apiKey),
+    persist: Boolean(env.DB),
+    apiKeyOverride: effKey.apiKey || "",
+  });
+  if (!variant) {
+    return jsonResponse({ ok: false, error: "level_unavailable" }, 500);
+  }
+
+  const targetVoice = VOICE_CATALOG_MAP[reqVoiceRaw]?.id || article.voice_name || SHOWCASE_VOICE_PINS[article.id] || "Kore";
+  const levelAudioVersion = buildAudioVersionForLevel(AUDIO_VERSION_CURRENT, level);
+  let audioSync = null;
+  if (env?.DB && variant.script_hash) {
+    try {
+      audioSync = await readVoiceAudioAlignment(env.DB, article.id, targetVoice, levelAudioVersion, variant.script_hash);
+      if (!audioSync && level === "normal") {
+        audioSync = await readAudioAlignment(env.DB, article.id, variant.script_hash, targetVoice);
+      }
+    } catch {
+      audioSync = null;
+    }
+  }
+
+  return jsonResponse({
+    ok: true,
+    article_id: article.id,
+    level,
+    variant_source: variant.source,
+    headline: article.headline,
+    published_at: article.published_at,
+    ingested_at: article.ingested_at,
+    is_breakthrough: Boolean(article.is_breakthrough),
+    source_name: article.source_name,
+    source_url: article.source_url,
+    politics_type: article.politics_type || null,
+    politics: article.politics || null,
+    voice_name: targetVoice,
+    audio_version: levelAudioVersion,
+    explainer: variant.explainer,
+    study: variant.study,
+    audio_sync: audioSync,
+  });
+}
+
 function buildFullExplainerScript(explainer, story = null) {
   return buildCanonicalScript(explainer, story).fullText;
 }
@@ -9685,10 +11104,12 @@ async function readD1AudioChunked(db, cacheKey) {
   return { content_type: first.content_type, data: merged, speaker: first.speaker, provider: first.provider };
 }
 
-async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "Kore", { forceRegenerate = false, diagErrors = null } = {}) {
+async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "Kore", { forceRegenerate = false, diagErrors = null, level = "normal" } = {}) {
   if (!env.DB || !explainer?.scenes?.length) return { cached: 0, provider: "", error: "" };
   const safeVoice = VOICE_CATALOG_MAP[voiceName]?.id || "Kore";
-  const cacheKey = `${articleId}:full:${safeVoice}:${AUDIO_VERSION_CURRENT}`;
+  const normLevel = normalizeExplanationLevel(level);
+  const levelKey = buildAudioVersionForLevel(AUDIO_VERSION_CURRENT, normLevel);
+  const cacheKey = `${articleId}:full:${safeVoice}:${levelKey}`;
 
   if (!forceRegenerate) {
     try {
@@ -9709,10 +11130,16 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
 
   if (canonical.changed && canonical.scenes.length > 0) {
     try {
-      const updatedExp = { ...explainer, scenes: canonical.scenes };
-      await env.DB.prepare("UPDATE articles SET explainer_data = ? WHERE id = ?")
-        .bind(JSON.stringify(updatedExp), articleId)
-        .run();
+      const updatedExp = { ...explainer, level: normLevel, scenes: canonical.scenes };
+      if (normLevel === "normal") {
+        await env.DB.prepare("UPDATE articles SET explainer_data = ? WHERE id = ?")
+          .bind(JSON.stringify(updatedExp), articleId)
+          .run();
+      } else {
+        await env.DB.prepare("UPDATE article_level_variants SET explainer_data = ?, script_hash = ? WHERE article_id = ? AND level = ?")
+          .bind(JSON.stringify(updatedExp), canonical.scriptHash, articleId, normLevel)
+          .run();
+      }
     } catch {
       // Non-fatal
     }
@@ -9731,8 +11158,16 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
   );
   if (!audio || audio.provider !== "gemini") {
     try {
-      await env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
-        .bind(new Date().toISOString(), articleId)
+      if (normLevel === "normal") {
+        await env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
+          .bind(new Date().toISOString(), articleId)
+          .run();
+      }
+      await env.DB.prepare(
+        `INSERT OR REPLACE INTO audio_level_queue (article_id, level, voice_name, priority, created_at)
+         VALUES (?, ?, ?, ?, ?)`
+      )
+        .bind(articleId, normLevel, safeVoice, normLevel === "normal" ? 10 : 5, new Date().toISOString())
         .run();
     } catch {
       // Non-fatal
@@ -9742,11 +11177,21 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
 
   const nowIso = new Date().toISOString();
   try {
-    // Replace old non-es-ES rows ONLY AFTER new 24 kHz Gemini es-ES WAV succeeds!
+    // Replace ONLY legacy non-v8-es rows (NEVER wipe other levels like v8-es:superficial / v8-es:tecnico!)
     await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ? AND cache_key NOT LIKE ?")
       .bind(articleId, `%:${AUDIO_VERSION_CURRENT}%`)
       .run();
+    await env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?")
+      .bind(cacheKey, `${cacheKey}#c%`)
+      .run();
     await writeD1AudioChunked(env.DB, cacheKey, articleId, "full", safeVoice, "gemini", audio.contentType, audio.bytes, nowIso);
+    try {
+      await env.DB.prepare("DELETE FROM audio_level_queue WHERE article_id = ? AND level = ?")
+        .bind(articleId, normLevel)
+        .run();
+    } catch {
+      // Non-fatal
+    }
     // Extract REAL word-level timestamps directly from the Gemini WAV audio (0 Gemini calls!)
     let synced = false;
     let aligner = "";
@@ -9754,7 +11199,7 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     try {
       const alignment = await extractRealWordTimingsFromWav(env, audio.bytes, canonical);
       if (alignment.ok) {
-        await saveVoiceAudioAlignment(env.DB, articleId, safeVoice, AUDIO_VERSION_CURRENT, alignment);
+        await saveVoiceAudioAlignment(env.DB, articleId, safeVoice, levelKey, alignment);
         synced = true;
         aligner = alignment.aligner;
         matchRatio = alignment.match_ratio;
@@ -9765,6 +11210,8 @@ async function precacheFullArticleAudio(env, articleId, explainer, voiceName = "
     return {
       cached: 1,
       provider: "gemini",
+      level: normLevel,
+      audio_version: levelKey,
       lang: VOICE_LANGUAGE_CODE,
       gemini_voice_id: audio.geminiVoiceId || safeVoice,
       native_es_es: Boolean(audio.nativeEsEs),
@@ -10051,12 +11498,22 @@ function trimAtSentenceBoundary(text, softMaxWords = 38, singleSentenceMaxWords 
 
 async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, lane, subreq) {
   const isPolitics = lane === "politica" || entry.category === "politica";
+  const isBreakthrough = lane === "breakthrough" || Boolean(entry.is_breakthrough);
   const politicsUnifiedBlock = isPolitics ? buildPoliticsPromptRules(entry) : "";
+  const breakthroughUnifiedBlock = isBreakthrough
+    ? "REGLAS OBLIGATORIAS «NUEVO DE VERDAD» (INVENTO / ESTUDIO / DESCUBRIMIENTO VERIFICABLE):\n" +
+      "- 1) Gancho claro: qué se ha descubierto o inventado exactamente según la fuente primaria.\n" +
+      "- 2) Mecanismo explicado por capas: cómo funciona paso a paso sin humo ni saltos mágicos.\n" +
+      "- 3) Comparación con lo conocido: qué mejora o cambia frente al estado actual.\n" +
+      "- 4) Límites claros obligatorios: fase preliminar, tamaño de muestra o alcance real (ej. 'probado solo en ratones, aún no en humanos', 'prueba en laboratorio', 'solo a escala de centro de datos').\n" +
+      "- NUNCA inventes cifras, muestras ni promesas fuera de la fuente.\n"
+    : "";
   const politicsJsonField = isPolitics
     ? ',"politics":{"type":"espana","type_label":"España","ground_news_url":"https://ground.news/","bias_distribution":{"left":35,"center":30,"right":35},"perspectives":[{"side":"izquierda","side_label":"Enfoque izquierda","outlet":"Medio","bias_label":"Izquierda / Centro-izquierda","framing":"Resumen neutral","url":"https://..."},{"side":"derecha","side_label":"Enfoque derecha","outlet":"Medio","bias_label":"Derecha / Centro-derecha","framing":"Resumen neutral","url":"https://..."}],"fact_check":{"status":"En contexto","summary":"Dato verificable neutral","source_name":"Maldita.es / Ground News","url":"https://ground.news/"},"sources":[{"name":"Fuente","bias":"centro","bias_label":"Centro","url":"https://..."}]}'
     : "";
   const prompt =
-    "Eres redactor de divulgación tecnológica, científica y actualidad verificada en español. En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
+    "Eres redactor de divulgación tecnológica, científica y actualidad verificada en español de España (es-ES). En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
+    breakthroughUnifiedBlock +
     politicsUnifiedBlock +
     "ESTILO OBLIGATORIO (si no se puede explicar claro, devuelve pass_quality=false):\n" +
     "- Usa siempre el nombre exacto del producto o proyecto de la fuente; NUNCA escribas 'Swipe' como nombre del producto de la noticia.\n" +
@@ -10178,29 +11635,30 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   // Strict Cloudflare Free Tier subrequest budget guard (limit = 50 external fetches per invocation)
   const subreq = { count: 0, limit: 40 };
   const { spainToday, spainYesterday } = getSpainDates(new Date(startedMs));
+  const spainMonthStart = getSpainDateString(-30, new Date(startedMs));
 
   const isEveningRun = scheduledCron === "25 17 * * *";
-  // Criterio 1: Noticias nuevas de ayer (máx. 20/día en total, sin relleno)
-  // Criterio 2: Curiosidades evergreen (máx. 1/campo/día, máx. 17/día, sin relleno)
-  const targetGeneral = prioritySourceId ? 0 : 4;
-  const targetPolitics = prioritySourceId ? 0 : isEveningRun ? 2 : 3;
+  // Visión cerrada: hasta 20 noticias relevantes/día SIN curiosidades de relleno (`evergreen`),
+  // reservando 2–3 huecos protegidos «nuevo de verdad» (estudios, inventos y descubrimientos verificables).
+  const targetBreakthrough = prioritySourceId ? 0 : isEveningRun ? 2 : 3;
   const targetAi = prioritySourceId ? 2 : isEveningRun ? 3 : 4;
-  const targetCuriosities = prioritySourceId ? 0 : 3;
+  const targetPolitics = prioritySourceId ? 0 : isEveningRun ? 2 : 3;
+  const targetGeneral = prioritySourceId ? 0 : 4;
 
+  let addedBreakthrough = 0;
   let addedGeneral = 0;
   let addedPolitics = 0;
   let addedAi = 0;
-  let addedCuriosities = 0;
+  let discardedBreakthrough = 0;
   let discardedAi = 0;
   let discardedPolitics = 0;
   let discardedGeneral = 0;
-  let discardedCuriosities = 0;
   let republicationsRejected = 0;
   let wrongDateSkipped = 0;
+  const discardReasonsBreakthrough = [];
   const discardReasonsAi = [];
   const discardReasonsPolitics = [];
   const discardReasonsGeneral = [];
-  const discardReasonsCuriosities = [];
   let duplicateIgnored = 0;
   let imagesGenerated = 0;
   let storiesGenerated = 0;
@@ -10217,36 +11675,35 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   };
   const notes = [gate.reason, `España hoy=${spainToday} ayer=${spainYesterday}`];
 
-  // Control diario en D1: cuántas noticias nuevas y curiosidades por campo entraron hoy (hora España)
+  // Control diario en D1: cuántas noticias relevantes entraron hoy (hora España, máx. 20/día sin relleno)
   const recentIngestedRows = await env.DB.prepare(
-    `SELECT kind, category, created_at FROM articles ORDER BY created_at DESC LIMIT 250`
+    `SELECT kind, created_at FROM articles ORDER BY created_at DESC LIMIT 250`
   ).all();
   let newsAddedTodayInDb = 0;
-  const curiositiesTodayByCat = {};
   for (const r of recentIngestedRows.results || []) {
     const ingDay = toSpainDateKeyFromIso(r.created_at, "");
     if (ingDay !== spainToday) continue;
-    if (r.kind === "evergreen") {
-      const cat = normalizeCategory(r.category);
-      curiositiesTodayByCat[cat] = (curiositiesTodayByCat[cat] || 0) + 1;
-    } else {
+    if (r.kind !== "evergreen") {
       newsAddedTodayInDb += 1;
     }
   }
   const remainingDailyNewsQuota = Math.max(0, 20 - newsAddedTodayInDb);
 
-  // 1) Cargar fuentes: 2 fijas IA + 2 rotativas IA + 2 rotativas Política + 3 generales + 2 curiosidades = máx 11 fetches
+  // 1) Cargar fuentes: 2 fijas IA + 2 rotativas IA + 2 rotativas «nuevo de verdad» + 2 rotativas Política + 3 generales = máx 11 fetches
   const sourcesJson = await fetchAssetJson(env, origin, "/config/sources.json");
   const allSources = (Array.isArray(sourcesJson) ? sourcesJson : sourcesJson?.sources || []).filter(
     (s) => s && s.rss_url && s.enabled !== false
   );
+  const breakthroughSources = allSources.filter((s) => Boolean(s.breakthrough_source) && s.content_kind !== "evergreen");
   const aiSources = allSources.filter((s) => (s.lane === "ia" || s.category === "ia") && s.content_kind !== "evergreen");
   const politicsSources = allSources.filter((s) => s.category === "politica" && s.content_kind !== "evergreen");
   const generalSources = allSources.filter(
-    (s) => s.lane !== "ia" && s.category !== "ia" && s.category !== "politica" && s.content_kind !== "evergreen"
-  );
-  const curiositySources = allSources.filter(
-    (s) => (s.content_kind === "evergreen" || s.content_kind === "both") && (curiositiesTodayByCat[normalizeCategory(s.category)] || 0) < 1
+    (s) =>
+      s.lane !== "ia" &&
+      s.category !== "ia" &&
+      s.category !== "politica" &&
+      !s.breakthrough_source &&
+      s.content_kind !== "evergreen"
   );
 
   const runCounterRow = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM pipeline_runs").first();
@@ -10262,46 +11719,56 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     return out;
   };
 
+  let selectedBreakthroughSources = [];
   let selectedAiSources = [];
   let selectedPoliticsSources = [];
   let selectedGeneralSources = [];
-  let selectedCuriositySources = [];
-  let effectiveTargetAi = Math.min(targetAi, remainingDailyNewsQuota);
-  let effectiveTargetPolitics = Math.min(targetPolitics, Math.max(0, remainingDailyNewsQuota - effectiveTargetAi));
-  let effectiveTargetGeneral = Math.min(targetGeneral, Math.max(0, remainingDailyNewsQuota - effectiveTargetAi - effectiveTargetPolitics));
+  let effectiveTargetBreakthrough = Math.min(targetBreakthrough, remainingDailyNewsQuota);
+  let effectiveTargetAi = Math.min(targetAi, Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough));
+  let effectiveTargetPolitics = Math.min(
+    targetPolitics,
+    Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough - effectiveTargetAi)
+  );
+  let effectiveTargetGeneral = Math.min(
+    targetGeneral,
+    Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough - effectiveTargetAi - effectiveTargetPolitics)
+  );
   if (prioritySourceId) {
     const exact = allSources.filter((s) => s.id === prioritySourceId);
     if (exact.length && exact[0].category === "politica") {
       selectedPoliticsSources = exact;
+      effectiveTargetBreakthrough = 0;
       effectiveTargetAi = 0;
       effectiveTargetPolitics = Math.min(2, remainingDailyNewsQuota || 2);
       effectiveTargetGeneral = 0;
+    } else if (exact.length && exact[0].breakthrough_source) {
+      selectedBreakthroughSources = exact;
+      effectiveTargetBreakthrough = Math.min(2, remainingDailyNewsQuota || 2);
+      effectiveTargetAi = 0;
+      effectiveTargetPolitics = 0;
+      effectiveTargetGeneral = 0;
     } else {
       selectedAiSources = exact.length ? exact : aiSources.slice(0, 2);
+      effectiveTargetBreakthrough = 0;
       effectiveTargetAi = Math.min(2, remainingDailyNewsQuota || 2);
       effectiveTargetPolitics = 0;
       effectiveTargetGeneral = 0;
     }
   } else {
-    const pinnedAi = aiSources.filter((s) => s.always_fetch).slice(0, 2);
-    const pinnedIds = new Set(pinnedAi.map((s) => s.id));
+    selectedBreakthroughSources = pickRotating(breakthroughSources, 2);
+    const btIds = new Set(selectedBreakthroughSources.map((s) => s.id));
+    const pinnedAi = aiSources.filter((s) => s.always_fetch && !btIds.has(s.id)).slice(0, 2);
+    const pinnedIds = new Set([...btIds, ...pinnedAi.map((s) => s.id)]);
     const rotatingAi = pickRotating(aiSources.filter((s) => !pinnedIds.has(s.id)), 2);
     selectedAiSources = [...pinnedAi, ...rotatingAi];
     selectedPoliticsSources = pickRotating(politicsSources, 2);
     selectedGeneralSources = pickRotating(generalSources, 3);
-    const alreadyPickedSrcIds = new Set(
-      [...selectedAiSources, ...selectedPoliticsSources, ...selectedGeneralSources].map((s) => s.id)
-    );
-    selectedCuriositySources = pickRotating(
-      curiositySources.filter((s) => !alreadyPickedSrcIds.has(s.id)),
-      2
-    );
   }
   const selectedSources = [
+    ...selectedBreakthroughSources,
     ...selectedAiSources,
     ...selectedPoliticsSources,
     ...selectedGeneralSources,
-    ...selectedCuriositySources,
   ];
 
   // Índice de deduplicación ANTES de generar (URL canónica + title_hash + similitud de titular)
@@ -10312,7 +11779,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const seenHashes = new Set((existingRows.results || []).map((r) => r.title_hash));
   const seenTitleSets = (existingRows.results || []).map((r) => titleWordSet(r.headline));
 
-  const curiosityCandidates = [];
+  const extraBreakthroughCandidates = [];
 
   const collectLaneCandidates = async (sources, lane) => {
     const list = [];
@@ -10331,18 +11798,16 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         );
         if (!resp.ok) {
           failedSources += 1;
-          if (lane === "ia") discardReasonsAi.push(`fuente_caida:${src.id}(${resp.status})`);
+          if (lane === "breakthrough") discardReasonsBreakthrough.push(`fuente_caida:${src.id}(${resp.status})`);
+          else if (lane === "ia") discardReasonsAi.push(`fuente_caida:${src.id}(${resp.status})`);
           else if (lane === "politica") discardReasonsPolitics.push(`fuente_caida:${src.id}(${resp.status})`);
-          else if (lane === "curiosidades") discardReasonsCuriosities.push(`fuente_caida:${src.id}(${resp.status})`);
           continue;
         }
         const xmlText = await resp.text();
         const parsed = parseRssOrAtomEntries(xmlText, src);
         let perSource = 0;
-        let perSourceCuriosity = 0;
         for (const entry of parsed) {
-          if (lane === "curiosidades" && perSourceCuriosity >= 1) break;
-          if (lane !== "curiosidades" && perSource >= 2 && perSourceCuriosity >= 1) break;
+          if (perSource >= 2) break;
 
           const tHash = await sha256Hex(normalizeText(entry.raw_title), 32);
           if (
@@ -10357,15 +11822,15 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
           const repubCheck = detectOldRepublication(entry, spainYesterday);
           if (repubCheck.rejected) {
             republicationsRejected += 1;
-            if (lane === "ia") {
+            if (lane === "breakthrough") {
+              discardedBreakthrough += 1;
+              discardReasonsBreakthrough.push(`republicacion_vieja:${src.id}`);
+            } else if (lane === "ia") {
               discardedAi += 1;
               discardReasonsAi.push(`republicacion_vieja:${src.id}`);
             } else if (lane === "politica") {
               discardedPolitics += 1;
               discardReasonsPolitics.push(`republicacion_vieja:${src.id}`);
-            } else if (lane === "curiosidades") {
-              discardedCuriosities += 1;
-              discardReasonsCuriosities.push(`republicacion_vieja:${src.id}`);
             } else {
               discardedGeneral += 1;
               discardReasonsGeneral.push("republicacion_vieja");
@@ -10375,15 +11840,15 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
 
           const utilCheck = evaluateCandidateUtility(entry);
           if (!utilCheck.ok) {
-            if (lane === "ia") {
+            if (lane === "breakthrough") {
+              discardedBreakthrough += 1;
+              discardReasonsBreakthrough.push(`${utilCheck.reason}:${src.id}`);
+            } else if (lane === "ia") {
               discardedAi += 1;
               discardReasonsAi.push(`${utilCheck.reason}:${src.id}`);
             } else if (lane === "politica") {
               discardedPolitics += 1;
               discardReasonsPolitics.push(`${utilCheck.reason}:${src.id}`);
-            } else if (lane === "curiosidades") {
-              discardedCuriosities += 1;
-              discardReasonsCuriosities.push(`${utilCheck.reason}:${src.id}`);
             } else {
               discardedGeneral += 1;
               discardReasonsGeneral.push(utilCheck.reason);
@@ -10391,48 +11856,37 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
             continue;
           }
 
-          const cat = normalizeCategory(entry.category);
-          if (lane === "curiosidades") {
-            if ((curiositiesTodayByCat[cat] || 0) < 1 && isEvergreenCuriosityCandidate(entry)) {
-              seenUrls.add(entry.canonical_url);
-              seenHashes.add(tHash);
-              seenTitleSets.push(titleWordSet(entry.raw_title));
-              list.push({ ...entry, _lane: "curiosidades", target_kind: "evergreen" });
-              perSourceCuriosity += 1;
-            } else {
-              discardedCuriosities += 1;
-              discardReasonsCuriosities.push(`cupo_o_no_curiosidad:${cat}`);
-            }
-            continue;
-          }
+          const isBt = isBreakthroughCandidate(entry);
+          const pubDay = String(entry.published_at || "");
+          const hasPub = entry.has_pub_date !== false && /^\d{4}-\d{2}-\d{2}$/.test(pubDay);
 
-          // Criterio 1 (Noticias nuevas): EXCLUSIVAMENTE published_at === spainYesterday (hora España)
-          if (entry.has_pub_date !== false && entry.published_at === spainYesterday && perSource < 2) {
+          // Noticias de ayer (Diarias): published_at === spainYesterday
+          if (hasPub && pubDay === spainYesterday) {
             seenUrls.add(entry.canonical_url);
             seenHashes.add(tHash);
             seenTitleSets.push(titleWordSet(entry.raw_title));
-            list.push({ ...entry, _lane: lane, target_kind: "news" });
+            list.push({ ...entry, _lane: lane, target_kind: "news", is_breakthrough: isBt });
             perSource += 1;
             continue;
           }
 
-          // Criterio 2 (Curiosidades desde fuentes 'both' si el campo aún no tiene curiosidad hoy)
-          if (
-            targetCuriosities > 0 &&
-            perSourceCuriosity < 1 &&
-            (curiositiesTodayByCat[cat] || 0) < 1 &&
-            isEvergreenCuriosityCandidate(entry)
-          ) {
+          // Hueco protegido «nuevo de verdad» (2–30 días): entra con su fecha original REAL (NUNCA disfrazado de ayer)
+          if (isBt && hasPub && pubDay >= spainMonthStart && pubDay < spainYesterday) {
             seenUrls.add(entry.canonical_url);
             seenHashes.add(tHash);
             seenTitleSets.push(titleWordSet(entry.raw_title));
-            curiosityCandidates.push({ ...entry, _lane: "curiosidades", target_kind: "evergreen" });
-            perSourceCuriosity += 1;
+            const btEntry = { ...entry, _lane: "breakthrough", target_kind: "news", is_breakthrough: true };
+            if (lane === "breakthrough") list.push(btEntry);
+            else extraBreakthroughCandidates.push(btEntry);
+            perSource += 1;
             continue;
           }
 
           wrongDateSkipped += 1;
-          if (lane === "ia") {
+          if (lane === "breakthrough") {
+            discardedBreakthrough += 1;
+            discardReasonsBreakthrough.push(`fecha_fuera_rango:${src.id}`);
+          } else if (lane === "ia") {
             discardedAi += 1;
             discardReasonsAi.push(`fecha_no_ayer:${src.id}`);
           } else if (lane === "politica") {
@@ -10445,20 +11899,26 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         }
       } catch (err) {
         failedSources += 1;
-        if (lane === "ia") discardReasonsAi.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
+        if (lane === "breakthrough") discardReasonsBreakthrough.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
+        else if (lane === "ia") discardReasonsAi.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
         else if (lane === "politica") discardReasonsPolitics.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
-        else if (lane === "curiosidades") discardReasonsCuriosities.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
       }
     }
     return list;
   };
 
+  const directBtCandidates = await collectLaneCandidates(selectedBreakthroughSources, "breakthrough");
   const aiCandidates = await collectLaneCandidates(selectedAiSources, "ia");
   const politicsCandidates = await collectLaneCandidates(selectedPoliticsSources, "politica");
   const generalCandidates = await collectLaneCandidates(selectedGeneralSources, "general");
-  const directCuriosityCandidates = await collectLaneCandidates(selectedCuriositySources, "curiosidades");
-  const allCuriosityCandidates = [...directCuriosityCandidates, ...curiosityCandidates];
-  const candidates = [...aiCandidates, ...politicsCandidates, ...generalCandidates, ...allCuriosityCandidates];
+  // Prioriza hallazgos «nuevo de verdad» de ayer primero y después los de 2–30 días con su fecha original real
+  const breakthroughCandidates = [...directBtCandidates, ...extraBreakthroughCandidates].sort((a, b) => {
+    const aYest = a.published_at === spainYesterday ? 0 : 1;
+    const bYest = b.published_at === spainYesterday ? 0 : 1;
+    if (aYest !== bYest) return aYest - bYest;
+    return String(b.published_at || "").localeCompare(String(a.published_at || ""));
+  });
+  const candidates = [...breakthroughCandidates, ...aiCandidates, ...politicsCandidates, ...generalCandidates];
 
   const fatalTracker = { consecutiveFatal: 0, lastError: "" };
 
@@ -10501,33 +11961,24 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
 
   const processLane = async (laneEntries, lane, maxPublish) => {
     let published = 0;
-    const isCuriosityLane = lane === "curiosidades";
     const maxAttempts = Math.min(laneEntries.length, maxPublish + 2);
     for (let i = 0; i < maxAttempts && published < maxPublish; i += 1) {
       const entry = laneEntries[i];
-      const entryCat = normalizeCategory(entry.category);
-      if (isCuriosityLane && (curiositiesTodayByCat[entryCat] || 0) >= 1) {
-        continue;
-      }
-      const effectivePromptLane = isCuriosityLane
-        ? entryCat === "politica"
-          ? "politica"
-          : "general"
-        : lane;
+      const effectivePromptLane = entry.is_breakthrough ? "breakthrough" : lane;
       const unified = await generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, effectivePromptLane, subreq);
       if (!unified) continue;
 
       if (unified.pass_quality === false) {
         const reason = String(unified.reject_reason || "baja utilidad").slice(0, 48);
-        if (lane === "ia") {
+        if (lane === "breakthrough") {
+          discardedBreakthrough += 1;
+          discardReasonsBreakthrough.push(reason);
+        } else if (lane === "ia") {
           discardedAi += 1;
           discardReasonsAi.push(`${entry.raw_title.slice(0, 24)}: ${reason}`);
         } else if (lane === "politica") {
           discardedPolitics += 1;
           discardReasonsPolitics.push(reason);
-        } else if (lane === "curiosidades") {
-          discardedCuriosities += 1;
-          discardReasonsCuriosities.push(reason);
         } else {
           discardedGeneral += 1;
           discardReasonsGeneral.push(reason);
@@ -10536,12 +11987,13 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       }
 
       const article = await assembleWorkerArticle(
-        { ...entry, target_kind: isCuriosityLane ? "evergreen" : "news" },
+        { ...entry, target_kind: "news", is_breakthrough: Boolean(entry.is_breakthrough) },
         unified,
         diag
       );
       if (!article) continue;
-      article.kind = isCuriosityLane ? "evergreen" : "news";
+      article.kind = "news";
+      article.is_breakthrough = Boolean(entry.is_breakthrough || detectIsBreakthrough(article));
       if (lane === "ia") {
         article.category = "ia";
         article.category_label = CATEGORY_LABELS.ia;
@@ -10585,9 +12037,6 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
         const changes = Number(insertRes?.meta?.changes ?? 1);
         if (changes > 0) {
           published += 1;
-          if (isCuriosityLane) {
-            curiositiesTodayByCat[article.category] = (curiositiesTodayByCat[article.category] || 0) + 1;
-          }
         } else {
           duplicateIgnored += 1;
           continue;
@@ -10600,27 +12049,31 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
       // Solo 1 audio continuo `full` por pieza nueva mientras quede margen de subrequests (< 36)
       if (dual?.explainer && subreq.count < 36) {
         subreq.count += 1;
-        const aRes = await precacheFullArticleAudio(env, article.id, dual.explainer, assignedVoice);
+        const aRes = await precacheFullArticleAudio(env, article.id, dual.explainer, assignedVoice, { level: "normal" });
         audioPrecached += aRes.cached ? 1 : 0;
       }
     }
     return published;
   };
 
-  addedAi = await processLane(aiFiltered.selected, "ia", effectiveTargetAi);
+  addedBreakthrough = await processLane(breakthroughCandidates, "breakthrough", effectiveTargetBreakthrough);
+  // Si quedaron huecos libres del bloque protegido, se reasignan a IA/Política/General sin superar el tope diario de 20
+  const unusedBtSlots = Math.max(0, effectiveTargetBreakthrough - addedBreakthrough);
+  addedAi = await processLane(aiFiltered.selected, "ia", effectiveTargetAi + Math.min(1, unusedBtSlots));
   addedPolitics = await processLane(polFiltered.selected, "politica", effectiveTargetPolitics);
-  addedGeneral = await processLane(genFiltered.selected, "general", effectiveTargetGeneral);
-  addedCuriosities = targetCuriosities > 0
-    ? await processLane(allCuriosityCandidates, "curiosidades", targetCuriosities)
-    : 0;
-  const newsAddedCount = addedAi + addedPolitics + addedGeneral;
-  const addedCount = newsAddedCount + addedCuriosities;
+  addedGeneral = await processLane(
+    genFiltered.selected,
+    "general",
+    Math.max(0, remainingDailyNewsQuota - addedBreakthrough - addedAi - addedPolitics)
+  );
+  const newsAddedCount = addedBreakthrough + addedAi + addedPolitics + addedGeneral;
+  const addedCount = newsAddedCount;
 
   const uniqueSample = (arr) => [...new Set(arr)].slice(0, 3).join("; ");
+  notes.push(`Nuevo de verdad=${addedBreakthrough}/${effectiveTargetBreakthrough} (descartadas=${discardedBreakthrough}${discardReasonsBreakthrough.length ? `: ${uniqueSample(discardReasonsBreakthrough)}` : ""})`);
   notes.push(`Carril IA=${addedAi}/${effectiveTargetAi} (descartadas=${discardedAi}${discardReasonsAi.length ? `: ${uniqueSample(discardReasonsAi)}` : ""})`);
   notes.push(`Carril Política=${addedPolitics}/${effectiveTargetPolitics} (descartadas=${discardedPolitics}${discardReasonsPolitics.length ? `: ${uniqueSample(discardReasonsPolitics)}` : ""})`);
   notes.push(`Carril General=${addedGeneral}/${effectiveTargetGeneral} (descartadas=${discardedGeneral}${discardReasonsGeneral.length ? `: ${uniqueSample(discardReasonsGeneral)}` : ""})`);
-  notes.push(`Curiosidades=${addedCuriosities}/${targetCuriosities} (descartadas=${discardedCuriosities}${discardReasonsCuriosities.length ? `: ${uniqueSample(discardReasonsCuriosities)}` : ""})`);
   if (republicationsRejected > 0) notes.push(`republicacion_vieja=${republicationsRejected}`);
   if (wrongDateSkipped > 0) notes.push(`fecha_no_ayer=${wrongDateSkipped}`);
   if (diag.aiModelUsed) notes.push(`IA=${diag.aiModelUsed.split("/").pop()}`);
@@ -10638,7 +12091,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   if (duplicateIgnored > 0) notes.push(`duplicadas_D1=${duplicateIgnored}`);
   if (failedSources > 0) notes.push(`fuentes_caidas=${failedSources}/${selectedSources.length}`);
 
-  // Priority Gemini 24 kHz audio backfill for showcases & newest pieces whenever free quota permits
+  // Priority Gemini 24 kHz audio backfill for audio_level_queue, yesterday's news & newest pieces whenever free quota permits
   if (subreq.count < 40 && env.GEMINI_API_KEY) {
     try {
       const bf = await runGeminiAudioPriorityBackfill(env, 4);
@@ -10667,7 +12120,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   let runStatus = "ok";
   if (addedCount > 0) {
     runStatus = diag.insertErrors.length > 0 ? "partial" : "ok";
-  } else if (candidates.length > 0 && discardedAi + discardedPolitics + discardedGeneral >= candidates.length && !fatalTracker.lastError && diag.aiErrors.length === 0) {
+  } else if (candidates.length > 0 && discardedBreakthrough + discardedAi + discardedPolitics + discardedGeneral >= candidates.length && !fatalTracker.lastError && diag.aiErrors.length === 0) {
     runStatus = "no_new";
     notes.push("Filtro estricto descartó todas las candidatas (sin relleno)");
   } else if (candidates.length > 0) {
@@ -10685,10 +12138,10 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     notes.push("Todas las fuentes RSS de esta tanda fallaron");
   } else if (imagesGenerated > 0 || storiesBackfilled > 0) {
     runStatus = "ok";
-    notes.push("Sin artículos nuevos en estas 5 fuentes; se convirtieron piezas 2D/Texto o imágenes pendientes");
+    notes.push("Sin artículos nuevos en estas fuentes; se convirtieron piezas 2D/Texto o imágenes pendientes");
   } else {
     runStatus = "no_new";
-    notes.push("Sin artículos nuevos en las 5 fuentes de esta tanda (ya estaban en D1)");
+    notes.push("Sin artículos nuevos en las fuentes de esta tanda (ya estaban en D1)");
   }
 
   const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length} · subrequests=${subreq.count}/50 · pendientes_dual=${storiesPending}`;
@@ -10722,7 +12175,8 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     finished_at: finishedAt,
     added_count: addedCount,
     news_added_count: newsAddedCount,
-    curiosities_added_count: addedCuriosities,
+    breakthroughs_added_count: addedBreakthrough,
+    curiosities_added_count: 0,
     republications_rejected: republicationsRejected,
     wrong_date_skipped: wrongDateSkipped,
     images_generated: imagesGenerated,
@@ -11834,13 +13288,18 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
   }
 
   const url = new URL(request.url);
+  const level = normalizeExplanationLevel(url.searchParams.get("level"));
   const rawVer = (url.searchParams.get("v") || AUDIO_VERSION_CURRENT).trim();
-  const audioVersion = /^[a-zA-Z0-9._-]{1,16}$/.test(rawVer) ? rawVer : AUDIO_VERSION_CURRENT;
+  const baseAudioVersion = /^[a-zA-Z0-9._-]{1,16}$/.test(rawVer.replace(/:(superficial|normal|tecnico)$/i, ""))
+    ? rawVer.replace(/:(superficial|normal|tecnico)$/i, "")
+    : AUDIO_VERSION_CURRENT;
+  const levelKey = buildAudioVersionForLevel(baseAudioVersion, level);
+  const audioVersion = levelKey;
   const reqVoiceRaw = (url.searchParams.get("voice") || "").trim();
   const hasExplicitVoice = Boolean(VOICE_CATALOG_MAP[reqVoiceRaw]?.id);
   const strictVoice = (url.searchParams.get("strict_voice") === "1" || hasExplicitVoice) && hasExplicitVoice;
   const isFullArticle = shotId === "full";
-  const isEsEsVersion = audioVersion === AUDIO_VERSION_CURRENT || url.searchParams.get("lang") === VOICE_LANGUAGE_CODE;
+  const isEsEsVersion = baseAudioVersion === AUDIO_VERSION_CURRENT || url.searchParams.get("lang") === VOICE_LANGUAGE_CODE;
 
   // Resolver voz fija de la pieza o voz favorita explícita solicitada por el usuario
   let resolvedVoice = VOICE_CATALOG_MAP[reqVoiceRaw]?.id || "";
@@ -11849,7 +13308,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     try {
       await ensureDbInitialized(env, url.origin);
       articleRowForVoice = await env.DB.prepare(
-        "SELECT explainer_data, story_data, voice_name FROM articles WHERE id = ?"
+        "SELECT * FROM articles WHERE id = ?"
       )
         .bind(articleId)
         .first();
@@ -11870,7 +13329,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
 
   const cache = caches.default;
   const cacheReq = new Request(
-    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${encodeURIComponent(audioVersion)}&voice=${encodeURIComponent(resolvedVoice)}&lang=${encodeURIComponent(VOICE_LANGUAGE_CODE)}&strict=${strictVoice ? "1" : "0"}`,
+    `${url.origin}/api/audio/${encodeURIComponent(articleId)}/${encodeURIComponent(shotId)}?v=${encodeURIComponent(levelKey)}&level=${encodeURIComponent(level)}&voice=${encodeURIComponent(resolvedVoice)}&lang=${encodeURIComponent(VOICE_LANGUAGE_CODE)}&strict=${strictVoice ? "1" : "0"}`,
     { method: "GET" }
   );
 
@@ -11887,7 +13346,8 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       "X-Swipe-Audio-Provider": safeProvider,
       "X-Swipe-Audio-Voice": resolvedVoice,
       "X-Swipe-Audio-Lang": VOICE_LANGUAGE_CODE,
-      "X-Swipe-Audio-Version": audioVersion,
+      "X-Swipe-Audio-Version": levelKey,
+      "X-Swipe-Audio-Level": level,
       ...extraHeaders,
     };
     if (rangeHeader) {
@@ -11917,37 +13377,44 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     });
   };
 
-  // 1) Resolve explainer/story early so we know the canonical scriptHash for real-word alignment verification
-  let explainerObj = safeJsonParse(articleRowForVoice?.explainer_data, null);
-  let storyObj = safeJsonParse(articleRowForVoice?.story_data, null);
-  if (!explainerObj && !storyObj && env.ASSETS) {
-    for (const blkPath of ["/data/blocks/block-0001.json", "/data/blocks/block-0002.json", "/data/blocks/block-0003.json"]) {
-      const blk = await fetchAssetJson(env, url.origin, blkPath);
-      const hit = (blk?.items || []).find((it) => it?.id === articleId);
-      if (hit?.explainer || hit?.story) {
-        explainerObj = hit.explainer || null;
-        storyObj = hit.story || null;
-        break;
-      }
+  // 1) Resolve explainer/story for the EXACT requested level (NEVER use `normal` script for `superficial` or `tecnico`!)
+  let normalizedArt = articleRowForVoice ? normalizeArticleRecord(articleRowForVoice) : null;
+  if (!normalizedArt) {
+    normalizedArt = await loadArticleByIdForApi(env, url.origin, articleId);
+  }
+  let explainerObj = normalizedArt?.explainer || safeJsonParse(articleRowForVoice?.explainer_data, null);
+  let storyObj = normalizedArt?.story || safeJsonParse(articleRowForVoice?.story_data, null);
+  if (isFullArticle && level !== "normal" && normalizedArt) {
+    const levelVariant = await getOrCreateArticleLevelVariant(normalizedArt, level, env, {
+      allowAi: false,
+      persist: Boolean(env.DB),
+    });
+    if (levelVariant?.explainer) {
+      explainerObj = levelVariant.explainer;
+      storyObj = null;
     }
   }
-  const canonicalData = isFullArticle ? buildCanonicalScript(explainerObj, storyObj) : null;
+  const canonicalData = isFullArticle ? buildCanonicalScript(explainerObj, level === "normal" ? storyObj : null) : null;
   let existingAlignment = null;
   if (isFullArticle && env.DB && canonicalData?.scriptHash) {
-    existingAlignment =
-      (await readVoiceAudioAlignment(env.DB, articleId, resolvedVoice, audioVersion, canonicalData.scriptHash)) ||
-      (await readAudioAlignment(env.DB, articleId, canonicalData.scriptHash, resolvedVoice));
+    existingAlignment = await readVoiceAudioAlignment(env.DB, articleId, resolvedVoice, levelKey, canonicalData.scriptHash);
+    if (!existingAlignment && level === "normal") {
+      existingAlignment = await readAudioAlignment(env.DB, articleId, canonicalData.scriptHash, resolvedVoice);
+    }
   }
 
-  // 2) Edge CDN Cache — NEVER return a mismatched voice or non-es-ES version!
+  // 2) Edge CDN Cache — NEVER return a mismatched level, voice, or non-es-ES version!
   const cached = await cache.match(cacheReq);
   const cachedVoiceHdr = cached?.headers?.get("X-Swipe-Audio-Voice") || "";
   const cachedLangHdr = cached?.headers?.get("X-Swipe-Audio-Lang") || "";
   const cachedVerHdr = cached?.headers?.get("X-Swipe-Audio-Version") || "";
+  const cachedLevelHdr = cached?.headers?.get("X-Swipe-Audio-Level") || "";
   const edgeMatches =
     Boolean(cached) &&
     cachedVoiceHdr === resolvedVoice &&
-    (!isEsEsVersion || (cachedLangHdr === VOICE_LANGUAGE_CODE && cachedVerHdr === audioVersion));
+    cachedLevelHdr === level &&
+    cachedLangHdr === VOICE_LANGUAGE_CODE &&
+    (!isEsEsVersion || cachedVerHdr === levelKey);
   if (edgeMatches && (!isFullArticle || existingAlignment)) {
     const rangeHeader = request.headers.get("Range") || request.headers.get("range");
     if (!rangeHeader) return cached;
@@ -11963,7 +13430,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     );
   }
 
-  const cacheKey = `${articleId}:${shotId}:${resolvedVoice}:${audioVersion}`;
+  const cacheKey = `${articleId}:${shotId}:${resolvedVoice}:${levelKey}`;
 
   // 3) Cloudflare D1 (`story_audio`) — exact cache_key first, verify real-word alignment against canonical text
   const serveD1AudioRow = (audioRow, sourceTag, syncedFlag = false, allowEdgeCache = true) => {
@@ -11985,6 +13452,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       audioRow.provider || (String(audioRow.content_type || "").includes("wav") ? "gemini" : "workers-ai");
     const extra = {
       "X-Swipe-Audio-Voice": voiceUsed,
+      "X-Swipe-Audio-Level": level,
       "X-Swipe-Audio-Sample-Rate": String(sr || 0),
       "X-Swipe-Audio-Synced": syncedFlag ? "1" : "0",
     };
@@ -11999,7 +13467,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "X-Swipe-Audio-Source": sourceTag,
         "X-Swipe-Audio-Provider": providerUsed,
         "X-Swipe-Audio-Lang": VOICE_LANGUAGE_CODE,
-        "X-Swipe-Audio-Version": audioVersion,
+        "X-Swipe-Audio-Version": levelKey,
         ...extra,
       },
     });
@@ -12024,13 +13492,13 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
           : new Uint8Array(Array.isArray(row.data) ? row.data : row.data);
         const alignRes = await extractRealWordTimingsFromWav(env, rawBytes, canonicalData);
         if (alignRes.ok) {
-          await saveVoiceAudioAlignment(env.DB, articleId, row.speaker || resolvedVoice, audioVersion, alignRes);
+          await saveVoiceAudioAlignment(env.DB, articleId, row.speaker || resolvedVoice, levelKey, alignRes);
           return serveD1AudioRow(row, tag, true, allowEdgeCache);
         }
         if (alignRes.mismatched) {
           await env.DB.batch([
             env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?").bind(cacheKey, `${cacheKey}#c%`),
-            env.DB.prepare("DELETE FROM audio_voice_alignments WHERE article_id = ? AND voice_name = ? AND audio_version = ?").bind(articleId, resolvedVoice, audioVersion),
+            env.DB.prepare("DELETE FROM audio_voice_alignments WHERE article_id = ? AND voice_name = ? AND audio_version = ?").bind(articleId, resolvedVoice, levelKey),
           ]);
           return null;
         }
@@ -12043,10 +13511,11 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         if (resp) return resp;
       }
       if (isFullArticle && !strictVoice) {
+        // STRICT: ONLY reuse another voice of the EXACT SAME levelKey (NEVER cross-level audio!)
         const reusedMeta = await env.DB.prepare(
           "SELECT cache_key, speaker, provider, content_type FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' AND cache_key LIKE ? ORDER BY created_at DESC LIMIT 1"
         )
-          .bind(articleId, `%:${AUDIO_VERSION_CURRENT}`)
+          .bind(articleId, `%:${levelKey}`)
           .first();
         if (reusedMeta?.cache_key) {
           const reusedFull = await readD1AudioChunked(env.DB, reusedMeta.cache_key);
@@ -12089,7 +13558,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
 
   if (!dialogue || !effKey.apiKey) {
     if (fallbackCachedRow?.data) return serveD1AudioRow(fallbackCachedRow, "d1-fallback");
-    return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, retry: true }, 503);
+    return jsonResponse({ error: "audio_unavailable", article_id: articleId, shot_id: shotId, level, retry: true }, 503);
   }
 
   const diagErrors = [];
@@ -12108,11 +13577,21 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
       const hitQuota = diagErrors.some((e) => /429|4006|quota|limit/i.test(e));
       const retryHint = hitQuota ? parseGeminiRetryHint(diagErrors) : null;
       if (isFullArticle && env.DB) {
+        const nowIso = new Date().toISOString();
         ctx.waitUntil(
-          env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
-            .bind(new Date().toISOString(), articleId)
-            .run()
-            .catch(() => {})
+          Promise.all([
+            env.DB.prepare(
+              `INSERT OR REPLACE INTO audio_level_queue (article_id, level, voice_name, priority, created_at)
+               VALUES (?, ?, ?, ?, ?)`
+            )
+              .bind(articleId, level, resolvedVoice, 1, nowIso)
+              .run(),
+            level === "normal"
+              ? env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?")
+                  .bind(nowIso, articleId)
+                  .run()
+              : Promise.resolve(),
+          ]).catch(() => {})
         );
       }
       return jsonResponse(
@@ -12120,12 +13599,14 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
           error: hitQuota ? "quota_exhausted" : "audio_generation_empty",
           pending_gemini: true,
           priority_queued: Boolean(isFullArticle && env.DB),
+          level,
+          audio_version: levelKey,
           remaining_today: hitQuota ? 0 : null,
           reset_spain_time: retryHint?.reset_spain_time || "",
           reset_in: retryHint?.reset_in || "",
           message: hitQuota
             ? `Sin cuota Gemini hoy (0 restantes) · Reinicio ${retryHint.reset_spain_time} · En cola`
-            : `Voz Gemini (${resolvedVoice}) en cola prioritaria.`,
+            : `Voz Gemini (${resolvedVoice} · ${level}) en cola prioritaria.`,
           retry: true,
           voice: resolvedVoice,
           provider_errors: diagErrors.slice(0, 4),
@@ -12140,22 +13621,35 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     let syncedNow = false;
     if (env.DB) {
       const nowIso = new Date().toISOString();
-      if (isFullArticle && !reqVoiceRaw) {
-        await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(articleId).run();
+      // NEVER wipe other levels! Replace ONLY exact cacheKey (and legacy non-v8-es rows on normal)
+      await env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?")
+        .bind(cacheKey, `${cacheKey}#c%`)
+        .run();
+      if (isFullArticle && level === "normal" && !reqVoiceRaw) {
+        await env.DB.prepare("DELETE FROM story_audio WHERE article_id = ? AND cache_key NOT LIKE ?")
+          .bind(articleId, `%:${AUDIO_VERSION_CURRENT}%`)
+          .run();
       }
       await writeD1AudioChunked(env.DB, cacheKey, articleId, shotId, resolvedVoice, providerUsed, generated.contentType, generated.bytes, nowIso);
+      try {
+        await env.DB.prepare("DELETE FROM audio_level_queue WHERE article_id = ? AND level = ?")
+          .bind(articleId, level)
+          .run();
+      } catch {
+        // Non-fatal
+      }
       if (isFullArticle && providerUsed === "gemini" && canonicalData?.words?.length) {
         try {
           const alignment = await extractRealWordTimingsFromWav(env, generated.bytes, canonicalData);
           if (alignment.ok) {
-            await saveVoiceAudioAlignment(env.DB, articleId, resolvedVoice, audioVersion, alignment);
+            await saveVoiceAudioAlignment(env.DB, articleId, resolvedVoice, levelKey, alignment);
             syncedNow = true;
           }
         } catch {
           // Non-fatal
         }
       }
-      if (isFullArticle && providerUsed === "gemini" && getWavSampleRate(generated.bytes) >= 20000 && audioVersion === AUDIO_VERSION_CURRENT) {
+      if (isFullArticle && providerUsed === "gemini" && getWavSampleRate(generated.bytes) >= 20000 && levelKey === AUDIO_VERSION_CURRENT) {
         await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(articleId).run();
       }
     }
@@ -12163,6 +13657,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
     const extraGenHeaders = {
       "X-Swipe-Audio-Key-Source": effKey.isUserKey ? "user" : "swipe",
       "X-Swipe-Audio-Synced": syncedNow ? "1" : "0",
+      "X-Swipe-Audio-Level": level,
       "X-Swipe-Audio-Gemini-Voice": generated.geminiVoiceId || resolvedVoice,
       "X-Swipe-Audio-Native-EsEs": generated.nativeEsEs ? "1" : "0",
     };
@@ -12178,7 +13673,7 @@ async function handleGetStoryAudio(request, env, ctx, rawArticleId, rawShotId) {
         "X-Swipe-Audio-Provider": providerUsed,
         "X-Swipe-Audio-Voice": resolvedVoice,
         "X-Swipe-Audio-Lang": VOICE_LANGUAGE_CODE,
-        "X-Swipe-Audio-Version": audioVersion,
+        "X-Swipe-Audio-Version": levelKey,
         ...extraGenHeaders,
       },
     });
@@ -12472,13 +13967,14 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
   let upgraded24k = 0;
   let quotaExhausted = false;
 
-  const queueIds = [];
+  const queueItems = [];
   const seen = new Set();
 
-  const inspectAudioNeed = async (id, missingTag) => {
+  const inspectAudioNeed = async (id, missingTag, level = "normal") => {
+    const levelKey = buildAudioVersionForLevel(AUDIO_VERSION_CURRENT, level);
     const row = await env.DB.prepare(
       "SELECT cache_key, data, provider FROM story_audio WHERE article_id = ? AND shot_id = 'full' AND provider = 'gemini' AND cache_key LIKE ? ORDER BY created_at DESC LIMIT 1"
-    ).bind(id, `%:${AUDIO_VERSION_CURRENT}`).first();
+    ).bind(id, `%:${levelKey}`).first();
     if (!row?.data) return missingTag;
     const b = row.data instanceof Uint8Array ? row.data : new Uint8Array(row.data);
     const sr = getWavSampleRate(b);
@@ -12490,46 +13986,50 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     return "";
   };
 
-  // Priority 0a: Yesterday's news (kind='news' published_at = spainYesterday, then newest news) — SOLO voz Gemini
-  const { spainToday, spainYesterday } = getSpainDates();
+  // Priority 0: Explicit `audio_level_queue` (niveles abiertos por el usuario sin cuota en ese momento)
   try {
-    const yesterdayNewsRes = await env.DB.prepare(
-      `SELECT a.id FROM articles a
-       WHERE a.kind = 'news'
-         AND a.published_at = ?
-         AND a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
-       ORDER BY a.published_at DESC, a.created_at DESC
+    const levelQRes = await env.DB.prepare(
+      `SELECT article_id, level, voice_name FROM audio_level_queue
+       ORDER BY priority ASC, created_at ASC
        LIMIT ?`
-    ).bind(spainYesterday, Math.max(12, maxCount * 2)).all();
-    for (const r of yesterdayNewsRes.results || []) {
-      if (queueIds.length >= maxCount || seen.has(r.id)) continue;
-      const reason = await inspectAudioNeed(r.id, "yesterday_news_missing");
+    ).bind(Math.max(12, maxCount * 2)).all();
+    for (const r of levelQRes.results || []) {
+      const normLevel = normalizeExplanationLevel(r.level);
+      const dedupKey = `${r.article_id}:${normLevel}`;
+      if (queueItems.length >= maxCount || seen.has(dedupKey)) continue;
+      const reason = await inspectAudioNeed(r.article_id, `level_queue_${normLevel}`, normLevel);
       if (reason) {
-        queueIds.push({ id: r.id, reason });
-        seen.add(r.id);
+        queueItems.push({ id: r.article_id, level: normLevel, voice: r.voice_name || "", reason });
+        seen.add(dedupKey);
+      } else {
+        await env.DB.prepare("DELETE FROM audio_level_queue WHERE article_id = ? AND level = ?")
+          .bind(r.article_id, normLevel)
+          .run();
       }
     }
   } catch {
-    // Non-fatal
+    // Table migration safety
   }
 
-  // Priority 0b: Today's curiosities (kind='evergreen' ingested today in Spain timezone) — SOLO voz Gemini
-  if (queueIds.length < maxCount) {
+  // Priority 1: Yesterday's news (`kind='news' AND published_at = spainYesterday`) `v8-es` — SOLO voz Gemini
+  const { spainYesterday } = getSpainDates();
+  if (queueItems.length < maxCount) {
     try {
-      const todayCurRes = await env.DB.prepare(
-        `SELECT a.id, a.created_at FROM articles a
-         WHERE a.kind = 'evergreen'
+      const yesterdayNewsRes = await env.DB.prepare(
+        `SELECT a.id FROM articles a
+         WHERE a.kind = 'news'
+           AND a.published_at = ?
            AND a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
-         ORDER BY a.created_at DESC
-         LIMIT 40`
-      ).all();
-      for (const r of todayCurRes.results || []) {
-        if (queueIds.length >= maxCount || seen.has(r.id)) continue;
-        if (toSpainDateKeyFromIso(r.created_at, "") !== spainToday) continue;
-        const reason = await inspectAudioNeed(r.id, "today_curiosity_missing");
+         ORDER BY a.published_at DESC, a.created_at DESC
+         LIMIT ?`
+      ).bind(spainYesterday, Math.max(12, maxCount * 2)).all();
+      for (const r of yesterdayNewsRes.results || []) {
+        const dedupKey = `${r.id}:normal`;
+        if (queueItems.length >= maxCount || seen.has(dedupKey)) continue;
+        const reason = await inspectAudioNeed(r.id, "yesterday_news_missing", "normal");
         if (reason) {
-          queueIds.push({ id: r.id, reason });
-          seen.add(r.id);
+          queueItems.push({ id: r.id, level: "normal", voice: "", reason });
+          seen.add(dedupKey);
         }
       }
     } catch {
@@ -12537,75 +14037,55 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
     }
   }
 
-  // Priority 0c: Explicit top-priority user pieces (Qubot, Tardígrados, Piedra Rosetta 1 & 2, Microduck)
+  // Priority 2: Explicit top-priority pieces & user-opened pieces (`audio_priority_at DESC`)
   for (const id of PRIORITY_PINNED_AUDIO_IDS) {
-    if (queueIds.length >= maxCount || seen.has(id)) continue;
-    const reason = await inspectAudioNeed(id, "pinned_top_missing");
+    const dedupKey = `${id}:normal`;
+    if (queueItems.length >= maxCount || seen.has(dedupKey)) continue;
+    const reason = await inspectAudioNeed(id, "pinned_top_missing", "normal");
     if (reason) {
-      queueIds.push({ id, reason });
-      seen.add(id);
+      queueItems.push({ id, level: "normal", voice: "", reason });
+      seen.add(dedupKey);
     }
   }
 
-  // Priority 1: Pieces the user actually opened (`audio_priority_at DESC`)
-  try {
-    const userPrioRes = await env.DB.prepare(
-      `SELECT id FROM articles
-       WHERE audio_priority_at IS NOT NULL AND audio_priority_at != ''
-         AND explainer_data IS NOT NULL AND length(explainer_data) > 20
-       ORDER BY audio_priority_at DESC
-       LIMIT ?`
-    ).bind(Math.max(12, maxCount * 2)).all();
-    for (const r of userPrioRes.results || []) {
-      if (queueIds.length >= maxCount || seen.has(r.id)) continue;
-      const reason = await inspectAudioNeed(r.id, "user_priority_missing");
-      if (reason) {
-        queueIds.push({ id: r.id, reason: reason.startsWith("upgrade_") ? `user_priority_${reason}` : reason });
-        seen.add(r.id);
-      } else {
-        await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(r.id).run();
-      }
-    }
-  } catch {
-    // Column migration safety
-  }
-
-  // Priority 2: the curated Tekia QA, initial Politics & daily coverage pieces (missing Gemini OR still old <20kHz WAV)
-  for (const id of [...CURATED_DAILY_COVERAGE_IDS, ...CURATED_POLITICS_IDS, ...TEKIA_SHOWCASE_IDS]) {
-    if (queueIds.length >= maxCount || seen.has(id)) continue;
-    const reason = await inspectAudioNeed(id, "showcase_missing");
-    if (reason) {
-      queueIds.push({ id, reason });
-      seen.add(id);
-    }
-  }
-
-  // Priority 2b: any Politics article without Gemini full audio
-  if (queueIds.length < maxCount) {
+  if (queueItems.length < maxCount) {
     try {
-      const polRes = await env.DB.prepare(
-        `SELECT a.id FROM articles a
-         WHERE a.category = 'politica'
-           AND a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
-           AND NOT EXISTS (
-             SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' AND s.cache_key LIKE ?
-           )
-         ORDER BY a.published_at DESC, a.created_at DESC
+      const userPrioRes = await env.DB.prepare(
+        `SELECT id FROM articles
+         WHERE audio_priority_at IS NOT NULL AND audio_priority_at != ''
+           AND explainer_data IS NOT NULL AND length(explainer_data) > 20
+         ORDER BY audio_priority_at DESC
          LIMIT ?`
-      ).bind(`%:${AUDIO_VERSION_CURRENT}`, maxCount * 2).all();
-      for (const r of polRes.results || []) {
-        if (queueIds.length >= maxCount) break;
-        if (seen.has(r.id)) continue;
-        queueIds.push({ id: r.id, reason: "politica_missing" });
-        seen.add(r.id);
+      ).bind(Math.max(12, maxCount * 2)).all();
+      for (const r of userPrioRes.results || []) {
+        const dedupKey = `${r.id}:normal`;
+        if (queueItems.length >= maxCount || seen.has(dedupKey)) continue;
+        const reason = await inspectAudioNeed(r.id, "user_priority_missing", "normal");
+        if (reason) {
+          queueItems.push({ id: r.id, level: "normal", voice: "", reason: reason.startsWith("upgrade_") ? `user_priority_${reason}` : reason });
+          seen.add(dedupKey);
+        } else {
+          await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(r.id).run();
+        }
       }
     } catch {
-      // Non-fatal
+      // Column migration safety
     }
   }
 
-  // Priority 3: newest articles without es-ES (v8-es) Gemini full audio
-  if (queueIds.length < maxCount) {
+  // Priority 3: curated showcases & politics without v8-es Gemini full audio
+  for (const id of [...CURATED_DAILY_COVERAGE_IDS, ...CURATED_POLITICS_IDS, ...TEKIA_SHOWCASE_IDS]) {
+    const dedupKey = `${id}:normal`;
+    if (queueItems.length >= maxCount || seen.has(dedupKey)) continue;
+    const reason = await inspectAudioNeed(id, "showcase_missing", "normal");
+    if (reason) {
+      queueItems.push({ id, level: "normal", voice: "", reason });
+      seen.add(dedupKey);
+    }
+  }
+
+  // Priority 4: newest articles without es-ES (v8-es) Gemini full audio
+  if (queueItems.length < maxCount) {
     const remRes = await env.DB.prepare(
       `SELECT a.id FROM articles a
        WHERE a.explainer_data IS NOT NULL AND length(a.explainer_data) > 20
@@ -12616,29 +14096,39 @@ async function runGeminiAudioPriorityBackfill(env, maxCount = 6) {
        LIMIT ?`
     ).bind(`%:${AUDIO_VERSION_CURRENT}`, maxCount * 2).all();
     for (const r of remRes.results || []) {
-      if (queueIds.length >= maxCount) break;
-      if (seen.has(r.id)) continue;
-      queueIds.push({ id: r.id, reason: "missing_recent" });
-      seen.add(r.id);
+      const dedupKey = `${r.id}:normal`;
+      if (queueItems.length >= maxCount) break;
+      if (seen.has(dedupKey)) continue;
+      queueItems.push({ id: r.id, level: "normal", voice: "", reason: "missing_recent" });
+      seen.add(dedupKey);
     }
   }
 
-  for (const item of queueIds) {
+  for (const item of queueItems) {
     if (quotaExhausted) break;
-    const art = await env.DB.prepare("SELECT id, explainer_data, voice_name FROM articles WHERE id = ?").bind(item.id).first();
+    const artRow = await env.DB.prepare("SELECT * FROM articles WHERE id = ?").bind(item.id).first();
+    if (!artRow) continue;
+    const art = normalizeArticleRecord(artRow);
     if (!art) continue;
-    const exp = safeJsonParse(art.explainer_data, null);
+    const level = normalizeExplanationLevel(item.level);
+    let exp = art.explainer;
+    if (level !== "normal") {
+      const variant = await getOrCreateArticleLevelVariant(art, level, env, { allowAi: false, persist: true });
+      exp = variant?.explainer || null;
+    }
     if (!exp?.scenes?.length) continue;
-    const voice = VOICE_CATALOG_MAP[art.voice_name]?.id || SHOWCASE_VOICE_PINS[art.id] || "Kore";
+    const voice = VOICE_CATALOG_MAP[item.voice]?.id || VOICE_CATALOG_MAP[art.voice_name]?.id || SHOWCASE_VOICE_PINS[art.id] || "Kore";
     const errs = [];
-    const res = await precacheFullArticleAudio(env, art.id, exp, voice, { forceRegenerate: true, diagErrors: errs });
+    const res = await precacheFullArticleAudio(env, art.id, exp, voice, { forceRegenerate: true, diagErrors: errs, level });
     if (res.cached && res.provider === "gemini") {
       generated += 1;
       if (item.reason.includes("upgrade_")) upgraded24k += 1;
-      await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(art.id).run();
-      details.push({ id: art.id, voice, reason: item.reason, bytes: res.bytes, sample_rate: res.sample_rate });
+      if (level === "normal") {
+        await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(art.id).run();
+      }
+      details.push({ id: art.id, level, voice, reason: item.reason, bytes: res.bytes, sample_rate: res.sample_rate });
     } else {
-      details.push({ id: art.id, voice, reason: item.reason, error: res.error });
+      details.push({ id: art.id, level, voice, reason: item.reason, error: res.error });
       if (/429|quota|limit/i.test(res.error || errs.join(" "))) {
         quotaExhausted = true;
       }
@@ -12652,23 +14142,32 @@ async function handleGetAudioSync(request, env, rawArticleId) {
   if (!articleId || !env.DB) return jsonResponse({ ok: false, synced: false }, 404);
   const url = new URL(request.url);
   await ensureDbInitialized(env, url.origin);
+  const level = normalizeExplanationLevel(url.searchParams.get("level"));
   const reqVoiceRaw = (url.searchParams.get("voice") || "").trim();
   const reqVoice = VOICE_CATALOG_MAP[reqVoiceRaw]?.id || "";
   const rawVer = (url.searchParams.get("v") || AUDIO_VERSION_CURRENT).trim();
-  const audioVersion = /^[a-zA-Z0-9._-]{1,16}$/.test(rawVer) ? rawVer : AUDIO_VERSION_CURRENT;
+  const levelKey = buildAudioVersionForLevel(rawVer, level);
 
-  const art = await env.DB.prepare("SELECT explainer_data, story_data, voice_name FROM articles WHERE id = ?").bind(articleId).first();
-  if (!art) return jsonResponse({ ok: false, synced: false, error: "not_found" }, 404);
-  const exp = safeJsonParse(art.explainer_data, null);
-  const st = safeJsonParse(art.story_data, null);
-  const canonical = buildCanonicalScript(exp, st);
-  const targetVoice = reqVoice || VOICE_CATALOG_MAP[art.voice_name]?.id || SHOWCASE_VOICE_PINS[articleId] || "";
+  const artRow = await env.DB.prepare("SELECT * FROM articles WHERE id = ?").bind(articleId).first();
+  if (!artRow) return jsonResponse({ ok: false, synced: false, error: "not_found" }, 404);
+  const art = normalizeArticleRecord(artRow);
+  let exp = art?.explainer || safeJsonParse(artRow.explainer_data, null);
+  let st = art?.story || safeJsonParse(artRow.story_data, null);
+  if (level !== "normal" && art) {
+    const variant = await getOrCreateArticleLevelVariant(art, level, env, { allowAi: false, persist: false });
+    if (variant?.explainer) {
+      exp = variant.explainer;
+      st = null;
+    }
+  }
+  const canonical = buildCanonicalScript(exp, level === "normal" ? st : null);
+  const targetVoice = reqVoice || VOICE_CATALOG_MAP[artRow.voice_name]?.id || SHOWCASE_VOICE_PINS[articleId] || "";
 
   let alignment = targetVoice
-    ? await readVoiceAudioAlignment(env.DB, articleId, targetVoice, audioVersion, canonical.scriptHash)
+    ? await readVoiceAudioAlignment(env.DB, articleId, targetVoice, levelKey, canonical.scriptHash)
     : null;
   if (!alignment && targetVoice && canonical.words.length > 0) {
-    const exactKey = `${articleId}:full:${targetVoice}:${audioVersion}`;
+    const exactKey = `${articleId}:full:${targetVoice}:${levelKey}`;
     const audioRow = await readD1AudioChunked(env.DB, exactKey);
     if (audioRow?.data) {
       const wavBytes =
@@ -12677,35 +14176,37 @@ async function handleGetAudioSync(request, env, rawArticleId) {
           : new Uint8Array(Array.isArray(audioRow.data) ? audioRow.data : audioRow.data);
       const res = await extractRealWordTimingsFromWav(env, wavBytes, canonical);
       if (res.ok) {
-        await saveVoiceAudioAlignment(env.DB, articleId, targetVoice, audioVersion, res);
+        await saveVoiceAudioAlignment(env.DB, articleId, targetVoice, levelKey, res);
         alignment = {
           script_hash: res.script_hash,
           duration_sec: res.duration_sec,
           aligner: res.aligner,
           match_ratio: res.match_ratio,
           voice_name: targetVoice,
-          audio_version: audioVersion,
+          audio_version: levelKey,
+          level,
           scenes: res.scenes,
           words: res.words,
         };
       }
     }
   }
-  if (!alignment) {
+  if (!alignment && level === "normal") {
     alignment = await readAudioAlignment(env.DB, articleId, canonical.scriptHash, reqVoice || "");
   }
   if (!alignment) {
     return jsonResponse({
       ok: true,
       synced: false,
+      level,
       voice_name: targetVoice,
-      audio_version: audioVersion,
+      audio_version: levelKey,
       script_hash: canonical.scriptHash,
       words: [],
       scenes: [],
     });
   }
-  return jsonResponse({ ok: true, synced: true, ...alignment });
+  return jsonResponse({ ok: true, synced: true, level, ...alignment });
 }
 
 async function handleAudioSyncBackfill(request, env) {
@@ -12732,13 +14233,13 @@ async function handleAudioSyncBackfill(request, env) {
   if (mode === "align_existing") {
     const rowsRes = await env.DB.prepare(
       `SELECT DISTINCT a.id, a.voice_name, a.explainer_data, a.story_data,
-              (SELECT s.cache_key FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' ORDER BY s.created_at DESC LIMIT 1) AS audio_key
+              (SELECT s.cache_key FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' AND s.cache_key LIKE ? ORDER BY s.created_at DESC LIMIT 1) AS audio_key
        FROM articles a
-       WHERE EXISTS (SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini')
+       WHERE EXISTS (SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' AND s.cache_key LIKE ?)
          AND NOT EXISTS (SELECT 1 FROM audio_alignments al WHERE al.article_id = a.id)
        ORDER BY (CASE WHEN a.audio_priority_at IS NOT NULL THEN 0 ELSE 1 END), a.published_at DESC
        LIMIT ?`
-    ).bind(limit).all();
+    ).bind(`%:${AUDIO_VERSION_CURRENT}`, `%:${AUDIO_VERSION_CURRENT}`, limit).all();
 
     for (const row of rowsRes.results || []) {
       if (!row.audio_key) continue;
@@ -12760,12 +14261,12 @@ async function handleAudioSyncBackfill(request, env) {
             .bind(JSON.stringify({ ...exp, scenes: canonical.scenes }), row.id)
             .run();
         }
-        await saveAudioAlignment(env.DB, row.id, audioRow.speaker || row.voice_name || "Kore", res);
+        await saveVoiceAudioAlignment(env.DB, row.id, audioRow.speaker || row.voice_name || "Kore", AUDIO_VERSION_CURRENT, res);
         await env.DB.prepare("UPDATE articles SET audio_priority_at = NULL WHERE id = ?").bind(row.id).run();
         aligned.push({ id: row.id, aligner: res.aligner, match_ratio: res.match_ratio, duration_sec: res.duration_sec, words: res.words.length });
       } else if (res.mismatched) {
         await env.DB.batch([
-          env.DB.prepare("DELETE FROM story_audio WHERE article_id = ?").bind(row.id),
+          env.DB.prepare("DELETE FROM story_audio WHERE cache_key = ? OR cache_key LIKE ?").bind(row.audio_key, `${row.audio_key}#c%`),
           env.DB.prepare("DELETE FROM audio_alignments WHERE article_id = ?").bind(row.id),
           env.DB.prepare("UPDATE articles SET audio_priority_at = ? WHERE id = ?").bind(new Date().toISOString(), row.id),
         ]);
@@ -12785,7 +14286,7 @@ async function handleAudioSyncBackfill(request, env) {
     }
   }
 
-  const [totRow, syncRow, gemRow, esEsRow, prioRow, unalRow] = await Promise.all([
+  const [totRow, syncRow, gemRow, esEsRow, prioRow, unalRow, lvlQRow] = await Promise.all([
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles").first(),
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM audio_alignments").first(),
     env.DB.prepare("SELECT COUNT(DISTINCT article_id) AS cnt FROM story_audio WHERE shot_id = 'full' AND provider = 'gemini'").first(),
@@ -12793,9 +14294,10 @@ async function handleAudioSyncBackfill(request, env) {
     env.DB.prepare("SELECT COUNT(*) AS cnt FROM articles WHERE audio_priority_at IS NOT NULL AND audio_priority_at != ''").first(),
     env.DB.prepare(
       `SELECT COUNT(*) AS cnt FROM articles a
-       WHERE EXISTS (SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini')
+       WHERE EXISTS (SELECT 1 FROM story_audio s WHERE s.article_id = a.id AND s.shot_id = 'full' AND s.provider = 'gemini' AND s.cache_key LIKE ?)
          AND NOT EXISTS (SELECT 1 FROM audio_alignments al WHERE al.article_id = a.id)`
-    ).first(),
+    ).bind(`%:${AUDIO_VERSION_CURRENT}`).first(),
+    env.DB.prepare("SELECT COUNT(*) AS cnt FROM audio_level_queue").first().catch(() => ({ cnt: 0 })),
   ]);
 
   const totalArticles = Number(totRow?.cnt || 0);
@@ -12824,6 +14326,7 @@ async function handleAudioSyncBackfill(request, env) {
     pending_total: Math.max(0, totalArticles - syncedTotal),
     unaligned_existing: Number(unalRow?.cnt || 0),
     priority_queue_count: Number(prioRow?.cnt || 0),
+    level_queue_count: Number(lvlQRow?.cnt || 0),
   });
 }
 
@@ -13157,6 +14660,11 @@ export default {
         return await handleGetFeed(request, env);
       }
 
+      if (pathname.startsWith("/api/article/") && pathname.endsWith("/level") && request.method === "GET") {
+        const rawArtId = pathname.slice("/api/article/".length, -"/level".length);
+        return await handleGetArticleLevel(request, env, rawArtId);
+      }
+
       if (pathname.startsWith("/api/image/") && request.method === "GET") {
         const rawId = pathname.slice("/api/image/".length);
         return await handleGetImage(request, env, ctx, rawId);
@@ -13271,13 +14779,20 @@ export default {
 export {
   CURATED_DAILY_COVERAGE_ARTICLES,
   CURATED_POLITICS_ARTICLES,
+  buildAudioVersionForLevel,
+  buildLevelVariantDeterministic,
   decorateArticleContentFields,
+  detectIsBreakthrough,
   detectOldRepublication,
+  getOrCreateArticleLevelVariant,
   getSpainDateString,
   getSpainDates,
+  isBreakthroughCandidate,
   isEvergreenCuriosityCandidate,
   normalizeArticleRecord,
   normalizeContentMode,
+  normalizeExplanationLevel,
+  normalizeNewsRange,
   rankAndFilterArticles,
   toSpainDateKeyFromIso,
 };

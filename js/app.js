@@ -9,6 +9,8 @@
 import {
   CATEGORIES,
   CATEGORY_MAP,
+  EXPLANATION_LEVEL_LABELS,
+  NEWS_RANGE_LABELS,
   POLITICS_TYPES,
   POLITICS_TYPE_MAP,
   VOICE_CATALOG,
@@ -19,11 +21,13 @@ import {
   getNextScheduledSpainFallback,
   getSpainDateString,
   normalizeContentMode,
+  normalizeExplanationLevel,
+  normalizeNewsRange,
   normalizeText,
   resolveContentMeta,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=14.2';
+} from './utils.js?v=14.3';
 import {
   ALGORITHM_MODES,
   ALL_POLITICS_TYPE_SLUGS,
@@ -41,19 +45,23 @@ import {
   rankFeed,
   rebalanceWeightsTo100,
   setSingleCategoryWeight
-} from './algorithm.js?v=14.2';
+} from './algorithm.js?v=14.3';
 import { VoiceEngine } from './voice.js?v=11.0';
-import { CardVideoPlayer } from './videoPlayer.js?v=14.2';
+import { CardVideoPlayer } from './videoPlayer.js?v=14.3';
 import {
   createCardMediaElement,
   createMediaLightbox,
   createRevealPillElement
 } from './interactiveMedia.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.2';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.3';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
-import { buildStudySurface } from './study/studyView.js?v=14.2';
-import { buildFallbackStudyFromItem } from './diagrams/diagramSchema.js?v=11.0';
+import { buildStudySurface } from './study/studyView.js?v=14.3';
+import {
+  buildFallbackStudyFromItem,
+  validateExplainer,
+  validateStudy
+} from './diagrams/diagramSchema.js?v=11.0';
 import { renderPreviewDiagram } from './diagrams/diagramEngine.js?v=13.3';
 import { ChatService } from './chat/chatService.js?v=13.5';
 import { CommentsSheet } from './comments/commentsSheet.js?v=13.8';
@@ -78,22 +86,54 @@ let mobileNavPill = null;
 let modeSwitchPill = null;
 let themePill = null;
 let contentModePill = null;
+let feedNewsRangePill = null;
+let settingsNewsRangePill = null;
 let appIconPill = null;
 
 const CONTENT_MODE_COPY = {
   nuevas: {
-    label: 'Nuevas',
-    desc: 'Solo noticias publicadas ayer en hora de España en tus campos. Sin curiosidades ni relleno.'
+    label: 'Noticias nuevas',
+    desc: 'Solo noticias verificadas dentro del rango elegido (Diarias, Semanales o Mensuales). Sin curiosidades de relleno.'
   },
   todas: {
     label: 'Todas',
-    desc: 'Mezcla noticias nuevas y curiosidades según tus porcentajes de Elegir feed.'
-  },
-  curiosidades: {
-    label: 'Curiosidades',
-    desc: '1 curiosidad útil al día por campo (máx. 17) más archivo de curiosidades fechado.'
+    desc: 'Archivo completo fechado de Swipe respetando tus porcentajes de Elegir feed y los tipos de Política.'
   }
 };
+
+const NEWS_RANGE_COPY = {
+  diarias: {
+    label: 'Diarias',
+    desc: 'Solo noticias con fecha original de ayer en hora de España. Sin relleno.'
+  },
+  semanales: {
+    label: 'Semanales',
+    desc: 'Noticias y descubrimientos verificados de los últimos 7 días, ordenados por fecha original.'
+  },
+  mensuales: {
+    label: 'Mensuales',
+    desc: 'Noticias y descubrimientos verificados de los últimos 30 días, ordenados por fecha original.'
+  }
+};
+
+const EXPLANATION_LEVEL_ORDER = ['superficial', 'normal', 'tecnico'];
+
+const EXPLANATION_LEVEL_COPY = {
+  superficial: {
+    label: 'Superficial',
+    desc: 'Idea principal en lenguaje llano y directo, sin jerga. Aplicado al instante a Vídeo, Texto, voz es-ES y subtítulos.'
+  },
+  normal: {
+    label: 'Normal',
+    desc: 'Explicación equilibrada con contexto y datos clave. Aplicado al instante a Vídeo, Texto, voz es-ES y subtítulos.'
+  },
+  tecnico: {
+    label: 'Técnico',
+    desc: 'Mecanismo paso a paso, términos técnicos, cifras de la fuente y límites claros. Aplicado al instante a Vídeo, Texto, voz es-ES y subtítulos.'
+  }
+};
+
+const levelFetchInFlight = new Map();
 
 let chatService = null;
 let chatView = null;
@@ -224,7 +264,12 @@ const dom = {
   btnFeedProfile: document.getElementById('btn-feed-profile'),
   btnPrefModeVideo: document.getElementById('btn-pref-mode-video'),
   btnPrefModeText: document.getElementById('btn-pref-mode-text'),
-  levelOptionBtns: () => document.querySelectorAll('[data-level-choice]'),
+  levelOptionBtns: () => document.querySelectorAll('[data-explanation-level], [data-level-choice]'),
+  settingsLevelDesc: document.getElementById('settings-level-desc'),
+  feedNewsRangeBar: document.getElementById('feed-news-range-bar'),
+  settingsNewsRangeBlock: document.getElementById('settings-news-range-block'),
+  settingsNewsRangeDesc: document.getElementById('settings-news-range-desc'),
+  newsRangeBtns: () => document.querySelectorAll('[data-news-range]'),
   btnReopenOnboarding: document.getElementById('btn-reopen-onboarding'),
   btnOpenFullAlgorithm: document.getElementById('btn-open-full-algorithm'),
   btnOpenSavedFlashcards: document.getElementById('btn-open-saved-flashcards'),
@@ -657,6 +702,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
       }
       playCardAtIndex(state.activeCardIndex);
       modeSwitchPill?.sync({ animate: false });
+      feedNewsRangePill?.sync({ animate: false });
     });
   }
 
@@ -687,6 +733,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
     requestAnimationFrame(() => {
       themePill?.sync({ animate: false });
       contentModePill?.sync({ animate: false });
+      settingsNewsRangePill?.sync({ animate: false });
       appIconPill?.sync({ animate: false });
     });
   }
@@ -834,6 +881,25 @@ function buildSwipeCard(item, index) {
     : baseCatLabel;
   catPill.setAttribute('aria-label', `Ajustar tema ${baseCatLabel} y ver fuente`);
   meta.appendChild(catPill);
+
+  if (item.is_breakthrough) {
+    const btPill = document.createElement('span');
+    btPill.className = 'breakthrough-pill';
+    btPill.textContent = 'Nuevo de verdad';
+    meta.appendChild(btPill);
+  }
+
+  const activeLvl = normalizeExplanationLevel(state.explanationLevel);
+  const levelPill = document.createElement('button');
+  levelPill.type = 'button';
+  levelPill.className = `card-level-pill card-level-pill--${activeLvl}`;
+  levelPill.dataset.action = 'cycle-level';
+  levelPill.textContent = EXPLANATION_LEVEL_LABELS[activeLvl];
+  levelPill.setAttribute(
+    'aria-label',
+    `Nivel de explicación: ${EXPLANATION_LEVEL_LABELS[activeLvl]}. Toca para cambiar`
+  );
+  meta.appendChild(levelPill);
 
   const simplePill = document.createElement('button');
   simplePill.type = 'button';
@@ -1335,41 +1401,63 @@ function renderEmptyFeedState() {
   empty.className = 'feed-empty-card';
 
   const contentMode = normalizeContentMode(state.preferences?.content_mode);
+  const newsRange = normalizeNewsRange(state.preferences?.news_range);
   const hasBlockedOnly =
     state.preferences.blocked_words.length > 0 && state.blockedCount > 0;
 
   if (!hasBlockedOnly && contentMode === 'nuevas') {
     const yesterdayIso = state.feedMeta?.spain_yesterday || getSpainDateString(-1);
     const yesterdayLabel = formatShortDate(yesterdayIso) || yesterdayIso;
+    const rangeLabel = NEWS_RANGE_LABELS[newsRange] || 'Diarias';
 
     const badge = document.createElement('span');
     badge.className = 'feed-empty-badge';
-    badge.textContent = 'Modo Nuevas · Sin relleno';
+    badge.textContent = `Noticias nuevas · ${rangeLabel}`;
 
     const title = document.createElement('h2');
-    title.textContent = `Sin noticias de ayer (${yesterdayLabel}) para tu selección — no añadimos relleno`;
+    if (newsRange === 'diarias') {
+      title.textContent = `Sin noticias de ayer (${yesterdayLabel}) para tu selección — no añadimos relleno`;
+    } else if (newsRange === 'semanales') {
+      title.textContent = 'Sin noticias de los últimos 7 días para tu selección';
+    } else {
+      title.textContent = 'Sin noticias de los últimos 30 días para tu selección';
+    }
 
     const desc = document.createElement('p');
     desc.textContent =
-      'En el modo Nuevas solo mostramos noticias publicadas ayer en hora de España en tus campos activos. Puedes cambiar de modo o ampliar tu selección al instante.';
+      newsRange === 'diarias'
+        ? 'En Diarias solo mostramos noticias con fecha original de ayer en hora de España en tus campos activos. Puedes ampliar a Semanales, Mensuales o Todas al instante.'
+        : 'Solo mostramos piezas verificadas con fecha original real dentro de este rango. Puedes ampliar el rango, cambiar a Todas o ajustar tu selección en Elegir feed.';
 
     const actions = document.createElement('div');
     actions.className = 'feed-empty-actions';
 
+    if (newsRange === 'diarias') {
+      const btnSem = document.createElement('button');
+      btnSem.type = 'button';
+      btnSem.className = 'btn btn-primary btn-sm';
+      btnSem.textContent = 'Ver Semanales';
+      btnSem.addEventListener('click', () => {
+        setNewsRange('semanales');
+      });
+      actions.appendChild(btnSem);
+    } else if (newsRange === 'semanales') {
+      const btnMen = document.createElement('button');
+      btnMen.type = 'button';
+      btnMen.className = 'btn btn-primary btn-sm';
+      btnMen.textContent = 'Ver Mensuales';
+      btnMen.addEventListener('click', () => {
+        setNewsRange('mensuales');
+      });
+      actions.appendChild(btnMen);
+    }
+
     const btnTodas = document.createElement('button');
     btnTodas.type = 'button';
-    btnTodas.className = 'btn btn-primary btn-sm';
+    btnTodas.className = newsRange === 'mensuales' ? 'btn btn-primary btn-sm' : 'btn btn-ghost btn-sm';
     btnTodas.textContent = 'Cambiar a Todas';
     btnTodas.addEventListener('click', () => {
       setContentMode('todas', { toast: 'Modo de contenido: Todas' });
-    });
-
-    const btnCuriosidades = document.createElement('button');
-    btnCuriosidades.type = 'button';
-    btnCuriosidades.className = 'btn btn-ghost btn-sm';
-    btnCuriosidades.textContent = 'Ver Curiosidades';
-    btnCuriosidades.addEventListener('click', () => {
-      setContentMode('curiosidades', { toast: 'Modo de contenido: Curiosidades' });
     });
 
     const btnElegir = document.createElement('button');
@@ -1385,57 +1473,7 @@ function renderEmptyFeedState() {
       });
     });
 
-    actions.append(btnTodas, btnCuriosidades, btnElegir);
-    empty.append(badge, title, desc, actions);
-    dom.feedViewport.appendChild(empty);
-    return;
-  }
-
-  if (!hasBlockedOnly && contentMode === 'curiosidades') {
-    const badge = document.createElement('span');
-    badge.className = 'feed-empty-badge';
-    badge.textContent = 'Modo Curiosidades · Sin relleno';
-
-    const title = document.createElement('h2');
-    title.textContent = 'Sin curiosidades disponibles para tu selección actual';
-
-    const desc = document.createElement('p');
-    desc.textContent =
-      'No mezclamos otros campos fuera de tu selección. Cambia a Todas o ajusta tus porcentajes en Elegir feed.';
-
-    const actions = document.createElement('div');
-    actions.className = 'feed-empty-actions';
-
-    const btnTodas = document.createElement('button');
-    btnTodas.type = 'button';
-    btnTodas.className = 'btn btn-primary btn-sm';
-    btnTodas.textContent = 'Cambiar a Todas';
-    btnTodas.addEventListener('click', () => {
-      setContentMode('todas', { toast: 'Modo de contenido: Todas' });
-    });
-
-    const btnNuevas = document.createElement('button');
-    btnNuevas.type = 'button';
-    btnNuevas.className = 'btn btn-ghost btn-sm';
-    btnNuevas.textContent = 'Ver Nuevas';
-    btnNuevas.addEventListener('click', () => {
-      setContentMode('nuevas', { toast: 'Modo de contenido: Nuevas' });
-    });
-
-    const btnElegir = document.createElement('button');
-    btnElegir.type = 'button';
-    btnElegir.className = 'btn btn-ghost btn-sm';
-    btnElegir.textContent = 'Elegir feed';
-    btnElegir.addEventListener('click', () => {
-      switchView('account');
-      requestAnimationFrame(() => {
-        document
-          .getElementById('settings-feed-picker-card')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
-
-    actions.append(btnTodas, btnNuevas, btnElegir);
+    actions.append(btnTodas, btnElegir);
     empty.append(badge, title, desc, actions);
     dom.feedViewport.appendChild(empty);
     return;
@@ -1787,7 +1825,7 @@ function updateCardWhyLines() {
     state.rankedItems,
     state.preferences,
     state.interactions,
-    { latestDate: state.latestDate }
+    { latestDate: state.latestDate, newsRange: state.preferences?.news_range }
   );
   const byId = new Map(rankedItems.map((i) => [i.id, i.whyShown]));
   dom.feedViewport.querySelectorAll('.swipe-card:not(.swipe-card--end)').forEach((card) => {
@@ -2115,7 +2153,11 @@ function bindFeedInteractions() {
       if (!Number.isNaN(step)) {
         if (videoPlayer.activeCard !== cardEl) {
           const vo = getActiveVoiceOverride();
-          videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
+          videoPlayer.playCard(cardEl, item, {
+            voiceOverride: vo,
+            strictVoice: Boolean(vo),
+            level: state.explanationLevel
+          });
         }
         videoPlayer.goToStep(step);
       }
@@ -2128,7 +2170,11 @@ function bindFeedInteractions() {
       event.stopPropagation();
       if (videoPlayer.activeCard !== cardEl) {
         const vo = getActiveVoiceOverride();
-        videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
+        videoPlayer.playCard(cardEl, item, {
+          voiceOverride: vo,
+          strictVoice: Boolean(vo),
+          level: state.explanationLevel
+        });
       }
       if (beatNavBtn.dataset.beatNav === 'prev') {
         videoPlayer.prevStep();
@@ -2160,13 +2206,16 @@ function bindFeedInteractions() {
             startSceneIndex: state.cardStepMemory.get(item.id) || 0,
             nextItem,
             voiceOverride,
-            strictVoice: Boolean(voiceOverride)
+            strictVoice: Boolean(voiceOverride),
+            level: state.explanationLevel
           });
         }
         videoPlayer.resume();
         updateVoiceUI();
       } else if (action === 'topic-sheet') openTopicSheet(item);
-      else if (action === 'open-politics-contrast') {
+      else if (action === 'cycle-level') {
+        cycleExplanationLevel();
+      } else if (action === 'open-politics-contrast') {
         setConsumptionMode('text', { persist: true, fromCardEl: cardEl, targetStep: 0 });
         requestAnimationFrame(() => {
           const surf = state.studySurfaces.get(cardEl);
@@ -2227,7 +2276,11 @@ function bindFeedInteractions() {
       feedSingleTapTimer = null;
       if (videoPlayer.activeCard !== cardEl) {
         const vo = getActiveVoiceOverride();
-        videoPlayer.playCard(cardEl, item, { voiceOverride: vo, strictVoice: Boolean(vo) });
+        videoPlayer.playCard(cardEl, item, {
+          voiceOverride: vo,
+          strictVoice: Boolean(vo),
+          level: state.explanationLevel
+        });
         return;
       }
       const paused = videoPlayer.togglePause();
@@ -3535,13 +3588,19 @@ function bindGlobalControls() {
 
   dom.levelOptionBtns().forEach((btn) => {
     btn.addEventListener('click', () => {
-      setExplanationLevel(btn.dataset.levelChoice);
+      setExplanationLevel(btn.dataset.explanationLevel || btn.dataset.levelChoice);
     });
   });
 
   dom.contentModeBtns().forEach((btn) => {
     btn.addEventListener('click', () => {
       setContentMode(btn.dataset.contentMode);
+    });
+  });
+
+  dom.newsRangeBtns().forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setNewsRange(btn.dataset.newsRange);
     });
   });
 
@@ -3644,7 +3703,8 @@ function bindGlobalControls() {
         const vo = getActiveVoiceOverride();
         videoPlayer.playCard(activeCard, state.rankedItems[state.activeCardIndex], {
           voiceOverride: vo,
-          strictVoice: Boolean(vo)
+          strictVoice: Boolean(vo),
+          level: state.explanationLevel
         });
         return;
       }
@@ -4075,7 +4135,10 @@ async function pullAccountSyncState() {
     if (data.preferences && data.preferences.weights && typeof data.preferences.weights === 'object') {
       const prevWeightsJson = JSON.stringify(state.preferences.weights || {});
       const prevContentMode = normalizeContentMode(state.preferences.content_mode);
+      const prevNewsRange = normalizeNewsRange(state.preferences.news_range);
+      const prevLevel = normalizeExplanationLevel(state.preferences.explanation_level);
       state.preferences = migratePreferences({ ...state.preferences, ...data.preferences });
+      state.explanationLevel = normalizeExplanationLevel(state.preferences.explanation_level);
       isHydratingCloudPrefs = true;
       try {
         await storage.savePreferences(state.preferences);
@@ -4083,10 +4146,14 @@ async function pullAccountSyncState() {
         isHydratingCloudPrefs = false;
       }
       const nextContentMode = normalizeContentMode(state.preferences.content_mode);
+      const nextNewsRange = normalizeNewsRange(state.preferences.news_range);
+      const nextLevel = normalizeExplanationLevel(state.preferences.explanation_level);
       syncContentModeUI({ animate: false });
+      syncModeAndLevelUI();
       if (
         JSON.stringify(state.preferences.weights || {}) !== prevWeightsJson ||
-        nextContentMode !== prevContentMode
+        nextContentMode !== prevContentMode ||
+        nextNewsRange !== prevNewsRange
       ) {
         syncAllWeightSlidersInPlace(state.preferences.weights);
         syncPoliticsTypesUI();
@@ -4095,6 +4162,9 @@ async function pullAccountSyncState() {
         await reloadFeedFromStart();
       } else {
         syncPoliticsTypesUI();
+        if (nextLevel !== prevLevel && state.rankedItems[state.activeCardIndex]) {
+          await applyLevelToActiveCard(nextLevel);
+        }
       }
     }
   } catch {
@@ -4268,8 +4338,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v65') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v65');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v66') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v66');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -4629,7 +4699,15 @@ async function init() {
     itemSelector: '.theme-option-btn',
     pillClass: 'lg-slider-pill--theme',
   });
-  contentModePill = createLiquidPillController(document.querySelector('#settings-content-mode-card .theme-segmented--3'), {
+  contentModePill = createLiquidPillController(document.querySelector('#settings-content-mode-card .theme-segmented--2'), {
+    itemSelector: '.theme-option-btn',
+    pillClass: 'lg-slider-pill--theme',
+  });
+  feedNewsRangePill = createLiquidPillController(document.getElementById('feed-news-range-pill'), {
+    itemSelector: '.feed-news-range-btn',
+    pillClass: 'lg-slider-pill--range',
+  });
+  settingsNewsRangePill = createLiquidPillController(document.getElementById('settings-news-range-group'), {
     itemSelector: '.theme-option-btn',
     pillClass: 'lg-slider-pill--theme',
   });
@@ -4642,6 +4720,8 @@ async function init() {
     modeSwitchPill?.sync({ animate: false });
     themePill?.sync({ animate: false });
     contentModePill?.sync({ animate: false });
+    feedNewsRangePill?.sync({ animate: false });
+    settingsNewsRangePill?.sync({ animate: false });
     appIconPill?.sync({ animate: false });
   });
 
@@ -4825,7 +4905,7 @@ async function init() {
   state.preferences = storage.loadLocalPreferences();
   state.interactions = storage.loadLocalInteractions();
   state.consumptionMode = state.preferences.consumption_mode === 'text' ? 'text' : 'video';
-  state.explanationLevel = state.preferences.explanation_level || 'normal';
+  state.explanationLevel = normalizeExplanationLevel(state.preferences.explanation_level);
   videoPlayer.setBaseSpeed(state.preferences.playback_speed || 1);
   syncContentModeUI({ animate: false });
   syncModeAndLevelUI();
@@ -4864,7 +4944,7 @@ async function init() {
       state.interactions = await storage.loadInteractions();
       state.profile = await storage.loadProfile();
       state.consumptionMode = state.preferences.consumption_mode === 'text' ? 'text' : 'video';
-      state.explanationLevel = state.preferences.explanation_level || 'normal';
+      state.explanationLevel = normalizeExplanationLevel(state.preferences.explanation_level);
       syncContentModeUI({ animate: false });
       syncModeAndLevelUI();
     }
@@ -4904,15 +4984,431 @@ async function init() {
    and Topic Weight Bottom Sheet
    ========================================================================== */
 
+function clonePlain(obj) {
+  if (obj === null || obj === undefined) return obj;
+  try {
+    return JSON.parse(JSON.stringify(obj));
+  } catch {
+    return obj;
+  }
+}
+
+function seedItemLevelVariants(item) {
+  if (!item || typeof item !== 'object') return;
+  if (!item._levelVariants || typeof item._levelVariants !== 'object') {
+    item._levelVariants = {};
+  }
+  const curLevel = normalizeExplanationLevel(
+    item.explanation_level || item.explainer?.level || 'normal'
+  );
+  if (!item._levelVariants[curLevel]) {
+    item._levelVariants[curLevel] = {
+      explainer: item.explainer ? clonePlain(item.explainer) : null,
+      study: clonePlain(item.study || buildFallbackStudyFromItem(item)),
+      audio_sync: item.audio_sync ? clonePlain(item.audio_sync) : null,
+      isFallback: curLevel !== 'normal' && item.level_ready === false
+    };
+  }
+}
+
+function shortenPlainSentence(text, maxLen = 132) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen).replace(/[\s,;:-]+[^\s]*$/, '').trim();
+  return `${cut || clean.slice(0, maxLen).trim()}…`;
+}
+
+function buildLocalLevelFallback(item, rawLevel) {
+  const level = normalizeExplanationLevel(rawLevel);
+  seedItemLevelVariants(item);
+  const baseVariant =
+    item._levelVariants.normal ||
+    item._levelVariants[normalizeExplanationLevel(item.explanation_level || 'normal')] || {
+      explainer: item.explainer ? clonePlain(item.explainer) : null,
+      study: clonePlain(item.study || buildFallbackStudyFromItem(item)),
+      audio_sync: null
+    };
+
+  const baseExplainer = baseVariant.explainer ? clonePlain(baseVariant.explainer) : null;
+  const baseStudy = clonePlain(baseVariant.study || buildFallbackStudyFromItem(item));
+
+  if (level === 'normal') {
+    if (baseExplainer) baseExplainer.level = 'normal';
+    return {
+      explainer: baseExplainer,
+      study: baseStudy,
+      audio_sync: baseVariant.audio_sync ? clonePlain(baseVariant.audio_sync) : null,
+      isFallback: !item._levelVariants.normal || Boolean(item._levelVariants.normal.isFallback)
+    };
+  }
+
+  const beats = Array.isArray(item.summary_beats) ? item.summary_beats.filter(Boolean) : [];
+  const takeawayClean = stripTakeawayPrefix(item.takeaway || '');
+  const sourceLabel = item.source_name || 'la fuente original';
+
+  if (level === 'superficial') {
+    let explainer = null;
+    if (baseExplainer && Array.isArray(baseExplainer.scenes) && baseExplainer.scenes.length >= 3) {
+      const sc = baseExplainer.scenes;
+      const picked = [sc[0], sc[Math.floor(sc.length / 2)], sc[sc.length - 1]].filter(Boolean);
+      explainer = {
+        ...baseExplainer,
+        level: 'superficial',
+        scenes: picked.map((scene, idx) => {
+          const shortVoice = shortenPlainSentence(
+            idx === 0
+              ? `En pocas palabras: ${scene.voice_text || scene.subtitle}`
+              : idx === picked.length - 1
+                ? takeawayClean || scene.voice_text || scene.subtitle
+                : scene.voice_text || scene.subtitle,
+            130
+          );
+          return {
+            ...scene,
+            id: `sc${idx + 1}`,
+            role: idx === 0 ? 'hook' : idx === picked.length - 1 ? 'closing' : 'build',
+            duration: Math.max(2.6, Math.min(4.2, Number(scene.duration) || 3.2)),
+            voice_text: shortVoice,
+            subtitle: shortVoice
+          };
+        })
+      };
+    }
+
+    const simpleSentences =
+      Array.isArray(baseStudy.simple_summary) && baseStudy.simple_summary.length > 0
+        ? baseStudy.simple_summary.slice(0, 3)
+        : [
+            shortenPlainSentence(beats[0] || item.headline, 145),
+            shortenPlainSentence(beats[1] || takeawayClean || item.headline, 145),
+            takeawayClean ? shortenPlainSentence(`Idea clave: ${takeawayClean}`, 145) : ''
+          ].filter(Boolean);
+
+    const baseSteps = Array.isArray(baseStudy.steps) ? baseStudy.steps : [];
+    const simpleSteps = (baseSteps.length >= 3
+      ? [baseSteps[0], baseSteps[Math.floor(baseSteps.length / 2)], baseSteps[baseSteps.length - 1]]
+      : baseSteps
+    ).map((st, idx) => ({
+      ...st,
+      scene_id: `sc${idx + 1}`,
+      title: st.title || (idx === 0 ? 'Qué ha pasado' : idx === 1 ? 'Por qué importa' : 'Idea clave'),
+      body: shortenPlainSentence(st.body, 145)
+    }));
+
+    const baseCards = Array.isArray(baseStudy.flashcards) ? baseStudy.flashcards : [];
+    const simpleCards = baseCards.slice(0, 3).map((fc, idx) => ({
+      ...fc,
+      id: fc.id || `fc_sup_${idx + 1}`,
+      tag: fc.tag || 'Idea clave',
+      front: shortenPlainSentence(fc.front, 120),
+      back: shortenPlainSentence(fc.back, 145)
+    }));
+
+    return {
+      explainer,
+      study: {
+        ...baseStudy,
+        summary_sentences: simpleSentences,
+        simple_summary: simpleSentences,
+        steps: simpleSteps,
+        flashcards: simpleCards
+      },
+      audio_sync: null,
+      isFallback: true
+    };
+  }
+
+  // Technical level local fallback (factual, grounded strictly in article data)
+  let explainer = null;
+  if (baseExplainer && Array.isArray(baseExplainer.scenes) && baseExplainer.scenes.length >= 3) {
+    const sc = baseExplainer.scenes.slice(0, 4);
+    explainer = {
+      ...baseExplainer,
+      level: 'tecnico',
+      scenes: sc.map((scene, idx) => {
+        const extra =
+          idx === 0
+            ? `Según ${sourceLabel}: ${scene.voice_text || scene.subtitle}`
+            : idx === sc.length - 1
+              ? `${scene.voice_text || scene.subtitle} Contexto y alcance verificados en ${sourceLabel}.`
+              : scene.voice_text || scene.subtitle;
+        const cleanVoice = String(extra).replace(/\s+/g, ' ').trim().slice(0, 235);
+        return {
+          ...scene,
+          id: scene.id || `sc${idx + 1}`,
+          voice_text: cleanVoice,
+          subtitle: cleanVoice
+        };
+      })
+    };
+  }
+
+  const techSummary = [
+    ...(Array.isArray(baseStudy.summary_sentences) && baseStudy.summary_sentences.length
+      ? baseStudy.summary_sentences
+      : beats),
+    takeawayClean ? `Implicación técnica y límite práctico: ${takeawayClean}` : '',
+    `Fuente primaria de verificación: ${sourceLabel}${item.published_at ? ` (${formatShortDate(item.published_at) || item.published_at})` : ''}.`
+  ]
+    .filter(Boolean)
+    .slice(0, 6);
+
+  const techSteps = (Array.isArray(baseStudy.steps) ? baseStudy.steps : []).map((st, idx) => ({
+    ...st,
+    title: st.title ? `Análisis ${idx + 1}: ${st.title}` : `Mecanismo · Paso ${idx + 1}`,
+    body: st.body || beats[idx] || ''
+  }));
+
+  const techCards = [
+    ...(Array.isArray(baseStudy.flashcards) ? baseStudy.flashcards : []),
+    {
+      id: `fc_tech_src_${item.id}`,
+      tag: 'Evidencia y fuente',
+      front: `¿Cuál es la fuente original y la conclusión verificable de «${shortenPlainSentence(item.headline, 72)}»?`,
+      back: `${sourceLabel}${item.published_at ? ` (${formatShortDate(item.published_at) || item.published_at})` : ''}. ${takeawayClean || beats[0] || ''}`.trim()
+    }
+  ].slice(0, 4);
+
+  return {
+    explainer,
+    study: {
+      ...baseStudy,
+      summary_sentences: techSummary,
+      steps: techSteps,
+      flashcards: techCards
+    },
+    audio_sync: null,
+    isFallback: true
+  };
+}
+
+function applyVariantToItem(item, level, variant) {
+  if (!item || !variant) return;
+  const cleanLevel = normalizeExplanationLevel(level);
+  if (variant.explainer) {
+    item.explainer = clonePlain(variant.explainer);
+    item.explainer.level = cleanLevel;
+  }
+  if (variant.study) {
+    item.study = clonePlain(variant.study);
+  }
+  item.audio_sync = variant.audio_sync ? clonePlain(variant.audio_sync) : null;
+  item.explanation_level = cleanLevel;
+}
+
+async function ensureItemExplanationLevel(item, rawLevel, { onUpdated } = {}) {
+  if (!item?.id) return { item, fromCache: false };
+  const level = normalizeExplanationLevel(rawLevel);
+  seedItemLevelVariants(item);
+
+  const cached = item._levelVariants[level];
+  if (cached && !cached.isFallback) {
+    applyVariantToItem(item, level, cached);
+    return { item, fromCache: true };
+  }
+
+  // Immediate clean local fallback so UI never blocks even offline or on slow connections
+  const localVariant = cached || buildLocalLevelFallback(item, level);
+  item._levelVariants[level] = localVariant;
+  applyVariantToItem(item, level, localVariant);
+
+  const flightKey = `${item.id}:${level}`;
+  if (levelFetchInFlight.has(flightKey)) {
+    return levelFetchInFlight.get(flightKey);
+  }
+
+  const reqPromise = (async () => {
+    try {
+      const res = await fetch(
+        `/api/article/${encodeURIComponent(item.id)}/level?level=${encodeURIComponent(level)}`,
+        { cache: 'no-store', headers: { Accept: 'application/json' } }
+      );
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) {
+        return { item, fromCache: false, remote: false };
+      }
+      const data = await res.json().catch(() => null);
+      if (!data?.ok || (!data.explainer && !data.study)) {
+        return { item, fromCache: false, remote: false };
+      }
+      const validatedExplainer = data.explainer ? validateExplainer(data.explainer) : null;
+      if (validatedExplainer) validatedExplainer.level = level;
+      const validatedStudy = data.study ? validateStudy(data.study) : null;
+
+      const remoteVariant = {
+        explainer: validatedExplainer || localVariant.explainer,
+        study: validatedStudy || localVariant.study,
+        audio_sync: data.audio_sync && typeof data.audio_sync === 'object' ? data.audio_sync : null,
+        isFallback: false
+      };
+      item._levelVariants[level] = remoteVariant;
+
+      if (normalizeExplanationLevel(state.explanationLevel) === level) {
+        applyVariantToItem(item, level, remoteVariant);
+        if (typeof onUpdated === 'function') {
+          onUpdated(item, level);
+        }
+      }
+      return { item, fromCache: false, remote: true };
+    } catch {
+      return { item, fromCache: false, remote: false };
+    } finally {
+      levelFetchInFlight.delete(flightKey);
+    }
+  })();
+
+  levelFetchInFlight.set(flightKey, reqPromise);
+  return reqPromise;
+}
+
+function updateCardLevelPill(cardEl, level) {
+  const clean = normalizeExplanationLevel(level);
+  const pill = cardEl?.querySelector('.card-level-pill');
+  if (!pill) return;
+  pill.classList.remove(
+    'card-level-pill--superficial',
+    'card-level-pill--normal',
+    'card-level-pill--tecnico'
+  );
+  pill.classList.add(`card-level-pill--${clean}`);
+  pill.textContent = EXPLANATION_LEVEL_LABELS[clean];
+  pill.setAttribute(
+    'aria-label',
+    `Nivel de explicación: ${EXPLANATION_LEVEL_LABELS[clean]}. Toca para cambiar`
+  );
+}
+
+function remountCardForLevel(cardEl, item, idx) {
+  if (!cardEl || !item) return;
+  const activeLevel = normalizeExplanationLevel(state.explanationLevel);
+  updateCardLevelPill(cardEl, activeLevel);
+
+  const scenes = item.explainer?.scenes || [];
+  const prevStep =
+    state.consumptionMode === 'text'
+      ? state.studySurfaces.get(cardEl)?.getVisibleStepIndex?.() ?? state.cardStepMemory.get(item.id) ?? 0
+      : videoPlayer.activeCard === cardEl
+        ? videoPlayer.getCurrentSceneIndex()
+        : state.cardStepMemory.get(item.id) || 0;
+
+  // Refresh subtitle & preview diagram for Video mode
+  const subEl = cardEl.querySelector('.acted-subtitle-line');
+  if (subEl && scenes[0]) {
+    subEl.textContent = scenes[0].subtitle || scenes[0].voice_text || '';
+  }
+
+  // Always drop cached study surface so summary, steps, flashcards and level badge re-render cleanly
+  const oldSurface = state.studySurfaces.get(cardEl);
+  if (oldSurface?.root?.parentNode) {
+    oldSurface.root.remove();
+  }
+  state.studySurfaces.delete(cardEl);
+
+  const isText = state.consumptionMode === 'text';
+  if (isText) {
+    const surface = ensureStudySurfaceOnCard(cardEl, item);
+    if (surface) {
+      surface.root.hidden = false;
+      const maxSteps = Math.max(0, (item.study?.steps?.length || 1) - 1);
+      const boundedStep = clamp(prevStep, 0, maxSteps);
+      state.cardStepMemory.set(item.id, boundedStep);
+      if (boundedStep > 0) {
+        requestAnimationFrame(() => surface.scrollToStep(boundedStep));
+      }
+    }
+    return;
+  }
+
+  // Video mode: re-render preview or re-mount active player with new level audio + subtitles!
+  const boundedScene = scenes.length > 0 ? clamp(prevStep, 0, scenes.length - 1) : 0;
+  state.cardStepMemory.set(item.id, boundedScene);
+
+  if (state.currentView === 'feed' && idx === state.activeCardIndex) {
+    videoPlayer.diagramPlayer?.audio?.resetForVoiceChange?.();
+    const nextItem = state.rankedItems[idx + 1] || null;
+    const voiceOverride = getActiveVoiceOverride();
+    videoPlayer.playCard(cardEl, item, {
+      startSceneIndex: boundedScene,
+      nextItem,
+      voiceOverride,
+      strictVoice: Boolean(voiceOverride),
+      level: activeLevel,
+      forceRemount: true
+    });
+    preloadAdjacentCardPreviews(idx);
+  } else if (scenes[0]) {
+    const stage = cardEl.querySelector('.diagram-2d-stage');
+    if (stage) {
+      renderPreviewDiagram(scenes[0], stage, item.explainer);
+    }
+  }
+}
+
+async function applyLevelToActiveCard(level) {
+  const clean = normalizeExplanationLevel(level);
+  const idx = state.activeCardIndex;
+  const activeItem = state.rankedItems[idx];
+  const activeCard = dom.feedViewport?.querySelector(`.swipe-card[data-index="${idx}"]`);
+  if (!activeItem || !activeCard) return;
+
+  seedItemLevelVariants(activeItem);
+  const alreadyRemote = Boolean(
+    activeItem._levelVariants?.[clean] && !activeItem._levelVariants[clean].isFallback
+  );
+
+  // Immediately apply cached or local fallback and remount the active card cleanly
+  const immediateVariant = alreadyRemote
+    ? activeItem._levelVariants[clean]
+    : buildLocalLevelFallback(activeItem, clean);
+  if (!alreadyRemote) {
+    activeItem._levelVariants[clean] = immediateVariant;
+  }
+  applyVariantToItem(activeItem, clean, immediateVariant);
+  remountCardForLevel(activeCard, activeItem, idx);
+
+  if (!alreadyRemote) {
+    await ensureItemExplanationLevel(activeItem, clean, {
+      onUpdated: (updatedItem, updatedLevel) => {
+        if (
+          normalizeExplanationLevel(state.explanationLevel) === updatedLevel &&
+          state.rankedItems[state.activeCardIndex]?.id === updatedItem.id
+        ) {
+          const liveCard = dom.feedViewport?.querySelector(
+            `.swipe-card[data-index="${state.activeCardIndex}"]`
+          );
+          if (liveCard) {
+            remountCardForLevel(liveCard, updatedItem, state.activeCardIndex);
+          }
+        }
+      }
+    });
+  }
+}
+
+function cycleExplanationLevel() {
+  const cur = normalizeExplanationLevel(state.explanationLevel);
+  const idx = EXPLANATION_LEVEL_ORDER.indexOf(cur);
+  const next = EXPLANATION_LEVEL_ORDER[(idx + 1) % EXPLANATION_LEVEL_ORDER.length];
+  setExplanationLevel(next);
+}
+
 function ensureStudySurfaceOnCard(cardEl, item) {
   if (!cardEl || !item) return null;
   const existing = state.studySurfaces.get(cardEl);
-  if (existing) return existing;
+  const activeLevel = normalizeExplanationLevel(state.explanationLevel);
+  if (existing && existing.root?.dataset?.explanationLevel === activeLevel) {
+    return existing;
+  }
+  if (existing?.root?.parentNode) {
+    existing.root.remove();
+  }
 
   const built = buildStudySurface(item, {
-    globalLevel: state.explanationLevel,
+    globalLevel: activeLevel,
     flashcardStore,
     onOpenTopicSheet: (it) => openTopicSheet(it),
+    onCycleLevel: () => cycleExplanationLevel(),
     onSwitchToVideo: (stepIdx) => {
       setConsumptionMode('video', { persist: true, fromCardEl: cardEl, targetStep: stepIdx });
     },
@@ -4945,6 +5441,7 @@ function updateCardModeRailButton(cardEl, mode) {
 function syncModeAndLevelUI() {
   const isText = state.consumptionMode === 'text';
   const isLightStage = state.theme === 'light' && (isText || true);
+  const activeLevel = normalizeExplanationLevel(state.explanationLevel);
 
   if (dom.feedFrame) {
     dom.feedFrame.classList.toggle('is-light-stage', isLightStage);
@@ -4970,9 +5467,18 @@ function syncModeAndLevelUI() {
   }
 
   dom.levelOptionBtns().forEach((btn) => {
-    const active = btn.dataset.levelChoice === state.explanationLevel;
+    const btnLevel = normalizeExplanationLevel(btn.dataset.explanationLevel || btn.dataset.levelChoice);
+    const active = btnLevel === activeLevel;
     btn.classList.toggle('is-active', active);
     btn.setAttribute('aria-pressed', String(active));
+  });
+
+  if (dom.settingsLevelDesc && EXPLANATION_LEVEL_COPY[activeLevel]) {
+    dom.settingsLevelDesc.textContent = EXPLANATION_LEVEL_COPY[activeLevel].desc;
+  }
+
+  dom.feedViewport?.querySelectorAll('.swipe-card').forEach((card) => {
+    updateCardLevelPill(card, activeLevel);
   });
 }
 
@@ -4986,6 +5492,7 @@ function getVisibleCardIndex() {
 
 function preloadAdjacentCardPreviews(activeIdx) {
   const cards = dom.feedViewport ? dom.feedViewport.querySelectorAll('.swipe-card') : [];
+  const activeLevel = normalizeExplanationLevel(state.explanationLevel);
   [activeIdx - 1, activeIdx + 1, activeIdx + 2].forEach((neighborIdx) => {
     const neighborCard = cards[neighborIdx];
     const neighborItem = state.rankedItems[neighborIdx];
@@ -4995,13 +5502,14 @@ function preloadAdjacentCardPreviews(activeIdx) {
       stage.hidden = false;
       renderPreviewDiagram(neighborItem.explainer.scenes[0], stage, neighborItem.explainer);
     }
-    // Warm up next 2 cards' single continuous `full` audio so rapid swiping feels instant
+    // Warm up next 2 cards' single continuous `full` audio for the active explanation level
     if (neighborIdx > activeIdx && neighborItem.explainer.scenes.length >= 3 && videoPlayer?.diagramPlayer?.audio) {
       const vo = getActiveVoiceOverride();
       videoPlayer.diagramPlayer.audio.preloadArticleFull(
         neighborItem.id,
         vo || neighborItem.voice_name || '',
-        Boolean(vo)
+        Boolean(vo),
+        activeLevel
       );
     }
   });
@@ -5009,6 +5517,46 @@ function preloadAdjacentCardPreviews(activeIdx) {
 
 function activateCardForMode(cardEl, item, idx) {
   if (!cardEl || !item) return;
+  const activeLevel = normalizeExplanationLevel(state.explanationLevel);
+  seedItemLevelVariants(item);
+  updateCardLevelPill(cardEl, activeLevel);
+
+  const itemCurLevel = normalizeExplanationLevel(item.explanation_level || 'normal');
+  const needsLevelSync =
+    itemCurLevel !== activeLevel ||
+    !item._levelVariants?.[activeLevel] ||
+    Boolean(item._levelVariants[activeLevel].isFallback);
+
+  if (needsLevelSync) {
+    const immediateVariant =
+      item._levelVariants?.[activeLevel] && !item._levelVariants[activeLevel].isFallback
+        ? item._levelVariants[activeLevel]
+        : buildLocalLevelFallback(item, activeLevel);
+    if (!item._levelVariants?.[activeLevel]) {
+      item._levelVariants[activeLevel] = immediateVariant;
+    }
+    applyVariantToItem(item, activeLevel, immediateVariant);
+
+    if (item._levelVariants[activeLevel]?.isFallback) {
+      ensureItemExplanationLevel(item, activeLevel, {
+        onUpdated: (updatedItem, updatedLevel) => {
+          if (
+            normalizeExplanationLevel(state.explanationLevel) === updatedLevel &&
+            state.rankedItems[state.activeCardIndex]?.id === updatedItem.id &&
+            state.currentView === 'feed'
+          ) {
+            const liveCard = dom.feedViewport?.querySelector(
+              `.swipe-card[data-index="${state.activeCardIndex}"]`
+            );
+            if (liveCard) {
+              remountCardForLevel(liveCard, updatedItem, state.activeCardIndex);
+            }
+          }
+        }
+      });
+    }
+  }
+
   const isText = state.consumptionMode === 'text';
   cardEl.classList.toggle('is-text-mode', isText);
   updateCardModeRailButton(cardEl, state.consumptionMode);
@@ -5041,7 +5589,8 @@ function activateCardForMode(cardEl, item, idx) {
     startSceneIndex: startStep,
     nextItem,
     voiceOverride,
-    strictVoice: Boolean(voiceOverride)
+    strictVoice: Boolean(voiceOverride),
+    level: activeLevel
   });
   preloadAdjacentCardPreviews(idx);
 }
@@ -5113,7 +5662,10 @@ async function setConsumptionMode(nextMode, { persist = true, fromCardEl = null,
 
 function syncContentModeUI({ animate = false } = {}) {
   const activeMode = normalizeContentMode(state.preferences?.content_mode);
+  const activeRange = normalizeNewsRange(state.preferences?.news_range);
+  const isNewsMode = activeMode === 'nuevas';
   const copy = CONTENT_MODE_COPY[activeMode] || CONTENT_MODE_COPY.nuevas;
+  const rangeCopy = NEWS_RANGE_COPY[activeRange] || NEWS_RANGE_COPY.diarias;
 
   dom.contentModeBtns().forEach((btn) => {
     const isMatch = btn.dataset.contentMode === activeMode;
@@ -5122,10 +5674,35 @@ function syncContentModeUI({ animate = false } = {}) {
   });
 
   if (dom.contentModeDesc) {
-    dom.contentModeDesc.textContent = copy.desc;
+    dom.contentModeDesc.textContent = isNewsMode ? rangeCopy.desc : copy.desc;
   }
 
+  if (dom.feedNewsRangeBar) {
+    dom.feedNewsRangeBar.hidden = !isNewsMode;
+  }
+  if (dom.feedFrame) {
+    dom.feedFrame.classList.toggle('has-news-range-bar', isNewsMode);
+  }
+  if (dom.settingsNewsRangeBlock) {
+    dom.settingsNewsRangeBlock.hidden = !isNewsMode;
+  }
+  if (dom.settingsNewsRangeDesc) {
+    dom.settingsNewsRangeDesc.textContent = rangeCopy.desc;
+  }
+
+  dom.newsRangeBtns().forEach((btn) => {
+    const isMatch = btn.dataset.newsRange === activeRange;
+    btn.classList.toggle('is-active', isMatch);
+    btn.setAttribute('aria-pressed', String(isMatch));
+  });
+
   contentModePill?.sync({ animate });
+  if (isNewsMode) {
+    requestAnimationFrame(() => {
+      feedNewsRangePill?.sync({ animate });
+      settingsNewsRangePill?.sync({ animate });
+    });
+  }
 }
 
 async function setContentMode(nextMode, { persist = true, toast = null } = {}) {
@@ -5155,14 +5732,62 @@ async function setContentMode(nextMode, { persist = true, toast = null } = {}) {
   showToast(toast || `Modo de contenido: ${label}`);
 }
 
+async function setNewsRange(nextRange, { persist = true, toast = null } = {}) {
+  const clean = normalizeNewsRange(nextRange);
+  const prevRange = normalizeNewsRange(state.preferences?.news_range);
+  const prevMode = normalizeContentMode(state.preferences?.content_mode);
+
+  state.preferences = {
+    ...state.preferences,
+    content_mode: 'nuevas',
+    news_range: clean
+  };
+  syncContentModeUI({ animate: true });
+
+  if (persist) {
+    await storage.savePreferences(state.preferences);
+  }
+
+  if (prevRange !== clean || prevMode !== 'nuevas' || state.rankedItems.length === 0) {
+    storage.clearFeedCache?.();
+    state.sessionSeenIds.clear();
+    state.rankedItems = [];
+    state.nextCursor = null;
+    state.hasMore = true;
+    await reloadFeedFromStart();
+  }
+
+  const label = NEWS_RANGE_LABELS[clean] || clean;
+  showToast(toast || `Noticias nuevas: ${label}`);
+}
+
 async function setExplanationLevel(level) {
-  const clean = ['simple', 'normal', 'tecnico'].includes(level) ? level : 'normal';
+  const clean = normalizeExplanationLevel(level);
   state.explanationLevel = clean;
   state.preferences = { ...state.preferences, explanation_level: clean };
   syncModeAndLevelUI();
   await storage.savePreferences(state.preferences);
-  const labels = { simple: 'Simple', normal: 'Normal', tecnico: 'Técnico' };
-  showToast(`Nivel guardado: ${labels[clean]}`);
+
+  // Reset audio engine so cached buffers/preloads from previous level never replay
+  if (videoPlayer?.diagramPlayer?.audio?.resetForVoiceChange) {
+    videoPlayer.diagramPlayer.audio.resetForVoiceChange();
+  }
+  videoPlayer.stop();
+
+  // Clear cached study surfaces on inactive cards so they rebuild on demand with the new level
+  dom.feedViewport?.querySelectorAll('.swipe-card').forEach((card, idx) => {
+    if (idx !== state.activeCardIndex) {
+      const surf = state.studySurfaces.get(card);
+      if (surf?.root?.parentNode) surf.root.remove();
+      state.studySurfaces.delete(card);
+    }
+  });
+
+  showToast(`Nivel de explicación: ${EXPLANATION_LEVEL_LABELS[clean]}`);
+
+  if (state.rankedItems[state.activeCardIndex]) {
+    await applyLevelToActiveCard(clean);
+  }
 }
 
 /* ==========================================================================
@@ -5961,6 +6586,13 @@ function bindVoicePreferencesControls() {
       list.forEach((it) => {
         if (it?.audio_sync && nextPref !== 'varied' && it.audio_sync.voice_name !== nextPref) {
           it.audio_sync = null;
+        }
+        if (it?._levelVariants && typeof it._levelVariants === 'object') {
+          Object.values(it._levelVariants).forEach((v) => {
+            if (v?.audio_sync && nextPref !== 'varied' && v.audio_sync.voice_name !== nextPref) {
+              v.audio_sync = null;
+            }
+          });
         }
       });
     });

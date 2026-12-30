@@ -8,7 +8,8 @@
    ========================================================================== */
 
 import { DiagramEngine, renderPreviewDiagram } from './diagramEngine.js?v=13.3';
-import { AUDIO_CACHE_VERSION, StoryAudioEngine } from '../story/audioEngine.js?v=14.2';
+import { AUDIO_CACHE_VERSION, StoryAudioEngine } from '../story/audioEngine.js?v=14.3';
+import { normalizeExplanationLevel } from '../utils.js?v=14.3';
 
 function normalizeWord(word) {
   return String(word || '')
@@ -108,6 +109,7 @@ export class DiagramVideoPlayer {
     this.activeItem = null;
     this.activeVoiceName = '';
     this.activeStrictVoice = false;
+    this.activeLevel = 'normal';
     this.scenes = [];
     this.sceneDurations = [];
     this.sceneStartFractions = [];
@@ -199,11 +201,38 @@ export class DiagramVideoPlayer {
     this._applyEffectiveSpeed();
   }
 
-  preloadNextArticle(nextItem, voiceOverride = '', strictVoice = false) {
+  preloadNextArticle(nextItem, voiceOverride = '', strictVoice = false, level = this.activeLevel) {
     const scenes = nextItem?.explainer?.scenes;
     if (!nextItem?.id || !Array.isArray(scenes) || !scenes.length) return;
     const v = voiceOverride || nextItem.voice_name || '';
-    this.audio.preloadArticleFull(nextItem.id, v, strictVoice);
+    this.audio.preloadArticleFull(nextItem.id, v, strictVoice, normalizeExplanationLevel(level));
+  }
+
+  _syncMatchesCurrent(syncObj, voiceName = this.activeVoiceName, level = this.activeLevel) {
+    if (
+      !syncObj ||
+      !Array.isArray(syncObj.words) ||
+      syncObj.words.length === 0 ||
+      !Array.isArray(syncObj.scenes) ||
+      syncObj.scenes.length === 0
+    ) {
+      return false;
+    }
+    const cleanLevel = normalizeExplanationLevel(level);
+    const expectedVersion =
+      cleanLevel === 'normal' ? AUDIO_CACHE_VERSION : `${AUDIO_CACHE_VERSION}:${cleanLevel}`;
+    const voiceOk = !voiceName || String(syncObj.voice_name || '') === String(voiceName);
+    const syncVer = String(syncObj.audio_version || '');
+    const inferredLevel = syncObj.level
+      ? normalizeExplanationLevel(syncObj.level)
+      : syncVer.includes(':')
+        ? normalizeExplanationLevel(syncVer.split(':')[1])
+        : 'normal';
+    const levelOk = inferredLevel === cleanLevel;
+    const versionOk =
+      syncVer === expectedVersion ||
+      (syncVer === AUDIO_CACHE_VERSION && (cleanLevel === 'normal' || Boolean(syncObj.level && levelOk)));
+    return voiceOk && levelOk && versionOk;
   }
 
   startFromUserTap() {
@@ -226,7 +255,18 @@ export class DiagramVideoPlayer {
     this._updateAudioHintUI(this.audio.getStatus());
   }
 
-  mount(cardEl, item, { startSceneIndex = 0, nextItem = null, voiceOverride = '', strictVoice = false, onTapBackground } = {}) {
+  mount(
+    cardEl,
+    item,
+    {
+      startSceneIndex = 0,
+      nextItem = null,
+      voiceOverride = '',
+      strictVoice = false,
+      level = 'normal',
+      onTapBackground
+    } = {}
+  ) {
     this.unmount();
     const explainer = item?.explainer;
     if (!cardEl || !explainer?.scenes?.length) return false;
@@ -238,17 +278,15 @@ export class DiagramVideoPlayer {
     this.activeItem = item;
     this.activeVoiceName = voiceOverride || item.voice_name || '';
     this.activeStrictVoice = Boolean(strictVoice && voiceOverride);
+    this.activeLevel = normalizeExplanationLevel(level || item.explanation_level || explainer.level || 'normal');
     this.scenes = explainer.scenes;
     this.realSync = null;
-    const syncMatchesActiveVoice =
-      item.audio_sync &&
-      Array.isArray(item.audio_sync.words) &&
-      item.audio_sync.words.length > 0 &&
-      Array.isArray(item.audio_sync.scenes) &&
-      item.audio_sync.scenes.length > 0 &&
-      (!this.activeVoiceName || String(item.audio_sync.voice_name || '') === String(this.activeVoiceName)) &&
-      String(item.audio_sync.audio_version || '') === AUDIO_CACHE_VERSION;
-    if (syncMatchesActiveVoice) {
+    const syncMatchesActive = this._syncMatchesCurrent(
+      item.audio_sync,
+      this.activeVoiceName,
+      this.activeLevel
+    );
+    if (syncMatchesActive) {
       this._setRealSyncState(item.audio_sync);
     } else {
       const sceneWeights = this.scenes.map((s) => {
@@ -312,7 +350,7 @@ export class DiagramVideoPlayer {
     }
 
     if (nextItem) {
-      this.preloadNextArticle(nextItem, voiceOverride, this.activeStrictVoice);
+      this.preloadNextArticle(nextItem, voiceOverride, this.activeStrictVoice, this.activeLevel);
     }
 
     const boundedStart = Math.max(0, Math.min(this.scenes.length - 1, Number(startSceneIndex) || 0));
@@ -325,19 +363,22 @@ export class DiagramVideoPlayer {
     });
     this._setProgress(startTotalFrac);
     const mountedArtId = this.activeItem?.id;
+    const mountedLevel = this.activeLevel;
     this.audio.playFullArticle({
       articleId: mountedArtId,
       totalDurationSec: this.totalDurationSec,
       startFrac: startTotalFrac,
       voiceName: this.activeVoiceName,
       strictVoice: this.activeStrictVoice,
+      level: mountedLevel,
       onAudioReady: () => {
-        if (!this.isActive || this.activeItem?.id !== mountedArtId) return;
-        const needVoiceSync =
-          !this.realSync ||
-          (this.activeVoiceName && String(this.realSync.voice_name || '') !== String(this.activeVoiceName)) ||
-          String(this.realSync.audio_version || '') !== AUDIO_CACHE_VERSION;
-        if (needVoiceSync) this._fetchRealAudioSync(mountedArtId, this.activeVoiceName);
+        if (!this.isActive || this.activeItem?.id !== mountedArtId || this.activeLevel !== mountedLevel) return;
+        const needVoiceSync = !this._syncMatchesCurrent(
+          this.realSync,
+          this.activeVoiceName,
+          mountedLevel
+        );
+        if (needVoiceSync) this._fetchRealAudioSync(mountedArtId, this.activeVoiceName, mountedLevel);
       },
       onEnded: () => {
         if (!this.isActive || this.isPaused || this.isScrubbing) return;
@@ -360,19 +401,33 @@ export class DiagramVideoPlayer {
     return true;
   }
 
-  async _fetchRealAudioSync(articleId, voiceName = '') {
+  async _fetchRealAudioSync(articleId, voiceName = '', level = this.activeLevel) {
     if (!articleId) return;
     const targetVoice = voiceName || this.activeVoiceName || '';
+    const targetLevel = normalizeExplanationLevel(level);
     try {
-      const qs = new URLSearchParams({ v: AUDIO_CACHE_VERSION });
+      const qs = new URLSearchParams({ v: AUDIO_CACHE_VERSION, level: targetLevel });
       if (targetVoice) qs.set('voice', targetVoice);
       const res = await fetch(`/api/audio/${encodeURIComponent(articleId)}/sync?${qs.toString()}`, { cache: 'no-store' });
       if (!res.ok) return;
       const data = await res.json().catch(() => null);
       if (!data?.synced || !this.isActive || this.activeItem?.id !== articleId) return;
       if (targetVoice && this.activeVoiceName && targetVoice !== this.activeVoiceName) return;
-      if (this._setRealSyncState(data)) {
-        if (this.activeItem) this.activeItem.audio_sync = data;
+      if (this.activeLevel !== targetLevel) return;
+      const enrichedSync = {
+        ...data,
+        level: normalizeExplanationLevel(data.level || targetLevel),
+        audio_version:
+          data.audio_version ||
+          (targetLevel === 'normal' ? AUDIO_CACHE_VERSION : `${AUDIO_CACHE_VERSION}:${targetLevel}`)
+      };
+      if (this._setRealSyncState(enrichedSync)) {
+        if (this.activeItem) {
+          this.activeItem.audio_sync = enrichedSync;
+          if (this.activeItem._levelVariants?.[targetLevel]) {
+            this.activeItem._levelVariants[targetLevel].audio_sync = enrichedSync;
+          }
+        }
         const curSc = this.scenes[this.currentSceneIndex];
         if (curSc) {
           this._renderSubtitle(curSc, this.currentSceneIndex);
@@ -710,6 +765,7 @@ export class DiagramVideoPlayer {
         startFrac: barFrac,
         voiceName: this.activeVoiceName,
         strictVoice: this.activeStrictVoice,
+        level: this.activeLevel,
         onEnded: () => {
           if (!this.isActive || this.isPaused || this.isScrubbing) return;
           this._setProgress(1);
