@@ -1874,12 +1874,42 @@ async function handleGetFeed(request, env) {
   if (env.DB) {
     await ensureDbInitialized(env, url.origin);
     storageMode = "d1";
-    const rowsRes = await env.DB.prepare(
-      `SELECT * FROM articles ORDER BY published_at DESC, created_at DESC LIMIT 2000`
+    // Stage 1: fetch lightweight ranking columns only (avoids parsing 5+ MB of explainer/study/story blobs for 160+ rows -> prevents Cloudflare 1102 CPU limit!)
+    const lightRes = await env.DB.prepare(
+      `SELECT id, canonical_url, title_hash, kind, category, category_label, headline,
+              summary_beats, takeaway, source_name, source_url, published_at, tags,
+              voice_name, is_breakthrough, created_at,
+              json_extract(politics_data, '$.type') AS politics_type_fast
+       FROM articles
+       WHERE explainer_data IS NOT NULL AND length(explainer_data) > 60
+       ORDER BY published_at DESC, created_at DESC
+       LIMIT 600`
     ).all();
-    allItems = (rowsRes.results || [])
-      .map(normalizeArticleRecord)
-      .filter((it) => it && Array.isArray(it.explainer?.scenes) && it.explainer.scenes.length >= 3);
+    allItems = (lightRes.results || []).map((row) => {
+      const cat = normalizeCategory(row.category);
+      const pType = row.politics_type_fast ? normalizePoliticsType(row.politics_type_fast) : "";
+      const summaryBeats = safeJsonParse(row.summary_beats, []);
+      const tags = safeJsonParse(row.tags, []);
+      return {
+        id: String(row.id || ""),
+        canonical_url: String(row.canonical_url || ""),
+        title_hash: String(row.title_hash || ""),
+        kind: row.kind === "evergreen" ? "evergreen" : "news",
+        category: cat,
+        category_label: CATEGORY_LABELS[cat] || String(row.category_label || ""),
+        headline: String(row.headline || ""),
+        summary_beats: Array.isArray(summaryBeats) ? summaryBeats : [],
+        takeaway: String(row.takeaway || ""),
+        source_name: String(row.source_name || ""),
+        source_url: String(row.source_url || ""),
+        published_at: String(row.published_at || ""),
+        tags: Array.isArray(tags) ? tags : [],
+        voice_name: String(row.voice_name || ""),
+        is_breakthrough: Boolean(Number(row.is_breakthrough || 0)),
+        created_at: String(row.created_at || ""),
+        politics_type: cat === "politica" ? pType || "espana" : "",
+      };
+    });
     lastRun = await env.DB.prepare(
       `SELECT id, trigger_source, scheduled_cron, started_at, finished_at, status, added_count, images_generated, images_pending
        FROM pipeline_runs ORDER BY id DESC LIMIT 1`
@@ -1902,7 +1932,7 @@ async function handleGetFeed(request, env) {
   }
 
   const { ordered, latestDate, feedMeta } = rankAndFilterArticles(allItems, url.searchParams);
-  const rawSlice = ordered.slice(offset, offset + limit);
+  let rawSlice = ordered.slice(offset, offset + limit);
   const sliceIds = rawSlice.map((it) => it.id);
   const commentCounts = new Map();
   const levelVariantMap = new Map();
@@ -1912,6 +1942,31 @@ async function handleGetFeed(request, env) {
   if (env.DB && sliceIds.length > 0) {
     try {
       const placeholders = sliceIds.map(() => "?").join(",");
+      // Stage 2: hydrate full JSON columns ONLY for the exact page slice (<= 30 rows)!
+      const fullRowsRes = await env.DB.prepare(
+        `SELECT * FROM articles WHERE id IN (${placeholders})`
+      )
+        .bind(...sliceIds)
+        .all();
+      const fullById = new Map();
+      for (const row of fullRowsRes.results || []) {
+        const norm = normalizeArticleRecord(row);
+        if (norm) fullById.set(norm.id, norm);
+      }
+      rawSlice = rawSlice
+        .map((rankedItem) => {
+          const full = fullById.get(rankedItem.id);
+          if (!full) return null;
+          return {
+            ...full,
+            is_new: rankedItem.is_new,
+            was_seen: rankedItem.was_seen,
+            score: rankedItem.score,
+            reason: rankedItem.reason,
+          };
+        })
+        .filter(Boolean);
+
       const queries = [
         env.DB.prepare(
           `SELECT article_id, COUNT(*) AS cnt FROM article_comments
