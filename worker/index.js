@@ -1226,9 +1226,25 @@ async function insertArticleIntoD1(db, item) {
     .run();
 }
 
+const DB_SCHEMA_MARKER = "schema:v14.3";
+
 async function ensureDbInitialized(env, origin) {
   if (!env.DB) return false;
   if (!dbBootstrapped) {
+    // Fast-path (<1ms, 1 single primary-key SELECT): avoid re-running 100+ DDL/seed queries on every cold Worker isolate!
+    try {
+      const marker = await env.DB.prepare(
+        "SELECT 1 AS ok FROM voice_library_cache WHERE cache_key = ? LIMIT 1"
+      )
+        .bind(DB_SCHEMA_MARKER)
+        .first();
+      if (marker?.ok) {
+        dbBootstrapped = true;
+        return true;
+      }
+    } catch {
+      // Table not created yet -> run full one-time migration/bootstrap below
+    }
     const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS, ...COMMUNITY_INIT_STATEMENTS, ...SOCIAL_INIT_STATEMENTS, ...SYNC_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
     for (const alterSql of [
@@ -1492,6 +1508,16 @@ async function ensureDbInitialized(env, origin) {
       ).run();
     } catch {
       // No interrumpir el arranque
+    }
+
+    try {
+      await env.DB.prepare(
+        "INSERT OR REPLACE INTO voice_library_cache (cache_key, payload_json, updated_at) VALUES (?, ?, ?)"
+      )
+        .bind(DB_SCHEMA_MARKER, JSON.stringify({ version: DB_SCHEMA_MARKER }), new Date().toISOString())
+        .run();
+    } catch {
+      // Non-fatal
     }
 
     dbBootstrapped = true;
