@@ -19,7 +19,7 @@ import {
   normalizeExplanationLevel,
   resolveContentMeta,
   safeUrl
-} from '../utils.js?v=14.3';
+} from '../utils.js?v=14.4';
 
 function buildPoliticsContrastBlock(politics) {
   if (!politics || typeof politics !== 'object') return null;
@@ -338,6 +338,16 @@ export function buildStudySurface(
 
   metaRow.append(typePill, topicBtn);
 
+  if (item.importance_tier === 'major') {
+    const impPill = document.createElement('span');
+    impPill.className = 'importance-pill importance-pill--major';
+    impPill.textContent = 'Muy importante';
+    if (item.importance_reason) {
+      impPill.title = item.importance_reason;
+    }
+    metaRow.appendChild(impPill);
+  }
+
   if (item.is_breakthrough) {
     const btPill = document.createElement('span');
     btPill.className = 'breakthrough-pill';
@@ -643,6 +653,14 @@ export function buildStudySurface(
     item.category === 'politica' && item.politics
       ? buildPoliticsContrastBlock(item.politics)
       : null;
+
+  if (item._outsideFilterMeta) {
+    const noticeBanner = document.createElement('div');
+    noticeBanner.className = 'outside-filter-banner outside-filter-banner--study';
+    noticeBanner.setAttribute('role', 'status');
+    noticeBanner.textContent = 'Fuera de tu filtro (campo al 0 %) — tu configuración no ha cambiado';
+    scroller.appendChild(noticeBanner);
+  }
 
   scroller.append(metaRow, datesRow, titleEl);
   if (politicsContrastBlock) scroller.appendChild(politicsContrastBlock);

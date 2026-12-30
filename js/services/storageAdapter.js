@@ -9,6 +9,7 @@
    ========================================================================== */
 
 import {
+  CATEGORY_MAP,
   POLITICS_TYPES,
   extractDatePart,
   getNextScheduledSpainFallback,
@@ -17,10 +18,11 @@ import {
   normalizeContentMode,
   normalizeExplanationLevel,
   normalizeFeedItem,
+  normalizeHiddenMajorStories,
   normalizeNewsRange,
   normalizePoliticsType,
   resolveContentMeta
-} from '../utils.js?v=14.3';
+} from '../utils.js?v=14.4';
 import {
   DEFAULT_PREFERENCES,
   migratePreferences,
@@ -505,6 +507,16 @@ export function createStorageAdapter(authService) {
                   is_breakthrough: Boolean(it.is_breakthrough)
                 };
               });
+            const rawFeedMeta =
+              payload.feed_meta && typeof payload.feed_meta === 'object' ? payload.feed_meta : {};
+            const hiddenMajorStories = normalizeHiddenMajorStories(
+              rawFeedMeta.hidden_major_stories
+            );
+            const rawHiddenCount = Number(rawFeedMeta.hidden_major_count);
+            const hiddenMajorCount = Number.isFinite(rawHiddenCount) && rawHiddenCount >= 0
+              ? Math.max(hiddenMajorStories.length, Math.trunc(rawHiddenCount))
+              : hiddenMajorStories.length;
+
             return {
               items,
               next_cursor: payload.next_cursor || null,
@@ -515,12 +527,15 @@ export function createStorageAdapter(authService) {
               latest_date: extractDatePart(payload.latest_date || ''),
               storage_mode: payload.storage_mode || 'assets',
               last_run: payload.last_run || null,
-              feed_meta: payload.feed_meta || {
-                content_mode: contentMode,
-                news_range: newsRange,
-                level: explanationLevel,
+              feed_meta: {
+                ...rawFeedMeta,
+                content_mode: rawFeedMeta.content_mode || contentMode,
+                news_range: rawFeedMeta.news_range || newsRange,
+                level: rawFeedMeta.level || explanationLevel,
                 spain_today: spainToday,
-                spain_yesterday: spainYesterday
+                spain_yesterday: spainYesterday,
+                hidden_major_count: hiddenMajorCount,
+                hidden_major_stories: hiddenMajorStories
               },
               source: 'api'
             };
@@ -544,12 +559,42 @@ export function createStorageAdapter(authService) {
     const spainToday = getSpainDateString(0);
     const spainYesterday = getSpainDateString(-1);
     const collected = [];
+    const hiddenMajorPool = [];
+    const seenHiddenMajorIds = new Set();
     let blockedTotal = 0;
     let nextBlockIdx = startBlockIdx;
 
     while (nextBlockIdx < totalBlocks && collected.length === 0) {
       const blockItems = await loadBlockByIndex(nextBlockIdx);
       nextBlockIdx += 1;
+
+      blockItems.forEach((it) => {
+        if (!it?.id || seenHiddenMajorIds.has(it.id)) return;
+        const catWeight = Number(cleanPrefs.weights?.[it.category] ?? 0);
+        if (catWeight > 0) return;
+        if (it.importance_tier !== 'major') return;
+        if (contentMode === 'nuevas') {
+          if (newsRange === 'diarias') {
+            if (it.kind !== 'news' || extractDatePart(it.published_at) !== spainYesterday) return;
+          } else if (
+            (it.kind !== 'news' && !it.is_breakthrough) ||
+            !isPublishedWithinRange(it.published_at, newsRange, { spainToday, spainYesterday })
+          ) {
+            return;
+          }
+        }
+        seenHiddenMajorIds.add(it.id);
+        hiddenMajorPool.push({
+          id: it.id,
+          headline: it.headline,
+          category: it.category,
+          category_label: it.category_label || CATEGORY_MAP[it.category]?.label || it.category,
+          published_at: extractDatePart(it.published_at || ''),
+          source_name: it.source_name || '',
+          importance_score: it.importance_score ?? 82,
+          importance_reason: it.importance_reason || ''
+        });
+      });
 
       const { rankedItems, blockedCount } = rankFeed(
         blockItems,
@@ -567,6 +612,9 @@ export function createStorageAdapter(authService) {
       blockedTotal += blockedCount;
       collected.push(...rankedItems);
     }
+
+    hiddenMajorPool.sort((a, b) => (Number(b.importance_score) || 0) - (Number(a.importance_score) || 0));
+    const fallbackHiddenStories = normalizeHiddenMajorStories(hiddenMajorPool);
 
     const hasMore = nextBlockIdx < totalBlocks;
     return {
@@ -586,7 +634,9 @@ export function createStorageAdapter(authService) {
         news_range: newsRange,
         level: explanationLevel,
         spain_today: spainToday,
-        spain_yesterday: spainYesterday
+        spain_yesterday: spainYesterday,
+        hidden_major_count: hiddenMajorPool.length,
+        hidden_major_stories: fallbackHiddenStories
       },
       source: index.source
     };
@@ -890,8 +940,105 @@ export function createStorageAdapter(authService) {
     return searchArchiveCache;
   }
 
+  /**
+   * Fetches a single article by id for the active explanation level without altering
+   * feed weights or pagination. Falls back to the searchable pool if offline/static.
+   */
+  async function fetchArticleById(articleId, { level = 'normal', fallbackMeta = null } = {}) {
+    const cleanId = typeof articleId === 'string' ? articleId.trim() : '';
+    if (!cleanId) return null;
+    const cleanLevel = normalizeExplanationLevel(level);
+    const spainToday = getSpainDateString(0);
+    const spainYesterday = getSpainDateString(-1);
+
+    if (workerFeedAvailable !== false) {
+      try {
+        const res = await fetch(
+          `/api/article/${encodeURIComponent(cleanId)}/level?level=${encodeURIComponent(cleanLevel)}`,
+          { cache: 'no-store', headers: { Accept: 'application/json' } }
+        );
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const data = await res.json();
+          if (data?.ok) {
+            const derivedBeats =
+              Array.isArray(data.summary_beats) && data.summary_beats.length > 0
+                ? data.summary_beats
+                : Array.isArray(data.study?.summary_sentences) &&
+                    data.study.summary_sentences.length > 0
+                  ? data.study.summary_sentences
+                  : Array.isArray(data.explainer?.scenes) && data.explainer.scenes.length > 0
+                    ? data.explainer.scenes
+                        .map(
+                          (s) =>
+                            (typeof s?.subtitle === 'string' && s.subtitle.trim()) ||
+                            (typeof s?.voice_text === 'string' && s.voice_text.trim()) ||
+                            ''
+                        )
+                        .filter(Boolean)
+                        .slice(0, 6)
+                    : [
+                        fallbackMeta?.importance_reason ||
+                          data.headline ||
+                          fallbackMeta?.headline ||
+                          'Noticia destacada'
+                      ];
+
+            const normalized = normalizeFeedItem({
+              id: data.article_id || cleanId,
+              kind: data.kind || fallbackMeta?.kind || 'news',
+              category: data.category || fallbackMeta?.category || 'ia',
+              headline: data.headline || fallbackMeta?.headline || '',
+              summary_beats: derivedBeats,
+              takeaway: data.takeaway || derivedBeats[derivedBeats.length - 1] || '',
+              source_name: data.source_name || fallbackMeta?.source_name || 'Fuente verificada',
+              source_url: data.source_url || fallbackMeta?.source_url || 'https://swipe.es/',
+              published_at: data.published_at || fallbackMeta?.published_at || '',
+              ingested_at: data.ingested_at || fallbackMeta?.ingested_at || '',
+              politics_type: data.politics_type || fallbackMeta?.politics_type || null,
+              politics: data.politics || fallbackMeta?.politics || null,
+              voice_name: data.voice_name || '',
+              explainer: data.explainer || null,
+              study: data.study || null,
+              audio_sync: data.audio_sync || null,
+              explanation_level: data.level || cleanLevel,
+              is_breakthrough: Boolean(data.is_breakthrough ?? fallbackMeta?.is_breakthrough),
+              importance_score: data.importance_score ?? fallbackMeta?.importance_score,
+              importance_tier: data.importance_tier || fallbackMeta?.importance_tier || 'major',
+              importance_reason: data.importance_reason || fallbackMeta?.importance_reason || ''
+            });
+
+            if (normalized) {
+              const meta = resolveContentMeta(normalized, { spainToday, spainYesterday });
+              return {
+                ...normalized,
+                content_type: meta.content_type,
+                content_type_label: meta.content_type_label,
+                ingested_at: meta.ingested_at || normalized.ingested_at || '',
+                is_new: meta.is_new,
+                isNew: meta.is_new
+              };
+            }
+          }
+        }
+      } catch {
+        // Fall through to searchable pool fallback
+      }
+    }
+
+    try {
+      const pool = await loadAllSearchableItems();
+      const found = pool.find((it) => it?.id === cleanId) || null;
+      if (found) return found;
+    } catch {
+      // ignore
+    }
+    return null;
+  }
+
   return {
     fetchFeedPage,
+    fetchArticleById,
     clearFeedCache,
     loadFeedIndex,
     loadBlockByIndex,

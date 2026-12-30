@@ -6,9 +6,9 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v66';
-const DATA_CACHE = 'swipe-data-v66';
-const AUDIO_CACHE = 'swipe-audio-v66';
+const SHELL_CACHE = 'swipe-shell-v67';
+const DATA_CACHE = 'swipe-data-v67';
+const AUDIO_CACHE = 'swipe-audio-v67';
 const IMAGE_CACHE = 'swipe-images-v4';
 const VALID_CACHES = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, IMAGE_CACHE]);
 
@@ -17,15 +17,15 @@ const SHELL_ASSETS = [
   './index.html',
   './manifest.webmanifest',
   './css/tokens.css?v=14.0',
-  './css/styles.css?v=14.3',
-  './js/utils.js?v=14.3',
+  './css/styles.css?v=14.4',
+  './js/utils.js?v=14.4',
   './js/algorithm.js?v=14.3',
   './js/voice.js?v=11.0',
   './js/diagrams/diagramSchema.js?v=11.0',
   './js/diagrams/diagramEngine.js?v=13.3',
   './js/diagrams/diagramPlayer.js?v=14.3',
   './js/study/flashcardStore.js?v=11.0',
-  './js/study/studyView.js?v=14.3',
+  './js/study/studyView.js?v=14.4',
   './js/chat/chatService.js?v=13.5',
   './js/chat/chatView.js?v=13.8',
   './js/media/mediaCatalog.js?v=13.8',
@@ -38,10 +38,10 @@ const SHELL_ASSETS = [
   './js/interactiveMedia.js?v=11.0',
   './js/services/plans.js?v=13.9',
   './js/services/authService.js?v=11.0',
-  './js/services/storageAdapter.js?v=14.3',
+  './js/services/storageAdapter.js?v=14.4',
   './js/services/userAiKey.js?v=13.8',
   './js/services/liquidPill.js?v=13.2',
-  './js/app.js?v=14.3',
+  './js/app.js?v=14.4',
   './assets/icons/swipe-icon.svg',
   './assets/icons/swipe-icon-claro.svg',
   './assets/icons/swipe-icon-cristal.svg',

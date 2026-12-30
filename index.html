@@ -53,7 +53,7 @@
     </script>
 
     <link rel="stylesheet" href="css/tokens.css?v=14.0" />
-    <link rel="stylesheet" href="css/styles.css?v=14.3" />
+    <link rel="stylesheet" href="css/styles.css?v=14.4" />
   </head>
   <body>
     <!-- Initial Clean Splash Screen (#141414 + flat coral-ring logo) -->
@@ -332,6 +332,15 @@
                   </button>
                 </div>
               </div>
+
+              <!-- Compact Liquid Glass Banner for Hidden Major Stories (categories at 0 %) -->
+              <div
+                class="feed-hidden-major-bar"
+                id="feed-hidden-major-bar"
+                role="region"
+                aria-label="Noticias muy importantes fuera de tu filtro"
+                hidden
+              ></div>
 
               <!-- Vertical Snap Feed Viewport -->
               <div
@@ -983,6 +992,13 @@
                   </div>
                   <span class="status-pill status-pill--success" id="feed-picker-total">Total: 100 %</span>
                 </div>
+                <div
+                  class="feed-picker-hidden-major"
+                  id="feed-picker-hidden-major"
+                  role="region"
+                  aria-label="Noticias muy importantes fuera de tu filtro"
+                  hidden
+                ></div>
                 <div class="feed-picker-actions">
                   <button type="button" class="btn btn-ghost btn-sm" id="btn-feed-equalize">Repartir igual (17)</button>
                   <button type="button" class="btn btn-ghost btn-sm" id="btn-feed-clear-others" title="Dejar solo el campo más alto al 100%">Solo el principal al 100 %</button>
@@ -1479,7 +1495,7 @@
       aria-atomic="true"
     ></div>
 
-    <script type="module" src="js/app.js?v=14.3"></script>
+    <script type="module" src="js/app.js?v=14.4"></script>
     <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"199062dbe650400381284db0e1c697e6"}'></script>
   </body>
 </html>

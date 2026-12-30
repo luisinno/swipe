@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "updated_at": "2026-12-30",
   "categories": [
     {
@@ -108,7 +108,15 @@
       "site_url": "https://github.com/google-antigravity/antigravity-cli/releases",
       "language": "en",
       "priority": 100,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "devtools",
+        "releases",
+        "google"
+      ],
+      "enabled": true
     },
     {
       "id": "google-gemini-blog",
@@ -120,7 +128,16 @@
       "site_url": "https://blog.google/products-and-platforms/products/gemini/",
       "language": "en",
       "priority": 100,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "breakthrough_source": true,
+      "domain_tags": [
+        "ai",
+        "gemini",
+        "models",
+        "google"
+      ],
+      "enabled": true
     },
     {
       "id": "google-gemini-cli",
@@ -131,29 +148,56 @@
       "site_url": "https://github.com/google-gemini/gemini-cli/releases",
       "language": "en",
       "priority": 98,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "devtools",
+        "gemini",
+        "releases"
+      ],
+      "enabled": true
     },
     {
       "id": "google-ai-blog",
       "name": "Google Blog — AI",
       "category": "ia",
       "lane": "ia",
-      "rss_url": "https://blog.google/technology/ai/rss/",
+      "rss_url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
       "site_url": "https://blog.google/technology/ai/",
       "language": "en",
       "priority": 96,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "breakthrough_source": true,
+      "domain_tags": [
+        "ai",
+        "google",
+        "models",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "google-deepmind-blog",
       "name": "Google DeepMind Blog",
       "category": "ia",
       "lane": "ia",
-      "rss_url": "https://deepmind.google/blog/rss.xml",
-      "site_url": "https://deepmind.google/blog/",
+      "rss_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/rss/",
+      "site_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/",
       "language": "en",
       "priority": 95,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "breakthrough_source": true,
+      "domain_tags": [
+        "ai",
+        "deepmind",
+        "research",
+        "breakthrough"
+      ],
+      "audit_note": "Reparada: deepmind.google/blog/rss.xml devolvía HTML; migrada al RSS oficial vivo de Google DeepMind.",
+      "enabled": true
     },
     {
       "id": "google-antigravity-blog",
@@ -164,18 +208,34 @@
       "site_url": "https://antigravity.google/blog/",
       "language": "en",
       "priority": 97,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "devtools",
+        "agents",
+        "google"
+      ],
+      "enabled": true
     },
     {
       "id": "google-developers-blog",
       "name": "Google Developers Blog",
       "category": "ia",
       "lane": "ia",
-      "rss_url": "https://developers.googleblog.com/feeds/posts/default/?alt=rss",
+      "rss_url": "https://developers.googleblog.com/rss/",
       "site_url": "https://developers.googleblog.com/",
       "language": "en",
       "priority": 90,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "engineering",
+        "cloud",
+        "google"
+      ],
+      "enabled": true
     },
     {
       "id": "google-research-blog",
@@ -187,7 +247,16 @@
       "site_url": "https://research.google/blog/",
       "language": "en",
       "priority": 89,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "research",
+        "science",
+        "medgemma",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "anthropic-claude-code",
@@ -198,7 +267,15 @@
       "site_url": "https://github.com/anthropics/claude-code/releases",
       "language": "en",
       "priority": 96,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "claude",
+        "devtools",
+        "releases"
+      ],
+      "enabled": true
     },
     {
       "id": "anthropic-news",
@@ -209,7 +286,17 @@
       "site_url": "https://www.anthropic.com/news",
       "language": "en",
       "priority": 95,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "breakthrough_source": true,
+      "domain_tags": [
+        "ai",
+        "claude",
+        "anthropic",
+        "safety",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "openai-codex",
@@ -220,7 +307,15 @@
       "site_url": "https://github.com/openai/codex/releases",
       "language": "en",
       "priority": 95,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "openai",
+        "devtools",
+        "releases"
+      ],
+      "enabled": true
     },
     {
       "id": "openai-news",
@@ -231,7 +326,17 @@
       "site_url": "https://openai.com/news/",
       "language": "en",
       "priority": 92,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "breakthrough_source": true,
+      "domain_tags": [
+        "ai",
+        "openai",
+        "gpt",
+        "models",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "meta-ai-blog",
@@ -242,7 +347,15 @@
       "site_url": "https://ai.meta.com/blog/",
       "language": "en",
       "priority": 92,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "meta",
+        "models"
+      ],
+      "audit_note": "Desactivada: feed community sin publicaciones desde 2026-07-27 (>90 días inactivo). Reemplazada por meta-engineering-ml."
     },
     {
       "id": "meta-llama-releases",
@@ -253,7 +366,16 @@
       "site_url": "https://github.com/meta-llama/llama-models/releases",
       "language": "en",
       "priority": 91,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "meta",
+        "llama",
+        "releases"
+      ],
+      "audit_note": "Desactivada: repositorio sin releases desde 2025-04-05 (>90 días inactivo)."
     },
     {
       "id": "xai-release-notes",
@@ -265,7 +387,16 @@
       "site_url": "https://docs.x.ai/docs/release-notes",
       "language": "en",
       "priority": 90,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "xai",
+        "grok",
+        "releases"
+      ],
+      "audit_note": "Desactivada: redirige a HTML de docs.grok.com sin XML RSS válido y sin cambios recientes detectables."
     },
     {
       "id": "huggingface-transformers",
@@ -276,7 +407,15 @@
       "site_url": "https://github.com/huggingface/transformers/releases",
       "language": "en",
       "priority": 91,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "open-source",
+        "models",
+        "releases"
+      ],
+      "enabled": true
     },
     {
       "id": "huggingface-blog",
@@ -287,7 +426,16 @@
       "site_url": "https://huggingface.co/blog",
       "language": "en",
       "priority": 93,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "breakthrough_source": true,
+      "domain_tags": [
+        "ai",
+        "open-source",
+        "models",
+        "research"
+      ],
+      "enabled": true
     },
     {
       "id": "simon-willison",
@@ -298,18 +446,34 @@
       "site_url": "https://simonwillison.net/",
       "language": "en",
       "priority": 91,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "ai",
+        "devtools",
+        "llms",
+        "engineering"
+      ],
+      "enabled": true
     },
     {
       "id": "github-ai-ml",
       "name": "GitHub Blog — AI & ML",
       "category": "ia",
       "lane": "ia",
-      "rss_url": "https://github.blog/ai-and-ml/feed/",
+      "rss_url": "https://blog.github.com/feed/",
       "site_url": "https://github.blog/ai-and-ml/",
       "language": "en",
       "priority": 90,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "engineering",
+        "devtools",
+        "security"
+      ],
+      "enabled": true
     },
     {
       "id": "arxiv-cs-ai",
@@ -321,18 +485,35 @@
       "site_url": "https://arxiv.org/list/cs.AI/recent",
       "language": "en",
       "priority": 88,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "research",
+        "papers",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "the-hacker-news-ai",
-      "name": "The Hacker News (Seguridad)",
+      "name": "The Hacker News (Ciberseguridad)",
       "category": "ia",
       "lane": "ia",
       "rss_url": "https://feeds.feedburner.com/TheHackersNews",
       "site_url": "https://thehackernews.com/",
       "language": "en",
-      "priority": 85,
-      "content_kind": "news"
+      "priority": 92,
+      "content_kind": "news",
+      "breakthrough_source": true,
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "vulnerabilities",
+        "malware"
+      ],
+      "enabled": true
     },
     {
       "id": "mit-tech-review",
@@ -343,7 +524,15 @@
       "site_url": "https://www.technologyreview.com/",
       "language": "en",
       "priority": 84,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "tech",
+        "science",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "ars-technica",
@@ -353,17 +542,32 @@
       "site_url": "https://arstechnica.com/",
       "language": "en",
       "priority": 82,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "tech",
+        "ai",
+        "science",
+        "hardware"
+      ],
+      "enabled": true
     },
     {
       "id": "xataka",
       "name": "Xataka",
       "category": "ia",
-      "rss_url": "https://feeds.weblogssl.com/xataka2",
+      "rss_url": "https://www.xataka.com/feedburner.xml",
       "site_url": "https://www.xataka.com/",
       "language": "es",
       "priority": 80,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "tech",
+        "ai",
+        "espana"
+      ],
+      "enabled": true
     },
     {
       "id": "nature-journal",
@@ -374,7 +578,14 @@
       "site_url": "https://www.nature.com/",
       "language": "en",
       "priority": 92,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "science-aaas",
@@ -385,7 +596,14 @@
       "site_url": "https://www.science.org/news",
       "language": "en",
       "priority": 91,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "mit-news-research",
@@ -396,7 +614,15 @@
       "site_url": "https://news.mit.edu/",
       "language": "en",
       "priority": 90,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "ai",
+        "inventions",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "quanta-magazine",
@@ -407,18 +633,34 @@
       "site_url": "https://www.quantamagazine.org/",
       "language": "en",
       "priority": 86,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "physics",
+        "math",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "nasa-breaking-news",
       "name": "NASA Breaking News",
       "category": "ciencia",
       "breakthrough_source": true,
-      "rss_url": "https://www.nasa.gov/rss/dyn/breaking_news.rss",
+      "rss_url": "https://www.nasa.gov/news-release/feed/",
       "site_url": "https://www.nasa.gov/news/",
       "language": "en",
       "priority": 85,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "space",
+        "nasa",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "sciencedaily-science",
@@ -429,7 +671,14 @@
       "site_url": "https://www.sciencedaily.com/news/top/science/",
       "language": "en",
       "priority": 82,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "science",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "smithsonian-history",
@@ -439,7 +688,14 @@
       "site_url": "https://www.smithsonianmag.com/category/history/",
       "language": "en",
       "priority": 80,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "history",
+        "archaeology",
+        "culture"
+      ],
+      "enabled": true
     },
     {
       "id": "history-today",
@@ -449,7 +705,49 @@
       "site_url": "https://www.historytoday.com/",
       "language": "en",
       "priority": 77,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 2,
+      "domain_tags": [
+        "history",
+        "analysis"
+      ],
+      "enabled": false,
+      "audit_note": "Desactivada: HTTP 403 Forbidden por bloqueo anti-bot en verificaciones repetidas. Reemplazada por World History Encyclopedia y Archaeology Magazine."
+    },
+    {
+      "id": "world-history-encyclopedia",
+      "name": "World History Encyclopedia",
+      "category": "historia",
+      "rss_url": "https://www.worldhistory.org/rss/",
+      "site_url": "https://www.worldhistory.org/",
+      "language": "en",
+      "priority": 80,
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "history",
+        "archaeology",
+        "reference"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "archaeology-magazine",
+      "name": "Archaeology Magazine (AIA)",
+      "category": "historia",
+      "breakthrough_source": true,
+      "rss_url": "https://archaeology.org/feed/",
+      "site_url": "https://archaeology.org/",
+      "language": "en",
+      "priority": 81,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "history",
+        "archaeology",
+        "discoveries"
+      ],
+      "enabled": true
     },
     {
       "id": "nasa-earth-feed",
@@ -459,7 +757,15 @@
       "site_url": "https://earthobservatory.nasa.gov/",
       "language": "en",
       "priority": 80,
-      "content_kind": "both"
+      "content_kind": "both",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "geography",
+        "space",
+        "earth"
+      ],
+      "audit_note": "Desactivada por duplicada: devuelve exactamente los mismos artículos que nasa-breaking-news."
     },
     {
       "id": "sciencedaily-earth-climate",
@@ -469,17 +775,33 @@
       "site_url": "https://www.sciencedaily.com/news/earth_climate/",
       "language": "en",
       "priority": 78,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "geography",
+        "climate",
+        "earth-science"
+      ],
+      "enabled": true
     },
     {
       "id": "usgs-earthquakes",
       "name": "USGS Earthquake Hazards",
       "category": "geografia",
-      "rss_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/rss.php",
+      "rss_url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.atom",
       "site_url": "https://earthquake.usgs.gov/",
       "language": "en",
       "priority": 74,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "geography",
+        "earthquakes",
+        "geology",
+        "official"
+      ],
+      "audit_note": "Reparada: rss.php daba HTTP 404; migrada al feed oficial Atom de sismos significativos de USGS.",
+      "enabled": true
     },
     {
       "id": "imf-publications",
@@ -489,7 +811,15 @@
       "site_url": "https://www.imf.org/",
       "language": "en",
       "priority": 84,
-      "content_kind": "both"
+      "content_kind": "both",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "economy",
+        "macro",
+        "official"
+      ],
+      "audit_note": "Desactivada: HTTP 403 Forbidden en el RSS oficial del FMI. Reemplazada por The Economist y Financial Times."
     },
     {
       "id": "ecb-press",
@@ -499,7 +829,15 @@
       "site_url": "https://www.ecb.europa.eu/",
       "language": "en",
       "priority": 82,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "economy",
+        "central-bank",
+        "europe",
+        "official"
+      ],
+      "enabled": true
     },
     {
       "id": "federal-reserve-press",
@@ -509,7 +847,15 @@
       "site_url": "https://www.federalreserve.gov/",
       "language": "en",
       "priority": 80,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "economy",
+        "central-bank",
+        "us",
+        "official"
+      ],
+      "enabled": true
     },
     {
       "id": "npr-business",
@@ -519,7 +865,14 @@
       "site_url": "https://www.npr.org/sections/business/",
       "language": "en",
       "priority": 77,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "economy",
+        "business",
+        "markets"
+      ],
+      "enabled": true
     },
     {
       "id": "greater-good-berkeley",
@@ -529,7 +882,14 @@
       "site_url": "https://greatergood.berkeley.edu/",
       "language": "en",
       "priority": 82,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "psychology",
+        "wellbeing",
+        "research"
+      ],
+      "enabled": true
     },
     {
       "id": "psyche",
@@ -539,17 +899,32 @@
       "site_url": "https://psyche.co/",
       "language": "en",
       "priority": 80,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 2,
+      "domain_tags": [
+        "psychology",
+        "philosophy",
+        "behavior"
+      ],
+      "enabled": true
     },
     {
       "id": "psychology-today",
       "name": "Psychology Today",
       "category": "psicologia",
-      "rss_url": "https://www.psychologytoday.com/intl/front/feed",
+      "rss_url": "https://www.psychologytoday.com/us/front/feed",
       "site_url": "https://www.psychologytoday.com/intl",
       "language": "en",
       "priority": 78,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "psychology",
+        "mental-health",
+        "behavior"
+      ],
+      "audit_note": "Reparada: /intl/front/feed daba HTTP 404; migrada a /us/front/feed (HTTP 200, XML válido).",
+      "enabled": true
     },
     {
       "id": "farnam-street",
@@ -559,7 +934,14 @@
       "site_url": "https://fs.blog/",
       "language": "en",
       "priority": 77,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 3,
+      "domain_tags": [
+        "psychology",
+        "decision-making",
+        "mental-models"
+      ],
+      "enabled": true
     },
     {
       "id": "nih-news-in-health",
@@ -570,7 +952,14 @@
       "site_url": "https://newsinhealth.nih.gov/",
       "language": "en",
       "priority": 85,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "official"
+      ],
+      "enabled": true
     },
     {
       "id": "harvard-gazette-health",
@@ -581,7 +970,15 @@
       "site_url": "https://news.harvard.edu/gazette/section/health-medicine/",
       "language": "en",
       "priority": 83,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "research"
+      ],
+      "audit_note": "Desactivada: feed devuelve HTTP 404 / desconexión remota. Reemplazada por STAT News, Google Health AI y Nature Medicine."
     },
     {
       "id": "sciencedaily-health",
@@ -592,7 +989,14 @@
       "site_url": "https://www.sciencedaily.com/news/top/health/",
       "language": "en",
       "priority": 81,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "medlineplus-new",
@@ -602,7 +1006,14 @@
       "site_url": "https://medlineplus.gov/",
       "language": "en",
       "priority": 76,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "official"
+      ],
+      "enabled": true
     },
     {
       "id": "james-clear",
@@ -612,7 +1023,15 @@
       "site_url": "https://jamesclear.com/",
       "language": "en",
       "priority": 75,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "enabled": false,
+      "source_tier": 3,
+      "domain_tags": [
+        "health",
+        "habits",
+        "productivity"
+      ],
+      "audit_note": "Desactivada: feed muerto (última entrada 2020-01-06, >90 días sin publicar)."
     },
     {
       "id": "bbc-sport-football",
@@ -622,7 +1041,14 @@
       "site_url": "https://www.bbc.com/sport",
       "language": "en",
       "priority": 81,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "sport",
+        "football",
+        "international"
+      ],
+      "enabled": true
     },
     {
       "id": "espn-top-news",
@@ -632,7 +1058,14 @@
       "site_url": "https://www.espn.com/",
       "language": "en",
       "priority": 79,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 2,
+      "domain_tags": [
+        "sport",
+        "headlines"
+      ],
+      "audit_note": "Desactivada: responde HTTP 202 vacío / timeout TLS por WAF. Reemplazada por Marca y BBC Sport."
     },
     {
       "id": "sciencedaily-fitness",
@@ -642,7 +1075,14 @@
       "site_url": "https://www.sciencedaily.com/news/health_medicine/fitness/",
       "language": "en",
       "priority": 77,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "sport",
+        "fitness",
+        "health-science"
+      ],
+      "enabled": true
     },
     {
       "id": "indiewire",
@@ -652,17 +1092,31 @@
       "site_url": "https://www.indiewire.com/",
       "language": "en",
       "priority": 78,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "cinema",
+        "film",
+        "industry"
+      ],
+      "enabled": true
     },
     {
       "id": "espinof",
       "name": "Espinof",
       "category": "cine",
-      "rss_url": "https://www.espinof.com/index.xml",
+      "rss_url": "https://www.espinof.com/feedburner.xml",
       "site_url": "https://www.espinof.com/",
       "language": "es",
       "priority": 76,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cinema",
+        "series",
+        "espana"
+      ],
+      "enabled": true
     },
     {
       "id": "npr-music",
@@ -672,7 +1126,13 @@
       "site_url": "https://www.npr.org/music/",
       "language": "en",
       "priority": 78,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "music",
+        "culture"
+      ],
+      "enabled": true
     },
     {
       "id": "pitchfork",
@@ -682,7 +1142,14 @@
       "site_url": "https://pitchfork.com/",
       "language": "en",
       "priority": 76,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "music",
+        "reviews",
+        "culture"
+      ],
+      "enabled": true
     },
     {
       "id": "duolingo-blog",
@@ -692,7 +1159,14 @@
       "site_url": "https://blog.duolingo.com/",
       "language": "en",
       "priority": 78,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "languages",
+        "learning",
+        "linguistics"
+      ],
+      "enabled": true
     },
     {
       "id": "cambridge-dictionary-blog",
@@ -702,7 +1176,14 @@
       "site_url": "https://dictionaryblog.cambridge.org/",
       "language": "en",
       "priority": 76,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 1,
+      "domain_tags": [
+        "languages",
+        "english",
+        "linguistics"
+      ],
+      "enabled": true
     },
     {
       "id": "quanta-mathematics",
@@ -712,7 +1193,15 @@
       "site_url": "https://www.quantamagazine.org/mathematics/",
       "language": "en",
       "priority": 82,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 1,
+      "breakthrough_source": true,
+      "domain_tags": [
+        "math",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
     },
     {
       "id": "sciencedaily-computers-math",
@@ -722,7 +1211,14 @@
       "site_url": "https://www.sciencedaily.com/news/computers_math/",
       "language": "en",
       "priority": 77,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "math",
+        "computer-science",
+        "research"
+      ],
+      "enabled": true
     },
     {
       "id": "stanford-encyclopedia-philosophy",
@@ -732,7 +1228,14 @@
       "site_url": "https://plato.stanford.edu/",
       "language": "en",
       "priority": 81,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 1,
+      "domain_tags": [
+        "philosophy",
+        "academic",
+        "reference"
+      ],
+      "enabled": true
     },
     {
       "id": "aeon",
@@ -742,7 +1245,14 @@
       "site_url": "https://aeon.co/",
       "language": "en",
       "priority": 79,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "philosophy",
+        "essays",
+        "ideas"
+      ],
+      "enabled": true
     },
     {
       "id": "daily-nous",
@@ -752,7 +1262,13 @@
       "site_url": "https://dailynous.com/",
       "language": "en",
       "priority": 75,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 3,
+      "domain_tags": [
+        "philosophy",
+        "academia"
+      ],
+      "enabled": true
     },
     {
       "id": "cal-newport",
@@ -762,7 +1278,14 @@
       "site_url": "https://calnewport.com/blog/",
       "language": "en",
       "priority": 81,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 3,
+      "domain_tags": [
+        "productivity",
+        "deep-work",
+        "tech-culture"
+      ],
+      "enabled": true
     },
     {
       "id": "ness-labs",
@@ -772,7 +1295,14 @@
       "site_url": "https://nesslabs.com/",
       "language": "en",
       "priority": 80,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 3,
+      "domain_tags": [
+        "productivity",
+        "neuroscience",
+        "learning"
+      ],
+      "enabled": true
     },
     {
       "id": "zen-habits",
@@ -782,7 +1312,14 @@
       "site_url": "https://zenhabits.net/",
       "language": "en",
       "priority": 75,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "enabled": false,
+      "source_tier": 3,
+      "domain_tags": [
+        "productivity",
+        "minimalism"
+      ],
+      "audit_note": "Desactivada: HTTP 404 Not Found en zenhabits.net/feed/."
     },
     {
       "id": "learning-scientists",
@@ -792,7 +1329,14 @@
       "site_url": "https://www.learningscientists.org/blog",
       "language": "en",
       "priority": 83,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 2,
+      "domain_tags": [
+        "studies",
+        "cognitive-science",
+        "learning"
+      ],
+      "enabled": true
     },
     {
       "id": "scott-young",
@@ -802,7 +1346,14 @@
       "site_url": "https://www.scotthyoung.com/blog/",
       "language": "en",
       "priority": 80,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 3,
+      "domain_tags": [
+        "studies",
+        "learning",
+        "ultralearning"
+      ],
+      "enabled": true
     },
     {
       "id": "sciencedaily-mind-brain",
@@ -812,7 +1363,14 @@
       "site_url": "https://www.sciencedaily.com/news/mind_brain/",
       "language": "en",
       "priority": 78,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "studies",
+        "neuroscience",
+        "memory"
+      ],
+      "enabled": true
     },
     {
       "id": "edutopia",
@@ -822,7 +1380,14 @@
       "site_url": "https://www.edutopia.org/",
       "language": "en",
       "priority": 76,
-      "content_kind": "both"
+      "content_kind": "both",
+      "enabled": false,
+      "source_tier": 2,
+      "domain_tags": [
+        "studies",
+        "education"
+      ],
+      "audit_note": "Desactivada: devuelve HTML sin XML RSS válido. Reemplazada por Inside Higher Ed."
     },
     {
       "id": "atlas-obscura",
@@ -832,27 +1397,48 @@
       "site_url": "https://www.atlasobscura.com/",
       "language": "en",
       "priority": 80,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 2,
+      "domain_tags": [
+        "curiosities",
+        "history",
+        "geography"
+      ],
+      "enabled": true
     },
     {
       "id": "livescience",
       "name": "Live Science",
       "category": "curiosidades",
-      "rss_url": "https://www.livescience.com/feeds/all",
+      "rss_url": "https://www.livescience.com/feeds.xml",
       "site_url": "https://www.livescience.com/",
       "language": "en",
       "priority": 78,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "curiosities",
+        "science",
+        "discoveries"
+      ],
+      "enabled": true
     },
     {
       "id": "mental-floss",
       "name": "Mental Floss",
       "category": "curiosidades",
-      "rss_url": "https://www.mentalfloss.com/rss.xml",
+      "rss_url": "https://www.mentalfloss.com/posts.rss",
       "site_url": "https://www.mentalfloss.com/",
       "language": "en",
       "priority": 75,
-      "content_kind": "evergreen"
+      "content_kind": "evergreen",
+      "source_tier": 3,
+      "domain_tags": [
+        "curiosities",
+        "trivia",
+        "culture"
+      ],
+      "enabled": true
     },
     {
       "id": "eldiario-politica",
@@ -864,7 +1450,14 @@
       "site_url": "https://www.eldiario.es/",
       "language": "es",
       "priority": 86,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "left-center"
+      ],
+      "enabled": true
     },
     {
       "id": "the-guardian-politics",
@@ -876,7 +1469,14 @@
       "site_url": "https://www.theguardian.com/politics",
       "language": "en",
       "priority": 84,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "left-center"
+      ],
+      "enabled": true
     },
     {
       "id": "publico-politica",
@@ -888,7 +1488,15 @@
       "site_url": "https://www.publico.es/",
       "language": "es",
       "priority": 82,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 2,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "left"
+      ],
+      "audit_note": "Desactivada: HTTP 404 Not Found en todos los endpoints RSS (/rss, /rss/politica, /rss/espana). Reemplazada por infoLibre."
     },
     {
       "id": "bbc-news-politics",
@@ -900,7 +1508,15 @@
       "site_url": "https://www.bbc.com/news/politics",
       "language": "en",
       "priority": 87,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "center",
+        "public-media"
+      ],
+      "enabled": true
     },
     {
       "id": "euronews-espana",
@@ -912,7 +1528,15 @@
       "site_url": "https://es.euronews.com/",
       "language": "es",
       "priority": 85,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "europe",
+        "economy",
+        "center"
+      ],
+      "enabled": true
     },
     {
       "id": "politico-europe",
@@ -924,7 +1548,16 @@
       "site_url": "https://www.politico.eu/",
       "language": "en",
       "priority": 86,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "europe",
+        "elections",
+        "center"
+      ],
+      "audit_note": "Desactivada: HTTP 403 Forbidden (bloqueo anti-bot). Cobertura de elecciones reforzada con Europa Press y La Vanguardia."
     },
     {
       "id": "el-pais-espana",
@@ -936,7 +1569,14 @@
       "site_url": "https://elpais.com/espana/",
       "language": "es",
       "priority": 86,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "center"
+      ],
+      "enabled": true
     },
     {
       "id": "el-mundo-espana",
@@ -948,7 +1588,14 @@
       "site_url": "https://www.elmundo.es/espana.html",
       "language": "es",
       "priority": 85,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "right-center"
+      ],
+      "enabled": true
     },
     {
       "id": "abc-espana",
@@ -960,19 +1607,36 @@
       "site_url": "https://www.abc.es/espana/",
       "language": "es",
       "priority": 84,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "instituciones",
+        "right-center"
+      ],
+      "enabled": true
     },
     {
       "id": "telegraph-politics",
-      "name": "The Telegraph — Politics",
+      "name": "The Telegraph — News & Politics",
       "category": "politica",
       "bias": "derecha",
       "politics_type": "economia_politica",
-      "rss_url": "https://www.telegraph.co.uk/politics/rss.xml",
+      "rss_url": "https://www.telegraph.co.uk/rss.xml",
       "site_url": "https://www.telegraph.co.uk/politics/",
       "language": "en",
       "priority": 83,
-      "content_kind": "news"
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "economy",
+        "right-center"
+      ],
+      "audit_note": "Reparada: /politics/rss.xml llevaba sin actualizar desde 2026-10-14; migrada al feed principal vivo (2026-12-30).",
+      "enabled": true
     },
     {
       "id": "maldita-factcheck",
@@ -980,11 +1644,19 @@
       "category": "politica",
       "bias": "fact_check",
       "politics_type": "fact_check",
-      "rss_url": "https://maldita.es/feed/",
+      "rss_url": "https://maldita.es/feed",
       "site_url": "https://maldita.es/",
       "language": "es",
       "priority": 86,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "fact-check",
+        "espana",
+        "verification"
+      ],
+      "enabled": true
     },
     {
       "id": "newtral-factcheck",
@@ -996,7 +1668,15 @@
       "site_url": "https://www.newtral.es/",
       "language": "es",
       "priority": 85,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "fact-check",
+        "espana",
+        "verification"
+      ],
+      "enabled": true
     },
     {
       "id": "full-fact",
@@ -1008,7 +1688,15 @@
       "site_url": "https://fullfact.org/",
       "language": "en",
       "priority": 82,
-      "content_kind": "both"
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "fact-check",
+        "international",
+        "verification"
+      ],
+      "enabled": true
     },
     {
       "id": "ground-news",
@@ -1020,7 +1708,828 @@
       "site_url": "https://ground.news/",
       "language": "en",
       "priority": 85,
-      "content_kind": "news"
+      "content_kind": "news",
+      "enabled": false,
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "aggregator",
+        "bias-check"
+      ],
+      "audit_note": "Sin RSS público (HTTP 404); se mantiene en catálogo con site_url https://ground.news/ para atribución de sesgo político."
+    },
+    {
+      "id": "anthropic-research",
+      "name": "Anthropic Research",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_research.xml",
+      "site_url": "https://www.anthropic.com/research",
+      "language": "en",
+      "priority": 94,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "anthropic",
+        "research",
+        "safety",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "anthropic-engineering",
+      "name": "Anthropic Engineering",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_engineering.xml",
+      "site_url": "https://www.anthropic.com/engineering",
+      "language": "en",
+      "priority": 92,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "anthropic",
+        "engineering",
+        "agents"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "meta-engineering-ml",
+      "name": "Engineering at Meta — AI & ML",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://engineering.fb.com/category/ml-applications/feed/",
+      "site_url": "https://engineering.fb.com/category/ml-applications/",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "meta",
+        "ml",
+        "infrastructure"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "microsoft-security-blog",
+      "name": "Microsoft Security Blog",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.microsoft.com/en-us/security/blog/feed/",
+      "site_url": "https://www.microsoft.com/en-us/security/blog/",
+      "language": "en",
+      "priority": 94,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "ai",
+        "microsoft",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "microsoft-research",
+      "name": "Microsoft Research Blog",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.microsoft.com/en-us/research/feed/",
+      "site_url": "https://www.microsoft.com/en-us/research/blog/",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "microsoft",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "apple-ml-research",
+      "name": "Apple Machine Learning Research",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://machinelearning.apple.com/rss.xml",
+      "site_url": "https://machinelearning.apple.com/",
+      "language": "en",
+      "priority": 92,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "apple",
+        "ml",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "apple-newsroom",
+      "name": "Apple Newsroom",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://www.apple.com/newsroom/rss-feed.rss",
+      "site_url": "https://www.apple.com/newsroom/",
+      "language": "en",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "tech",
+        "apple",
+        "hardware",
+        "ai"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "nvidia-blog",
+      "name": "NVIDIA Blog",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://blogs.nvidia.com/feed/",
+      "site_url": "https://blogs.nvidia.com/",
+      "language": "en",
+      "priority": 92,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "nvidia",
+        "chips",
+        "robotics",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "google-cloud-ai",
+      "name": "Google Cloud Blog — AI & ML",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://cloudblog.withgoogle.com/products/ai-machine-learning/rss/",
+      "site_url": "https://cloud.google.com/blog/products/ai-machine-learning",
+      "language": "en",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "google",
+        "cloud",
+        "gemini",
+        "enterprise"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cloudflare-blog",
+      "name": "Cloudflare Blog",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://blog.cloudflare.com/rss/",
+      "site_url": "https://blog.cloudflare.com/",
+      "language": "en",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "infrastructure",
+        "internet",
+        "ai"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "sciencedaily-tech",
+      "name": "ScienceDaily — Top Technology",
+      "category": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.sciencedaily.com/rss/top/technology.xml",
+      "site_url": "https://www.sciencedaily.com/news/top/technology/",
+      "language": "en",
+      "priority": 84,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "tech",
+        "ai",
+        "inventions",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cisa-alerts",
+      "name": "CISA Cybersecurity Alerts",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.cisa.gov/cybersecurity-advisories/alerts.xml",
+      "site_url": "https://www.cisa.gov/news-events/cybersecurity-advisories",
+      "language": "en",
+      "priority": 95,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "kev",
+        "vulnerabilities",
+        "official"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cisa-news",
+      "name": "CISA News",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://www.cisa.gov/news.xml",
+      "site_url": "https://www.cisa.gov/news-events/news",
+      "language": "en",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "advisories",
+        "official"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "google-project-zero",
+      "name": "Google Project Zero",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://projectzero.google/feed.xml",
+      "site_url": "https://projectzero.google/",
+      "language": "en",
+      "priority": 95,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "zero-day",
+        "hacks",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "google-threat-intelligence",
+      "name": "Google Threat Intelligence (Mandiant)",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://cloudblog.withgoogle.com/topics/threat-intelligence/rss/",
+      "site_url": "https://cloud.google.com/blog/topics/threat-intelligence",
+      "language": "en",
+      "priority": 92,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "apt",
+        "threat-intel"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "incibe-cert-avisos",
+      "name": "INCIBE-CERT — Avisos de Seguridad",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos/feed",
+      "site_url": "https://www.incibe.es/incibe-cert/alerta-temprana/avisos",
+      "language": "es",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "vulnerabilities",
+        "espana",
+        "official"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "krebs-on-security",
+      "name": "Krebs on Security",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://krebsonsecurity.com/feed/",
+      "site_url": "https://krebsonsecurity.com/",
+      "language": "en",
+      "priority": 93,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "breaches",
+        "investigation"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ars-technica-security",
+      "name": "Ars Technica — Security",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://arstechnica.com/security/feed/",
+      "site_url": "https://arstechnica.com/security/",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "privacy",
+        "ai"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.securityweek.com/feed/",
+      "site_url": "https://www.securityweek.com/",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "breaches",
+        "vulnerabilities"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "dark-reading",
+      "name": "Dark Reading",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://www.darkreading.com/rss.xml",
+      "site_url": "https://www.darkreading.com/",
+      "language": "en",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "enterprise"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "the-record-cyber",
+      "name": "The Record (Recorded Future News)",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://therecord.media/feed",
+      "site_url": "https://therecord.media/",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "ransomware",
+        "geopolitics"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "wired-security",
+      "name": "WIRED — Security",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://www.wired.com/feed/category/security/latest/rss",
+      "site_url": "https://www.wired.com/category/security/",
+      "language": "en",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "privacy",
+        "ai"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "unit42-threat-research",
+      "name": "Unit 42 (Palo Alto Networks)",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://unit42.paloaltonetworks.com/feed/",
+      "site_url": "https://unit42.paloaltonetworks.com/",
+      "language": "en",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "threat-intel",
+        "malware"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "schneier-security",
+      "name": "Schneier on Security",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://www.schneier.com/feed/atom/",
+      "site_url": "https://www.schneier.com/",
+      "language": "en",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "cryptography",
+        "policy"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "google-health-ai",
+      "name": "Google Blog — Health & Clinical AI",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://blog.google/innovation-and-ai/technology/health/rss/",
+      "site_url": "https://blog.google/innovation-and-ai/technology/health/",
+      "language": "en",
+      "priority": 94,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "health",
+        "medgemma",
+        "clinical-ai",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "stat-news",
+      "name": "STAT News",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://www.statnews.com/feed/",
+      "site_url": "https://www.statnews.com/",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "biotech",
+        "clinical-ai",
+        "medicine"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "who-news",
+      "name": "World Health Organization (WHO) News",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://www.who.int/rss-feeds/news-english.xml",
+      "site_url": "https://www.who.int/news",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "public-health",
+        "official"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "nature-medicine",
+      "name": "Nature Medicine",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://www.nature.com/nm.rss",
+      "site_url": "https://www.nature.com/nm/",
+      "language": "en",
+      "priority": 92,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "clinical-trials",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "nejm-current",
+      "name": "New England Journal of Medicine (NEJM)",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://www.nejm.org/action/showFeed?jc=nejm&type=etoc&feed=rss",
+      "site_url": "https://www.nejm.org/",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "clinical-trials",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "esa-space-science",
+      "name": "European Space Agency (ESA)",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.esa.int/rss/latest-news-homepage.rss",
+      "site_url": "https://www.esa.int/",
+      "language": "en",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "space",
+        "breakthrough",
+        "official"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "the-conversation-es",
+      "name": "The Conversation España",
+      "category": "ciencia",
+      "rss_url": "https://theconversation.com/es/articles.atom",
+      "site_url": "https://theconversation.com/es",
+      "language": "es",
+      "priority": 84,
+      "content_kind": "both",
+      "source_tier": 2,
+      "domain_tags": [
+        "science",
+        "academic",
+        "espana"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "the-economist-finance",
+      "name": "The Economist — Finance & Economics",
+      "category": "economia",
+      "rss_url": "https://www.economist.com/finance-and-economics/rss.xml",
+      "site_url": "https://www.economist.com/finance-and-economics",
+      "language": "en",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "economy",
+        "finance",
+        "markets",
+        "macro"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "financial-times",
+      "name": "Financial Times",
+      "category": "economia",
+      "rss_url": "https://www.ft.com/rss/home",
+      "site_url": "https://www.ft.com/",
+      "language": "en",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "economy",
+        "finance",
+        "global",
+        "markets"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "marca-deportes",
+      "name": "Marca — Deportes",
+      "category": "deporte",
+      "rss_url": "https://e00-marca.uecdn.es/rss/portada.xml",
+      "site_url": "https://www.marca.com/",
+      "language": "es",
+      "priority": 79,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "sport",
+        "espana",
+        "football"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "inside-higher-ed",
+      "name": "Inside Higher Ed",
+      "category": "estudios",
+      "rss_url": "https://www.insidehighered.com/rss.xml",
+      "site_url": "https://www.insidehighered.com/",
+      "language": "en",
+      "priority": 78,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "studies",
+        "university",
+        "education"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "bbc-news-world",
+      "name": "BBC News — World",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "site_url": "https://www.bbc.com/news/world",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "geopolitics",
+        "public-media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "europapress-nacional",
+      "name": "Europa Press — Nacional",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "elecciones",
+      "rss_url": "https://www.europapress.es/rss/rss.aspx?ch=00066",
+      "site_url": "https://www.europapress.es/nacional/",
+      "language": "es",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "agency",
+        "espana",
+        "elecciones"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "france24-es",
+      "name": "France 24 Español",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://www.france24.com/es/rss",
+      "site_url": "https://www.france24.com/es/",
+      "language": "es",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "public-media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "infolibre-politica",
+      "name": "infoLibre — Política",
+      "category": "politica",
+      "bias": "izquierda",
+      "politics_type": "instituciones",
+      "rss_url": "https://www.infolibre.es/rss/",
+      "site_url": "https://www.infolibre.es/",
+      "language": "es",
+      "priority": 84,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "instituciones",
+        "left-center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "la-vanguardia-politica",
+      "name": "La Vanguardia — Política",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "elecciones",
+      "rss_url": "https://www.lavanguardia.com/rss/politica.xml",
+      "site_url": "https://www.lavanguardia.com/politica",
+      "language": "es",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "elecciones",
+        "center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "elconfidencial-espana",
+      "name": "El Confidencial — España",
+      "category": "politica",
+      "bias": "derecha",
+      "politics_type": "elecciones",
+      "rss_url": "https://rss.elconfidencial.com/espana/",
+      "site_url": "https://www.elconfidencial.com/espana/",
+      "language": "es",
+      "priority": 85,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "elecciones",
+        "right-center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "factcheck-org",
+      "name": "FactCheck.org",
+      "category": "politica",
+      "bias": "fact_check",
+      "politics_type": "fact_check",
+      "rss_url": "https://www.factcheck.org/feed/",
+      "site_url": "https://www.factcheck.org/",
+      "language": "en",
+      "priority": 85,
+      "content_kind": "both",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "fact-check",
+        "verification",
+        "international"
+      ],
+      "enabled": true
     }
   ]
 }

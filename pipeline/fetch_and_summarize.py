@@ -72,8 +72,10 @@ DEFAULT_PAGE_SIZE = 10
 DEFAULT_FEED_MIRROR_LIMIT = 30
 DEFAULT_MAX_NEW_ITEMS = 20
 DEFAULT_MAX_CURIOSITIES_PER_CAT = 0
-DEFAULT_BREAKTHROUGH_RESERVED_SLOTS = 3
+DEFAULT_BREAKTHROUGH_RESERVED_SLOTS = 4
 DEFAULT_BREAKTHROUGH_LOOKBACK_DAYS = 30
+IMPORTANCE_MAJOR_THRESHOLD = 78
+IMPORTANCE_HIGH_THRESHOLD = 60
 DEFAULT_MAX_PER_SOURCE = 2
 DEFAULT_GEMINI_DELAY_SECONDS = 3.0
 DEFAULT_TITLE_SIMILARITY_THRESHOLD = 0.82
@@ -89,9 +91,32 @@ BREAKTHROUGH_SOURCE_DOMAINS: tuple[str, ...] = (
     "quantamagazine.org",
     "sciencedaily.com",
     "nih.gov",
+    "who.int",
+    "statnews.com",
     "news.harvard.edu",
     "research.google",
     "deepmind.google",
+    "blog.google",
+    "developers.googleblog.com",
+    "openai.com",
+    "anthropic.com",
+    "ai.meta.com",
+    "huggingface.co",
+    "blogs.nvidia.com",
+    "machinelearning.apple.com",
+    "cisa.gov",
+    "incibe.es",
+    "projectzero.google",
+    "googleprojectzero.blogspot.com",
+    "microsoft.com/en-us/security",
+    "bleepingcomputer.com",
+    "krebsonsecurity.com",
+    "thehackernews.com",
+    "securityweek.com",
+    "darkreading.com",
+    "therecord.media",
+    "arstechnica.com",
+    "nejm.org",
     "esa.int",
     "home.cern",
 )
@@ -105,21 +130,237 @@ BREAKTHROUGH_SOURCE_NAMES: tuple[str, ...] = (
     "mit technology review",
     "quanta magazine",
     "nih news",
+    "who news",
+    "stat news",
     "harvard gazette",
     "google research",
+    "google blog",
     "deepmind",
+    "openai",
+    "anthropic",
+    "meta ai",
+    "hugging face",
+    "nvidia",
+    "apple machine learning",
+    "cisa",
+    "incibe",
+    "project zero",
+    "microsoft security",
+    "bleepingcomputer",
+    "krebs on security",
+    "the hacker news",
     "cern",
 )
 BREAKTHROUGH_CUE_RE = re.compile(
     r"\b(discover(?:y|ed|s|ing)?|breakthrough|invent(?:ion|ed|s)?|new\s+(?:method|material|device|drug|vaccine|algorithm|model|chip|battery|enzyme|sensor|technique)|"
     r"clinical\s+trial|study\s+(?:finds|shows|reveals|demonstrates)|researchers?\s+(?:develop|create|find|discover|build|demonstrate)|"
     r"scientist(?:s)?\s+(?:find|discover|develop|create|reveal)|quantum|fusion|genome|crispr|exoplanet|telescope|satellite|prototype|catalyst|"
+    r"medgemma|gemini\s+\d|gpt-?[456]|claude\s+\d|llama\s+[34]|alphafold|alphaevolve|open[- ]weights|disaggregated|moe|"
+    r"zero[- ]?day|ransomware|cve-\d{4}-\d+|data\s+breach|source\s+code\s+(?:leak|stolen|theft)|supply\s+chain\s+attack|"
+    r"hack(?:ed|ing|eo)?|brecha\s+de\s+(?:datos|seguridad)|fuga\s+de\s+c[oó]digo|robo\s+de\s+c[oó]digo|ciberataque|vulnerabilidad\s+cr[ií]tica|"
     r"descubr(?:e|en|imiento|ieron)|hallazgo|invent(?:o|an|aron)|estudio\s+(?:revela|demuestra|halla)|ensayo\s+cl[ií]nico|prototipo|mol[eé]cula|"
-    r"telescopio|exoplaneta|bater[ií]a|vacuna|genoma|cu[aá]ntic[oa]|fusi[oó]n|superconductor|nuevo\s+material|nueva\s+t[eé]cnica|paper|benchmark)\b",
+    r"telescopio|exoplaneta|bater[ií]a|vacuna|genoma|cu[aá]ntic[oa]|fusi[oó]n|superconductor|nuevo\s+material|nueva\s+t[eé]cnica|paper|benchmark|desagregad[oa])\b",
     flags=re.IGNORECASE,
 )
 BREAKTHROUGH_EXCLUDE_RE = re.compile(
     r"\b(podcast|newsletter|opinion|editorial|book\s+review|best\s+of\s+20\d{2}|top\s+\d+|roundup|weekly\s+digest|obituary|careers?|job\s+opening)\b",
+    flags=re.IGNORECASE,
+)
+
+TIER1_SOURCE_DOMAINS: tuple[str, ...] = (
+    "nature.com",
+    "science.org",
+    "arxiv.org",
+    "nasa.gov",
+    "esa.int",
+    "home.cern",
+    "nih.gov",
+    "who.int",
+    "cisa.gov",
+    "incibe.es",
+    "blog.google",
+    "deepmind.google",
+    "research.google",
+    "developers.googleblog.com",
+    "antigravity.google",
+    "openai.com",
+    "anthropic.com",
+    "ai.meta.com",
+    "microsoft.com",
+    "apple.com",
+    "machinelearning.apple.com",
+    "blogs.nvidia.com",
+    "projectzero.google",
+    "googleprojectzero.blogspot.com",
+    "nejm.org",
+    "github.com/google-",
+    "github.com/anthropics",
+    "github.com/openai",
+    "github.com/meta-llama",
+    "huggingface.co",
+    "reuters.com",
+    "apnews.com",
+    "efe.com",
+    "rtve.es",
+    "bbc.co.uk",
+    "bbc.com",
+    "elpais.com",
+    "elmundo.es",
+    "theguardian.com",
+    "abc.es",
+    "eldiario.es",
+    "politico.eu",
+    "euronews.com",
+    "news.mit.edu",
+    "news.harvard.edu",
+    "statnews.com",
+    "maldita.es",
+    "newtral.es",
+    "fullfact.org",
+)
+TIER2_SOURCE_DOMAINS: tuple[str, ...] = (
+    "bleepingcomputer.com",
+    "thehackernews.com",
+    "feedburner.com/thehackersnews",
+    "krebsonsecurity.com",
+    "arstechnica.com",
+    "darkreading.com",
+    "securityweek.com",
+    "sciencedaily.com",
+    "technologyreview.com",
+    "quantamagazine.org",
+    "simonwillison.net",
+    "theverge.com",
+    "wired.com",
+    "techcrunch.com",
+    "publico.es",
+    "telegraph.co.uk",
+    "ground.news",
+)
+TIER1_SOURCE_NAMES: tuple[str, ...] = (
+    "nature",
+    "science (aaas)",
+    "nasa",
+    "esa",
+    "cern",
+    "nih",
+    "who",
+    "cisa",
+    "incibe",
+    "google",
+    "deepmind",
+    "openai",
+    "anthropic",
+    "meta ai",
+    "microsoft",
+    "apple",
+    "nvidia",
+    "project zero",
+    "hugging face",
+    "reuters",
+    "associated press",
+    "efe",
+    "rtve",
+    "bbc",
+    "el país",
+    "el pais",
+    "el mundo",
+    "the guardian",
+    "abc",
+    "eldiario",
+    "politico",
+    "euronews",
+    "mit news",
+    "harvard",
+    "stat news",
+    "maldita",
+    "newtral",
+    "full fact",
+)
+TIER2_SOURCE_NAMES: tuple[str, ...] = (
+    "bleepingcomputer",
+    "the hacker news",
+    "krebs on security",
+    "ars technica",
+    "dark reading",
+    "securityweek",
+    "sciencedaily",
+    "mit technology review",
+    "quanta magazine",
+    "simon willison",
+    "the verge",
+    "wired",
+    "techcrunch",
+    "público",
+    "publico",
+    "the telegraph",
+    "ground news",
+)
+
+IMP_CYBER_RE = re.compile(
+    r"\b(hack(?:ed|ing|eo|ers?)?|breach(?:ed)?|brecha\s+de\s+(?:datos|seguridad)|data\s+leak|fuga\s+de\s+(?:c[oó]digo|datos)|"
+    r"source\s+code\s+(?:leak|stolen|theft|exposed)|robo\s+de\s+c[oó]digo|filtraci[oó]n\s+de\s+c[oó]digo|"
+    r"zero[- ]?day|ransomware|cve-\d{4}-\d+|critical\s+vulnerabilit(?:y|ies)|vulnerabilidad\s+cr[ií]tica|"
+    r"supply\s+chain\s+attack|ataque\s+a\s+la\s+cadena|ciberataque|cyberattack|exploit(?:ed|ation)?|backdoor|spyware|exfiltrat\w+|compromis(?:ed|o\s+de\s+seguridad))\b",
+    flags=re.IGNORECASE,
+)
+IMP_AI_MODEL_RE = re.compile(
+    r"\b(gemini|medgemma|gemma|gpt-?[456]\w*|o[134]-?(?:mini|pro)?|claude(?:\s+\d|\s+code)?|llama\s*[34]|"
+    r"openai|anthropic|deepmind|antigravity|deepseek|mistral|qwen|alphafold|alphaevolve|codex|veo|sora|"
+    r"frontier\s+model|open[- ]weights|reasoning\s+model|multimodal\s+model|nuevo\s+modelo\s+de\s+ia|modelo\s+fundacional|ia\s+cl[ií]nica|medical\s+ai|clinical\s+ai)\b",
+    flags=re.IGNORECASE,
+)
+IMP_CLINICAL_AI_RE = re.compile(
+    r"\b(medgemma|embeddinggemma|biomedicine|medical\s+ai|clinical\s+ai|ia\s+cl[ií]nica|ia\s+m[eé]dica|diagn[oó]stico\s+cl[ií]nico|healthcare\s+ai|biomedical\s+ai|radiolog|oncolog|alphafold)\b",
+    flags=re.IGNORECASE,
+)
+IMP_SCIENCE_CLINICAL_RE = re.compile(
+    r"\b(clinical\s+trial|ensayo\s+cl[ií]nico|phase\s+[23]|fase\s+[23]|crispr|cancer|c[aá]ncer|alzheimer|"
+    r"vaccine|vacuna|fusion|fusi[oó]n\s+nuclear|superconductor|quantum|cu[aá]ntic[oa]|exoplanet|exoplaneta|"
+    r"james\s+webb|hubble|genome|genoma|antibiotic|antibi[oó]tico|new\s+(?:drug|therapy|material|battery|enzyme)|"
+    r"nuevo\s+(?:f[aá]rmaco|tratamiento|material|catalizador)|breakthrough|descubrimiento|hallazgo|invent[oa]|peer[- ]reviewed|paper\b|estudio\s+(?:cl[ií]nico|publicado|en\s+nature|en\s+science))\b",
+    flags=re.IGNORECASE,
+)
+IMP_INSTITUTIONAL_RE = re.compile(
+    r"\b(ley\s+|decreto|presupuestos|reforma\s+fiscal|arancel(?:es)?|tariff(?:s)?|sanciones|sanctions|"
+    r"tratado|treaty|acuerdo\s+(?:hist[oó]rico|internacional|comercial|de\s+paz)|otan|nato|banco\s+central|\bbce\b|\bfed\b|"
+    r"tipos\s+de\s+inter[eé]s|elecciones|tribunal\s+(?:constitucional|supremo)|parlamento|congreso\s+aprueba|cumbre|"
+    r"reglamento\s+ue|ai\s+act|antitrust|multa\s+hist[oó]rica|state\s+of\s+emergency|guerra\s+comercial)\b",
+    flags=re.IGNORECASE,
+)
+IMP_MINOR_UI_RE = re.compile(
+    r"\b(minor\s+ui|ui\s+tweak|button\s+color|icon\s+update|hover\s+highlight|terminal\s+title|theme\s+color|"
+    r"dark\s+mode\s+tweak|typo\s+fix|css\s+fix|cambio\s+menor\s+de\s+ui|ajuste\s+visual|peque[nñ]o\s+ajuste|"
+    r"evento\s+local|local\s+meetup|podcast|newsletter|bolet[ií]n\s+semanal|weekly\s+digest|roundup|book\s+review|"
+    r"opin[ií]on|editorial|careers?|job\s+opening|webinar)\b",
+    flags=re.IGNORECASE,
+)
+IMP_MINOR_PATCH_RE = re.compile(
+    r"(\b(?:rc\d*|alpha\d*|beta\d*|nightly|canary|snapshot|dev\s+build|patch\s+notes|bugfix\s+only|minor\s+bug\s+fixes)\b|"
+    r"\bv?\d+\.\d+\.\d+[-.]?(?:rc|alpha|beta|nightly|canary)\w*)",
+    flags=re.IGNORECASE,
+)
+IMP_NOVELTY_STRONG_RE = re.compile(
+    r"\b(launch(?:es|ed)?|lanza|lanzamiento|release[sd]?|announc(?:es|ed|ing)|anuncia|unveil(?:s|ed)?|presenta|"
+    r"introduc(?:es|ed)|first[- ]ever|primer[ao]?\s+(?:vez|modelo|ensayo|tratamiento)|discover(?:s|ed|y)|descubre|hallazgo|"
+    r"confirm(?:s|ed)?|confirma|disclos(?:es|ed)|revela|publica\s+(?:estudio|paper)|published\s+in|aprueba|aprobado|estrena|major\s+update|actualizaci[oó]n\s+clave)\b",
+    flags=re.IGNORECASE,
+)
+IMP_REACH_HIGH_RE = re.compile(
+    r"\b(millions?|millones|billions?|mil\s+millones|global(?:ly)?|mundial|worldwide|internacional|european|europa|\bue\b|\beu\b|"
+    r"espa[nñ]a|nacional|ciudadanos|patients?|pacientes|public\s+health|salud\s+p[uú]blica|hospitales|"
+    r"developers?|desarrolladores|all\s+users|todos\s+los\s+usuarios|internet|cloud|android|ios|windows|linux|chrome|github|aws|azure|"
+    r"google|openai|anthropic|meta|microsoft|apple|nvidia|who|oms|industria\s+global)\b",
+    flags=re.IGNORECASE,
+)
+IMP_URGENCY_CRITICAL_RE = re.compile(
+    r"\b(actively\s+exploited|exploit\s+activo|en\s+explotaci[oó]n|zero[- ]?day|parche\s+urgente|emergency\s+patch|"
+    r"critical\s+advisory|alerta\s+cr[ií]tica|ongoing\s+(?:attack|breach|incident)|en\s+desarrollo|urgente|patch\s+now|actualiza\s+ya|cve-\d{4}-\d+)\b",
+    flags=re.IGNORECASE,
+)
+IMP_SOCIAL_RUMOR_RE = re.compile(
+    r"\b(rumor(?:es)?|se\s+rumorea|sin\s+confirmar|unconfirmed|allegedly\s+leaked|seg[uú]n\s+un\s+tuit|"
+    r"viral\s+en\s+(?:tiktok|x|twitter|reddit)|tiktok\s+rumor|reddit\s+rumor|hilo\s+de\s+x|fuentes\s+an[oó]nimas)\b",
     flags=re.IGNORECASE,
 )
 
@@ -805,9 +1046,204 @@ def is_evergreen_curiosity_candidate(entry: dict[str, Any]) -> bool:
     return bool(EVERGREEN_CURIOSITY_CUE_RE.search(combined))
 
 
-def is_breakthrough_candidate(entry: dict[str, Any]) -> bool:
+def importance_tier_from_score(score: int | float) -> str:
+    """Devuelve 'major' (>= 78), 'high' (>= 60) o 'normal' (< 60)."""
+    val = int(round(float(score)))
+    if val >= IMPORTANCE_MAJOR_THRESHOLD:
+        return "major"
+    if val >= IMPORTANCE_HIGH_THRESHOLD:
+        return "high"
+    return "normal"
+
+
+def infer_source_tier(entry: dict[str, Any], source: dict[str, Any] | None = None) -> int:
+    """Determina el tier de fiabilidad de la fuente (1=primaria/agencia/referencia, 2=especializada, 3=secundaria)."""
+    raw_tier = (source or {}).get("source_tier") if isinstance(source, dict) else None
+    if raw_tier is None:
+        raw_tier = entry.get("source_tier")
+    if raw_tier in (1, 2, 3, "1", "2", "3"):
+        return int(raw_tier)
+
+    url_lower = str(
+        entry.get("canonical_url")
+        or entry.get("source_url")
+        or ((source or {}).get("site_url") if isinstance(source, dict) else "")
+        or ((source or {}).get("rss_url") if isinstance(source, dict) else "")
+        or ""
+    ).lower()
+    name_lower = str(
+        entry.get("source_name")
+        or ((source or {}).get("name") if isinstance(source, dict) else "")
+        or ""
+    ).lower()
+
+    if any(dom in url_lower for dom in TIER1_SOURCE_DOMAINS) or any(nm in name_lower for nm in TIER1_SOURCE_NAMES):
+        return 1
+    if any(dom in url_lower for dom in TIER2_SOURCE_DOMAINS) or any(nm in name_lower for nm in TIER2_SOURCE_NAMES):
+        return 2
+    return 3
+
+
+def compute_editorial_importance(
+    entry: dict[str, Any],
+    source: dict[str, Any] | None = None,
+    *,
+    reference_now: datetime | None = None,
+) -> dict[str, Any]:
+    """Motor determinista de Importancia Real en 5 ejes (0..100):
+    1) Impacto (0..28)
+    2) Novedad (0..22)
+    3) Alcance (0..18)
+    4) Urgencia (0..12)
+    5) Fiabilidad de fuente (0..20)
+    Penaliza notas menores (UI, eventos locales, podcasts, patch rc/alpha/nightly) y rumores.
+    """
+    title = str(entry.get("raw_title") or entry.get("headline") or "").strip()
+    beats = entry.get("summary_beats")
+    beats_text = " ".join(str(b) for b in beats if b) if isinstance(beats, list) else ""
+    excerpt = str(entry.get("excerpt") or beats_text or entry.get("takeaway") or "").strip()
+    domain_tags_raw = (source or {}).get("domain_tags") if isinstance(source, dict) else entry.get("domain_tags")
+    domain_tags = (
+        [str(t).strip().lower() for t in domain_tags_raw if str(t).strip()]
+        if isinstance(domain_tags_raw, list)
+        else []
+    )
+    combined = f"{title} {excerpt}".strip()
+    category = normalize_category(str(entry.get("category") or (source or {}).get("category") or "ia"))
+    source_tier = infer_source_tier(entry, source)
+
+    cyber_hits = IMP_CYBER_RE.findall(combined)
+    ai_hits = IMP_AI_MODEL_RE.findall(combined)
+    clinical_ai_hits = IMP_CLINICAL_AI_RE.findall(combined)
+    science_hits = IMP_SCIENCE_CLINICAL_RE.findall(combined)
+    inst_hits = IMP_INSTITUTIONAL_RE.findall(combined)
+    minor_ui_hit = bool(IMP_MINOR_UI_RE.search(title) or IMP_MINOR_UI_RE.search(combined[:220]))
+    minor_patch_hit = bool(IMP_MINOR_PATCH_RE.search(title))
+    has_cyber_tag = any(t in ("cybersecurity", "hacks", "security", "ciberseguridad") for t in domain_tags)
+
+    has_major_signal = bool(cyber_hits or clinical_ai_hits or len(science_hits) >= 2 or len(inst_hits) >= 2)
+    has_security_in_patch = bool(cyber_hits or IMP_URGENCY_CRITICAL_RE.search(combined))
+
+    # 1) Impacto (0..28)
+    impact = 6
+    primary_reason = "Actualidad contrastada"
+    if cyber_hits:
+        impact = min(28, 22 + min(6, len(cyber_hits) * 2) + (3 if ai_hits else 0))
+        if ai_hits or re.search(r"(source\s+code|fuga\s+de\s+c[oó]digo|robo\s+de\s+c[oó]digo)", combined, re.I):
+            primary_reason = "Hackeo / fuga de código IA de alto impacto" if ai_hits else "Hackeo / fuga de código de alto impacto"
+        else:
+            primary_reason = "Vulnerabilidad crítica / ciberincidente grave"
+    elif clinical_ai_hits:
+        impact = min(28, 23 + min(5, len(ai_hits) + len(science_hits) * 2))
+        primary_reason = "Avance IA clínica con fuente primaria" if source_tier == 1 else "Avance IA clínica relevante"
+    elif science_hits:
+        impact = min(26, 17 + min(9, len(science_hits) * 3) + (2 if source_tier == 1 else 0))
+        primary_reason = "Hallazgo científico / clínico con fuente primaria" if source_tier == 1 else "Hallazgo científico relevante"
+    elif ai_hits and not (minor_patch_hit and not has_security_in_patch):
+        impact = min(26, 16 + min(8, len(ai_hits) * 2) + (3 if re.search(r"\b(launch|lanza|release|open[- ]weights|model|modelo|agent|agente|benchmark|breakthrough|api)\b", combined, re.I) else 0))
+        primary_reason = "Avance mayor de IA con fuente oficial" if source_tier == 1 else "Novedad relevante de IA y tecnología"
+    elif inst_hits:
+        impact = min(25, 16 + min(8, len(inst_hits) * 3) + (2 if category == "politica" else 0))
+        primary_reason = "Decisión institucional clave"
+    else:
+        fact_hits = len(FACT_CUE_RE.findall(combined))
+        impact = min(16, 6 + min(8, fact_hits * 2))
+        if has_cyber_tag and re.search(r"\b(attack|vuln|flaw|patch|breach|malware|ataque|alerta)\b", combined, re.I):
+            impact = max(impact, 18)
+            primary_reason = "Alerta de ciberseguridad verificada"
+
+    if minor_ui_hit and not has_major_signal:
+        impact = max(0, impact - 14)
+        primary_reason = "Nota menor o boletín de alcance limitado"
+    if minor_patch_hit and not has_security_in_patch:
+        impact = max(0, impact - 16)
+        primary_reason = "Versión preliminar o parche menor sin cambio mayor"
+
+    # 2) Novedad (0..22)
+    novelty_hits = IMP_NOVELTY_STRONG_RE.findall(combined)
+    novelty = 6
+    if novelty_hits:
+        novelty += 10 + min(6, (len(novelty_hits) - 1) * 3)
+    if re.search(r"\b(first[- ]ever|primer[ao]?\s+|breakthrough|zero[- ]?day|fuga\s+de\s+c[oó]digo|source\s+code\s+leak|open[- ]weights|peer[- ]reviewed)\b", combined, re.I):
+        novelty = min(22, novelty + 4)
+    if (minor_ui_hit or minor_patch_hit) and not has_security_in_patch:
+        novelty = min(novelty, 7)
+    novelty = max(0, min(22, novelty))
+
+    # 3) Alcance (0..18)
+    reach_hits = IMP_REACH_HIGH_RE.findall(combined)
+    unique_reach = len({m.lower() for m in reach_hits})
+    reach = 4 + min(14, unique_reach * 4)
+    if cyber_hits or clinical_ai_hits or (ai_hits and source_tier == 1):
+        reach = max(reach, 13)
+    if (minor_ui_hit or minor_patch_hit) and not has_security_in_patch:
+        reach = min(reach, 6)
+    reach = max(0, min(18, reach))
+
+    # 4) Urgencia (0..12)
+    urgency_hits = IMP_URGENCY_CRITICAL_RE.findall(combined)
+    urgency = min(9, len(urgency_hits) * 5)
+    pub_str = str(entry.get("published_at") or "")[:10]
+    spain_today, _spain_yesterday = get_spain_dates(reference_now)
+    age_days: int | None = None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub_str):
+        try:
+            d_today = datetime.strptime(spain_today, "%Y-%m-%d").date()
+            d_pub = datetime.strptime(pub_str, "%Y-%m-%d").date()
+            age_days = max(0, (d_today - d_pub).days)
+        except ValueError:
+            age_days = None
+    if age_days is not None:
+        if age_days <= 1:
+            urgency += 5
+        elif age_days <= 7:
+            urgency += 3
+        elif age_days <= 30:
+            urgency += 1
+    else:
+        urgency += 2
+    if cyber_hits and urgency < 8:
+        urgency = max(urgency, 8)
+    if (minor_ui_hit or minor_patch_hit) and not has_security_in_patch:
+        urgency = min(urgency, 3)
+    urgency = max(0, min(12, urgency))
+
+    # 5) Fiabilidad de fuente (0..20)
+    reliability = 20 if source_tier == 1 else (14 if source_tier == 2 else 8)
+    penalty = 0
+    if len(excerpt) < 24 and not beats_text:
+        reliability = max(0, reliability - 8)
+    if IMP_SOCIAL_RUMOR_RE.search(combined) and entry.get("politics_type") != "fact_check":
+        penalty += 30
+        primary_reason = "Rumor o fuente no verificada (penalizado)"
+    if minor_ui_hit and not has_major_signal:
+        penalty += 12
+    if minor_patch_hit and not has_security_in_patch:
+        penalty += 14
+
+    raw_total = impact + novelty + reach + urgency + reliability - penalty
+    score = max(0, min(100, int(round(raw_total))))
+    tier = importance_tier_from_score(score)
+
+    return {
+        "importance_score": score,
+        "importance_tier": tier,
+        "importance_reason": primary_reason[:110],
+        "source_tier": source_tier,
+        "breakdown": {
+            "impact": impact,
+            "novelty": novelty,
+            "reach": reach,
+            "urgency": urgency,
+            "reliability": reliability,
+            "penalty": penalty,
+        },
+    }
+
+
+def is_breakthrough_candidate(entry: dict[str, Any], source: dict[str, Any] | None = None) -> bool:
     """Detecta candidatos reales para el hueco protegido «nuevo de verdad»:
-    inventos, estudios científicos y descubrimientos verificables de fuentes primarias o fiables.
+    hackeos grandes, IA, ciencia, salud e inventos verificables con fuente primaria o fiable.
     """
     if entry.get("category") == "politica":
         return False
@@ -816,17 +1252,21 @@ def is_breakthrough_candidate(entry: dict[str, Any]) -> bool:
     combined = f"{title} {excerpt}".strip()
     if not combined or BREAKTHROUGH_EXCLUDE_RE.search(title):
         return False
+    if IMP_MINOR_PATCH_RE.search(title) and not IMP_CYBER_RE.search(combined):
+        return False
 
     url_lower = str(entry.get("canonical_url") or entry.get("source_url") or "").lower()
     source_lower = str(entry.get("source_name") or "").lower()
+    src_tier = infer_source_tier(entry, source)
     trusted_primary = (
         bool(entry.get("breakthrough_source"))
+        or src_tier == 1
         or any(dom in url_lower for dom in BREAKTHROUGH_SOURCE_DOMAINS)
         or any(name in source_lower for name in BREAKTHROUGH_SOURCE_NAMES)
     )
     if not trusted_primary:
         return False
-    return bool(BREAKTHROUGH_CUE_RE.search(combined))
+    return bool(BREAKTHROUGH_CUE_RE.search(combined) or IMP_CYBER_RE.search(combined) or IMP_CLINICAL_AI_RE.search(combined))
 
 
 def build_voice_script(headline: str, summary_beats: list[str], takeaway: str) -> str:
@@ -971,6 +1411,8 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "category_label": CATEGORY_LABELS[category],
                     "content_kind": content_kind,
                     "breakthrough_source": bool(source.get("breakthrough_source", False)),
+                    "source_tier": source.get("source_tier"),
+                    "domain_tags": source.get("domain_tags") if isinstance(source.get("domain_tags"), list) else [],
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -1008,6 +1450,8 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "category_label": CATEGORY_LABELS[category],
                     "content_kind": content_kind,
                     "breakthrough_source": bool(source.get("breakthrough_source", False)),
+                    "source_tier": source.get("source_tier"),
+                    "domain_tags": source.get("domain_tags") if isinstance(source.get("domain_tags"), list) else [],
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -1502,6 +1946,29 @@ def hydrate_existing_item(
         str(item.get("ingested_at") or created_at_str),
         fallback=published_at_str,
     )
+    imp = compute_editorial_importance(
+        {
+            "headline": headline,
+            "summary_beats": clean_beats,
+            "takeaway": takeaway,
+            "category": category,
+            "source_name": str(item.get("source_name") or "Fuente verificada").strip(),
+            "canonical_url": canonical,
+            "published_at": published_at_str,
+            "source_tier": item.get("source_tier"),
+            "politics_type": politics_type or "",
+        }
+    )
+    raw_imp_score = item.get("importance_score")
+    importance_score = (
+        max(0, min(100, int(round(float(raw_imp_score)))))
+        if isinstance(raw_imp_score, (int, float)) and not isinstance(raw_imp_score, bool)
+        else imp["importance_score"]
+    )
+    importance_tier = str(item.get("importance_tier") or "").strip().lower()
+    if importance_tier not in ("major", "high", "normal"):
+        importance_tier = importance_tier_from_score(importance_score)
+    importance_reason = str(item.get("importance_reason") or imp["importance_reason"]).strip()[:110]
 
     return {
         "id": item_id,
@@ -1509,6 +1976,9 @@ def hydrate_existing_item(
         "title_hash": str(item.get("title_hash") or compute_title_hash(headline)).strip(),
         "kind": kind,
         "is_breakthrough": bool(item.get("is_breakthrough", False)),
+        "importance_score": importance_score,
+        "importance_tier": importance_tier,
+        "importance_reason": importance_reason,
         "category": category,
         "category_label": CATEGORY_LABELS[category],
         "politics_type": politics_type,
@@ -2030,11 +2500,11 @@ def build_gemini_prompt(entry: dict[str, Any]) -> str:
     if is_breakthrough:
         breakthrough_block = (
             "\nREGLAS OBLIGATORIAS «NUEVO DE VERDAD» (CERO HUMO NI DATOS INVENTADOS):\n"
-            "- 1) Gancho claro: qué se ha descubierto, demostrado o inventado exactamente según la fuente primaria.\n"
+            "- 1) Gancho claro: qué se ha descubierto, demostrado, hackeado o inventado exactamente según la fuente primaria.\n"
             "- 2) Mecanismo explicado por capas: explica paso a paso cómo funciona, de lo más intuitivo al detalle clave.\n"
             "- 3) Comparación con lo conocido: qué mejora o cambia frente al método/tecnología/conocimiento previo.\n"
             "- 4) Límites claros obligatorios: indica explícitamente fase preliminar, tamaño de muestra o alcance real "
-            "(ej. 'probado solo en ratones, aún no en humanos', 'prueba en laboratorio', 'sin replicación independiente aún').\n"
+            "(ej. 'probado solo en ratones, aún no en humanos' o 'parche disponible pero alcance aún bajo investigación').\n"
             "- NUNCA exageres promesas ni inventes cifras que no estén en la fuente.\n"
         )
     politics_block = ""
@@ -2360,6 +2830,17 @@ def assemble_news_item(
 
     created_at_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     resolved_ingested_at = ingested_at or entry.get("ingested_at") or to_spain_date_str(created_at_iso)
+    imp = compute_editorial_importance(entry)
+    raw_entry_score = entry.get("importance_score")
+    importance_score = (
+        max(0, min(100, int(round(float(raw_entry_score)))))
+        if isinstance(raw_entry_score, (int, float)) and not isinstance(raw_entry_score, bool)
+        else imp["importance_score"]
+    )
+    importance_tier = str(entry.get("importance_tier") or "").strip().lower()
+    if importance_tier not in ("major", "high", "normal"):
+        importance_tier = importance_tier_from_score(importance_score)
+    importance_reason = str(entry.get("importance_reason") or imp["importance_reason"]).strip()[:110]
 
     item = {
         "id": item_id,
@@ -2367,6 +2848,9 @@ def assemble_news_item(
         "title_hash": entry.get("title_hash") or compute_title_hash(entry["raw_title"]),
         "kind": resolved_kind,
         "is_breakthrough": bool(entry.get("is_breakthrough", False)),
+        "importance_score": importance_score,
+        "importance_tier": importance_tier,
+        "importance_reason": importance_reason,
         "category": category,
         "category_label": CATEGORY_LABELS[category],
         "politics_type": politics_type,
@@ -2638,37 +3122,17 @@ def evaluate_entry_utility(entry: dict[str, Any]) -> tuple[bool, str]:
         return False, "titular_gritado_clickbait"
     if title.count("!") >= 2:
         return False, "exceso_exclamaciones_clickbait"
-    if UNVERIFIED_RUMOR_RE.search(combined) and entry.get("politics_type") != "fact_check":
+    if (UNVERIFIED_RUMOR_RE.search(combined) or IMP_SOCIAL_RUMOR_RE.search(combined)) and entry.get("politics_type") != "fact_check":
         return False, "rumor_sin_fuente"
     return True, ""
 
 
 def score_entry_utility(entry: dict[str, Any]) -> int:
-    """Prioriza novedades verificables, descubrimientos «nuevo de verdad», datos concretos y equilibrio temático."""
-    title = str(entry.get("raw_title") or "")
-    excerpt = str(entry.get("excerpt") or "")
-    score = 0
-    if len(excerpt) >= 140:
-        score += 25
-    elif len(excerpt) >= 60:
-        score += 12
-    fact_hits = len(FACT_CUE_RE.findall(f"{title} {excerpt}"))
-    score += min(30, fact_hits * 8)
-    if entry.get("is_breakthrough"):
-        score += 18
-    if entry.get("category") == "politica":
-        score += 10
-        if entry.get("politics_type") == "fact_check":
-            score += 8
-    if entry.get("category") == "ia":
-        score += 6
-    try:
-        pub = datetime.strptime(str(entry.get("published_at") or ""), "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        age_days = max(0, (datetime.now(timezone.utc) - pub).days)
-        score += max(0, 20 - age_days * 3)
-    except ValueError:
-        pass
-    return score
+    """Devuelve la puntuación de importancia real (0..100) combinando los 5 ejes editoriales."""
+    raw_imp = entry.get("importance_score")
+    if isinstance(raw_imp, (int, float)) and not isinstance(raw_imp, bool):
+        return max(0, min(100, int(round(float(raw_imp)))))
+    return compute_editorial_importance(entry)["importance_score"]
 
 
 def select_balanced_candidates(
@@ -2678,20 +3142,38 @@ def select_balanced_candidates(
     breakthrough_slots: int = DEFAULT_BREAKTHROUGH_RESERVED_SLOTS,
     spain_yesterday: str = "",
 ) -> list[dict[str, Any]]:
-    """Reserva huecos protegidos «nuevo de verdad» (2–3 si hay candidatos reales) y reasigna
-    el resto hasta `max_count` por importancia/utilidad entre los 17 campos y 6 tipos de Política,
-    sin relleno si hay menos útiles.
+    """Selección por Importancia Real sin relleno:
+    1) Reserva hasta `breakthrough_slots` (por defecto 4) huecos protegidos «nuevo de verdad»
+       (hackeos grandes, IA, ciencia, salud e inventos con fuente primaria).
+    2) Prioriza candidatas `major` (`importance_score >= 78`) globalmente aunque rompan el reparto por campos.
+    3) Reparte el resto hasta `max_count` por importancia real (`high` >= 60 primero, luego `normal`),
+       cediendo huecos vacíos al hecho más importante disponible.
     """
     if not candidates or max_count <= 0:
         return []
 
-    selected: list[dict[str, Any]] = []
-    selected_urls: set[str] = set()
+    enriched_candidates: list[dict[str, Any]] = []
+    for entry in candidates:
+        if "importance_score" not in entry or not isinstance(entry.get("importance_score"), (int, float)):
+            imp = compute_editorial_importance(entry)
+            entry = {
+                **entry,
+                "importance_score": imp["importance_score"],
+                "importance_tier": imp["importance_tier"],
+                "importance_reason": imp["importance_reason"],
+            }
+        enriched_candidates.append(entry)
 
-    # 1) Hueco protegido «nuevo de verdad» (prioriza los de ayer primero, luego verificados de 2–30 días)
+    selected: list[dict[str, Any]] = []
+    selected_keys: set[str] = set()
+
+    def _entry_key(e: dict[str, Any]) -> str:
+        return str(e.get("canonical_url") or e.get("raw_title") or id(e))
+
+    # 1) Hueco protegido «nuevo de verdad» (prioriza ayer primero, luego mayor importancia real)
     reserved_limit = min(max(0, breakthrough_slots), max_count)
     if reserved_limit > 0:
-        bt_pool = [e for e in candidates if e.get("is_breakthrough")]
+        bt_pool = [e for e in enriched_candidates if e.get("is_breakthrough")]
         bt_pool.sort(
             key=lambda e: (
                 0 if (spain_yesterday and e.get("published_at") == spain_yesterday) else 1,
@@ -2702,42 +3184,79 @@ def select_balanced_candidates(
         for entry in bt_pool:
             if len(selected) >= reserved_limit:
                 break
-            url_key = str(entry.get("canonical_url") or entry.get("raw_title") or "")
-            if url_key in selected_urls:
+            ek = _entry_key(entry)
+            if ek in selected_keys:
                 continue
             selected.append(entry)
-            selected_urls.add(url_key)
+            selected_keys.add(ek)
 
-    # 2) Reparto equilibrado por rondas y utilidad del resto de candidatas
-    remaining_pool = [
-        e for e in candidates
-        if str(e.get("canonical_url") or e.get("raw_title") or "") not in selected_urls
+    # 2) Desplazamiento global para hechos `major` (`importance_score >= 78`), incluso si rompen reparto por campos
+    if len(selected) < max_count:
+        major_pool = [
+            e for e in enriched_candidates
+            if _entry_key(e) not in selected_keys and score_entry_utility(e) >= IMPORTANCE_MAJOR_THRESHOLD
+        ]
+        major_pool.sort(
+            key=lambda e: (
+                -score_entry_utility(e),
+                0 if (spain_yesterday and e.get("published_at") == spain_yesterday) else 1,
+                str(e.get("published_at") or ""),
+            )
+        )
+        for entry in major_pool:
+            if len(selected) >= max_count:
+                break
+            ek = _entry_key(entry)
+            if ek in selected_keys:
+                continue
+            selected.append(entry)
+            selected_keys.add(ek)
+
+    # 3) Resto de huecos repartidos por tier de importancia (`high` primero, luego `normal`) entre campos con valor
+    def _fill_round_robin(pool: list[dict[str, Any]]) -> None:
+        if not pool or len(selected) >= max_count:
+            return
+        buckets: dict[str, list[dict[str, Any]]] = {}
+        for entry in pool:
+            cat = str(entry.get("category") or "ia")
+            key = f"politica:{entry.get('politics_type') or 'espana'}" if cat == "politica" else cat
+            buckets.setdefault(key, []).append(entry)
+        for key in buckets:
+            buckets[key].sort(key=lambda e: (-score_entry_utility(e), str(e.get("published_at") or "")))
+
+        bucket_keys = sorted(
+            buckets.keys(),
+            key=lambda k: (-score_entry_utility(buckets[k][0]), 0 if k.startswith("politica:") else 1, k),
+        )
+        round_idx = 0
+        while len(selected) < max_count:
+            added_in_round = False
+            for key in bucket_keys:
+                items = buckets[key]
+                if round_idx < len(items):
+                    ek = _entry_key(items[round_idx])
+                    if ek not in selected_keys:
+                        selected.append(items[round_idx])
+                        selected_keys.add(ek)
+                        added_in_round = True
+                        if len(selected) >= max_count:
+                            break
+            if not added_in_round:
+                break
+            round_idx += 1
+
+    remaining_high = [
+        e for e in enriched_candidates
+        if _entry_key(e) not in selected_keys and score_entry_utility(e) >= IMPORTANCE_HIGH_THRESHOLD
     ]
-    buckets: dict[str, list[dict[str, Any]]] = {}
-    for entry in remaining_pool:
-        cat = str(entry.get("category") or "ia")
-        key = f"politica:{entry.get('politics_type') or 'espana'}" if cat == "politica" else cat
-        buckets.setdefault(key, []).append(entry)
-    for key in buckets:
-        buckets[key].sort(key=score_entry_utility, reverse=True)
+    _fill_round_robin(remaining_high)
 
-    bucket_keys = sorted(
-        buckets.keys(),
-        key=lambda k: (0 if k.startswith("politica:") else 1, -score_entry_utility(buckets[k][0]), k),
-    )
-    round_idx = 0
-    while len(selected) < max_count:
-        added_in_round = False
-        for key in bucket_keys:
-            items = buckets[key]
-            if round_idx < len(items):
-                selected.append(items[round_idx])
-                added_in_round = True
-                if len(selected) >= max_count:
-                    break
-        if not added_in_round:
-            break
-        round_idx += 1
+    remaining_normal = [
+        e for e in enriched_candidates
+        if _entry_key(e) not in selected_keys
+    ]
+    _fill_round_robin(remaining_normal)
+
     return selected
 
 
@@ -2910,8 +3429,15 @@ def run_pipeline(
                     logger.info("Candidata descartada (%s): %s", reject_reason, entry.get("raw_title", "")[:80])
                     continue
 
-                # Detecta si es un hallazgo verificable «nuevo de verdad»
-                is_bt = is_breakthrough_candidate(entry)
+                # Puntuación determinista de Importancia Real (5 ejes) y detección «nuevo de verdad»
+                imp = compute_editorial_importance(entry, source, reference_now=reference_now)
+                entry["importance_score"] = imp["importance_score"]
+                entry["importance_tier"] = imp["importance_tier"]
+                entry["importance_reason"] = imp["importance_reason"]
+                entry["source_tier"] = imp["source_tier"]
+
+                is_bt = is_breakthrough_candidate(entry, source)
+                is_major = imp["importance_score"] >= IMPORTANCE_MAJOR_THRESHOLD
                 pub_day = str(entry.get("published_at") or "")
                 has_pub = bool(entry.get("has_pub_date", True))
 
@@ -2930,15 +3456,17 @@ def run_pipeline(
                     added_news_for_source += 1
                     continue
 
-                # Hueco protegido «nuevo de verdad» (2–30 días): entra con su fecha original REAL (NUNCA disfrazado de ayer)
-                is_recent_breakthrough = (
-                    is_bt
+                # Ventana de recuperación (2–30 días) para «nuevo de verdad» o hechos `major` (>= 78):
+                # entra con su `published_at` original REAL (NUNCA disfrazada de ayer) para Semanales/Mensuales
+                is_recent_major_or_bt = (
+                    (is_bt or is_major)
+                    and source_content_kind != "evergreen"
                     and has_pub
                     and spain_month_start <= pub_day < spain_yesterday
                 )
-                if is_recent_breakthrough and added_news_for_source < max_per_source:
+                if is_recent_major_or_bt and added_news_for_source < max_per_source:
                     entry["target_kind"] = "news"
-                    entry["is_breakthrough"] = True
+                    entry["is_breakthrough"] = bool(is_bt)
                     entry["ingested_at"] = spain_today
                     raw_news_candidates.append(entry)
                     dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])

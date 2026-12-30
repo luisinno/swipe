@@ -412,6 +412,55 @@ export function normalizeNewsRange(raw) {
   return VALID_NEWS_RANGES.includes(norm) ? norm : 'diarias';
 }
 
+export const VALID_IMPORTANCE_TIERS = ['major', 'high', 'normal'];
+
+export function normalizeImportanceScore(rawScore) {
+  if (rawScore === null || rawScore === undefined || rawScore === '') return null;
+  const num = Number(rawScore);
+  if (!Number.isFinite(num)) return null;
+  return Math.round(clamp(num, 0, 100));
+}
+
+export function normalizeImportanceTier(rawTier, rawScore = null) {
+  const norm = normalizeText(String(rawTier || ''));
+  if (norm === 'major' || norm === 'high' || norm === 'normal') return norm;
+  const score = normalizeImportanceScore(rawScore);
+  if (score !== null) {
+    if (score >= 78) return 'major';
+    if (score >= 60) return 'high';
+  }
+  return 'normal';
+}
+
+export function normalizeHiddenMajorStories(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of rawList) {
+    if (!raw || typeof raw !== 'object') continue;
+    const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : '';
+    const headline = cleanPlainText(raw.headline, 200);
+    if (!id || !headline || seen.has(id)) continue;
+    seen.add(id);
+    const category = normalizeCategorySlug(raw.category);
+    const catMeta = CATEGORY_MAP[category];
+    const score = normalizeImportanceScore(raw.importance_score);
+    out.push({
+      id,
+      headline,
+      category,
+      category_label: cleanPlainText(raw.category_label, 48) || catMeta?.label || category,
+      published_at: extractDatePart(raw.published_at || '') || cleanPlainText(raw.published_at, 32),
+      source_name: cleanPlainText(raw.source_name, 80),
+      importance_score: score !== null ? score : 82,
+      importance_tier: 'major',
+      importance_reason: cleanPlainText(raw.importance_reason, 180)
+    });
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+
 export const VALID_EXPLANATION_LEVELS = ['superficial', 'normal', 'tecnico'];
 
 export const EXPLANATION_LEVEL_LABELS = {
@@ -823,6 +872,9 @@ export function normalizeFeedItem(raw) {
     validatedExplainer.level = explanationLevel;
   }
   const validatedStudy = validateStudy(raw.study || raw.study_data);
+  const importanceScore = normalizeImportanceScore(raw.importance_score);
+  const importanceTier = normalizeImportanceTier(raw.importance_tier, importanceScore);
+  const importanceReason = cleanPlainText(raw.importance_reason, 180);
 
   return {
     id,
@@ -854,6 +906,9 @@ export function normalizeFeedItem(raw) {
     audio_sync: raw.audio_sync && typeof raw.audio_sync === 'object' ? raw.audio_sync : null,
     explanation_level: explanationLevel,
     level_ready: raw.level_ready !== undefined ? Boolean(raw.level_ready) : undefined,
+    importance_score: importanceScore,
+    importance_tier: importanceTier,
+    importance_reason: importanceReason,
     is_breakthrough: Boolean(raw.is_breakthrough),
     voice_name: VALID_VOICE_IDS.has(String(raw.voice_name || '')) ? String(raw.voice_name) : '',
     story: null, // 3D characters disabled in Swipe v7; legacy story_data preserved in D1 without deletion

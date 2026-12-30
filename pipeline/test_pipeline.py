@@ -755,6 +755,17 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "ALTER TABLE articles ADD COLUMN story_data TEXT",
             "ALTER TABLE articles ADD COLUMN politics_data TEXT",
             "ALTER TABLE articles ADD COLUMN is_breakthrough INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE articles ADD COLUMN importance_score INTEGER NOT NULL DEFAULT 50",
+            "ALTER TABLE articles ADD COLUMN importance_tier TEXT NOT NULL DEFAULT 'normal'",
+            "ALTER TABLE articles ADD COLUMN importance_reason TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE articles ADD COLUMN politics_type_fast TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE articles ADD COLUMN has_explainer INTEGER NOT NULL DEFAULT 1",
+            "schema:v14.4",
+            "WHERE has_explainer = 1",
+            "computeEditorialImportance",
+            "hidden_major_stories",
+            "hidden_major_count",
+            "include_major_catchup",
             "article_level_variants",
             "audio_level_queue",
             "X-Swipe-Audio-Level",
@@ -1471,6 +1482,607 @@ console.log('WORKER_CLOSED_VISION_OK');
         )
         self.assertEqual(proc.returncode, 0, msg=f"Fallo en prueba ESM de worker/index.js:\n{proc.stderr}\n{proc.stdout}")
         self.assertIn("WORKER_CLOSED_VISION_OK", proc.stdout)
+
+
+class TestRealEditorialImportanceEngine(unittest.TestCase):
+    def test_five_axis_editorial_importance_scoring_python(self) -> None:
+        ref_now = datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc)
+
+        # 1) Gran hackeo / fuga de código IA (Tier 1/2) -> major (>= 78)
+        hack_entry = {
+            "raw_title": "Critical zero-day breach exposes AI model source code leak affecting millions of developers",
+            "excerpt": "Anthropic and CISA confirm an actively exploited CVE-2026-9910 vulnerability with emergency patch for cloud users worldwide.",
+            "canonical_url": "https://www.bleepingcomputer.com/news/security/ai-source-code-leak-2026/",
+            "source_name": "BleepingComputer",
+            "category": "ia",
+            "published_at": "2026-12-29",
+        }
+        hack_imp = fp.compute_editorial_importance(hack_entry, {"source_tier": 2, "domain_tags": ["cybersecurity", "hacks"]}, reference_now=ref_now)
+        self.assertGreaterEqual(hack_imp["importance_score"], 78)
+        self.assertEqual(hack_imp["importance_tier"], "major")
+        self.assertIn("Hackeo", hack_imp["importance_reason"])
+        bd = hack_imp["breakdown"]
+        self.assertTrue(0 <= bd["impact"] <= 28)
+        self.assertTrue(0 <= bd["novelty"] <= 22)
+        self.assertTrue(0 <= bd["reach"] <= 18)
+        self.assertTrue(0 <= bd["urgency"] <= 12)
+        self.assertEqual(bd["reliability"], 14)
+
+        # 2) Avance IA clínica (MedGemma, Tier 1, hace 12 días) -> major (>= 78)
+        medgemma_entry = {
+            "raw_title": "Google Research launches MedGemma open-weights clinical AI models for medical diagnostics",
+            "excerpt": "Peer-reviewed study shows strong radiology benchmark gains for patients and hospitals globally; clinical trial validation ongoing.",
+            "canonical_url": "https://research.google/blog/medgemma-2026/",
+            "source_name": "Google Research Blog",
+            "category": "salud",
+            "published_at": "2026-12-18",
+        }
+        med_imp = fp.compute_editorial_importance(medgemma_entry, {"source_tier": 1, "domain_tags": ["ai", "health", "medgemma"]}, reference_now=ref_now)
+        self.assertGreaterEqual(med_imp["importance_score"], 78)
+        self.assertEqual(med_imp["importance_tier"], "major")
+        self.assertIn("IA clínica", med_imp["importance_reason"])
+        self.assertEqual(med_imp["breakdown"]["reliability"], 20)
+
+        # 3) Decisión institucional clave (Tier 1) -> major (>= 78)
+        inst_entry = {
+            "raw_title": "El Parlamento Europeo aprueba la nueva ley de presupuestos y aranceles en Europa",
+            "excerpt": "Acuerdo internacional con medidas fiscales que afectan a millones de ciudadanos y empresas en España y la UE.",
+            "canonical_url": "https://elpais.com/economia/2026-12-29/presupuestos-ue.html",
+            "source_name": "El País",
+            "category": "politica",
+            "politics_type": "economia_politica",
+            "published_at": "2026-12-29",
+        }
+        inst_imp = fp.compute_editorial_importance(inst_entry, {"source_tier": 1}, reference_now=ref_now)
+        self.assertGreaterEqual(inst_imp["importance_score"], 78)
+        self.assertEqual(inst_imp["importance_tier"], "major")
+        self.assertIn("institucional", inst_imp["importance_reason"].lower())
+
+        # 4) Notas menores (UI tweak, patch rc/nightly, podcast) -> fuertemente penalizadas (< 45, normal)
+        minor_ui = {
+            "raw_title": "CLI v2.4.1-rc1 minor UI tweak updates terminal title hover highlight color",
+            "excerpt": "Small patch notes with minor bug fixes and button color adjustments.",
+            "canonical_url": "https://example.org/blog/cli-rc1",
+            "source_name": "Random Dev Blog",
+            "category": "ia",
+            "published_at": "2026-12-29",
+        }
+        ui_imp = fp.compute_editorial_importance(minor_ui, {"source_tier": 3}, reference_now=ref_now)
+        self.assertLess(ui_imp["importance_score"], 45)
+        self.assertEqual(ui_imp["importance_tier"], "normal")
+        self.assertEqual(ui_imp["breakdown"]["reliability"], 8)
+
+        podcast_entry = {
+            "raw_title": "Weekly digest podcast episode 120: local meetup recap",
+            "excerpt": "Newsletter roundup covering community chat and webinar schedule.",
+            "canonical_url": "https://example.org/podcast/120",
+            "source_name": "Community Podcast",
+            "category": "productividad",
+            "published_at": "2026-12-29",
+        }
+        pod_imp = fp.compute_editorial_importance(podcast_entry, {"source_tier": 3}, reference_now=ref_now)
+        self.assertLess(pod_imp["importance_score"], 40)
+
+        # 5) Rumor sin confirmar / red social única -> penalización -30 y descarte en filtro de utilidad
+        rumor_entry = {
+            "raw_title": "Rumor sin confirmar en TikTok sobre un supuesto fallo",
+            "excerpt": "Según un tuit viral en X y fuentes anónimas habría cambios esta semana.",
+            "canonical_url": "https://example.org/rumor-1",
+            "source_name": "Blog Rumores",
+            "category": "ia",
+            "published_at": "2026-12-29",
+        }
+        rumor_imp = fp.compute_editorial_importance(rumor_entry, {"source_tier": 3}, reference_now=ref_now)
+        self.assertGreaterEqual(rumor_imp["breakdown"]["penalty"], 30)
+        self.assertEqual(fp.evaluate_entry_utility(rumor_entry), (False, "rumor_sin_fuente"))
+
+    def test_major_story_displaces_minor_stories_across_categories_without_filler(self) -> None:
+        self.assertEqual(fp.DEFAULT_BREAKTHROUGH_RESERVED_SLOTS, 4)
+        cands = [
+            {
+                "raw_title": "Critical zero-day source code leak hits OpenAI and cloud developers worldwide",
+                "excerpt": "Actively exploited CVE-2026-8801 confirmed by CISA with emergency patch for millions of users.",
+                "canonical_url": "https://www.bleepingcomputer.com/news/security/zero-day-openai-2026",
+                "source_name": "BleepingComputer",
+                "category": "ia",
+                "is_breakthrough": True,
+                "published_at": "2026-12-29",
+                "source_tier": 2,
+            },
+            {
+                "raw_title": "Google launches Gemini 4 reasoning model with major benchmark breakthrough",
+                "excerpt": "Official release for millions of developers globally on Google Blog AI.",
+                "canonical_url": "https://blog.google/technology/ai/gemini-4-launch-2026",
+                "source_name": "Google Blog — AI",
+                "category": "ia",
+                "is_breakthrough": True,
+                "published_at": "2026-12-29",
+                "source_tier": 1,
+            },
+            {
+                "raw_title": "Anthropic discloses major enterprise API vulnerability and urgent fix",
+                "excerpt": "Confirmed breach investigation with patch for global enterprise developers.",
+                "canonical_url": "https://www.anthropic.com/news/security-advisory-2026",
+                "source_name": "Anthropic News",
+                "category": "ia",
+                "is_breakthrough": False,
+                "published_at": "2026-12-29",
+                "source_tier": 1,
+            },
+            {
+                "raw_title": "Local meetup newsletter podcast recap about cinema posters",
+                "excerpt": "Weekly digest with minor UI tweak and book review notes.",
+                "canonical_url": "https://example.org/cine/meetup-podcast",
+                "source_name": "Cine Local",
+                "category": "cine",
+                "is_breakthrough": False,
+                "published_at": "2026-12-29",
+                "source_tier": 3,
+            },
+            {
+                "raw_title": "Patch v1.0.2-rc1 minor bug fixes and button color theme update",
+                "excerpt": "Small visual adjustment for hobby app.",
+                "canonical_url": "https://example.org/prod/rc1-ui",
+                "source_name": "Hobby App Blog",
+                "category": "productividad",
+                "is_breakthrough": False,
+                "published_at": "2026-12-29",
+                "source_tier": 3,
+            },
+        ]
+        # Solo hay 3 huecos: las 3 noticias tochas de IA desplazan por completo a las notas menores de cine/productividad
+        picked = fp.select_balanced_candidates(cands, 3, breakthrough_slots=4, spain_yesterday="2026-12-29")
+        self.assertEqual(len(picked), 3)
+        picked_urls = {p["canonical_url"] for p in picked}
+        self.assertIn("https://www.bleepingcomputer.com/news/security/zero-day-openai-2026", picked_urls)
+        self.assertIn("https://blog.google/technology/ai/gemini-4-launch-2026", picked_urls)
+        self.assertIn("https://www.anthropic.com/news/security-advisory-2026", picked_urls)
+        self.assertNotIn("https://example.org/cine/meetup-podcast", picked_urls)
+        self.assertNotIn("https://example.org/prod/rc1-ui", picked_urls)
+
+    def test_major_7_to_30_day_recovery_window_preserves_real_published_at(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sources_path = root / "sources.json"
+            data_dir = root / "data"
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "sources": [
+                            {
+                                "id": "bleepingcomputer",
+                                "name": "BleepingComputer",
+                                "category": "ia",
+                                "source_tier": 2,
+                                "domain_tags": ["cybersecurity", "hacks"],
+                                "rss_url": "https://www.bleepingcomputer.com/feed/",
+                                "priority": 98,
+                                "content_kind": "news",
+                            },
+                            {
+                                "id": "google-research",
+                                "name": "Google Research Blog",
+                                "category": "salud",
+                                "source_tier": 1,
+                                "domain_tags": ["ai", "health", "medgemma"],
+                                "breakthrough_source": True,
+                                "rss_url": "https://research.google/blog/rss/",
+                                "priority": 96,
+                                "content_kind": "news",
+                            },
+                            {
+                                "id": "niche-blog",
+                                "name": "Niche Lifestyle Blog",
+                                "category": "productividad",
+                                "source_tier": 3,
+                                "rss_url": "https://example.org/niche.xml",
+                                "priority": 50,
+                                "content_kind": "news",
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            feeds = {
+                "https://www.bleepingcomputer.com/feed/": b"""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel><title>BleepingComputer</title>
+                  <item>
+                    <title>Major AI source code leak confirmed after critical zero-day breach affecting millions</title>
+                    <link>https://www.bleepingcomputer.com/news/security/major-ai-code-leak-2026/</link>
+                    <description>CISA confirms actively exploited CVE-2026-4412; patch available while scope remains under investigation.</description>
+                    <pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate>
+                  </item>
+                  <item>
+                    <title>Follow-up update: AI vendor publishes full forensics report on zero-day breach</title>
+                    <link>https://www.bleepingcomputer.com/news/security/ai-breach-forensics-update-2026/</link>
+                    <description>New official update published yesterday clarifies impacted API keys for global developers.</description>
+                    <pubDate>Tue, 29 Dec 2026 12:00:00 GMT</pubDate>
+                  </item>
+                </channel></rss>""",
+                "https://research.google/blog/rss/": b"""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel><title>Google Research</title>
+                  <item>
+                    <title>Google releases MedGemma open medical AI models for clinical diagnostics</title>
+                    <link>https://research.google/blog/medgemma-open-clinical-ai-2026/</link>
+                    <description>Peer-reviewed evaluation for patients and hospitals worldwide; clinical validation still required before autonomous use.</description>
+                    <pubDate>Sat, 12 Dec 2026 09:00:00 GMT</pubDate>
+                  </item>
+                </channel></rss>""",
+                "https://example.org/niche.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel><title>Niche Blog</title>
+                  <item>
+                    <title>Simple desk organization tips for home offices</title>
+                    <link>https://example.org/2026/12/desk-tips</link>
+                    <description>Three straightforward ideas to keep cables tidy on your desk.</description>
+                    <pubDate>Sun, 20 Dec 2026 09:00:00 GMT</pubDate>
+                  </item>
+                </channel></rss>""",
+            }
+
+            # Verifica prompt «nuevo de verdad» con límites explícitos
+            bt_prompt = fp.build_gemini_prompt(
+                {
+                    "raw_title": "Major AI zero-day breach",
+                    "excerpt": "Patch available, scope under investigation.",
+                    "source_name": "BleepingComputer",
+                    "category": "ia",
+                    "category_label": "IA y tecnología",
+                    "is_breakthrough": True,
+                }
+            )
+            self.assertIn("parche disponible pero alcance aún bajo investigación", bt_prompt)
+            self.assertIn("probado solo en ratones, aún no en humanos", bt_prompt)
+
+            res = fp.run_pipeline(
+                sources_path=sources_path,
+                feed_path=data_dir / "feed.json",
+                seed_paths=(),
+                index_path=data_dir / "index.json",
+                blocks_dir=data_dir / "blocks",
+                status_path=data_dir / "status.json",
+                max_new=20,
+                max_per_source=5,
+                reference_now=datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc),
+                fetch_fn=lambda url, timeout: feeds[url],
+                summarize_fn=fp.mock_summarize_for_dry_run,
+                request_delay=0.0,
+            )
+
+            self.assertEqual(res["spain_yesterday"], "2026-12-29")
+            # Deben entrar las 3 piezas tochas (2 de ventana 7-30d con fecha REAL + 1 actualización de ayer)
+            # y quedar fuera la nota normal vieja de Niche Blog (wrong_date_skipped == 1)
+            self.assertEqual(res["news_added_count"], 3)
+            self.assertEqual(res["wrong_date_skipped"], 1)
+
+            by_url = {it["canonical_url"]: it for it in res["new_items"]}
+            leak = by_url["https://www.bleepingcomputer.com/news/security/major-ai-code-leak-2026"]
+            med = by_url["https://research.google/blog/medgemma-open-clinical-ai-2026"]
+            upd = by_url["https://www.bleepingcomputer.com/news/security/ai-breach-forensics-update-2026"]
+
+            # NUNCA disfrazadas de ayer: conservan exactamente su published_at original
+            self.assertEqual(leak["published_at"], "2026-12-21")
+            self.assertEqual(med["published_at"], "2026-12-12")
+            self.assertEqual(upd["published_at"], "2026-12-29")
+            self.assertGreaterEqual(leak["importance_score"], 78)
+            self.assertEqual(leak["importance_tier"], "major")
+            self.assertGreaterEqual(med["importance_score"], 78)
+            self.assertEqual(med["importance_tier"], "major")
+            self.assertTrue(leak["importance_reason"])
+            self.assertTrue(med["importance_reason"])
+
+    def test_worker_real_importance_hidden_major_stories_ranges_and_d1_fast_stage1_esm(self) -> None:
+        import shutil
+        import subprocess
+
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node no disponible en PATH")
+
+        script = r"""
+import assert from 'node:assert/strict';
+import worker, {
+  IMPORTANCE_MAJOR_THRESHOLD,
+  computeEditorialImportance,
+  normalizeArticleRecord,
+  rankAndFilterArticles,
+} from './worker/index.js';
+
+const fixedNow = new Date('2026-12-30T08:30:00Z'); // hoy 2026-12-30, ayer 2026-12-29
+
+// 1) Verifica motor 5 ejes en JS
+const hackImp = computeEditorialImportance(
+  {
+    raw_title: 'Critical zero-day breach exposes AI model source code leak affecting millions of developers',
+    excerpt: 'CISA confirms actively exploited CVE-2026-9910 vulnerability with emergency patch for cloud users.',
+    canonical_url: 'https://www.bleepingcomputer.com/news/security/ai-code-leak-2026',
+    source_name: 'BleepingComputer',
+    category: 'ia',
+    published_at: '2026-12-29',
+  },
+  { source_tier: 2, domain_tags: ['cybersecurity', 'hacks'] },
+  { now: fixedNow }
+);
+assert.ok(hackImp.importance_score >= IMPORTANCE_MAJOR_THRESHOLD, `Expected major hack >= 78, got ${hackImp.importance_score}`);
+assert.equal(hackImp.importance_tier, 'major');
+assert.ok(hackImp.importance_reason.length > 5);
+
+const medImp = computeEditorialImportance(
+  {
+    raw_title: 'Google Research launches MedGemma open medical AI models for clinical diagnostics',
+    excerpt: 'Peer-reviewed evaluation for patients and hospitals globally; clinical validation ongoing.',
+    canonical_url: 'https://research.google/blog/medgemma-2026',
+    source_name: 'Google Research Blog',
+    category: 'salud',
+    published_at: '2026-12-12',
+  },
+  { source_tier: 1, domain_tags: ['ai', 'health', 'medgemma'] },
+  { now: fixedNow }
+);
+assert.ok(medImp.importance_score >= IMPORTANCE_MAJOR_THRESHOLD, `Expected MedGemma >= 78, got ${medImp.importance_score}`);
+assert.equal(medImp.importance_tier, 'major');
+
+const minorImp = computeEditorialImportance(
+  {
+    raw_title: 'CLI v1.2.3-rc1 minor UI tweak updates terminal title color',
+    excerpt: 'Weekly digest podcast and minor bug fixes.',
+    canonical_url: 'https://example.org/minor-rc1',
+    source_name: 'Small Blog',
+    category: 'ia',
+    published_at: '2026-12-29',
+  },
+  { source_tier: 3 },
+  { now: fixedNow }
+);
+assert.ok(minorImp.importance_score < 45, `Expected minor < 45, got ${minorImp.importance_score}`);
+assert.equal(minorImp.importance_tier, 'normal');
+
+// 2) Pool de prueba con major en IA (ayer), major en Salud (hace 5d -> Semanales), major en IA (hace 18d -> Mensuales) y normal en Política (ayer)
+const testPool = [
+  normalizeArticleRecord({
+    id: 'pol-normal-yesterday',
+    canonical_url: 'https://elpais.com/espana/2026-12-29/nota-normal',
+    kind: 'news',
+    category: 'politica',
+    politics_type: 'espana',
+    headline: 'Debate parlamentario sobre calendario de comisiones',
+    summary_beats: ['Sesión ordinaria en el Congreso.', 'Sin cambios presupuestarios inmediatos.', 'Próxima reunión el lunes.'],
+    takeaway: 'Quédate con esto: trámite parlamentario habitual.',
+    source_name: 'El País',
+    published_at: '2026-12-29',
+    importance_score: 52,
+    importance_tier: 'normal',
+    importance_reason: 'Actualidad parlamentaria habitual',
+  }),
+  normalizeArticleRecord({
+    id: 'ia-major-hack-yesterday',
+    canonical_url: 'https://www.bleepingcomputer.com/news/security/major-ai-hack-2026',
+    kind: 'news',
+    is_breakthrough: true,
+    category: 'ia',
+    headline: 'Hackeo crítico expone código interno de modelo IA líder',
+    summary_beats: ['Fuga confirmada por la empresa.', 'Parche desplegado para clientes cloud.', 'Alcance aún bajo investigación.'],
+    takeaway: 'Quédate con esto: rota credenciales y aplica el parche oficial.',
+    source_name: 'BleepingComputer',
+    published_at: '2026-12-29',
+    importance_score: 94,
+    importance_tier: 'major',
+    importance_reason: 'Hackeo / fuga de código IA de alto impacto',
+  }),
+  normalizeArticleRecord({
+    id: 'ia-normal-yesterday',
+    canonical_url: 'https://example.org/ia/normal-yesterday',
+    kind: 'news',
+    category: 'ia',
+    headline: 'Pequeña actualización de librería auxiliar',
+    summary_beats: ['Corrige formato de logs.', 'Mejora compatibilidad menor.', 'Sin cambios de API.'],
+    takeaway: 'Quédate con esto: actualización menor opcional.',
+    source_name: 'Blog Dev',
+    published_at: '2026-12-29',
+    importance_score: 41,
+    importance_tier: 'normal',
+    importance_reason: 'Actualización técnica menor',
+  }),
+  normalizeArticleRecord({
+    id: 'salud-major-medgemma-5d',
+    canonical_url: 'https://research.google/blog/medgemma-clinical-2026',
+    kind: 'news',
+    is_breakthrough: true,
+    category: 'salud',
+    headline: 'Google lanza MedGemma para apoyo clínico abierto',
+    summary_beats: ['Modelos abiertos para radiología y triaje.', 'Validados en benchmarks médicos.', 'No sustituye diagnóstico médico humano.'],
+    takeaway: 'Quédate con esto: IA clínica abierta con límites claros.',
+    source_name: 'Google Research Blog',
+    published_at: '2026-12-25',
+    importance_score: 88,
+    importance_tier: 'major',
+    importance_reason: 'Avance IA clínica con fuente primaria',
+  }),
+  normalizeArticleRecord({
+    id: 'ciencia-major-18d',
+    canonical_url: 'https://www.nature.com/articles/s41586-026-fusion-18d',
+    kind: 'news',
+    is_breakthrough: true,
+    category: 'ciencia',
+    headline: 'Nuevo hito de confinamiento magnético en fusión nuclear',
+    summary_beats: ['Estudio publicado en Nature.', 'Mejora estabilidad del plasma.', 'Aún en escala experimental de laboratorio.'],
+    takeaway: 'Quédate con esto: avance sólido en fusión aún lejos de red eléctrica.',
+    source_name: 'Nature',
+    published_at: '2026-12-12',
+    importance_score: 86,
+    importance_tier: 'major',
+    importance_reason: 'Hallazgo científico / clínico con fuente primaria',
+  }),
+];
+
+// 2a) Diarias con todos los campos activos: la noticia `major` (94) sube ARRIBA de la normal (41 / 52)
+const diariasAll = rankAndFilterArticles(
+  testPool,
+  new URLSearchParams({ content_mode: 'nuevas', news_range: 'diarias' }),
+  { now: fixedNow }
+);
+assert.equal(diariasAll.ordered[0].id, 'ia-major-hack-yesterday', 'Major story must rise to top of Diarias');
+assert.equal(diariasAll.feedMeta.hidden_major_count, 0);
+assert.deepEqual(diariasAll.feedMeta.hidden_major_stories, []);
+
+// 2b) Usuario pone Política al 100 % (IA, Salud y Ciencia al 0 %) en DIARIAS:
+//     -> items SOLO contiene Política; hidden_major_stories contiene el hackeo de IA de ayer (y NO los de hace 5d/18d)
+const diariasPolOnly = rankAndFilterArticles(
+  testPool,
+  new URLSearchParams({
+    content_mode: 'nuevas',
+    news_range: 'diarias',
+    weights: JSON.stringify({ politica: 100 }),
+  }),
+  { now: fixedNow }
+);
+assert.ok(diariasPolOnly.ordered.every((it) => it.category === 'politica'));
+assert.equal(diariasPolOnly.feedMeta.hidden_major_count, 1);
+assert.equal(diariasPolOnly.feedMeta.hidden_major_stories.length, 1);
+const h0 = diariasPolOnly.feedMeta.hidden_major_stories[0];
+assert.equal(h0.id, 'ia-major-hack-yesterday');
+assert.equal(h0.category, 'ia');
+assert.equal(h0.category_label, 'IA y tecnología');
+assert.equal(h0.published_at, '2026-12-29');
+assert.equal(h0.source_name, 'BleepingComputer');
+assert.equal(h0.importance_score, 94);
+assert.equal(h0.importance_reason, 'Hackeo / fuga de código IA de alto impacto');
+
+// 2c) Mismo filtro Política 100 % en SEMANALES -> hidden_major_stories incluye ayer (94) + MedGemma 5d (88), pero NO 18d
+const semanalesPolOnly = rankAndFilterArticles(
+  testPool,
+  new URLSearchParams({
+    content_mode: 'nuevas',
+    news_range: 'semanales',
+    weights: JSON.stringify({ politica: 100 }),
+  }),
+  { now: fixedNow }
+);
+assert.equal(semanalesPolOnly.feedMeta.hidden_major_count, 2);
+assert.deepEqual(
+  semanalesPolOnly.feedMeta.hidden_major_stories.map((s) => s.id),
+  ['ia-major-hack-yesterday', 'salud-major-medgemma-5d']
+);
+
+// 2d) Mismo filtro Política 100 % en MENSUALES -> incluye las 3 piezas major ocultas ordenadas por score DESC
+const mensualesPolOnly = rankAndFilterArticles(
+  testPool,
+  new URLSearchParams({
+    content_mode: 'nuevas',
+    news_range: 'mensuales',
+    weights: JSON.stringify({ politica: 100 }),
+  }),
+  { now: fixedNow }
+);
+assert.equal(mensualesPolOnly.feedMeta.hidden_major_count, 3);
+assert.deepEqual(
+  mensualesPolOnly.feedMeta.hidden_major_stories.map((s) => s.id),
+  ['ia-major-hack-yesterday', 'salud-major-medgemma-5d', 'ciencia-major-18d']
+);
+
+// 3) Verifica GET /api/feed con mock D1 (Stage 1 puramente escalar con WHERE has_explainer = 1, sin length(explainer_data) ni json_extract)
+const seenQueries = [];
+const mockDbRows = testPool.map((item) => ({
+  ...item,
+  summary_beats: JSON.stringify(item.summary_beats || []),
+  tags: JSON.stringify(item.tags || []),
+  hotspots: '[]',
+  politics_data: item.politics ? JSON.stringify(item.politics) : null,
+  politics_type_fast: item.politics_type || '',
+  explainer_data: JSON.stringify({ version: 3, format: 'diagram-2d', scenes: [{ id: 'sc1', voice_text: 'Uno.' }, { id: 'sc2', voice_text: 'Dos.' }, { id: 'sc3', voice_text: 'Tres.' }] }),
+  study_data: JSON.stringify({ version: 1, summary_sentences: ['Uno.', 'Dos.'], flashcards: [{ id: 'f1', front: 'Q', back: 'A' }] }),
+  is_breakthrough: item.is_breakthrough ? 1 : 0,
+  has_explainer: 1,
+}));
+
+const mockDb = {
+  prepare(sql) {
+    seenQueries.push(sql);
+    let boundArgs = [];
+    const stmt = {
+      bind(...args) {
+        boundArgs = args;
+        return stmt;
+      },
+      async first() {
+        if (sql.includes('voice_library_cache')) return { ok: 1 };
+        if (sql.includes('FROM articles WHERE id = ?')) {
+          return mockDbRows.find((r) => r.id === boundArgs[0]) || null;
+        }
+        return null;
+      },
+      async all() {
+        if (sql.includes('FROM articles') && sql.includes('WHERE has_explainer = 1')) {
+          return { results: mockDbRows };
+        }
+        if (sql.includes('FROM articles WHERE id IN')) {
+          const idSet = new Set(boundArgs);
+          return { results: mockDbRows.filter((r) => idSet.has(r.id)) };
+        }
+        return { results: [] };
+      },
+      async run() {
+        return { meta: { changes: 1 } };
+      },
+    };
+    return stmt;
+  },
+  async batch() {
+    return [];
+  },
+};
+
+const feedResp = await worker.fetch(
+  new Request('https://swipe.test/api/feed?content_mode=todas&weights=' + encodeURIComponent(JSON.stringify({ politica: 100 }))),
+  { DB: mockDb, ASSETS: null },
+  { waitUntil() {} }
+);
+assert.equal(feedResp.status, 200);
+const feedJson = await feedResp.json();
+assert.equal(feedJson.storage_mode, 'd1');
+assert.ok(feedJson.items.every((it) => it.category === 'politica'));
+assert.equal(feedJson.feed_meta.hidden_major_count, 3);
+assert.equal(feedJson.feed_meta.hidden_major_stories.length, 3);
+assert.equal(feedJson.items[0].importance_score, 52);
+assert.equal(feedJson.items[0].importance_tier, 'normal');
+
+// Verifica que la consulta Stage 1 usa WHERE has_explainer = 1 y NO lee blobs ni json_extract
+const stage1Sql = seenQueries.find((q) => q.includes('WHERE has_explainer = 1'));
+assert.ok(stage1Sql, 'Stage 1 must query WHERE has_explainer = 1');
+assert.ok(!stage1Sql.includes('length(explainer_data)'), 'Stage 1 must NOT use length(explainer_data)');
+assert.ok(!stage1Sql.includes('json_extract'), 'Stage 1 must NOT use json_extract');
+assert.ok(!stage1Sql.includes('summary_beats'), 'Stage 1 must NOT select summary_beats');
+
+// 4) Verifica GET /api/article/:id/level devuelve el artículo completo con importance_* aunque el usuario tenga ese campo al 0 %
+const levelResp = await worker.fetch(
+  new Request('https://swipe.test/api/article/ia-major-hack-yesterday/level?level=normal'),
+  { DB: mockDb, ASSETS: null },
+  { waitUntil() {} }
+);
+assert.equal(levelResp.status, 200);
+const levelJson = await levelResp.json();
+assert.equal(levelJson.ok, true);
+assert.equal(levelJson.article_id, 'ia-major-hack-yesterday');
+assert.equal(levelJson.importance_score, 94);
+assert.equal(levelJson.importance_tier, 'major');
+assert.equal(levelJson.importance_reason, 'Hackeo / fuga de código IA de alto impacto');
+assert.equal(levelJson.is_breakthrough, true);
+assert.equal(levelJson.source_name, 'BleepingComputer');
+assert.equal(levelJson.published_at, '2026-12-29');
+assert.ok(levelJson.ingested_at);
+
+console.log('WORKER_REAL_IMPORTANCE_OK');
+"""
+        proc = subprocess.run(
+            [node_bin, "--input-type=module", "-e", script],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"Fallo en prueba ESM de Importancia Real:\n{proc.stderr}\n{proc.stdout}")
+        self.assertIn("WORKER_REAL_IMPORTANCE_OK", proc.stdout)
 
 
 if __name__ == "__main__":

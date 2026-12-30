@@ -22,12 +22,13 @@ import {
   getSpainDateString,
   normalizeContentMode,
   normalizeExplanationLevel,
+  normalizeHiddenMajorStories,
   normalizeNewsRange,
   normalizeText,
   resolveContentMeta,
   safeUrl,
   stripTakeawayPrefix
-} from './utils.js?v=14.3';
+} from './utils.js?v=14.4';
 import {
   ALGORITHM_MODES,
   ALL_POLITICS_TYPE_SLUGS,
@@ -54,9 +55,9 @@ import {
   createRevealPillElement
 } from './interactiveMedia.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.3';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.4';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
-import { buildStudySurface } from './study/studyView.js?v=14.3';
+import { buildStudySurface } from './study/studyView.js?v=14.4';
 import {
   buildFallbackStudyFromItem,
   validateExplainer,
@@ -219,6 +220,8 @@ const state = {
   totalFeedCount: 0,
   latestDate: '',
   feedMeta: null,
+  hiddenMajorDismissedKey: '',
+  hiddenMajorExpanded: false,
   storageMode: 'assets',
   feedSource: '',
   blockedCount: 0,
@@ -247,6 +250,8 @@ let cardObserver = null;
 let toastTimer = null;
 let programmaticScrollUntil = 0;
 let feedQuerySeq = 0;
+let adjacentAudioPreloadTimer = null;
+let adjacentAudioPreloadSeq = 0;
 
 const dom = {
   appSplash: document.getElementById('app-splash'),
@@ -267,6 +272,8 @@ const dom = {
   levelOptionBtns: () => document.querySelectorAll('[data-explanation-level], [data-level-choice]'),
   settingsLevelDesc: document.getElementById('settings-level-desc'),
   feedNewsRangeBar: document.getElementById('feed-news-range-bar'),
+  feedHiddenMajorBar: document.getElementById('feed-hidden-major-bar'),
+  feedPickerHiddenMajor: document.getElementById('feed-picker-hidden-major'),
   settingsNewsRangeBlock: document.getElementById('settings-news-range-block'),
   settingsNewsRangeDesc: document.getElementById('settings-news-range-desc'),
   newsRangeBtns: () => document.querySelectorAll('[data-news-range]'),
@@ -693,6 +700,7 @@ function switchView(nextView, { focusSearch = false } = {}) {
   }
 
   if (nextView !== 'feed') {
+    cancelScheduledAudioPreload();
     videoPlayer.stop();
   } else if (prevView !== 'feed') {
     requestAnimationFrame(() => {
@@ -882,6 +890,17 @@ function buildSwipeCard(item, index) {
   catPill.setAttribute('aria-label', `Ajustar tema ${baseCatLabel} y ver fuente`);
   meta.appendChild(catPill);
 
+  if (item.importance_tier === 'major') {
+    const impPill = document.createElement('span');
+    impPill.className = 'importance-pill importance-pill--major';
+    impPill.textContent = 'Destacada';
+    impPill.setAttribute('aria-label', 'Noticia muy importante');
+    if (item.importance_reason) {
+      impPill.title = item.importance_reason;
+    }
+    meta.appendChild(impPill);
+  }
+
   if (item.is_breakthrough) {
     const btPill = document.createElement('span');
     btPill.className = 'breakthrough-pill';
@@ -918,6 +937,14 @@ function buildSwipeCard(item, index) {
   const headline = document.createElement('h2');
   headline.className = 'card-headline';
   headline.textContent = item.headline;
+
+  if (item._outsideFilterMeta) {
+    const outsideBanner = document.createElement('div');
+    outsideBanner.className = 'outside-filter-banner';
+    outsideBanner.setAttribute('role', 'status');
+    outsideBanner.textContent = 'Fuera de tu filtro (campo al 0 %) — tu configuración no ha cambiado';
+    header.appendChild(outsideBanner);
+  }
 
   header.append(meta, headline);
 
@@ -1547,11 +1574,13 @@ function recordSeenHistoryId(id) {
 
 async function reloadFeedFromStart({ preserveItemId = null } = {}) {
   const seq = ++feedQuerySeq;
+  cancelScheduledAudioPreload();
   state.isLoadingPage = true;
   state.nextCursor = null;
   state.hasMore = true;
   state.hasEndCard = false;
   state.blockedCount = 0;
+  state.hiddenMajorExpanded = false;
 
   // Fresh random round seed on every feed reload / weight change
   currentRoundSeed = makeFreshRoundSeed(currentRoundSeed);
@@ -1602,6 +1631,8 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
 
     videoPlayer.stop();
     dom.feedViewport.replaceChildren();
+    renderFeedHiddenMajorBar();
+    renderFeedPickerHiddenMajorNotices();
 
     if (state.rankedItems.length === 0) {
       renderEmptyFeedState();
@@ -1754,11 +1785,12 @@ async function maybeLoadNextPage() {
  * Jumps directly to a specific article from Search or Saved,
  * cleanly appending it to the feed if it isn't in loaded pages yet.
  */
-async function openItemInFeed(item) {
+async function openItemInFeed(item, { isOutsideFilter = false } = {}) {
   if (!item?.id) return;
+  registerLoadedItems([item]);
   let idx = state.rankedItems.findIndex((entry) => entry.id === item.id);
 
-  if (idx === -1) {
+  if (idx === -1 && !isOutsideFilter) {
     // Load next pages if available to find it cleanly inside ranked order
     let safety = 0;
     while (idx === -1 && state.hasMore && safety < 8) {
@@ -1769,7 +1801,11 @@ async function openItemInFeed(item) {
   }
 
   if (idx === -1) {
-    // Still not present (e.g. blocked or outside current slice): append it directly
+    // Still not present (e.g. blocked or outside current filter): append it directly
+    const emptyEl = dom.feedViewport.querySelector('.feed-empty-card');
+    const wasEmpty = Boolean(emptyEl);
+    if (emptyEl) emptyEl.remove();
+
     const enriched = {
       ...item,
       whyShown: item.whyShown || `Seleccionada desde tu búsqueda (${item.category_label})`
@@ -1784,8 +1820,34 @@ async function openItemInFeed(item) {
     } else {
       dom.feedViewport.appendChild(cardEl);
     }
-    if (cardObserver) cardObserver.observe(cardEl);
+    if (wasEmpty || !cardObserver) {
+      setupCardObserver();
+    } else {
+      cardObserver.observe(cardEl);
+    }
     updateDesktopStageControls();
+  } else if (isOutsideFilter && item._outsideFilterMeta) {
+    const existingItem = state.rankedItems[idx];
+    existingItem._outsideFilterMeta = item._outsideFilterMeta;
+    const cardEl = dom.feedViewport.querySelector(`.swipe-card[data-index="${idx}"]`);
+    if (cardEl && !cardEl.querySelector('.outside-filter-banner')) {
+      const header = cardEl.querySelector('.card-header');
+      if (header) {
+        const outsideBanner = document.createElement('div');
+        outsideBanner.className = 'outside-filter-banner';
+        outsideBanner.setAttribute('role', 'status');
+        outsideBanner.textContent = 'Fuera de tu filtro (campo al 0 %) — tu configuración no ha cambiado';
+        header.prepend(outsideBanner);
+      }
+    }
+    const oldSurf = cardEl ? state.studySurfaces.get(cardEl) : null;
+    if (oldSurf?.root?.parentNode) {
+      oldSurf.root.remove();
+      state.studySurfaces.delete(cardEl);
+      if (state.consumptionMode === 'text') {
+        ensureStudySurfaceOnCard(cardEl, existingItem);
+      }
+    }
   }
 
   switchView('feed');
@@ -1805,6 +1867,317 @@ async function openItemInFeed(item) {
       });
     })
     .catch(() => {});
+}
+
+function getHiddenMajorData() {
+  const meta = state.feedMeta;
+  if (!meta || typeof meta !== 'object') {
+    return { count: 0, stories: [], key: '' };
+  }
+  const normalized = normalizeHiddenMajorStories(meta.hidden_major_stories);
+  const weights = state.preferences?.weights || {};
+  const stories = normalized.filter((s) => Math.round(Number(weights[s.category] ?? 0)) === 0);
+  if (stories.length === 0) {
+    return { count: 0, stories: [], key: '' };
+  }
+  const rawCount = Number(meta.hidden_major_count);
+  const count =
+    stories.length === normalized.length && Number.isFinite(rawCount) && rawCount >= stories.length
+      ? Math.trunc(rawCount)
+      : stories.length;
+  const contentMode = normalizeContentMode(state.preferences?.content_mode);
+  const newsRange = normalizeNewsRange(state.preferences?.news_range);
+  const key = `${contentMode}:${newsRange}:${stories.map((s) => s.id).join(',')}`;
+  return { count, stories, key };
+}
+
+function navigateToElegirFeed() {
+  switchView('account');
+  requestAnimationFrame(() => {
+    document
+      .getElementById('settings-feed-picker-card')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
+
+async function openHiddenMajorStory(story) {
+  if (!story?.id) return;
+  const activeLevel = normalizeExplanationLevel(state.explanationLevel);
+  const catLabel =
+    story.category_label || CATEGORY_MAP[story.category]?.label || story.category || 'este campo';
+
+  let resolvedItem =
+    state.rankedItems.find((x) => x.id === story.id) ||
+    state.loadedItemsMap.get(story.id) ||
+    state.searchPool.find((x) => x.id === story.id) ||
+    null;
+
+  const hasCurrentLevel =
+    resolvedItem &&
+    normalizeExplanationLevel(resolvedItem.explanation_level || 'normal') === activeLevel &&
+    (resolvedItem.explainer?.scenes?.length >= 3 || resolvedItem.study);
+
+  if (!hasCurrentLevel) {
+    showToast('Abriendo noticia destacada…', 1800);
+    const fetched = await storage.fetchArticleById(story.id, {
+      level: activeLevel,
+      fallbackMeta: story
+    });
+    if (fetched) {
+      resolvedItem = fetched;
+    }
+  }
+
+  if (!resolvedItem) {
+    showToast('No se pudo abrir esta noticia ahora mismo');
+    return;
+  }
+
+  const enriched = {
+    ...resolvedItem,
+    importance_score: resolvedItem.importance_score ?? story.importance_score ?? 82,
+    importance_tier: 'major',
+    importance_reason: resolvedItem.importance_reason || story.importance_reason || '',
+    _outsideFilterMeta: {
+      category: story.category || resolvedItem.category,
+      categoryLabel: catLabel
+    },
+    whyShown: `Fuera de tu filtro (${catLabel} al 0 %) — tu configuración no ha cambiado`
+  };
+
+  state.hiddenMajorExpanded = false;
+  renderFeedHiddenMajorBar();
+  await openItemInFeed(enriched, { isOutsideFilter: true });
+}
+
+function renderFeedHiddenMajorBar() {
+  const bar = dom.feedHiddenMajorBar;
+  if (!bar) return;
+
+  const { count, stories, key } = getHiddenMajorData();
+  const isDismissed = Boolean(key && state.hiddenMajorDismissedKey === key);
+
+  if (stories.length === 0 || isDismissed) {
+    bar.hidden = true;
+    bar.replaceChildren();
+    dom.feedFrame?.classList.remove('has-hidden-major-bar');
+    return;
+  }
+
+  const top = stories[0];
+  const pill = document.createElement('div');
+  pill.className = `feed-hidden-major-pill${state.hiddenMajorExpanded ? ' is-expanded' : ''}`;
+
+  const topRow = document.createElement('div');
+  topRow.className = 'feed-hidden-major-pill__row';
+
+  const dot = document.createElement('span');
+  dot.className = 'feed-hidden-major-pill__dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  const textEl = document.createElement('p');
+  textEl.className = 'feed-hidden-major-pill__text';
+  const countPrefix =
+    count === 1
+      ? '1 noticia muy importante fuera de tu filtro'
+      : `${count} noticias muy importantes fuera de tu filtro`;
+  textEl.textContent = `${countPrefix} (${top.category_label} al 0 %): «${top.headline}»`;
+  textEl.title = top.importance_reason
+    ? `${top.headline} — ${top.importance_reason}`
+    : top.headline;
+
+  const actions = document.createElement('div');
+  actions.className = 'feed-hidden-major-pill__actions';
+
+  const viewBtn = document.createElement('button');
+  viewBtn.type = 'button';
+  viewBtn.className = 'feed-hidden-major-btn feed-hidden-major-btn--primary';
+  viewBtn.textContent = 'Ver';
+  viewBtn.setAttribute('aria-label', `Ver noticia: ${top.headline}`);
+  viewBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openHiddenMajorStory(top);
+  });
+  actions.appendChild(viewBtn);
+
+  if (stories.length > 1) {
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'feed-hidden-major-btn';
+    toggleBtn.textContent = state.hiddenMajorExpanded ? 'Plegar' : `+${stories.length - 1}`;
+    toggleBtn.setAttribute('aria-expanded', String(state.hiddenMajorExpanded));
+    toggleBtn.setAttribute(
+      'aria-label',
+      state.hiddenMajorExpanded
+        ? 'Plegar lista de noticias importantes fuera de tu filtro'
+        : `Ver ${stories.length - 1} más fuera de tu filtro`
+    );
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.hiddenMajorExpanded = !state.hiddenMajorExpanded;
+      renderFeedHiddenMajorBar();
+    });
+    actions.appendChild(toggleBtn);
+  }
+
+  const filterBtn = document.createElement('button');
+  filterBtn.type = 'button';
+  filterBtn.className = 'feed-hidden-major-btn';
+  filterBtn.textContent = 'Elegir feed';
+  filterBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    navigateToElegirFeed();
+  });
+  actions.appendChild(filterBtn);
+
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'feed-hidden-major-close';
+  closeBtn.textContent = '×';
+  closeBtn.setAttribute('aria-label', 'Ocultar aviso');
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    state.hiddenMajorDismissedKey = key;
+    state.hiddenMajorExpanded = false;
+    renderFeedHiddenMajorBar();
+  });
+  actions.appendChild(closeBtn);
+
+  topRow.append(dot, textEl, actions);
+  pill.appendChild(topRow);
+
+  if (state.hiddenMajorExpanded && stories.length > 1) {
+    const list = document.createElement('ul');
+    list.className = 'feed-hidden-major-list';
+    stories.forEach((story) => {
+      const li = document.createElement('li');
+      li.className = 'feed-hidden-major-list__item';
+
+      const info = document.createElement('div');
+      info.className = 'feed-hidden-major-list__info';
+
+      const metaLine = document.createElement('span');
+      metaLine.className = 'feed-hidden-major-list__meta';
+      const dateShort = formatShortDate(story.published_at);
+      metaLine.textContent = dateShort
+        ? `${story.category_label} (0 %) · ${dateShort}`
+        : `${story.category_label} (0 %)`;
+
+      const titleLine = document.createElement('span');
+      titleLine.className = 'feed-hidden-major-list__headline';
+      titleLine.textContent = `«${story.headline}»`;
+
+      info.append(metaLine, titleLine);
+
+      const itemBtn = document.createElement('button');
+      itemBtn.type = 'button';
+      itemBtn.className = 'feed-hidden-major-btn feed-hidden-major-btn--primary';
+      itemBtn.textContent = 'Ver';
+      itemBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openHiddenMajorStory(story);
+      });
+
+      li.append(info, itemBtn);
+      list.appendChild(li);
+    });
+    pill.appendChild(list);
+  }
+
+  bar.replaceChildren(pill);
+  bar.hidden = false;
+  dom.feedFrame?.classList.add('has-hidden-major-bar');
+}
+
+function renderFeedPickerHiddenMajorNotices() {
+  const { count, stories } = getHiddenMajorData();
+
+  // 1) Compact summary strip right under "Total: 100 %" in Ajustes -> Elegir feed
+  const summaryHost = dom.feedPickerHiddenMajor || document.getElementById('feed-picker-hidden-major');
+  if (summaryHost) {
+    if (stories.length === 0) {
+      summaryHost.hidden = true;
+      summaryHost.replaceChildren();
+    } else {
+      summaryHost.replaceChildren();
+
+      const head = document.createElement('div');
+      head.className = 'feed-picker-hidden-major__head';
+      const badge = document.createElement('span');
+      badge.className = 'importance-pill importance-pill--major';
+      badge.textContent = count === 1 ? '1 destacada al 0 %' : `${count} destacadas al 0 %`;
+      const hint = document.createElement('span');
+      hint.className = 'feed-picker-hidden-major__hint';
+      hint.textContent = 'Tu filtro al 100 % sigue intacto';
+      head.append(badge, hint);
+      summaryHost.appendChild(head);
+
+      const list = document.createElement('div');
+      list.className = 'feed-picker-hidden-major__list';
+      stories.forEach((story) => {
+        const itemRow = document.createElement('div');
+        itemRow.className = 'feed-picker-hidden-major__item';
+
+        const text = document.createElement('span');
+        text.className = 'feed-picker-hidden-major__text';
+        const dateShort = formatShortDate(story.published_at);
+        const datePart = dateShort ? ` (${dateShort})` : '';
+        text.textContent = `Fuera por tu filtro (0 % · ${story.category_label}): «${story.headline}»${datePart}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'feed-picker-hidden-major__btn';
+        btn.textContent = 'Ver';
+        btn.addEventListener('click', () => {
+          openHiddenMajorStory(story);
+        });
+
+        itemRow.append(text, btn);
+        list.appendChild(itemRow);
+      });
+      summaryHost.appendChild(list);
+      summaryHost.hidden = false;
+    }
+  }
+
+  // 2) Contextual inline notice on each affected category row at 0 % inside Elegir feed
+  const pickerSliders = document.getElementById('feed-picker-sliders');
+  if (!pickerSliders) return;
+  const byCategory = new Map();
+  stories.forEach((story) => {
+    if (!byCategory.has(story.category)) byCategory.set(story.category, []);
+    byCategory.get(story.category).push(story);
+  });
+
+  pickerSliders.querySelectorAll('[data-weight-row]').forEach((row) => {
+    const slug = row.dataset.weightRow;
+    row.querySelector('.feed-picker-row__hidden-major')?.remove();
+    const catStories = byCategory.get(slug);
+    if (!catStories || catStories.length === 0) return;
+
+    const topStory = catStories[0];
+    const note = document.createElement('div');
+    note.className = 'feed-picker-row__hidden-major';
+
+    const dateShort = formatShortDate(topStory.published_at);
+    const datePart = dateShort ? ` (${dateShort})` : '';
+    const extraPart = catStories.length > 1 ? ` (+${catStories.length - 1})` : '';
+
+    const txt = document.createElement('span');
+    txt.className = 'feed-picker-row__hidden-major-text';
+    txt.textContent = `Fuera por tu filtro (0 %): «${topStory.headline}»${datePart}${extraPart}`;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'feed-picker-hidden-major__btn';
+    btn.textContent = 'Ver';
+    btn.addEventListener('click', () => {
+      openHiddenMajorStory(topStory);
+    });
+
+    note.append(txt, btn);
+    row.appendChild(note);
+  });
 }
 
 /* ==========================================================================
@@ -2199,16 +2572,17 @@ function bindFeedInteractions() {
       else if (action === 'share') handleShare(item);
       else if (action === 'voice') handleVoiceToggle(false);
       else if (action === 'play-resume') {
-        const nextItem = state.rankedItems[Number(cardEl.dataset.index) + 1] || null;
         const voiceOverride = getActiveVoiceOverride();
+        const cardIdx = Number(cardEl.dataset.index);
         if (videoPlayer.activeCard !== cardEl) {
           videoPlayer.playCard(cardEl, item, {
             startSceneIndex: state.cardStepMemory.get(item.id) || 0,
-            nextItem,
+            nextItem: null,
             voiceOverride,
             strictVoice: Boolean(voiceOverride),
             level: state.explanationLevel
           });
+          if (Number.isFinite(cardIdx)) preloadAdjacentCardPreviews(cardIdx);
         }
         videoPlayer.resume();
         updateVoiceUI();
@@ -2249,6 +2623,7 @@ function bindFeedInteractions() {
       event.target.closest('.acted-progress-bar') ||
       event.target.closest('.diag-interactive') ||
       event.target.closest('.diag-detail-pill') ||
+      event.target.closest('.outside-filter-banner') ||
       event.target.closest('.card-simple-banner') ||
       event.target.closest('.card-reveal') ||
       event.target.closest('.media-hotspot') ||
@@ -2733,6 +3108,8 @@ function syncAllWeightSlidersInPlace(weights) {
       row.classList.toggle('is-zero-field', val === 0);
     });
   });
+  renderFeedPickerHiddenMajorNotices();
+  renderFeedHiddenMajorBar();
 }
 
 function getActivePoliticsTypes() {
@@ -2992,6 +3369,7 @@ function renderFeedPickerSliders() {
   });
   const totalEl = document.getElementById('feed-picker-total');
   if (totalEl) totalEl.textContent = 'Total: 100 %';
+  renderFeedPickerHiddenMajorNotices();
 
   const eqBtn = document.getElementById('btn-feed-equalize');
   if (eqBtn && !eqBtn.dataset.bound) {
@@ -4338,8 +4716,8 @@ function registerServiceWorker() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController || reloaded) return;
     try {
-      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v66') return;
-      sessionStorage.setItem('swipe_sw_reloaded', 'v66');
+      if (sessionStorage.getItem('swipe_sw_reloaded') === 'v67') return;
+      sessionStorage.setItem('swipe_sw_reloaded', 'v67');
     } catch {
       // Ignore private-mode storage restrictions
     }
@@ -5326,11 +5704,10 @@ function remountCardForLevel(cardEl, item, idx) {
 
   if (state.currentView === 'feed' && idx === state.activeCardIndex) {
     videoPlayer.diagramPlayer?.audio?.resetForVoiceChange?.();
-    const nextItem = state.rankedItems[idx + 1] || null;
     const voiceOverride = getActiveVoiceOverride();
     videoPlayer.playCard(cardEl, item, {
       startSceneIndex: boundedScene,
-      nextItem,
+      nextItem: null,
       voiceOverride,
       strictVoice: Boolean(voiceOverride),
       level: activeLevel,
@@ -5490,10 +5867,21 @@ function getVisibleCardIndex() {
   return clamp(approx, 0, Math.max(0, total - 1));
 }
 
+function cancelScheduledAudioPreload() {
+  if (adjacentAudioPreloadTimer) {
+    clearTimeout(adjacentAudioPreloadTimer);
+    adjacentAudioPreloadTimer = null;
+  }
+  adjacentAudioPreloadSeq += 1;
+}
+
 function preloadAdjacentCardPreviews(activeIdx) {
+  cancelScheduledAudioPreload();
   const cards = dom.feedViewport ? dom.feedViewport.querySelectorAll('.swipe-card') : [];
   const activeLevel = normalizeExplanationLevel(state.explanationLevel);
-  [activeIdx - 1, activeIdx + 1, activeIdx + 2].forEach((neighborIdx) => {
+
+  // Instant visual-only SVG preview pre-paint for immediate neighbors (-1, +1)
+  [activeIdx - 1, activeIdx + 1].forEach((neighborIdx) => {
     const neighborCard = cards[neighborIdx];
     const neighborItem = state.rankedItems[neighborIdx];
     if (!neighborCard || !neighborItem?.explainer?.scenes?.[0]) return;
@@ -5502,17 +5890,36 @@ function preloadAdjacentCardPreviews(activeIdx) {
       stage.hidden = false;
       renderPreviewDiagram(neighborItem.explainer.scenes[0], stage, neighborItem.explainer);
     }
-    // Warm up next 2 cards' single continuous `full` audio for the active explanation level
-    if (neighborIdx > activeIdx && neighborItem.explainer.scenes.length >= 3 && videoPlayer?.diagramPlayer?.audio) {
-      const vo = getActiveVoiceOverride();
-      videoPlayer.diagramPlayer.audio.preloadArticleFull(
-        neighborItem.id,
-        vo || neighborItem.voice_name || '',
-        Boolean(vo),
-        activeLevel
-      );
-    }
   });
+
+  // Delayed single-card (+1) audio preload (~800 ms) so rapid Diarias/Semanales/Mensuales
+  // or fast swipes never fire parallel audio bursts against the Worker.
+  const nextIdx = activeIdx + 1;
+  const nextItem = state.rankedItems[nextIdx];
+  if (
+    !nextItem?.id ||
+    !(nextItem.explainer?.scenes?.length >= 3) ||
+    !videoPlayer?.diagramPlayer?.audio
+  ) {
+    return;
+  }
+  const preloadSeq = adjacentAudioPreloadSeq;
+  const expectedItemId = nextItem.id;
+  adjacentAudioPreloadTimer = setTimeout(() => {
+    adjacentAudioPreloadTimer = null;
+    if (preloadSeq !== adjacentAudioPreloadSeq) return;
+    if (state.currentView !== 'feed' || state.consumptionMode !== 'video') return;
+    if (state.activeCardIndex !== activeIdx) return;
+    const liveNext = state.rankedItems[nextIdx];
+    if (!liveNext || liveNext.id !== expectedItemId) return;
+    const vo = getActiveVoiceOverride();
+    videoPlayer.diagramPlayer.audio.preloadArticleFull(
+      liveNext.id,
+      vo || liveNext.voice_name || '',
+      Boolean(vo),
+      normalizeExplanationLevel(state.explanationLevel)
+    );
+  }, 800);
 }
 
 function activateCardForMode(cardEl, item, idx) {
@@ -5583,11 +5990,10 @@ function activateCardForMode(cardEl, item, idx) {
   // Record seen history so subsequent sessions lower priority while keeping content rediscoverable
   recordSeenHistoryId(item.id);
   const startStep = state.cardStepMemory.get(item.id) || 0;
-  const nextItem = state.rankedItems[idx + 1] || null;
   const voiceOverride = getActiveVoiceOverride();
   videoPlayer.playCard(cardEl, item, {
     startSceneIndex: startStep,
-    nextItem,
+    nextItem: null,
     voiceOverride,
     strictVoice: Boolean(voiceOverride),
     level: activeLevel
@@ -5720,6 +6126,7 @@ async function setContentMode(nextMode, { persist = true, toast = null } = {}) {
   }
 
   if (prev !== clean || state.rankedItems.length === 0) {
+    cancelScheduledAudioPreload();
     storage.clearFeedCache?.();
     state.sessionSeenIds.clear();
     state.rankedItems = [];
@@ -5749,6 +6156,7 @@ async function setNewsRange(nextRange, { persist = true, toast = null } = {}) {
   }
 
   if (prevRange !== clean || prevMode !== 'nuevas' || state.rankedItems.length === 0) {
+    cancelScheduledAudioPreload();
     storage.clearFeedCache?.();
     state.sessionSeenIds.clear();
     state.rankedItems = [];
@@ -5769,6 +6177,7 @@ async function setExplanationLevel(level) {
   await storage.savePreferences(state.preferences);
 
   // Reset audio engine so cached buffers/preloads from previous level never replay
+  cancelScheduledAudioPreload();
   if (videoPlayer?.diagramPlayer?.audio?.resetForVoiceChange) {
     videoPlayer.diagramPlayer.audio.resetForVoiceChange();
   }
