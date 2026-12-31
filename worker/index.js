@@ -272,6 +272,7 @@ const D1_INIT_STATEMENTS = [
     canonical_url TEXT UNIQUE NOT NULL,
     title_hash TEXT NOT NULL,
     kind TEXT NOT NULL DEFAULT 'news',
+    content_type TEXT NOT NULL DEFAULT 'noticia',
     category TEXT NOT NULL,
     category_label TEXT NOT NULL,
     headline TEXT NOT NULL,
@@ -764,8 +765,8 @@ function toSpainDateKeyFromIso(rawDate, fallbackDate = "") {
 
 function normalizeContentMode(raw) {
   const slug = String(raw || "").trim().toLowerCase();
+  if (slug === "curiosidades") return "curiosidades";
   if (slug === "todas") return "todas";
-  // Visión cerrada: solo 'nuevas' (por defecto) o 'todas' (migra 'curiosidades' -> 'nuevas')
   return "nuevas";
 }
 
@@ -798,6 +799,8 @@ function buildAudioVersionForLevel(baseVersion = AUDIO_VERSION_CURRENT, level = 
 const IMPORTANCE_MAJOR_THRESHOLD = 78;
 const IMPORTANCE_HIGH_THRESHOLD = 60;
 const BREAKTHROUGH_RESERVED_SLOTS_DEFAULT = 4;
+const DEFAULT_MAX_CURIOSITIES_PER_CAT = 1;
+const DEFAULT_MAX_CURIOSITIES_DAILY = 17;
 
 const BREAKTHROUGH_SOURCE_DOMAINS = [
   "nature.com",
@@ -922,6 +925,16 @@ const TIER1_SOURCE_DOMAINS = [
   "maldita.es",
   "newtral.es",
   "fullfact.org",
+  "factcheck.org",
+  "plato.stanford.edu",
+  "smithsonianmag.com",
+  "dictionaryblog.cambridge.org",
+  "npr.org",
+  "archaeology.org",
+  "medlineplus.gov",
+  "ecb.europa.eu",
+  "economist.com",
+  "federalreserve.gov",
 ];
 const TIER2_SOURCE_DOMAINS = [
   "bleepingcomputer.com",
@@ -941,6 +954,17 @@ const TIER2_SOURCE_DOMAINS = [
   "publico.es",
   "telegraph.co.uk",
   "ground.news",
+  "theconversation.com",
+  "atlasobscura.com",
+  "livescience.com",
+  "learningscientists.org",
+  "aeon.co",
+  "worldhistory.org",
+  "blog.duolingo.com",
+  "psychologytoday.com",
+  "greatergood.berkeley.edu",
+  "psyche.co",
+  "indiewire.com",
 ];
 const TIER1_SOURCE_NAMES = [
   "nature",
@@ -1211,6 +1235,7 @@ function isBreakthroughCandidate(entry, source = null) {
 
 function detectIsBreakthrough(item) {
   if (!item || typeof item !== "object") return false;
+  if (item.kind === "evergreen" || item.content_type === "curiosidad") return false;
   if (item.is_breakthrough === true || item.is_breakthrough === 1 || item.is_breakthrough === "1") return true;
   if (item.is_breakthrough === false || item.is_breakthrough === 0 || item.is_breakthrough === "0") return false;
   return isBreakthroughCandidate(item);
@@ -1220,7 +1245,7 @@ function decorateArticleContentFields(item, { spainToday, spainYesterday, level 
   const kind = item.kind === "evergreen" ? "evergreen" : "news";
   const publishedAt = String(item.published_at || "").slice(0, 10);
   const ingestedAt = toSpainDateKeyFromIso(item.ingested_at || item.created_at, publishedAt || spainToday);
-  const isBreakthrough = detectIsBreakthrough(item);
+  const isBreakthrough = kind === "evergreen" ? false : detectIsBreakthrough(item);
   const rawScore = item.importance_score;
   const hasExplicitScore = rawScore !== undefined && rawScore !== null && rawScore !== "" && Number.isFinite(Number(rawScore));
   const computedImp = hasExplicitScore ? null : computeEditorialImportance(item);
@@ -1237,7 +1262,7 @@ function decorateArticleContentFields(item, { spainToday, spainYesterday, level 
   if (kind === "news") {
     contentTypeLabel = publishedAt === spainYesterday ? "Noticia nueva" : isBreakthrough ? "Nuevo de verdad" : "Noticia · Archivo";
   } else {
-    contentTypeLabel = isBreakthrough ? "Nuevo de verdad" : "Archivo";
+    contentTypeLabel = "Curiosidad";
   }
   return {
     ...item,
@@ -1408,16 +1433,20 @@ function normalizeArticleRecord(raw) {
   const createdAt = String(raw.created_at || `${publishedAt}T06:25:00Z`);
   const ingestedAt = toSpainDateKeyFromIso(raw.ingested_at || createdAt, publishedAt);
   const { spainYesterday } = getSpainDates();
-  const isBreakthrough = detectIsBreakthrough({
-    is_breakthrough: raw.is_breakthrough,
-    category,
-    headline,
-    summary_beats: summaryBeats,
-    canonical_url: canonical,
-    source_url: String(raw.source_url || canonical).trim(),
-    source_name: String(raw.source_name || "Fuente verificada").trim(),
-    source_tier: raw.source_tier,
-  });
+  const isBreakthrough =
+    kind === "evergreen"
+      ? false
+      : detectIsBreakthrough({
+          is_breakthrough: raw.is_breakthrough,
+          kind,
+          category,
+          headline,
+          summary_beats: summaryBeats,
+          canonical_url: canonical,
+          source_url: String(raw.source_url || canonical).trim(),
+          source_name: String(raw.source_name || "Fuente verificada").trim(),
+          source_tier: raw.source_tier,
+        });
   const computedImp = computeEditorialImportance({
     headline,
     summary_beats: summaryBeats,
@@ -1450,9 +1479,7 @@ function normalizeArticleRecord(raw) {
         : isBreakthrough
           ? "Nuevo de verdad"
           : "Noticia · Archivo"
-      : isBreakthrough
-        ? "Nuevo de verdad"
-        : "Archivo";
+      : "Curiosidad";
 
   return {
     id,
@@ -1605,25 +1632,28 @@ async function insertArticleIntoD1(db, item) {
     item.category === "politica"
       ? normalizePoliticsType(item.politics_type || item.politics?.type, "espana")
       : "";
+  const resolvedKind = item.kind === "evergreen" ? "evergreen" : "news";
+  const contentType = resolvedKind === "evergreen" ? "curiosidad" : "noticia";
   const explainerJson = item.explainer ? JSON.stringify(item.explainer) : null;
   const hasExplainer = explainerJson && explainerJson.length > 60 ? 1 : 0;
   return db
     .prepare(
       `INSERT OR IGNORE INTO articles (
-        id, canonical_url, title_hash, kind, category, category_label,
+        id, canonical_url, title_hash, kind, content_type, category, category_label,
         headline, summary_beats, takeaway, voice_script,
         source_name, source_url, published_at, tags,
         image_url, image_prompt, image_alt, image_status,
         interaction_type, hotspots, compare_data, reveal_data, story_data, explainer_data, study_data,
         politics_data, politics_type_fast, voice_name, is_breakthrough,
         importance_score, importance_tier, importance_reason, has_explainer, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .bind(
       item.id,
       item.canonical_url,
       titleHash,
-      item.kind || "news",
+      resolvedKind,
+      contentType,
       item.category,
       item.category_label,
       item.headline,
@@ -1648,7 +1678,7 @@ async function insertArticleIntoD1(db, item) {
       item.politics ? JSON.stringify(item.politics) : null,
       politicsTypeFast,
       item.voice_name || VOICE_CATALOG[Math.abs(hashString(item.id)) % VOICE_CATALOG.length].id,
-      item.is_breakthrough ? 1 : 0,
+      resolvedKind === "evergreen" ? 0 : item.is_breakthrough ? 1 : 0,
       importanceScore,
       importanceTier,
       importanceReason,
@@ -1658,7 +1688,7 @@ async function insertArticleIntoD1(db, item) {
     .run();
 }
 
-const DB_SCHEMA_MARKER = "schema:v14.4";
+const DB_SCHEMA_MARKER = "schema:v14.5";
 
 async function ensureDbInitialized(env, origin) {
   if (!env.DB) return false;
@@ -1680,6 +1710,7 @@ async function ensureDbInitialized(env, origin) {
     const batchStmts = [...D1_INIT_STATEMENTS, ...CHAT_INIT_STATEMENTS, ...COMMENTS_INIT_STATEMENTS, ...COMMUNITY_INIT_STATEMENTS, ...SOCIAL_INIT_STATEMENTS, ...SYNC_INIT_STATEMENTS].map((sql) => env.DB.prepare(sql));
     await env.DB.batch(batchStmts);
     for (const alterSql of [
+      "ALTER TABLE articles ADD COLUMN content_type TEXT NOT NULL DEFAULT 'noticia'",
       "ALTER TABLE articles ADD COLUMN story_data TEXT",
       "ALTER TABLE articles ADD COLUMN explainer_data TEXT",
       "ALTER TABLE articles ADD COLUMN study_data TEXT",
@@ -1880,10 +1911,11 @@ async function ensureDbInitialized(env, origin) {
               .first();
             if (hasGeminiRow?.ok) {
               await env.DB.prepare(
-                "UPDATE articles SET kind = ?, explainer_data = ?, study_data = ?, politics_data = ?, politics_type_fast = ?, has_explainer = 1 WHERE id = ?"
+                "UPDATE articles SET kind = ?, content_type = ?, explainer_data = ?, study_data = ?, politics_data = ?, politics_type_fast = ?, has_explainer = 1 WHERE id = ?"
               )
                 .bind(
                   normalizedPol.kind,
+                  normalizedPol.kind === "evergreen" ? "curiosidad" : "noticia",
                   JSON.stringify(normalizedPol.explainer),
                   JSON.stringify(normalizedPol.study),
                   normalizedPol.politics ? JSON.stringify(normalizedPol.politics) : null,
@@ -1894,10 +1926,11 @@ async function ensureDbInitialized(env, origin) {
             } else {
               const nextScript = buildFullExplainerScript(normalizedPol.explainer);
               await env.DB.prepare(
-                "UPDATE articles SET kind = ?, explainer_data = ?, study_data = ?, politics_data = ?, politics_type_fast = ?, voice_script = ?, has_explainer = 1 WHERE id = ?"
+                "UPDATE articles SET kind = ?, content_type = ?, explainer_data = ?, study_data = ?, politics_data = ?, politics_type_fast = ?, voice_script = ?, has_explainer = 1 WHERE id = ?"
               )
                 .bind(
                   normalizedPol.kind,
+                  normalizedPol.kind === "evergreen" ? "curiosidad" : "noticia",
                   JSON.stringify(normalizedPol.explainer),
                   JSON.stringify(normalizedPol.study),
                   normalizedPol.politics ? JSON.stringify(normalizedPol.politics) : null,
@@ -1940,10 +1973,12 @@ async function ensureDbInitialized(env, origin) {
       // No interrumpir si falla el backfill de voz
     }
 
-    // Backfill único de columnas escalares ligeras (`has_explainer`, `politics_type_fast`, `importance_*`) para Stage 1 sin 503
+    // Backfill único de columnas escalares ligeras (`content_type`, `has_explainer`, `politics_type_fast`, `importance_*`) para Stage 1 sin 503
+    // NUNCA convierte noticias viejas (`kind = 'news'`) en curiosidades: sincroniza estrictamente con `kind`.
     try {
+      await env.DB.prepare("DROP INDEX IF EXISTS idx_articles_feed_fast").run();
       await env.DB.prepare(
-        "CREATE INDEX IF NOT EXISTS idx_articles_feed_fast ON articles (has_explainer, published_at DESC, importance_score DESC)"
+        "CREATE INDEX IF NOT EXISTS idx_articles_feed_fast ON articles (has_explainer, kind, published_at DESC, importance_score DESC)"
       ).run();
     } catch {
       // Non-fatal
@@ -1951,7 +1986,8 @@ async function ensureDbInitialized(env, origin) {
     try {
       await env.DB.prepare(
         `UPDATE articles
-         SET has_explainer = CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 60 THEN 1 ELSE 0 END,
+         SET content_type = CASE WHEN kind = 'evergreen' THEN 'curiosidad' ELSE 'noticia' END,
+             has_explainer = CASE WHEN explainer_data IS NOT NULL AND length(explainer_data) > 60 THEN 1 ELSE 0 END,
              politics_type_fast = CASE
                WHEN category = 'politica' THEN COALESCE(NULLIF(json_extract(politics_data, '$.type'), ''), 'espana')
                ELSE ''
@@ -2135,47 +2171,61 @@ function rankAndFilterArticles(allItems, params, options = {}) {
     userEligible.push(item);
   }
 
+  const isStrictNewsItem = (i) => i.kind === "news" && i.content_type === "noticia";
+  const isStrictCuriosityItem = (i) =>
+    i.kind === "evergreen" &&
+    i.content_type === "curiosidad" &&
+    !isDisallowedInCuriosities(i).disallowed;
+
   const isDatedNewsOrBreakthrough = (i) =>
-    i.kind === "news" || (Boolean(i.is_breakthrough) && /^\d{4}-\d{2}-\d{2}$/.test(i.published_at));
+    isStrictNewsItem(i) && /^\d{4}-\d{2}-\d{2}$/.test(i.published_at || "");
 
   const matchesActiveRange = (i) => {
-    if (contentMode !== "nuevas") return true;
+    if (contentMode === "curiosidades") return false;
+    if (contentMode !== "nuevas") return isStrictNewsItem(i);
     if (newsRange === "semanales") {
       return isDatedNewsOrBreakthrough(i) && i.published_at >= spainWeekStart && i.published_at <= spainToday;
     }
     if (newsRange === "mensuales") {
       return isDatedNewsOrBreakthrough(i) && i.published_at >= spainMonthStart && i.published_at <= spainToday;
     }
-    return i.kind === "news" && i.published_at === spainYesterday;
+    return isStrictNewsItem(i) && i.published_at === spainYesterday;
   };
 
-  const dailyItems = userEligible.filter((i) => i.kind === "news" && i.published_at === spainYesterday);
+  const dailyItems = userEligible.filter((i) => isStrictNewsItem(i) && i.published_at === spainYesterday);
   const weeklyItems = userEligible.filter(
     (i) => isDatedNewsOrBreakthrough(i) && i.published_at >= spainWeekStart && i.published_at <= spainToday
   );
   const monthlyItems = userEligible.filter(
     (i) => isDatedNewsOrBreakthrough(i) && i.published_at >= spainMonthStart && i.published_at <= spainToday
   );
+  const curiosityItems = userEligible.filter(isStrictCuriosityItem);
 
-  const hiddenMajorInRange = hiddenByZeroWeight
-    .filter(matchesActiveRange)
-    .sort(
-      (a, b) =>
-        b.importance_score - a.importance_score ||
-        String(b.published_at || "").localeCompare(String(a.published_at || "")) ||
-        String(a.id || "").localeCompare(String(b.id || ""))
-    );
+  const hiddenMajorInRange =
+    contentMode === "curiosidades"
+      ? []
+      : hiddenByZeroWeight
+          .filter(matchesActiveRange)
+          .sort(
+            (a, b) =>
+              b.importance_score - a.importance_score ||
+              String(b.published_at || "").localeCompare(String(a.published_at || "")) ||
+              String(a.id || "").localeCompare(String(b.id || ""))
+          );
 
-  const hiddenMajorStories = hiddenMajorInRange.slice(0, 3).map((item) => ({
-    id: item.id,
-    headline: item.headline,
-    category: item.category,
-    category_label: item.category_label || CATEGORY_LABELS[item.category] || "",
-    published_at: item.published_at,
-    source_name: item.source_name || "",
-    importance_score: item.importance_score,
-    importance_reason: item.importance_reason || "Noticia destacada de alto impacto",
-  }));
+  const hiddenMajorStories =
+    contentMode === "curiosidades"
+      ? []
+      : hiddenMajorInRange.slice(0, 3).map((item) => ({
+          id: item.id,
+          headline: item.headline,
+          category: item.category,
+          category_label: item.category_label || CATEGORY_LABELS[item.category] || "",
+          published_at: item.published_at,
+          source_name: item.source_name || "",
+          importance_score: item.importance_score,
+          importance_reason: item.importance_reason || "Noticia destacada de alto impacto",
+        }));
 
   const feedMeta = {
     content_mode: contentMode,
@@ -2186,13 +2236,17 @@ function rankAndFilterArticles(allItems, params, options = {}) {
     daily_count: dailyItems.length,
     weekly_count: weeklyItems.length,
     monthly_count: monthlyItems.length,
+    curiosities_count: curiosityItems.length,
     total_archive_count: userEligible.length,
-    hidden_major_count: hiddenMajorInRange.length,
-    hidden_major_stories: hiddenMajorStories,
+    hidden_major_count: contentMode === "curiosidades" ? 0 : hiddenMajorInRange.length,
+    hidden_major_stories: contentMode === "curiosidades" ? [] : hiddenMajorStories,
   };
 
   let eligible = userEligible;
-  if (contentMode === "nuevas") {
+  if (contentMode === "curiosidades") {
+    // STRICT curiosidades: SOLO kind==='evergreen' && content_type==='curiosidad', CERO noticias/política actual/hackeos
+    eligible = curiosityItems;
+  } else if (contentMode === "nuevas") {
     if (newsRange === "semanales") {
       eligible = weeklyItems;
     } else if (newsRange === "mensuales") {
@@ -2351,7 +2405,9 @@ function rankAndFilterArticles(allItems, params, options = {}) {
   };
 
   let combined = [];
-  if (contentMode === "nuevas" && (newsRange === "semanales" || newsRange === "mensuales")) {
+  if (contentMode === "curiosidades") {
+    combined = scheduleTierProportionally(eligible, `curiosidades:`);
+  } else if (contentMode === "nuevas" && (newsRange === "semanales" || newsRange === "mensuales")) {
     // Semanales / Mensuales: ordenadas por fecha original descendente, preservando reparto proporcional dentro de cada día
     const byDate = new Map();
     for (const item of eligible) {
@@ -2428,6 +2484,7 @@ async function handleGetFeed(request, env) {
   const limitRaw = Number.parseInt(url.searchParams.get("limit") || "10", 10);
   const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(30, limitRaw)) : 10;
   const { offset } = decodeCursor(url.searchParams.get("cursor"));
+  const requestedContentMode = normalizeContentMode(url.searchParams.get("content_mode"));
   const requestedLevel = normalizeExplanationLevel(
     url.searchParams.get("level") || url.searchParams.get("explanation_level")
   );
@@ -2441,18 +2498,31 @@ async function handleGetFeed(request, env) {
   if (env.DB) {
     await ensureDbInitialized(env, url.origin);
     storageMode = "d1";
-    // Stage 1: pure scalar columns only (ZERO blobs, ZERO length(explainer_data), ZERO json_extract, ZERO JSON.parse -> <1 ms CPU, eliminates Error 1102 / 503!)
+    // Stage 1: pure scalar columns only via idx_articles_feed_fast (has_explainer, kind, published_at, importance_score) -> <1 ms CPU, ZERO HTTP 503!
+    const stage1Where =
+      requestedContentMode === "curiosidades"
+        ? "WHERE has_explainer = 1 AND kind = 'evergreen' AND content_type = 'curiosidad'"
+        : requestedContentMode === "nuevas"
+          ? "WHERE has_explainer = 1 AND kind = 'news' AND content_type = 'noticia'"
+          : "WHERE has_explainer = 1";
     const lightRes = await env.DB.prepare(
-      `SELECT id, kind, category, headline, published_at, voice_name, is_breakthrough,
+      `SELECT id, kind, content_type, category, headline, published_at, voice_name, is_breakthrough,
               importance_score, importance_tier, importance_reason, politics_type_fast,
               created_at, source_name
        FROM articles
-       WHERE has_explainer = 1
+       ${stage1Where}
        ORDER BY published_at DESC, importance_score DESC, created_at DESC
        LIMIT 600`
     ).all();
     allItems = (lightRes.results || []).map((row) => {
       const cat = normalizeCategory(row.category);
+      const kind = row.kind === "evergreen" ? "evergreen" : "news";
+      const contentType =
+        row.content_type === "curiosidad" || row.content_type === "noticia"
+          ? row.content_type
+          : kind === "evergreen"
+            ? "curiosidad"
+            : "noticia";
       const pType = row.politics_type_fast ? normalizePoliticsType(row.politics_type_fast) : "";
       const impScore = Number.isFinite(Number(row.importance_score))
         ? Math.max(0, Math.min(100, Math.round(Number(row.importance_score))))
@@ -2462,14 +2532,15 @@ async function handleGetFeed(request, env) {
         : importanceTierFromScore(impScore);
       return {
         id: String(row.id || ""),
-        kind: row.kind === "evergreen" ? "evergreen" : "news",
+        kind,
+        content_type: contentType,
         category: cat,
         category_label: CATEGORY_LABELS[cat] || "",
         headline: String(row.headline || ""),
         source_name: String(row.source_name || ""),
         published_at: String(row.published_at || ""),
         voice_name: String(row.voice_name || ""),
-        is_breakthrough: Boolean(Number(row.is_breakthrough || 0)),
+        is_breakthrough: kind === "evergreen" ? false : Boolean(Number(row.is_breakthrough || 0)),
         importance_score: impScore,
         importance_tier: impTier,
         importance_reason: String(row.importance_reason || ""),
@@ -3222,6 +3293,7 @@ function parseRssOrAtomEntries(xmlText, source) {
       excerpt,
       published_at: pubDate,
       has_pub_date: Boolean(rawPubTag && stripXmlText(rawPubTag, 80)),
+      source_id: String(source.id || "").trim(),
       source_name: sourceName,
       category,
       category_label: CATEGORY_LABELS[category],
@@ -11972,8 +12044,22 @@ function isArticleFreshEnough(publishedAtIso, maxAgeDays = 7) {
 
 const REPUBLICATION_PHRASE_RE = /\b(originally\s+published|first\s+published|re-?published|publicado\s+originalmente|publicado\s+por\s+primera\s+vez|republicad[oa]|reeditad[oa]|actualizado\s+(?:de|desde)\s+20\d{2}|updated\s+from\s+20\d{2}|from\s+the\s+archive|del\s+archivo|re-?run|throwback|best\s+of\s+20\d{2}|lo\s+mejor\s+de\s+20\d{2}|revisiting\s+our\s+20\d{2}|archive\s+edition)\b/i;
 const REGULATION_YEAR_RE = /\b(?:ue|eu|reglamento|regulation|directive|directiva|ley|real\s+decreto|iso|ieee|rfc)\s*20\d{2}\s*\/\s*\d+/gi;
-const EVERGREEN_CURIOSITY_CUE_RE = /\b(c[oó]mo\s+funciona|por\s+qu[eé]|qu[eé]\s+es|historia\s+de|origen\s+de|gu[ií]a|explicado|explicamos|curiosidad|ciencia\s+de|efecto\s+|paradoja|teorema|misterio|ley\s+d'?hondt|constituci[oó]n|fact[- ]?check|verificaci[oó]n|mito\s+o\s+realidad|how\s+(?:to|the|do|does|did|our)|why\s+(?:do|does|did|we|the|some)|what\s+is|history\s+of|origin\s+of|guide\s+to|explained|the\s+science\s+of|deep\s+dive|secret\s+history|fascinating|phenomenon|psychology\s+of|brain\s+science)\b/i;
+const EVERGREEN_CURIOSITY_CUE_RE = /\b(c[oó]mo\s+funciona|por\s+qu[eé]|qu[eé]\s+es|historia\s+de|origen\s+de|gu[ií]a|explicado|explicamos|curiosidad|ciencia\s+de|efecto\s+|paradoja|teorema|misterio|mecanismo|fen[oó]meno|filibusterismo|ley\s+d'?hondt|separaci[oó]n\s+de\s+poderes|constituci[oó]n|mito\s+o\s+realidad|psicolog[ií]a\s+de|cerebro|evoluci[oó]n\s+de|etimolog[ií]a|arqueolog[ií]a|civilizaci[oó]n|inter[eé]s\s+compuesto|sesgo\s+cognitivo|how\s+(?:to|the|do|does|did|our|a|an|[a-z]+\s+(?:works?|shapes?|affects?|forms?|changes?|helps?|creates?|keeps?|makes?|evolved|builds?|drives?))|why\s+(?:do|does|did|we|the|some|our|humans|animals|people|[a-z]+\s+(?:is|are|matters?|happens?|works?))|what\s+is|what\s+makes|history\s+of|origin\s+of|guide\s+to|explained|the\s+science\s+of|deep\s+dive|secret\s+history|fascinating|phenomenon|psychology\s+of|brain\s+science|cognitive|paradox|theorem|mechanism|evolution\s+of|ancient|archaeolog|etymolog|linguistic|philosophy\s+of|behind\s+the|curious|hidden\s+history|mystery\s+of|surprising\s+science|compound\s+interest)\b/i;
 const EPHEMERAL_BREAKING_RE = /\b(en\s+directo|minuto\s+a\s+minuto|[uú]ltima\s+hora|breaking\s+news|live\s+updates?|marcador\s+de\s+hoy|resultados?\s+de\s+hoy|jornada\s+\d+|match\s+report)\b/i;
+const CURIOSITY_ANTI_CYBER_RE = /\b(hack(?:ed|ing|eo|ers?)?|breach(?:ed)?|brecha(?:\s+de\s+(?:datos|seguridad))?|data\s+leak|fuga\s+de\s+(?:c[oó]digo|datos)|source\s+code\s+(?:leak|stolen|theft|exposed)|robo\s+de\s+c[oó]digo|filtraci[oó]n\s+de\s+(?:c[oó]digo|datos)|zero[- ]?day|ransomware|cve-\d{4}-\d+|vulnerabilit(?:y|ies)|vulnerabilidad(?:es)?|supply\s+chain\s+attack|ciberataque|cyberattack|exploit(?:ed|ation)?|backdoor|spyware|phishing|malware|trojan|botnet|ddos|security\s+(?:flaw|patch|advisory)|fallo\s+de\s+seguridad|parche\s+de\s+seguridad|alerta\s+de\s+seguridad|cibercrimen|cisa|incibe)\b/i;
+const CURIOSITY_ANTI_POLITICS_CURRENT_RE = /\b(elecciones|comicios|urnas|encuesta\s+electoral|sondeo\s+electoral|campa[nñ]a\s+electoral|voto\s+por\s+correo|elecciones\s+primarias|primarias\s+(?:electorales|del\s+partido|del\s+psoe|del\s+pp|dem[oó]cratas|republicanas)|refer[eé]ndum|moci[oó]n\s+de\s+censura|investidura|consejo\s+de\s+ministros|rueda\s+de\s+prensa|dimite|dimisi[oó]n|confirma\s+el\s+apoyo|apoyo\s+parlamentario|pacto\s+de\s+gobierno|coalici[oó]n\s+de\s+gobierno|presupuestos\s+prorrogados|guerra\s+comercial|aranceles\s+(?:de|a|contra|impuestos)|sanciones\s+(?:a|contra|de)|alto\s+el\s+fuego|ataque\s+a[eé]reo|bombardeo|declaraciones\s+de|cumbre\s+de\s+la\s+otan|presidential\s+election|general\s+election|midterm\s+election|election\s+results?|poll\s+shows?|polling\s+data|prime\s+minister|white\s+house\s+(?:announces|says)|congress\s+votes?|senate\s+passes?|tariff\s+hike|sanctions\s+against|ceasefire|airstrike|cabinet\s+reshuffle|opposition\s+leader|partido\s+popular|psoe|vox|partido\s+sumar|coalici[oó]n\s+sumar|yolanda\s+d[ií]az|feij[oó]o|abascal|s[aá]nchez|trump|biden|macron|putin|zelenski|zelensky|netanyahu)\b/i;
+const CURIOSITY_ANTI_SPORTS_SCORES_RE = /\b(marcador(?:\s+final|\s+de\s+hoy)?|resultado\s+del\s+partido|resultados?\s+de\s+(?:hoy|ayer)|jornada\s+\d+|golea\s+a|vence\s+a|derrota\s+a|empata\s+(?:ante|contra|con)|\b\d+\s*-\s*\d+\b\s+(?:ante|contra|en\s+la|vs)|clasificaci[oó]n\s+de\s+la\s+liga|champions\s+league|fichaje\s+de|lesi[oó]n\s+de|alineaci[oó]n\s+oficial|match\s+report|final\s+score|beats\s+\w+\s+\d+-\d+|post[- ]match|transfer\s+window|injury\s+update|box\s+score|playoffs?\s+game\s+\d+)\b/i;
+const CURIOSITY_ANTI_MARKETS_RE = /\b(cotizaci[oó]n|ibex\s*35|wall\s+street|dow\s+jones|s&p\s*500|nasdaq|bolsa\s+(?:cierra|abre|sube|cae)|acciones\s+(?:suben|caen|se\s+desploman)|bitcoin\s+(?:sube|cae|supera)|precio\s+del\s+petr[oó]leo|resultados?\s+trimestral(?:es)?|earnings\s+report|quarterly\s+earnings|stock\s+(?:plunges|surges|jumps|drops|rallies)|shares\s+(?:jump|drop|slide|surge)|market\s+(?:close|rally|selloff)|q[1-4]\s+20\d{2}\s+(?:results|earnings)|ipo\s+filing)\b/i;
+const CURIOSITY_ANTI_BREAKING_PRODUCT_RE = /\b(en\s+directo|minuto\s+a\s+minuto|[uú]ltima\s+hora|breaking\s+news|live\s+updates?|just\s+announced|acaba\s+de\s+(?:anunciar|lanzar|presentar)|lanzamiento\s+(?:hoy|ayer)|lanzad[oa]\s+ayer|disponible\s+hoy|press\s+release|comunicado\s+de\s+prensa|release\s+notes|changelog|notas\s+de\s+la\s+versi[oó]n|\bv?\d+\.\d+\.\d+\b|\b(?:rc\d+|alpha\d+|beta\d+|nightly)\b|pricing\s+update|now\s+available|rolling\s+out\s+today|launches\s+today|unveils\s+new\s+product|announces\s+new\s+pricing|disponible\s+desde\s+hoy)\b/i;
+const CURIOSITY_ELIGIBLE_EXPLAINER_SOURCE_IDS = new Set([
+  "nih-news-in-health",
+  "medlineplus-new",
+  "sciencedaily-health",
+  "archaeology-magazine",
+  "quanta-magazine",
+  "the-economist-finance",
+  "npr-business",
+]);
 
 function detectOldRepublication(entry, referenceDate = getSpainDateString(-1)) {
   const targetYear = Number.parseInt(String(referenceDate || "").slice(0, 4), 10) || new Date().getUTCFullYear();
@@ -12021,13 +12107,79 @@ function detectOldRepublication(entry, referenceDate = getSpainDateString(-1)) {
   return { rejected: false, reason: "" };
 }
 
-function isEvergreenCuriosityCandidate(entry) {
-  const contentKind = String(entry?.content_kind || "news").trim().toLowerCase();
-  if (contentKind === "evergreen") return true;
-  if (contentKind !== "both") return false;
-  const combined = `${String(entry?.raw_title || "").trim()} ${String(entry?.excerpt || "").trim()}`.trim();
-  if (EPHEMERAL_BREAKING_RE.test(combined)) return false;
-  return EVERGREEN_CURIOSITY_CUE_RE.test(combined);
+function isDisallowedInCuriosities(entry) {
+  if (!entry || typeof entry !== "object") {
+    return { disallowed: true, reason: "curiosidad_invalida" };
+  }
+  const title = String(entry.raw_title || entry.headline || "").trim();
+  const beats = Array.isArray(entry.summary_beats) ? entry.summary_beats.join(" ") : "";
+  const excerpt = String(entry.excerpt || beats || entry.takeaway || "").trim();
+  const combined = `${title} ${excerpt}`.trim();
+  const domainTags = Array.isArray(entry.domain_tags)
+    ? entry.domain_tags.map((t) => String(t || "").trim().toLowerCase())
+    : [];
+  const category = normalizeCategory(entry.category);
+  const politicsType = String(entry.politics_type || entry.politics?.type || "").trim().toLowerCase();
+
+  if (
+    domainTags.some((t) => ["cybersecurity", "hacks", "security", "ciberseguridad"].includes(t)) ||
+    IMP_CYBER_RE.test(combined) ||
+    CURIOSITY_ANTI_CYBER_RE.test(combined)
+  ) {
+    return { disallowed: true, reason: "curiosidad_rechazada_ciberseguridad" };
+  }
+  if (CURIOSITY_ANTI_POLITICS_CURRENT_RE.test(combined)) {
+    return { disallowed: true, reason: "curiosidad_rechazada_politica_actualidad" };
+  }
+  if (category === "politica" && politicsType === "elecciones") {
+    return { disallowed: true, reason: "curiosidad_rechazada_elecciones" };
+  }
+  if (CURIOSITY_ANTI_SPORTS_SCORES_RE.test(combined)) {
+    return { disallowed: true, reason: "curiosidad_rechazada_deporte_resultado" };
+  }
+  if (CURIOSITY_ANTI_MARKETS_RE.test(combined)) {
+    return { disallowed: true, reason: "curiosidad_rechazada_cotizacion" };
+  }
+  if (EPHEMERAL_BREAKING_RE.test(combined) || CURIOSITY_ANTI_BREAKING_PRODUCT_RE.test(combined)) {
+    return { disallowed: true, reason: "curiosidad_rechazada_comunicado_ultima_hora" };
+  }
+  if (IMP_SOCIAL_RUMOR_RE.test(combined)) {
+    return { disallowed: true, reason: "curiosidad_rechazada_rumor" };
+  }
+  return { disallowed: false, reason: "" };
+}
+
+function isEvergreenCuriosityCandidate(entry, source = null) {
+  if (!entry || typeof entry !== "object") return false;
+  const srcUrl = normalizeUrl(entry.canonical_url || entry.source_url || "");
+  const srcName = String(entry.source_name || source?.name || "").trim();
+  if (!srcUrl || !srcName) return false;
+
+  // Exige fuente fiable Tier 1 o Tier 2 (sin blogs Tier 3, rumores ni redes como prueba única)
+  const tier = inferSourceTier(entry, source);
+  if (tier > 2) return false;
+
+  // Filtro estricto anti-noticia: cero actualidad política, elecciones, hackeos/CVE, marcadores, cotizaciones o releases
+  if (isDisallowedInCuriosities(entry).disallowed) return false;
+
+  const contentKind = String(entry.content_kind || source?.content_kind || "news").trim().toLowerCase();
+  const title = String(entry.raw_title || entry.headline || "").trim();
+  const excerpt = String(entry.excerpt || "").trim();
+  const combined = `${title} ${excerpt}`.trim();
+  const category = normalizeCategory(entry.category || source?.category);
+
+  if (contentKind === "evergreen") {
+    if (category === "politica") return EVERGREEN_CURIOSITY_CUE_RE.test(combined);
+    return true;
+  }
+  if (contentKind === "both") {
+    return EVERGREEN_CURIOSITY_CUE_RE.test(combined);
+  }
+  const sourceId = String(entry.source_id || source?.id || "").trim().toLowerCase();
+  if (contentKind === "news" && CURIOSITY_ELIGIBLE_EXPLAINER_SOURCE_IDS.has(sourceId)) {
+    return EVERGREEN_CURIOSITY_CUE_RE.test(title);
+  }
+  return false;
 }
 
 async function countedFetch(url, options, subreq) {
@@ -12180,9 +12332,16 @@ function trimAtSentenceBoundary(text, softMaxWords = 38, singleSentenceMaxWords 
 }
 
 async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker, lane, subreq) {
-  const isPolitics = lane === "politica" || entry.category === "politica";
-  const isBreakthrough = lane === "breakthrough" || Boolean(entry.is_breakthrough);
-  const politicsUnifiedBlock = isPolitics ? buildPoliticsPromptRules(entry) : "";
+  const isCuriosity = lane === "curiosidad" || entry.target_kind === "evergreen";
+  const isPolitics = !isCuriosity && (lane === "politica" || entry.category === "politica");
+  const isBreakthrough = !isCuriosity && (lane === "breakthrough" || Boolean(entry.is_breakthrough));
+  const politicsUnifiedBlock = (isPolitics || (isCuriosity && entry.category === "politica")) ? buildPoliticsPromptRules(entry) : "";
+  const curiosityUnifiedBlock = isCuriosity
+    ? "REGLAS OBLIGATORIAS «CURIOSIDAD VERIFICADA» (DIVULGACIÓN ATEMPORAL, CERO NOTICIAS DE ACTUALIDAD):\n" +
+      "- Esto es una CURIOSIDAD verificada de divulgación (ciencia, historia, psicología, economía, instituciones explicadas, fenómenos, mecanismos o hallazgos culturales/científicos contrastables).\n" +
+      "- Si la fuente trata de actualidad política, elecciones, hackeos, ciberataques, CVE/vulnerabilidades, resultados deportivos de ayer, cotizaciones bursátiles, lanzamientos/comunicados de producto de última hora o rumores sin fuente, DEVUELVE OBLIGATORIAMENTE pass_quality=false.\n" +
+      "- Explica el fenómeno o mecanismo con gancho genuino, datos contrastables y cita fiel a la fuente Tier 1-2 sin inventar nada ni meter relleno.\n"
+    : "";
   const breakthroughUnifiedBlock = isBreakthrough
     ? "REGLAS OBLIGATORIAS «NUEVO DE VERDAD» (HACKEO GRAVE / IA / CIENCIA / SALUD / INVENTO CON FUENTE PRIMARIA):\n" +
       "- 1) Gancho claro: qué se ha descubierto, hackeado o inventado exactamente según la fuente primaria.\n" +
@@ -12191,11 +12350,12 @@ async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker,
       "- 4) Límites explícitos obligatorios: fase preliminar, tamaño de muestra o alcance real (ej. 'probado solo en ratones, aún no en humanos' o 'parche disponible pero alcance aún bajo investigación').\n" +
       "- NUNCA inventes cifras, muestras ni promesas fuera de la fuente.\n"
     : "";
-  const politicsJsonField = isPolitics
+  const politicsJsonField = (isPolitics || (isCuriosity && entry.category === "politica"))
     ? ',"politics":{"type":"espana","type_label":"España","ground_news_url":"https://ground.news/","bias_distribution":{"left":35,"center":30,"right":35},"perspectives":[{"side":"izquierda","side_label":"Enfoque izquierda","outlet":"Medio","bias_label":"Izquierda / Centro-izquierda","framing":"Resumen neutral","url":"https://..."},{"side":"derecha","side_label":"Enfoque derecha","outlet":"Medio","bias_label":"Derecha / Centro-derecha","framing":"Resumen neutral","url":"https://..."}],"fact_check":{"status":"En contexto","summary":"Dato verificable neutral","source_name":"Maldita.es / Ground News","url":"https://ground.news/"},"sources":[{"name":"Fuente","bias":"centro","bias_label":"Centro","url":"https://..."}]}'
     : "";
   const prompt =
     "Eres redactor de divulgación tecnológica, científica y actualidad verificada en español de España (es-ES). En UNA SOLA respuesta JSON genera el artículo completo + gráficas 2D + flashcards.\n" +
+    curiosityUnifiedBlock +
     breakthroughUnifiedBlock +
     politicsUnifiedBlock +
     "ESTILO OBLIGATORIO (si no se puede explicar claro, devuelve pass_quality=false):\n" +
@@ -12291,14 +12451,27 @@ async function generateUnifiedArticleAndDualMode(entry, env, diag, fatalTracker,
   return null;
 }
 
-async function executeScheduledPipeline(env, { triggerSource, scheduledCron, origin, prioritySourceId = "", includeMajorCatchup = false }) {
+async function executeScheduledPipeline(
+  env,
+  {
+    triggerSource,
+    scheduledCron,
+    origin,
+    prioritySourceId = "",
+    includeMajorCatchup = false,
+    includeCuriosities = true,
+    curiositiesOnly = false,
+    curiosityCategories = [],
+  }
+) {
   const startedMs = Date.now();
   const startedAt = new Date(startedMs).toISOString();
+  const effectiveIncludeCuriosities = Boolean(curiositiesOnly || includeCuriosities);
   const gate =
     triggerSource === "manual"
       ? {
           run: true,
-          reason: `Ejecución manual${prioritySourceId ? ` (prioridad: ${prioritySourceId})` : ""}${includeMajorCatchup ? " (major_catchup=1)" : ""}`,
+          reason: `Ejecución manual${prioritySourceId ? ` (prioridad: ${prioritySourceId})` : ""}${includeMajorCatchup ? " (major_catchup=1)" : ""}${curiositiesOnly ? " (curiosities_only=1)" : effectiveIncludeCuriosities ? " (include_curiosities=1)" : ""}`,
         }
       : shouldRunCronInSpain(scheduledCron);
   if (!gate.run) {
@@ -12322,23 +12495,29 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   await ensureDbInitialized(env, origin);
 
   // Strict Cloudflare Free Tier subrequest budget guard (limit = 50 external fetches per invocation)
-  const subreq = { count: 0, limit: 40 };
+  const subreq = { count: 0, limit: curiositiesOnly ? 44 : 40 };
   const { spainToday, spainYesterday } = getSpainDates(new Date(startedMs));
   const spainMonthStart = getSpainDateString(-30, new Date(startedMs));
 
   const isEveningRun = scheduledCron === "25 17 * * *";
   // Importancia Real: hasta 20 relevantes/día SIN relleno, reservando hasta 4 huecos protegidos «nuevo de verdad»
   // y priorizando globalmente hechos `major` (>= 78) aunque desplacen campos flojos.
-  const targetBreakthrough = prioritySourceId ? 0 : includeMajorCatchup ? 4 : isEveningRun ? 3 : 4;
-  const targetAi = prioritySourceId ? 2 : includeMajorCatchup ? 4 : isEveningRun ? 3 : 4;
-  const targetPolitics = prioritySourceId ? 0 : isEveningRun ? 2 : 3;
-  const targetGeneral = prioritySourceId ? 0 : includeMajorCatchup ? 3 : 4;
+  // Cupo SEPARADO de curiosidades: hasta 1 por campo (máx 17/día), NUNCA resta huecos a las noticias ni breakthroughs.
+  const targetBreakthrough = curiositiesOnly ? 0 : prioritySourceId ? 0 : includeMajorCatchup ? 4 : isEveningRun ? 3 : 4;
+  const targetAi = curiositiesOnly ? 0 : prioritySourceId ? 2 : includeMajorCatchup ? 4 : isEveningRun ? 3 : 4;
+  const targetPolitics = curiositiesOnly ? 0 : prioritySourceId ? 0 : isEveningRun ? 2 : 3;
+  const targetGeneral = curiositiesOnly ? 0 : prioritySourceId ? 0 : includeMajorCatchup ? 3 : 4;
 
   let addedBreakthrough = 0;
   let addedGeneral = 0;
   let addedPolitics = 0;
   let addedAi = 0;
   let addedMajorGlobal = 0;
+  let addedCuriosities = 0;
+  const curiositiesByCategory = {};
+  const curiositiesAddedDetails = [];
+  let discardedCuriosities = 0;
+  const discardReasonsCuriosities = [];
   let discardedBreakthrough = 0;
   let discardedAi = 0;
   let discardedPolitics = 0;
@@ -12365,19 +12544,30 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   };
   const notes = [gate.reason, `España hoy=${spainToday} ayer=${spainYesterday}`];
 
-  // Control diario en D1: cuántas noticias relevantes entraron hoy (hora España, máx. 20/día sin relleno)
+  // Control diario SEPARADO en D1:
+  // - Noticias: máx 20/día sin relleno (con 4 huecos protegidos «nuevo de verdad»)
+  // - Curiosidades: cupo independiente de 1/campo (máx 17/día), NUNCA resta de noticias
   const recentIngestedRows = await env.DB.prepare(
-    `SELECT kind, created_at FROM articles ORDER BY created_at DESC LIMIT 250`
+    `SELECT kind, category, created_at FROM articles ORDER BY created_at DESC LIMIT 300`
   ).all();
   let newsAddedTodayInDb = 0;
+  const existingCuriositiesTodayByCat = {};
+  let existingCuriositiesTodayTotal = 0;
   for (const r of recentIngestedRows.results || []) {
     const ingDay = toSpainDateKeyFromIso(r.created_at, "");
     if (ingDay !== spainToday) continue;
-    if (r.kind !== "evergreen") {
+    if (r.kind === "evergreen") {
+      const cat = normalizeCategory(r.category);
+      existingCuriositiesTodayByCat[cat] = (existingCuriositiesTodayByCat[cat] || 0) + 1;
+      existingCuriositiesTodayTotal += 1;
+    } else {
       newsAddedTodayInDb += 1;
     }
   }
-  const remainingDailyNewsQuota = Math.max(0, 20 - newsAddedTodayInDb);
+  const remainingDailyNewsQuota = curiositiesOnly ? 0 : Math.max(0, 20 - newsAddedTodayInDb);
+  const remainingDailyCuriosityQuota = effectiveIncludeCuriosities
+    ? Math.max(0, DEFAULT_MAX_CURIOSITIES_DAILY - existingCuriositiesTodayTotal)
+    : 0;
 
   // 1) Cargar fuentes: incluye fuentes top de IA, ciberseguridad/hackeos, ciencia y salud sin exceder subrequests (<= 13 fetches)
   const sourcesJson = await fetchAssetJson(env, origin, "/config/sources.json");
@@ -12424,17 +12614,20 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   let selectedAiSources = [];
   let selectedPoliticsSources = [];
   let selectedGeneralSources = [];
-  let effectiveTargetBreakthrough = Math.min(targetBreakthrough, remainingDailyNewsQuota);
-  let effectiveTargetAi = Math.min(targetAi, Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough));
-  let effectiveTargetPolitics = Math.min(
-    targetPolitics,
-    Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough - effectiveTargetAi)
-  );
-  let effectiveTargetGeneral = Math.min(
-    targetGeneral,
-    Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough - effectiveTargetAi - effectiveTargetPolitics)
-  );
-  if (prioritySourceId) {
+  let effectiveTargetBreakthrough = curiositiesOnly ? 0 : Math.min(targetBreakthrough, remainingDailyNewsQuota);
+  let effectiveTargetAi = curiositiesOnly ? 0 : Math.min(targetAi, Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough));
+  let effectiveTargetPolitics = curiositiesOnly
+    ? 0
+    : Math.min(targetPolitics, Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough - effectiveTargetAi));
+  let effectiveTargetGeneral = curiositiesOnly
+    ? 0
+    : Math.min(
+        targetGeneral,
+        Math.max(0, remainingDailyNewsQuota - effectiveTargetBreakthrough - effectiveTargetAi - effectiveTargetPolitics)
+      );
+  if (curiositiesOnly) {
+    // Modo solo curiosidades: 0 subrequests en noticias
+  } else if (prioritySourceId) {
     const exact = allSources.filter((s) => s.id === prioritySourceId);
     if (exact.length && exact[0].category === "politica") {
       selectedPoliticsSources = exact;
@@ -12822,29 +13015,250 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   };
 
   // 1) Hasta 4 huecos protegidos «nuevo de verdad»
-  addedBreakthrough = await processLane(breakthroughCandidates, "breakthrough", effectiveTargetBreakthrough);
+  addedBreakthrough = curiositiesOnly ? 0 : await processLane(breakthroughCandidates, "breakthrough", effectiveTargetBreakthrough);
   // 2) Desplazamiento global para hechos `major` (>= 78) aunque rompan reparto por campos
-  const majorQuota = Math.max(0, Math.min(includeMajorCatchup ? 6 : 5, remainingDailyNewsQuota - addedBreakthrough));
-  addedMajorGlobal = await processLane(globalMajorCandidates, "major", majorQuota);
+  const majorQuota = curiositiesOnly
+    ? 0
+    : Math.max(0, Math.min(includeMajorCatchup ? 6 : 5, remainingDailyNewsQuota - addedBreakthrough));
+  addedMajorGlobal = curiositiesOnly ? 0 : await processLane(globalMajorCandidates, "major", majorQuota);
   // 3) Resto de huecos por importancia real sin relleno
-  const remAfterMajor = Math.max(0, remainingDailyNewsQuota - addedBreakthrough - addedMajorGlobal);
-  const unusedBtSlots = Math.max(0, effectiveTargetBreakthrough - addedBreakthrough);
-  addedAi = await processLane(aiFiltered.selected, "ia", Math.min(remAfterMajor, effectiveTargetAi + Math.min(2, unusedBtSlots)));
+  const remAfterMajor = curiositiesOnly ? 0 : Math.max(0, remainingDailyNewsQuota - addedBreakthrough - addedMajorGlobal);
+  const unusedBtSlots = curiositiesOnly ? 0 : Math.max(0, effectiveTargetBreakthrough - addedBreakthrough);
+  addedAi = curiositiesOnly ? 0 : await processLane(aiFiltered.selected, "ia", Math.min(remAfterMajor, effectiveTargetAi + Math.min(2, unusedBtSlots)));
   const remAfterAi = Math.max(0, remAfterMajor - addedAi);
-  addedPolitics = await processLane(polFiltered.selected, "politica", Math.min(remAfterAi, effectiveTargetPolitics));
+  addedPolitics = curiositiesOnly ? 0 : await processLane(polFiltered.selected, "politica", Math.min(remAfterAi, effectiveTargetPolitics));
   const remAfterPol = Math.max(0, remAfterAi - addedPolitics);
-  addedGeneral = await processLane(genFiltered.selected, "general", remAfterPol);
+  addedGeneral = curiositiesOnly ? 0 : await processLane(genFiltered.selected, "general", remAfterPol);
   const newsAddedCount = addedBreakthrough + addedMajorGlobal + addedAi + addedPolitics + addedGeneral;
-  const addedCount = newsAddedCount;
+
+  // 4) Cupo SEPARADO de Curiosidades verificadas (1 por campo, máx 17/día, Tier 1-2, filtro estricto anti-noticia)
+  //    NUNCA resta de las 20 noticias ni de los 4 huecos «nuevo de verdad».
+  const curiosityCandidatesFound = [];
+  let curiositySourcesFetched = 0;
+  if (effectiveIncludeCuriosities && remainingDailyCuriosityQuota > 0 && subreq.count < subreq.limit - 2) {
+    const requestedCatSet = new Set(
+      (Array.isArray(curiosityCategories) ? curiosityCategories : [])
+        .map((c) => normalizeCategory(c))
+        .filter(Boolean)
+    );
+    const isCuriositySourceEligible = (src) => {
+      if (!src || !src.rss_url || src.enabled === false) return false;
+      const tier = inferSourceTier({}, src);
+      if (tier > 2) return false;
+      const ck = String(src.content_kind || "news").trim().toLowerCase();
+      const srcId = String(src.id || "").trim().toLowerCase();
+      if (ck === "evergreen" || ck === "both") return true;
+      return ck === "news" && CURIOSITY_ELIGIBLE_EXPLAINER_SOURCE_IDS.has(srcId);
+    };
+
+    const curiosityPool = allSources.filter((s) => {
+      if (!isCuriositySourceEligible(s)) return false;
+      if (prioritySourceId && curiositiesOnly) return s.id === prioritySourceId;
+      const cat = normalizeCategory(s.category);
+      if (requestedCatSet.size > 0 && !requestedCatSet.has(cat)) return false;
+      return (existingCuriositiesTodayByCat[cat] || 0) < DEFAULT_MAX_CURIOSITIES_PER_CAT;
+    });
+
+    // Agrupa por campo priorizando evergreen > both > explainer, y Tier 1 > Tier 2
+    const sourcesByCat = new Map();
+    for (const s of curiosityPool) {
+      const cat = normalizeCategory(s.category);
+      if (!sourcesByCat.has(cat)) sourcesByCat.set(cat, []);
+      sourcesByCat.get(cat).push(s);
+    }
+    const kindRank = (ck) => (ck === "evergreen" ? 0 : ck === "both" ? 1 : 2);
+    const orderedOpenCats = Array.from(sourcesByCat.keys()).sort();
+    const rotatedCats = orderedOpenCats.length
+      ? orderedOpenCats.map((_, idx) => orderedOpenCats[(idx + runIdx) % orderedOpenCats.length])
+      : [];
+    const selectedCuriositySources = [];
+    const maxCurSources = curiositiesOnly
+      ? Math.min(14, remainingDailyCuriosityQuota, rotatedCats.length)
+      : Math.min(4, remainingDailyCuriosityQuota, rotatedCats.length);
+    for (let i = 0; i < maxCurSources; i += 1) {
+      const cat = rotatedCats[i];
+      const list = (sourcesByCat.get(cat) || []).sort(
+        (a, b) =>
+          kindRank(String(a.content_kind || "news")) - kindRank(String(b.content_kind || "news")) ||
+          inferSourceTier({}, a) - inferSourceTier({}, b) ||
+          (b.priority || 0) - (a.priority || 0)
+      );
+      if (list.length > 0) {
+        selectedCuriositySources.push(list[runIdx % list.length]);
+      }
+    }
+
+    for (const src of selectedCuriositySources) {
+      if (
+        addedCuriosities >= remainingDailyCuriosityQuota ||
+        subreq.count >= subreq.limit - 1
+      ) {
+        break;
+      }
+      const cat = normalizeCategory(src.category);
+      if ((existingCuriositiesTodayByCat[cat] || 0) + (curiositiesByCategory[cat] || 0) >= DEFAULT_MAX_CURIOSITIES_PER_CAT) {
+        continue;
+      }
+      try {
+        curiositySourcesFetched += 1;
+        const resp = await countedFetch(
+          src.rss_url,
+          {
+            headers: {
+              "User-Agent": USER_AGENT,
+              Accept: "application/rss+xml, application/atom+xml, application/xml, text/html, text/xml;q=0.9",
+            },
+            signal: AbortSignal.timeout(9_000),
+          },
+          subreq
+        );
+        if (!resp.ok) {
+          failedSources += 1;
+          discardReasonsCuriosities.push(`fuente_caida:${src.id}(${resp.status})`);
+          continue;
+        }
+        const xmlText = await resp.text();
+        const parsed = parseRssOrAtomEntries(xmlText, src);
+        let pickedEntry = null;
+        for (const entry of parsed) {
+          const tHash = await sha256Hex(normalizeText(entry.raw_title), 32);
+          if (
+            seenUrls.has(entry.canonical_url) ||
+            seenHashes.has(tHash) ||
+            isNearDuplicateTitle(entry.raw_title, seenTitleSets)
+          ) {
+            duplicateIgnored += 1;
+            continue;
+          }
+          const utilCheck = evaluateCandidateUtility(entry);
+          if (!utilCheck.ok) {
+            discardedCuriosities += 1;
+            discardReasonsCuriosities.push(`${utilCheck.reason}:${src.id}`);
+            continue;
+          }
+          const antiCheck = isDisallowedInCuriosities(entry);
+          if (antiCheck.disallowed) {
+            discardedCuriosities += 1;
+            discardReasonsCuriosities.push(`${antiCheck.reason}:${src.id}`);
+            continue;
+          }
+          if (!isEvergreenCuriosityCandidate(entry, src)) {
+            discardedCuriosities += 1;
+            discardReasonsCuriosities.push(`no_curiosidad_evergreen:${src.id}`);
+            continue;
+          }
+          pickedEntry = {
+            ...entry,
+            target_kind: "evergreen",
+            is_breakthrough: false,
+            source_tier: inferSourceTier(entry, src),
+            published_at: /^\d{4}-\d{2}-\d{2}$/.test(String(entry.published_at || "")) ? entry.published_at : spainToday,
+          };
+          seenUrls.add(entry.canonical_url);
+          seenHashes.add(tHash);
+          seenTitleSets.push(titleWordSet(entry.raw_title));
+          break;
+        }
+
+        if (!pickedEntry) continue;
+        curiosityCandidatesFound.push(pickedEntry);
+
+        const unified = await generateUnifiedArticleAndDualMode(pickedEntry, env, diag, fatalTracker, "curiosidad", subreq);
+        if (!unified) continue;
+        if (unified.pass_quality === false) {
+          discardedCuriosities += 1;
+          discardReasonsCuriosities.push(`${cat}: ${String(unified.reject_reason || "no_curiosidad").slice(0, 40)}`);
+          continue;
+        }
+
+        const article = await assembleWorkerArticle(
+          { ...pickedEntry, target_kind: "evergreen", is_breakthrough: false },
+          unified,
+          diag
+        );
+        if (!article) continue;
+        article.kind = "evergreen";
+        article.content_type = "curiosidad";
+        article.content_type_label = "Curiosidad";
+        article.is_breakthrough = false;
+
+        // Defensa en profundidad: nunca insertar una curiosidad que tras resumir parezca noticia actual/hackeo/elecciones
+        if (isDisallowedInCuriosities(article).disallowed) {
+          discardedCuriosities += 1;
+          discardReasonsCuriosities.push(`anti_noticia_post:${cat}`);
+          continue;
+        }
+
+        if (article.category === "politica") {
+          article.politics = sanitizePoliticsMetadata(unified.politics || article.politics, {
+            sourceName: pickedEntry.source_name,
+            sourceUrl: pickedEntry.canonical_url,
+            sourceBias: pickedEntry.bias || "",
+            fallbackType: pickedEntry.politics_type || "instituciones",
+            headline: article.headline,
+          });
+          article.politics_type = article.politics.type;
+        }
+
+        const dual = validateDualModeWorker(unified, article, "normal") || buildDeterministicDualMode(article, "normal");
+        if (dual) {
+          article.explainer = dual.explainer;
+          article.study = dual.study;
+          storiesGenerated += 1;
+        }
+
+        const assignedVoice = VOICE_CATALOG[nextVoiceIdx % VOICE_CATALOG.length].id;
+        nextVoiceIdx = (nextVoiceIdx + 1) % VOICE_CATALOG.length;
+        article.voice_name = assignedVoice;
+
+        try {
+          const insertRes = await insertArticleIntoD1(env.DB, article);
+          const changes = Number(insertRes?.meta?.changes ?? 1);
+          if (changes > 0) {
+            addedCuriosities += 1;
+            curiositiesByCategory[article.category] = (curiositiesByCategory[article.category] || 0) + 1;
+            curiositiesAddedDetails.push({
+              id: article.id,
+              category: article.category,
+              category_label: article.category_label,
+              headline: article.headline,
+              source_name: article.source_name,
+              source_url: article.source_url,
+              source_tier: pickedEntry.source_tier,
+            });
+          } else {
+            duplicateIgnored += 1;
+          }
+        } catch (err) {
+          diag.insertErrors.push(`D1 curiosity insert: ${String(err?.message || err).slice(0, 90)}`);
+        }
+      } catch (err) {
+        failedSources += 1;
+        discardReasonsCuriosities.push(`err:${src.id}(${String(err?.message || "").slice(0, 28)})`);
+      }
+    }
+  }
+
+  const addedCount = newsAddedCount + addedCuriosities;
 
   const uniqueSample = (arr) => [...new Set(arr)].slice(0, 3).join("; ");
-  notes.push(`Nuevo de verdad=${addedBreakthrough}/${effectiveTargetBreakthrough} (descartadas=${discardedBreakthrough}${discardReasonsBreakthrough.length ? `: ${uniqueSample(discardReasonsBreakthrough)}` : ""})`);
-  if (addedMajorGlobal > 0 || globalMajorCandidates.length > 0) {
-    notes.push(`Major globales=${addedMajorGlobal}/${globalMajorCandidates.length}`);
+  if (!curiositiesOnly) {
+    notes.push(`Nuevo de verdad=${addedBreakthrough}/${effectiveTargetBreakthrough} (descartadas=${discardedBreakthrough}${discardReasonsBreakthrough.length ? `: ${uniqueSample(discardReasonsBreakthrough)}` : ""})`);
+    if (addedMajorGlobal > 0 || globalMajorCandidates.length > 0) {
+      notes.push(`Major globales=${addedMajorGlobal}/${globalMajorCandidates.length}`);
+    }
+    notes.push(`Carril IA=${addedAi}/${effectiveTargetAi} (descartadas=${discardedAi}${discardReasonsAi.length ? `: ${uniqueSample(discardReasonsAi)}` : ""})`);
+    notes.push(`Carril Política=${addedPolitics}/${effectiveTargetPolitics} (descartadas=${discardedPolitics}${discardReasonsPolitics.length ? `: ${uniqueSample(discardReasonsPolitics)}` : ""})`);
+    notes.push(`Carril General=${addedGeneral}/${effectiveTargetGeneral} (descartadas=${discardedGeneral}${discardReasonsGeneral.length ? `: ${uniqueSample(discardReasonsGeneral)}` : ""})`);
   }
-  notes.push(`Carril IA=${addedAi}/${effectiveTargetAi} (descartadas=${discardedAi}${discardReasonsAi.length ? `: ${uniqueSample(discardReasonsAi)}` : ""})`);
-  notes.push(`Carril Política=${addedPolitics}/${effectiveTargetPolitics} (descartadas=${discardedPolitics}${discardReasonsPolitics.length ? `: ${uniqueSample(discardReasonsPolitics)}` : ""})`);
-  notes.push(`Carril General=${addedGeneral}/${effectiveTargetGeneral} (descartadas=${discardedGeneral}${discardReasonsGeneral.length ? `: ${uniqueSample(discardReasonsGeneral)}` : ""})`);
+  if (effectiveIncludeCuriosities) {
+    const curCatsStr = Object.entries(curiositiesByCategory)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(",");
+    notes.push(
+      `Curiosidades=${addedCuriosities}/${remainingDailyCuriosityQuota} (${curCatsStr || "0"}; descartadas=${discardedCuriosities}${discardReasonsCuriosities.length ? `: ${uniqueSample(discardReasonsCuriosities)}` : ""})`
+    );
+  }
   if (republicationsRejected > 0) notes.push(`republicacion_vieja=${republicationsRejected}`);
   if (wrongDateSkipped > 0) notes.push(`fecha_no_ayer=${wrongDateSkipped}`);
   if (diag.aiModelUsed) notes.push(`IA=${diag.aiModelUsed.split("/").pop()}`);
@@ -12888,13 +13302,16 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
   const finishedAt = new Date(finishedMs).toISOString();
   const durationSec = ((finishedMs - startedMs) / 1000).toFixed(1);
 
+  const totalSourcesTried = selectedSources.length + curiositySourcesFetched;
+  const totalCandidatesCount = candidates.length + curiosityCandidatesFound.length;
+
   let runStatus = "ok";
   if (addedCount > 0) {
     runStatus = diag.insertErrors.length > 0 ? "partial" : "ok";
-  } else if (candidates.length > 0 && discardedBreakthrough + discardedAi + discardedPolitics + discardedGeneral >= candidates.length && !fatalTracker.lastError && diag.aiErrors.length === 0) {
+  } else if (totalCandidatesCount > 0 && discardedBreakthrough + discardedAi + discardedPolitics + discardedGeneral + discardedCuriosities >= totalCandidatesCount && !fatalTracker.lastError && diag.aiErrors.length === 0) {
     runStatus = "no_new";
     notes.push("Filtro estricto descartó todas las candidatas (sin relleno)");
-  } else if (candidates.length > 0) {
+  } else if (totalCandidatesCount > 0) {
     // Había candidatas nuevas pero no se insertó ninguna: JAMÁS marcar "ok"
     runStatus = "error";
     if (!fatalTracker.lastError && diag.aiErrors.length === 0 && diag.parseRejects.length === 0 && diag.insertErrors.length === 0) {
@@ -12904,7 +13321,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
           : "Ninguna candidata superó el resumen/inserción"
       );
     }
-  } else if (failedSources > 0 && failedSources === selectedSources.length) {
+  } else if (failedSources > 0 && failedSources === totalSourcesTried && totalSourcesTried > 0) {
     runStatus = "error";
     notes.push("Todas las fuentes RSS de esta tanda fallaron");
   } else if (imagesGenerated > 0 || storiesBackfilled > 0) {
@@ -12915,7 +13332,7 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     notes.push("Sin artículos nuevos en las fuentes de esta tanda (ya estaban en D1)");
   }
 
-  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${selectedSources.length} candidatas=${candidates.length} · subrequests=${subreq.count}/50 · pendientes_dual=${storiesPending}`;
+  const details = `${notes.join(" | ")} · ${durationSec}s · fuentes=${totalSourcesTried} candidatas=${totalCandidatesCount} · subrequests=${subreq.count}/50 · pendientes_dual=${storiesPending}`;
 
   await env.DB.prepare(
     `INSERT INTO pipeline_runs (
@@ -12947,7 +13364,12 @@ async function executeScheduledPipeline(env, { triggerSource, scheduledCron, ori
     added_count: addedCount,
     news_added_count: newsAddedCount,
     breakthroughs_added_count: addedBreakthrough,
-    curiosities_added_count: 0,
+    curiosities_added_count: addedCuriosities,
+    curiosities_by_category: curiositiesByCategory,
+    curiosities_added: curiositiesAddedDetails,
+    curiosities_rejected: discardedCuriosities,
+    curiosities_only: Boolean(curiositiesOnly),
+    include_curiosities: Boolean(effectiveIncludeCuriosities),
     republications_rejected: republicationsRejected,
     wrong_date_skipped: wrongDateSkipped,
     images_generated: imagesGenerated,
@@ -13124,12 +13546,20 @@ async function handleManualCronRun(request, env) {
   const prioritySourceId = String(url.searchParams.get("priority_source") || "").trim();
   const catchupRaw = String(url.searchParams.get("include_major_catchup") || "").trim().toLowerCase();
   const includeMajorCatchup = catchupRaw === "1" || catchupRaw === "true";
+  const curOnlyRaw = String(url.searchParams.get("curiosities_only") || "").trim().toLowerCase();
+  const curiositiesOnly = curOnlyRaw === "1" || curOnlyRaw === "true";
+  const incCurRaw = String(url.searchParams.get("include_curiosities") || "").trim().toLowerCase();
+  const includeCuriosities = curiositiesOnly ? true : incCurRaw === "0" || incCurRaw === "false" ? false : true;
+  const curiosityCategories = parseListParam(url.searchParams.get("categories"));
   const result = await executeScheduledPipeline(env, {
     triggerSource: "manual",
     scheduledCron: null,
     origin: url.origin,
     prioritySourceId,
     includeMajorCatchup,
+    includeCuriosities,
+    curiositiesOnly,
+    curiosityCategories,
   });
   return jsonResponse(result, 200);
 }
@@ -13600,16 +14030,64 @@ function applyRealPhotoToExplainer(explainer, realPhoto) {
   return true;
 }
 
+const ALLOWED_REAL_PHOTO_CONTENT_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
+
+function sniffRealPhotoContentType(bytes) {
+  if (!bytes || bytes.length < 12) return "";
+  // Reject SVG/XML payloads disguised as generic binary
+  const headAscii = String.fromCharCode(...bytes.slice(0, Math.min(32, bytes.length))).trim().toLowerCase();
+  if (headAscii.startsWith("<svg") || headAscii.startsWith("<?xml")) return "";
+  // PNG: 89 50 4E 47
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return "image/png";
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  // WebP: RIFF....WEBP
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return "image/webp";
+  }
+  // AVIF: ....ftypavif / ....ftypavis
+  if (
+    bytes[4] === 0x66 &&
+    bytes[5] === 0x74 &&
+    bytes[6] === 0x79 &&
+    bytes[7] === 0x70 &&
+    bytes[8] === 0x61 &&
+    bytes[9] === 0x76 &&
+    bytes[10] === 0x69 &&
+    (bytes[11] === 0x66 || bytes[11] === 0x73)
+  ) {
+    return "image/avif";
+  }
+  return "";
+}
+
 async function handleRealPhotoProxy(request, env, ctx, url) {
   const target = String(url.searchParams.get("u") || "").trim();
   if (!target || !isAllowedRealPhotoUrl(target)) {
     return jsonResponse({ error: "photo_host_not_allowed" }, 403);
   }
 
-  const cache = caches.default;
+  const cache = typeof caches !== "undefined" && caches?.default ? caches.default : null;
   const cacheReq = new Request(url.toString(), { method: "GET" });
-  const cached = await cache.match(cacheReq);
-  if (cached) return cached;
+  if (cache) {
+    const cached = await cache.match(cacheReq);
+    if (cached) return cached;
+  }
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 7000);
@@ -13624,24 +14102,36 @@ async function handleRealPhotoProxy(request, env, ctx, url) {
     if (!upstream.ok) {
       return jsonResponse({ error: "photo_upstream_failed", status: upstream.status }, 502);
     }
-    const ct = String(upstream.headers.get("Content-Type") || "").toLowerCase();
-    if (!ct.startsWith("image/") || ct.includes("svg")) {
-      return jsonResponse({ error: "photo_invalid_content_type", content_type: ct }, 415);
+    const rawCt = String(upstream.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (rawCt.includes("svg")) {
+      return jsonResponse({ error: "photo_invalid_content_type", content_type: rawCt }, 415);
     }
     const buf = await upstream.arrayBuffer();
     if (!buf || buf.byteLength < 256 || buf.byteLength > 8 * 1024 * 1024) {
       return jsonResponse({ error: "photo_invalid_size" }, 415);
     }
+    let resolvedCt = "";
+    if (ALLOWED_REAL_PHOTO_CONTENT_TYPES.has(rawCt)) {
+      resolvedCt = rawCt === "image/jpg" ? "image/jpeg" : rawCt;
+    } else if (!rawCt || rawCt === "application/octet-stream" || rawCt === "binary/octet-stream") {
+      // Some CDNs (e.g. blog.google / storage.googleapis.com) serve .webp images as application/octet-stream
+      resolvedCt = sniffRealPhotoContentType(new Uint8Array(buf));
+    }
+    if (!resolvedCt || !ALLOWED_REAL_PHOTO_CONTENT_TYPES.has(resolvedCt)) {
+      return jsonResponse({ error: "photo_invalid_content_type", content_type: rawCt }, 415);
+    }
     const resp = new Response(buf, {
       status: 200,
       headers: {
-        "Content-Type": ct.split(";")[0].trim(),
+        "Content-Type": resolvedCt,
         "Cache-Control": "public, max-age=604800, immutable",
         "X-Content-Type-Options": "nosniff",
         "X-Swipe-Photo-Source": new URL(target).hostname,
       },
     });
-    ctx.waitUntil(cache.put(cacheReq, resp.clone()));
+    if (cache && ctx?.waitUntil) {
+      ctx.waitUntil(cache.put(cacheReq, resp.clone()));
+    }
     return resp;
   } catch (err) {
     return jsonResponse({ error: "photo_fetch_error", message: String(err?.message || err).slice(0, 120) }, 502);
@@ -15545,14 +16035,19 @@ export default {
         triggerSource: "cron",
         scheduledCron: event.cron || null,
         origin,
+        includeCuriosities: true,
+        curiositiesOnly: false,
       })
     );
   },
 };
 
 export {
+  ALLOWED_REAL_PHOTO_CONTENT_TYPES,
   CURATED_DAILY_COVERAGE_ARTICLES,
   CURATED_POLITICS_ARTICLES,
+  DEFAULT_MAX_CURIOSITIES_DAILY,
+  DEFAULT_MAX_CURIOSITIES_PER_CAT,
   IMPORTANCE_HIGH_THRESHOLD,
   IMPORTANCE_MAJOR_THRESHOLD,
   buildAudioVersionForLevel,
@@ -15561,17 +16056,21 @@ export {
   decorateArticleContentFields,
   detectIsBreakthrough,
   detectOldRepublication,
+  executeScheduledPipeline,
   getOrCreateArticleLevelVariant,
   getSpainDateString,
   getSpainDates,
+  handleRealPhotoProxy,
   importanceTierFromScore,
   inferSourceTier,
   isBreakthroughCandidate,
+  isDisallowedInCuriosities,
   isEvergreenCuriosityCandidate,
   normalizeArticleRecord,
   normalizeContentMode,
   normalizeExplanationLevel,
   normalizeNewsRange,
   rankAndFilterArticles,
+  sniffRealPhotoContentType,
   toSpainDateKeyFromIso,
 };

@@ -390,12 +390,12 @@ export function safeImageUrl(raw) {
   return safeUrl(trimmed);
 }
 
-export const VALID_CONTENT_MODES = ['nuevas', 'todas'];
+export const VALID_CONTENT_MODES = ['nuevas', 'curiosidades', 'todas'];
 
 export function normalizeContentMode(raw) {
   const norm = normalizeText(String(raw || ''));
+  if (norm === 'curiosidades') return 'curiosidades';
   if (norm === 'todas') return 'todas';
-  // Legacy 'curiosidades' mode and any unknown value migrate to 'nuevas'
   return 'nuevas';
 }
 

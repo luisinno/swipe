@@ -17,9 +17,8 @@ import {
   POLITICS_TYPE_MAP,
   formatShortDate,
   normalizeExplanationLevel,
-  resolveContentMeta,
   safeUrl
-} from '../utils.js?v=14.4';
+} from '../utils.js?v=14.5';
 
 function buildPoliticsContrastBlock(politics) {
   if (!politics || typeof politics !== 'object') return null;
@@ -304,20 +303,9 @@ export function buildStudySurface(
   const scroller = document.createElement('div');
   scroller.className = 'study-scroller';
 
-  // 1) Top Meta Row: Content type pill + Touchable topic pill + Politics subtype + "Explícamelo más simple"
+  // 1) Top Meta Row: Touchable topic pill + Politics subtype + "Explícamelo más simple"
   const metaRow = document.createElement('div');
   metaRow.className = 'study-meta-row';
-
-  const contentMeta = resolveContentMeta(item);
-  const typePill = document.createElement('span');
-  const typeLabelText = item.content_type_label || contentMeta.content_type_label;
-  const typeToneClass = contentMeta.is_new
-    ? contentMeta.kind === 'evergreen'
-      ? 'content-type-pill--curiosity-new'
-      : 'content-type-pill--news-new'
-    : 'content-type-pill--archive';
-  typePill.className = `content-type-pill ${typeToneClass}`;
-  typePill.textContent = typeLabelText;
 
   const topicBtn = document.createElement('button');
   topicBtn.type = 'button';
@@ -336,24 +324,7 @@ export function buildStudySurface(
   simpleBtn.setAttribute('aria-pressed', String(isSimpleLocal));
   simpleBtn.textContent = isSimpleLocal ? 'Modo normal' : 'Explícamelo más simple';
 
-  metaRow.append(typePill, topicBtn);
-
-  if (item.importance_tier === 'major') {
-    const impPill = document.createElement('span');
-    impPill.className = 'importance-pill importance-pill--major';
-    impPill.textContent = 'Muy importante';
-    if (item.importance_reason) {
-      impPill.title = item.importance_reason;
-    }
-    metaRow.appendChild(impPill);
-  }
-
-  if (item.is_breakthrough) {
-    const btPill = document.createElement('span');
-    btPill.className = 'breakthrough-pill';
-    btPill.textContent = 'Nuevo de verdad';
-    metaRow.appendChild(btPill);
-  }
+  metaRow.append(topicBtn);
 
   if (item.category === 'politica') {
     const typeLabel =
@@ -369,16 +340,17 @@ export function buildStudySurface(
 
   metaRow.append(simpleBtn);
 
-  // 1b) Clear Dual Dates Row: Original Source Date + Active Explanation Level Badge (+ Swipe date)
+  // 1b) Original Source Date + Active Explanation Level Badge
   const datesRow = document.createElement('div');
   datesRow.className = 'study-dates-row';
-  const pubShort = formatShortDate(item.published_at || contentMeta.published_at);
-  const ingShort = formatShortDate(item.ingested_at || contentMeta.ingested_at || item.created_at);
+  const pubShort = formatShortDate(item.published_at);
 
-  const pubChip = document.createElement('span');
-  pubChip.className = 'study-date-chip';
-  pubChip.textContent = pubShort ? `Fuente: ${pubShort}` : 'Fuente: Verificada';
-  datesRow.appendChild(pubChip);
+  if (pubShort) {
+    const pubChip = document.createElement('span');
+    pubChip.className = 'study-date-chip';
+    pubChip.textContent = pubShort;
+    datesRow.appendChild(pubChip);
+  }
 
   const levelBadge = document.createElement(typeof onCycleLevel === 'function' ? 'button' : 'span');
   if (levelBadge.tagName === 'BUTTON') {
@@ -392,13 +364,6 @@ export function buildStudySurface(
   levelBadge.className = `study-level-badge study-level-badge--${activeLevel}`;
   levelBadge.textContent = `Nivel: ${EXPLANATION_LEVEL_LABELS[activeLevel]}`;
   datesRow.appendChild(levelBadge);
-
-  if (ingShort) {
-    const ingChip = document.createElement('span');
-    ingChip.className = 'study-date-chip';
-    ingChip.textContent = `En Swipe: ${ingShort}`;
-    datesRow.appendChild(ingChip);
-  }
 
   // 2) Headline
   const titleEl = document.createElement('h2');

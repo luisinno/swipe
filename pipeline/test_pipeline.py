@@ -758,14 +758,21 @@ class TestCloudflareInfrastructureFiles(unittest.TestCase):
             "ALTER TABLE articles ADD COLUMN importance_score INTEGER NOT NULL DEFAULT 50",
             "ALTER TABLE articles ADD COLUMN importance_tier TEXT NOT NULL DEFAULT 'normal'",
             "ALTER TABLE articles ADD COLUMN importance_reason TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE articles ADD COLUMN content_type TEXT NOT NULL DEFAULT 'noticia'",
             "ALTER TABLE articles ADD COLUMN politics_type_fast TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE articles ADD COLUMN has_explainer INTEGER NOT NULL DEFAULT 1",
-            "schema:v14.4",
+            "schema:v14.5",
+            "idx_articles_feed_fast ON articles (has_explainer, kind, published_at DESC, importance_score DESC)",
             "WHERE has_explainer = 1",
             "computeEditorialImportance",
             "hidden_major_stories",
             "hidden_major_count",
             "include_major_catchup",
+            "curiosities_only",
+            "include_curiosities",
+            "isDisallowedInCuriosities",
+            "ALLOWED_REAL_PHOTO_CONTENT_TYPES",
+            "image/webp",
             "article_level_variants",
             "audio_level_queue",
             "X-Swipe-Audio-Level",
@@ -924,8 +931,9 @@ class TestSwipe3DStorySchemaPhase1(unittest.TestCase):
 class TestUtilityFilterAndDailyCap(unittest.TestCase):
     def test_daily_cap_is_20_no_curiosity_filler_and_breakthrough_slots_match_workflow(self) -> None:
         self.assertEqual(fp.DEFAULT_MAX_NEW_ITEMS, 20)
-        self.assertEqual(fp.DEFAULT_MAX_CURIOSITIES_PER_CAT, 0)
-        self.assertGreaterEqual(fp.DEFAULT_BREAKTHROUGH_RESERVED_SLOTS, 2)
+        self.assertEqual(fp.DEFAULT_MAX_CURIOSITIES_PER_CAT, 1)
+        self.assertEqual(fp.DEFAULT_MAX_CURIOSITIES_DAILY, 17)
+        self.assertGreaterEqual(fp.DEFAULT_BREAKTHROUGH_RESERVED_SLOTS, 4)
         self.assertEqual(
             fp.GEMINI_FALLBACK_MODELS,
             ("gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"),
@@ -934,8 +942,6 @@ class TestUtilityFilterAndDailyCap(unittest.TestCase):
         wf = (REPO_ROOT / ".github" / "workflows" / "daily-digest.yml").read_text(encoding="utf-8")
         self.assertIn("default: '20'", wf)
         self.assertIn("inputs.max_new || '20'", wf)
-        self.assertNotIn("max_curiosities_per_cat", wf)
-        self.assertNotIn("--max-curiosities-per-cat", wf)
 
     def test_utility_filter_rejects_ads_clickbait_rumors_and_empty_titles(self) -> None:
         base = {
@@ -1108,10 +1114,11 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                             },
                             {
                                 "id": "hist-evergreen-src",
-                                "name": "Historia Viva",
+                                "name": "Smithsonian Magazine — History",
                                 "category": "historia",
+                                "source_tier": 1,
                                 "content_kind": "evergreen",
-                                "rss_url": "https://example.org/hist-cur.xml",
+                                "rss_url": "https://www.smithsonianmag.com/hist-cur.xml",
                                 "priority": 90,
                             },
                         ]
@@ -1166,11 +1173,11 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
                     <pubDate>Thu, 24 Dec 2026 09:00:00 GMT</pubDate>
                   </item>
                 </channel></rss>""",
-                "https://example.org/hist-cur.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
-                <rss version="2.0"><channel><title>Historia</title>
+                "https://www.smithsonianmag.com/hist-cur.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel><title>Smithsonian History</title>
                   <item>
                     <title>Por que los mapas medievales orientaban el este en la parte superior</title>
-                    <link>https://example.org/historia/mapas-medievales-oriente</link>
+                    <link>https://www.smithsonianmag.com/history/mapas-medievales-oriente</link>
                     <description>Estudio historico detallado sobre cartografia clasica y sus simbolos.</description>
                     <pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate>
                   </item>
@@ -1211,10 +1218,17 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
 
             self.assertEqual(res["spain_today"], "2026-12-30")
             self.assertEqual(res["spain_yesterday"], "2026-12-29")
-            # Cero curiosidades de relleno diarias
-            self.assertEqual(res["curiosities_added_count"], 0)
-            self.assertTrue(all(it["kind"] == "news" for it in res["new_items"]))
+            # 1 curiosidad verificada Tier 1 en cupo SEPARADO sin quitar nada de las 4 noticias/breakthroughs
+            self.assertEqual(res["curiosities_added_count"], 1)
+            self.assertEqual(res["curiosities_by_category"], {"historia": 1})
+            cur_items = [it for it in res["new_items"] if it["kind"] == "evergreen"]
+            news_items = [it for it in res["new_items"] if it["kind"] == "news"]
+            self.assertEqual(len(cur_items), 1)
+            self.assertEqual(cur_items[0]["content_type"], "curiosidad")
+            self.assertFalse(cur_items[0]["is_breakthrough"])
             # 2 noticias de ayer (ia + politica) + 2 breakthroughs de Nature (1 de ayer 29 dic + 1 del 24 dic con su fecha real!)
+            self.assertEqual(len(news_items), 4)
+            self.assertTrue(all(it["content_type"] == "noticia" for it in news_items))
             self.assertEqual(res["news_added_count"], 4)
             self.assertEqual(res["breakthroughs_added_count"], 2)
             self.assertEqual(res["republications_rejected"], 1)
@@ -1228,7 +1242,7 @@ class TestDualCriteriaSpainDatesRepublicationsAndWorkerModes(unittest.TestCase):
 
             status_json = json.loads((data_dir / "status.json").read_text(encoding="utf-8"))
             self.assertEqual(status_json["breakthroughs_added_count"], 2)
-            self.assertEqual(status_json["curiosities_added_count"], 0)
+            self.assertEqual(status_json["curiosities_added_count"], 1)
             summary_md = summary_path.read_text(encoding="utf-8")
             self.assertIn("2026-12-30", summary_md)
             self.assertIn("2026-12-29", summary_md)
@@ -1266,7 +1280,7 @@ assert.equal(spainYesterday, '2026-12-29');
 
 // Normalización de modos, rangos, niveles y versiones de audio por nivel
 assert.equal(normalizeContentMode(''), 'nuevas');
-assert.equal(normalizeContentMode('curiosidades'), 'nuevas');
+assert.equal(normalizeContentMode('curiosidades'), 'curiosidades');
 assert.equal(normalizeContentMode('nuevas'), 'nuevas');
 assert.equal(normalizeContentMode('todas'), 'todas');
 assert.equal(normalizeNewsRange(''), 'diarias');
@@ -1361,14 +1375,17 @@ assert.ok(resDiarias.feedMeta.weekly_count >= resDiarias.feedMeta.daily_count);
 assert.ok(resDiarias.feedMeta.monthly_count >= resDiarias.feedMeta.weekly_count);
 assert.ok(resDiarias.feedMeta.total_archive_count >= resDiarias.feedMeta.monthly_count);
 
-// 1b) content_mode=curiosidades migra a 'nuevas' (diarias por defecto)
-const resMigrated = rankAndFilterArticles(
+// 1b) content_mode=curiosidades devuelve SOLO curiosidades verificadas (kind==='evergreen' && content_type==='curiosidad'), CERO noticias y CERO hidden_major_stories
+const resCuriosidades = rankAndFilterArticles(
   pool,
   new URLSearchParams({ content_mode: 'curiosidades' }),
   { now: fixedNow }
 );
-assert.equal(resMigrated.feedMeta.content_mode, 'nuevas');
-assert.equal(resMigrated.feedMeta.news_range, 'diarias');
+assert.equal(resCuriosidades.feedMeta.content_mode, 'curiosidades');
+assert.ok(resCuriosidades.ordered.length >= 2);
+assert.ok(resCuriosidades.ordered.every((it) => it.kind === 'evergreen' && it.content_type === 'curiosidad'));
+assert.equal(resCuriosidades.feedMeta.hidden_major_count, 0);
+assert.deepEqual(resCuriosidades.feedMeta.hidden_major_stories, []);
 
 // 2) content_mode=nuevas & news_range=semanales -> últimos 7 días [2026-12-23..2026-12-30], ordenadas por fecha original DESC
 const resSemanales = rankAndFilterArticles(
@@ -2083,6 +2100,721 @@ console.log('WORKER_REAL_IMPORTANCE_OK');
         )
         self.assertEqual(proc.returncode, 0, msg=f"Fallo en prueba ESM de Importancia Real:\n{proc.stderr}\n{proc.stdout}")
         self.assertIn("WORKER_REAL_IMPORTANCE_OK", proc.stdout)
+
+
+class TestCuriositiesV145SeparationQuotaAndWebpProxy(unittest.TestCase):
+    def test_anti_news_curiosity_filter_rejects_politics_hacks_sports_markets_releases_and_tier3(self) -> None:
+        # 1) Acepta divulgación verificada Tier 1-2 con enlace oficial
+        good_cases = [
+            {
+                "raw_title": "Por qué los mapas medievales orientaban el este en la parte superior",
+                "excerpt": "Análisis histórico documentado sobre cartografía clásica y orientación.",
+                "canonical_url": "https://www.smithsonianmag.com/history/medieval-maps-east",
+                "source_name": "Smithsonian Magazine — History",
+                "category": "historia",
+                "content_kind": "evergreen",
+                "source_tier": 1,
+            },
+            {
+                "raw_title": "How compound interest shapes long-term savings and wealth",
+                "excerpt": "Explained with mathematical models from historical central bank data.",
+                "canonical_url": "https://www.npr.org/sections/money/how-compound-interest-works",
+                "source_name": "NPR Business",
+                "source_id": "npr-business",
+                "category": "economia",
+                "content_kind": "news",
+                "source_tier": 2,
+            },
+            {
+                "raw_title": "Filibusterismo parlamentario: cómo funciona el cierre de debate",
+                "excerpt": "Mecanismo histórico institucional explicado con el Reglamento del Senado.",
+                "canonical_url": "https://www.bbc.com/news/politics/filibuster-explained",
+                "source_name": "BBC News — Politics",
+                "category": "politica",
+                "politics_type": "instituciones",
+                "content_kind": "both",
+                "source_tier": 1,
+            },
+        ]
+        for entry in good_cases:
+            self.assertEqual(fp.is_disallowed_in_curiosities(entry)[0], False, msg=f"No debió rechazar: {entry['raw_title']}")
+            self.assertTrue(fp.is_evergreen_curiosity_candidate(entry), msg=f"Debió aceptar: {entry['raw_title']}")
+
+        # 2) Rechaza actualidad política, elecciones, hackeos/CVE, marcadores deportivos, cotizaciones, releases y Tier 3
+        bad_cases = [
+            {
+                "raw_title": "Encuesta electoral muestra cambio en las elecciones generales de hoy",
+                "excerpt": "El Partido Popular y el PSOE debaten pactos de gobierno en campaña electoral.",
+                "canonical_url": "https://www.bbc.com/news/politics/poll-2026",
+                "source_name": "BBC News — Politics",
+                "category": "politica",
+                "politics_type": "elecciones",
+                "content_kind": "evergreen",
+                "source_tier": 1,
+            },
+            {
+                "raw_title": "Critical zero-day CVE-2026-9910 vulnerability exploited in ransomware breach",
+                "excerpt": "CISA confirms supply chain attack and data leak affecting cloud servers.",
+                "canonical_url": "https://www.bleepingcomputer.com/news/security/cve-2026-9910",
+                "source_name": "BleepingComputer",
+                "category": "ia",
+                "content_kind": "evergreen",
+                "source_tier": 2,
+            },
+            {
+                "raw_title": "Real Madrid golea a su rival 3-0 en la jornada 18 de Liga",
+                "excerpt": "Resultado del partido con marcador final y clasificación de la liga.",
+                "canonical_url": "https://www.bbc.com/sport/football/match-report-18",
+                "source_name": "BBC Sport",
+                "category": "deporte",
+                "content_kind": "evergreen",
+                "source_tier": 1,
+            },
+            {
+                "raw_title": "El IBEX 35 y Wall Street caen tras resultados trimestrales del Q4 2026",
+                "excerpt": "Las acciones se desploman al cierre de bolsa y baja la cotización bancaria.",
+                "canonical_url": "https://www.economist.com/finance/market-close",
+                "source_name": "The Economist",
+                "category": "economia",
+                "content_kind": "evergreen",
+                "source_tier": 1,
+            },
+            {
+                "raw_title": "Anthropic launches today Claude v4.2.1 with pricing update and release notes",
+                "excerpt": "Press release now available for all users with new changelog.",
+                "canonical_url": "https://www.anthropic.com/news/release-v4-2-1",
+                "source_name": "Anthropic News",
+                "category": "ia",
+                "content_kind": "evergreen",
+                "source_tier": 1,
+            },
+            {
+                "raw_title": "Por qué olvidamos lo que leemos rápido según un blog personal",
+                "excerpt": "Curiosidad divulgativa interesante sobre memoria.",
+                "canonical_url": "https://example-tier3-blog.org/memoria",
+                "source_name": "Blog Personal Tier 3",
+                "category": "estudios",
+                "content_kind": "evergreen",
+                "source_tier": 3,
+            },
+        ]
+        for entry in bad_cases:
+            self.assertFalse(fp.is_evergreen_curiosity_candidate(entry), msg=f"Debió rechazar: {entry['raw_title']}")
+
+    def test_separate_curiosity_quota_1_per_cat_max_17_never_subtracts_from_20_news_or_4_breakthroughs(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sources_path = root / "sources.json"
+            data_dir = root / "data"
+
+            all_17_cats = list(fp.CATEGORY_LABELS.keys())
+            sources = [
+                {
+                    "id": "bt-science-src",
+                    "name": "Nature",
+                    "category": "ciencia",
+                    "breakthrough_source": True,
+                    "source_tier": 1,
+                    "content_kind": "news",
+                    "rss_url": "https://www.nature.com/bt.rss",
+                    "priority": 100,
+                },
+                {
+                    "id": "daily-news-src",
+                    "name": "Reuters",
+                    "category": "economia",
+                    "source_tier": 1,
+                    "content_kind": "news",
+                    "rss_url": "https://www.reuters.com/daily.rss",
+                    "priority": 95,
+                },
+                {
+                    "id": "tier3-cur-src",
+                    "name": "Random Tier 3 Blog",
+                    "category": "estudios",
+                    "source_tier": 3,
+                    "content_kind": "evergreen",
+                    "rss_url": "https://random-tier3.example/cur.rss",
+                    "priority": 50,
+                },
+            ]
+
+            feeds: dict[str, bytes] = {}
+            # 4 breakthroughs distintos de ayer en Nature
+            bt_specs = [
+                ("Researchers discover breakthrough quantum catalyst for green hydrogen", "quantum-catalyst", "Peer-reviewed study finds 42% higher catalytic efficiency in laboratory prototype stage."),
+                ("Clinical trial shows CRISPR gene therapy slows inherited blindness", "crispr-blindness", "Phase 2 study demonstrates vision stabilization in 38 patients with clear trial limits."),
+                ("Scientists develop solid-state lithium battery electrolyte with double lifespan", "solid-state-battery", "Laboratory prototype retains 90% capacity after 2000 cycles in coin cells."),
+                ("James Webb telescope detects water vapor and methane on temperate exoplanet", "jwst-exoplanet", "Spectroscopy study published in Nature confirms atmospheric markers 120 light-years away."),
+            ]
+            bt_items_xml = "".join(
+                f"""<item>
+                  <title>{bt_title}</title>
+                  <link>https://www.nature.com/articles/s41586-026-{bt_slug}</link>
+                  <description>{bt_desc}</description>
+                  <pubDate>Tue, 29 Dec 2026 09:0{i}:00 GMT</pubDate>
+                </item>"""
+                for i, (bt_title, bt_slug, bt_desc) in enumerate(bt_specs, start=1)
+            )
+            feeds["https://www.nature.com/bt.rss"] = f"<rss version='2.0'><channel><title>Nature</title>{bt_items_xml}</channel></rss>".encode()
+
+            # 20 noticias normales de ayer en Reuters (total 24 noticias candidatas -> deben entrar exactamente 20 incluyendo los 4 breakthroughs)
+            news_topics = [
+                "acuerdo energetico ferroviario en Alemania",
+                "reforma portuaria del Mediterraneo occidental",
+                "nuevo programa agricola de regadio inteligente",
+                "plan europeo de semiconductores industriales",
+                "modernizacion de redes electricas nordicas",
+                "inversion publica en almacenamiento termico",
+                "expansion del transporte marítimo limpio",
+                "alianza universitaria de supercomputacion aplicada",
+                "programa nacional de digitalizacion sanitaria",
+                "proyecto piloto de hidrogeno verde industrial",
+                "iniciativa de reciclaje de baterias urbanas",
+                "estrategia de conectividad rural por satelite",
+                "observatorio europeo de agua potable",
+                "nueva normativa de eficiencia en edificios",
+                "fomento de cooperativas de energia solar",
+                "laboratorio abierto de materiales sostenibles",
+                "acuerdo de intercambio academico internacional",
+                "plan de movilidad electrica metropolitana",
+                "programa de prevencion forestal con sensores",
+                "red europea de bibliotecas digitales publicas",
+            ]
+            news_items_xml = "".join(
+                f"""<item>
+                  <title>Informe oficial analiza el {topic} con datos de 2026</title>
+                  <link>https://www.reuters.com/world/2026/12/news-item-{idx}</link>
+                  <description>Documento verificado con datos del 1{idx % 9}% de ahorro y plazos oficiales para 2026.</description>
+                  <pubDate>Tue, 29 Dec 2026 10:{idx:02d}:00 GMT</pubDate>
+                </item>"""
+                for idx, topic in enumerate(news_topics, start=1)
+            )
+            feeds["https://www.reuters.com/daily.rss"] = f"<rss version='2.0'><channel><title>Reuters</title>{news_items_xml}</channel></rss>".encode()
+
+            # Fuente Tier 3 que debe quedar fuera de curiosidades
+            feeds["https://random-tier3.example/cur.rss"] = b"""<rss version='2.0'><channel><title>Tier3</title>
+              <item>
+                <title>Como memorizar apuntes con mapas mentales en casa</title>
+                <link>https://random-tier3.example/post/mapas-mentales</link>
+                <description>Explicacion divulgativa sin fuente primaria Tier 1 o Tier 2.</description>
+                <pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate>
+              </item>
+            </channel></rss>"""
+
+            # 1 fuente Tier 1-2 evergreen por cada uno de los 17 campos (incluyendo intentos de duplicado, hackeo y elecciones que deben rechazarse)
+            cur_topics = {
+                "ia": "Por que las matrices de atencion crecen de forma cuadratica en redes neuronales",
+                "ciencia": "Por que el cielo adquiere tonos rojizos en los atardeceres despejados",
+                "historia": "Por que los mapas medievales orientaban el este en la parte superior",
+                "geografia": "Como se forman los meandros de un rio a lo largo de siglos",
+                "economia": "Como funciona el interes compuesto en el ahorro a largo plazo",
+                "psicologia": "Por que el efecto Zeigarnik hace recordar tareas inacabadas",
+                "salud": "Como regula el nucleo supraquiasmatico el reloj circadiano humano",
+                "deporte": "Como adapta el musculo esqueletico sus mitocondrias al ejercicio aerobico",
+                "cine": "Por que el cine clasico adoptaba exactamente 24 fotogramas por segundo",
+                "musica": "Como explican los armonicos naturales las escalas musicales antiguas",
+                "idiomas": "Origen historico de las palabras de raiz arabe en el espanol actual",
+                "matematicas": "Por que la paradoja del cumpleanos sorprende con solo 23 personas",
+                "filosofia": "Que es la paradoja del barco de Teseo sobre la identidad personal",
+                "productividad": "Como funciona la tecnica de bloques profundos para reducir fatiga mental",
+                "estudios": "Por que el recuerdo activo supera a releer subrayados al estudiar",
+                "curiosidades": "Por que las abejas construyen celdas hexagonales exactas en sus panales",
+                "politica": "Filibusterismo parlamentario: como funciona la regla de cierre de debate",
+            }
+            for idx, cat in enumerate(all_17_cats, start=1):
+                src_url = f"https://www.smithsonianmag.com/cur-{cat}.rss"
+                sources.append(
+                    {
+                        "id": f"cur-src-{cat}",
+                        "name": f"Smithsonian {cat}",
+                        "category": cat,
+                        "source_tier": 1 if idx % 2 == 1 else 2,
+                        "content_kind": "evergreen",
+                        "rss_url": src_url,
+                        "priority": 85,
+                    }
+                )
+                extra_bad = ""
+                if cat == "ia":
+                    # Hackeo/CVE metido en feed evergreen -> DEBE rechazarse!
+                    extra_bad = """<item>
+                      <title>Critical zero-day CVE-2026-7777 ransomware breach hits servers</title>
+                      <link>https://www.smithsonianmag.com/cur/hack-bad-ia</link>
+                      <description>Exploit activo confirmado por CISA con robo de datos.</description>
+                      <pubDate>Mon, 28 Dec 2026 08:00:00 GMT</pubDate>
+                    </item>"""
+                elif cat == "politica":
+                    # Elecciones / actualidad politica metida en feed evergreen -> DEBE rechazarse!
+                    extra_bad = """<item>
+                      <title>Encuesta electoral adelanta resultados de las elecciones generales</title>
+                      <link>https://www.smithsonianmag.com/cur/elecciones-bad-pol</link>
+                      <description>Sondeo sobre pacto de gobierno entre PSOE y Partido Popular.</description>
+                      <pubDate>Mon, 28 Dec 2026 08:00:00 GMT</pubDate>
+                    </item>"""
+                # También añadimos una segunda curiosidad válida en el mismo campo para verificar tope estricto 1/campo
+                second_valid = f"""<item>
+                  <title>Segunda explicacion historica adicional sobre {cat} verificada en archivos</title>
+                  <link>https://www.smithsonianmag.com/cur/{cat}-second-valid</link>
+                  <description>Estudio divulgativo secundario verificado con fuentes universitarias y datos concretos.</description>
+                  <pubDate>Mon, 28 Dec 2026 07:00:00 GMT</pubDate>
+                </item>"""
+                feeds[src_url] = (
+                    f"<rss version='2.0'><channel><title>Cur {cat}</title>{extra_bad}"
+                    f"<item>"
+                    f"<title>{cur_topics[cat]}</title>"
+                    f"<link>https://www.smithsonianmag.com/cur/{cat}-primary</link>"
+                    f"<description>Explicacion divulgativa verificada con datos historicos y fuentes primarias fiables.</description>"
+                    f"<pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate>"
+                    f"</item>{second_valid}</channel></rss>"
+                ).encode("utf-8")
+
+            sources_path.write_text(json.dumps({"sources": sources}), encoding="utf-8")
+
+            res = fp.run_pipeline(
+                sources_path=sources_path,
+                feed_path=data_dir / "feed.json",
+                seed_paths=(),
+                index_path=data_dir / "index.json",
+                blocks_dir=data_dir / "blocks",
+                status_path=data_dir / "status.json",
+                max_new=20,
+                max_per_source=25,
+                reference_now=datetime(2026, 12, 30, 8, 0, tzinfo=timezone.utc),
+                fetch_fn=lambda url, timeout: feeds[url],
+                summarize_fn=fp.mock_summarize_for_dry_run,
+                request_delay=0.0,
+            )
+
+            # 1) Noticias: exactamente 20 noticias con los 4 breakthroughs protegidos intactos (curiosidades NO quitan ni 1 hueco)
+            self.assertEqual(res["news_added_count"], 20)
+            self.assertEqual(res["breakthroughs_added_count"], 4)
+            # 2) Curiosidades: exactamente 17 (1 por cada uno de los 17 campos), todas kind='evergreen' y content_type='curiosidad'
+            self.assertEqual(res["curiosities_added_count"], 17)
+            self.assertEqual(len(res["curiosities_by_category"]), 17)
+            self.assertTrue(all(v == 1 for v in res["curiosities_by_category"].values()))
+            self.assertEqual(res["new_items_count"], 37)
+
+            cur_items = [it for it in res["new_items"] if it["kind"] == "evergreen"]
+            news_items = [it for it in res["new_items"] if it["kind"] == "news"]
+            self.assertEqual(len(cur_items), 17)
+            self.assertEqual(len(news_items), 20)
+            for cur in cur_items:
+                self.assertEqual(cur["content_type"], "curiosidad")
+                self.assertFalse(cur["is_breakthrough"])
+                self.assertTrue(cur["source_url"].startswith("https://www.smithsonianmag.com/"))
+                self.assertNotIn("hack-bad-ia", cur["canonical_url"])
+                self.assertNotIn("elecciones-bad-pol", cur["canonical_url"])
+                self.assertNotIn("random-tier3.example", cur["canonical_url"])
+
+    def test_worker_curiosities_isolation_d1_stage1_webp_proxy_and_cron_curiosities_only_esm(self) -> None:
+        import shutil
+        import subprocess
+
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node no disponible en PATH")
+
+        script = r"""
+import assert from 'node:assert/strict';
+import worker, {
+  ALLOWED_REAL_PHOTO_CONTENT_TYPES,
+  DEFAULT_MAX_CURIOSITIES_DAILY,
+  DEFAULT_MAX_CURIOSITIES_PER_CAT,
+  isDisallowedInCuriosities,
+  isEvergreenCuriosityCandidate,
+  normalizeArticleRecord,
+  normalizeContentMode,
+  rankAndFilterArticles,
+  sniffRealPhotoContentType,
+} from './worker/index.js';
+
+const fixedNow = new Date('2026-12-30T08:30:00Z'); // hoy 2026-12-30, ayer 2026-12-29
+
+assert.equal(DEFAULT_MAX_CURIOSITIES_PER_CAT, 1);
+assert.equal(DEFAULT_MAX_CURIOSITIES_DAILY, 17);
+assert.equal(normalizeContentMode('nuevas'), 'nuevas');
+assert.equal(normalizeContentMode('curiosidades'), 'curiosidades');
+assert.equal(normalizeContentMode('todas'), 'todas');
+assert.equal(normalizeContentMode('desconocido'), 'nuevas');
+assert.ok(ALLOWED_REAL_PHOTO_CONTENT_TYPES.has('image/webp'));
+
+// 1) Aislamiento total de curiosidades en rankAndFilterArticles + 3 modos
+const pool = [
+  normalizeArticleRecord({
+    id: 'news-ia-yesterday-major',
+    canonical_url: 'https://www.bleepingcomputer.com/news/security/hack-2026',
+    kind: 'news',
+    category: 'ia',
+    headline: 'Hackeo crítico expone código fuente de modelo IA',
+    summary_beats: ['Brecha confirmada con CVE-2026-9001.', 'Parche urgente desplegado.', 'Alcance bajo investigación.'],
+    takeaway: 'Quédate con esto: aplica el parche.',
+    source_name: 'BleepingComputer',
+    published_at: '2026-12-29',
+    importance_score: 95,
+    importance_tier: 'major',
+    importance_reason: 'Hackeo / fuga de código IA de alto impacto',
+  }),
+  normalizeArticleRecord({
+    id: 'news-historia-old-2025',
+    canonical_url: 'https://elpais.com/cultura/2025-05-10/noticia-vieja',
+    kind: 'news',
+    category: 'historia',
+    headline: 'Noticia vieja de historia que NUNCA debe convertirse en curiosidad',
+    summary_beats: ['Noticia antigua de archivo.', 'Sigue siendo noticia.', 'Nunca curiosidad.'],
+    takeaway: 'Quédate con esto: archivo de noticias.',
+    source_name: 'El País',
+    published_at: '2025-05-10',
+    importance_score: 55,
+    importance_tier: 'normal',
+  }),
+  normalizeArticleRecord({
+    id: 'cur-historia-mapas',
+    canonical_url: 'https://www.smithsonianmag.com/history/medieval-maps-east',
+    kind: 'evergreen',
+    category: 'historia',
+    headline: 'Por qué los mapas medievales ponían el este arriba',
+    summary_beats: ['La orientación medieval miraba al este.', 'De ahí nace la palabra orientarse.', 'La brújula cambió la convención al norte.'],
+    takeaway: 'Quédate con esto: orientarse viene literalmente de Oriente.',
+    source_name: 'Smithsonian Magazine — History',
+    published_at: '2026-12-28',
+  }),
+  normalizeArticleRecord({
+    id: 'cur-ciencia-tardigrados',
+    canonical_url: 'https://www.livescience.com/animals/why-tardigrades-survive-space',
+    kind: 'evergreen',
+    category: 'ciencia',
+    headline: 'Cómo sobreviven los tardígrados al vacío espacial',
+    summary_beats: ['Entran en criptobiosis extrema.', 'Protegen su ADN con proteínas únicas.', 'Soportan radiación y deshidratación.'],
+    takeaway: 'Quédate con esto: la criptobiosis detiene su metabolismo casi por completo.',
+    source_name: 'Live Science',
+    published_at: '2026-12-27',
+  }),
+  normalizeArticleRecord({
+    id: 'cur-corrupt-hack-disguised',
+    canonical_url: 'https://www.bleepingcomputer.com/news/security/bad-evergreen-cve',
+    kind: 'evergreen',
+    category: 'ia',
+    headline: 'Vulnerabilidad CVE-2026-5555 y hackeo ransomware activo',
+    summary_beats: ['Ataque de ransomware con brecha de datos.', 'Explotación activa zero-day.', 'Parche urgente.'],
+    takeaway: 'Quédate con esto: nunca debe salir en curiosidades.',
+    source_name: 'BleepingComputer',
+    published_at: '2026-12-29',
+  }),
+  normalizeArticleRecord({
+    id: 'cur-corrupt-politics-election',
+    canonical_url: 'https://www.bbc.com/news/politics/election-poll-2026',
+    kind: 'evergreen',
+    category: 'politica',
+    politics_type: 'elecciones',
+    headline: 'Encuesta electoral tras la campaña electoral en España',
+    summary_beats: ['Sondeo de elecciones generales.', 'Pacto de gobierno entre partidos.', 'Voto por correo récord.'],
+    takeaway: 'Quédate con esto: actualidad política prohibida en curiosidades.',
+    source_name: 'BBC News — Politics',
+    published_at: '2026-12-29',
+  }),
+];
+
+// 1a) Modo curiosidades: SOLO cur-historia-mapas y cur-ciencia-tardigrados (0 noticias, 0 noticias viejas, 0 hackeos, 0 elecciones, 0 hidden_major_stories)
+const curAll = rankAndFilterArticles(
+  pool,
+  new URLSearchParams({ content_mode: 'curiosidades' }),
+  { now: fixedNow }
+);
+assert.equal(curAll.feedMeta.content_mode, 'curiosidades');
+assert.deepEqual(curAll.ordered.map((x) => x.id).sort(), ['cur-ciencia-tardigrados', 'cur-historia-mapas']);
+assert.ok(curAll.ordered.every((it) => it.kind === 'evergreen' && it.content_type === 'curiosidad'));
+assert.equal(curAll.feedMeta.hidden_major_count, 0);
+assert.deepEqual(curAll.feedMeta.hidden_major_stories, []);
+
+// 1b) Modo curiosidades respetando Elegir feed (historia=100, ciencia=0, ia=0): ciencia al 0 % NO sale, y ia major al 0 % NO genera hidden_major_stories!
+const curHistOnly = rankAndFilterArticles(
+  pool,
+  new URLSearchParams({ content_mode: 'curiosidades', weights: JSON.stringify({ historia: 100 }) }),
+  { now: fixedNow }
+);
+assert.deepEqual(curHistOnly.ordered.map((x) => x.id), ['cur-historia-mapas']);
+assert.equal(curHistOnly.feedMeta.hidden_major_count, 0);
+assert.deepEqual(curHistOnly.feedMeta.hidden_major_stories, []);
+
+// 1c) Modo nuevas diarias: SOLO news-ia-yesterday-major (0 curiosidades, 0 noticias viejas)
+const nuevasDiarias = rankAndFilterArticles(
+  pool,
+  new URLSearchParams({ content_mode: 'nuevas', news_range: 'diarias' }),
+  { now: fixedNow }
+);
+assert.deepEqual(nuevasDiarias.ordered.map((x) => x.id), ['news-ia-yesterday-major']);
+assert.ok(nuevasDiarias.ordered.every((it) => it.kind === 'news' && it.content_type === 'noticia'));
+
+// 1d) Modo todas: devuelve archivo completo fechado (noticias + curiosidades) respetando weights
+const todasHist = rankAndFilterArticles(
+  pool,
+  new URLSearchParams({ content_mode: 'todas', weights: JSON.stringify({ historia: 100 }) }),
+  { now: fixedNow }
+);
+assert.deepEqual(todasHist.ordered.map((x) => x.id).sort(), ['cur-historia-mapas', 'news-historia-old-2025']);
+
+// 2) Stage 1 D1 query en /api/feed para curiosidades (usa kind='evergreen' AND content_type='curiosidad', sin 503 ni blobs)
+const seenSql = [];
+const dbRows = pool.map((item) => ({
+  ...item,
+  summary_beats: JSON.stringify(item.summary_beats || []),
+  tags: JSON.stringify(item.tags || []),
+  hotspots: '[]',
+  politics_data: item.politics ? JSON.stringify(item.politics) : null,
+  politics_type_fast: item.politics_type || '',
+  explainer_data: JSON.stringify({ version: 3, format: 'diagram-2d', scenes: [{ id: 'sc1', voice_text: 'Uno.' }, { id: 'sc2', voice_text: 'Dos.' }, { id: 'sc3', voice_text: 'Tres.' }] }),
+  study_data: JSON.stringify({ version: 1, summary_sentences: ['Uno.', 'Dos.'], flashcards: [{ id: 'f1', front: 'Q', back: 'A' }] }),
+  is_breakthrough: item.is_breakthrough ? 1 : 0,
+  has_explainer: 1,
+}));
+const mockDb = {
+  prepare(sql) {
+    seenSql.push(sql);
+    let boundArgs = [];
+    const stmt = {
+      bind(...args) { boundArgs = args; return stmt; },
+      async first() {
+        if (sql.includes('voice_library_cache')) return { ok: 1 };
+        if (sql.includes('COUNT(*) AS cnt')) return { cnt: 0 };
+        return null;
+      },
+      async all() {
+        if (sql.includes("kind = 'evergreen'") && sql.includes("content_type = 'curiosidad'")) {
+          return { results: dbRows.filter((r) => r.kind === 'evergreen' && r.content_type === 'curiosidad') };
+        }
+        if (sql.includes("kind = 'news'") && sql.includes("content_type = 'noticia'")) {
+          return { results: dbRows.filter((r) => r.kind === 'news' && r.content_type === 'noticia') };
+        }
+        if (sql.includes('FROM articles WHERE id IN')) {
+          const s = new Set(boundArgs);
+          return { results: dbRows.filter((r) => s.has(r.id)) };
+        }
+        if (sql.includes('FROM articles') && sql.includes('WHERE has_explainer = 1')) {
+          return { results: dbRows };
+        }
+        return { results: [] };
+      },
+      async run() { return { meta: { changes: 1 } }; },
+    };
+    return stmt;
+  },
+  async batch() { return []; },
+};
+
+const feedCurResp = await worker.fetch(
+  new Request('https://swipe.test/api/feed?content_mode=curiosidades&weights=' + encodeURIComponent(JSON.stringify({ historia: 100 }))),
+  { DB: mockDb, ASSETS: null },
+  { waitUntil() {} }
+);
+assert.equal(feedCurResp.status, 200);
+const feedCurJson = await feedCurResp.json();
+assert.equal(feedCurJson.feed_meta.content_mode, 'curiosidades');
+assert.equal(feedCurJson.feed_meta.hidden_major_count, 0);
+assert.deepEqual(feedCurJson.feed_meta.hidden_major_stories, []);
+assert.deepEqual(feedCurJson.items.map((x) => x.id), ['cur-historia-mapas']);
+assert.ok(seenSql.some((q) => q.includes("WHERE has_explainer = 1 AND kind = 'evergreen' AND content_type = 'curiosidad'")));
+
+// 3) Proxy /api/real-photo acepta image/webp Y octet-stream con firma WebP (blog.google / storage.googleapis.com) y rechaza SVG con 415
+const fakeWebpBytes = new Uint8Array(512);
+fakeWebpBytes.set([0x52, 0x49, 0x46, 0x46, 0x00, 0x02, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50], 0); // RIFF....WEBP
+assert.equal(sniffRealPhotoContentType(fakeWebpBytes), 'image/webp');
+
+const origFetch = globalThis.fetch;
+try {
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    if (u.includes('blog.google/hero.webp')) {
+      return new Response(fakeWebpBytes, { status: 200, headers: { 'Content-Type': 'image/webp' } });
+    }
+    if (u.includes('storage.googleapis.com/blog-webp-octet.webp')) {
+      return new Response(fakeWebpBytes, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+    }
+    if (u.includes('blog.google/bad-svg.png')) {
+      return new Response('<svg xmlns="http://www.w3.org/2000/svg"></svg>'.repeat(20), {
+        status: 200,
+        headers: { 'Content-Type': 'image/svg+xml' },
+      });
+    }
+    return new Response('Not found', { status: 404 });
+  };
+
+  const rWebp = await worker.fetch(
+    new Request('https://swipe.test/api/real-photo?u=' + encodeURIComponent('https://blog.google/hero.webp')),
+    { DB: null, ASSETS: null },
+    { waitUntil() {} }
+  );
+  assert.equal(rWebp.status, 200);
+  assert.equal(rWebp.headers.get('Content-Type'), 'image/webp');
+
+  const rOctetWebp = await worker.fetch(
+    new Request('https://swipe.test/api/real-photo?u=' + encodeURIComponent('https://storage.googleapis.com/blog-webp-octet.webp')),
+    { DB: null, ASSETS: null },
+    { waitUntil() {} }
+  );
+  assert.equal(rOctetWebp.status, 200);
+  assert.equal(rOctetWebp.headers.get('Content-Type'), 'image/webp');
+
+  const rSvg = await worker.fetch(
+    new Request('https://swipe.test/api/real-photo?u=' + encodeURIComponent('https://blog.google/bad-svg.png')),
+    { DB: null, ASSETS: null },
+    { waitUntil() {} }
+  );
+  assert.equal(rSvg.status, 415);
+
+  // 4) POST /api/cron/run?curiosities_only=1 genera curiosidades verificadas Tier 1-2 con fuente/enlace y 0 noticias
+  const insertedArticles = [];
+  const cronDb = {
+    prepare(sql) {
+      let boundArgs = [];
+      const stmt = {
+        bind(...args) { boundArgs = args; return stmt; },
+        async first() {
+          if (sql.includes('voice_library_cache')) return { ok: 1 };
+          if (sql.includes('COUNT(*) AS cnt')) return { cnt: 0 };
+          return null;
+        },
+        async all() { return { results: [] }; },
+        async run() {
+          if (sql.includes('INSERT OR IGNORE INTO articles')) {
+            insertedArticles.push({
+              id: boundArgs[0],
+              canonical_url: boundArgs[1],
+              kind: boundArgs[3],
+              content_type: boundArgs[4],
+              category: boundArgs[5],
+              headline: boundArgs[7],
+              source_name: boundArgs[11],
+              source_url: boundArgs[12],
+            });
+          }
+          return { meta: { changes: 1 } };
+        },
+      };
+      return stmt;
+    },
+    async batch() { return []; },
+  };
+  const cronAssets = {
+    async fetch(req) {
+      const p = new URL(req.url).pathname;
+      if (p === '/config/sources.json') {
+        return new Response(JSON.stringify({
+          sources: [
+            {
+              id: 'smithsonian-history',
+              name: 'Smithsonian Magazine — History',
+              category: 'historia',
+              content_kind: 'evergreen',
+              source_tier: 1,
+              rss_url: 'https://www.smithsonianmag.com/rss/history/',
+              enabled: true,
+            },
+            {
+              id: 'tier3-skip',
+              name: 'Tier 3 Skip',
+              category: 'estudios',
+              content_kind: 'evergreen',
+              source_tier: 3,
+              rss_url: 'https://tier3.example/rss',
+              enabled: true,
+            },
+          ],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('Not found', { status: 404 });
+    },
+  };
+  const cronAi = {
+    async run() {
+      return {
+        response: JSON.stringify({
+          pass_quality: true,
+          headline: 'Por qué los mapas medievales orientaban el este arriba',
+          summary_beats: [
+            'En la Edad Media europea, los mapas T-O situaban el este en la parte superior.',
+            'De esa convención cartográfica nace literalmente el verbo orientarse.',
+            'La brújula magnética consolidó después el norte arriba en las cartas náuticas.',
+          ],
+          takeaway: 'Quédate con esto: orientarse significa literalmente mirar hacia Oriente.',
+          voice_script: 'En la Edad Media europea los mapas situaban el este arriba y de ahí nació el verbo orientarse.',
+          tags: ['historia', 'mapas', 'cartografia'],
+          explainer_scenes: [
+            { id: 'sc1', role: 'hook', duration: 3.8, diagram_type: 'dato-clave', is_qualitative: false, badge: 'Curiosidad', title: 'El este arriba', teaches_visually: 'Muestra orientación medieval', voice_text: 'En la Edad Media los mapas ponían el este en la parte superior.', trigger_word: 'este', focus_id: 'e1', callout: 'Origen de orientarse', elements: [{ id: 'e1', label: 'Mapas medievales', value: 'Este arriba', num: null, detail: 'Cartografía T-O.', group: 'left', logo: '', cue_word: 'este' }], links: [] },
+            { id: 'sc2', role: 'build', duration: 3.8, diagram_type: 'antes-despues-visual', is_qualitative: true, badge: 'Cambio', title: 'Brújula hacia el norte', teaches_visually: 'Compara este vs norte', voice_text: 'Con la expansión de la brújula el norte pasó a ocupar la parte superior.', trigger_word: 'norte', focus_id: 'e2', callout: 'Siglos XIII-XV', elements: [{ id: 'e1', label: 'Antes', value: 'Este', num: null, detail: 'Tradición medieval.', group: 'left', logo: '', cue_word: 'antes' }, { id: 'e2', label: 'Después', value: 'Norte', num: null, detail: 'Navegación magnética.', group: 'right', logo: '', cue_word: 'norte' }], links: [] },
+            { id: 'sc3', role: 'closing', duration: 3.8, diagram_type: 'cierre', is_qualitative: true, badge: 'Quédate con esto', title: 'Origen de orientarse', teaches_visually: 'Cierre etimológico', voice_text: 'Quédate con esto: orientarse viene literalmente de buscar Oriente en el mapa.', trigger_word: 'Oriente', focus_id: 'e3', callout: 'Fuente: Smithsonian', elements: [{ id: 'e3', label: 'Orientarse', value: 'Oriente', num: null, detail: 'Raíz histórica real.', group: 'right', logo: '', cue_word: 'Oriente' }], links: [] },
+          ],
+          summary_sentences: ['Los mapas medievales ponían el este arriba.', 'De ahí procede el verbo orientarse.', 'La brújula consolidó el norte arriba.'],
+          simple_summary: ['Antes los mapas miraban al este.', 'Por eso decimos orientarse.', 'La brújula cambió el mapa al norte.'],
+          flashcards: [
+            { id: 'fc1', tag: 'Historia', front: '¿Qué punto cardinal iba arriba en muchos mapas medievales?', back: 'El este (Oriente).' },
+            { id: 'fc2', tag: 'Idioma', front: '¿De dónde viene la palabra orientarse?', back: 'De buscar Oriente (el este) en los mapas antiguos.' },
+            { id: 'fc3', tag: 'Navegación', front: '¿Qué instrumento impulsó poner el norte arriba?', back: 'La brújula magnética en las cartas náuticas.' },
+          ],
+        }),
+      };
+    },
+  };
+
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('smithsonianmag.com')) {
+      return new Response(
+        `<rss version="2.0"><channel><title>Smithsonian</title>
+          <item>
+            <title>Why medieval European maps placed east at the top</title>
+            <link>https://www.smithsonianmag.com/history/why-medieval-maps-placed-east-at-top</link>
+            <description>Historical cartography study explaining medieval mappae mundi and the etymology of orienting.</description>
+            <pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate>
+          </item>
+        </channel></rss>`,
+        { status: 200, headers: { 'Content-Type': 'application/xml' } }
+      );
+    }
+    return new Response('Not found', { status: 404 });
+  };
+
+  const cronResp = await worker.fetch(
+    new Request('https://swipe.test/api/cron/run?curiosities_only=1', { method: 'POST' }),
+    { DB: cronDb, ASSETS: cronAssets, AI: cronAi },
+    { waitUntil() {} }
+  );
+  assert.equal(cronResp.status, 200);
+  const cronJson = await cronResp.json();
+  assert.equal(cronJson.curiosities_only, true);
+  assert.equal(cronJson.news_added_count, 0);
+  assert.equal(cronJson.curiosities_added_count, 1);
+  assert.deepEqual(cronJson.curiosities_by_category, { historia: 1 });
+  assert.equal(cronJson.curiosities_added.length, 1);
+  assert.equal(cronJson.curiosities_added[0].source_name, 'Smithsonian Magazine — History');
+  assert.equal(cronJson.curiosities_added[0].source_url, 'https://www.smithsonianmag.com/history/why-medieval-maps-placed-east-at-top');
+  assert.equal(insertedArticles.length, 1);
+  assert.equal(insertedArticles[0].kind, 'evergreen');
+  assert.equal(insertedArticles[0].content_type, 'curiosidad');
+} finally {
+  globalThis.fetch = origFetch;
+}
+
+assert.equal(isDisallowedInCuriosities({ raw_title: 'CVE-2026-1234 hackeo crítico', excerpt: 'Brecha de datos' }).disallowed, true);
+assert.equal(isEvergreenCuriosityCandidate({
+  raw_title: 'How medieval maps worked',
+  excerpt: 'Historical cartography explained',
+  canonical_url: 'https://www.smithsonianmag.com/history/maps',
+  source_name: 'Smithsonian',
+  content_kind: 'evergreen',
+  source_tier: 1,
+}), true);
+
+console.log('WORKER_CURIOSITIES_V145_OK');
+"""
+        proc = subprocess.run(
+            [node_bin, "--input-type=module", "-e", script],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            timeout=25,
+        )
+        self.assertEqual(proc.returncode, 0, msg=f"Fallo en prueba ESM v14.5 curiosidades/webp:\n{proc.stderr}\n{proc.stdout}")
+        self.assertIn("WORKER_CURIOSITIES_V145_OK", proc.stdout)
 
 
 if __name__ == "__main__":

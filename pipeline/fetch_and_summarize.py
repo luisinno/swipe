@@ -71,7 +71,8 @@ DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_PAGE_SIZE = 10
 DEFAULT_FEED_MIRROR_LIMIT = 30
 DEFAULT_MAX_NEW_ITEMS = 20
-DEFAULT_MAX_CURIOSITIES_PER_CAT = 0
+DEFAULT_MAX_CURIOSITIES_PER_CAT = 1
+DEFAULT_MAX_CURIOSITIES_DAILY = 17
 DEFAULT_BREAKTHROUGH_RESERVED_SLOTS = 4
 DEFAULT_BREAKTHROUGH_LOOKBACK_DAYS = 30
 IMPORTANCE_MAJOR_THRESHOLD = 78
@@ -217,6 +218,16 @@ TIER1_SOURCE_DOMAINS: tuple[str, ...] = (
     "maldita.es",
     "newtral.es",
     "fullfact.org",
+    "factcheck.org",
+    "plato.stanford.edu",
+    "smithsonianmag.com",
+    "dictionaryblog.cambridge.org",
+    "npr.org",
+    "archaeology.org",
+    "medlineplus.gov",
+    "ecb.europa.eu",
+    "economist.com",
+    "federalreserve.gov",
 )
 TIER2_SOURCE_DOMAINS: tuple[str, ...] = (
     "bleepingcomputer.com",
@@ -236,6 +247,17 @@ TIER2_SOURCE_DOMAINS: tuple[str, ...] = (
     "publico.es",
     "telegraph.co.uk",
     "ground.news",
+    "theconversation.com",
+    "atlasobscura.com",
+    "livescience.com",
+    "learningscientists.org",
+    "aeon.co",
+    "worldhistory.org",
+    "blog.duolingo.com",
+    "psychologytoday.com",
+    "greatergood.berkeley.edu",
+    "psyche.co",
+    "indiewire.com",
 )
 TIER1_SOURCE_NAMES: tuple[str, ...] = (
     "nature",
@@ -379,17 +401,78 @@ REGULATION_YEAR_RE = re.compile(
 )
 EVERGREEN_CURIOSITY_CUE_RE = re.compile(
     r"\b(c[oó]mo\s+funciona|por\s+qu[eé]|qu[eé]\s+es|historia\s+de|origen\s+de|gu[ií]a|"
-    r"explicado|explicamos|curiosidad|ciencia\s+de|efecto\s+|paradoja|teorema|misterio|"
-    r"ley\s+d'?hondt|constituci[oó]n|fact[- ]?check|verificaci[oó]n|mito\s+o\s+realidad|"
-    r"how\s+(?:to|the|do|does|did|our)|why\s+(?:do|does|did|we|the|some)|what\s+is|"
-    r"history\s+of|origin\s+of|guide\s+to|explained|the\s+science\s+of|deep\s+dive|"
-    r"secret\s+history|fascinating|phenomenon|psychology\s+of|brain\s+science)\b",
+    r"explicado|explicamos|curiosidad|ciencia\s+de|efecto\s+|paradoja|teorema|misterio|mecanismo|fen[oó]meno|"
+    r"filibusterismo|ley\s+d'?hondt|separaci[oó]n\s+de\s+poderes|constituci[oó]n|mito\s+o\s+realidad|"
+    r"psicolog[ií]a\s+de|cerebro|evoluci[oó]n\s+de|etimolog[ií]a|arqueolog[ií]a|civilizaci[oó]n|"
+    r"inter[eé]s\s+compuesto|sesgo\s+cognitivo|"
+    r"how\s+(?:to|the|do|does|did|our|a|an|[a-z]+\s+(?:works?|shapes?|affects?|forms?|changes?|helps?|creates?|keeps?|makes?|evolved|builds?|drives?))|"
+    r"why\s+(?:do|does|did|we|the|some|our|humans|animals|people|[a-z]+\s+(?:is|are|matters?|happens?|works?))|"
+    r"what\s+is|what\s+makes|history\s+of|origin\s+of|guide\s+to|explained|the\s+science\s+of|deep\s+dive|"
+    r"secret\s+history|fascinating|phenomenon|psychology\s+of|brain\s+science|cognitive|paradox|theorem|"
+    r"mechanism|evolution\s+of|ancient|archaeolog|etymolog|linguistic|philosophy\s+of|behind\s+the|"
+    r"curious|hidden\s+history|mystery\s+of|surprising\s+science|compound\s+interest)\b",
     flags=re.IGNORECASE,
 )
 EPHEMERAL_BREAKING_RE = re.compile(
     r"\b(en\s+directo|minuto\s+a\s+minuto|[uú]ltima\s+hora|breaking\s+news|live\s+updates?|"
     r"marcador\s+de\s+hoy|resultados?\s+de\s+hoy|jornada\s+\d+|match\s+report)\b",
     flags=re.IGNORECASE,
+)
+CURIOSITY_ANTI_CYBER_RE = re.compile(
+    r"\b(hack(?:ed|ing|eo|ers?)?|breach(?:ed)?|brecha(?:\s+de\s+(?:datos|seguridad))?|data\s+leak|"
+    r"fuga\s+de\s+(?:c[oó]digo|datos)|source\s+code\s+(?:leak|stolen|theft|exposed)|robo\s+de\s+c[oó]digo|"
+    r"filtraci[oó]n\s+de\s+(?:c[oó]digo|datos)|zero[- ]?day|ransomware|cve-\d{4}-\d+|vulnerabilit(?:y|ies)|"
+    r"vulnerabilidad(?:es)?|supply\s+chain\s+attack|ciberataque|cyberattack|exploit(?:ed|ation)?|backdoor|"
+    r"spyware|phishing|malware|trojan|botnet|ddos|security\s+(?:flaw|patch|advisory)|fallo\s+de\s+seguridad|"
+    r"parche\s+de\s+seguridad|alerta\s+de\s+seguridad|cibercrimen|cisa|incibe)\b",
+    flags=re.IGNORECASE,
+)
+CURIOSITY_ANTI_POLITICS_CURRENT_RE = re.compile(
+    r"\b(elecciones|comicios|urnas|encuesta\s+electoral|sondeo\s+electoral|campa[nñ]a\s+electoral|"
+    r"voto\s+por\s+correo|elecciones\s+primarias|primarias\s+(?:electorales|del\s+partido|del\s+psoe|del\s+pp|dem[oó]cratas|republicanas)|"
+    r"refer[eé]ndum|moci[oó]n\s+de\s+censura|investidura|consejo\s+de\s+ministros|"
+    r"rueda\s+de\s+prensa|dimite|dimisi[oó]n|confirma\s+el\s+apoyo|apoyo\s+parlamentario|pacto\s+de\s+gobierno|"
+    r"coalici[oó]n\s+de\s+gobierno|presupuestos\s+prorrogados|guerra\s+comercial|aranceles\s+(?:de|a|contra|impuestos)|"
+    r"sanciones\s+(?:a|contra|de)|alto\s+el\s+fuego|ataque\s+a[eé]reo|bombardeo|declaraciones\s+de|"
+    r"cumbre\s+de\s+la\s+otan|presidential\s+election|general\s+election|midterm\s+election|election\s+results?|"
+    r"poll\s+shows?|polling\s+data|prime\s+minister|white\s+house\s+(?:announces|says)|congress\s+votes?|"
+    r"senate\s+passes?|tariff\s+hike|sanctions\s+against|ceasefire|airstrike|cabinet\s+reshuffle|opposition\s+leader|"
+    r"partido\s+popular|psoe|vox|partido\s+sumar|coalici[oó]n\s+sumar|yolanda\s+d[ií]az|feij[oó]o|abascal|s[aá]nchez|trump|biden|macron|putin|zelenski|zelensky|netanyahu)\b",
+    flags=re.IGNORECASE,
+)
+CURIOSITY_ANTI_SPORTS_SCORES_RE = re.compile(
+    r"\b(marcador(?:\s+final|\s+de\s+hoy)?|resultado\s+del\s+partido|resultados?\s+de\s+(?:hoy|ayer)|jornada\s+\d+|"
+    r"golea\s+a|vence\s+a|derrota\s+a|empata\s+(?:ante|contra|con)|\b\d+\s*-\s*\d+\b\s+(?:ante|contra|en\s+la|vs)|"
+    r"clasificaci[oó]n\s+de\s+la\s+liga|champions\s+league|fichaje\s+de|lesi[oó]n\s+de|alineaci[oó]n\s+oficial|"
+    r"match\s+report|final\s+score|beats\s+\w+\s+\d+-\d+|post[- ]match|transfer\s+window|injury\s+update|"
+    r"box\s+score|playoffs?\s+game\s+\d+)\b",
+    flags=re.IGNORECASE,
+)
+CURIOSITY_ANTI_MARKETS_RE = re.compile(
+    r"\b(cotizaci[oó]n|ibex\s*35|wall\s+street|dow\s+jones|s&p\s*500|nasdaq|bolsa\s+(?:cierra|abre|sube|cae)|"
+    r"acciones\s+(?:suben|caen|se\s+desploman)|bitcoin\s+(?:sube|cae|supera)|precio\s+del\s+petr[oó]leo|"
+    r"resultados?\s+trimestral(?:es)?|earnings\s+report|quarterly\s+earnings|stock\s+(?:plunges|surges|jumps|drops|rallies)|"
+    r"shares\s+(?:jump|drop|slide|surge)|market\s+(?:close|rally|selloff)|q[1-4]\s+20\d{2}\s+(?:results|earnings)|ipo\s+filing)\b",
+    flags=re.IGNORECASE,
+)
+CURIOSITY_ANTI_BREAKING_PRODUCT_RE = re.compile(
+    r"\b(en\s+directo|minuto\s+a\s+minuto|[uú]ltima\s+hora|breaking\s+news|live\s+updates?|just\s+announced|"
+    r"acaba\s+de\s+(?:anunciar|lanzar|presentar)|lanzamiento\s+(?:hoy|ayer)|lanzad[oa]\s+ayer|disponible\s+hoy|"
+    r"press\s+release|comunicado\s+de\s+prensa|release\s+notes|changelog|notas\s+de\s+la\s+versi[oó]n|"
+    r"\bv?\d+\.\d+\.\d+\b|\b(?:rc\d+|alpha\d+|beta\d+|nightly)\b|pricing\s+update|now\s+available|"
+    r"rolling\s+out\s+today|launches\s+today|unveils\s+new\s+product|announces\s+new\s+pricing|disponible\s+desde\s+hoy)\b",
+    flags=re.IGNORECASE,
+)
+CURIOSITY_ELIGIBLE_EXPLAINER_SOURCE_IDS = frozenset(
+    {
+        "nih-news-in-health",
+        "medlineplus-new",
+        "sciencedaily-health",
+        "archaeology-magazine",
+        "quanta-magazine",
+        "the-economist-finance",
+        "npr-business",
+    }
 )
 
 AD_PROMO_RE = re.compile(
@@ -1031,19 +1114,89 @@ def detect_old_republication(
     return False, ""
 
 
-def is_evergreen_curiosity_candidate(entry: dict[str, Any]) -> bool:
-    """Determina si una entrada corresponde a una curiosidad / pieza evergreen útil."""
-    content_kind = str(entry.get("content_kind") or "news").strip().lower()
-    if content_kind == "evergreen":
-        return True
-    if content_kind != "both":
+def is_disallowed_in_curiosities(entry: dict[str, Any]) -> tuple[bool, str]:
+    """Filtro estricto anti-noticia para Curiosidades:
+    rechaza actualidad política, elecciones, hackeos/CVEs/vulnerabilidades/brechas,
+    resultados deportivos, cotizaciones bursátiles, comunicados de producto de última hora y rumores.
+    """
+    if not isinstance(entry, dict):
+        return True, "curiosidad_invalida"
+    title = str(entry.get("raw_title") or entry.get("headline") or "").strip()
+    beats = entry.get("summary_beats")
+    beats_text = " ".join(str(b) for b in beats if b) if isinstance(beats, list) else ""
+    excerpt = str(entry.get("excerpt") or beats_text or entry.get("takeaway") or "").strip()
+    combined = f"{title} {excerpt}".strip()
+    domain_tags_raw = entry.get("domain_tags")
+    domain_tags = (
+        [str(t).strip().lower() for t in domain_tags_raw if str(t).strip()]
+        if isinstance(domain_tags_raw, list)
+        else []
+    )
+    category = normalize_category(str(entry.get("category") or "ia"))
+    pol_obj = entry.get("politics") if isinstance(entry.get("politics"), dict) else {}
+    politics_type = str(entry.get("politics_type") or pol_obj.get("type") or "").strip().lower()
+
+    if (
+        any(t in ("cybersecurity", "hacks", "security", "ciberseguridad") for t in domain_tags)
+        or IMP_CYBER_RE.search(combined)
+        or CURIOSITY_ANTI_CYBER_RE.search(combined)
+    ):
+        return True, "curiosidad_rechazada_ciberseguridad"
+    if CURIOSITY_ANTI_POLITICS_CURRENT_RE.search(combined):
+        return True, "curiosidad_rechazada_politica_actualidad"
+    if category == "politica" and politics_type == "elecciones":
+        return True, "curiosidad_rechazada_elecciones"
+    if CURIOSITY_ANTI_SPORTS_SCORES_RE.search(combined):
+        return True, "curiosidad_rechazada_deporte_resultado"
+    if CURIOSITY_ANTI_MARKETS_RE.search(combined):
+        return True, "curiosidad_rechazada_cotizacion"
+    if EPHEMERAL_BREAKING_RE.search(combined) or CURIOSITY_ANTI_BREAKING_PRODUCT_RE.search(combined):
+        return True, "curiosidad_rechazada_comunicado_ultima_hora"
+    if UNVERIFIED_RUMOR_RE.search(combined) or IMP_SOCIAL_RUMOR_RE.search(combined):
+        return True, "curiosidad_rechazada_rumor"
+    return False, ""
+
+
+def is_evergreen_curiosity_candidate(
+    entry: dict[str, Any],
+    source: dict[str, Any] | None = None,
+) -> bool:
+    """Determina si una entrada corresponde a una curiosidad verificada (Tier 1-2,
+    enlace oficial/del medio visible, filtro estricto anti-noticia y divulgación atemporal).
+    """
+    if not isinstance(entry, dict):
         return False
-    title = str(entry.get("raw_title") or "").strip()
+    src_url = normalize_url(str(entry.get("canonical_url") or entry.get("source_url") or ""))
+    src_name = str(entry.get("source_name") or ((source or {}).get("name") if isinstance(source, dict) else "") or "").strip()
+    if not src_url or not src_name:
+        return False
+
+    # Exige fuente fiable Tier 1 o Tier 2 (sin relleno Tier 3 ni redes sociales como prueba única)
+    if infer_source_tier(entry, source) > 2:
+        return False
+
+    disallowed, _reason = is_disallowed_in_curiosities(entry)
+    if disallowed:
+        return False
+
+    content_kind = str(
+        entry.get("content_kind") or ((source or {}).get("content_kind") if isinstance(source, dict) else None) or "news"
+    ).strip().lower()
+    title = str(entry.get("raw_title") or entry.get("headline") or "").strip()
     excerpt = str(entry.get("excerpt") or "").strip()
     combined = f"{title} {excerpt}".strip()
-    if EPHEMERAL_BREAKING_RE.search(combined):
-        return False
-    return bool(EVERGREEN_CURIOSITY_CUE_RE.search(combined))
+    category = normalize_category(str(entry.get("category") or ((source or {}).get("category") if isinstance(source, dict) else None) or "ia"))
+
+    if content_kind == "evergreen":
+        if category == "politica":
+            return bool(EVERGREEN_CURIOSITY_CUE_RE.search(combined))
+        return True
+    if content_kind == "both":
+        return bool(EVERGREEN_CURIOSITY_CUE_RE.search(combined))
+    source_id = str(entry.get("source_id") or ((source or {}).get("id") if isinstance(source, dict) else "") or "").strip().lower()
+    if content_kind == "news" and source_id in CURIOSITY_ELIGIBLE_EXPLAINER_SOURCE_IDS:
+        return bool(EVERGREEN_CURIOSITY_CUE_RE.search(title))
+    return False
 
 
 def importance_tier_from_score(score: int | float) -> str:
@@ -1975,7 +2128,8 @@ def hydrate_existing_item(
         "canonical_url": canonical,
         "title_hash": str(item.get("title_hash") or compute_title_hash(headline)).strip(),
         "kind": kind,
-        "is_breakthrough": bool(item.get("is_breakthrough", False)),
+        "content_type": "curiosidad" if kind == "evergreen" else "noticia",
+        "is_breakthrough": False if kind == "evergreen" else bool(item.get("is_breakthrough", False)),
         "importance_score": importance_score,
         "importance_tier": importance_tier,
         "importance_reason": importance_reason,
@@ -2230,7 +2384,7 @@ def write_status_and_step_summary(
             f"| Calendario España (hoy / ayer) | `{status_payload.get('spain_today', '')}` / `{status_payload.get('spain_yesterday', '')}` |",
             f"| Noticias relevantes añadidas | **{status_payload.get('news_added_count', status_payload['added_count'])}** / máx {status_payload.get('max_new', DEFAULT_MAX_NEW_ITEMS)} ({news_cat_str}) |",
             f"| Hueco «nuevo de verdad» (descubrimientos/estudios) | **{status_payload.get('breakthroughs_added_count', 0)}** |",
-            f"| Curiosidades de relleno añadidas | **{status_payload.get('curiosities_added_count', 0)}** (desactivado: {cur_cat_str}) |",
+            f"| Curiosidades verificadas añadidas (cupo separado 1/campo, máx 17/día) | **{status_payload.get('curiosities_added_count', 0)}** ({cur_cat_str}) |",
             f"| Total añadidas hoy | **{status_payload['added_count']}** |",
             f"| Descartadas por duplicado | **{status_payload.get('duplicates_skipped', 0)}** |",
             f"| Descartadas por republicación vieja | **{status_payload.get('republications_rejected', 0)}** |",
@@ -2490,7 +2644,8 @@ def build_gemini_prompt(entry: dict[str, Any]) -> str:
         "Redacta esta pieza como un hallazgo verificable «NUEVO DE VERDAD» (estudio científico, invento o descubrimiento real) usando SOLO los datos de la fuente.\n"
         if is_breakthrough
         else (
-            "Redacta esta pieza como conocimiento verificable sin relleno ni exageraciones.\n"
+            "Redacta esta pieza como una CURIOSIDAD verificada de divulgación atemporal (ciencia, historia, psicología, economía, instituciones explicadas, fenómenos o mecanismos contrastables) usando SOLO los datos de la fuente Tier 1-2.\n"
+            "NUNCA la redactes como noticia de última hora ni metas actualidad política, elecciones, hackeos, CVE, marcadores deportivos, cotizaciones ni comunicados de producto.\n"
             if is_evergreen
             else "Resume fielmente la siguiente noticia publicada usando SOLO la información proporcionada "
             "(no inventes cifras, fechas, URLs ni afirmaciones que no estén en el texto).\n"
@@ -2847,7 +3002,8 @@ def assemble_news_item(
         "canonical_url": canonical_url,
         "title_hash": entry.get("title_hash") or compute_title_hash(entry["raw_title"]),
         "kind": resolved_kind,
-        "is_breakthrough": bool(entry.get("is_breakthrough", False)),
+        "content_type": "curiosidad" if resolved_kind == "evergreen" else "noticia",
+        "is_breakthrough": False if resolved_kind == "evergreen" else bool(entry.get("is_breakthrough", False)),
         "importance_score": importance_score,
         "importance_tier": importance_tier,
         "importance_reason": importance_reason,
@@ -3265,25 +3421,43 @@ def select_curiosity_candidates_by_category(
     *,
     existing_today_by_cat: dict[str, int],
     max_per_cat: int = DEFAULT_MAX_CURIOSITIES_PER_CAT,
+    max_total: int = DEFAULT_MAX_CURIOSITIES_DAILY,
     candidates_per_slot: int = 2,
 ) -> list[dict[str, Any]]:
-    """Selecciona candidatas de Criterio 2 (curiosidades evergreen) respetando el cupo por campo y día."""
-    if not candidates or max_per_cat <= 0:
+    """Selecciona candidatas verificadas para el cupo SEPARADO de curiosidades
+    respetando 1 por campo y máximo `max_total` (17/día), priorizando Tier 1 sobre Tier 2.
+    """
+    if not candidates or max_per_cat <= 0 or max_total <= 0:
         return []
+    already_total = sum(existing_today_by_cat.values())
+    remaining_global_slots = max(0, max_total - already_total)
+    if remaining_global_slots <= 0:
+        return []
+
     by_cat: dict[str, list[dict[str, Any]]] = {}
     for entry in candidates:
+        if not is_evergreen_curiosity_candidate(entry):
+            continue
         cat = normalize_category(str(entry.get("category") or "ia"))
         if existing_today_by_cat.get(cat, 0) >= max_per_cat:
             continue
         by_cat.setdefault(cat, []).append(entry)
 
     selected: list[dict[str, Any]] = []
-    for cat in sorted(by_cat.keys(), key=lambda c: (0 if c == "politica" else 1, c)):
-        remaining_slots = max(0, max_per_cat - existing_today_by_cat.get(cat, 0))
-        if remaining_slots <= 0:
+    slots_allocated = 0
+    for cat in sorted(by_cat.keys(), key=lambda c: (0 if c == "curiosidades" else 1, c)):
+        if slots_allocated >= remaining_global_slots:
+            break
+        remaining_cat = max(0, max_per_cat - existing_today_by_cat.get(cat, 0))
+        take_slots = min(remaining_cat, remaining_global_slots - slots_allocated)
+        if take_slots <= 0:
             continue
-        ordered_cat = sorted(by_cat[cat], key=score_entry_utility, reverse=True)
-        selected.extend(ordered_cat[: remaining_slots * max(1, candidates_per_slot)])
+        ordered_cat = sorted(
+            by_cat[cat],
+            key=lambda e: (infer_source_tier(e), -score_entry_utility(e), str(e.get("canonical_url") or "")),
+        )
+        selected.extend(ordered_cat[: take_slots * max(1, candidates_per_slot)])
+        slots_allocated += take_slots
     return selected
 
 
@@ -3417,11 +3591,12 @@ def run_pipeline(
                     duplicates_skipped += 1
                     continue
 
-                is_repub, repub_reason = detect_old_republication(entry, reference_date=spain_yesterday)
-                if is_repub:
-                    _record_reject(repub_reason, is_repub=True)
-                    logger.info("Candidata descartada (%s): %s", repub_reason, entry.get("raw_title", "")[:80])
-                    continue
+                if source_content_kind != "evergreen":
+                    is_repub, repub_reason = detect_old_republication(entry, reference_date=spain_yesterday)
+                    if is_repub:
+                        _record_reject(repub_reason, is_repub=True)
+                        logger.info("Candidata descartada (%s): %s", repub_reason, entry.get("raw_title", "")[:80])
+                        continue
 
                 ok_util, reject_reason = evaluate_entry_utility(entry)
                 if not ok_util:
@@ -3473,20 +3648,29 @@ def run_pipeline(
                     added_news_for_source += 1
                     continue
 
-                # Curiosidades de relleno desactivadas por defecto (max_curiosities_per_cat == 0)
+                # Cupo SEPARADO de Curiosidades verificadas (1/campo, máx 17/día, Tier 1-2, filtro estricto anti-noticia)
                 cat = normalize_category(str(entry.get("category") or "ia"))
                 if (
                     max_curiosities_per_cat > 0
                     and added_cur_for_source < 1
                     and existing_curiosities_today_by_cat.get(cat, 0) < max_curiosities_per_cat
-                    and is_evergreen_curiosity_candidate(entry)
                 ):
-                    entry["target_kind"] = "evergreen"
-                    entry["ingested_at"] = spain_today
-                    raw_curiosity_candidates.append(entry)
-                    dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
-                    added_cur_for_source += 1
-                    continue
+                    if source_content_kind == "evergreen":
+                        disallowed_cur, cur_reject_reason = is_disallowed_in_curiosities(entry)
+                        if disallowed_cur:
+                            _record_reject(cur_reject_reason)
+                            continue
+                        if infer_source_tier(entry, source) > 2:
+                            _record_reject("curiosidad_rechazada_fuente_tier3")
+                            continue
+                    if is_evergreen_curiosity_candidate(entry, source):
+                        entry["target_kind"] = "evergreen"
+                        entry["is_breakthrough"] = False
+                        entry["ingested_at"] = spain_today
+                        raw_curiosity_candidates.append(entry)
+                        dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
+                        added_cur_for_source += 1
+                        continue
 
                 # No cumplió fecha de ayer para noticias ni calificó como descubrimiento verificable reciente
                 if source_content_kind != "evergreen" and (not has_pub or pub_day != spain_yesterday):
@@ -3579,6 +3763,14 @@ def run_pipeline(
 
         consecutive_fatal = 0
         item["kind"] = forced_kind
+        item["content_type"] = "curiosidad" if forced_kind == "evergreen" else "noticia"
+        if forced_kind == "evergreen":
+            item["is_breakthrough"] = False
+            disallowed_post, post_reason = is_disallowed_in_curiosities(item)
+            if disallowed_post:
+                _record_reject(post_reason)
+                logger.info("Omitida curiosidad tras resumen (%s): %s", post_reason, item["headline"])
+                return None
         item["ingested_at"] = spain_today
         all_prior = [*existing_items, *new_news_items, *new_curiosity_items]
         if any(are_titles_similar(item["headline"], prev["headline"]) for prev in all_prior):
@@ -3601,9 +3793,16 @@ def run_pipeline(
                 if item["is_breakthrough"]:
                     breakthroughs_added_count += 1
 
-        # Curiosidades de relleno desactivadas por defecto (solo si max_curiosities_per_cat > 0)
+        # Cupo SEPARADO de Curiosidades verificadas (1/campo, máx 17/día; NUNCA resta de las 20 noticias)
+        existing_curiosities_today_total = sum(existing_curiosities_today_by_cat.values())
+        max_curiosities_daily = min(
+            DEFAULT_MAX_CURIOSITIES_DAILY,
+            max(0, max_curiosities_per_cat) * len(CATEGORY_LABELS),
+        )
         for entry in curiosity_candidates:
             if fast_aborted or max_curiosities_per_cat <= 0:
+                break
+            if existing_curiosities_today_total + len(new_curiosity_items) >= max_curiosities_daily:
                 break
             cat = normalize_category(str(entry.get("category") or "ia"))
             already_today = existing_curiosities_today_by_cat.get(cat, 0) + curiosities_by_category.get(cat, 0)
@@ -3748,7 +3947,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
         "--max-curiosities-per-cat",
         type=int,
         default=DEFAULT_MAX_CURIOSITIES_PER_CAT,
-        help="Desactivado por defecto (0: sin curiosidades de relleno diarias)",
+        help="Máximo de curiosidades verificadas por campo y día en cupo separado (por defecto 1, máx 17/día)",
     )
     parser.add_argument("--max-per-source", type=int, default=DEFAULT_MAX_PER_SOURCE, help="Máximo de candidatas por fuente")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SECONDS, help="Timeout HTTP en segundos")
