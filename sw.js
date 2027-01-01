@@ -6,7 +6,7 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v68';
+const SHELL_CACHE = 'swipe-shell-v69';
 const DATA_CACHE = 'swipe-data-v68';
 const AUDIO_CACHE = 'swipe-audio-v68';
 const IMAGE_CACHE = 'swipe-images-v4';
@@ -42,8 +42,8 @@ const SHELL_ASSETS = [
   './js/services/userAiKey.js?v=13.8',
   './js/services/liquidPill.js?v=13.2',
   './js/ui/tabSwipeNav.js',
-  './js/ui/tabSwipeNav.js?v=14.5',
-  './js/app.js?v=14.5',
+  './js/ui/tabSwipeNav.js?v=14.6',
+  './js/app.js?v=14.6',
   './assets/icons/swipe-icon.svg',
   './assets/icons/swipe-icon-claro.svg',
   './assets/icons/swipe-icon-cristal.svg',

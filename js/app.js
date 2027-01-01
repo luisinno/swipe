@@ -78,7 +78,7 @@ import {
   saveLocalUserGeminiKey,
 } from './services/userAiKey.js?v=13.8';
 import { createLiquidPillController } from './services/liquidPill.js?v=13.2';
-import { MENU_TAB_ORDER, initTabSwipeNav } from './ui/tabSwipeNav.js?v=14.5';
+import { MENU_TAB_ORDER, initTabSwipeNav } from './ui/tabSwipeNav.js?v=14.6';
 
 const MOBILE_NAV_ORDER = MENU_TAB_ORDER;
 const TAB_LABELS = {

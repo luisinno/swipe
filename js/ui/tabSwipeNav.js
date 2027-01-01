@@ -124,8 +124,9 @@ const EDGE_MAX_OFFSET_PX = 48;
 const WHEEL_RATIO = 1.8;
 const WHEEL_MIN_EVENT_DX = 18;
 const WHEEL_COMMIT_ACC_PX = 70;
-const WHEEL_COOLDOWN_MS = 420;
-const WHEEL_IDLE_RESET_MS = 180;
+const WHEEL_COOLDOWN_MS = 520;
+const WHEEL_IDLE_RESET_MS = 220;
+const TRANSITION_LOCK_FALLBACK_MS = 360;
 
 const ENTER_CLASSES = [
   'tab-swipe-enter-from-right',
@@ -306,6 +307,25 @@ export function initTabSwipeNav({
   // -------------------------------------------------------------------------
   const activeTimers = new Set();
   let suppressClickUntil = 0;
+  let isTransitionLocked = false;
+  let transitionLockTimer = null;
+
+  function unlockTransition() {
+    if (transitionLockTimer) {
+      clearTimeout(transitionLockTimer);
+      transitionLockTimer = null;
+    }
+    isTransitionLocked = false;
+  }
+
+  function lockTransition(ms = TRANSITION_LOCK_FALLBACK_MS) {
+    unlockTransition();
+    isTransitionLocked = true;
+    transitionLockTimer = setTimeout(() => {
+      transitionLockTimer = null;
+      isTransitionLocked = false;
+    }, ms);
+  }
 
   function scheduleTimer(fn, ms) {
     const id = setTimeout(() => {
@@ -352,9 +372,16 @@ export function initTabSwipeNav({
   }
 
   function playEnterAnimation(targetView, directionStep) {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) {
+      lockTransition(180);
+      return;
+    }
     const incoming = getViewSection(targetView);
-    if (!incoming) return;
+    if (!incoming) {
+      lockTransition(180);
+      return;
+    }
+    lockTransition(TRANSITION_LOCK_FALLBACK_MS);
     clearSectionAnimState(incoming);
     // step > 0 (dx < 0, advancing right) -> new view enters from right
     // step < 0 (dx > 0, going back left) -> new view enters from left
@@ -368,15 +395,17 @@ export function initTabSwipeNav({
       finished = true;
       incoming.removeEventListener('animationend', onEnd);
       incoming.classList.remove(enterCls);
+      unlockTransition();
     };
     const onEnd = (ev) => {
       if (ev.target === incoming) cleanup();
     };
     incoming.addEventListener('animationend', onEnd);
-    scheduleTimer(cleanup, 320);
+    scheduleTimer(cleanup, TRANSITION_LOCK_FALLBACK_MS);
   }
 
   function pulseEdgeNudge(section, viewName, directionStep) {
+    lockTransition(320);
     updateIndicatorVisual(viewName, {
       flash: true,
       edge: directionStep < 0 ? 'left' : 'right'
@@ -392,6 +421,7 @@ export function initTabSwipeNav({
   }
 
   function commitSwitch(outgoingSection, currentView, targetView, directionStep) {
+    if (isTransitionLocked) return;
     clearSectionAnimState(outgoingSection);
     suppressClickUntil = Date.now() + 260;
     onSwitchView(targetView);
@@ -462,7 +492,7 @@ export function initTabSwipeNav({
   }
 
   function startDrag(source, id, clientX, clientY, target) {
-    if (isNavBlocked()) return false;
+    if (isNavBlocked() || isTransitionLocked) return false;
     const curView = getCurrentViewName();
     const curIdx = MENU_TAB_ORDER.indexOf(curView);
     if (curIdx === -1) return false;
@@ -709,6 +739,8 @@ export function initTabSwipeNav({
   let wheelAccX = 0;
   let wheelLastTime = 0;
   let wheelCooldownUntil = 0;
+  let wheelGestureConsumed = false;
+  let wheelGestureStep = 0;
 
   function onWheel(e) {
     const absX = Math.abs(e.deltaX);
@@ -720,9 +752,33 @@ export function initTabSwipeNav({
     }
 
     const now = Date.now();
-    if (now < wheelCooldownUntil) {
+    // Reset gesture state only after a genuine quiet gap (no inertial tail)
+    if (now - wheelLastTime > WHEEL_IDLE_RESET_MS) {
+      wheelAccX = 0;
+      wheelGestureConsumed = false;
+      wheelGestureStep = 0;
+    }
+    // Always extend the silence window while horizontal wheel events continue arriving
+    wheelLastTime = now;
+
+    // One gesture = strictly one section: block while animation lock or cooldown is active
+    if (isTransitionLocked || now < wheelCooldownUntil) {
       wheelAccX = 0;
       return;
+    }
+
+    const eventStep = e.deltaX > 0 ? 1 : -1;
+    // Ignore same-direction inertial tail even after cooldown expires until quiet gap
+    if (wheelGestureConsumed && eventStep === wheelGestureStep) {
+      wheelAccX = 0;
+      return;
+    }
+
+    // Reversing direction after cooldown starts a fresh gesture
+    if (wheelGestureConsumed && eventStep !== wheelGestureStep) {
+      wheelGestureConsumed = false;
+      wheelGestureStep = 0;
+      wheelAccX = 0;
     }
 
     if (isNavBlocked() || isExcludedTarget(e.target)) {
@@ -743,15 +799,16 @@ export function initTabSwipeNav({
       return;
     }
 
-    if (now - wheelLastTime > WHEEL_IDLE_RESET_MS || (wheelAccX !== 0 && Math.sign(wheelAccX) !== Math.sign(e.deltaX))) {
+    if (wheelAccX !== 0 && Math.sign(wheelAccX) !== Math.sign(e.deltaX)) {
       wheelAccX = 0;
     }
-    wheelLastTime = now;
     wheelAccX += e.deltaX;
 
     if (Math.abs(wheelAccX) >= WHEEL_COMMIT_ACC_PX) {
       const step = wheelAccX > 0 ? 1 : -1;
       wheelAccX = 0;
+      wheelGestureConsumed = true;
+      wheelGestureStep = step;
       wheelCooldownUntil = now + WHEEL_COOLDOWN_MS;
 
       const targetIdx = curIdx + step;
@@ -811,6 +868,7 @@ export function initTabSwipeNav({
         clearTimeout(indicatorHideTimer);
         indicatorHideTimer = null;
       }
+      unlockTransition();
       activeTimers.forEach((id) => clearTimeout(id));
       activeTimers.clear();
 
