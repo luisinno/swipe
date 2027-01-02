@@ -27,7 +27,7 @@ import {
   DEFAULT_PREFERENCES,
   migratePreferences,
   rankFeed
-} from '../algorithm.js?v=14.3';
+} from '../algorithm.js?v=14.7';
 
 const KEYS = {
   FEED_CACHE: 'swipe_feed_cache_v1',
@@ -477,6 +477,13 @@ export function createStorageAdapter(authService) {
               extractDatePart(payload.feed_meta?.spain_today || '') || getSpainDateString(0);
             const spainYesterday =
               extractDatePart(payload.feed_meta?.spain_yesterday || '') || getSpainDateString(-1);
+            const rawWindowDays = Number(payload.feed_meta?.daily_window_days || 1);
+            const dailyWindowDays =
+              Number.isFinite(rawWindowDays) && rawWindowDays > 1
+                ? Math.min(3, Math.trunc(rawWindowDays))
+                : 1;
+            const dailyWindowStart =
+              dailyWindowDays > 1 ? getSpainDateString(-dailyWindowDays) : spainYesterday;
             const activePolSet = isFilteringPolitics
               ? new Set(cleanPrefs.politics_types)
               : null;
@@ -494,7 +501,13 @@ export function createStorageAdapter(authService) {
                   }
                 } else if (contentMode === 'nuevas') {
                   if (newsRange === 'diarias') {
-                    if (it.kind !== 'news' || extractDatePart(it.published_at) !== spainYesterday) {
+                    const pubDate = extractDatePart(it.published_at);
+                    if (
+                      it.kind !== 'news' ||
+                      !pubDate ||
+                      pubDate > spainYesterday ||
+                      pubDate < dailyWindowStart
+                    ) {
                       return false;
                     }
                   } else {

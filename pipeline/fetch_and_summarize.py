@@ -31,6 +31,8 @@ import logging
 import math
 import os
 import re
+import smtplib
+import ssl
 import sys
 import tempfile
 import time
@@ -40,6 +42,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone, tzinfo
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Any, Callable
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -71,6 +74,9 @@ DEFAULT_TIMEOUT_SECONDS = 15
 DEFAULT_PAGE_SIZE = 10
 DEFAULT_FEED_MIRROR_LIMIT = 30
 DEFAULT_MAX_NEW_ITEMS = 20
+MIN_DIARIAS_ITEMS = 10
+DIARIAS_RETRY_WINDOW_DAYS = 3
+ALERT_EMAIL_TO = "swipe.workers.fundator@gmail.com"
 DEFAULT_MAX_CURIOSITIES_PER_CAT = 1
 DEFAULT_MAX_CURIOSITIES_DAILY = 17
 DEFAULT_BREAKTHROUGH_RESERVED_SLOTS = 4
@@ -328,8 +334,9 @@ IMP_CYBER_RE = re.compile(
 )
 IMP_AI_MODEL_RE = re.compile(
     r"\b(gemini|medgemma|gemma|gpt-?[456]\w*|o[134]-?(?:mini|pro)?|claude(?:\s+\d|\s+code)?|llama\s*[34]|"
-    r"openai|anthropic|deepmind|antigravity|deepseek|mistral|qwen|alphafold|alphaevolve|codex|veo|sora|"
-    r"frontier\s+model|open[- ]weights|reasoning\s+model|multimodal\s+model|nuevo\s+modelo\s+de\s+ia|modelo\s+fundacional|ia\s+cl[ií]nica|medical\s+ai|clinical\s+ai)\b",
+    r"grok(?:\s*\d+)?|xai|openai|anthropic|deepmind|antigravity|deepseek|mistral|qwen|alphafold|alphaevolve|codex|veo|sora|"
+    r"frontier\s+(?:model|ai)|open[- ]weights|reasoning\s+model|multimodal\s+model|nuevo\s+modelo\s+de\s+ia|modelo\s+fundacional|"
+    r"ia\s+cl[ií]nica|medical\s+ai|clinical\s+ai|ai\s+act|ley\s+de\s+ia|ai\s+law)\b",
     flags=re.IGNORECASE,
 )
 IMP_CLINICAL_AI_RE = re.compile(
@@ -339,15 +346,64 @@ IMP_CLINICAL_AI_RE = re.compile(
 IMP_SCIENCE_CLINICAL_RE = re.compile(
     r"\b(clinical\s+trial|ensayo\s+cl[ií]nico|phase\s+[23]|fase\s+[23]|crispr|cancer|c[aá]ncer|alzheimer|"
     r"vaccine|vacuna|fusion|fusi[oó]n\s+nuclear|superconductor|quantum|cu[aá]ntic[oa]|exoplanet|exoplaneta|"
-    r"james\s+webb|hubble|genome|genoma|antibiotic|antibi[oó]tico|new\s+(?:drug|therapy|material|battery|enzyme)|"
-    r"nuevo\s+(?:f[aá]rmaco|tratamiento|material|catalizador)|breakthrough|descubrimiento|hallazgo|invent[oa]|peer[- ]reviewed|paper\b|estudio\s+(?:cl[ií]nico|publicado|en\s+nature|en\s+science))\b",
+    r"james\s+webb|hubble|genome|genoma|antibiotic|antibi[oó]tico|new\s+(?:drug|therapy|material|battery|enzyme|invention)|"
+    r"nuevo\s+(?:f[aá]rmaco|tratamiento|material|catalizador|invento)|invention|invento|breakthrough|descubrimiento|hallazgo|peer[- ]reviewed|paper\b|estudio\s+(?:cl[ií]nico|publicado|en\s+nature|en\s+science))\b",
+    flags=re.IGNORECASE,
+)
+IMP_WAR_GEOPOLITICS_RE = re.compile(
+    r"\b(war|guerra|airstrike|ataque\s+(?:a[eé]reo|militar)|military\s+strike|bombard(?:eo|ment)|"
+    r"missile|misil|invasi[oó]n|invasion|impeachment|ceasefire|alto\s+el\s+fuego|"
+    r"armed\s+conflict|conflicto\s+armado|state\s+of\s+war|estado\s+de\s+guerra|crisis\s+diplom[aá]tica)\b",
     flags=re.IGNORECASE,
 )
 IMP_INSTITUTIONAL_RE = re.compile(
-    r"\b(ley\s+|decreto|presupuestos|reforma\s+fiscal|arancel(?:es)?|tariff(?:s)?|sanciones|sanctions|"
+    r"\b(ley\s+|decreto|presupuestos|reforma\s+(?:fiscal|de\s+pensiones)|pensiones|salario\s+m[ií]nimo|\bsmi\b|"
+    r"investidura|moci[oó]n\s+de\s+censura|arancel(?:es)?|tariff(?:s)?|sanciones|sanctions|"
     r"tratado|treaty|acuerdo\s+(?:hist[oó]rico|internacional|comercial|de\s+paz)|otan|nato|banco\s+central|\bbce\b|\bfed\b|"
     r"tipos\s+de\s+inter[eé]s|elecciones|tribunal\s+(?:constitucional|supremo)|parlamento|congreso\s+aprueba|cumbre|"
-    r"reglamento\s+ue|ai\s+act|antitrust|multa\s+hist[oó]rica|state\s+of\s+emergency|guerra\s+comercial)\b",
+    r"reglamento\s+ue|ai\s+act|ley\s+de\s+ia|ai\s+law|antitrust|multa\s+hist[oó]rica|state\s+of\s+emergency|estado\s+de\s+emergencia|guerra\s+comercial|"
+    r"impeachment|war|guerra|airstrike|ataque\s+(?:a[eé]reo|militar)|missile|misil|bombard(?:eo|ment)|invasi[oó]n|invasion|ceasefire|alto\s+el\s+fuego)\b",
+    flags=re.IGNORECASE,
+)
+CAT_HEALTH_STRONG_RE = re.compile(
+    r"\b(clinical\s+trial|ensayo\s+cl[ií]nico|cancer|c[aá]ncer|alzheimer|diabetes|vaccine|vacuna|"
+    r"antibiotic|antibi[oó]tico|patient(?:s)?|paciente(?:s)?|hospital(?:es)?|public\s+health|salud\s+p[uú]blica|"
+    r"infection|infecci[oó]n|disease|enfermedad|drug|f[aá]rmaco|therapy|terapia|mental\s+health|salud\s+mental|"
+    r"hypertension|hipertensi[oó]n|heart\s+disease|cardiopat[ií]a|stroke|ictus|dementia|demencia|"
+    r"surgery|cirug[ií]a|diagnosis|diagn[oó]stico|oncolog\w*|neurolog\w*|epidemi\w*|virus|mortality|mortalidad|"
+    r"nutrition|nutrici[oó]n|obesity|obesidad|pregnancy|embarazo|sleep\s+disorder|trastorno\s+del\s+sue[nñ]o|"
+    r"medicine|medicina|clinical|cl[ií]nic[oa]|medical|m[eé]dic[oa]|biomedic\w*)\b",
+    flags=re.IGNORECASE,
+)
+CAT_SPORT_STRONG_RE = re.compile(
+    r"\b(football|f[uú]tbol|soccer|champions\s+league|premier\s+league|la\s+liga|nba|nfl|mlb|"
+    r"tennis|tenis|formula\s+1|\bf1\b|motogp|olympic|ol[ií]mpic[oa]|match\s+report|partido|"
+    r"tournament|torneo|championship|campeonato|copa\s+del\s+rey|world\s+cup|mundial\s+de\s+f[uú]tbol|"
+    r"goal(?:keeper)?|gol(?:es)?|portero|transfer\s+window|fichaje|coach|entrenador|"
+    r"athlete|atleta|striker|delantero|referee|[aá]rbitro|stadium|estadio|playoffs?|medal|medalla|"
+    r"marathon|marat[oó]n|cycling|ciclismo|basketball|baloncesto|workout|entrenamiento\s+deportivo)\b",
+    flags=re.IGNORECASE,
+)
+CAT_SPACE_SCIENCE_STRONG_RE = re.compile(
+    r"\b(nasa|esa|spacex|telescope|telescopio|james\s+webb|jwst|hubble|exoplanet|exoplaneta|"
+    r"mars|marte|lunar|artemis|orbit(?:al)?|[oó]rbita|galaxy|galaxia|asteroid|asteroide|"
+    r"comet|cometa|supernova|black\s+hole|agujero\s+negro|spacecraft|sonda\s+espacial|nave\s+espacial|"
+    r"space\s+station|estaci[oó]n\s+espacial|\biss\b|astronaut|astronauta|astronom\w*|astrophys\w*|astrof[ií]s\w*|"
+    r"cosmos|cosmic|c[oó]smic[oa]|nebula|nebulosa|solar\s+flare|tormenta\s+solar|rocket\s+launch|"
+    r"lanzamiento\s+espacial|perseverance|curiosity\s+rover|voyager|europa\s+clipper|solar\s+system|"
+    r"sistema\s+solar|dark\s+matter|materia\s+oscura|gravitational\s+wave|onda\s+gravitacional|space\s+mission|misi[oó]n\s+espacial)\b",
+    flags=re.IGNORECASE,
+)
+CAT_AI_COMPUTE_STRONG_RE = re.compile(
+    r"\b(artificial\s+intelligence|inteligencia\s+artificial|machine\s+learning|deep\s+learning|"
+    r"neural\s+network|red\s+neuronal|\bllm\b|gpt-?[456]|gemini|claude|llama|grok|mistral|deepseek|"
+    r"openai|anthropic|deepmind|chatgpt|copilot|chatbot|language\s+model|modelo\s+de\s+lenguaje|"
+    r"cyberattack|ciberataque|ransomware|zero[- ]?day|cve-\d{4}-\d+|data\s+breach|brecha\s+de\s+datos|"
+    r"malware|phishing|hack(?:ed|ing|eo)?|software|semiconductor|\bgpu\b|smartphone|iphone|android|windows|linux)\b",
+    flags=re.IGNORECASE,
+)
+VISIBLE_BREAKTHROUGH_LABEL_RE = re.compile(
+    r"^(?:nuevo[-_\s]*de[-_\s]*verdad|breakthrough(?:[-_\s]*slot)?)$",
     flags=re.IGNORECASE,
 )
 IMP_MINOR_UI_RE = re.compile(
@@ -649,6 +705,37 @@ def normalize_category(raw_category: str | None) -> str:
     slug = str(raw_category or "ia").strip().lower()
     mapped = LEGACY_CATEGORY_MAP.get(slug, slug)
     return mapped if mapped in CATEGORY_LABELS else "ia"
+
+
+def classify_entry_category(
+    title: str,
+    excerpt: str,
+    source_category: str | None,
+    domain_tags: list[str] | None = None,
+) -> str:
+    """Corrige asignaciones erróneas conocidas entre categoría de fuente y contenido:
+    - Evita que noticias de salud/medicina caigan en `deporte` (ej. ScienceDaily Fitness).
+    - Evita que noticias de ciencia espacial/astronomía caigan en `ia` (ej. Ars Technica / MIT Tech Review / Xataka).
+    """
+    cat = normalize_category(source_category)
+    combined = f"{title or ''} {excerpt or ''}".strip()
+    if not combined:
+        return cat
+
+    if cat == "deporte":
+        has_health = bool(CAT_HEALTH_STRONG_RE.search(combined))
+        has_sport = bool(CAT_SPORT_STRONG_RE.search(combined))
+        if has_health and not has_sport:
+            return "salud"
+
+    if cat == "ia":
+        tags_lower = {str(t).strip().lower() for t in (domain_tags or []) if str(t).strip()}
+        has_space = bool(CAT_SPACE_SCIENCE_STRONG_RE.search(combined)) or ("space" in tags_lower)
+        has_ai_or_cyber = bool(CAT_AI_COMPUTE_STRONG_RE.search(combined)) or bool(IMP_CYBER_RE.search(combined))
+        if has_space and not has_ai_or_cyber:
+            return "ciencia"
+
+    return cat
 
 
 def normalize_politics_type(raw_type: str | None, fallback: str = "espana") -> str:
@@ -1070,9 +1157,24 @@ def detect_old_republication(
     """
     ref_day = reference_date or get_spain_dates()[1]
     try:
-        target_year = int(str(ref_day)[:4])
+        ref_date_obj = datetime.strptime(str(ref_day)[:10], "%Y-%m-%d").date()
+        target_year = ref_date_obj.year
     except ValueError:
-        target_year = datetime.now(timezone.utc).year
+        ref_date_obj = datetime.now(timezone.utc).date()
+        target_year = ref_date_obj.year
+
+    # Cruce de año nuevo (ej. 1–7 de enero de 2027): un artículo de finales de diciembre de 2026
+    # con URL /2026/12/... NO es una republicación vieja.
+    allow_prev_year = False
+    pub_raw = str(entry.get("published_at") or "")[:10]
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub_raw):
+        try:
+            pub_date_obj = datetime.strptime(pub_raw, "%Y-%m-%d").date()
+            if pub_date_obj.year == target_year - 1 and 0 <= (ref_date_obj - pub_date_obj).days <= 31:
+                allow_prev_year = True
+        except ValueError:
+            allow_prev_year = False
+    min_fresh_year = target_year - 1 if allow_prev_year else target_year
 
     url_str = str(entry.get("canonical_url") or entry.get("source_url") or "").strip()
     title = str(entry.get("raw_title") or entry.get("headline") or "").strip()
@@ -1088,14 +1190,14 @@ def detect_old_republication(
         url_check_part = f"{parsed_url.path} {parsed_url.query}"
         for yr_match in re.finditer(r"(?<![0-9])(20\d{2})(?![0-9])", url_check_part):
             yr = int(yr_match.group(1))
-            if 2015 <= yr < target_year:
+            if 2015 <= yr < min_fresh_year:
                 return True, "republicacion_vieja"
 
     # 2) Año antiguo en titular o en texto (excluyendo códigos legislativos tipo "UE 2024/1689")
     cleaned_title = REGULATION_YEAR_RE.sub(" ", title)
     for yr_match in re.finditer(r"(?<![0-9])(20\d{2})(?![0-9])", cleaned_title):
         yr = int(yr_match.group(1))
-        if 2015 <= yr < target_year:
+        if 2015 <= yr < min_fresh_year:
             return True, "republicacion_vieja"
 
     cleaned_excerpt = REGULATION_YEAR_RE.sub(" ", excerpt)
@@ -1108,7 +1210,7 @@ def detect_old_republication(
         yr_str = yr_match.group(1) or yr_match.group(2)
         if yr_str:
             yr = int(yr_str)
-            if 2015 <= yr < target_year:
+            if 2015 <= yr < min_fresh_year:
                 return True, "republicacion_vieja"
 
     return False, ""
@@ -1269,12 +1371,13 @@ def compute_editorial_importance(
     ai_hits = IMP_AI_MODEL_RE.findall(combined)
     clinical_ai_hits = IMP_CLINICAL_AI_RE.findall(combined)
     science_hits = IMP_SCIENCE_CLINICAL_RE.findall(combined)
+    war_hits = IMP_WAR_GEOPOLITICS_RE.findall(combined)
     inst_hits = IMP_INSTITUTIONAL_RE.findall(combined)
     minor_ui_hit = bool(IMP_MINOR_UI_RE.search(title) or IMP_MINOR_UI_RE.search(combined[:220]))
     minor_patch_hit = bool(IMP_MINOR_PATCH_RE.search(title))
     has_cyber_tag = any(t in ("cybersecurity", "hacks", "security", "ciberseguridad") for t in domain_tags)
 
-    has_major_signal = bool(cyber_hits or clinical_ai_hits or len(science_hits) >= 2 or len(inst_hits) >= 2)
+    has_major_signal = bool(cyber_hits or war_hits or clinical_ai_hits or len(science_hits) >= 2 or len(inst_hits) >= 2)
     has_security_in_patch = bool(cyber_hits or IMP_URGENCY_CRITICAL_RE.search(combined))
 
     # 1) Impacto (0..28)
@@ -1286,6 +1389,9 @@ def compute_editorial_importance(
             primary_reason = "Hackeo / fuga de código IA de alto impacto" if ai_hits else "Hackeo / fuga de código de alto impacto"
         else:
             primary_reason = "Vulnerabilidad crítica / ciberincidente grave"
+    elif war_hits:
+        impact = min(28, 24 + min(4, len(war_hits) * 2))
+        primary_reason = "Conflicto armado / crisis política mayor"
     elif clinical_ai_hits:
         impact = min(28, 23 + min(5, len(ai_hits) + len(science_hits) * 2))
         primary_reason = "Avance IA clínica con fuente primaria" if source_tier == 1 else "Avance IA clínica relevante"
@@ -1321,13 +1427,15 @@ def compute_editorial_importance(
         novelty = min(22, novelty + 4)
     if (minor_ui_hit or minor_patch_hit) and not has_security_in_patch:
         novelty = min(novelty, 7)
+    if war_hits:
+        novelty = max(novelty, 16)
     novelty = max(0, min(22, novelty))
 
     # 3) Alcance (0..18)
     reach_hits = IMP_REACH_HIGH_RE.findall(combined)
     unique_reach = len({m.lower() for m in reach_hits})
     reach = 4 + min(14, unique_reach * 4)
-    if cyber_hits or clinical_ai_hits or (ai_hits and source_tier == 1):
+    if cyber_hits or war_hits or clinical_ai_hits or (ai_hits and source_tier == 1):
         reach = max(reach, 13)
     if (minor_ui_hit or minor_patch_hit) and not has_security_in_patch:
         reach = min(reach, 6)
@@ -1355,7 +1463,7 @@ def compute_editorial_importance(
             urgency += 1
     else:
         urgency += 2
-    if cyber_hits and urgency < 8:
+    if (cyber_hits or war_hits) and urgency < 8:
         urgency = max(urgency, 8)
     if (minor_ui_hit or minor_patch_hit) and not has_security_in_patch:
         urgency = min(urgency, 3)
@@ -1549,6 +1657,8 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
             canonical = normalize_url(link)
             if not title or not canonical:
                 continue
+            domain_tags = source.get("domain_tags") if isinstance(source.get("domain_tags"), list) else []
+            item_category = classify_entry_category(title, summary, category, domain_tags=domain_tags)
             entries.append(
                 {
                     "raw_title": title,
@@ -1560,12 +1670,12 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "has_pub_date": bool(pub_raw.strip()),
                     "source_id": str(source.get("id") or "").strip(),
                     "source_name": source_name,
-                    "category": category,
-                    "category_label": CATEGORY_LABELS[category],
+                    "category": item_category,
+                    "category_label": CATEGORY_LABELS[item_category],
                     "content_kind": content_kind,
                     "breakthrough_source": bool(source.get("breakthrough_source", False)),
                     "source_tier": source.get("source_tier"),
-                    "domain_tags": source.get("domain_tags") if isinstance(source.get("domain_tags"), list) else [],
+                    "domain_tags": domain_tags,
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -1588,6 +1698,8 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
             canonical = normalize_url(link)
             if not title or not canonical:
                 continue
+            domain_tags = source.get("domain_tags") if isinstance(source.get("domain_tags"), list) else []
+            item_category = classify_entry_category(title, summary, category, domain_tags=domain_tags)
             entries.append(
                 {
                     "raw_title": title,
@@ -1599,12 +1711,12 @@ def parse_feed_xml(xml_bytes: bytes, source: dict[str, Any]) -> list[dict[str, A
                     "has_pub_date": bool(pub_raw.strip()),
                     "source_id": str(source.get("id") or "").strip(),
                     "source_name": source_name,
-                    "category": category,
-                    "category_label": CATEGORY_LABELS[category],
+                    "category": item_category,
+                    "category_label": CATEGORY_LABELS[item_category],
                     "content_kind": content_kind,
                     "breakthrough_source": bool(source.get("breakthrough_source", False)),
                     "source_tier": source.get("source_tier"),
-                    "domain_tags": source.get("domain_tags") if isinstance(source.get("domain_tags"), list) else [],
+                    "domain_tags": domain_tags,
                     "language": str(source.get("language") or "en").lower(),
                     "bias": str(source.get("bias") or "").strip().lower(),
                     "politics_type": str(source.get("politics_type") or "").strip().lower(),
@@ -2031,13 +2143,16 @@ def hydrate_existing_item(
     if not canonical or not headline:
         return None
 
-    category = normalize_category(str(item.get("category") or "ia"))
+    beats = item.get("summary_beats")
+    clean_beats = [str(b).strip() for b in beats if str(b).strip()] if isinstance(beats, list) else []
+    category = classify_entry_category(
+        headline,
+        " ".join(clean_beats),
+        str(item.get("category") or "ia"),
+    )
     kind = str(item.get("kind") or "news").strip().lower()
     if kind not in VALID_KINDS:
         kind = "news"
-
-    beats = item.get("summary_beats")
-    clean_beats = [str(b).strip() for b in beats if str(b).strip()] if isinstance(beats, list) else []
     takeaway = str(item.get("takeaway") or "").strip()
     voice_script = str(item.get("voice_script") or "").strip() or build_voice_script(headline, clean_beats, takeaway)
 
@@ -2383,7 +2498,9 @@ def write_status_and_step_summary(
             f"| Fecha (UTC) | `{status_payload['timestamp']}` |",
             f"| Calendario España (hoy / ayer) | `{status_payload.get('spain_today', '')}` / `{status_payload.get('spain_yesterday', '')}` |",
             f"| Noticias relevantes añadidas | **{status_payload.get('news_added_count', status_payload['added_count'])}** / máx {status_payload.get('max_new', DEFAULT_MAX_NEW_ITEMS)} ({news_cat_str}) |",
-            f"| Hueco «nuevo de verdad» (descubrimientos/estudios) | **{status_payload.get('breakthroughs_added_count', 0)}** |",
+            f"| Hueco «nuevo de verdad» (interno, sin etiqueta visible) | **{status_payload.get('breakthroughs_added_count', 0)}** |",
+            f"| Reintento Diarias (`< {MIN_DIARIAS_ITEMS}`) | **{'sí' if status_payload.get('diarias_retry_triggered') else 'no'}** (+{status_payload.get('diarias_retry_added_count', 0)}, ventana {status_payload.get('diarias_retry_window_days', 0)} días) |",
+            f"| Alerta Gmail (`{ALERT_EMAIL_TO}`) | `{status_payload.get('alert_status', 'not_needed')}` |",
             f"| Curiosidades verificadas añadidas (cupo separado 1/campo, máx 17/día) | **{status_payload.get('curiosities_added_count', 0)}** ({cur_cat_str}) |",
             f"| Total añadidas hoy | **{status_payload['added_count']}** |",
             f"| Descartadas por duplicado | **{status_payload.get('duplicates_skipped', 0)}** |",
@@ -2415,6 +2532,8 @@ def _sanitize_tags(tags: Any, category: str) -> list[str]:
         for raw_tag in tags:
             cleaned = normalize_title(str(raw_tag).lstrip("#")).replace(" ", "-")
             cleaned = re.sub(r"-{2,}", "-", cleaned).strip("-")[:28]
+            if cleaned and VISIBLE_BREAKTHROUGH_LABEL_RE.match(cleaned):
+                continue
             if cleaned and cleaned not in seen:
                 seen.add(cleaned)
                 result.append(cleaned)
@@ -2944,7 +3063,14 @@ def assemble_news_item(
     if len(voice_script) > 480:
         voice_script = voice_script[:477].rsplit(" ", 1)[0].strip() + "..."
 
-    category = normalize_category(str(entry.get("category") or "ia"))
+    raw_excerpt = str(entry.get("excerpt") or "").strip()
+    domain_tags = entry.get("domain_tags") if isinstance(entry.get("domain_tags"), list) else []
+    category = classify_entry_category(
+        headline or entry["raw_title"],
+        raw_excerpt or " ".join(beats),
+        str(entry.get("category") or "ia"),
+        domain_tags=domain_tags,
+    )
     resolved_kind = str(target_kind or entry.get("target_kind") or "news").strip().lower()
     if resolved_kind not in VALID_KINDS:
         resolved_kind = "news"
@@ -3181,6 +3307,90 @@ def mock_summarize_for_dry_run(entry: dict[str, Any]) -> dict[str, Any] | None:
 # ---------------------------------------------------------------------------
 
 
+def deduplicate_batch(
+    items: list[dict[str, Any]],
+    *,
+    similarity_threshold: float = DEFAULT_TITLE_SIMILARITY_THRESHOLD,
+) -> list[dict[str, Any]]:
+    """Elimina duplicados estrictos dentro de un mismo lote (URL canónica, hash o similitud de titular)."""
+    unique: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    seen_hashes: set[str] = set()
+    seen_titles: list[str] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        canonical = normalize_url(str(item.get("canonical_url") or item.get("source_url") or ""))
+        title = str(item.get("headline") or item.get("raw_title") or "").strip()
+        title_hash = str(item.get("title_hash") or (compute_title_hash(title) if title else "")).strip()
+        if canonical and canonical in seen_urls:
+            continue
+        if title_hash and title_hash in seen_hashes:
+            continue
+        if title and any(are_titles_similar(title, prev, threshold=similarity_threshold) for prev in seen_titles):
+            continue
+        if canonical:
+            seen_urls.add(canonical)
+        if title_hash:
+            seen_hashes.add(title_hash)
+        if title:
+            seen_titles.append(title)
+        unique.append(item)
+    return unique
+
+
+def send_gmail_alert(
+    subject: str,
+    body: str,
+    *,
+    recipient: str = ALERT_EMAIL_TO,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Envía alerta por SMTP SSL de Gmail (0 €/mes, sin tarjeta) cuando existen secretos;
+    si no están configurados, emite un log explícito y devuelve `skipped_no_smtp_secret`.
+    """
+    to_addr = (recipient or os.environ.get("ALERT_EMAIL_TO", "") or ALERT_EMAIL_TO).strip()
+    smtp_user = (
+        os.environ.get("GMAIL_ALERT_USER", "").strip()
+        or os.environ.get("ALERT_EMAIL_FROM", "").strip()
+    )
+    smtp_pass = (
+        os.environ.get("GMAIL_APP_PASSWORD", "").strip()
+        or os.environ.get("SMTP_PASSWORD", "").strip()
+    )
+    if dry_run:
+        return {"status": "dry_run_skipped", "recipient": to_addr, "reason": "Modo --dry-run activo."}
+    if not smtp_user or not smtp_pass:
+        logger.warning(
+            "Alerta Diarias para %s NO enviada por SMTP (faltan GMAIL_ALERT_USER / GMAIL_APP_PASSWORD). "
+            "Asunto: %s | Causa: %s",
+            to_addr,
+            subject,
+            body.replace("\n", " ")[:400],
+        )
+        return {
+            "status": "skipped_no_smtp_secret",
+            "recipient": to_addr,
+            "reason": "Configura GMAIL_ALERT_USER y GMAIL_APP_PASSWORD (App Password de Gmail, 0 €/mes).",
+        }
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = smtp_user
+    msg["To"] = to_addr
+    msg.set_content(body)
+    try:
+        context = ssl.create_default_context()
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15, context=context) as server:
+            server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        logger.info("Alerta Gmail enviada correctamente a %s: %s", to_addr, subject)
+        return {"status": "sent", "recipient": to_addr, "reason": ""}
+    except Exception as exc:
+        logger.error("Error enviando alerta Gmail a %s: %s", to_addr, exc)
+        return {"status": "error", "recipient": to_addr, "reason": str(exc)[:200]}
+
+
 def merge_archive(
     new_items: list[dict[str, Any]],
     existing_items: list[dict[str, Any]],
@@ -3188,12 +3398,18 @@ def merge_archive(
     """Combina nuevas piezas con TODO el historial previo sin eliminar piezas antiguas."""
     merged: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
+    seen_hashes: set[str] = set()
 
     for item in [*new_items, *existing_items]:
         canonical = normalize_url(str(item.get("canonical_url") or ""))
+        title_hash = str(item.get("title_hash") or "").strip()
         if not canonical or canonical in seen_urls:
             continue
+        if title_hash and title_hash in seen_hashes:
+            continue
         seen_urls.add(canonical)
+        if title_hash:
+            seen_hashes.add(title_hash)
         merged.append(item)
 
     merged.sort(
@@ -3322,9 +3538,29 @@ def select_balanced_candidates(
 
     selected: list[dict[str, Any]] = []
     selected_keys: set[str] = set()
+    selected_hashes: set[str] = set()
+    selected_titles: list[str] = []
 
     def _entry_key(e: dict[str, Any]) -> str:
-        return str(e.get("canonical_url") or e.get("raw_title") or id(e))
+        return normalize_url(str(e.get("canonical_url") or e.get("source_url") or "")) or str(e.get("raw_title") or id(e))
+
+    def _try_add(e: dict[str, Any]) -> bool:
+        ek = _entry_key(e)
+        if ek in selected_keys:
+            return False
+        title = str(e.get("raw_title") or e.get("headline") or "").strip()
+        th = str(e.get("title_hash") or (compute_title_hash(title) if title else "")).strip()
+        if th and th in selected_hashes:
+            return False
+        if title and any(are_titles_similar(title, prev) for prev in selected_titles):
+            return False
+        selected.append(e)
+        selected_keys.add(ek)
+        if th:
+            selected_hashes.add(th)
+        if title:
+            selected_titles.append(title)
+        return True
 
     # 1) Hueco protegido «nuevo de verdad» (prioriza ayer primero, luego mayor importancia real)
     reserved_limit = min(max(0, breakthrough_slots), max_count)
@@ -3340,11 +3576,7 @@ def select_balanced_candidates(
         for entry in bt_pool:
             if len(selected) >= reserved_limit:
                 break
-            ek = _entry_key(entry)
-            if ek in selected_keys:
-                continue
-            selected.append(entry)
-            selected_keys.add(ek)
+            _try_add(entry)
 
     # 2) Desplazamiento global para hechos `major` (`importance_score >= 78`), incluso si rompen reparto por campos
     if len(selected) < max_count:
@@ -3362,13 +3594,10 @@ def select_balanced_candidates(
         for entry in major_pool:
             if len(selected) >= max_count:
                 break
-            ek = _entry_key(entry)
-            if ek in selected_keys:
-                continue
-            selected.append(entry)
-            selected_keys.add(ek)
+            _try_add(entry)
 
-    # 3) Resto de huecos repartidos por tier de importancia (`high` primero, luego `normal`) entre campos con valor
+    # 3) Resto de huecos repartidos por tier de importancia (`high` primero, luego `normal`) entre campos con valor;
+    # si un campo no tiene noticias relevantes, sus huecos pasan automáticamente a otros campos con noticias.
     def _fill_round_robin(pool: list[dict[str, Any]]) -> None:
         if not pool or len(selected) >= max_count:
             return
@@ -3390,10 +3619,7 @@ def select_balanced_candidates(
             for key in bucket_keys:
                 items = buckets[key]
                 if round_idx < len(items):
-                    ek = _entry_key(items[round_idx])
-                    if ek not in selected_keys:
-                        selected.append(items[round_idx])
-                        selected_keys.add(ek)
+                    if _try_add(items[round_idx]):
                         added_in_round = True
                         if len(selected) >= max_count:
                             break
@@ -3488,6 +3714,9 @@ def run_pipeline(
     si se publicaron hace 2–30 días conservan su fecha original real para Semanales/Mensuales).
     """
     spain_today, spain_yesterday = get_spain_dates(reference_now)
+    spain_retry_window_start = (
+        datetime.strptime(spain_today, "%Y-%m-%d") - timedelta(days=DIARIAS_RETRY_WINDOW_DAYS)
+    ).strftime("%Y-%m-%d")
     spain_month_start = (
         datetime.strptime(spain_today, "%Y-%m-%d") - timedelta(days=DEFAULT_BREAKTHROUGH_LOOKBACK_DAYS)
     ).strftime("%Y-%m-%d")
@@ -3527,6 +3756,7 @@ def run_pipeline(
 
     sources = load_sources(sources_path)
     raw_news_candidates: list[dict[str, Any]] = []
+    raw_retry_candidates: list[dict[str, Any]] = []
     raw_curiosity_candidates: list[dict[str, Any]] = []
     failed_sources = 0
     duplicates_skipped = 0
@@ -3616,6 +3846,11 @@ def run_pipeline(
                 pub_day = str(entry.get("published_at") or "")
                 has_pub = bool(entry.get("has_pub_date", True))
 
+                # Ignorar eventos futuros (ej. webinars/virtual events con pubDate > hoy en España)
+                if source_content_kind != "evergreen" and has_pub and pub_day > spain_today:
+                    wrong_date_skipped += 1
+                    continue
+
                 # Criterio principal (Diarias): SOLO published_at == spain_yesterday y fuente no-evergreen
                 is_yesterday_news = (
                     source_content_kind != "evergreen"
@@ -3671,6 +3906,20 @@ def run_pipeline(
                         dedup_index.add(entry["canonical_url"], entry["raw_title"], entry["title_hash"])
                         added_cur_for_source += 1
                         continue
+
+                # Guardar candidatas de ventana de 2–3 días para reintento si Diarias queda < 10 piezas únicas
+                # (conservando SIEMPRE su fecha original real `published_at`).
+                is_retry_window_news = (
+                    source_content_kind != "evergreen"
+                    and has_pub
+                    and spain_retry_window_start <= pub_day < spain_yesterday
+                )
+                if is_retry_window_news and added_news_for_source < max_per_source:
+                    retry_entry = dict(entry)
+                    retry_entry["target_kind"] = "news"
+                    retry_entry["is_breakthrough"] = bool(is_bt)
+                    retry_entry["ingested_at"] = spain_today
+                    raw_retry_candidates.append(retry_entry)
 
                 # No cumplió fecha de ayer para noticias ni calificó como descubrimiento verificable reciente
                 if source_content_kind != "evergreen" and (not has_pub or pub_day != spain_yesterday):
@@ -3779,8 +4028,13 @@ def run_pipeline(
             return None
         return item
 
+    diarias_retry_triggered = False
+    diarias_retry_added_count = 0
+    diarias_root_cause = ""
+    alert_result: dict[str, Any] = {"status": "not_needed", "recipient": ALERT_EMAIL_TO, "reason": ""}
+
     if not missing_api_key:
-        # Hasta max_new (20) noticias relevantes con hueco protegido «nuevo de verdad»
+        # Hasta max_new (20) noticias relevantes con hueco protegido interno «nuevo de verdad»
         for entry in news_candidates:
             if fast_aborted or len(new_news_items) >= max_new:
                 break
@@ -3792,6 +4046,64 @@ def run_pipeline(
                 news_by_category[cat] = news_by_category.get(cat, 0) + 1
                 if item["is_breakthrough"]:
                     breakthroughs_added_count += 1
+
+        # Si Diarias (`published_at == spain_yesterday`) queda por debajo de 10 únicas, reintentar con
+        # ventana de 2–3 días preservando la fecha original real (NUNCA rellenar con repetidas ni Curiosidades).
+        yesterday_unique_news = deduplicate_batch(
+            [
+                it for it in [*new_news_items, *existing_items]
+                if it.get("kind") == "news" and str(it.get("published_at") or "")[:10] == spain_yesterday
+            ]
+        )
+        if not dry_run and not fast_aborted and len(yesterday_unique_news) < MIN_DIARIAS_ITEMS:
+            diarias_retry_triggered = True
+            needed = min(max(0, max_new - len(new_news_items)), MIN_DIARIAS_ITEMS - len(yesterday_unique_news))
+            if needed > 0 and raw_retry_candidates:
+                selected_retry = select_balanced_candidates(
+                    raw_retry_candidates,
+                    needed * 2,
+                    breakthrough_slots=0,
+                    spain_yesterday=spain_yesterday,
+                )
+                for entry in selected_retry:
+                    if fast_aborted or diarias_retry_added_count >= needed or len(new_news_items) >= max_new:
+                        break
+                    if dedup_index.is_duplicate(entry["canonical_url"], entry["raw_title"], entry["title_hash"]):
+                        continue
+                    # Preserve original published_at strictly
+                    original_pub = str(entry.get("published_at") or "")[:10]
+                    item = _summarize_entry(entry, "news")
+                    if item is not None:
+                        if original_pub:
+                            item["published_at"] = original_pub
+                        item["is_breakthrough"] = bool(entry.get("is_breakthrough", False))
+                        new_news_items.append(item)
+                        dedup_index.add(item["canonical_url"], item["headline"], item["title_hash"])
+                        cat = item["category"]
+                        news_by_category[cat] = news_by_category.get(cat, 0) + 1
+                        diarias_retry_added_count += 1
+                        if item["is_breakthrough"]:
+                            breakthroughs_added_count += 1
+
+            cause_parts = [
+                f"Solo {len(yesterday_unique_news)} noticias únicas de ayer ({spain_yesterday}) < mínimo {MIN_DIARIAS_ITEMS}.",
+                f"Fuentes: {len(sources)} cargadas, {failed_sources} fallidas.",
+                f"Descartes: wrong_date={wrong_date_skipped}, duplicados={duplicates_skipped}, republicaciones={republications_rejected}, utilidad={utility_rejected}.",
+                f"Reintento ventana {DIARIAS_RETRY_WINDOW_DAYS} días ({spain_retry_window_start}..{spain_yesterday}): +{diarias_retry_added_count} piezas (conservando fecha original).",
+            ]
+            if fast_aborted:
+                cause_parts.append("Corte rápido de Gemini activado.")
+            diarias_root_cause = " ".join(cause_parts)
+            alert_result = send_gmail_alert(
+                subject=f"[Swipe] Alerta Diarias < {MIN_DIARIAS_ITEMS} ({spain_yesterday}: {len(yesterday_unique_news)} únicas)",
+                body=(
+                    f"Fecha España: {spain_today} (ayer: {spain_yesterday})\n"
+                    f"Causa exacta:\n{diarias_root_cause}\n\n"
+                    f"Errores registrados: {' | '.join(dict.fromkeys(error_notes)) or 'Ninguno'}\n"
+                ),
+                recipient=ALERT_EMAIL_TO,
+                dry_run=dry_run,
+            )
 
         # Cupo SEPARADO de Curiosidades verificadas (1/campo, máx 17/día; NUNCA resta de las 20 noticias)
         existing_curiosities_today_total = sum(existing_curiosities_today_by_cat.values())
@@ -3814,6 +4126,8 @@ def run_pipeline(
                 item_cat = item["category"]
                 curiosities_by_category[item_cat] = curiosities_by_category.get(item_cat, 0) + 1
 
+    new_news_items = deduplicate_batch(new_news_items)
+    new_curiosity_items = deduplicate_batch(new_curiosity_items)
     new_items = [*new_news_items, *new_curiosity_items]
     merged_items = merge_archive(new_items, existing_items)
     blocks_count = math.ceil(len(merged_items) / page_size) if merged_items else 0
@@ -3889,6 +4203,12 @@ def run_pipeline(
         "sources_loaded": len(sources),
         "failed_sources": failed_sources,
         "fast_aborted": fast_aborted,
+        "diarias_retry_triggered": diarias_retry_triggered,
+        "diarias_retry_added_count": diarias_retry_added_count,
+        "diarias_retry_window_days": DIARIAS_RETRY_WINDOW_DAYS if diarias_retry_triggered else 0,
+        "diarias_root_cause": diarias_root_cause,
+        "alert_status": alert_result.get("status", "not_needed"),
+        "alert_recipient": alert_result.get("recipient", ALERT_EMAIL_TO),
         "error_summary": " | ".join(dict.fromkeys(error_notes))[:320],
     }
     write_status_and_step_summary(status_path, status_payload, dry_run=dry_run)
@@ -3916,6 +4236,10 @@ def run_pipeline(
         "news_by_category": news_by_category,
         "curiosities_added_count": len(new_curiosity_items),
         "curiosities_by_category": curiosities_by_category,
+        "diarias_retry_triggered": diarias_retry_triggered,
+        "diarias_retry_added_count": diarias_retry_added_count,
+        "diarias_root_cause": diarias_root_cause,
+        "alert_status": alert_result.get("status", "not_needed"),
         "total_items_count": len(merged_items),
         "blocks_count": blocks_count,
         "wrote_feed": wrote_feed,

@@ -45,7 +45,7 @@ import {
   rankFeed,
   rebalanceWeightsTo100,
   setSingleCategoryWeight
-} from './algorithm.js?v=14.3';
+} from './algorithm.js?v=14.7';
 import { VoiceEngine } from './voice.js?v=11.0';
 import { CardVideoPlayer } from './videoPlayer.js?v=14.3';
 import {
@@ -54,7 +54,7 @@ import {
   createRevealPillElement
 } from './interactiveMedia.js?v=11.0';
 import { createAuthService } from './services/authService.js?v=11.0';
-import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.5';
+import { createStorageAdapter, loadPublicConfig } from './services/storageAdapter.js?v=14.7';
 import { createFlashcardStore } from './study/flashcardStore.js?v=11.0';
 import { buildStudySurface } from './study/studyView.js?v=14.5';
 import {
@@ -1367,12 +1367,11 @@ function buildEndOfHistoryCard() {
 function updateEndCardStats() {
   const statsEl = dom.feedViewport.querySelector('#end-card-stats-text');
   if (statsEl) {
-    const seenCount = Math.min(
-      Math.max(state.sessionSeenIds.size, 1),
-      Math.max(state.rankedItems.length, 1)
-    );
-    const totalArchive = getTotalArchiveCount();
-    statsEl.textContent = `Has recorrido ${seenCount} de ${totalArchive} piezas disponibles en Swipe.`;
+    const passTotal = state.rankedItems.length;
+    statsEl.textContent =
+      passTotal === 1
+        ? 'Has visto la única pieza única disponible en esta pasada.'
+        : `Has recorrido las ${passTotal} piezas únicas disponibles en esta pasada.`;
   }
   const schedEl = dom.feedViewport.querySelector('#end-card-schedule-text');
   if (schedEl) {
@@ -1381,8 +1380,7 @@ function updateEndCardStats() {
 }
 
 function ensureEndCardMounted() {
-  // Swipe v10.1: Infinite multi-round scroll — never block the user with an end card when items exist!
-  if (state.rankedItems.length > 0) {
+  if (state.rankedItems.length === 0) {
     const staleEnd = dom.feedViewport?.querySelector('.swipe-card--end');
     if (staleEnd) staleEnd.remove();
     state.hasEndCard = false;
@@ -1399,6 +1397,7 @@ function ensureEndCardMounted() {
   dom.feedViewport.appendChild(endCard);
   state.hasEndCard = true;
   if (cardObserver) cardObserver.observe(endCard);
+  updateEndCardStats();
   updateDesktopStageControls();
 }
 
@@ -1697,6 +1696,47 @@ const LAST_FIRST_KEY = 'swipe_last_first_id_v1';
 let currentRoundSeed = Math.floor(Math.random() * 2147483640) + 1;
 let roundNumber = 1;
 let currentRoundIds = new Set();
+let currentRoundUrls = new Set();
+
+function normalizeClientDedupUrl(rawUrl) {
+  const raw = String(rawUrl || '').trim();
+  if (!raw || raw === '#') return '';
+  try {
+    const u = new URL(raw);
+    const path = u.pathname.replace(/\/+$/, '');
+    if (!path || path === '/') return '';
+    u.hash = '';
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'ref']
+      .forEach((p) => u.searchParams.delete(p));
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    const search = u.searchParams.toString();
+    return `${host}${path}${search ? `?${search}` : ''}`;
+  } catch {
+    return '';
+  }
+}
+
+function matchesActiveContentMode(item, contentMode) {
+  if (!item?.id) return false;
+  const isEvergreen = item.kind === 'evergreen';
+  if (contentMode === 'curiosidades') return isEvergreen;
+  if (contentMode === 'nuevas') return !isEvergreen;
+  return true;
+}
+
+function filterUniqueForCurrentPass(items, contentMode) {
+  const out = [];
+  (Array.isArray(items) ? items : []).forEach((item) => {
+    if (!matchesActiveContentMode(item, contentMode)) return;
+    if (currentRoundIds.has(item.id)) return;
+    const dedupUrl = normalizeClientDedupUrl(item.source_url);
+    if (dedupUrl && currentRoundUrls.has(dedupUrl)) return;
+    currentRoundIds.add(item.id);
+    if (dedupUrl) currentRoundUrls.add(dedupUrl);
+    out.push(item);
+  });
+  return out;
+}
 
 function makeFreshRoundSeed(prevSeed = 0) {
   let next = Math.floor(Math.random() * 2147483640) + 1;
@@ -1743,6 +1783,7 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
   currentRoundSeed = makeFreshRoundSeed(currentRoundSeed);
   roundNumber = 1;
   currentRoundIds = new Set();
+  currentRoundUrls = new Set();
 
   let lastFirstId = '';
   try {
@@ -1775,15 +1816,15 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
     state.blockedCount = page.blocked_count || 0;
 
     registerLoadedItems(page.items);
-    state.rankedItems = [...page.items];
-    page.items.forEach((it) => { if (it?.id) currentRoundIds.add(it.id); });
-    if (page.items[0]?.id) {
+    const activeContentMode = normalizeContentMode(state.preferences?.content_mode);
+    state.rankedItems = filterUniqueForCurrentPass(page.items, activeContentMode);
+    if (state.rankedItems[0]?.id) {
       try {
-        localStorage.setItem(LAST_FIRST_KEY, page.items[0].id);
+        localStorage.setItem(LAST_FIRST_KEY, state.rankedItems[0].id);
       } catch {
         // ignore
       }
-      recordSeenHistoryId(page.items[0].id);
+      recordSeenHistoryId(state.rankedItems[0].id);
     }
 
     videoPlayer.stop();
@@ -1805,8 +1846,10 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
       fragment.appendChild(buildSwipeCard(item, idx));
     });
 
-    // NEVER mount an end-of-history card when matching items exist (infinite multi-round scroll!)
     dom.feedViewport.appendChild(fragment);
+    if (!state.hasMore || !state.nextCursor) {
+      ensureEndCardMounted();
+    }
     setupCardObserver();
 
     let targetIdx = 0;
@@ -1834,101 +1877,72 @@ async function reloadFeedFromStart({ preserveItemId = null } = {}) {
       state.isLoadingPage = false;
     }
   }
-
-  // If a narrow chosen feed (e.g. single category = 4 pieces) has < 8 items, pre-queue Round 2 right away!
-  if (seq === feedQuerySeq && state.rankedItems.length > 0 && state.rankedItems.length < 8) {
-    maybeLoadNextPage();
-  }
 }
 
 async function maybeLoadNextPage() {
   if (state.isLoadingPage) return false;
-  if (state.rankedItems.length === 0 && !state.hasMore) return false;
+  if (!state.hasMore || !state.nextCursor) {
+    if (state.rankedItems.length > 0) {
+      ensureEndCardMounted();
+    }
+    return false;
+  }
 
   const seq = feedQuerySeq;
   state.isLoadingPage = true;
   let appended = 0;
 
   try {
-    // 1) Continue current round if cursor remains
-    if (state.hasMore && state.nextCursor) {
-      const page = await storage.fetchFeedPage({
-        limit: 10,
-        cursor: state.nextCursor,
-        preferences: state.preferences,
-        interactions: state.interactions,
-        seed: currentRoundSeed,
-        seenIds: readSeenHistoryIds()
+    const page = await storage.fetchFeedPage({
+      limit: 10,
+      cursor: state.nextCursor,
+      preferences: state.preferences,
+      interactions: state.interactions,
+      seed: currentRoundSeed,
+      seenIds: readSeenHistoryIds()
+    });
+
+    if (seq !== feedQuerySeq) return false;
+
+    state.nextCursor = page.next_cursor;
+    state.hasMore = Boolean(page.has_more);
+    if (page.total_count) state.totalFeedCount = page.total_count;
+    state.blockedCount += page.blocked_count || 0;
+
+    registerLoadedItems(page.items);
+    const activeContentMode = normalizeContentMode(state.preferences?.content_mode);
+    const freshItems = filterUniqueForCurrentPass(page.items, activeContentMode);
+    if (freshItems.length > 0) {
+      const staleEnd = dom.feedViewport?.querySelector('.swipe-card--end');
+      const startIdx = state.rankedItems.length;
+      const fragment = document.createDocumentFragment();
+      const newCardEls = [];
+      freshItems.forEach((item, offset) => {
+        const cardIdx = startIdx + offset;
+        state.rankedItems.push(item);
+        const cardEl = buildSwipeCard(item, cardIdx);
+        newCardEls.push(cardEl);
+        fragment.appendChild(cardEl);
       });
-
-      if (seq !== feedQuerySeq) return false;
-
-      state.nextCursor = page.next_cursor;
-      state.hasMore = Boolean(page.has_more);
-      if (page.total_count) state.totalFeedCount = page.total_count;
-      state.blockedCount += page.blocked_count || 0;
-
-      registerLoadedItems(page.items);
-      const freshItems = page.items.filter((it) => it?.id && !currentRoundIds.has(it.id));
-      if (freshItems.length > 0) {
-        const startIdx = state.rankedItems.length;
-        const fragment = document.createDocumentFragment();
-        const newCardEls = [];
-        freshItems.forEach((item, offset) => {
-          currentRoundIds.add(item.id);
-          const cardIdx = startIdx + offset;
-          state.rankedItems.push(item);
-          const cardEl = buildSwipeCard(item, cardIdx);
-          newCardEls.push(cardEl);
-          fragment.appendChild(cardEl);
-        });
+      if (staleEnd) {
+        dom.feedViewport.insertBefore(fragment, staleEnd);
+        staleEnd.dataset.index = String(state.rankedItems.length);
+      } else {
         dom.feedViewport.appendChild(fragment);
-        if (cardObserver) newCardEls.forEach((el) => cardObserver.observe(el));
-        appended += freshItems.length;
       }
+      if (cardObserver) newCardEls.forEach((el) => cardObserver.observe(el));
+      appended += freshItems.length;
     }
 
-    // 2) Infinite multi-round wrap: current round exhausted -> start next random round of chosen feed!
-    if (appended === 0 && (!state.hasMore || !state.nextCursor) && state.rankedItems.length > 0) {
-      const prevTailId = state.rankedItems[state.rankedItems.length - 1]?.id || '';
-      currentRoundSeed = makeFreshRoundSeed(currentRoundSeed);
-      roundNumber += 1;
-      currentRoundIds = new Set();
-
-      const nextRoundPage = await storage.fetchFeedPage({
-        limit: 10,
-        cursor: null,
-        preferences: state.preferences,
-        interactions: state.interactions,
-        seed: currentRoundSeed,
-        lastFirstId: prevTailId
-      });
-
-      if (seq !== feedQuerySeq) return false;
-
-      state.nextCursor = nextRoundPage.next_cursor;
-      state.hasMore = Boolean(nextRoundPage.has_more);
-      registerLoadedItems(nextRoundPage.items);
-
-      if (nextRoundPage.items.length > 0) {
-        const startIdx = state.rankedItems.length;
-        const fragment = document.createDocumentFragment();
-        const newCardEls = [];
-        nextRoundPage.items.forEach((item, offset) => {
-          if (item?.id) currentRoundIds.add(item.id);
-          const cardIdx = startIdx + offset;
-          state.rankedItems.push(item);
-          const cardEl = buildSwipeCard(item, cardIdx);
-          newCardEls.push(cardEl);
-          fragment.appendChild(cardEl);
-        });
-        dom.feedViewport.appendChild(fragment);
-        if (cardObserver) newCardEls.forEach((el) => cardObserver.observe(el));
-        appended += nextRoundPage.items.length;
-      }
+    // Strict single pass: once the cursor is exhausted, show the end card instead of repeating items.
+    // User can explicitly tap "Volver a empezar" to start a fresh reshuffled pass.
+    if (!state.hasMore || !state.nextCursor) {
+      ensureEndCardMounted();
+    } else {
+      const staleEnd = dom.feedViewport?.querySelector('.swipe-card--end');
+      if (staleEnd) staleEnd.remove();
+      state.hasEndCard = false;
     }
-
-    state.hasEndCard = false;
     updateDesktopStageControls();
     updateBadgesAndMeta();
     updateAlgorithmSummary();

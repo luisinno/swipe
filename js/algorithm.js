@@ -135,7 +135,7 @@ export const DEFAULT_WEIGHTS = normalizeWeightsTo100(
 export const DEFAULT_PREFERENCES = {
   weights: { ...DEFAULT_WEIGHTS },
   politics_types: [...ALL_POLITICS_TYPE_SLUGS],
-  content_mode: 'nuevas', // 'nuevas' | 'todas'
+  content_mode: 'nuevas', // 'nuevas' | 'curiosidades' | 'todas'
   news_range: 'diarias', // 'diarias' | 'semanales' | 'mensuales'
   active_mode: 'equilibrado',
   custom_topics: [],
@@ -463,6 +463,24 @@ export function getTopCategory(weights = DEFAULT_WEIGHTS) {
   return { category: best, weight: Math.round(clamp(bestVal, 0, 100)) };
 }
 
+function normalizeDedupUrl(rawUrl) {
+  const raw = String(rawUrl || '').trim();
+  if (!raw || raw === '#') return '';
+  try {
+    const u = new URL(raw);
+    const path = u.pathname.replace(/\/+$/, '');
+    if (!path || path === '/') return '';
+    u.hash = '';
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid', 'ref']
+      .forEach((p) => u.searchParams.delete(p));
+    const host = u.hostname.toLowerCase().replace(/^www\./, '');
+    const search = u.searchParams.toString();
+    return `${host}${path}${search ? `?${search}` : ''}`;
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Local ranking engine matching `worker/index.js`:
  * - Latest-day `news` pieces (`published_at >= latestDate`) ALWAYS first (bucket 0).
@@ -508,10 +526,14 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
   let excludedCount = 0;
   const scored = [];
   const localSeen = new Set();
+  const localSeenUrls = new Set();
 
   items.forEach((item, idx) => {
     if (!item?.id || localSeen.has(item.id)) return;
+    const dedupUrl = normalizeDedupUrl(item.source_url);
+    if (dedupUrl && localSeenUrls.has(dedupUrl)) return;
     localSeen.add(item.id);
+    if (dedupUrl) localSeenUrls.add(dedupUrl);
 
     if (excludeSet && excludeSet.has(item.id)) {
       excludedCount += 1;
@@ -522,16 +544,21 @@ export function rankFeed(items, preferences, interactions = {}, options = {}) {
     const isEvergreen = contentMeta.kind === 'evergreen';
     const itemDateNorm = contentMeta.published_at;
 
-    // Enforce content_mode & news_range strictly on client too (zero filler!)
-    if (contentMode === 'nuevas') {
+    // Enforce content_mode & news_range strictly on client too (zero filler, zero mixing!)
+    if (contentMode === 'curiosidades') {
+      if (!isEvergreen) {
+        return;
+      }
+    } else if (contentMode === 'nuevas') {
+      if (isEvergreen) {
+        return;
+      }
       if (newsRange === 'diarias') {
-        if (isEvergreen || !itemDateNorm || itemDateNorm !== spainYesterday) {
+        if (!itemDateNorm || itemDateNorm !== spainYesterday) {
           return;
         }
-      } else {
-        if ((isEvergreen && !item.is_breakthrough) || !isPublishedWithinRange(itemDateNorm, newsRange, { spainToday, spainYesterday })) {
-          return;
-        }
+      } else if (!isPublishedWithinRange(itemDateNorm, newsRange, { spainToday, spainYesterday })) {
+        return;
       }
     }
 

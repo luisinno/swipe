@@ -1356,14 +1356,15 @@ const pool = [
   },
 ].map(normalizeArticleRecord);
 
-// 1) content_mode=nuevas & news_range=diarias -> SOLO kind==='news' && published_at==='2026-12-29' (CERO curiosidades, CERO relleno)
+// 1) content_mode=nuevas & news_range=diarias -> SOLO kind==='news' (CERO curiosidades); si <10 únicas de ayer amplía a ventana 2-3 días preservando fecha original
 const resDiarias = rankAndFilterArticles(
   pool,
   new URLSearchParams({ content_mode: 'nuevas', news_range: 'diarias', level: 'normal' }),
   { now: fixedNow }
 );
-assert.ok(resDiarias.ordered.length >= 2, 'Debe haber piezas reales del 29 dic 2026 en diarias');
-assert.ok(resDiarias.ordered.every((it) => it.kind === 'news' && it.published_at === '2026-12-29'));
+assert.ok(resDiarias.ordered.length >= 2, 'Debe haber piezas reales en diarias');
+assert.ok(resDiarias.ordered.every((it) => it.kind === 'news'));
+assert.ok(resDiarias.ordered.every((it) => it.published_at >= '2026-12-27' && it.published_at <= '2026-12-29'));
 assert.ok(!resDiarias.ordered.some((it) => it.id === 'ia-evergreen-yesterday-date'));
 assert.equal(resDiarias.feedMeta.content_mode, 'nuevas');
 assert.equal(resDiarias.feedMeta.news_range, 'diarias');
@@ -2815,6 +2816,210 @@ console.log('WORKER_CURIOSITIES_V145_OK');
         )
         self.assertEqual(proc.returncode, 0, msg=f"Fallo en prueba ESM v14.5 curiosidades/webp:\n{proc.stderr}\n{proc.stdout}")
         self.assertIn("WORKER_CURIOSITIES_V145_OK", proc.stdout)
+
+
+class TestDiariasReliabilityCategoryDedupAndRetry(unittest.TestCase):
+    def test_category_reclassification_prevents_salud_in_deporte_and_space_in_ia(self) -> None:
+        # Salud desde ScienceDaily Fitness NO debe acabar en deporte
+        self.assertEqual(
+            fp.classify_entry_category(
+                "Clinical trial shows new diabetes drug reduces cardiovascular mortality in patients",
+                "Randomized medicine study published on public health impact in hospitals.",
+                "deporte",
+            ),
+            "salud",
+        )
+        # Deporte real sigue en deporte
+        self.assertEqual(
+            fp.classify_entry_category(
+                "Real Madrid wins Champions League match after late goal at the stadium",
+                "Coach praises football team performance in tournament.",
+                "deporte",
+            ),
+            "deporte",
+        )
+        # Ciencia espacial desde Ars Technica / MIT Tech Review NO debe acabar en ia
+        self.assertEqual(
+            fp.classify_entry_category(
+                "NASA James Webb telescope observes exoplanet atmosphere in distant galaxy",
+                "Astronomers analyze cosmic infrared spectra from the space mission.",
+                "ia",
+            ),
+            "ciencia",
+        )
+        # IA real sobre satélites/espacio sigue en ia
+        self.assertEqual(
+            fp.classify_entry_category(
+                "New AI neural network model trained by NASA detects exoplanets faster",
+                "Machine learning algorithm speeds up data processing.",
+                "ia",
+            ),
+            "ia",
+        )
+
+    def test_war_and_major_politics_score_high_and_no_visible_breakthrough_tags(self) -> None:
+        ref_now = datetime(2027, 1, 2, 12, 0, tzinfo=timezone.utc)
+        war_entry = {
+            "raw_title": "US and Israel launch major airstrikes against military targets in Iran",
+            "excerpt": "International leaders convene emergency diplomatic summit amid escalating armed conflict and missile alerts.",
+            "canonical_url": "https://www.bbc.com/news/world-middle-east-2027-01-01",
+            "source_name": "BBC News — World",
+            "category": "politica",
+            "politics_type": "internacional",
+            "published_at": "2027-01-01",
+        }
+        war_imp = fp.compute_editorial_importance(war_entry, {"source_tier": 1}, reference_now=ref_now)
+        self.assertGreaterEqual(war_imp["importance_score"], fp.IMPORTANCE_MAJOR_THRESHOLD)
+        self.assertEqual(war_imp["importance_tier"], "major")
+
+        impeach_entry = {
+            "raw_title": "Parliament votes to open impeachment inquiry amid national crisis",
+            "excerpt": "Historic institutional vote affects millions of citizens and triggers emergency debate.",
+            "canonical_url": "https://elpais.com/internacional/2027-01-01/impeachment.html",
+            "source_name": "El País",
+            "category": "politica",
+            "politics_type": "instituciones",
+            "published_at": "2027-01-01",
+        }
+        imp_imp = fp.compute_editorial_importance(impeach_entry, {"source_tier": 1}, reference_now=ref_now)
+        self.assertGreaterEqual(imp_imp["importance_score"], fp.IMPORTANCE_MAJOR_THRESHOLD)
+
+        # Tags visibles nunca incluyen "nuevo-de-verdad" ni "breakthrough"
+        tags = fp._sanitize_tags(["nuevo de verdad", "nuevo-de-verdad", "breakthrough", "ciencia", "nasa"], "ciencia")
+        self.assertEqual(tags, ["ciencia", "nasa"])
+
+    def test_deduplicate_batch_and_select_balanced_reject_similar_titles_and_reallocate(self) -> None:
+        items = [
+            {
+                "canonical_url": "https://a.example/story-1",
+                "headline": "European banks hit by major ransomware cyberattack targeting payment systems",
+                "raw_title": "European banks hit by major ransomware cyberattack targeting payment systems",
+                "category": "ia",
+                "published_at": "2027-01-01",
+                "importance_score": 92,
+            },
+            {
+                "canonical_url": "https://b.example/story-1-mirror",
+                "headline": "European banks hit by major ransomware cyberattack targeting payment system",
+                "raw_title": "European banks hit by major ransomware cyberattack targeting payment system",
+                "category": "ia",
+                "published_at": "2027-01-01",
+                "importance_score": 90,
+            },
+            {
+                "canonical_url": "https://c.example/story-2",
+                "headline": "NASA James Webb detects water vapor on rocky exoplanet orbit",
+                "raw_title": "NASA James Webb detects water vapor on rocky exoplanet orbit",
+                "category": "ciencia",
+                "published_at": "2027-01-01",
+                "importance_score": 82,
+            },
+        ]
+        deduped = fp.deduplicate_batch(items)
+        self.assertEqual(len(deduped), 2)
+
+        picked = fp.select_balanced_candidates(items, max_count=5, breakthrough_slots=2, spain_yesterday="2027-01-01")
+        # Sin relleno repetido ni duplicado similar
+        self.assertEqual(len(picked), 2)
+        self.assertEqual({p["canonical_url"] for p in picked}, {"https://a.example/story-1", "https://c.example/story-2"})
+
+    def test_diarias_under_10_triggers_retry_window_preserving_dates_and_logs_gmail_alert(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            sources_path = root / "sources.json"
+            data_dir = root / "data"
+            sources_path.write_text(
+                json.dumps(
+                    {
+                        "sources": [
+                            {
+                                "id": "bbc-world",
+                                "name": "BBC News — World",
+                                "category": "politica",
+                                "politics_type": "internacional",
+                                "bias": "centro",
+                                "content_kind": "news",
+                                "source_tier": 1,
+                                "rss_url": "https://example.org/bbc-world.xml",
+                                "priority": 90,
+                            },
+                            {
+                                "id": "dark-reading-future",
+                                "name": "Dark Reading",
+                                "category": "ia",
+                                "content_kind": "news",
+                                "source_tier": 2,
+                                "rss_url": "https://example.org/dark-reading.xml",
+                                "priority": 80,
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            feeds = {
+                "https://example.org/bbc-world.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel><title>BBC World</title>
+                  <item>
+                    <title>Summit opens in Geneva on global energy treaty for 2027</title>
+                    <link>https://example.org/2027/01/geneva-energy</link>
+                    <description>Ministers discuss binding grid targets and trade rules.</description>
+                    <pubDate>Fri, 01 Jan 2027 10:00:00 GMT</pubDate>
+                  </item>
+                  <item>
+                    <title>European Parliament advances digital transparency bill</title>
+                    <link>https://example.org/2026/12/eu-transparency</link>
+                    <description>Lawmakers agree on reporting timeline across member states.</description>
+                    <pubDate>Thu, 31 Dec 2026 11:00:00 GMT</pubDate>
+                  </item>
+                  <item>
+                    <title>Regional rail consortium expands electric cargo corridors</title>
+                    <link>https://example.org/2026/12/rail-cargo</link>
+                    <description>Public investment modernizes cross-border freight lines.</description>
+                    <pubDate>Wed, 30 Dec 2026 09:00:00 GMT</pubDate>
+                  </item>
+                </channel></rss>""",
+                "https://example.org/dark-reading.xml": b"""<?xml version="1.0" encoding="UTF-8"?>
+                <rss version="2.0"><channel><title>Dark Reading</title>
+                  <item>
+                    <title>[VIRTUAL EVENT] Future cybersecurity webinar schedule</title>
+                    <link>https://example.org/2027/02/future-webinar</link>
+                    <description>Scheduled future event that must be ignored by Diarias.</description>
+                    <pubDate>Tue, 09 Feb 2027 16:00:00 GMT</pubDate>
+                  </item>
+                </channel></rss>""",
+            }
+
+            with mock.patch.dict(os.environ, {}, clear=True):
+                res = fp.run_pipeline(
+                    sources_path=sources_path,
+                    feed_path=data_dir / "feed.json",
+                    seed_paths=(),
+                    index_path=data_dir / "index.json",
+                    blocks_dir=data_dir / "blocks",
+                    status_path=data_dir / "status.json",
+                    max_new=20,
+                    max_per_source=5,
+                    reference_now=datetime(2027, 1, 2, 12, 0, tzinfo=timezone.utc),
+                    fetch_fn=lambda url, timeout: feeds[url],
+                    summarize_fn=fp.mock_summarize_for_dry_run,
+                    request_delay=0.0,
+                )
+
+            self.assertEqual(res["spain_today"], "2027-01-02")
+            self.assertEqual(res["spain_yesterday"], "2027-01-01")
+            self.assertTrue(res["diarias_retry_triggered"])
+            self.assertGreaterEqual(res["diarias_retry_added_count"], 2)
+            self.assertEqual(res["alert_status"], "skipped_no_smtp_secret")
+            self.assertIn("2027-01-01", res["diarias_root_cause"])
+
+            # Verifica que se preservan fechas originales (30 y 31 dic) y se ignora el evento futuro de febrero
+            pub_dates = sorted(it["published_at"] for it in res["new_items"])
+            self.assertIn("2027-01-01", pub_dates)
+            self.assertIn("2026-12-31", pub_dates)
+            self.assertIn("2026-12-30", pub_dates)
+            self.assertNotIn("2027-02-09", pub_dates)
 
 
 if __name__ == "__main__":

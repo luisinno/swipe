@@ -6,7 +6,7 @@
    - `swipe-images-v4`: cache-first for `/api/image/*` (ONLY `200 OK` image/*, never `503`)
    ========================================================================== */
 
-const SHELL_CACHE = 'swipe-shell-v69';
+const SHELL_CACHE = 'swipe-shell-v70';
 const DATA_CACHE = 'swipe-data-v68';
 const AUDIO_CACHE = 'swipe-audio-v68';
 const IMAGE_CACHE = 'swipe-images-v4';
@@ -19,7 +19,7 @@ const SHELL_ASSETS = [
   './css/tokens.css?v=14.0',
   './css/styles.css?v=14.5',
   './js/utils.js?v=14.5',
-  './js/algorithm.js?v=14.3',
+  './js/algorithm.js?v=14.7',
   './js/voice.js?v=11.0',
   './js/diagrams/diagramSchema.js?v=11.0',
   './js/diagrams/diagramEngine.js?v=13.3',
@@ -38,12 +38,12 @@ const SHELL_ASSETS = [
   './js/interactiveMedia.js?v=11.0',
   './js/services/plans.js?v=13.9',
   './js/services/authService.js?v=11.0',
-  './js/services/storageAdapter.js?v=14.5',
+  './js/services/storageAdapter.js?v=14.7',
   './js/services/userAiKey.js?v=13.8',
   './js/services/liquidPill.js?v=13.2',
   './js/ui/tabSwipeNav.js',
   './js/ui/tabSwipeNav.js?v=14.6',
-  './js/app.js?v=14.6',
+  './js/app.js?v=14.7',
   './assets/icons/swipe-icon.svg',
   './assets/icons/swipe-icon-claro.svg',
   './assets/icons/swipe-icon-cristal.svg',

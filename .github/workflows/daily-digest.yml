@@ -83,6 +83,9 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ALERT_EMAIL_TO: ${{ vars.ALERT_EMAIL_TO || 'swipe.workers.fundator@gmail.com' }}
+          GMAIL_ALERT_USER: ${{ secrets.GMAIL_ALERT_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
           INPUT_MAX_NEW: ${{ inputs.max_new || '20' }}
         run: |

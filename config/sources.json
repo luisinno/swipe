@@ -1,6 +1,6 @@
 {
   "version": 7,
-  "updated_at": "2026-12-30",
+  "updated_at": "2027-01-02",
   "categories": [
     {
       "id": "ia",
@@ -532,7 +532,8 @@
         "science",
         "breakthrough"
       ],
-      "enabled": true
+      "enabled": false,
+      "audit_note": "Desactivada (2027-01-02): XML inválido en /feed (línea 262 col 245); reemplazada por mit-tech-review-topic-ai."
     },
     {
       "id": "ars-technica",
@@ -941,7 +942,8 @@
         "decision-making",
         "mental-models"
       ],
-      "enabled": true
+      "enabled": false,
+      "audit_note": "Desactivada (2027-01-02): HTTP 403 Forbidden en auditoría live."
     },
     {
       "id": "nih-news-in-health",
@@ -959,7 +961,8 @@
         "medicine",
         "official"
       ],
-      "enabled": true
+      "enabled": false,
+      "audit_note": "Desactivada (2027-01-02): HTTP 403 Forbidden en auditoría live; reemplazada por BBC/Guardian/The Lancet/El País Salud."
     },
     {
       "id": "harvard-gazette-health",
@@ -1635,8 +1638,8 @@
         "economy",
         "right-center"
       ],
-      "audit_note": "Reparada: /politics/rss.xml llevaba sin actualizar desde 2026-10-14; migrada al feed principal vivo (2026-12-30).",
-      "enabled": true
+      "audit_note": "Desactivada (2027-01-02): HTTP 402 Payment Required en auditoría live.",
+      "enabled": false
     },
     {
       "id": "maldita-factcheck",
@@ -2246,7 +2249,8 @@
         "public-health",
         "official"
       ],
-      "enabled": true
+      "enabled": false,
+      "audit_note": "Desactivada (2027-01-02): congelada desde 2026-10-10 (>84 días sin publicar)."
     },
     {
       "id": "nature-medicine",
@@ -2430,7 +2434,8 @@
         "espana",
         "elecciones"
       ],
-      "enabled": true
+      "enabled": false,
+      "audit_note": "Desactivada (2027-01-02): HTTP 403 Forbidden en auditoría live."
     },
     {
       "id": "france24-es",
@@ -2497,7 +2502,7 @@
       "category": "politica",
       "bias": "derecha",
       "politics_type": "elecciones",
-      "rss_url": "https://rss.elconfidencial.com/espana/",
+      "rss_url": "https://rss.elconfidencial.com/",
       "site_url": "https://www.elconfidencial.com/espana/",
       "language": "es",
       "priority": 85,
@@ -2509,7 +2514,8 @@
         "elecciones",
         "right-center"
       ],
-      "enabled": true
+      "enabled": true,
+      "audit_note": "Actualizada (2027-01-02): /espana/ llevaba 22d sin actualizar; migrada a portada viva HTTP 200."
     },
     {
       "id": "factcheck-org",
@@ -2528,6 +2534,681 @@
         "fact-check",
         "verification",
         "international"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-pais-portada",
+      "name": "El País — Portada",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "espana",
+      "rss_url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada",
+      "site_url": "https://elpais.com/",
+      "language": "es",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-pais-internacional",
+      "name": "El País — Internacional",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada",
+      "site_url": "https://elpais.com/internacional/",
+      "language": "es",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "geopolitics",
+        "center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-mundo-internacional",
+      "name": "El Mundo — Internacional",
+      "category": "politica",
+      "bias": "derecha",
+      "politics_type": "internacional",
+      "rss_url": "https://e00-elmundo.uecdn.es/elmundo/rss/internacional.xml",
+      "site_url": "https://www.elmundo.es/internacional.html",
+      "language": "es",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "geopolitics",
+        "right-center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-mundo-portada",
+      "name": "El Mundo — Portada",
+      "category": "politica",
+      "bias": "derecha",
+      "politics_type": "espana",
+      "rss_url": "https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml",
+      "site_url": "https://www.elmundo.es/",
+      "language": "es",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "right-center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-espanol-portada",
+      "name": "El Español",
+      "category": "politica",
+      "bias": "derecha",
+      "politics_type": "espana",
+      "rss_url": "https://www.elespanol.com/rss/",
+      "site_url": "https://www.elespanol.com/",
+      "language": "es",
+      "priority": 84,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "right-center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "20minutos-espana",
+      "name": "20minutos — España",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "espana",
+      "rss_url": "https://www.20minutos.es/rss/",
+      "site_url": "https://www.20minutos.es/",
+      "language": "es",
+      "priority": 83,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "politics",
+        "espana",
+        "center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "dw-esp",
+      "name": "Deutsche Welle (Español)",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://rss.dw.com/rdf/rss-sp-all",
+      "site_url": "https://www.dw.com/es/",
+      "language": "es",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "public-media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "dw-top",
+      "name": "Deutsche Welle — Top Stories",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://rss.dw.com/rdf/rss-en-top",
+      "site_url": "https://www.dw.com/en/",
+      "language": "en",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "public-media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "france24-en",
+      "name": "France 24 — World",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://www.france24.com/en/rss",
+      "site_url": "https://www.france24.com/en/",
+      "language": "en",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "public-media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "guardian-world",
+      "name": "The Guardian — World",
+      "category": "politica",
+      "bias": "izquierda",
+      "politics_type": "internacional",
+      "rss_url": "https://www.theguardian.com/world/rss",
+      "site_url": "https://www.theguardian.com/world",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "geopolitics",
+        "left-center"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "nyt-world",
+      "name": "The New York Times — World",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
+      "site_url": "https://www.nytimes.com/section/world",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "geopolitics"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "aljazeera-all",
+      "name": "Al Jazeera — World",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "site_url": "https://www.aljazeera.com/",
+      "language": "en",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "geopolitics"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "npr-world",
+      "name": "NPR World",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "internacional",
+      "rss_url": "https://feeds.npr.org/1004/rss.xml",
+      "site_url": "https://www.npr.org/sections/world/",
+      "language": "en",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "international",
+        "public-media"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "politico-us",
+      "name": "POLITICO — Politics",
+      "category": "politica",
+      "bias": "centro",
+      "politics_type": "elecciones",
+      "rss_url": "https://rss.politico.com/politics-news.xml",
+      "site_url": "https://www.politico.com/politics",
+      "language": "en",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "politics",
+        "elections",
+        "international"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "mit-tech-review-topic-ai",
+      "name": "MIT Technology Review — AI",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+      "site_url": "https://www.technologyreview.com/topic/artificial-intelligence/",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "tech",
+        "science",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "the-verge-ai",
+      "name": "The Verge — AI",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "site_url": "https://www.theverge.com/ai-artificial-intelligence",
+      "language": "en",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "ai",
+        "tech",
+        "models"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "techcrunch-ai",
+      "name": "TechCrunch — AI",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "site_url": "https://techcrunch.com/category/artificial-intelligence/",
+      "language": "en",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "ai",
+        "tech",
+        "startups"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "guardian-ai",
+      "name": "The Guardian — Artificial Intelligence",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://www.theguardian.com/technology/artificialintelligenceai/rss",
+      "site_url": "https://www.theguardian.com/technology/artificialintelligenceai",
+      "language": "en",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "tech",
+        "policy"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-pais-tecnologia",
+      "name": "El País — Tecnología",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/tecnologia/portada",
+      "site_url": "https://elpais.com/tecnologia/",
+      "language": "es",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "tech",
+        "espana"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "bbc-tech",
+      "name": "BBC News — Technology",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "site_url": "https://www.bbc.com/news/technology",
+      "language": "en",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "ai",
+        "tech",
+        "cybersecurity"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "wired-ai",
+      "name": "WIRED — AI",
+      "category": "ia",
+      "lane": "ia",
+      "rss_url": "https://www.wired.com/feed/tag/ai/latest/rss",
+      "site_url": "https://www.wired.com/tag/ai/",
+      "language": "en",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "ai",
+        "tech"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "sans-isc",
+      "name": "SANS Internet Storm Center",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://isc.sans.edu/rssfeed.xml",
+      "site_url": "https://isc.sans.edu/",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "vulnerabilities",
+        "threat-intel",
+        "official"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "ransomware-live",
+      "name": "Ransomware.live",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.ransomware.live/rss.xml",
+      "site_url": "https://www.ransomware.live/",
+      "language": "en",
+      "priority": 88,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "cybersecurity",
+        "hacks",
+        "ransomware",
+        "breaches"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "cert-eu",
+      "name": "CERT-EU Security Advisories",
+      "category": "ia",
+      "lane": "ia",
+      "breakthrough_source": true,
+      "rss_url": "https://cert.europa.eu/publications/security-advisories-rss",
+      "site_url": "https://cert.europa.eu/",
+      "language": "en",
+      "priority": 93,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "cybersecurity",
+        "vulnerabilities",
+        "europe",
+        "official"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "bbc-science",
+      "name": "BBC News — Science & Environment",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+      "site_url": "https://www.bbc.com/news/science_and_environment",
+      "language": "en",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "environment",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "guardian-science",
+      "name": "The Guardian — Science",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.theguardian.com/science/rss",
+      "site_url": "https://www.theguardian.com/science",
+      "language": "en",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-pais-ciencia",
+      "name": "El País — Ciencia",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/ciencia/portada",
+      "site_url": "https://elpais.com/ciencia/",
+      "language": "es",
+      "priority": 90,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "science",
+        "research",
+        "espana",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "new-scientist",
+      "name": "New Scientist",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.newscientist.com/feed/home/",
+      "site_url": "https://www.newscientist.com/",
+      "language": "en",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "science",
+        "inventions",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "phys-org",
+      "name": "Phys.org",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://phys.org/rss-feed/",
+      "site_url": "https://phys.org/",
+      "language": "en",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "science",
+        "physics",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "space-com",
+      "name": "Space.com",
+      "category": "ciencia",
+      "breakthrough_source": true,
+      "rss_url": "https://www.space.com/feeds/all",
+      "site_url": "https://www.space.com/",
+      "language": "en",
+      "priority": 85,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "science",
+        "space",
+        "astronomy"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "bbc-health",
+      "name": "BBC News — Health",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+      "site_url": "https://www.bbc.com/news/health",
+      "language": "en",
+      "priority": 91,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "public-health"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "guardian-health",
+      "name": "The Guardian — Health",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://www.theguardian.com/society/health/rss",
+      "site_url": "https://www.theguardian.com/society/health",
+      "language": "en",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "public-health"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "thelancet",
+      "name": "The Lancet",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://www.thelancet.com/rssfeed/lancet_current.xml",
+      "site_url": "https://www.thelancet.com/",
+      "language": "en",
+      "priority": 94,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "clinical-trials",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "medicalxpress",
+      "name": "Medical Xpress",
+      "category": "salud",
+      "breakthrough_source": true,
+      "rss_url": "https://medicalxpress.com/rss-feed/",
+      "site_url": "https://medicalxpress.com/",
+      "language": "en",
+      "priority": 86,
+      "content_kind": "news",
+      "source_tier": 2,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "research",
+        "breakthrough"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-pais-salud",
+      "name": "El País — Salud y Bienestar",
+      "category": "salud",
+      "rss_url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/salud-y-bienestar/portada",
+      "site_url": "https://elpais.com/salud-y-bienestar/",
+      "language": "es",
+      "priority": 89,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "espana"
+      ],
+      "enabled": true
+    },
+    {
+      "id": "el-mundo-salud",
+      "name": "El Mundo — Salud",
+      "category": "salud",
+      "rss_url": "https://e00-elmundo.uecdn.es/elmundosalud/rss/portada.xml",
+      "site_url": "https://www.elmundo.es/salud.html",
+      "language": "es",
+      "priority": 87,
+      "content_kind": "news",
+      "source_tier": 1,
+      "domain_tags": [
+        "health",
+        "medicine",
+        "espana"
       ],
       "enabled": true
     }
